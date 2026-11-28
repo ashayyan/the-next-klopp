@@ -23,6 +23,8 @@
     "validate": "node scripts/validate-content.ts",
     "content:freeze": "node scripts/content/freeze.ts",
     "validate:schemas": "vitest run schemas",
+    "report:roles": "node scripts/content/role-report.ts",
+    "report:roles:check": "node scripts/content/role-report.ts --check",
     "content:verify": "node scripts/content/verify-lesson.ts",
     "data": "uv run --locked --project pipeline klopp-pipeline run-all",
     "data:fetch": "uv run --locked --project pipeline klopp-pipeline fetch --all",

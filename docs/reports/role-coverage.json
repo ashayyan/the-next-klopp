@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 1,
+  "roles": [
+    {
+      "id": "sporting-director",
+      "title": "Sporting Director / Director of Football",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "head-coach",
+      "title": "Head Coach / Manager",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "head-of-performance-analysis",
+      "title": "Head of Performance Analysis",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "head-of-data-science",
+      "title": "Head of Data Science / Head of Analytics",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "head-of-recruitment",
+      "title": "Head of Recruitment / Head of Scouting",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "academy-director",
+      "title": "Academy Director",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "club-ceo",
+      "title": "Club CEO / General Manager",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "head-of-performance",
+      "title": "Head of Performance / Sports Science",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "assistant-coach",
+      "title": "Assistant Coach",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "set-piece-coach",
+      "title": "Set-Piece Coach",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "loan-manager",
+      "title": "Loan Manager",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "chief-scout",
+      "title": "Chief Scout",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "first-team-analyst",
+      "title": "First-Team Analyst",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "recruitment-analyst",
+      "title": "Recruitment Analyst",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "data-engineer",
+      "title": "Data Engineer",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    }
+  ],
+  "competencies": [
+    {
+      "id": "playing-style-definition",
+      "title": "Defining a playing style",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "match-reading",
+      "title": "Reading a match",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "game-planning",
+      "title": "Building a game plan",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "in-game-adjustment",
+      "title": "In-game tactical adjustment",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "set-piece-design",
+      "title": "Set-piece design",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "team-selection",
+      "title": "Team selection",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "training-session-design",
+      "title": "Training session design",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "player-development-planning",
+      "title": "Player development planning",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "seasonal-planning",
+      "title": "Seasonal planning",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "opposition-analysis",
+      "title": "Opposition analysis",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "live-match-analysis",
+      "title": "Live match analysis",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "post-match-review",
+      "title": "Post-match review",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "video-analysis-tooling",
+      "title": "Video analysis tools",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "loan-player-monitoring",
+      "title": "Loan player monitoring",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "statistical-modelling",
+      "title": "Statistical modelling for football",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "model-deployment",
+      "title": "Model deployment and monitoring",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "uncertainty-quantification",
+      "title": "Quantifying uncertainty",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "data-pipeline-ownership",
+      "title": "Data pipeline ownership",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "tracking-data-handling",
+      "title": "Working with tracking data",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "dashboard-building",
+      "title": "Dashboards and self-service tools",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "football-data-programming",
+      "title": "Programming with football data",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "player-identification",
+      "title": "Player identification",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "scouting-reports",
+      "title": "Scouting reports",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "data-led-target-ranking",
+      "title": "Data-led target ranking",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "squad-planning",
+      "title": "Squad planning",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "scouting-network-management",
+      "title": "Scouting network management",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "character-and-fit-assessment",
+      "title": "Character and fit assessment",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "transfer-negotiation",
+      "title": "Transfer and loan negotiation",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "contract-structuring",
+      "title": "Contract structures",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "loan-placement",
+      "title": "Loan placement",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "agent-and-club-relationships",
+      "title": "Agent and club relationships",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "club-budgeting",
+      "title": "Club budgeting",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "commercial-strategy",
+      "title": "Commercial strategy",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "sporting-strategy",
+      "title": "Sporting strategy",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "staff-appointment",
+      "title": "Appointing staff",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "department-leadership",
+      "title": "Leading a department",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "football-department-design",
+      "title": "Football department design",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "high-performance-culture",
+      "title": "High-performance culture",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "stakeholder-presentation",
+      "title": "Presenting insight to stakeholders",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "cross-discipline-translation",
+      "title": "Translating between coach and specialists",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "board-and-owner-relations",
+      "title": "Board and owner relations",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "player-communication",
+      "title": "Communicating with players",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "injury-prevention-and-return-to-play",
+      "title": "Injury prevention and return to play",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "workload-management",
+      "title": "Workload management",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "performance-science-literacy",
+      "title": "Performance science literacy",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "regulatory-compliance",
+      "title": "Regulatory compliance",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "player-welfare-and-safeguarding",
+      "title": "Player welfare and safeguarding",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "player-pathway-planning",
+      "title": "Player pathway planning",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    },
+    {
+      "id": "academy-programme-management",
+      "title": "Academy programme management",
+      "lessons": {
+        "shipped": [],
+        "shippable": [],
+        "review": [],
+        "draft": []
+      }
+    }
+  ],
+  "fixturesExcluded": 2
+}
