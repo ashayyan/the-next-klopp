@@ -5,19 +5,22 @@
 // the in-app Back moves one screen. A screen change is instant: the window scrolls to the top,
 // focus moves to the new step heading and one polite region announces the screen.
 import { MDXProvider } from "@mdx-js/react";
-import type { MDXContent } from "mdx/types";
-import { type ReactNode, Suspense, use, useCallback, useMemo, useRef, useState } from "react";
+import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import { Badge } from "../../ui/lesson/Badge.tsx";
 import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
 import { StepRail } from "../../ui/lesson/StepRail.tsx";
 import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Breadcrumb.tsx";
+import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
 import type { LessonEntry, LessonStepSpec } from "../lessons.ts";
 import { lessonComponents } from "../mdx/components.tsx";
+import { devBadgeFor } from "./badges.ts";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
 import { LessonComplete } from "./LessonComplete.tsx";
-import { FRAME, screenClasses, screenKind } from "./layout.ts";
+import { FRAME, isBuiltTemplate, screenClasses, screenKind } from "./layout.ts";
+import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
 
@@ -37,15 +40,61 @@ const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
 // Headings take focus only from script (tabIndex -1) and are not controls, so they draw no ring.
 const HEADING_FOCUS = "focus:outline-none";
 
-function LessonContent({ load }: { load: Promise<{ default: MDXContent }> }) {
-  const { default: Content } = use(load);
-  return <Content />;
+/**
+ * The step region for one chunk state (05-UI-SPEC "Loading and errors in the lesson"). Loading is a
+ * plain status line, with no spinner or shimmer; a failed chunk is a danger panel with one way
+ * forward. The import error is never shown: the panel carries fixed copy only.
+ */
+export function LessonStepRegion({ state, className }: { state: LessonLoad; className?: string }) {
+  if (state.status === "ready") {
+    const { Content } = state;
+    return (
+      <MDXProvider components={lessonComponents}>
+        <Content />
+      </MDXProvider>
+    );
+  }
+  if (state.status === "loading") {
+    return (
+      <div data-lesson-step="loading" aria-busy="true" className={className}>
+        <p role="status" className="text-body">
+          Loading the lesson…
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div data-lesson-step="error" className={className}>
+      <StatusPanel
+        tone="danger"
+        heading="This lesson didn’t load"
+        body="The lesson file couldn’t be fetched. Reload the page; if the app was just updated, a reload picks up the new version."
+        primary={{ label: "Reload page", onClick: () => window.location.reload() }}
+      />
+    </div>
+  );
+}
+
+function LessonContent({
+  load,
+  className,
+  onSettled,
+}: {
+  load: Promise<LessonModule>;
+  className?: string;
+  /** Called once the chunk has settled, so the frame re-reads it (a failed chunk hides the step nav). */
+  onSettled: () => void;
+}) {
+  const state = useLessonContent(load);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per settled chunk
+  useEffect(onSettled, [state]);
+  return <LessonStepRegion state={state} className={className} />;
 }
 
 export interface LessonFrameProps {
   lesson: LessonEntry;
-  /** The lesson's MDX module (one promise per lesson id, cached by the caller). */
-  load: Promise<{ default: MDXContent }>;
+  /** The lesson's MDX module (one promise per lesson id, cached by the caller; a test can reject it). */
+  load: Promise<LessonModule>;
   /** Context line under the title, "{Track title}, part {letter}". */
   context: string;
   breadcrumb: BreadcrumbItem[];
@@ -72,6 +121,8 @@ export function LessonFrame({
   const [done, setDone] = useState<ReadonlySet<string>>(() => new Set());
   const [finished, setFinished] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [, setSettledTick] = useState(0);
+  const onChunkSettled = useCallback(() => setSettledTick((n) => n + 1), []);
   const [theme, setTheme] = useState<ThemeChoice>(() => readStoredTheme());
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -80,6 +131,8 @@ export function LessonFrame({
   const index = resolveStepIndex(steps, requested);
   const step = steps[index] ?? steps[0];
   const fallback = searchParams.get("fallback") === "1";
+  // A `?step=` the lesson does not have opens screen 1; a polite line says so.
+  const unknownStep = requested !== null && !steps.some((s) => s.id === requested);
 
   // A deep link to a real screen focuses that screen's heading; otherwise the page h1 takes focus.
   const [deepLinked] = useState(() => requested !== null && steps.some((s) => s.id === requested));
@@ -165,6 +218,12 @@ export function LessonFrame({
 
   if (!step || !frame) return null;
 
+  const badge = devBadgeFor(lesson.status, {
+    dev: import.meta.env.DEV,
+    fixture: lesson.fixture,
+  });
+  // A failed chunk leaves one way forward, "Reload page"; the step nav's own primary would be a second.
+  const chunkFailed = peekLessonLoad(load).status === "error";
   const last = index === steps.length - 1;
   const showCta = !step.interaction || done.has(step.id);
 
@@ -188,15 +247,9 @@ export function LessonFrame({
   } else {
     stepRegion = (
       <Suspense
-        fallback={
-          <p role="status" className={`text-body ${classes.loading}`}>
-            Loading the lesson…
-          </p>
-        }
+        fallback={<LessonStepRegion state={{ status: "loading" }} className={classes.loading} />}
       >
-        <MDXProvider components={lessonComponents}>
-          <LessonContent load={load} />
-        </MDXProvider>
+        <LessonContent load={load} className={classes.loading} onSettled={onChunkSettled} />
       </Suspense>
     );
   }
@@ -231,6 +284,11 @@ export function LessonFrame({
           </div>
           <div data-region="title" className={`flex flex-col gap-2 ${classes.header}`}>
             <Breadcrumb items={breadcrumb} />
+            {unknownStep ? (
+              <p role="status" className="text-label text-ink-muted">
+                {`No screen called “${requested}” in this lesson, so it opens at the start.`}
+              </p>
+            ) : null}
             <div className="flex flex-col gap-1">
               <h1
                 ref={titleRef}
@@ -239,14 +297,22 @@ export function LessonFrame({
               >
                 {lesson.title}
               </h1>
-              <p className="text-label text-ink-muted">{context}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-label text-ink-muted">{context}</p>
+                {badge ? <Badge kind="neutral">{badge}</Badge> : null}
+              </div>
+              {import.meta.env.DEV && !isBuiltTemplate(lesson.template) ? (
+                <p role="status" className="text-label text-ink-muted">
+                  {`Template “${lesson.template}” is not built yet; showing the concept layout.`}
+                </p>
+              ) : null}
             </div>
           </div>
           <div data-region="visual" ref={setVisualTarget} className={classes.centre} />
           <div data-region="reading" className={classes.reading}>
             {stepRegion}
             <div data-region="source" className={classes.source} />
-            {finished ? null : (
+            {finished || chunkFailed ? null : (
               <StepNav
                 index={index}
                 total={steps.length}

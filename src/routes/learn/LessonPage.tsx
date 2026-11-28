@@ -1,7 +1,8 @@
 // `/learn/:lessonId`: the lesson frame (src/content/runtime/LessonFrame.tsx) around the lesson's
 // MDX, which loads lazily as its own chunk. The title, rail, breadcrumb and nav come from the eager
-// lesson list. Loading, error and unknown-id states follow in 05-07.
-import type { MDXContent } from "mdx/types";
+// lesson list. While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
+// unknown lesson id shows the not-found layout below.
+import { useRef } from "react";
 import { useParams } from "react-router";
 import {
   findLesson,
@@ -13,12 +14,15 @@ import {
 } from "../../content/lessons.ts";
 import { nextInStudyOrder } from "../../content/order.ts";
 import { LessonFrame } from "../../content/runtime/LessonFrame.tsx";
+import type { LessonModule } from "../../content/runtime/load.ts";
 import type { BreadcrumbItem } from "../../ui/shell/Breadcrumb.tsx";
+import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
+import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 
-const mdxCache = new Map<string, Promise<{ default: MDXContent }>>();
+const mdxCache = new Map<string, Promise<LessonModule>>();
 
 /** One promise per lesson id, so a re-render never starts a second fetch. */
-function loadLessonMdx(id: string): Promise<{ default: MDXContent }> {
+function loadLessonMdx(id: string): Promise<LessonModule> {
   let pending = mdxCache.get(id);
   if (!pending) {
     const loader = loaders[id];
@@ -55,20 +59,28 @@ export function lessonBreadcrumb(
   ];
 }
 
+/** The not-found layout for a lesson id this build does not have (React escapes the id as text). */
+function UnknownLesson({ id }: { id: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  usePageTitle("Page not found", { heading });
+  return (
+    <main id="content" className="mx-auto w-full max-w-360 px-4 py-8 md:px-6 xl:px-8 xl:py-12">
+      <StatusPanel
+        headingLevel={1}
+        headingRef={heading}
+        heading={`No lesson called “${id}”`}
+        body="This build has no lesson with that id. It may still be a draft, or the link has a typo."
+        primary={{ label: "Browse the tracks", to: "/tracks" }}
+      />
+    </main>
+  );
+}
+
 export default function LessonPage() {
   const { lessonId = "" } = useParams();
   const lesson = findLesson(lessonId);
 
-  if (!lesson) {
-    return (
-      <main id="content" className="p-8">
-        <h1 className="text-display">{`No lesson called “${lessonId}”`}</h1>
-        <p className="mt-4 text-body">
-          This build has no lesson with that id. It may still be a draft, or the link has a typo.
-        </p>
-      </main>
-    );
-  }
+  if (!lesson) return <UnknownLesson id={lessonId} />;
 
   const { trackTitle, letter } = lessonPlace(lesson);
   const next = nextInStudyOrder(lesson.id, order, lessons);

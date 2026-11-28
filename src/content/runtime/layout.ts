@@ -67,9 +67,14 @@ export const LAYOUT: Readonly<Record<BuiltTemplate, TemplateLayout>> = {
   },
 };
 
+/** True for the four templates Phase 5 builds; the other three open in the concept frame. */
+export function isBuiltTemplate(template: LessonTemplate): template is BuiltTemplate {
+  return Object.hasOwn(LAYOUT, template);
+}
+
 /** Templates not built in Phase 5 render in the concept frame (05-UI-SPEC column spans table). */
 export function layoutFor(template: LessonTemplate): TemplateLayout {
-  return Object.hasOwn(LAYOUT, template) ? LAYOUT[template as BuiltTemplate] : LAYOUT.concept;
+  return isBuiltTemplate(template) ? LAYOUT[template] : LAYOUT.concept;
 }
 
 /** Interactions that ask a question: below 1280 px the learner reads the task first. */
