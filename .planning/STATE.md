@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-06-PLAN.md
-last_updated: "2026-11-28T16:37:54.413Z"
+stopped_at: Completed 05-05-PLAN.md
+last_updated: "2026-11-28T17:01:29.386Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 67631e4e294df243107e0494c6e11e9c761fe7da
+state_head: 8089991b8885bf4f89baae2c18cb6c725c50559e
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 63
+  completed_plans: 64
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 6 of 20
+Plan: 7 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -111,6 +111,7 @@ Progress: [█████░░░░░] 50%
 | Phase 5 P03 | 22min | 2 tasks | 44 files |
 | Phase 5 P04 | 25min | 3 tasks | 17 files |
 | Phase 05 P06 | 6min | 3 tasks | 22 files |
+| Phase 05 P05 | 17min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -201,6 +202,10 @@ Recent decisions affecting current work:
 - [Phase 5]: 05-04: required build job runs in the Playwright v1.65.1-noble container with 20-minute timeout; review:screens --fixtures previews dist-walker on 4175
 - [Phase 05]: 05-06: findCycles reports one cycle per DFS back edge, each once rotated to smallest id
 - [Phase 05]: 05-06: unknown-ids with an unknown track reports only the Track line and skips the chapter check
+- [Phase 05]: 05-05: a valid ?step= deep link focuses the step h2 on load; other loads focus the h1
+- [Phase 05]: 05-05: frame layout is literal class tables per template and screen kind (visual, question, text-only) in src/content/runtime/layout.ts
+- [Phase 05]: 05-05: interactions reveal the step CTA through LessonFrameContext.markStepDone; one accent fill per screen
+- [Phase 05]: 05-05: script-focused headings (tabIndex -1) draw no focus ring
 
 ### Pending Todos
 
@@ -230,6 +235,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T16:37:53.759Z
-Stopped at: Completed 05-06-PLAN.md
+Last session: 2026-11-28T17:01:28.818Z
+Stopped at: Completed 05-05-PLAN.md
 Resume file: None
