@@ -1,0 +1,1 @@
+content/_fixtures/invalid/shippable--unsupported/verification.json:11 shippable: Lesson “fx-invalid-shippable-unsupported” is marked shippable but has an unsupported claim “do-the-check/fact-1”. Fix the claim, then validate again.

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/shippable--model/verification.json:7 shippable: Lesson “fx-invalid-shippable-model” is marked shippable but has rule or stat claims but was not verified by Opus. Re-verify with Opus, then validate again.

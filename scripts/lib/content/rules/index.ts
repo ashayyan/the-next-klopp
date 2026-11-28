@@ -4,7 +4,7 @@
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
-import type { LessonSpec } from "../../../../src/schemas/lesson.ts";
+import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
@@ -16,6 +16,7 @@ import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
 import { prereqRules } from "./prereq.ts";
 import { safetyRules } from "./safety.ts";
+import { shippableRules } from "./shippable.ts";
 import { structureRules } from "./structure.ts";
 import { templateRules } from "./template.ts";
 import { wordsRules } from "./words.ts";
@@ -49,6 +50,21 @@ export interface LessonInput {
   fixture: boolean;
 }
 
+/** A lesson's verification.json (QA-01): `record` is `null` when the file is not valid JSON or breaks the schema. */
+export interface VerificationFile {
+  /** Repo-relative path, forward slashes. */
+  file: string;
+  text: string;
+  record: VerificationRecord | null;
+}
+
+/** content/whats-new.json (PLAT-02): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface WhatsNewInput {
+  file: string;
+  text: string;
+  data: WhatsNew | null;
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -72,6 +88,10 @@ export interface RuleContext {
    * `<dataset>/<version>` (data/<dataset>/<version>/manifest.json, git-ignored, never shipped).
    */
   localManifests: Record<string, unknown>;
+  /** verification.json per lesson folder (`LessonInput.dir`); `null` or no key when the folder has none. */
+  verification: Map<string, VerificationFile | null>;
+  /** content/whats-new.json, or `null` when absent. */
+  whatsNew: WhatsNewInput | null;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -89,6 +109,7 @@ export const RULES: readonly RuleEntry[] = [
   ...idsRules,
   ...prereqRules,
   ...templateRules,
+  ...shippableRules,
   ...claimsRules,
   ...dataRules,
   ...numbersRules,

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/shippable--stale/lesson.json:11 shippable: Lesson “fx-invalid-shippable-stale” is marked shippable but changed after it was verified. Re-verify, then validate again.

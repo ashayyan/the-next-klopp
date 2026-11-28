@@ -1,0 +1,1 @@
+content/_fixtures/invalid/shippable--self-verified/verification.json:6 shippable: Lesson “fx-invalid-shippable-self-verified” is marked shippable but was verified by its own author. Run the verifier sub-agent, then validate again.

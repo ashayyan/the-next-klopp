@@ -6,15 +6,26 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Root } from "mdast";
 import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
-import { lessonSchema } from "../../../src/schemas/lesson.ts";
+import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/schemas/lesson.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
 import { parseLesson } from "./parse.ts";
-import type { LessonInput, ParseError, RuleContext } from "./rules/index.ts";
+import type {
+  LessonInput,
+  ParseError,
+  RuleContext,
+  VerificationFile,
+  WhatsNewInput,
+} from "./rules/index.ts";
 import { extractSteps } from "./steps.ts";
 
 /** Validator test material: never part of a normal run (05-03). */
 export const INVALID_FIXTURES_DIR = "content/_fixtures/invalid";
+
+/** The verification record next to each lesson (QA-01, 05-13). */
+export const VERIFICATION_FILE = "verification.json";
+/** The What’s new feed (PLAT-02). */
+export const WHATS_NEW_PATH = "content/whats-new.json";
 
 function subdirs(abs: string): string[] {
   if (!existsSync(abs)) return [];
@@ -94,6 +105,43 @@ export function loadLesson(root: string, dir: string, fixture: boolean): LessonI
   };
 }
 
+/** A lesson folder’s verification.json, or `null` when it has none. */
+export function loadVerification(root: string, dir: string): VerificationFile | null {
+  const file = `${dir}/${VERIFICATION_FILE}`;
+  const text = readText(root, file);
+  if (text === null) return null;
+  let record: VerificationFile["record"] = null;
+  try {
+    const parsed = verificationSchema.safeParse(JSON.parse(text));
+    if (parsed.success) record = parsed.data;
+  } catch {
+    record = null;
+  }
+  return { file, text, record };
+}
+
+/** verification.json of every given lesson folder, keyed by folder. */
+export function loadVerifications(
+  root: string,
+  dirs: readonly string[],
+): Map<string, VerificationFile | null> {
+  return new Map(dirs.map((dir) => [dir, loadVerification(root, dir)]));
+}
+
+/** A What’s new feed (default content/whats-new.json), or `null` when the file is absent. */
+export function loadWhatsNew(root: string, rel: string = WHATS_NEW_PATH): WhatsNewInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  let data: WhatsNewInput["data"] = null;
+  try {
+    const parsed = whatsNewSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file: rel, text, data };
+}
+
 /**
  * Lesson folders under the root, in a stable order:
  * `content/tracks/<track>/<chapter>/<lesson>/` and `content/_fixtures/<lesson>/`
@@ -166,11 +214,20 @@ export function loadSharedInputs(root: string): RuleContext {
     interactions: INTERACTION_PROPS,
     publishedManifests: readPublishedManifests(root, catalog),
     localManifests: readLocalManifests(root, deny.success ? deny.data.localOnlyDatasets : []),
+    verification: new Map(),
+    whatsNew: loadWhatsNew(root),
   };
 }
 
 /** Every lesson of the tree plus the shared inputs. */
 export function loadContext(root: string): RuleContext {
   const lessons = discoverLessonDirs(root).map((l) => loadLesson(root, l.dir, l.fixture));
-  return { ...loadSharedInputs(root), lessons };
+  return {
+    ...loadSharedInputs(root),
+    lessons,
+    verification: loadVerifications(
+      root,
+      lessons.map((l) => l.dir),
+    ),
+  };
 }

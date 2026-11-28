@@ -1,10 +1,18 @@
 // The generic fixture test: every folder under content/_fixtures/invalid/ is one failing lesson
 // (or a set of lesson subfolders for a cross-lesson rule) plus expected.txt, the exact validator
-// output lines. A new rule needs only a new folder; this file needs no edit.
+// output lines. A folder may carry its own verification.json (next to each lesson) and
+// whats-new.json; without one the What’s new feed is empty. A new rule needs only a new folder.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { INVALID_FIXTURES_DIR, loadContext, loadLesson, loadSharedInputs } from "./context.ts";
+import {
+  INVALID_FIXTURES_DIR,
+  loadContext,
+  loadLesson,
+  loadSharedInputs,
+  loadVerifications,
+  loadWhatsNew,
+} from "./context.ts";
 import { parseLesson } from "./parse.ts";
 import { formatIssue, RULES, runRules } from "./rules/index.ts";
 import { extractSteps } from "./steps.ts";
@@ -41,9 +49,16 @@ describe("invalid fixtures", () => {
 
   for (const folder of folders) {
     it(`${folder} prints exactly expected.txt`, () => {
-      const lessons = lessonDirs(folder).map((dir) => loadLesson(ROOT, dir, true));
+      const dirs = lessonDirs(folder);
+      const lessons = dirs.map((dir) => loadLesson(ROOT, dir, true));
       expect(lessons.length).toBeGreaterThan(0);
-      const output = runRules({ ...shared, lessons }).map(formatIssue);
+      const verification = loadVerifications(ROOT, dirs);
+      const whatsNew = loadWhatsNew(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/whats-new.json`) ?? {
+        file: "content/whats-new.json",
+        text: "",
+        data: { schemaVersion: 1 as const, entries: [] },
+      };
+      const output = runRules({ ...shared, lessons, verification, whatsNew }).map(formatIssue);
       const expected = readFileSync(join(INVALID, folder, "expected.txt"), "utf8")
         .replace(/\r\n/g, "\n")
         .split("\n")

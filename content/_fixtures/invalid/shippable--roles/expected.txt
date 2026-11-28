@@ -1,0 +1,1 @@
+content/_fixtures/invalid/shippable--roles/lesson.json:13 shippable: Lesson “fx-invalid-shippable-roles” is marked shippable but has no roles or competencies. Add roles and competencies, then validate again.

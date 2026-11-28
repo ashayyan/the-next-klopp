@@ -1,0 +1,1 @@
+content/_fixtures/invalid/shippable--missing/lesson.json:11 shippable: Lesson “fx-invalid-shippable-missing” is marked shippable but has no verification.json. Run the verifier sub-agent, then validate again.
