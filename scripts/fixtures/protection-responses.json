@@ -1,0 +1,98 @@
+{
+  "note": "Synthetic recorded responses for the smoke:protection classifier. No real hostnames or account names.",
+  "cases": [
+    {
+      "name": "401 with a Vercel login page",
+      "response": {
+        "status": 401,
+        "headers": { "server": "Vercel", "content-type": "text/html; charset=utf-8" },
+        "body": "<!doctype html><html><head><title>Authentication Required</title></head><body>Log in to Vercel to continue</body></html>"
+      },
+      "expected": { "verdict": "PROTECTED", "reason": "401" }
+    },
+    {
+      "name": "403 forbidden",
+      "response": {
+        "status": 403,
+        "headers": { "server": "Vercel" },
+        "body": "Forbidden"
+      },
+      "expected": { "verdict": "PROTECTED", "reason": "403" }
+    },
+    {
+      "name": "307 to the Vercel SSO API",
+      "response": {
+        "status": 307,
+        "headers": {
+          "location": "https://vercel.com/sso-api?url=https%3A%2F%2Fexample-deployment.vercel.app%2F&title=the-next-klopp"
+        },
+        "body": ""
+      },
+      "expected": { "verdict": "PROTECTED", "reason": "redirect to Vercel login" }
+    },
+    {
+      "name": "302 to a subdomain of vercel.com",
+      "response": {
+        "status": 302,
+        "headers": { "Location": "https://login.vercel.com/authorize" },
+        "body": ""
+      },
+      "expected": { "verdict": "PROTECTED", "reason": "redirect to Vercel login" }
+    },
+    {
+      "name": "200 with the app fingerprint",
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "text/html; charset=utf-8" },
+        "body": "<!doctype html><html><head><meta name=\"application-name\" content=\"the-next-klopp\" /><title>The Next Klopp</title></head><body><div id=\"root\"></div></body></html>"
+      },
+      "expected": { "verdict": "PUBLIC", "reason": "the app page is served" }
+    },
+    {
+      "name": "401 whose body holds the fingerprint",
+      "response": {
+        "status": 401,
+        "headers": {},
+        "body": "<meta name=\"application-name\" content=\"the-next-klopp\">"
+      },
+      "expected": { "verdict": "PUBLIC", "reason": "the app page is served" }
+    },
+    {
+      "name": "200 without the fingerprint",
+      "response": {
+        "status": 200,
+        "headers": { "content-type": "text/html" },
+        "body": "<html><title>Some other site</title></html>"
+      },
+      "expected": { "verdict": "NOT PROVEN", "reason": "200" }
+    },
+    {
+      "name": "404 deployment not found",
+      "response": {
+        "status": 404,
+        "headers": { "x-vercel-error": "DEPLOYMENT_NOT_FOUND" },
+        "body": "The deployment could not be found on Vercel."
+      },
+      "expected": { "verdict": "NOT PROVEN", "reason": "404" }
+    },
+    {
+      "name": "500 server error",
+      "response": { "status": 500, "headers": {}, "body": "Internal Server Error" },
+      "expected": { "verdict": "NOT PROVEN", "reason": "500" }
+    },
+    {
+      "name": "redirect to a host that only ends with vercel.com",
+      "response": {
+        "status": 307,
+        "headers": { "location": "https://evilvercel.com/login" },
+        "body": ""
+      },
+      "expected": { "verdict": "NOT PROVEN", "reason": "307" }
+    },
+    {
+      "name": "redirect with a relative location",
+      "response": { "status": 308, "headers": { "location": "/login" }, "body": "" },
+      "expected": { "verdict": "NOT PROVEN", "reason": "308" }
+    }
+  ]
+}
