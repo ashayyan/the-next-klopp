@@ -28,8 +28,13 @@ export async function complete(
   }
   const slot = d.read.locator(SLOT);
   const radios = slot.getByRole("radio");
-  const labels = await radios.allTextContents();
-  const index = labels.findIndex((label) => label.trim() === key.answerLabel);
+  // A radio's text sits in its label, so find the answer by accessible name, then by position.
+  const answer = await slot
+    .getByRole("radio", { name: key.answerLabel, exact: true })
+    .elementHandle();
+  const index = answer
+    ? await radios.evaluateAll((els, el) => els.indexOf(el as HTMLElement), answer)
+    : -1;
   if (index < 0) throw new Error(`quiz-choice: no option labelled “${key.answerLabel}”`);
   await d.tabTo(radios.first());
   if (index === 0) await d.press("Space");
