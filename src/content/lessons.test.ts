@@ -19,8 +19,8 @@ describe("content accessors", () => {
     expect(trackById("t99-none")).toBeUndefined();
   });
 
-  it("lists the fixture lesson in its chapter and in the study order", () => {
-    expect(lessonsInChapter("t01-the-game", "part-a").map((l) => l.id)).toContain(
+  it("keeps the fixture lesson out of its chapter but in the study order", () => {
+    expect(lessonsInChapter("t01-the-game", "part-a").map((l) => l.id)).not.toContain(
       "fx-a-goal-in-ten-actions",
     );
     expect(order).toContain("fx-a-goal-in-ten-actions");

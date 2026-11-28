@@ -1,0 +1,64 @@
+// Pure helpers for the browse pages (05-17): which lessons count toward a track or part, the
+// "New" window and the What's new date. They take the build data as arguments, so the pages pass
+// what `src/content/lessons.ts` holds and the unit tests pass a small made-up build.
+// A fixture lesson never counts toward a track or part; it appears only in the Tracks page's
+// "Test fixtures" group, in the fixtures build.
+import type { CurriculumPart, CurriculumTrack } from "./lessons.ts";
+
+/** The fields of a lesson the browse pages read. */
+export interface BrowseLesson {
+  id: string;
+  title: string;
+  track: string;
+  chapter: string;
+  durationMin: number;
+  status: string;
+  fixture: boolean;
+}
+
+/** Lessons of the real curriculum in this build (fixtures left out). */
+export function studyLessons<L extends BrowseLesson>(lessons: readonly L[]): L[] {
+  return lessons.filter((lesson) => !lesson.fixture);
+}
+
+/** Fixture lessons in this build (empty outside the fixtures build). */
+export function fixtureLessons<L extends BrowseLesson>(lessons: readonly L[]): L[] {
+  return lessons.filter((lesson) => lesson.fixture);
+}
+
+/** How many lessons a track has in this build. */
+export function trackLessonCount(lessons: readonly BrowseLesson[], trackId: string): number {
+  return studyLessons(lessons).filter((lesson) => lesson.track === trackId).length;
+}
+
+/** How many lessons a part (chapter) has in this build. */
+export function chapterLessonCount(
+  lessons: readonly BrowseLesson[],
+  trackId: string,
+  chapter: string,
+): number {
+  return studyLessons(lessons).filter(
+    (lesson) => lesson.track === trackId && lesson.chapter === chapter,
+  ).length;
+}
+
+/** The track with this id, or `undefined`. The id is only compared, never used as a path. */
+export function findTrack(
+  tracks: readonly CurriculumTrack[],
+  id: string | undefined,
+): CurriculumTrack | undefined {
+  return tracks.find((track) => track.id === id);
+}
+
+/** The part of a track with this chapter id, or `undefined`. */
+export function findPart(
+  track: CurriculumTrack,
+  chapter: string | undefined,
+): CurriculumPart | undefined {
+  return track.parts.find((part) => part.chapter === chapter);
+}
+
+/** Concepts across all parts of a track. */
+export function trackConceptCount(track: CurriculumTrack): number {
+  return track.parts.reduce((sum, part) => sum + part.conceptCount, 0);
+}

@@ -7,6 +7,7 @@ describe("buildRoutes", () => {
     expect(paths).toEqual([
       "/",
       "/learn/:lessonId",
+      "/tracks",
       "/dev",
       "/dev/pitch",
       "/dev/review-fixture",
@@ -20,7 +21,7 @@ describe("buildRoutes", () => {
 
   it("leaves /dev out of the study build", () => {
     const paths = buildRoutes({ includeDev: false }).map((route) => route.path);
-    expect(paths).toEqual(["/", "/learn/:lessonId", "*"]);
+    expect(paths).toEqual(["/", "/learn/:lessonId", "/tracks", "*"]);
   });
 
   it("resolves every lazy route to a component function", async () => {

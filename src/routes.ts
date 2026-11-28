@@ -10,7 +10,7 @@ export interface BuildRoutesOptions {
 // at build time in virtual:tnk-lessons), `/dev`, `/dev/pitch`, `/dev/review-fixture`,
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
-// `/tracks/:trackId/:chapterId` and `/whats-new` arrive with 05-17; `/review` with Phase 6.
+// `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/review` arrives with Phase 6.
 // Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
 // error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
@@ -25,6 +25,12 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
       path: "/learn/:lessonId",
       lazy: async () => ({
         Component: (await import("./routes/learn/LessonPage.tsx")).default,
+      }),
+    },
+    {
+      path: "/tracks",
+      lazy: async () => ({
+        Component: (await import("./routes/tracks/TracksPage.tsx")).default,
       }),
     },
   ];

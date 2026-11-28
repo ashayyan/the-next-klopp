@@ -52,11 +52,11 @@ export function trackById(id: string): CurriculumTrack | undefined {
   return curriculum.tracks.find((track) => track.id === id);
 }
 
-/** Included lessons of one chapter, in study order. */
+/** Included lessons of one chapter, in study order. Fixture lessons never count toward a chapter. */
 export function lessonsInChapter(trackId: string, chapter: string): LessonEntry[] {
   const position = new Map(order.map((id, i) => [id, i]));
   return lessons
-    .filter((lesson) => lesson.track === trackId && lesson.chapter === chapter)
+    .filter((lesson) => !lesson.fixture && lesson.track === trackId && lesson.chapter === chapter)
     .sort(
       (a, b) =>
         (position.get(a.id) ?? Number.POSITIVE_INFINITY) -
