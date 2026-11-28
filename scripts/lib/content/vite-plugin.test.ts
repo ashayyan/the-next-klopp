@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LessonSpec } from "../../../src/schemas/lesson.ts";
 import {
+  announcedOnly,
   buildDatasets,
   buildModuleData,
   DATA_FILES,
@@ -173,6 +174,26 @@ describe("readDataFiles", () => {
       JSON.stringify({ schemaVersion: 1, entries: [{ date: "soon" }] }),
     );
     expect(() => readDataFiles(base)).toThrow(/^\/content\/whats-new\.json: \/entries\/0\//);
+  });
+
+  it("drops What's new entries whose lessons are all left out of the build (WR-09)", () => {
+    const repo = join(import.meta.dirname, "..", "..", "..");
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
+    const entry = (lessonIds: string[]) => ({
+      date: "2026-11-28",
+      title: "T",
+      summary: "S",
+      lessonIds,
+    });
+    const feed = {
+      schemaVersion: 1 as const,
+      entries: [entry([]), entry(["fx-pitch-tools"]), entry(["fx-a-goal-in-ten-actions"])],
+    };
+    expect(announcedOnly(feed, included).entries.map((e) => e.lessonIds)).toEqual([
+      [],
+      ["fx-pitch-tools"],
+    ]);
+    expect(announcedOnly(feed, []).entries.map((e) => e.lessonIds)).toEqual([[]]);
   });
 
   it("reads the real repo files and builds data for the fixture only", () => {

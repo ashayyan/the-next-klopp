@@ -1,0 +1,1 @@
+content/_fixtures/invalid/whats-new--unshipped/whats-new.json:8 whats-new: content/whats-new.json lists “fx-invalid-whats-new-unshipped”, which is draft, not shipped. Add the entry when the lesson ships.

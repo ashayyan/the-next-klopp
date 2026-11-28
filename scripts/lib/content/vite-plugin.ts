@@ -253,6 +253,21 @@ export function readLessonClaims(
 }
 
 /** The curriculum facts for the included lessons only (threat T-05-17). */
+/**
+ * The What's new feed without entries about lessons this build leaves out (WR-09): an entry that
+ * names lessons, none of them included, would announce content that is not there. An entry with
+ * no lesson ids (an app note) always stays.
+ */
+export function announcedOnly(feed: WhatsNew, included: readonly DiscoveredLesson[]): WhatsNew {
+  const ids = new Set(included.map((l) => l.spec.id));
+  return {
+    ...feed,
+    entries: feed.entries.filter(
+      (e) => e.lessonIds.length === 0 || e.lessonIds.some((id) => ids.has(id)),
+    ),
+  };
+}
+
 export function buildModuleData(
   files: DataFiles,
   included: readonly DiscoveredLesson[],
@@ -281,7 +296,7 @@ export function buildModuleData(
     ]),
     conceptSummaries: buildConceptSummaries(files.conceptMap, specs),
     order: studyOrder(files.conceptMap, specs),
-    whatsNew: files.whatsNew,
+    whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
   };
 }

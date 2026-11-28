@@ -1,6 +1,6 @@
 // What's new (PLAT-02, 05-CONTEXT "What's new source?"): a shipped lesson is always announced, so
 // a `shipped` lesson that no content/whats-new.json entry lists fails, and an entry that lists an
-// id which is not a lesson fails too. The feed-wide check runs once, with the first lesson of the
+// id which is not a shipped study lesson (unknown, a draft, a fixture) fails too. The feed-wide check runs once, with the first lesson of the
 // run, so a bad id is reported a single time. Messages follow the 05-13 plan copy.
 // Erasable TypeScript only.
 import { lineIn } from "./ids.ts";
@@ -32,18 +32,26 @@ function whatsNew(lesson: LessonInput, ctx: RuleContext): Issue[] {
     });
     return issues;
   }
-  const lessonIds = new Set(ctx.lessons.map((l) => l.spec?.id).filter((id) => id !== undefined));
+  const byId = new Map<string, LessonInput>();
+  for (const l of ctx.lessons) if (l.spec && !byId.has(l.spec.id)) byId.set(l.spec.id, l);
   const reported = new Set<string>();
   for (const entry of feed.data.entries) {
     for (const id of entry.lessonIds) {
-      if (lessonIds.has(id) || reported.has(id)) continue;
+      if (reported.has(id)) continue;
+      const listed = byId.get(id);
+      // Only a shipped study lesson may be announced: an entry for a draft or a fixture would ship
+      // its title and summary in the study build for content that is not there (WR-09).
+      const message =
+        listed === undefined
+          ? `content/whats-new.json lists “${id}”, which is not a lesson. Fix the id.`
+          : listed.spec?.status !== "shipped"
+            ? `content/whats-new.json lists “${id}”, which is ${listed.spec?.status ?? "not valid"}, not shipped. Add the entry when the lesson ships.`
+            : listed.fixture
+              ? `content/whats-new.json lists “${id}”, which is a fixture lesson. Announce study lessons only.`
+              : null;
+      if (message === null) continue;
       reported.add(id);
-      issues.push({
-        file: feed.file,
-        line: lineIn(feed.text, id),
-        ruleId: "whats-new",
-        message: `content/whats-new.json lists “${id}”, which is not a lesson. Fix the id.`,
-      });
+      issues.push({ file: feed.file, line: lineIn(feed.text, id), ruleId: "whats-new", message });
     }
   }
   return issues;

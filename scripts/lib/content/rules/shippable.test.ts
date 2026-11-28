@@ -133,6 +133,7 @@ describe("whats-new", () => {
   const rule = RULES.filter((r) => r.id === "whats-new");
   const shipped: LessonInput = {
     ...base,
+    fixture: false,
     spec: { ...(base.spec as LessonSpec), status: "shipped" },
   };
   const feed = (lessonIds: string[][]) => {
@@ -170,6 +171,20 @@ describe("whats-new", () => {
     };
     expect(run([base, other], feed([["fx-nope"], ["fx-nope"]]))).toEqual([
       expect.stringContaining("lists “fx-nope”, which is not a lesson"),
+    ]);
+  });
+
+  it("fails an entry for a draft or a fixture lesson (WR-09)", () => {
+    const draft: LessonInput = {
+      ...shipped,
+      spec: { ...(base.spec as LessonSpec), status: "draft" },
+    };
+    expect(run([draft], feed([["fx-invalid-shippable-unsupported"]]))).toEqual([
+      expect.stringContaining("which is draft, not shipped"),
+    ]);
+    const fixture: LessonInput = { ...shipped, fixture: true };
+    expect(run([fixture], feed([["fx-invalid-shippable-unsupported"]]))).toEqual([
+      expect.stringContaining("which is a fixture lesson"),
     ]);
   });
 
