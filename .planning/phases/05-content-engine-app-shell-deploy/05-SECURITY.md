@@ -152,3 +152,7 @@ Checks run during the audit (read-only, no Vercel command, port 5173 not used):
 - [x] `status: verified` set in frontmatter
 
 **Approval:** verified 2026-11-29
+
+## Post-audit fixes
+
+- 2026-11-29 `cd26f15`: W-5 fixed (`vercel.json` `installCommand: "npm ci"`) and W-6 fixed (`@dnd-kit/dom` 0.5.3 declared, same locked version).
