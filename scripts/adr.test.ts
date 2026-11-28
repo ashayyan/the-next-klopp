@@ -74,6 +74,7 @@ const required: Array<[string, string[]]> = [
     ],
   ],
   ["0011", ["MDX", "lesson.json", "virtual:tnk-lessons"]],
+  ["0012", ["Inkworks", "One driver value", "floodlit"]],
 ];
 
 describe("ADR coverage", () => {

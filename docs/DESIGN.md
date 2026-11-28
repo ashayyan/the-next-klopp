@@ -947,6 +947,7 @@ The headless parts (dialog, popover, tooltip, tabs, switch, slider, toggle group
 
 These rules hold for every entry below:
 
+- From Phase 6 on, every moving visual follows the Inkworks method (ADR 0012): one driver value, step and scrub and slow motion, honest phases, one meaning per colour, numbered callouts that never pile up, show the inside, real behaviour with flagged rounding, 3D only where needed. The floodlit look and these tokens stay.
 - Each component is registered with a props schema, an accessibility fallback and a test oracle before a lesson may use it (Phase 5).
 - Anything drawn on a pitch uses the Pitch Standard (section 4) and its legend.
 - Anything that moves runs on the scene clock and never moves before the learner presses Play.
@@ -1522,7 +1523,7 @@ Shared rules for every template:
 
 ## 7. Data-viz standards
 
-This section covers brief section 9.7 (chart choice, axis and label rules, annotation style and uncertainty display). Charts follow the same rules as the pitch: one idea, labels next to the marks, nothing that relies on colour alone.
+This section covers brief section 9.7 (chart choice, axis and label rules, annotation style and uncertainty display). Charts follow the same rules as the pitch: one idea, labels next to the marks, nothing that relies on colour alone. A chart beside a moving visual shares its driver value and its phase colours, and scrubbing either one moves both (ADR 0012).
 
 ### Form choice
 

@@ -4,10 +4,10 @@ current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
 stopped_at: Completed 05-12-PLAN.md
-last_updated: "2026-11-28T19:19:43.286Z"
+last_updated: "2026-11-28T19:21:07.607Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 02a5b21727ae014164e0360ff046ca64f26a1dee
+state_head: 97e54e51874b5362dea7eb7ffb21ba7163f89024
 progress:
   total_phases: 8
   completed_phases: 4
@@ -231,6 +231,7 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-11: The frame shows the step CTA when an interaction cannot render; the slot error boundary marks the step done when it throws
 - [Phase 5]: 05-17: fixture lessons never count toward a track or part; browse helpers are pure in src/content/browse.ts so page tests mock only build data
 - [Phase 5]: 05-12: all four new interactions place their notation through one shared SceneLegend (lesson frame legend slot); converter-probe uses fallback same; a second fixture lesson fx-pitch-tools covers the pitch interactions without editing the walker spec
+- [Phase 5]: ADR 0012: Inkworks method (one driver value, step/scrub/slow, honest phases, one meaning per colour, numbered callouts, show the inside, real behaviour, 3D only where needed) for every visual from Phase 6 on, floodlit look kept (learner choice)
 
 ### Pending Todos
 

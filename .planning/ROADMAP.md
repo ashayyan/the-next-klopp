@@ -282,6 +282,8 @@ Plans:
 **Checkpoint**: learner logs into Vercel and `gh` themselves; Claude never handles their passwords.
 **Research flag**: needs deeper research on Vercel plan availability for the "All Deployments" protection scope (verify in the dashboard, then with `curl -I`).
 
+**Cross-cutting constraint (Phases 6–8, ADR 0012, learner choice 2026-11-28):** every visual explainer, pitch scene, chart and interaction follows the Inkworks method in the floodlit look: one driver value; step, scrub and slow motion; honest phases; one meaning per colour; numbered callouts that never pile up; show the inside; real behaviour with flagged rounding; 3D (Inkworks kit) only where a lesson needs it. Planning, plan checks, UI review and `review:screens` check against it.
+
 ### Phase 6: Learner Experience & Progress
 **Goal:** As a learner with ADHD, I want a lesson runtime that guides me through the Lesson Loop and a quiet, honest progress system, so that I can study at any energy level without guilt or pressure.
 **Mode:** mvp
