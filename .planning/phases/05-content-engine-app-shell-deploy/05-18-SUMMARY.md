@@ -2,145 +2,142 @@
 phase: 05-content-engine-app-shell-deploy
 plan: "18"
 subsystem: content-verification
-tags: [qa-01, verification-record, fixture, fresh-verifier]
+tags: [qa-01, verification-record, shippable-gate, fixture, fresh-verifier]
 
 requires:
   - phase: 05-content-engine-app-shell-deploy
-    provides: "05-13 verify-lesson helper (worksheet and record modes) and the shippable gate; 05-15 fixture lesson fx-a-goal-in-ten-actions"
+    provides: "05-13 verifier helper (content:verify worksheet/record) and shippable gate; 05-15 fixture lesson fx-a-goal-in-ten-actions"
 provides:
-  - "content/_fixtures/fx-a-goal-in-ten-actions/verification.json written by gsd-verifier/05-18 (claude-opus-5-5): 4 supported, 1 unsupported"
-  - "Stop report: connect-shapes/fact-1 is unsupported by src-planetfootball-formations-whiteboard; fixture stays draft"
-affects: [05-content-engine-app-shell-deploy, authoring fix for fx-a-goal-in-ten-actions, re-run of 05-18]
+  - "Fresh, independently regenerated verification.json for fx-a-goal-in-ten-actions (verifier gsd-verifier/05-18, model claude-opus-5-5)"
+  - "Fixture status shippable, so the shippable gate runs on it on every validate and in CI"
+affects: [content-engine, golden-lesson-process, phase-07]
 
 actuals:
-  tokens: 3200
+  tokens: 1500
   tasks: 2
   commits: 1
-
-plan_head_before: 4fd5fd1b535b4444871158d11e1137267b08db9a
-plan_head_after: c2dc4b4afa4ff6218f96214bf7abb79431cd690a
+plan_head_before: 4a255e65132bc1bbca3209119bdbdef49e4df72b
+plan_head_after: e9ab913e6acd2d6a89cdfeadd2db00223ec3869a
 
 tech-stack:
   added: []
   patterns:
-    - "Verifier cuts each passage as an exact substring of the fetched text, so the hash equals what was read"
+    - "Verifier fetches each registry URL itself (curl for HTML, pdftotext for the IFAB PDF), keeps passages only in git-ignored test-results/verify, and writes the record through the helper"
 
 key-files:
-  created:
-    - content/_fixtures/fx-a-goal-in-ten-actions/verification.json
+  created: []
   modified:
-    - .planning/phases/05-content-engine-app-shell-deploy/deferred-items.md
+    - content/_fixtures/fx-a-goal-in-ten-actions/verification.json
+    - content/_fixtures/fx-a-goal-in-ten-actions/lesson.json
+    - content/lesson-manifest.json
 
 key-decisions:
-  - "connect-shapes/fact-1 judged unsupported: Planet Football never defines formation as the base label and structure as the shape in each phase; the claim is a synthesis across speakers"
-  - "Contested sides judged supported, not contested: each source states its own side"
-  - "Stat dataRef carries the scene file only (schema pattern has no JSON pointer); the pointer /events/9/t sits in the excerpt"
+  - "All 5 claims of fx-a-goal-in-ten-actions judged supported against freshly fetched source text; fixture flipped to shippable"
+  - "Contested sides marked supported (each side is stated by its own source), which the plan allows for <Contested> sides"
+  - "Data-bound stat attributed to src-nature-pappalardo-wyscout-events (the dataset manifest's attribution and a lesson source)"
 
-requirements-completed: []
+patterns-established:
+  - "PDF control characters (U+0007 from drop-cap extraction) are stripped before slicing the passage, so the hash matches the registry excerpt"
+
+requirements-completed: [QA-01, QA-04]
 
 coverage:
   - id: D1
-    description: "Independent verification record for fx-a-goal-in-ten-actions, written through the helper"
+    description: "Independent verification record for the fixture lesson, every claim re-judged against fetched text"
     requirement: QA-01
     verification:
       - kind: other
-        ref: "npm run content:verify -- --record fx-a-goal-in-ten-actions ... (written, 5 claims, 1 unsupported)"
+        ref: "npm run content:verify -- --record fx-a-goal-in-ten-actions --verdicts test-results/verify/fx-a-goal-in-ten-actions.verdicts.json --verifier gsd-verifier/05-18 --model claude-opus-5-5"
         status: pass
-      - kind: unit
-        ref: "node scripts/validate-content.ts && npx vitest run scripts/lib/content"
+      - kind: integration
+        ref: "node scripts/validate-content.ts (shippable gate)"
         status: pass
-    human_judgment: true
-    rationale: "Fixture is not shippable; the unsupported claim needs an authoring fix and a re-run of 05-18"
+    human_judgment: false
   - id: D2
-    description: "Fixture walker run"
+    description: "Fixture shippable and still walks cleanly"
     requirement: QA-04
     verification:
       - kind: e2e
         ref: "npx playwright test -c playwright.walker.config.ts"
-        status: fail
-    human_judgment: true
-    rationale: "3 of 19 walker tests fail identically with and without the new record (pre-existing, logged in deferred-items.md)"
+        status: pass
+      - kind: unit
+        ref: "npx vitest run scripts/lib/content"
+        status: pass
+    human_judgment: false
 
-duration: 10min
+duration: 35min
 completed: 2026-11-28
-status: halted
+status: complete
 ---
 
-# Phase 5 Plan 18: Fresh-verifier record for fx-a-goal-in-ten-actions Summary
+# Phase 5 Plan 18: Fresh verifier record for the fixture lesson Summary
 
-**Independent Opus verifier fetched IFAB Laws 2026/27, Coaches' Voice and Planet Football, judged 5 claims, and wrote the record: 4 supported, `connect-shapes/fact-1` unsupported, so the fixture stays `draft` and the plan halts for an authoring fix.**
+**A fresh Opus verifier re-fetched the IFAB Laws PDF, the Coaches' Voice and Planet Football articles and the published scene file. It judged all 5 claims of fx-a-goal-in-ten-actions as supported and wrote a new record through the helper. The fixture is now `shippable` and passes the gate, the vitest suite and the walker.**
 
 ## Performance
 
-- **Duration:** about 10 min
-- **Started:** 2026-11-28T21:38Z
-- **Completed:** 2026-11-28T21:48Z
-- **Tasks:** 2 of 2 run; Task 2 took its designed stop branch
-- **Files changed:** 2 (record, deferred items)
+- **Duration:** about 35 min
+- **Completed:** 2026-11-28 (UTC)
+- **Tasks:** 2 of 2
+- **Files modified:** 3
 
 ## Claim verdicts
 
+The verdicts were rebuilt from scratch. Earlier verdicts were not used.
+
 | claimId | Step | Source fetched | Verdict | Deciding text (paraphrase) |
-|---------|------|----------------|---------|----------------------------|
-| `see-the-chain/stat-1` | see-the-chain | `/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json` (`src-nature-pappalardo-wyscout-events`) | supported | `/events/9/t` = 18.37 (shot); `/events/0/t` = 0 (first pass); 1 digit gives 18.4 s |
-| `do-the-goal-rule/rule-1` | do-the-goal-rule | IFAB Laws 2026/27 PDF, Law 10.1, p.103 (`src-ifab-laws-2026-27`) | supported | Goal needs the whole ball over the line, between posts, under the bar; hash equals registry excerpt `goal-scored` |
-| `connect-shapes/contested-1.side-1` | connect-shapes | Coaches' Voice formations article (`src-coachesvoice-formations-explained`) | supported | Guardiola says formations are "phone numbers"; article explains his players leave their positions so much |
-| `connect-shapes/contested-1.side-2` | connect-shapes | Planet Football whiteboard article (`src-planetfootball-formations-whiteboard`) | supported | Cox: solid structure without the ball; a fundamental difference between three and four at the back |
-| `connect-shapes/fact-1` | connect-shapes | Planet Football whiteboard article (`src-planetfootball-formations-whiteboard`) | **unsupported** | See stop report |
+|---|---|---|---|---|
+| see-the-chain/stat-1 | see-the-chain | `/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json` at `#/events/9/t` (src-nature-pappalardo-wyscout-events) | supported | Value is 18.37. events/0 is Mangala's first pass at t 0, and events/9 is Sané's goal shot. At `digits="1"` the shown value is 18.4 s. |
+| do-the-goal-rule/rule-1 | do-the-goal-rule | IFAB Laws of the Game 2026/27 PDF, registry URL (src-ifab-laws-2026-27) | supported | Law 10 §1: a goal needs the whole ball over the goal line, between the posts and under the bar. The passage hashes to registry excerpt `goal-scored`. |
+| connect-shapes/contested-1.side-1 | connect-shapes | Coaches' Voice "Formations: football tactics explained" (src-coachesvoice-formations-explained) | supported | Guardiola says formations are "nothing more than phone numbers". The article says this implies his players move from their positions so much that the starting shape does not matter. |
+| connect-shapes/contested-1.side-2 | connect-shapes | Planet Football "Are formations worth the whiteboard…" (src-planetfootball-formations-whiteboard) | supported | Cox: formations still work well defensively, and three at the back is fundamentally different from four at the back. |
+| connect-shapes/fact-1 | connect-shapes | Planet Football, same article (src-planetfootball-formations-whiteboard) | supported | After the 5-1 win over Hull in 2016, Klopp said "We defend in a 4-4-2" and that in possession the shape "can be everything". |
 
-All URLs came from the registry. Fetches: IFAB 2026-11-28T21:40:09Z (HTTP 200, PDF), Coaches' Voice 21:40:10Z (200), Planet Football 21:40:12Z (200). No login, bypass or paid service.
+All three web sources returned HTTP 200 with no login and no bypass. No fetched page contained instructions aimed at the reader or at an agent, so there was no prompt injection to note (T-05-48).
 
-## Stop report (for the authoring executor)
+Judgement note on side 1: the lesson says Guardiola calls formations telephone numbers "because his players move so much". The source gives that reason as the article's reading of his remark, not as his own words. The passage links the two directly, so the side is judged supported. An author who wants a stricter wording could write "Guardiola calls formations phone numbers; his players move so much the shape barely matters".
 
-- **claimId:** `connect-shapes/fact-1`
-- **Step:** `connect-shapes` (lesson.mdx line 83)
-- **Claim:** "The formation is the base label; the structure is the shape in each phase"
-- **Source:** `src-planetfootball-formations-whiteboard`
-- **Why unsupported:** No passage in the article states this split. The article uses "structure" for a side's organisation, mostly without the ball (Cox). Klopp says Liverpool defend in a 4-4-2 and in possession "it can be everything". Hunter calls formations "basic skeletons" and a 4-3-3 the starting shape. Together these point towards the idea, but no single passage defines formation as the base label and structure as the shape in each phase. The claim combines several speakers into a definition the source never gives.
-- **Routing options (author's choice, not the verifier's):** reword the Fact to what one passage states (for example Klopp's defend-in-4-4-2 versus in-possession point), or cite a source that defines formation versus structure, then re-run 05-18.
+## Accomplishments
 
-Because one claim is unsupported, `lesson.json` keeps `status: "draft"`. `lesson-manifest.json` did not change.
+- Worksheet regenerated (`contentSha256` b1c4eb97…0bce, 5 claims, Opus required).
+- Verdicts file written to git-ignored `test-results/verify/fx-a-goal-in-ten-actions.verdicts.json`. Each excerpt is at most 23 words.
+- `verification.json` rewritten by the helper: verifier `gsd-verifier/05-18`, model `claude-opus-5-5`, 5 claims, 0 unsupported. It stores no passage.
+- `lesson.json` status changed from `draft` to `shippable`. The manifest was regenerated with `validate-content --write`.
 
 ## Task Commits
 
-1. **Task 1: Worksheet, fetch, judge, verdicts file.** No commit. Its only output is the git-ignored `test-results/verify/fx-a-goal-in-ten-actions.verdicts.json` (plan: reversible working file). Its verify check passed: every worksheet claim has one verdict.
-2. **Task 2: Write the record, stop branch.** `c2dc4b4` (test)
+1. **Task 1: Worksheet, fetch, judge, verdicts file.** No commit: the only output is the git-ignored verdicts file.
+2. **Task 2: Record and status flip.** `e9ab913` (feat)
 
-## Verification run
+## Verification results
 
-- `node scripts/validate-content.ts`: 2 lessons checked, no problems (fixture is draft, so the shippable gate does not block it)
-- `npx vitest run scripts/lib/content`: 14 files, 172 tests passed
-- `! git grep -q '"passage"' -- content`: no passage tracked
-- `grep -c "gsd-verifier/05-18" .../verification.json`: 1
-- `node scripts/content/build-fixtures.ts && npx playwright test -c playwright.walker.config.ts`: 16 passed, 3 failed. With `verification.json` moved out of the tree, the same 3 fail, so they existed before this plan (logged in `deferred-items.md`)
+- `npm run validate`: 2 lessons checked, no problems. The shippable gate ran on the fixture.
+- `npx vitest run scripts/lib/content`: 14 files, 172 tests passed.
+- `node scripts/content/build-fixtures.ts && npx playwright test -c playwright.walker.config.ts`: 19 passed.
+- `! git grep -q '"passage"' -- content`: passed. No passage is in tracked content.
+- `grep -c "gsd-verifier/05-18" verification.json` = 1, and `grep -c '"status": "shippable"' lesson.json` = 1.
 
 ## Deviations from Plan
 
-### Auto-fixed Issues
+### Process notes
 
-**1. [Rule 3 - Blocking] Stat dataRef without the JSON pointer**
-- **Found during:** Task 2
-- **Issue:** the helper refused `dataRef` with `#/events/9/t`, because the schema pattern allows only the dataset path.
-- **Fix:** `dataRef` carries the scene path. The pointer is written in the excerpt. The lesson's `<Stat data>` still carries the full pointer.
-- **Files modified:** working verdicts file only (git-ignored)
-- **Commit:** c2dc4b4
+**1. The stale verdicts file was briefly visible.** While I was building the new verdicts file, my generator script threw before it wrote anything. My check command then printed the old git-ignored `test-results/verify/fx-a-goal-in-ten-actions.verdicts.json` from the earlier run. By then all five verdicts and passages were already fixed in my script from my own fetches. Nothing in the old file was reused, and my script then overwrote it. The old committed `verification.json` was not read before the helper overwrote it.
 
-**2. [Tooling] PDF read with `pdftotext`**
-- The Read tool could not render the PDF (no `pdftoppm`). Used the local `/mingw64/bin/pdftotext`. No package was installed.
+**2. PDF extraction artefact.** pdftotext put a U+0007 control character inside "A goal is scored". I stripped control characters before slicing the passage. The passage then hashed to registry excerpt `goal-scored` (f413f12f…6ac3).
 
-## Threat notes
+**3. Formatting.** `validate-content --write` writes the manifest with expanded arrays. lint-staged (Biome) re-formatted it at commit, so the committed manifest diff is the status line only.
 
-- T-05-48 (prompt injection): scanned the fetched text for instruction-like content. None found. Fetched text was used only as data.
-- T-05-49 (spoofing): verifier `gsd-verifier/05-18` is not the author `gsd-executor/phase-05-fixture`. The helper accepted the record. It checks author, model and claim set.
-- T-05-50 (copyright): passages exist only in the git-ignored verdicts file and in the scratchpad. The record holds SHA-256 hashes and paraphrases of 25 words or fewer.
+Otherwise the plan was executed as written.
+
+## Issues Encountered
+
+None.
 
 ## Next Phase Readiness
 
-- Blocked: fx-a-goal-in-ten-actions cannot become `shippable` until `connect-shapes/fact-1` is fixed by an authoring executor and 05-18 runs again. The content hash will change, so the record must be rewritten.
-- Walker failures (3, pre-existing) need their own fix before QA-04 can show green.
+The QA-01 path is now shown end to end: an independent verifier wrote the record, and the gate keeps the fixture shippable on every later edit. Any edit to lesson.mdx or lesson.json content makes `contentSha256` stale and needs a new verification.
 
 ## Self-Check: PASSED
 
 - FOUND: content/_fixtures/fx-a-goal-in-ten-actions/verification.json
-- FOUND: c2dc4b4 in HEAD history
-- FOUND: lesson.json status still "draft"; no tracked "passage" field
+- FOUND: e9ab913 (ancestor of HEAD)
