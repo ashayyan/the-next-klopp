@@ -58,6 +58,19 @@ export function findPart(
   return track.parts.find((part) => part.chapter === chapter);
 }
 
+/**
+ * True while the part has concepts no listed lesson covers yet (IN-11). Counts the union of the
+ * lessons' concepts, not the lessons: one lesson may teach several concepts of its part (the
+ * validator keeps every concept of a lesson in the lesson's own part).
+ */
+export function partHasMoreToCome(
+  part: Pick<CurriculumPart, "conceptCount">,
+  rows: readonly { concepts: readonly string[] }[],
+): boolean {
+  const covered = new Set(rows.flatMap((lesson) => lesson.concepts));
+  return part.conceptCount > covered.size;
+}
+
 /** Concepts across all parts of a track. */
 export function trackConceptCount(track: CurriculumTrack): number {
   return track.parts.reduce((sum, part) => sum + part.conceptCount, 0);

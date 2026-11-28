@@ -294,19 +294,20 @@ describe("ChapterPage", () => {
     expect(at("t00-start-here", "part-a")).toContain(">Draft</span>");
   });
 
-  it("closes the list with the more-coming line only when concepts outnumber lessons", () => {
+  it("closes the list with the more-coming line only while some concept has no lesson", () => {
     expect(at("t00-start-here", "part-a")).toContain("More lessons in this part are coming next.");
-    state.curriculum = {
-      tracks: [
-        {
-          id: "t00-start-here",
-          number: 0,
-          title: "Start here",
-          parts: [part("A", 2), part("B", 2)],
-        },
-      ],
-    };
+    // IN-11: two lessons that cover all three concepts of the part leave nothing to come.
+    state.lessons = [
+      lesson("what-is-football", "t00-start-here", "part-a", { concepts: ["c1", "c2"] }),
+      lesson("the-pitch", "t00-start-here", "part-a", { concepts: ["c3"] }),
+    ];
     expect(at("t00-start-here", "part-a")).not.toContain("More lessons in this part");
+    // Two lessons, but only two of the three concepts covered: more is still coming.
+    state.lessons = [
+      lesson("what-is-football", "t00-start-here", "part-a", { concepts: ["c1"] }),
+      lesson("the-pitch", "t00-start-here", "part-a", { concepts: ["c1", "c2"] }),
+    ];
+    expect(at("t00-start-here", "part-a")).toContain("More lessons in this part are coming next.");
   });
 
   it("shows the empty panel with a way back for a part with no lesson", () => {

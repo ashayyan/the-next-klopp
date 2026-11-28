@@ -5,7 +5,13 @@
 // only compared with the curriculum ids and echoed as text (threat T-05-46).
 import { useRef } from "react";
 import { useParams } from "react-router";
-import { chapterLessons, findPart, findTrack, isNewLesson } from "../../content/browse.ts";
+import {
+  chapterLessons,
+  findPart,
+  findTrack,
+  isNewLesson,
+  partHasMoreToCome,
+} from "../../content/browse.ts";
 import type { CurriculumPart, CurriculumTrack } from "../../content/lessons.ts";
 import { buildDate, curriculum, lessons, order, whatsNew } from "../../content/lessons.ts";
 import { plural } from "../../content/plural.ts";
@@ -99,7 +105,7 @@ function ChapterView({ track, part }: { track: CurriculumTrack; part: Curriculum
                     );
                   })}
                 </RowList>
-                {part.conceptCount > rows.length ? (
+                {partHasMoreToCome(part, rows) ? (
                   <p className="mt-4 text-ink-muted text-label">
                     More lessons in this part are coming next.
                   </p>

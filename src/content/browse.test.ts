@@ -4,6 +4,7 @@ import {
   formatLongDate,
   isNewLesson,
   newestFirst,
+  partHasMoreToCome,
   studyLessons,
   trackLessonCount,
 } from "./browse.ts";
@@ -49,6 +50,16 @@ describe("browse helpers", () => {
     const wn = { entries: [{ date: "2026-12-25", lessonIds: ["a"] }] };
     expect(isNewLesson("a", wn, "2027-01-08")).toBe(true);
     expect(isNewLesson("a", wn, "2027-01-09")).toBe(false);
+  });
+});
+
+describe("partHasMoreToCome (IN-11)", () => {
+  it("compares the concepts the lessons cover, not the number of lessons", () => {
+    const part = { conceptCount: 3 };
+    expect(partHasMoreToCome(part, [{ concepts: ["a", "b", "c"] }])).toBe(false);
+    expect(partHasMoreToCome(part, [{ concepts: ["a", "b"] }, { concepts: ["b"] }])).toBe(true);
+    expect(partHasMoreToCome(part, [{ concepts: ["a"] }, { concepts: ["b", "c"] }])).toBe(false);
+    expect(partHasMoreToCome({ conceptCount: 0 }, [])).toBe(false);
   });
 });
 
