@@ -5,19 +5,76 @@
       "name": "401 with a Vercel login page",
       "response": {
         "status": 401,
-        "headers": { "server": "Vercel", "content-type": "text/html; charset=utf-8" },
+        "headers": {
+          "server": "Vercel",
+          "content-type": "text/html; charset=utf-8",
+          "x-vercel-id": "fra1::abcde-1234567890123-0123456789ab"
+        },
         "body": "<!doctype html><html><head><title>Authentication Required</title></head><body>Log in to Vercel to continue</body></html>"
       },
-      "expected": { "verdict": "PROTECTED", "reason": "401" }
+      "expected": {
+        "verdict": "PROTECTED",
+        "reason": "401"
+      }
     },
     {
-      "name": "403 forbidden",
+      "name": "403 from Vercel with no Vercel Authentication marker",
       "response": {
         "status": 403,
-        "headers": { "server": "Vercel" },
+        "headers": {
+          "server": "Vercel",
+          "x-vercel-id": "fra1::abcde-1234567890123-0123456789ab"
+        },
         "body": "Forbidden"
       },
-      "expected": { "verdict": "PROTECTED", "reason": "403" }
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "403"
+      }
+    },
+    {
+      "name": "401 from Vercel with the SSO nonce cookie",
+      "response": {
+        "status": 401,
+        "headers": {
+          "Server": "Vercel",
+          "X-Vercel-Id": "fra1::abcde-1234567890123-0123456789ab",
+          "Set-Cookie": "_vercel_sso_nonce=abc123; Path=/; HttpOnly; Secure"
+        },
+        "body": "Authentication Required"
+      },
+      "expected": {
+        "verdict": "PROTECTED",
+        "reason": "401"
+      }
+    },
+    {
+      "name": "bare 403 with no Vercel headers (firewall or proxy)",
+      "response": {
+        "status": 403,
+        "headers": {
+          "server": "nginx"
+        },
+        "body": "<html><body>Log in to Vercel</body></html>"
+      },
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "403"
+      }
+    },
+    {
+      "name": "401 with server Vercel but no x-vercel-id",
+      "response": {
+        "status": 401,
+        "headers": {
+          "server": "Vercel"
+        },
+        "body": "Log in to Vercel to continue"
+      },
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "401"
+      }
     },
     {
       "name": "307 to the Vercel SSO API",
@@ -28,25 +85,38 @@
         },
         "body": ""
       },
-      "expected": { "verdict": "PROTECTED", "reason": "redirect to Vercel login" }
+      "expected": {
+        "verdict": "PROTECTED",
+        "reason": "redirect to Vercel login"
+      }
     },
     {
       "name": "302 to a subdomain of vercel.com",
       "response": {
         "status": 302,
-        "headers": { "Location": "https://login.vercel.com/authorize" },
+        "headers": {
+          "Location": "https://login.vercel.com/authorize"
+        },
         "body": ""
       },
-      "expected": { "verdict": "PROTECTED", "reason": "redirect to Vercel login" }
+      "expected": {
+        "verdict": "PROTECTED",
+        "reason": "redirect to Vercel login"
+      }
     },
     {
       "name": "200 with the app fingerprint",
       "response": {
         "status": 200,
-        "headers": { "content-type": "text/html; charset=utf-8" },
+        "headers": {
+          "content-type": "text/html; charset=utf-8"
+        },
         "body": "<!doctype html><html><head><meta name=\"application-name\" content=\"the-next-klopp\" /><title>The Next Klopp</title></head><body><div id=\"root\"></div></body></html>"
       },
-      "expected": { "verdict": "PUBLIC", "reason": "the app page is served" }
+      "expected": {
+        "verdict": "PUBLIC",
+        "reason": "the app page is served"
+      }
     },
     {
       "name": "401 whose body holds the fingerprint",
@@ -55,44 +125,78 @@
         "headers": {},
         "body": "<meta name=\"application-name\" content=\"the-next-klopp\">"
       },
-      "expected": { "verdict": "PUBLIC", "reason": "the app page is served" }
+      "expected": {
+        "verdict": "PUBLIC",
+        "reason": "the app page is served"
+      }
     },
     {
       "name": "200 without the fingerprint",
       "response": {
         "status": 200,
-        "headers": { "content-type": "text/html" },
+        "headers": {
+          "content-type": "text/html"
+        },
         "body": "<html><title>Some other site</title></html>"
       },
-      "expected": { "verdict": "NOT PROVEN", "reason": "200" }
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "200"
+      }
     },
     {
       "name": "404 deployment not found",
       "response": {
         "status": 404,
-        "headers": { "x-vercel-error": "DEPLOYMENT_NOT_FOUND" },
+        "headers": {
+          "x-vercel-error": "DEPLOYMENT_NOT_FOUND"
+        },
         "body": "The deployment could not be found on Vercel."
       },
-      "expected": { "verdict": "NOT PROVEN", "reason": "404" }
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "404"
+      }
     },
     {
       "name": "500 server error",
-      "response": { "status": 500, "headers": {}, "body": "Internal Server Error" },
-      "expected": { "verdict": "NOT PROVEN", "reason": "500" }
+      "response": {
+        "status": 500,
+        "headers": {},
+        "body": "Internal Server Error"
+      },
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "500"
+      }
     },
     {
       "name": "redirect to a host that only ends with vercel.com",
       "response": {
         "status": 307,
-        "headers": { "location": "https://evilvercel.com/login" },
+        "headers": {
+          "location": "https://evilvercel.com/login"
+        },
         "body": ""
       },
-      "expected": { "verdict": "NOT PROVEN", "reason": "307" }
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "307"
+      }
     },
     {
       "name": "redirect with a relative location",
-      "response": { "status": 308, "headers": { "location": "/login" }, "body": "" },
-      "expected": { "verdict": "NOT PROVEN", "reason": "308" }
+      "response": {
+        "status": 308,
+        "headers": {
+          "location": "/login"
+        },
+        "body": ""
+      },
+      "expected": {
+        "verdict": "NOT PROVEN",
+        "reason": "308"
+      }
     }
   ]
 }

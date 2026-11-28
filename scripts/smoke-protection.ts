@@ -46,15 +46,34 @@ function isVercelHost(location: string): boolean {
   return host === "vercel.com" || host.endsWith(".vercel.com");
 }
 
+/** A body marker of the Vercel Authentication page (its login link or nonce). */
+const VERCEL_AUTH_BODY =
+  /vercel\.com\/sso-api|_vercel_sso_nonce|log in to vercel|vercel authentication/i;
+
+/**
+ * True when a 401/403 came from Vercel Authentication (WR-07), not from a firewall, a proxy or
+ * another host: Vercel's `server` and `x-vercel-id` headers, plus the SSO nonce cookie or a body
+ * marker of the login page.
+ */
+export function isVercelAuthentication(res: ProbeResponse): boolean {
+  const server = header(res.headers, "server") ?? "";
+  if (!/^vercel$/i.test(server.trim()) || header(res.headers, "x-vercel-id") === undefined) {
+    return false;
+  }
+  const cookie = header(res.headers, "set-cookie") ?? "";
+  return /(?:^|[\s,;])_vercel_sso_nonce=/.test(cookie) || VERCEL_AUTH_BODY.test(res.body);
+}
+
 /**
  * Pure verdict for one response. The app fingerprint wins over any status: if the app page came
- * back, the URL is public. A dead or unknown URL is never proof of protection.
+ * back, the URL is public. A 401/403 is proof only with Vercel Authentication evidence. A dead or
+ * unknown URL is never proof of protection.
  */
 export function classify(res: ProbeResponse): Classification {
   if (FINGERPRINT.test(res.body)) {
     return { verdict: "PUBLIC", reason: "the app page is served" };
   }
-  if (res.status === 401 || res.status === 403) {
+  if ((res.status === 401 || res.status === 403) && isVercelAuthentication(res)) {
     return { verdict: "PROTECTED", reason: String(res.status) };
   }
   if (res.status >= 300 && res.status < 400) {

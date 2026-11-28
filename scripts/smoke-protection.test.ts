@@ -39,10 +39,14 @@ async function run(argv: string[], fake: FakeFetch) {
   return { code, out, err };
 }
 
+/** The headers Vercel Authentication answers with (synthetic id, no real deployment). */
+const VERCEL = { server: "Vercel", "x-vercel-id": "fra1::abcde-1234567890123-0123456789ab" };
+const VERCEL_LOGIN = '<a href="https://vercel.com/sso-api?url=x">Log in to Vercel</a>';
+
 const PROTECTED_FETCH: FakeFetch = async (url) =>
   url.includes("/data/")
-    ? reply(403, {}, "Forbidden")
-    : reply(401, { server: "Vercel" }, "Authentication Required");
+    ? reply(403, { ...VERCEL, "set-cookie": "_vercel_sso_nonce=n1; Path=/" }, "Forbidden")
+    : reply(401, VERCEL, VERCEL_LOGIN);
 
 const FINGERPRINT = '<meta name="application-name" content="the-next-klopp" />';
 const NOT_PROOF =
@@ -86,6 +90,12 @@ describe("smoke:protection CLI", () => {
     expect(r.out.at(-1)).toBe("smoke:protection: 0 of 1 URLs protected.");
   });
 
+  it("exits 1 on a 403 with no Vercel Authentication evidence (WR-07)", async () => {
+    const r = await run(["https://one.example.test/"], async () => reply(403, {}, "Forbidden"));
+    expect(r.code).toBe(1);
+    expect(r.out[0]).toBe(`NOT PROVEN https://one.example.test/ returned 403. ${NOT_PROOF}`);
+  });
+
   it("exits 1 on a dead url and says it is not proof", async () => {
     const r = await run(["https://one.example.test/"], async () => {
       throw new Error("fetch failed");
@@ -99,7 +109,7 @@ describe("smoke:protection CLI", () => {
   it("exits 1 when only some URLs are protected", async () => {
     const r = await run(["https://a.example.test/", "https://b.example.test/"], async (url) =>
       url.includes("//a.")
-        ? reply(401, {}, "Authentication Required")
+        ? reply(401, VERCEL, VERCEL_LOGIN)
         : reply(404, { "x-vercel-error": "DEPLOYMENT_NOT_FOUND" }, "gone"),
     );
     expect(r.code).toBe(1);
@@ -111,7 +121,7 @@ describe("smoke:protection CLI", () => {
     const seen: { url: string; init: RequestInit | undefined }[] = [];
     await run(["https://one.example.test/learn/x"], async (url, init) => {
       seen.push({ url, init });
-      return reply(401, {}, "x");
+      return reply(401, VERCEL, VERCEL_LOGIN);
     });
     expect(seen).toHaveLength(1);
     const init = seen[0]?.init;
