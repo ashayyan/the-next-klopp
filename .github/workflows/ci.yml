@@ -58,6 +58,9 @@ jobs:
       - run: npm ci
       - run: npm run validate
       - run: npm run report:roles:check
+      # The lock lists every id of every shipped lesson (CONT-06): an id added to a shipped lesson
+      # must be frozen in the same change, so check-frozen can guard it from then on.
+      - run: node scripts/content/freeze.ts --check
       - run: npx vitest run
 
   # Required check (docs/decisions/0007-branch-protection.md): the job key stays `build`. The lesson

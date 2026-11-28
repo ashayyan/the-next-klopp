@@ -3,3 +3,4 @@ node scripts/check-immutable.ts --staged
 node scripts/check-frozen.ts --staged
 npx lint-staged
 node scripts/validate-content.ts
+node scripts/content/freeze.ts --check

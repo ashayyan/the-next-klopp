@@ -108,3 +108,21 @@ describe("freeze CLI", () => {
     expect(main(["--bogus"])).toBe(2);
   });
 });
+
+describe("freeze --check wiring (WR-06)", () => {
+  it("runs in the required test job and in the pre-commit hook", () => {
+    const ci = readFileSync(".github/workflows/ci.yml", "utf8").replace(/\r\n/g, "\n");
+    const test = ci.slice(ci.indexOf("\n  test:"), ci.indexOf("\n  build:"));
+    expect(test).toContain("- run: node scripts/content/freeze.ts --check");
+    expect(readFileSync(".husky/pre-commit", "utf8")).toContain(
+      "node scripts/content/freeze.ts --check",
+    );
+  });
+
+  it("keeps the six required job keys", () => {
+    const ci = readFileSync(".github/workflows/ci.yml", "utf8").replace(/\r\n/g, "\n");
+    for (const key of ["lint", "typecheck", "test", "build", "guards", "windows-smoke"]) {
+      expect(ci).toContain(`\n  ${key}:\n`);
+    }
+  });
+});
