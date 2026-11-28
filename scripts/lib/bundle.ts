@@ -14,7 +14,15 @@ export interface DistFile {
 }
 
 export interface BundleViolation {
-  rule: "denied" | "unlisted-data" | "oversize" | "catalog" | "marker" | "dev-leak" | "symlink";
+  rule:
+    | "denied"
+    | "unlisted-data"
+    | "oversize"
+    | "catalog"
+    | "marker"
+    | "dev-leak"
+    | "content-leak"
+    | "symlink";
   path: string;
   detail: string;
 }
@@ -41,6 +49,19 @@ export const DEV_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
   {
     marker: "This page exists so the review command can be tested",
     source: "src/routes/dev-review-fixture.tsx",
+  },
+  // Dev-only lesson strings (05-19): the dev badge, the draft badges, and the two lesson-frame
+  // fallbacks. None of them may reach the study build; each is dropped by import.meta.env.DEV.
+  { marker: "Drafts visible", source: "src/ui/shell/AppBar.tsx" },
+  { marker: "Ready to ship", source: "src/content/runtime/badges.ts" },
+  { marker: "In review", source: "src/content/runtime/badges.ts" },
+  {
+    marker: "is not built yet; showing the concept layout",
+    source: "src/content/runtime/LessonFrame.tsx",
+  },
+  {
+    marker: "is registered. Add it to src/interactions/registry.ts",
+    source: "src/content/runtime/InteractionSlot.tsx",
   },
   // DirectionScope imports docs/DESIGN.md?raw; its first section heading marks the whole file.
   { marker: "## 1. Principles and anti-slop rules", source: "docs/DESIGN.md" },
@@ -78,10 +99,19 @@ function matchesInScope(path: string, globs: readonly string[]): boolean {
   return matchesAny(path, globs) || matchesAny(`public/${path}`, globs);
 }
 
+export interface BundleOptions {
+  /**
+   * Titles of lessons that must not ship (drafts, in review, fixtures). Any of them inside a code
+   * chunk under assets/ is a content leak. Built from content/lesson-manifest.json by check-bundle.ts.
+   */
+  leakTitles: readonly string[];
+}
+
 export function checkBundle(
   files: readonly DistFile[],
   manifest: DenyManifest,
   catalog: unknown | null,
+  options: BundleOptions = { leakTitles: [] },
 ): BundleViolation[] {
   const out: BundleViolation[] = [];
   const denied = new Set<string>();
@@ -121,6 +151,15 @@ export function checkBundle(
         for (const { marker, source } of DEV_ONLY_MARKERS) {
           if (f.text.includes(marker)) {
             out.push({ rule: "dev-leak", path, detail: `contains dev-only text from ${source}` });
+          }
+        }
+        for (const title of options.leakTitles) {
+          if (title.length > 0 && f.text.includes(title)) {
+            out.push({
+              rule: "content-leak",
+              path,
+              detail: `contains the title of a lesson that is not shipped: "${title}"`,
+            });
           }
         }
       }

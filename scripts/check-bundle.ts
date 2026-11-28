@@ -1,6 +1,8 @@
 // Dist bundle gate CLI.
-//   node scripts/check-bundle.ts [--dist dist] [--manifest deploy/deny-manifest.json]
-// Exit 0 clean, 1 violations, 2 bad arguments or missing dist.
+//   node scripts/check-bundle.ts [--dist dist] [--manifest deploy/deny-manifest.json] [--allow-fixtures]
+// --allow-fixtures skips the titles of fixture lessons in the content-leak rule (the fixtures build
+// in dist-walker/ contains them on purpose). Titles of other lessons that are not shipped still fail.
+// Exit 0 clean, 1 violations, 2 bad arguments, missing dist or an unreadable lesson manifest.
 // Dependency-free apart from zod (via the shared libs). Erasable TypeScript only.
 
 import { createHash } from "node:crypto";
@@ -9,7 +11,9 @@ import { join, relative } from "node:path";
 import { checkBundle, type DistFile } from "./lib/bundle.ts";
 import { loadDenyManifest } from "./lib/globs.ts";
 
-const USAGE = "usage: node scripts/check-bundle.ts [--dist dist] [--manifest <file>]";
+const USAGE =
+  "usage: node scripts/check-bundle.ts [--dist dist] [--manifest <file>] [--allow-fixtures]";
+const LESSON_MANIFEST = "content/lesson-manifest.json";
 // Everything that can carry a path marker as text. Binary assets (wasm, images, fonts) are only
 // hashed, sized and checked by name.
 const TEXT_EXTENSIONS = [
@@ -29,18 +33,48 @@ const TEXT_EXTENSIONS = [
   ".jsonl",
 ];
 
-function parseArgs(argv: string[]): { dist: string; manifest: string } | null {
+function parseArgs(
+  argv: string[],
+): { dist: string; manifest: string; allowFixtures: boolean } | null {
   let dist = "dist";
   let manifest = "deploy/deny-manifest.json";
-  for (let i = 0; i < argv.length; i += 2) {
+  let allowFixtures = false;
+  for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
+    if (flag === "--allow-fixtures") {
+      allowFixtures = true;
+      continue;
+    }
     const value = argv[i + 1];
     if (value === undefined) return null;
     if (flag === "--dist") dist = value;
     else if (flag === "--manifest") manifest = value;
     else return null;
+    i++;
   }
-  return { dist, manifest };
+  return { dist, manifest, allowFixtures };
+}
+
+/**
+ * Titles that must not appear in a shipped chunk: every lesson that is not shipped, plus fixture
+ * lessons unless they are allowed. Null when the lesson manifest cannot be read or parsed.
+ */
+function leakTitlesFrom(path: string, allowFixtures: boolean): string[] | null {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
+    const lessons = (parsed as { lessons?: unknown }).lessons;
+    if (!Array.isArray(lessons)) return null;
+    const titles: string[] = [];
+    for (const entry of lessons) {
+      const lesson = entry as { title?: unknown; status?: unknown; fixture?: unknown };
+      if (typeof lesson.title !== "string") return null;
+      const isFixture = lesson.fixture === true;
+      if (isFixture ? !allowFixtures : lesson.status !== "shipped") titles.push(lesson.title);
+    }
+    return titles;
+  } catch {
+    return null;
+  }
 }
 
 /** Regular files go to `files`; symlinks are never followed or hashed, so they are reported. */
@@ -80,6 +114,11 @@ function main(argv: string[]): number {
     console.error(`check-bundle: dist folder not found: ${args.dist}`);
     return 2;
   }
+  const leakTitles = leakTitlesFrom(LESSON_MANIFEST, args.allowFixtures);
+  if (leakTitles === null) {
+    console.error(`check-bundle: cannot read ${LESSON_MANIFEST}; run npm run validate first`);
+    return 2;
+  }
   const manifest = loadDenyManifest(args.manifest);
   const walked = walk(args.dist);
   const files = walked.files.map((f) => toDistFile(args.dist, f));
@@ -92,7 +131,7 @@ function main(argv: string[]): number {
       catalog = {};
     }
   }
-  const violations = checkBundle(files, manifest, catalog);
+  const violations = checkBundle(files, manifest, catalog, { leakTitles });
   for (const link of walked.links) {
     violations.push({
       rule: "symlink",
