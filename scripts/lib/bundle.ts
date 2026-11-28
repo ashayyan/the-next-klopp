@@ -105,6 +105,32 @@ export interface BundleOptions {
    * chunk under assets/ is a content leak. Built from content/lesson-manifest.json by check-bundle.ts.
    */
   leakTitles: readonly string[];
+  /**
+   * Ids of the same lessons (WR-08). Kebab ASCII, so they survive minification unchanged: a quoted
+   * id or its `/learn/<id>` route in a code chunk is a leak even when the title is not there (an
+   * MDX chunk never holds the spec title).
+   */
+  leakIds?: readonly string[];
+}
+
+const hex4 = (code: number) => code.toString(16).padStart(4, "0");
+
+/** Every form a title may take in a minified chunk: raw, JSON-escaped, non-ASCII as `\uXXXX`. */
+export function titleForms(title: string): string[] {
+  const json = JSON.stringify(title).slice(1, -1);
+  let lower = "";
+  let upper = "";
+  for (const char of json) {
+    const code = char.charCodeAt(0);
+    lower += code > 0x7f ? `\\u${hex4(code)}` : char;
+    upper += code > 0x7f ? `\\u${hex4(code).toUpperCase()}` : char;
+  }
+  return [...new Set([title, json, lower, upper])];
+}
+
+/** The forms of a lesson id that betray it in a chunk: quoted, or as its lesson route. */
+export function idForms(id: string): string[] {
+  return [`"${id}"`, `'${id}'`, `\`${id}\``, `/learn/${id}`];
 }
 
 export function checkBundle(
@@ -154,11 +180,20 @@ export function checkBundle(
           }
         }
         for (const title of options.leakTitles) {
-          if (title.length > 0 && f.text.includes(title)) {
+          if (title.length > 0 && titleForms(title).some((form) => f.text?.includes(form))) {
             out.push({
               rule: "content-leak",
               path,
               detail: `contains the title of a lesson that is not shipped: "${title}"`,
+            });
+          }
+        }
+        for (const id of options.leakIds ?? []) {
+          if (id.length > 0 && idForms(id).some((form) => f.text?.includes(form))) {
+            out.push({
+              rule: "content-leak",
+              path,
+              detail: `contains the id of a lesson that is not shipped: "${id}"`,
             });
           }
         }

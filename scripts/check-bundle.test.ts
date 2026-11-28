@@ -201,6 +201,47 @@ describe("checkBundle", () => {
     expect(out[0]?.path).toBe("assets/lesson-abc123.js");
   });
 
+  it("flags an escaped title and a quoted id or lesson route of a non-shipped lesson (WR-08)", () => {
+    const { files, catalog } = cleanDist();
+    const title = 'Klopp’s "press" à la carte';
+    for (const body of [
+      'const t = "Klopp’s \\"press\\" à la carte";',
+      'const t = "Klopp\\u2019s \\"press\\" \\u00e0 la carte";',
+      'const t = "Klopp\\u2019s \\"press\\" \\u00E0 la carte";',
+    ]) {
+      const out = checkBundle([...files, file("assets/a-1.js", body)], MANIFEST, catalog, {
+        leakTitles: [title],
+      });
+      expect(
+        out.map((v) => v.rule),
+        body,
+      ).toEqual(["content-leak"]);
+    }
+    for (const body of [
+      'route("fx-pitch-tools")',
+      "route('fx-pitch-tools')",
+      "route(`fx-pitch-tools`)",
+      'href:"/learn/fx-pitch-tools"',
+    ]) {
+      const out = checkBundle([...files, file("assets/a-1.js", body)], MANIFEST, catalog, {
+        leakTitles: [],
+        leakIds: ["fx-pitch-tools"],
+      });
+      expect(
+        out.map((v) => v.rule),
+        body,
+      ).toEqual(["content-leak"]);
+      expect(out[0]?.detail).toContain("id of a lesson");
+    }
+    // An id that is only part of a longer word or path is not a match.
+    expect(
+      checkBundle([...files, file("assets/a-1.js", 'x("fx-pitch-tools-2")')], MANIFEST, catalog, {
+        leakTitles: [],
+        leakIds: ["fx-pitch-tools"],
+      }),
+    ).toEqual([]);
+  });
+
   it("ignores lesson titles outside code chunks and when no titles are given", () => {
     const { files, catalog } = cleanDist();
     const page = file("notes.txt", "A goal in ten actions");

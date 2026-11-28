@@ -56,22 +56,34 @@ function parseArgs(
 }
 
 /**
- * Titles that must not appear in a shipped chunk: every lesson that is not shipped, plus fixture
- * lessons unless they are allowed. Null when the lesson manifest cannot be read or parsed.
+ * Titles and ids that must not appear in a shipped chunk: every lesson that is not shipped, plus
+ * fixture lessons unless they are allowed. Null when the lesson manifest cannot be read or parsed.
  */
-function leakTitlesFrom(path: string, allowFixtures: boolean): string[] | null {
+function leaksFrom(
+  path: string,
+  allowFixtures: boolean,
+): { titles: string[]; ids: string[] } | null {
   try {
     const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
     const lessons = (parsed as { lessons?: unknown }).lessons;
     if (!Array.isArray(lessons)) return null;
     const titles: string[] = [];
+    const ids: string[] = [];
     for (const entry of lessons) {
-      const lesson = entry as { title?: unknown; status?: unknown; fixture?: unknown };
-      if (typeof lesson.title !== "string") return null;
+      const lesson = entry as {
+        id?: unknown;
+        title?: unknown;
+        status?: unknown;
+        fixture?: unknown;
+      };
+      if (typeof lesson.title !== "string" || typeof lesson.id !== "string") return null;
       const isFixture = lesson.fixture === true;
-      if (isFixture ? !allowFixtures : lesson.status !== "shipped") titles.push(lesson.title);
+      if (isFixture ? !allowFixtures : lesson.status !== "shipped") {
+        titles.push(lesson.title);
+        ids.push(lesson.id);
+      }
     }
-    return titles;
+    return { titles, ids };
   } catch {
     return null;
   }
@@ -114,8 +126,8 @@ function main(argv: string[]): number {
     console.error(`check-bundle: dist folder not found: ${args.dist}`);
     return 2;
   }
-  const leakTitles = leakTitlesFrom(LESSON_MANIFEST, args.allowFixtures);
-  if (leakTitles === null) {
+  const leaks = leaksFrom(LESSON_MANIFEST, args.allowFixtures);
+  if (leaks === null) {
     console.error(`check-bundle: cannot read ${LESSON_MANIFEST}; run npm run validate first`);
     return 2;
   }
@@ -131,7 +143,10 @@ function main(argv: string[]): number {
       catalog = {};
     }
   }
-  const violations = checkBundle(files, manifest, catalog, { leakTitles });
+  const violations = checkBundle(files, manifest, catalog, {
+    leakTitles: leaks.titles,
+    leakIds: leaks.ids,
+  });
   for (const link of walked.links) {
     violations.push({
       rule: "symlink",
