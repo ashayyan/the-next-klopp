@@ -1,0 +1,120 @@
+// Contract tests for the Vercel deploy configuration kept in git (05-19, PLAT-03, PLAT-04).
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+interface VercelConfig {
+  framework?: string;
+  buildCommand?: string;
+  outputDirectory?: string;
+  rewrites?: { source: string; destination: string }[];
+  headers?: { source: string; headers: { key: string; value: string }[] }[];
+  github?: { silent?: boolean };
+  [key: string]: unknown;
+}
+
+const config = JSON.parse(readFileSync("vercel.json", "utf8")) as VercelConfig;
+
+function lines(path: string): string[] {
+  return readFileSync(path, "utf8")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l !== "" && !l.startsWith("#"));
+}
+
+describe("vercel.json", () => {
+  it("builds with the gated command into dist as a Vite app", () => {
+    expect(config.framework).toBe("vite");
+    expect(config.buildCommand).toBe("npm run build:vercel");
+    expect(config.outputDirectory).toBe("dist");
+  });
+
+  it("has one SPA rewrite that leaves assets, data and fonts to real files", () => {
+    expect(config.rewrites).toHaveLength(1);
+    const rewrite = config.rewrites?.[0];
+    expect(rewrite?.destination).toBe("/index.html");
+    const source = new RegExp(`^${rewrite?.source}$`);
+    expect(source.test("/learn/some-lesson")).toBe(true);
+    expect(source.test("/")).toBe(true);
+    for (const path of ["/assets/x.js", "/data/catalog.json", "/fonts/mona-sans/a.woff2"]) {
+      expect(source.test(path), path).toBe(false);
+    }
+  });
+
+  it("sets nosniff and a strict referrer policy on every path", () => {
+    const all = config.headers?.find((h) => h.source === "/(.*)")?.headers ?? [];
+    expect(all).toContainEqual({ key: "X-Content-Type-Options", value: "nosniff" });
+    expect(all).toContainEqual({
+      key: "Referrer-Policy",
+      value: "strict-origin-when-cross-origin",
+    });
+  });
+
+  it("silences the Vercel bot on the public repo", () => {
+    expect(config.github?.silent).toBe(true);
+  });
+
+  it("carries no password, bypass or CSP setting", () => {
+    const text = JSON.stringify(config).toLowerCase();
+    expect(text).not.toContain("password");
+    expect(text).not.toContain("bypass");
+    expect(text).not.toContain("content-security-policy");
+  });
+});
+
+describe("deploy/vercel-protection.json", () => {
+  it("sets Vercel Authentication on all deployments, nothing else", () => {
+    const body: unknown = JSON.parse(readFileSync("deploy/vercel-protection.json", "utf8"));
+    expect(body).toEqual({ ssoProtection: { deploymentType: "all" } });
+  });
+});
+
+describe(".vercelignore", () => {
+  const entries = lines(".vercelignore");
+
+  it.each([
+    "pipeline/data/raw/",
+    "pipeline/.venv/",
+    "data/raw/",
+    "data/statsbomb/",
+    "data/last-row/",
+    "data/metrica/",
+    "data/skillcorner/",
+    "public/data/statsbomb/",
+    "public/data/last-row/",
+    "public/data/metrica/",
+    "public/data/skillcorner/",
+    ".env",
+    ".env.*",
+    "!.env.example",
+    "feedback/",
+    "test-results/",
+    "playwright-report/",
+    "dist/",
+    "dist-walker/",
+    "NEW_PROJECT_INPUT.md",
+    "THE_NEXT_KLOPP_MASTER_PROMPT*.md",
+    "scratch_tmp_review/",
+    ".claude/skills/",
+    ".agents/",
+    ".taste-skill/",
+  ])("lists %s", (entry) => {
+    expect(entries).toContain(entry);
+  });
+
+  it("covers every local-only data line of .gitignore", () => {
+    const local = lines(".gitignore").filter(
+      (l) => /(^|\/)data\//.test(l) && !l.startsWith("!") && !l.includes("*"),
+    );
+    expect(local.length).toBeGreaterThan(0);
+    for (const entry of local) expect(entries, entry).toContain(entry);
+  });
+});
+
+describe("index.html fingerprint", () => {
+  it("holds the application-name meta exactly once", () => {
+    const html = readFileSync("index.html", "utf8");
+    const hits = html.match(/<meta name="application-name" content="the-next-klopp"\s*\/>/g);
+    expect(hits).toHaveLength(1);
+    expect(html.match(/name="application-name"/g)).toHaveLength(1);
+  });
+});

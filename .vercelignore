@@ -1,0 +1,46 @@
+# Files a CLI deploy must never upload (05-19). A CLI deploy sends the working directory, so
+# everything local-only or personal is listed here. Keep in step with .gitignore.
+
+# Raw and local-only data (ADR 0008): never leaves this machine
+pipeline/data/raw/
+pipeline/.venv/
+data/raw/
+**/raw/
+data/statsbomb/
+data/last-row/
+data/metrica/
+data/skillcorner/
+public/data/statsbomb/
+public/data/last-row/
+public/data/metrica/
+public/data/skillcorner/
+*.parquet
+!public/data/**/*.parquet
+
+# Secrets: only the documented example may travel
+.env
+.env.*
+!.env.example
+
+# Local-only runtime output and build folders
+feedback/
+test-results/
+playwright-report/
+dist/
+dist-walker/
+node_modules/
+.vercel/
+
+# The learner's brief and personal profile
+NEW_PROJECT_INPUT.md
+THE_NEXT_KLOPP_MASTER_PROMPT*.md
+scratch_tmp_review/
+
+# Project-local tooling and agent working folders
+.claude/skills/
+.claude/settings.local.json
+.claude/worktrees/
+.agents/
+.taste-skill/
+.gsd/
+.planning/ui-reviews/
