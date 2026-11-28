@@ -2,11 +2,13 @@
 // Pointer pass: open the route, and on each screen check the h2 against the manifest heading, run
 // axe (zero violations), complete the step's interaction through its oracle, then press the primary
 // button. The CTA copy, the screen count and Back are checked on every screen against the frame's
-// own wording rules (src/content/runtime/stages.ts). Keyboard, reduced-motion and performance passes
-// arrive in 05-14 and 05-15.
+// own wording rules (src/content/runtime/stages.ts); after each screen change focus is on the new
+// step heading and the polite region announces the screen. The complete view is checked with axe.
+// A deep-link pass opens the third screen by `?step=` and checks history replace.
+// Keyboard, reduced-motion and performance passes arrive in 05-14 and 05-15.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { ctaLabel, screenCount } from "../../src/content/runtime/stages.ts";
+import { ctaLabel, screenAnnouncement, screenCount } from "../../src/content/runtime/stages.ts";
 import type { LessonStage } from "../../src/schemas/lesson.ts";
 import { ORACLES } from "../oracles/index.ts";
 import { pointerDriver, type QuizKey } from "./drivers.ts";
@@ -26,6 +28,26 @@ async function settle(page: Page): Promise<void> {
   );
 }
 
+async function expectNoAxeViolations(page: Page, where: string): Promise<void> {
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+  expect(
+    violations.map(
+      (v) =>
+        `${v.id} (${v.nodes.length} nodes): ${v.nodes[0]?.target.join(" ")} ${JSON.stringify(v.nodes[0]?.any.map((a) => a.data))}`,
+    ),
+    `${where}: axe violations`,
+  ).toEqual([]);
+}
+
+/** The `id` of the focused element, or its tag name when it has none. */
+function focusedId(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const el = document.activeElement;
+    return el ? el.id || el.tagName.toLowerCase() : "";
+  });
+}
+
 test("the manifest has lessons to walk", () => {
   expect(
     lessons.length,
@@ -35,15 +57,26 @@ test("the manifest has lessons to walk", () => {
 
 for (const lesson of lessons) {
   test.describe(lesson.id, () => {
+    const stages = lesson.steps.map((s) => ({ stage: s.stage as LessonStage }));
+    const total = lesson.steps.length;
+    const quiz: QuizKey[] = lesson.quiz.map((q) => ({
+      id: q.id,
+      answer: q.answer,
+      answerLabel: q.answerLabel ?? q.answer,
+    }));
+
     test("pointer pass", async ({ page }) => {
-      const quiz: QuizKey[] = lesson.quiz.map((q) => ({
-        id: q.id,
-        answer: q.answer,
-        answerLabel: q.answerLabel ?? q.answer,
-      }));
       await page.goto(lesson.route);
-      const stages = lesson.steps.map((s) => ({ stage: s.stage as LessonStage }));
+      await expect(page, `${lesson.id}: page title`).toHaveTitle(
+        `${lesson.title} – The Next Klopp`,
+      );
+      await expect(page.locator("h1"), `${lesson.id}: h1 focused on load`).toBeFocused();
       const nav = page.getByRole("navigation", { name: "Lesson screens" });
+      const announcer = page.locator("[data-screen-announcer]");
+      await expect(announcer, `${lesson.id}: one polite region`).toHaveAttribute(
+        "aria-live",
+        "polite",
+      );
 
       for (const [index, step] of lesson.steps.entries()) {
         const where = `${lesson.id} step ${index + 1} (${step.id})`;
@@ -52,16 +85,18 @@ for (const lesson of lessons) {
         if (step.heading !== null) {
           await expect(heading, `${where}: heading text`).toHaveText(step.heading);
         }
+        if (index > 0) {
+          await expect(heading, `${where}: focus on the step heading`).toBeFocused();
+          const text = (await heading.textContent()) ?? "";
+          await expect(announcer, `${where}: announcement`).toHaveText(
+            screenAnnouncement(step.stage as LessonStage, index, total, text),
+          );
+          expect(await page.evaluate(() => window.scrollY), `${where}: scrolled to the top`).toBe(
+            0,
+          );
+        }
 
-        await settle(page);
-        const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-        expect(
-          violations.map(
-            (v) =>
-              `${v.id} (${v.nodes.length} nodes): ${v.nodes[0]?.target.join(" ")} ${JSON.stringify(v.nodes[0]?.any.map((a) => a.data))}`,
-          ),
-          `${where}: axe violations`,
-        ).toEqual([]);
+        await expectNoAxeViolations(page, where);
 
         if (step.interaction) {
           const oracle = ORACLES[step.interaction.id];
@@ -71,7 +106,7 @@ for (const lesson of lessons) {
         }
 
         await expect(nav.locator("[data-screen-count]"), `${where}: screen count`).toHaveText(
-          screenCount(index, lesson.steps.length),
+          screenCount(index, total),
         );
         await expect(
           nav.getByRole("button", { name: "Back", exact: true }),
@@ -83,10 +118,53 @@ for (const lesson of lessons) {
         await cta.click();
       }
 
+      const complete = page.locator("[data-lesson-complete]");
+      await expect(complete, `${lesson.id}: finished state`).toBeVisible();
+      const finished = complete.getByRole("heading", { level: 2, name: "Lesson finished" });
+      await expect(finished, `${lesson.id}: complete heading focused`).toBeFocused();
+      await expect(complete, `${lesson.id}: finished line`).toContainText(
+        `You finished “${lesson.title}”.`,
+      );
       await expect(
-        page.locator("[data-lesson-complete]"),
-        `${lesson.id}: finished state`,
-      ).toBeVisible();
+        page.locator('[data-step-rail] li[data-status="complete"]'),
+        `${lesson.id}: all seven rail positions complete`,
+      ).toHaveCount(7);
+      await expect(
+        page.locator('main [data-variant="primary"]'),
+        `${lesson.id}: one next action`,
+      ).toHaveCount(1);
+      await expectNoAxeViolations(page, `${lesson.id} complete view`);
+    });
+
+    test("deep link and history replace", async ({ page }) => {
+      test.skip(total < 2, "a one-screen lesson has nothing to move to");
+      const target = Math.min(2, total - 2);
+      const step = lesson.steps[target];
+      if (!step) throw new Error("no target step");
+      await page.goto(lesson.route);
+      await page.goto(`${lesson.route}?step=${step.id}`);
+      const heading = page.locator("[data-lesson-step] h2").first();
+      if (step.heading !== null) await expect(heading).toHaveText(step.heading);
+      await expect(heading, "deep link: focus on the step heading").toBeFocused();
+      await expect(page.locator("[data-screen-count]")).toHaveText(screenCount(target, total));
+
+      const before = await page.evaluate(() => history.length);
+      if (step.interaction) {
+        const oracle = ORACLES[step.interaction.id];
+        if (!oracle) throw new Error(`no oracle for ${step.interaction.id}`);
+        await oracle.complete(pointerDriver(page), step.interaction.props, { quiz });
+      }
+      await page.locator('main [data-variant="primary"]').click();
+      const next = lesson.steps[target + 1]?.id ?? "";
+      await expect(page).toHaveURL(new RegExp(`[?&]step=${next}(&|$)`));
+      expect(await page.evaluate(() => history.length), "history replaced, not pushed").toBe(
+        before,
+      );
+      expect(await focusedId(page)).toBe(`step-heading-${next}`);
+
+      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`[?&]step=${step.id}(&|$)`));
+      expect(await page.evaluate(() => history.length)).toBe(before);
     });
   });
 }

@@ -88,6 +88,17 @@ describe("StepRail", () => {
     expect(count(html, 'aria-current="step"')).toBe(1);
   });
 
+  it("shows all seven steps complete with allComplete, and no current step", () => {
+    const html = renderToStaticMarkup(
+      <StepRail current="connect-it" allComplete form={{ base: "compact", md: "strip" }} />,
+    );
+    expect(count(html, 'data-status="complete"')).toBe(7);
+    expect(count(html, 'aria-current="step"')).toBe(0);
+    expect(count(html, ", done</span>")).toBe(7);
+    expect(count(html, 'data-segment="done"')).toBe(7);
+    expect(html.replace(/<[^>]+>/g, "")).toContain("All 7 steps done");
+  });
+
   it("numbers the steps when asked", () => {
     const html = renderToStaticMarkup(<StepRail current="see-it" form="strip" numbered />);
     const text = html.replace(/<[^>]+>/g, " ");
@@ -106,6 +117,20 @@ describe("ShellBar", () => {
     const switchHtml = html.split('role="switch"')[1]?.split("</button>")[0] ?? "";
     expect(switchHtml.replace(/<[^>]+>/g, "")).toContain("Focus mode");
     expect(html).toMatch(/<header[^>]*class="[^"]*h-14/);
+  });
+
+  it("renders without the focus and confusion props: no switch, time and theme menu stay", () => {
+    const html = renderToStaticMarkup(
+      <ShellBar minutes={7} theme="system" onThemeChange={() => {}} />,
+    );
+    expect(html).toContain("About 7 min");
+    expect(html).not.toContain('role="switch"');
+    expect(html).toContain('aria-label="Theme"');
+  });
+
+  it("links the wordmark home when given an href", () => {
+    const html = renderToStaticMarkup(<ShellBar minutes={7} wordmarkHref="/" />);
+    expect(html).toMatch(/<a[^>]*href="\/"[^>]*>The Next Klopp<\/a>/);
   });
 
   it("hides the lesson time in focus mode and keeps the switch", () => {
