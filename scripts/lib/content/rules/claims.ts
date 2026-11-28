@@ -3,10 +3,12 @@
 // list the source line and chip numbers read from, 05-09), and a `<Rule>` cites only entries that
 // carry both `effective_date` and `as_of`, the two dates of the rule card. All read extractClaims.
 // Messages follow UI-SPEC "Terminal copy". Erasable TypeScript only.
-import { type Claim, extractClaims } from "../claims.ts";
+import { type Claim, contestedSides, extractClaims } from "../claims.ts";
 import type { RegistryEntryLike } from "../curriculum.ts";
+import { asNode, isJsxElement, lineOf, type MdNode, stringAttribute, walk } from "../parse.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
+import { isStaticSides } from "./safety.ts";
 
 /** The registry entry an id or alias names, or `undefined`. */
 export function resolveSource(id: string, ctx: RuleContext): RegistryEntryLike | undefined {
@@ -98,7 +100,73 @@ function ruleDates(lesson: LessonInput, ctx: RuleContext): Issue[] {
   return issues;
 }
 
+/** `sides={…}` written as an expression that is not a static literal: the mdx-code rule's to report. */
+function computedSides(node: MdNode): boolean {
+  const attribute = (node.attributes ?? []).find(
+    (a) => a.type === "mdxJsxAttribute" && a.name === "sides",
+  );
+  const value = attribute?.value;
+  return typeof value === "object" && value !== null && !isStaticSides(value);
+}
+
+/**
+ * Every claim names its source (CONT-05, core value "every factual claim traceable"): a `<Fact>`
+ * or `<Rule>` needs `source`, a `<Stat>` needs `source` plus `value` or `data`, and a `<Contested>`
+ * needs at least two sides, each with a source. Without this an unsourced claim passes citation
+ * (which only reads the ids that are there) and renders with no chip.
+ */
+function claimSource(lesson: LessonInput): Issue[] {
+  if (lesson.parseError) return [];
+  const issues: Issue[] = [];
+  const add = (line: number, message: string) =>
+    issues.push({ file: lesson.mdxPath, line, ruleId: "claim-source", message });
+  for (const claim of lessonClaims(lesson)) {
+    if (claim.component === "Contested") {
+      if (claim.sourceIds.every((id) => id.trim() !== "")) continue;
+      add(
+        claim.line,
+        `A side of <Contested> in step “${claim.stepId}” has no source. Give every side a source="<registry id>".`,
+      );
+      continue;
+    }
+    const sourced = claim.sourceIds.length > 0;
+    const dataBound = claim.component === "Stat" && claim.dataRef !== null;
+    if (!sourced && !dataBound) {
+      add(
+        claim.line,
+        `<${claim.component}> in step “${claim.stepId}” has no source. Add source="<registry id>"${claim.component === "Stat" ? ' with value="…", or data="<dataset>/<version>/<file>#<field>"' : ""}.`,
+      );
+    }
+  }
+  walk(asNode(lesson.tree), (node, ancestors) => {
+    if (!isJsxElement(node)) return;
+    const stepNode = ancestors.find((a) => a.type === "mdxJsxFlowElement" && a.name === "Step");
+    const stepId = stepNode ? (stringAttribute(stepNode, "id") ?? "") : "";
+    if (node.name === "Stat") {
+      const source = stringAttribute(node, "source");
+      const data = stringAttribute(node, "data");
+      const value = stringAttribute(node, "value");
+      if (source && !data && (value === undefined || value.trim() === "")) {
+        add(
+          lineOf(node),
+          `<Stat source="${source}"> in step “${stepId}” has no value. Add value="…" with the number the source gives.`,
+        );
+      }
+      return;
+    }
+    if (node.name !== "Contested" || computedSides(node)) return;
+    const sides = contestedSides(node).length;
+    if (sides >= 2) return;
+    add(
+      lineOf(node),
+      `<Contested> in step “${stepId}” has ${sides === 0 ? "no sides" : "only one side"}. A contested claim shows at least two sides, each with its own source.`,
+    );
+  });
+  return issues;
+}
+
 export const claimsRules: readonly RuleEntry[] = [
+  { id: "claim-source", run: claimSource },
   { id: "citation", run: citation },
   { id: "source-unlisted", run: sourceUnlisted },
   { id: "rule-dates", run: ruleDates },

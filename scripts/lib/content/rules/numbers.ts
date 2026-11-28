@@ -1,10 +1,12 @@
 // Number rules (CONT-02, threat T-05-29): no number reaches a learner without a source or an
 // allowed kind. `bare-number` reports every digit run in a step's prose that sits outside a claim
-// component (`<Fact>`, `<Stat>`, `<Rule>`, `<Contested>`), `<Num>`, code, inline code or `<Visual>`.
+// component that names its source (`<Fact>`, `<Stat>`, `<Rule>`, `<Contested>`), `<Num>`, code,
+// inline code or `<Visual>`. An unsourced claim component is no exemption (claim-source).
 // Formation strings (4-3-3, 4-2-3-1) and a leading ordinal of the step's ## heading ("1. First
 // touch") are allowed. `num-kind` checks `<Num kind>` against the closed list of UI-SPEC; the list is
 // not widened (05-CONTEXT), so "Law 10" belongs inside `<Rule>`. 05-RESEARCH Pattern 4.
 // Known limit: number words ("ten") are not caught. Erasable TypeScript only.
+import { contestedSides, dataRefOf } from "../claims.ts";
 import { asNode, isJsxElement, lineOf, type MdNode, stringAttribute, walk } from "../parse.ts";
 import { stepNodes } from "../steps.ts";
 import type { Issue, LessonInput, RuleEntry } from "./index.ts";
@@ -18,8 +20,10 @@ export const NUM_KINDS = [
 ] as const;
 const NUM_KIND_SET = new Set<string>(NUM_KINDS);
 
-/** Elements whose text carries its own source or allowed kind, or renders outside the step. */
-const SKIPPED_ELEMENTS = new Set(["Fact", "Stat", "Rule", "Contested", "Num", "Visual"]);
+/** Claim components: their text is exempt only while the claim names a source (CR-01). */
+const CLAIM_ELEMENTS = new Set(["Fact", "Stat", "Rule", "Contested"]);
+/** Elements whose text carries its own allowed kind, or renders outside the step. */
+const SKIPPED_ELEMENTS = new Set(["Num", "Visual"]);
 /** Nodes with no prose a learner reads as lesson text (code, expressions, raw html). */
 const SKIPPED_NODES = new Set([
   "code",
@@ -38,10 +42,27 @@ const FORMATION = /(?<![\p{Nd}.])\p{Nd}(?:[-–]\p{Nd}){2,4}(?!\p{Nd}|\.\p{Nd})/
 const LEADING_ORDINAL = /^\p{Nd}+[.)]\s/u;
 const DIGITS = /\p{Nd}+/gu;
 
+/**
+ * A claim component that names its source: `source` (or `data` on a `<Stat>`), or, for a
+ * `<Contested>`, at least two sides that each name one. An unsourced claim is no exemption: the
+ * claim-source rule reports it, and its numbers stay bare.
+ */
+function sourcedClaim(n: MdNode): boolean {
+  if (n.name === "Contested") {
+    const sides = contestedSides(n);
+    return sides.length >= 2 && sides.every((side) => side.source.trim() !== "");
+  }
+  const source = stringAttribute(n, "source")?.trim() ?? "";
+  const data = n.name === "Stat" ? dataRefOf(stringAttribute(n, "data")) : null;
+  return source !== "" || data !== null;
+}
+
 function skipped(node: MdNode, ancestors: readonly MdNode[]): boolean {
   const hidden = (n: MdNode) =>
     SKIPPED_NODES.has(n.type) ||
-    (isJsxElement(n) && typeof n.name === "string" && SKIPPED_ELEMENTS.has(n.name));
+    (isJsxElement(n) &&
+      typeof n.name === "string" &&
+      (SKIPPED_ELEMENTS.has(n.name) || (CLAIM_ELEMENTS.has(n.name) && sourcedClaim(n))));
   return hidden(node) || ancestors.some(hidden);
 }
 

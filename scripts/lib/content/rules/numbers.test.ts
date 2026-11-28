@@ -79,6 +79,18 @@ describe("bare-number", () => {
     expect(issues("Heading", body)).toEqual([]);
   });
 
+  it("does not exempt a claim component that names no source", () => {
+    expect(numbers(issues("Heading", "Salah scored <Fact>32 goals</Fact> here."))).toEqual(["32"]);
+    expect(
+      numbers(
+        issues(
+          "Heading",
+          '<Contested sides={[{ claim: "Only one side", source: "x" }]}>\n\nIs 1 enough?\n\n</Contested>',
+        ),
+      ),
+    ).toEqual(["1"]);
+  });
+
   it("gives one issue per digit run with its own line", () => {
     const out = issues("Heading", "One 7 here\nand 8 and 9 there.");
     expect(out.map((l) => l.split(" ")[0])).toEqual([

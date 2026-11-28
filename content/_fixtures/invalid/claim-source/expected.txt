@@ -1,0 +1,5 @@
+content/_fixtures/invalid/claim-source/lesson.mdx:13 claim-source: <Fact> in step “see-the-line” has no source. Add source="<registry id>".
+content/_fixtures/invalid/claim-source/lesson.mdx:21 claim-source: <Stat source="src-ifab-laws-2026-27"> in step “touch-the-ball” has no value. Add value="…" with the number the source gives.
+content/_fixtures/invalid/claim-source/lesson.mdx:31 claim-source: <Contested> in step “predict-the-call” has only one side. A contested claim shows at least two sides, each with its own source.
+content/_fixtures/invalid/claim-source/lesson.mdx:45 claim-source: <Contested> in step “reveal-the-call” has no sides. A contested claim shows at least two sides, each with its own source.
+content/_fixtures/invalid/claim-source/lesson.mdx:59 claim-source: <Rule> in step “do-the-check” has no source. Add source="<registry id>".
