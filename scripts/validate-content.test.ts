@@ -60,7 +60,15 @@ describe("validate-content CLI", () => {
 
   it("exits 1 with one line per break and the fail summary on a tree holding an invalid lesson", () => {
     const root = withResearch(tempRoot());
-    const lesson = join(root, "content", "tracks", "t01-the-game", "part-a", "broken");
+    // The folder is named after the lesson id, as the lesson-id rule requires.
+    const lesson = join(
+      root,
+      "content",
+      "tracks",
+      "t01-the-game",
+      "part-a",
+      "fx-invalid-step-heading",
+    );
     cpSync(join(ROOT, "content", "_fixtures", "invalid", "step-heading"), lesson, {
       recursive: true,
     });
@@ -68,7 +76,7 @@ describe("validate-content CLI", () => {
     expect(r.status).toBe(1);
     const lines = r.stderr.trimEnd().split("\n");
     expect(lines).toContain(
-      "content/tracks/t01-the-game/part-a/broken/lesson.mdx:9 step-heading: Step “see-the-line” does not start with one ## heading. Start the step with a single ## heading line.",
+      "content/tracks/t01-the-game/part-a/fx-invalid-step-heading/lesson.mdx:9 step-heading: Step “see-the-line” does not start with one ## heading. Start the step with a single ## heading line.",
     );
     expect(lines).toContain(
       "content/lesson-manifest.json:1 manifest-stale: content/lesson-manifest.json is out of date. Run npm run validate -- --write, then commit it.",
