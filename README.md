@@ -40,6 +40,10 @@ Built phase by phase with [GSD](https://github.com/open-gsd/gsd-core). See `.pla
 | `npm run typecheck` | Type check with `tsc` 7 |
 | `npm run lint` | Lint and format check with Biome |
 | `npm test` | Unit tests with Vitest |
+| `npm run validate` | Check every lesson against the content rules and confirm the lesson manifest is current |
+| `npm run e2e` | Build the fixtures preview and run the Playwright lesson walker |
+| `npm run build:vercel` | Production build plus the bundle gate (deny manifest, unlisted data, drafts, fixtures, dev strings); Vercel runs this |
+| `npm run smoke:protection -- <url>…` | Unauthenticated check that each Vercel URL refuses access (PROTECTED, PUBLIC or NOT PROVEN); see [docs/SETUP.md](docs/SETUP.md#deploy-vercel) |
 | `npm run guard` | Check tracked files for raw data, oversized files and secrets |
 | `npm run smoke` | Serve the study build and fetch the home page |
 | `npm run verify:setup` | Verify the local toolchain |

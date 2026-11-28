@@ -158,7 +158,7 @@ The secret in `~/.agentmemory/secret` is read into a process variable only. It i
 
 | Item | Value |
 |------|-------|
-| Repo | `ashayyan/the-next-klopp`, PRIVATE |
+| Repo | `ashayyan/the-next-klopp`, PUBLIC since 2026-11-28 (private before; see the [ADR 0007](decisions/0007-branch-protection.md) status note) |
 | Default branch | `main` |
 | Phase branches | `gsd/phase-{N}-{slug}`, one per phase |
 | Token scopes (`gh auth status`) | `gist`, `read:org`, `repo`, `workflow` (the `workflow` scope is present, so workflow files can be pushed) |
@@ -179,3 +179,64 @@ Merge routine:
 4. Merge with `gh pr merge --merge`. Never push to `main` and never set `ALLOW_MAIN_PUSH`.
 
 Release tags: one per shipped milestone, for example `v0.1-golden`, `v0.2-track1`.
+
+## Deploy (Vercel)
+
+The app is deployed to the learner's Vercel account. Every URL needs a Vercel login ([ADR 0004](decisions/0004-vercel-protection-all-deployments.md)). Team slugs, project ids and generated deployment hostnames are never written into this repo, because the repo is public. They live only in the git-ignored `test-results/vercel/` folder on this machine.
+
+| Item | Value |
+|------|-------|
+| Project | `the-next-klopp` |
+| Protection | Vercel Authentication, scope All Deployments (`ssoProtection.deploymentType` = `all`) |
+| Password protection | none |
+| Protection bypass secrets | none (and none may be created) |
+| Build command | `npm run build:vercel` (from `vercel.json`): `vite build`, then the bundle gate `scripts/check-bundle.ts` |
+| Output | `dist` |
+| Node | `24.x` (project setting) |
+| Environment | `HUSKY=0` for production and preview (a build flag, not a secret) |
+| Git | connected to `ashayyan/the-next-klopp`, production branch `main`. Pull requests get Git previews; `github.silent` keeps bot comments off the public repo |
+
+### How protection was set (2026-11-28)
+
+Protection was set before anything was deployed, so production was never public:
+
+1. `vercel project create the-next-klopp` (creates the project, deploys nothing).
+2. `vercel api /v9/projects/the-next-klopp -X PATCH --input deploy/vercel-protection.json`. The body is `{"ssoProtection":{"deploymentType":"all"}}`.
+3. Read back with `vercel project protection the-next-klopp --json` and `vercel api /v9/projects/the-next-klopp`. Both showed `deploymentType` `all`, password protection `null` and zero bypass entries. Only after that read-back did anything deploy.
+4. `vercel project update the-next-klopp --node-version 24.x --yes`, then `vercel env add HUSKY production --value 0 --no-sensitive` and the same for `preview`.
+5. `vercel link --project the-next-klopp --yes`, then the first `vercel deploy --prod --yes`.
+6. `vercel git connect --yes` answered "Connected". After that the read-back still showed `all`, no password and no bypass.
+
+In Git Bash, `vercel api` needs `MSYS_NO_PATHCONV=1` in front. Otherwise Git Bash turns `/v9/projects/...` into a Windows path and the CLI answers "Invalid arguments".
+
+`vercel link` also writes `.env.local` (it holds a short-lived `VERCEL_OIDC_TOKEN`) and adds `.vercel` and `.env*` to `.gitignore`. Our `.gitignore` already ignores `.vercel/` and `.env.*`, so undo that append with `git checkout -- .gitignore`. If you keep it, the `.env*` line would also ignore `.env.example`. `.vercelignore` keeps `.env.*` out of every CLI upload. Never open or print `.env.local`.
+
+### Deploy commands
+
+- Production: merge to `main` (Git deploy), or `vercel deploy --prod --yes` from a clean tree.
+- Preview: open a pull request (Git preview), or `vercel deploy --yes`.
+- CLI fallback: if the Git connection is ever removed, `vercel deploy --yes` (preview) and `vercel deploy --prod --yes` (production) still work, with the same `vercel.json` and the same protection. A CLI deploy uploads the working tree minus `.vercelignore`, so deploy from a committed, clean tree.
+- Check a deployment is READY with `vercel inspect <url>` (read-only). `vercel inspect <url> --logs` shows the build log, including `bundle ok: N files`.
+
+Never run `vercel curl`. It fetches or creates a protection bypass token and can add a bypass secret to the project, which would quietly weaken ADR 0004. Never run `vercel api --verbose` or `--generate=curl`, because they can print request headers. Never create shareable links.
+
+### Protection smoke
+
+`npm run smoke:protection -- [--redact] [--out test-results/<file>.json] <url>…` sends one unauthenticated GET per URL, with no cookie and no bypass header. It prints PROTECTED (401 or 403 without the app fingerprint, or a redirect to vercel.com), PUBLIC (the app HTML came back) or NOT PROVEN (anything else, such as a dead URL). It exits 1 unless every URL is PROTECTED. `--redact` replaces hostnames with `<deployment>`; `--out` writes only inside `test-results/`.
+
+`npm run` echoes the full command line, URLs included, before the script runs. When the output will be shared, use `npm run --silent smoke:protection -- …` or `node scripts/smoke-protection.ts …`.
+
+Results on 2026-11-28 (redacted):
+
+| URL kind | Verdict | Status |
+|----------|---------|--------|
+| Production deployment URL `/` | PROTECTED | 302 redirect to Vercel login |
+| Production deployment URL `/learn/fx-a-goal-in-ten-actions` (deep link) | PROTECTED | 302 redirect to Vercel login |
+| Production deployment URL `/data/catalog.json` | PROTECTED | 302 redirect to Vercel login |
+| Production domain `/` | PROTECTED | 302 redirect to Vercel login |
+| Production domain `/learn/fx-a-goal-in-ten-actions` | PROTECTED | 302 redirect to Vercel login |
+| Production domain `/data/catalog.json` | PROTECTED | 302 redirect to Vercel login |
+| Every production alias (3 of 3) `/` | PROTECTED | 302 redirect to Vercel login |
+| Preview deployment URL `/` | PROTECTED | 302 redirect to Vercel login |
+
+Summary lines: production "3 of 3 URLs protected", production domain "3 of 3 URLs protected", preview "1 of 1 URLs protected". The Vercel build logs for both deployments show `bundle ok: 33 files`, so the bundle gate ran inside the deployed build.
