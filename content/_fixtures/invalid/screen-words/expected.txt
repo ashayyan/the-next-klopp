@@ -1,0 +1,1 @@
+content/_fixtures/invalid/screen-words/lesson.mdx:9 screen-words: Step “see-the-line” has 62 words; the limit is 60. Cut 2 words or split the step in two.
