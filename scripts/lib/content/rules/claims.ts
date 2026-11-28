@@ -5,7 +5,15 @@
 // Messages follow UI-SPEC "Terminal copy". Erasable TypeScript only.
 import { type Claim, contestedSides, extractClaims } from "../claims.ts";
 import type { RegistryEntryLike } from "../curriculum.ts";
-import { asNode, isJsxElement, lineOf, type MdNode, stringAttribute, walk } from "../parse.ts";
+import {
+  asNode,
+  enclosingStep,
+  isJsxElement,
+  lineOf,
+  type MdNode,
+  stringAttribute,
+  walk,
+} from "../parse.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 import { isStaticSides } from "./safety.ts";
@@ -140,8 +148,7 @@ function claimSource(lesson: LessonInput): Issue[] {
   }
   walk(asNode(lesson.tree), (node, ancestors) => {
     if (!isJsxElement(node)) return;
-    const stepNode = ancestors.find((a) => a.type === "mdxJsxFlowElement" && a.name === "Step");
-    const stepId = stepNode ? (stringAttribute(stepNode, "id") ?? "") : "";
+    const stepId = enclosingStep(ancestors);
     if (node.name === "Stat") {
       const source = stringAttribute(node, "source");
       const data = stringAttribute(node, "data");

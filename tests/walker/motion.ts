@@ -44,18 +44,15 @@ export async function animationFramesDuring(page: Page, ms = FRAME_WINDOW_MS): P
 }
 
 /** The number of animations or transitions playing right now with a duration above 0 ms. */
-export function runningAnimations(page: Page): Promise<number> {
-  return page.evaluate(
-    () =>
-      document.getAnimations().filter((a) => {
-        if (a.playState !== "running") return false;
-        const duration = a.effect?.getComputedTiming().duration;
-        return typeof duration === "number" && duration > 0;
-      }).length,
-  );
+export async function runningAnimations(page: Page): Promise<number> {
+  // One filter for the count and the names (IN-07): the count is the length of the name list.
+  return (await runningAnimationNames(page)).length;
 }
 
-/** The names of those animations, for a failure message that says what moved. */
+/**
+ * The animations or transitions playing right now with a duration above 0 ms, by name, for a
+ * failure message that says what moved.
+ */
 export function runningAnimationNames(page: Page): Promise<string[]> {
   return page.evaluate(() =>
     document

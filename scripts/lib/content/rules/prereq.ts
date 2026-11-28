@@ -3,6 +3,7 @@
 // graph; each cycle is reported once, at the lesson that sorts first in it (threat T-05-24).
 // Erasable TypeScript only.
 import { findCycles } from "../graph.ts";
+import { lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
 interface PrereqGraph {
@@ -25,14 +26,6 @@ function graphOf(ctx: RuleContext): PrereqGraph {
   const graph = { ids, cycles: findCycles(edges) };
   cache.set(ctx, graph);
   return graph;
-}
-
-/** 1-based line of the first `"needle"` in lesson.json; 1 if absent. */
-function lineIn(specText: string, needle: string): number {
-  const quoted = JSON.stringify(needle);
-  const lines = specText.replace(/\r\n/g, "\n").split("\n");
-  const at = lines.findIndex((l) => l.includes(quoted));
-  return at === -1 ? 1 : at + 1;
 }
 
 /** `a needs b, and b needs a` / `a needs b, b needs c, and c needs a`. */

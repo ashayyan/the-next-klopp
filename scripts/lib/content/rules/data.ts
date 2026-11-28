@@ -9,7 +9,7 @@
 // missing from the spec's `dataRefs[]` is reported too. Messages follow UI-SPEC "Terminal copy".
 // Erasable TypeScript only.
 import { dataRefOf, extractClaims } from "../claims.ts";
-import { asNode, isJsxElement, lineOf, type MdNode, stringAttribute, walk } from "../parse.ts";
+import { asNode, enclosingStep, isJsxElement, lineOf, stringAttribute, walk } from "../parse.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
@@ -86,11 +86,6 @@ function propRefs(value: unknown, out: string[], key: string | null = null): voi
   if (typeof value === "object" && value !== null) {
     for (const [k, v] of Object.entries(value)) propRefs(v, out, k);
   }
-}
-
-function enclosingStep(ancestors: readonly MdNode[]): string {
-  const step = ancestors.find((a) => a.type === "mdxJsxFlowElement" && a.name === "Step");
-  return step ? (stringAttribute(step, "id") ?? "") : "";
 }
 
 /** Spec list uses first, then interaction props, then MDX components, each in document order. */

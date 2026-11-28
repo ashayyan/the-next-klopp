@@ -4,7 +4,7 @@
 // It also emits the curriculum facts the app needs (track list, cited registry slice, concept
 // summaries, study order, What's new, build date), so the app never bundles the research files.
 // Erasable TypeScript only.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 import {
@@ -25,14 +25,12 @@ import {
   type SourceSummary,
   studyOrder,
 } from "./curriculum.ts";
+import { discoverLessonDirs } from "./discover.ts";
 import { parseLesson } from "./parse.ts";
 import { type SelectMode, selectLessons } from "./select.ts";
 
 export const VIRTUAL_ID = "virtual:tnk-lessons";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
-
-/** Validator test material (05-03): never discovered as a lesson. */
-const INVALID_FIXTURES = "invalid";
 
 export interface DiscoveredLesson {
   /** The parsed, schema-valid lesson.json (lesson spec v1). */
@@ -40,14 +38,6 @@ export interface DiscoveredLesson {
   fixture: boolean;
   /** Root-relative folder with forward slashes, e.g. `/content/_fixtures/fx-a-goal-in-ten-actions`. */
   dir: string;
-}
-
-function subdirs(abs: string): string[] {
-  if (!existsSync(abs)) return [];
-  return readdirSync(abs, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name)
-    .sort();
 }
 
 /** The first schema issue as `<json-pointer>: <message>`, e.g. `/steps/0/stage: Invalid option…`. */
@@ -84,19 +74,9 @@ function readLesson(root: string, segments: string[], fixture: boolean): Discove
  */
 export function discoverLessons(root: string): DiscoveredLesson[] {
   const found: DiscoveredLesson[] = [];
-  const tracks = join(root, "content", "tracks");
-  for (const track of subdirs(tracks)) {
-    for (const chapter of subdirs(join(tracks, track))) {
-      for (const lesson of subdirs(join(tracks, track, chapter))) {
-        const entry = readLesson(root, ["content", "tracks", track, chapter, lesson], false);
-        if (entry) found.push(entry);
-      }
-    }
-  }
-  const fixtures = join(root, "content", "_fixtures");
-  for (const lesson of subdirs(fixtures)) {
-    if (lesson === INVALID_FIXTURES) continue;
-    const entry = readLesson(root, ["content", "_fixtures", lesson], true);
+  // The same walk as the validator and the freezer (IN-07).
+  for (const { dir, fixture } of discoverLessonDirs(root)) {
+    const entry = readLesson(root, dir.split("/"), fixture);
     if (entry) found.push(entry);
   }
   return found;

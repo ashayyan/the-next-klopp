@@ -6,7 +6,15 @@
 // Pure: no file access. Erasable TypeScript only.
 import type { Root } from "mdast";
 import { type ContestedSide, contestedSides } from "./contested.ts";
-import { asNode, isJsxElement, lineOf, type MdNode, stringAttribute, walk } from "./parse.ts";
+import {
+  asNode,
+  enclosingStep,
+  isJsxElement,
+  lineOf,
+  type MdNode,
+  stringAttribute,
+  walk,
+} from "./parse.ts";
 import { headingText, visibleText } from "./steps.ts";
 
 export const CLAIM_COMPONENTS = ["Fact", "Stat", "Rule", "Contested"] as const;
@@ -39,11 +47,6 @@ export function dataRefOf(data: string | undefined): string | null {
 
 function claimText(node: MdNode): string {
   return node.type === "mdxJsxTextElement" ? headingText(node) : visibleText(node);
-}
-
-function enclosingStep(ancestors: readonly MdNode[]): string {
-  const step = ancestors.find((a) => a.type === "mdxJsxFlowElement" && a.name === "Step");
-  return step ? (stringAttribute(step, "id") ?? "") : "";
 }
 
 /** Every claim of a lesson in document order (depth first, opening tag order). */

@@ -65,6 +65,12 @@ export function stringAttribute(node: MdNode, name: string): string | undefined 
   return undefined;
 }
 
+/** `id` of the `<Step>` among the ancestors (steps do not nest), or `""` outside every step. */
+export function enclosingStep(ancestors: readonly MdNode[]): string {
+  const step = ancestors.find((a) => a.type === "mdxJsxFlowElement" && a.name === "Step");
+  return step ? (stringAttribute(step, "id") ?? "") : "";
+}
+
 /** Depth-first, document order. `ancestors` runs from the root to the parent. */
 export function walk(
   node: MdNode,

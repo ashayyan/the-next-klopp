@@ -5,35 +5,23 @@
 // are never frozen. `--check` exits 1 when the committed lock differs from a fresh one.
 // Reads lessons with JSON.parse only. Erasable TypeScript only.
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type FrozenLock, LOCK_PATH, specLite } from "../check-frozen.ts";
+import { discoverLessonDirs } from "../lib/content/discover.ts";
 
 const USAGE = "usage: node scripts/content/freeze.ts [--root <dir>] [--check]";
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-function subdirs(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name)
-    .sort();
-}
-
-/** Lesson spec files of `content/tracks/<track>/<chapter>/<lesson>/lesson.json`, in a stable order. */
+/**
+ * Lesson spec files of `content/tracks/<track>/<chapter>/<lesson>/lesson.json`, in a stable order,
+ * found by the same walk as the validator and the build (IN-07).
+ */
 function trackSpecFiles(root: string): string[] {
-  const base = join(root, "content", "tracks");
-  const files: string[] = [];
-  for (const track of subdirs(base)) {
-    for (const chapter of subdirs(join(base, track))) {
-      for (const lesson of subdirs(join(base, track, chapter))) {
-        const file = join(base, track, chapter, lesson, "lesson.json");
-        if (existsSync(file)) files.push(file);
-      }
-    }
-  }
-  return files;
+  return discoverLessonDirs(root)
+    .filter((l) => !l.fixture)
+    .map((l) => join(root, ...l.dir.split("/"), "lesson.json"));
 }
 
 /** The lock for the shipped lessons of a content tree. Throws on a spec that is not valid JSON. */

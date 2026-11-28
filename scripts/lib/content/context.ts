@@ -9,6 +9,7 @@ import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/schemas/lesson.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
+import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
 import { parseLesson } from "./parse.ts";
 import type {
   LessonInput,
@@ -19,8 +20,7 @@ import type {
 } from "./rules/index.ts";
 import { extractSteps } from "./steps.ts";
 
-/** Validator test material: never part of a normal run (05-03). */
-export const INVALID_FIXTURES_DIR = "content/_fixtures/invalid";
+export { discoverLessonDirs, INVALID_FIXTURES_DIR };
 
 /** The verification record next to each lesson (QA-01, 05-13). */
 export const VERIFICATION_FILE = "verification.json";
@@ -140,30 +140,6 @@ export function loadWhatsNew(root: string, rel: string = WHATS_NEW_PATH): WhatsN
     data = null;
   }
   return { file: rel, text, data };
-}
-
-/**
- * Lesson folders under the root, in a stable order:
- * `content/tracks/<track>/<chapter>/<lesson>/` and `content/_fixtures/<lesson>/`
- * (never `content/_fixtures/invalid/`). A folder is a lesson when it holds lesson.json.
- */
-export function discoverLessonDirs(root: string): { dir: string; fixture: boolean }[] {
-  const found: { dir: string; fixture: boolean }[] = [];
-  const tracks = "content/tracks";
-  for (const track of subdirs(abs(root, tracks))) {
-    for (const chapter of subdirs(abs(root, `${tracks}/${track}`))) {
-      for (const lesson of subdirs(abs(root, `${tracks}/${track}/${chapter}`))) {
-        const dir = `${tracks}/${track}/${chapter}/${lesson}`;
-        if (existsSync(abs(root, `${dir}/lesson.json`))) found.push({ dir, fixture: false });
-      }
-    }
-  }
-  for (const lesson of subdirs(abs(root, "content/_fixtures"))) {
-    const dir = `content/_fixtures/${lesson}`;
-    if (dir === INVALID_FIXTURES_DIR) continue;
-    if (existsSync(abs(root, `${dir}/lesson.json`))) found.push({ dir, fixture: true });
-  }
-  return found;
 }
 
 function arrayOrEmpty(value: unknown): unknown[] {
