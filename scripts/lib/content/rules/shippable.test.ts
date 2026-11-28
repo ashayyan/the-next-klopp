@@ -8,6 +8,7 @@ import type { LessonSpec, VerificationRecord } from "../../../../src/schemas/les
 import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { loadLesson, loadSharedInputs, loadVerification } from "../context.ts";
 import { formatIssue, type LessonInput, RULES, runRules, type VerificationFile } from "./index.ts";
+import { actorRole, OPUS, sameActor } from "./shippable.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 const shared = loadSharedInputs(ROOT);
@@ -86,6 +87,24 @@ describe("shippable gate", () => {
       "was verified by its own author. Run the verifier sub-agent, then validate again.",
       "has an unsupported claim “do-the-check/fact-1”. Fix the claim, then validate again.",
     ]);
+  });
+});
+
+describe("actor and model checks (IN-10)", () => {
+  it("accepts only an anchored Opus model id", () => {
+    expect(OPUS.test("claude-opus-5-5")).toBe(true);
+    expect(OPUS.test("Claude-Opus-4-1")).toBe(true);
+    for (const model of ["not-opus", "opus-imitation", "claude-sonnet-5-5", "my-claude-opus-5"]) {
+      expect(OPUS.test(model), model).toBe(false);
+    }
+  });
+
+  it("treats two runs of one agent role as the same actor", () => {
+    expect(actorRole("gsd-verifier/05-18")).toBe("gsd-verifier");
+    expect(actorRole(" Author-2 ")).toBe("author");
+    expect(sameActor("author", "author-2")).toBe(true);
+    expect(sameActor("gsd-executor/phase-05-fixture", "gsd-executor/other-run")).toBe(true);
+    expect(sameActor("gsd-executor/phase-05-fixture", "gsd-verifier/05-18")).toBe(false);
   });
 });
 

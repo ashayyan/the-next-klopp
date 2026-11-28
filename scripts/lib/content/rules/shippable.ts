@@ -22,15 +22,29 @@ export const GATED_STATUSES: ReadonlySet<string> = new Set(["shippable", "shippe
 
 /** Components whose claims need an Opus verifier: regulations and metrics (Pattern 7). */
 const OPUS_COMPONENTS: ReadonlySet<string> = new Set(["Rule", "Stat"]);
-export const OPUS = /opus/i;
+/** An Opus model id ("claude-opus-5-5"), anchored so "not-opus" or "opus-imitation" fail (IN-10). */
+export const OPUS = /^claude-opus-\d/i;
 
 export const EXCERPT_WORD_LIMIT = 25;
 
 /** Licence values under which a short verbatim quote may be stored (05-RESEARCH Pattern 7). */
 const QUOTABLE: ReadonlySet<string> = new Set(["yes", "conditional"]);
 
+/**
+ * The agent role of an actor id: the part before the first "/" ("gsd-verifier/05-18" is
+ * "gsd-verifier"), lower case, with a trailing "-<n>" copy number dropped ("author-2" is "author").
+ */
+export function actorRole(id: string): string {
+  const role = id.trim().toLowerCase().split("/")[0] ?? "";
+  return role.replace(/-\d+$/, "");
+}
+
+/**
+ * True when two actor ids name the same actor (IN-10): the same id, or the same agent role, so a
+ * second run of the authoring agent ("author" and "author-2") cannot verify its own lesson.
+ */
 export const sameActor = (a: string, b: string) =>
-  a.trim().toLowerCase() === b.trim().toLowerCase();
+  a.trim().toLowerCase() === b.trim().toLowerCase() || actorRole(a) === actorRole(b);
 
 /** The registry excerpt sha256 a record claim names through `excerptId`, or `undefined`. */
 export function registryExcerptSha(
