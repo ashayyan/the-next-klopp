@@ -2,10 +2,15 @@
 // Claim components, rendered statically with an injected claim scope (no DOM test environment in
 // this repo, 05-05). Opening a chip, Escape and focus return run in a real browser in
 // tests/walker/walker.spec.ts.
+
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
+import { parseScene } from "../../scene/validate.ts";
+import type { DatasetSummary } from "../lessons.ts";
 import { findLesson, type LessonEntry, type SourceSummary } from "../lessons.ts";
 import { LessonFrame } from "../runtime/LessonFrame.tsx";
 import type { LessonModule } from "../runtime/load.ts";
@@ -16,7 +21,10 @@ import { formatIsoDate, formatStatValue, isRecheckDue, typeInWords } from "./cla
 import { Fact } from "./Fact.tsx";
 import { Num } from "./Num.tsx";
 import { Rule, RuleDateLine } from "./Rule.tsx";
+import { SceneStill, stillTime } from "./SceneStill.tsx";
+import { SourceChip } from "./SourceChip.tsx";
 import { SourcePopover } from "./SourcePopover.tsx";
+import { Stat, StatView, statProblem } from "./Stat.tsx";
 
 const SOURCES: Record<string, SourceSummary> = {
   "src-ifab": {
@@ -50,10 +58,23 @@ const SOURCES: Record<string, SourceSummary> = {
   },
 };
 
+const DATASETS: Record<string, DatasetSummary> = {
+  "wyscout/v1-abc": {
+    dataset: "wyscout",
+    version: "v1-abc",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    attribution: "Pappalardo, L. et al. A public data set. doi:10.1038/s41597-019-0247-7",
+    generatedAt: "2026-11-28T01:48:01Z",
+    url: "https://doi.org/10.1038/s41597-019-0247-7",
+  },
+};
+
 function scope(over: Partial<ClaimScope> = {}): ClaimScope {
   return {
     citations: ["src-pf", "src-ifab"],
     source: (id) => (Object.hasOwn(SOURCES, id) ? SOURCES[id] : undefined),
+    dataset: (key) => (Object.hasOwn(DATASETS, key) ? DATASETS[key] : undefined),
     buildDate: "2026-11-28",
     dev: true,
     ...over,
@@ -211,6 +232,129 @@ describe("Num", () => {
     expect(render(<Num kind="count-on-screen">10</Num>)).toBe(
       '<span data-num="count-on-screen">10</span>',
     );
+  });
+});
+
+describe("Stat", () => {
+  const dataScope = scope({ citations: ["data:wyscout/v1-abc", "src-pf"] });
+
+  it("shows an inline value and unit in mono tabular-nums weight 600, then the prose and chip", () => {
+    const html = render(
+      <StatView status="ready" value="18.4" unit="s" cite="data:wyscout/v1-abc" field="/events/9/t">
+        from the first pass to the shot
+      </StatView>,
+      dataScope,
+    );
+    const value = html.match(/<span data-stat-value[^>]*>[^<]*<\/span>/)?.[0] ?? "";
+    expect(value).toMatch(/font-mono/);
+    expect(value).toMatch(/tabular-nums/);
+    expect(value).toMatch(/font-semibold/);
+    expect(text(value)).toBe("18.4 s");
+    expect(text(html)).toBe("18.4 s from the first pass to the shot1");
+    expect(html).toContain(
+      'aria-label="Source 1: wyscout v1-abc, Pappalardo, L. et al. A public data set. doi:10.1038/s41597-019-0247-7"',
+    );
+  });
+
+  it("shows … while loading and — when the data is missing or invalid", () => {
+    const loading = render(
+      <StatView status="loading" unit="s" cite="data:wyscout/v1-abc" />,
+      dataScope,
+    );
+    expect(loading).toMatch(/<span data-stat-value[^>]*aria-busy="true"[^>]*>…/);
+    for (const status of ["missing", "invalid", "error"] as const) {
+      const html = render(
+        <StatView status={status} unit="s" cite="data:wyscout/v1-abc" />,
+        dataScope,
+      );
+      expect(html, status).toMatch(/<span data-stat-value[^>]*>—/);
+      expect(statProblem(status)).toBe(
+        "Value unavailable: the data file didn’t load. Run npm run data, then reload this page.",
+      );
+    }
+    expect(statProblem("ready")).toBeUndefined();
+    expect(statProblem("loading")).toBeUndefined();
+  });
+
+  it("starts a data-bound Stat in the loading state with its data chip", () => {
+    const html = render(
+      <Stat data="wyscout/v1-abc/scene.json#/events/9/t" unit="s" digits="1">
+        long
+      </Stat>,
+      dataScope,
+    );
+    expect(text(html)).toBe("… long1");
+  });
+
+  it("uses the minus sign for a negative registry-sourced value", () => {
+    const html = render(<Stat source="src-pf" value="-2.5" unit="m" />, dataScope);
+    expect(text(html)).toBe("−2.5 m2");
+  });
+
+  it("renders the figure variant through StatCard with the chip after the caption", () => {
+    const html = render(
+      <Stat variant="figure" source="src-pf" value="18.4" unit="s">
+        first pass to shot
+      </Stat>,
+      dataScope,
+    );
+    expect(html).toContain("data-stat-card");
+    expect(html).toMatch(/<dt[^>]*>first pass to shot<button[^>]*data-source-chip="2"/);
+    expect(html).toMatch(/data-stat-figure[^>]*>18.4<span/);
+  });
+});
+
+describe("SourceLine data items", () => {
+  it("credits a data key as Data: {dataset} {version}. Licence: {licence name}.", () => {
+    const html = render(<SourceLine citations={["data:wyscout/v1-abc", "src-pf"]} />);
+    expect(text(html)).toContain("1Data: wyscout v1-abc. Licence: CC BY 4.0.");
+    expect(text(html)).toContain("2Planet Football");
+    expect(html).toContain('data-cite="data:wyscout/v1-abc"');
+  });
+
+  it("numbers a data chip like its source-line item", () => {
+    const html = render(
+      <SourceChip cite="data:wyscout/v1-abc" />,
+      scope({ citations: ["src-pf", "data:wyscout/v1-abc"] }),
+    );
+    expect(chips(html)).toEqual(["2"]);
+    expect(html).toContain('data-cite="data:wyscout/v1-abc"');
+  });
+});
+
+describe("Visual scene still", () => {
+  const raw = JSON.parse(
+    readFileSync(
+      join(
+        import.meta.dirname,
+        "..",
+        "..",
+        "..",
+        "public",
+        "data",
+        "wyscout",
+        "v1-809b8aff1fda",
+        "scene-wyscout-2499754-sane-goal.json",
+      ),
+      "utf8",
+    ),
+  );
+  const parsed = parseScene(raw);
+  if (!parsed.ok) throw new Error("fixture scene does not parse");
+  const scene = parsed.scene;
+
+  it("picks the last or first frame time", () => {
+    expect(stillTime(scene, "end")).toBe(18.97);
+    expect(stillTime(scene, "start")).toBe(scene.frames[0]?.t);
+  });
+
+  it("renders the pitch at the last frame with the scene's source line and the Notation legend", () => {
+    const html = render(<SceneStill scene={scene} at="end" />);
+    expect(html).toContain("data-scene-still");
+    expect(html).toContain('data-t="18.97"');
+    expect(html).toContain("<svg");
+    expect(text(html)).toContain("Licence: CC-BY-4.0");
+    expect(text(html)).toContain("Notation");
   });
 });
 

@@ -79,6 +79,25 @@ describe("extractSteps", () => {
     expect(step?.words).toBe(9);
   });
 
+  it("counts a <Stat> value and unit as rendered words, outside <Visual> only", () => {
+    const [step] = steps(
+      [
+        '<Step id="s">',
+        "",
+        "## Time",
+        "",
+        'The move took <Stat data="wyscout/v1-a/x.json#/t" unit="s">from start to shot</Stat>.',
+        "",
+        '<Visual><Stat source="src-a" value="3" unit="m" /></Visual>',
+        "",
+        "</Step>",
+        "",
+      ].join("\n"),
+    );
+    expect(step?.text).toBe("Time The move took from start to shot.");
+    expect(step?.words).toBe(10);
+  });
+
   it("gives heading null when the step has no ## heading", () => {
     const [step] = steps('<Step id="s">\n\nJust a paragraph.\n\n</Step>\n');
     expect(step?.heading).toBeNull();

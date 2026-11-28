@@ -106,6 +106,13 @@ describe("stepCitationOrder", () => {
     });
   });
 
+  it("adds data:<dataset>/<version> keys for data-bound stats when asked", () => {
+    expect(stepCitationOrder(extractClaims(tree), {}, { data: true })).toEqual({
+      hook: ["src-a", "src-b", "data:wyscout/v1-809b8aff1fda"],
+      argue: ["src-c", "src-d", "src-ifab"],
+    });
+  });
+
   it("numbers an alias and its registry id as one source", () => {
     expect(stepCitationOrder(extractClaims(tree), { "src-b": "src-a" })).toEqual({
       hook: ["src-a"],
