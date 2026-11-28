@@ -12,7 +12,14 @@ import type { LessonStage } from "../../src/schemas/lesson.ts";
 import { ORACLES } from "../oracles/index.ts";
 import { keyboardDriver, pointerDriver, type QuizKey } from "./drivers.ts";
 import type { WalkerLesson } from "./manifest.ts";
-import { runningAnimationNames, runningAnimations } from "./motion.ts";
+import {
+  animationFramesDuring,
+  FRAME_WINDOW_MS,
+  installFrameCounter,
+  MAX_IDLE_FRAMES,
+  runningAnimationNames,
+  runningAnimations,
+} from "./motion.ts";
 import { installPerfObservers, loadBudget, readInteractionLatency } from "./perf.ts";
 import { expectStepWords } from "./words.ts";
 
@@ -362,12 +369,21 @@ export async function keyboardPass(page: Page, lesson: WalkerLesson): Promise<vo
   await expectCompleteView(page, lesson);
 }
 
-/** Fails when anything with a duration above 0 ms is running, naming what moved. */
+/**
+ * Fails when anything with a duration above 0 ms is running, naming what moved, or when a
+ * requestAnimationFrame loop keeps running while nothing plays (WR-11; frames are counted only in
+ * the reduced-motion context, which installs the counter).
+ */
 async function expectCalm(page: Page, where: string): Promise<void> {
   expect(await runningAnimations(page), `${where}: running animations under reduced motion`).toBe(
     0,
   );
   expect(await runningAnimationNames(page), `${where}: nothing moves`).toEqual([]);
+  const frames = await animationFramesDuring(page);
+  expect(
+    frames,
+    `${where}: ${frames} animation frames ran in ${FRAME_WINDOW_MS} ms under reduced motion; a JS animation loop is still running`,
+  ).toBeLessThanOrEqual(MAX_IDLE_FRAMES);
 }
 
 /**
@@ -382,6 +398,7 @@ export async function reducedMotionPass(
   baseURL: string,
 ): Promise<void> {
   const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
+  await installFrameCounter(context);
   try {
     const page = await context.newPage();
     const quiz = quizKeys(lesson);
