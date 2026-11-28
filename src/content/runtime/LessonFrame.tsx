@@ -301,8 +301,9 @@ export function LessonFrame({
           onWordmarkClick={inAppClick(navigate, "/")}
           className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
           wordmarkClassName={DISPLAY}
+          skipLink
         />
-        <main id="content" className="mx-auto w-full max-w-360">
+        <main id="content" tabIndex={-1} className="mx-auto w-full max-w-360 outline-none">
           <p data-screen-announcer aria-live="polite" className="sr-only">
             {announcement}
           </p>

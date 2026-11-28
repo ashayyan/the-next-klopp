@@ -2,7 +2,6 @@
 // MDX, which loads lazily as its own chunk. The title, rail, breadcrumb and nav come from the eager
 // lesson list. While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
 // unknown lesson id shows the not-found layout below.
-import { useRef } from "react";
 import { useParams } from "react-router";
 import {
   findLesson,
@@ -16,8 +15,7 @@ import { nextInStudyOrder } from "../../content/order.ts";
 import { LessonFrame } from "../../content/runtime/LessonFrame.tsx";
 import type { LessonModule } from "../../content/runtime/load.ts";
 import type { BreadcrumbItem } from "../../ui/shell/Breadcrumb.tsx";
-import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
-import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
+import { NotFoundLayout } from "../tracks/layout.tsx";
 
 const mdxCache = new Map<string, Promise<LessonModule>>();
 
@@ -59,20 +57,18 @@ export function lessonBreadcrumb(
   ];
 }
 
-/** The not-found layout for a lesson id this build does not have (React escapes the id as text). */
+/**
+ * The not-found layout for a lesson id this build does not have (React escapes the id as text):
+ * the browse routes' layout, with the app bar and its skip link (IN-09).
+ */
 function UnknownLesson({ id }: { id: string }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  usePageTitle("Page not found", { heading });
   return (
-    <main id="content" className="mx-auto w-full max-w-360 px-4 py-8 md:px-6 xl:px-8 xl:py-12">
-      <StatusPanel
-        headingLevel={1}
-        headingRef={heading}
-        heading={`No lesson called “${id}”`}
-        body="This build has no lesson with that id. It may still be a draft, or the link has a typo."
-        primary={{ label: "Browse the tracks", to: "/tracks" }}
-      />
-    </main>
+    <NotFoundLayout
+      pageTitle="Page not found"
+      heading={`No lesson called “${id}”`}
+      body="This build has no lesson with that id. It may still be a draft, or the link has a typo."
+      primary={{ label: "Browse the tracks", to: "/tracks" }}
+    />
   );
 }
 
