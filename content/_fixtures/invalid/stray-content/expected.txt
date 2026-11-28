@@ -1,0 +1,1 @@
+content/_fixtures/invalid/stray-content/lesson.mdx:9 stray-content: This line sits outside every <Step>, so it would show on every screen. Move it into a <Step> or delete it.

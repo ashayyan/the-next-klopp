@@ -2,7 +2,7 @@
 // steps[] agree, and every step opens with one ## heading. Messages follow UI-SPEC "Terminal copy"
 // ("what broke. how to fix it."). Erasable TypeScript only.
 import { lessonSchema } from "../../../../src/schemas/lesson.ts";
-import { lineOf } from "../parse.ts";
+import { asNode, lineOf } from "../parse.ts";
 import { stepNodes } from "../steps.ts";
 import type { Issue, LessonInput, RuleEntry } from "./index.ts";
 
@@ -120,9 +120,38 @@ function stepHeading(lesson: LessonInput): Issue[] {
   return issues;
 }
 
+/** Top-level nodes another rule already reports (frontmatter, import/export, expressions). */
+const OWNED_ELSEWHERE = new Set(["yaml", "toml", "mdxjsEsm", "mdxFlowExpression"]);
+
+/**
+ * Every top-level node of lesson.mdx is a `<Step>` (WR-01). The frame renders the whole MDX, so
+ * prose outside every step shows on every screen, yet no step-scoped rule (bare-number,
+ * screen-words, claims) would read it. Reports the first stray node only.
+ */
+function strayContent(lesson: LessonInput): Issue[] {
+  if (lesson.parseError) return [];
+  const stray = (asNode(lesson.tree).children ?? []).find(
+    (n) =>
+      !OWNED_ELSEWHERE.has(n.type) &&
+      !(n.type === "mdxJsxFlowElement" && n.name === "Step") &&
+      !(n.type === "text" && typeof n.value === "string" && n.value.trim() === ""),
+  );
+  if (!stray) return [];
+  return [
+    {
+      file: lesson.mdxPath,
+      line: lineOf(stray),
+      ruleId: "stray-content",
+      message:
+        "This line sits outside every <Step>, so it would show on every screen. Move it into a <Step> or delete it.",
+    },
+  ];
+}
+
 export const structureRules: readonly RuleEntry[] = [
   { id: "mdx-parse", run: mdxParse },
   { id: "schema", run: schema },
   { id: "step-parity", run: stepParity },
   { id: "step-heading", run: stepHeading },
+  { id: "stray-content", run: strayContent },
 ];
