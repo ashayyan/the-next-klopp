@@ -7,9 +7,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { SourceSummary } from "../lessons.ts";
 import { SourceLine } from "../runtime/SourceLine.tsx";
+import { Contested } from "./Contested.tsx";
 import { type ClaimScope, ClaimScopeContext } from "./claimContext.ts";
 import { formatIsoDate, formatStatValue, isRecheckDue, typeInWords } from "./claimFormat.ts";
 import { Fact } from "./Fact.tsx";
+import { Num } from "./Num.tsx";
+import { Rule, RuleDateLine } from "./Rule.tsx";
 import { SourcePopover } from "./SourcePopover.tsx";
 
 const SOURCES: Record<string, SourceSummary> = {
@@ -104,6 +107,75 @@ describe("SourceChip and Fact", () => {
     expect(dev).not.toContain("<button");
     const prod = render(missing, scope({ dev: false }));
     expect(text(prod)).toBe("a claim");
+  });
+});
+
+describe("Rule", () => {
+  const rule = (
+    <Rule source="src-ifab" law="Law 10">
+      <p>Under Law 10, the whole ball must cross the goal line.</p>
+    </Rule>
+  );
+
+  it("renders the rule card: paraphrase, the date line, the chip and the official text", () => {
+    const html = render(rule);
+    const words = text(html);
+    expect(words).toContain("Under Law 10, the whole ball must cross the goal line.");
+    expect(words).toContain("Effective from 1 July 2026 · As of 27 November 2026");
+    expect(words).not.toContain("Recheck due");
+    expect(chips(html)).toEqual(["2"]);
+    expect(html).toMatch(/<a [^>]*>Read the official text<\/a>/);
+    const link = html.match(/<a [^>]*>Read the official text/)?.[0] ?? "";
+    expect(link).toContain('href="https://example.org/laws"');
+    expect(link).toContain('target="_blank"');
+    expect(link).toContain('rel="noopener noreferrer"');
+    expect(link).toContain("data-claim-meta");
+    expect(html).toMatch(/<p[^>]*data-claim-meta[^>]*data-rule-dates/);
+    expect(html).toContain('data-surface="panel"');
+    expect(html).toMatch(/rounded-lg p-4 md:p-6/);
+  });
+
+  it("adds Recheck due when as_of is more than 12 months before the build", () => {
+    const html = render(rule, scope({ buildDate: "2027-12-01" }));
+    expect(text(html)).toContain("Recheck due");
+    expect(html).toMatch(/data-badge="neutral"[^>]*>Recheck due/);
+  });
+
+  it("gives the title date line for the regulation template", () => {
+    const html = render(<RuleDateLine cite="src-ifab" />);
+    expect(html).toMatch(/^<p[^>]*data-claim-meta/);
+    expect(text(html)).toBe("Effective from 1 July 2026 · As of 27 November 2026");
+    expect(render(<RuleDateLine cite="src-nope" />)).toBe("");
+  });
+});
+
+describe("Contested", () => {
+  it("shows the Contested badge, the topic and every side with its own chip", () => {
+    const html = render(
+      <Contested
+        sides={[
+          { claim: "Formations are only telephone numbers.", source: "src-pf" },
+          { claim: "The defensive shape still shows.", source: "src-ifab" },
+        ]}
+      >
+        <p>Are formations real?</p>
+      </Contested>,
+    );
+    expect(html).toMatch(/data-claim-meta[^>]*><span data-badge="neutral"[^>]*>Contested</);
+    expect(text(html).startsWith("ContestedAre formations real?")).toBe(true);
+    expect(html.match(/<li/g)).toHaveLength(2);
+    expect(text(html)).toContain("Formations are only telephone numbers.1");
+    expect(text(html)).toContain("The defensive shape still shows.2");
+    expect(chips(html)).toEqual(["1", "2"]);
+    expect(html).toMatch(/<li class="[^"]*border-t border-control-border pt-4/);
+  });
+});
+
+describe("Num", () => {
+  it("marks an allowed number with its kind and no visual change", () => {
+    expect(render(<Num kind="count-on-screen">10</Num>)).toBe(
+      '<span data-num="count-on-screen">10</span>',
+    );
   });
 });
 

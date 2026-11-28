@@ -58,6 +58,27 @@ describe("extractSteps", () => {
     expect(step?.words).toBe(3);
   });
 
+  it("counts each <Contested> side's claim, as the panel shows it, after the topic", () => {
+    const [step] = steps(
+      [
+        '<Step id="s">',
+        "",
+        "## Shapes",
+        "",
+        '<Contested sides={[{ claim: "Shape decides.", source: "src-a" }, { claim: "It does not.", source: "src-b" }]}>',
+        "",
+        "Are formations real?",
+        "",
+        "</Contested>",
+        "",
+        "</Step>",
+        "",
+      ].join("\n"),
+    );
+    expect(step?.text).toBe("Shapes Are formations real? Shape decides. It does not.");
+    expect(step?.words).toBe(9);
+  });
+
   it("gives heading null when the step has no ## heading", () => {
     const [step] = steps('<Step id="s">\n\nJust a paragraph.\n\n</Step>\n');
     expect(step?.heading).toBeNull();
