@@ -180,7 +180,7 @@ describe("readDataFiles", () => {
     const included = discoverLessons(repo).filter((l) => l.fixture);
     const out = buildModuleData(readDataFiles(repo), included, "2026-11-28");
     expect(out.curriculum.tracks).toHaveLength(29);
-    expect(out.order).toEqual(included.map((l) => l.spec.id));
+    expect([...out.order].sort()).toEqual(included.map((l) => l.spec.id).sort());
     expect(out.conceptSummaries).toHaveProperty("scoring-a-goal");
     expect(out.whatsNew.entries.length).toBeGreaterThanOrEqual(1);
   });

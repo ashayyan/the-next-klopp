@@ -20,6 +20,7 @@ import {
   quizOptionClassName,
 } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
+import { SceneLegend } from "../SceneLegend.tsx";
 import {
   type PitchZone,
   type PredictPhaseProps,
@@ -27,6 +28,9 @@ import {
   predictPhaseProps,
 } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
+
+/** The only mark a pitch target draws, so the legend names it (a pitch never shows without its key). */
+const ZONE_GLYPH = ["zone"] as const;
 
 export const LOCK_IN = "Lock in my guess";
 export const PICK_GUESS = "Pick a guess first.";
@@ -149,6 +153,7 @@ export function PredictView({
           )}
         </Pitch>
       ) : null}
+      {pitch ? <SceneLegend scene={null} extraGlyphs={ZONE_GLYPH} /> : null}
       <BaseRadioGroup
         aria-labelledby={questionId}
         aria-describedby={state.error ? errorId : undefined}
@@ -243,6 +248,7 @@ export function RevealView({ predict, guess, pitch, version = "main" }: RevealVi
           </g>
         </Pitch>
       ) : null}
+      {pitch && answerZone ? <SceneLegend scene={null} extraGlyphs={ZONE_GLYPH} /> : null}
       <Surface level="panel" className="flex flex-col gap-2 rounded-md px-6 py-4">
         {outcome.guess === null ? null : (
           <p data-reveal-row="guess" className="flex flex-wrap items-center gap-2 text-body">

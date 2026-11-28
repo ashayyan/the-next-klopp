@@ -198,6 +198,181 @@
           "answerLabel": "Eliaquim Mangala"
         }
       ]
+    },
+    {
+      "id": "fx-pitch-tools",
+      "title": "Pitch tools test",
+      "status": "draft",
+      "fixture": true,
+      "dir": "content/_fixtures/fx-pitch-tools",
+      "route": "/learn/fx-pitch-tools",
+      "template": "simulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 6,
+      "steps": [
+        {
+          "id": "hook-the-grid",
+          "screen": "hook-the-grid",
+          "stage": "hook",
+          "heading": "The pitch is a grid",
+          "line": 1,
+          "words": 27,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-the-pitch",
+          "screen": "see-the-pitch",
+          "stage": "see",
+          "heading": "Read a spot on the pitch",
+          "line": 9,
+          "words": 33,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-the-striker",
+          "screen": "touch-the-striker",
+          "stage": "touch",
+          "heading": "Move the striker",
+          "line": 19,
+          "words": 24,
+          "interaction": {
+            "id": "drag-player",
+            "props": {
+              "players": [
+                {
+                  "id": "striker",
+                  "label": "Striker",
+                  "team": "a",
+                  "x": 62,
+                  "y": 34
+                },
+                {
+                  "id": "right-back",
+                  "label": "Right back",
+                  "team": "a",
+                  "x": 40,
+                  "y": 10
+                },
+                {
+                  "id": "centre-back",
+                  "label": "Centre back",
+                  "team": "b",
+                  "x": 78,
+                  "y": 56
+                }
+              ],
+              "target": {
+                "player": "striker",
+                "zone": [88.5, 13.84, 105, 54.16],
+                "label": "Penalty area"
+              }
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-the-area",
+          "screen": "predict-the-area",
+          "stage": "predict",
+          "heading": "Which zone is the penalty area?",
+          "line": 27,
+          "words": 26,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Which zone is the penalty area at the right-hand end?",
+              "target": "pitch",
+              "options": [
+                {
+                  "id": "right-end",
+                  "label": "Right end",
+                  "zone": [88.5, 13.84, 105, 54.16]
+                },
+                {
+                  "id": "centre",
+                  "label": "Centre",
+                  "zone": [42, 14, 63, 54]
+                },
+                {
+                  "id": "left-end",
+                  "label": "Left end",
+                  "zone": [0, 13.84, 16.5, 54.16]
+                }
+              ],
+              "answer": "right-end",
+              "revealText": "The penalty area at the right-hand end reaches out from the goal line, in front of the goal."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-the-area",
+          "screen": "reveal-the-area",
+          "stage": "reveal",
+          "heading": "The box in front of goal",
+          "line": 35,
+          "words": 32,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-the-area"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-the-probe",
+          "screen": "do-the-probe",
+          "stage": "do",
+          "heading": "Turn a provider's point into metres",
+          "line": 43,
+          "words": 27,
+          "interaction": {
+            "id": "converter-probe",
+            "props": {
+              "provider": "wyscout"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-pitch",
+          "screen": "lock-in-pitch",
+          "stage": "lock-in",
+          "heading": "How long is the pitch?",
+          "line": 51,
+          "words": 12,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-pitch-length"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-the-grid",
+          "screen": "connect-the-grid",
+          "stage": "connect",
+          "heading": "One pitch for every provider",
+          "line": 59,
+          "words": 24,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-pitch-length",
+          "answer": "one-oh-five",
+          "answerLabel": "One hundred and five metres"
+        }
+      ]
     }
   ]
 }

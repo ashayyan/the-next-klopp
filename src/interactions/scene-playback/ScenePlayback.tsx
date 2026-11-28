@@ -5,16 +5,13 @@
 // also holds when the learner drags the scrubber to its right end. The text version is
 // SceneEventList.tsx, which uses the same stage and loader.
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import { useDataRef } from "../../content/data.ts";
 import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { SCENE_UNAVAILABLE } from "../../content/mdx/Visual.tsx";
-import { useLessonFrame } from "../../content/runtime/context.ts";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
-import { Legend } from "../../pitch/legend/Legend.tsx";
 import { Pitch } from "../../pitch/Pitch.tsx";
 import { autoOrientation } from "../../pitch/view.ts";
 import { startPlaybackLoop } from "../../scene/playback/loop.ts";
@@ -27,6 +24,7 @@ import {
 } from "../../scene/playback/store.ts";
 import type { Scene } from "../../scene/schema.ts";
 import { parseScene } from "../../scene/validate.ts";
+import { SceneLegend } from "../SceneLegend.tsx";
 import type { ScenePlaybackProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
 
@@ -68,17 +66,7 @@ export interface PlaybackStageProps {
  * frame's legend region (or right below, outside a frame). `children` follow the pitch.
  */
 export function PlaybackStage({ scene, store, children }: PlaybackStageProps) {
-  const frame = useLessonFrame();
   const [stageRef, width] = useStageWidth(720);
-  const legend = (
-    <Legend
-      scene={scene}
-      density={false}
-      sticky={false}
-      columnsClassName="grid-cols-1 md:grid-cols-2 xl:grid-cols-1"
-    />
-  );
-  const legendTarget = frame?.legendTarget ?? null;
   return (
     <>
       <div ref={stageRef} data-scene-playback-stage className="flex min-w-0 flex-col gap-2">
@@ -94,7 +82,7 @@ export function PlaybackStage({ scene, store, children }: PlaybackStageProps) {
         <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
         {children}
       </div>
-      {frame ? (legendTarget ? createPortal(legend, legendTarget) : null) : legend}
+      <SceneLegend scene={scene} />
     </>
   );
 }

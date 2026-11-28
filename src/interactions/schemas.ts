@@ -117,10 +117,60 @@ export const orderSequenceProps = z
  */
 export const scenePlaybackProps = z.strictObject({ scene: dataRef });
 
+const dragPlayerOne = z.strictObject({
+  id: kebabId,
+  label: text(24),
+  team: z.enum(["a", "b"]),
+  x: metresX,
+  y: metresY,
+});
+
+/**
+ * `drag-player`: 1-6 players the learner can move and a target. The target names one player, a
+ * zone `[x0, y0, x1, y1]` in canonical metres (the same shape as a pitch zone of predict-then-reveal)
+ * and the zone's label, which is drawn on the pitch. That player must start outside the zone, so the
+ * task is never done before the learner acts.
+ */
+export const dragPlayerProps = z
+  .strictObject({
+    players: z.array(dragPlayerOne).min(1).max(6),
+    target: z.strictObject({ player: kebabId, zone: pitchZone, label: text(40) }),
+  })
+  .superRefine((p, ctx) => {
+    const ids = p.players.map((player) => player.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: "custom", path: ["players"], message: "player ids must be unique" });
+    }
+    const mover = p.players.find((player) => player.id === p.target.player);
+    if (!mover) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["target", "player"],
+        message: `target player “${p.target.player}” is not one of the players`,
+      });
+      return;
+    }
+    const [x0, y0, x1, y1] = p.target.zone;
+    if (mover.x >= x0 && mover.x <= x1 && mover.y >= y0 && mover.y <= y1) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["players"],
+        message: "the target player must start outside the target zone",
+      });
+    }
+  });
+
+/** `converter-probe`: the Phase 3 probe; `provider` is the provider the select starts on. */
+export const converterProbeProps = z.strictObject({
+  provider: z.enum(["statsbomb", "opta", "wyscout", "tracking-metres"]).optional(),
+});
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
 export type OrderItem = z.infer<typeof orderItem>;
 export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
 export type ScenePlaybackProps = z.infer<typeof scenePlaybackProps>;
+export type DragPlayerProps = z.infer<typeof dragPlayerProps>;
+export type ConverterProbeProps = z.infer<typeof converterProbeProps>;
 export type PitchZone = z.infer<typeof pitchZone>;
 export type PredictOption = z.infer<typeof predictOption>;
 export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
@@ -133,6 +183,8 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "predict-then-reveal": predictThenRevealProps,
   "order-sequence": orderSequenceProps,
   "scene-playback": scenePlaybackProps,
+  "drag-player": dragPlayerProps,
+  "converter-probe": converterProbeProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

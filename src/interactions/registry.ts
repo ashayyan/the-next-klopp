@@ -6,6 +6,8 @@
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 import type { z } from "zod";
 import {
+  converterProbeProps,
+  dragPlayerProps,
   orderSequenceProps,
   predictThenRevealProps,
   quizChoiceProps,
@@ -60,6 +62,21 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     component: lazyInteraction(() => import("./scene-playback/ScenePlayback.tsx")),
     fallback: lazyInteraction(() => import("./scene-playback/SceneEventList.tsx")),
     oracle: "tests/oracles/scene-playback.ts",
+  },
+  {
+    id: "drag-player",
+    props: dragPlayerProps,
+    component: lazyInteraction(() => import("./drag-player/DragPlayer.tsx")),
+    fallback: lazyInteraction(() => import("./drag-player/DragTable.tsx")),
+    oracle: "tests/oracles/drag-player.ts",
+  },
+  {
+    id: "converter-probe",
+    props: converterProbeProps,
+    component: lazyInteraction(() => import("./converter-probe/ConverterProbeInteraction.tsx")),
+    // Already inputs: the main component is its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/converter-probe.ts",
   },
 ];
 

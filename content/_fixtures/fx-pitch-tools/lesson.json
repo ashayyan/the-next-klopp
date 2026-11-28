@@ -1,0 +1,106 @@
+{
+  "id": "fx-pitch-tools",
+  "version": 1,
+  "title": "Pitch tools test",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["pitch-dimensions", "pitch-areas"],
+  "prerequisites": [],
+  "durationMin": 6,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/phase-05-fixture",
+  "roles": ["academy-director", "first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading", "regulatory-compliance"],
+  "template": "simulation",
+  "steps": [
+    { "id": "hook-the-grid", "stage": "hook", "dataRefs": [] },
+    { "id": "see-the-pitch", "stage": "see", "dataRefs": [] },
+    {
+      "id": "touch-the-striker",
+      "stage": "touch",
+      "interaction": {
+        "id": "drag-player",
+        "props": {
+          "players": [
+            { "id": "striker", "label": "Striker", "team": "a", "x": 62, "y": 34 },
+            { "id": "right-back", "label": "Right back", "team": "a", "x": 40, "y": 10 },
+            { "id": "centre-back", "label": "Centre back", "team": "b", "x": 78, "y": 56 }
+          ],
+          "target": {
+            "player": "striker",
+            "zone": [88.5, 13.84, 105, 54.16],
+            "label": "Penalty area"
+          }
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-the-area",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Which zone is the penalty area at the right-hand end?",
+          "target": "pitch",
+          "options": [
+            {
+              "id": "right-end",
+              "label": "Right end",
+              "zone": [88.5, 13.84, 105, 54.16]
+            },
+            { "id": "centre", "label": "Centre", "zone": [42, 14, 63, 54] },
+            {
+              "id": "left-end",
+              "label": "Left end",
+              "zone": [0, 13.84, 16.5, 54.16]
+            }
+          ],
+          "answer": "right-end",
+          "revealText": "The penalty area at the right-hand end reaches out from the goal line, in front of the goal."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-the-area",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": { "phase": "reveal", "from": "predict-the-area" }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-the-probe",
+      "stage": "do",
+      "interaction": { "id": "converter-probe", "props": { "provider": "wyscout" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-pitch",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-pitch-length" } },
+      "dataRefs": []
+    },
+    { "id": "connect-the-grid", "stage": "connect", "dataRefs": [] }
+  ],
+  "quiz": [
+    {
+      "id": "q-pitch-length",
+      "type": "choice",
+      "question": "How long is a standard Premier League pitch?",
+      "options": [
+        { "id": "one-hundred", "label": "One hundred metres" },
+        { "id": "one-oh-five", "label": "One hundred and five metres" },
+        { "id": "one-twenty", "label": "One hundred and twenty metres" }
+      ],
+      "answer": "one-oh-five",
+      "explanation": "Premier League rules set a pitch of 105 by 68 metres, unless the stadium cannot fit it."
+    }
+  ],
+  "sources": ["src-pl-handbook-2026-27", "src-nature-pappalardo-wyscout-events"],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

@@ -19,7 +19,8 @@ export async function complete(
   if (!first) throw new Error("predict-then-reveal: no options");
   if (d.kind === "pointer") {
     const slot = d.page.locator(SLOT);
-    const zone = slot.locator(`[data-zone-option="${first.id}"]`);
+    // The zone shape itself: the group also holds the label chip, which can reach past the pitch.
+    const zone = slot.locator(`[data-zone-option="${first.id}"] polygon`);
     if ((await zone.count()) > 0) {
       await zone.click();
     } else {

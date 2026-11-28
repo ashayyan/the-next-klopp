@@ -121,7 +121,9 @@ describe("LessonPage", () => {
     // The same navigation the button's handler performs.
     await router.navigate(`/learn/${LESSON_ID}?step=${second}`, { replace: true });
     const after = await render(router);
-    expect(count(after, "data-lesson-step")).toBe(1);
+    // A lazy interaction on the step leaves its Suspense fallback (data-lesson-step="loading") in the
+    // prerendered output next to the swapped-in content, so count the real step sections only.
+    expect(count(after, 'data-lesson-step="true"')).toBe(1);
     expect(after).toContain(`data-step-id="${second}"`);
     expect(after).not.toContain(`data-step-id="${first}"`);
   });
