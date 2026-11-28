@@ -2,7 +2,10 @@
 // lesson file holds no import (05-CONTEXT "Lesson file format and layout").
 import type { MDXComponents } from "mdx/types";
 import { Children, type ComponentProps, isValidElement, type ReactNode, useCallback } from "react";
+import { Link as RouterLink, useInRouterContext } from "react-router";
+import { LINK_CLASS, Link } from "../../ui/Link.tsx";
 import { useLessonFrame } from "../runtime/context.ts";
+import { isAllowedUrl, isAppPath } from "../url.ts";
 import { Contested } from "./Contested.tsx";
 import { Fact } from "./Fact.tsx";
 import { Num } from "./Num.tsx";
@@ -74,6 +77,30 @@ export function Step({ id, children }: StepProps) {
   );
 }
 
+/**
+ * A markdown link in a lesson. The link rule is checked again at render (CR-02): a URL that is
+ * not https or an in-app path renders as plain text, never as a live href. An in-app path
+ * navigates through the router; an https link opens with no opener or referrer.
+ */
+export function LessonLink({ href, children }: ComponentProps<"a">) {
+  const inRouter = useInRouterContext();
+  if (typeof href !== "string" || !isAllowedUrl(href)) return <span>{children}</span>;
+  if (isAppPath(href) && inRouter) {
+    return (
+      <RouterLink to={href.trim()} data-variant="inline" className={LINK_CLASS}>
+        {children}
+      </RouterLink>
+    );
+  }
+  return isAppPath(href) ? (
+    <Link href={href.trim()}>{children}</Link>
+  ) : (
+    <Link href={href.trim()} rel="noopener noreferrer">
+      {children}
+    </Link>
+  );
+}
+
 export const lessonComponents: MDXComponents = {
   Step,
   Visual,
@@ -83,4 +110,5 @@ export const lessonComponents: MDXComponents = {
   Contested,
   Num,
   h2: StepHeading,
+  a: LessonLink,
 };

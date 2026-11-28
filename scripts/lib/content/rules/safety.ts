@@ -2,6 +2,8 @@
 // lesson may hold only prose and the provider's components (threat T-05-03), with links that are
 // https or inside the app (T-05-04), no stray metadata block, and block and inline components in
 // the places they render correctly (05-RESEARCH Pitfall 2). Erasable TypeScript only.
+
+import { isAllowedUrl, printableUrl } from "../../../../src/content/url.ts";
 import {
   asNode,
   isJsxElement,
@@ -161,12 +163,9 @@ function unknownComponent(lesson: LessonInput): Issue[] {
   return issues;
 }
 
-/** `https:` or a root-relative path inside the app (not `//host`, which leaves the app). */
-export function isAllowedUrl(url: string): boolean {
-  const trimmed = url.trim();
-  if (/^https:\/\//i.test(trimmed)) return true;
-  return trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\");
-}
+// `https:` or a root-relative path that stays on the app origin, control characters refused
+// (CR-02). One definition, shared with the MDX `a` component that re-checks links at render.
+export { isAllowedUrl };
 
 function linkScheme(lesson: LessonInput): Issue[] {
   const issues: Issue[] = [];
@@ -196,7 +195,7 @@ function linkScheme(lesson: LessonInput): Issue[] {
         file: lesson.mdxPath,
         line: lineOf(node),
         ruleId: "link-scheme",
-        message: `Link “${url}”${where} is not https or a path inside the app. Use an https link or cite the source with a claim component.`,
+        message: `Link “${printableUrl(url)}”${where} is not https or a path inside the app. Use an https link or cite the source with a claim component.`,
       });
     }
   });
