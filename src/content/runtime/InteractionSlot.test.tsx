@@ -205,7 +205,7 @@ describe("in the lesson frame", () => {
     expect(visual).toBeGreaterThan(-1);
     expect(target).toBeGreaterThan(visual);
     expect(group).toBeGreaterThan(target);
-    expect(html.indexOf('data-region="reading"')).toBeGreaterThan(group);
+    expect(html.indexOf('data-region="tail"')).toBeGreaterThan(group);
     expect(html).not.toMatch(/data-step-nav[\s\S]*data-variant="primary"/);
   });
 

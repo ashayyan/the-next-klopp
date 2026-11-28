@@ -86,7 +86,7 @@ describe("layout", () => {
     const c = screenClasses("data-lab", "visual");
     expect(c.rail).toContain("xl:col-span-2");
     expect(c.centre).toContain("xl:col-start-3 xl:col-span-6");
-    expect(c.reading).toContain("xl:col-start-9 xl:col-span-4");
+    expect(c.step).toContain("xl:col-start-9 xl:col-span-4");
     expect(LAYOUT["data-lab"].centre).toContain("xl:col-span-6");
   });
 
@@ -110,22 +110,24 @@ describe("layout", () => {
     expect(c.step).toContain("max-w-prose");
     expect(c.centre).toBe("hidden");
     expect(c.reading).toBe("contents");
-    expect(c.nav).toContain("xl:col-start-9");
+    expect(c.tail).toContain("xl:col-start-9");
   });
 
-  it("orders heading, visual and body for visual screens, and the body first for questions", () => {
-    const visual = screenClasses("concept", "visual");
-    expect(visual.heading).toContain("order-3 md:order-4");
-    expect(visual.centre).toContain("order-4 md:order-3");
-    expect(visual.body).toContain("order-5");
-    const question = screenClasses("concept", "question");
-    expect(question.heading).toContain("order-3");
-    expect(question.body).toContain("order-4");
-    expect(question.centre).toContain("order-5");
-    for (const c of [visual, question]) {
-      expect(c.source).toContain("order-7");
-      expect(c.nav).toContain("order-8");
+  it("keeps DOM order as the visual order below 1280 px: no CSS order on any region", () => {
+    for (const kind of ["visual", "question", "text-only"] as const) {
+      const c = screenClasses("concept", kind);
+      for (const [region, classes] of Object.entries(c)) {
+        expect(classes, `${kind} ${region}`).not.toMatch(/(^|s)(w+:)?order-/);
+      }
     }
+  });
+
+  it("places the step, the visual and the tail by grid row at 1440", () => {
+    const c = screenClasses("concept", "visual");
+    expect(c.step).toContain("xl:row-start-2");
+    expect(c.centre).toContain("xl:row-start-2 xl:row-span-2");
+    expect(c.tail).toContain("xl:row-start-3");
+    expect(c.nav).toContain("xl:mt-auto");
   });
 
   it("classifies screens by visual and interaction", () => {

@@ -25,8 +25,8 @@ export interface KeyboardDriver {
    * Presses Tab (Shift+Tab when `target` is above the focus) until `target` is `document.activeElement`;
    * fails after `max` presses (default 60).
    * Every focus move inside `<main>` is checked against visual order: the newly focused element may
-   * not sit more than 1 px above the previous one, except at 1280 px and wider when focus enters the
-   * reading column from the centre column.
+   * not sit more than 1 px above the previous one, except at 1280 px and wider when focus changes
+   * between the centre and reading columns.
    */
   tabTo(target: Locator, max?: number): Promise<void>;
   press(key: Key): Promise<void>;
@@ -63,7 +63,13 @@ function focusSpot(page: Page): Promise<FocusSpot | null> {
     const region = el.closest("[data-region]")?.getAttribute("data-region");
     let column: "centre" | "reading" | "other" = "other";
     if (region === "visual") column = "centre";
-    else if (region === "reading" || region === "source" || region === "legend") column = "reading";
+    else if (
+      region === "reading" ||
+      region === "tail" ||
+      region === "source" ||
+      region === "legend"
+    )
+      column = "reading";
     // A text-only screen puts the step text in the centre columns; its source line and nav stay right.
     const textOnly =
       document.querySelector("[data-screen-kind]")?.getAttribute("data-screen-kind") ===
@@ -77,6 +83,12 @@ function focusSpot(page: Page): Promise<FocusSpot | null> {
       name: `<${el.tagName.toLowerCase()}> ${label.trim().slice(0, 40)}`,
     };
   });
+}
+
+/** True when focus crosses between the centre and the reading column (the 1440 two-column layout). */
+function columnChange(prev: FocusSpot, next: FocusSpot): boolean {
+  const pair = [prev.column, next.column];
+  return pair.includes("centre") && pair.includes("reading");
 }
 
 /**
@@ -93,11 +105,11 @@ function orderProblem(
   const wide = viewportWidth >= 1280;
   if (backward) {
     if (next.top <= prev.top + 1) return null;
-    if (wide && prev.column === "reading" && next.column === "centre") return null;
+    if (wide && columnChange(prev, next)) return null;
     return `Shift+Tab moved down the page: ${prev.name} (top ${Math.round(prev.top)}) to ${next.name} (top ${Math.round(next.top)})`;
   }
   if (next.top >= prev.top - 1) return null;
-  if (wide && prev.column === "centre" && next.column === "reading") return null;
+  if (wide && columnChange(prev, next)) return null;
   return `Tab moved up the page: ${prev.name} (top ${Math.round(prev.top)}) to ${next.name} (top ${Math.round(next.top)})`;
 }
 

@@ -274,12 +274,12 @@ URL: `/learn/:lessonId?step=<stepId>` (deep link to a screen; unknown or missing
 - **Source line** (`SourceLine`, Label, muted, an `<ol data-source-line>`): one item per source cited in this step, numbered in order of first appearance, matching the chip numbers: "{n} {publisher}, “{title}”" where the title is an inline link to the registry URL (opens in a new tab; accessible name ends "(opens in a new tab)"). Data-bound claims add "Data: {dataset} {version}. Licence: {licence name}." Scene visuals keep the Phase 3 `scene.source` line. Steps with no claim and no data show no source line.
 - **Nav** (`StepNav`, `<nav aria-label="Lesson screens">`): quiet "Back" (not rendered on the first screen), the screen count (Label, muted) "Screen {i} of {n}", and the primary CTA. **CTA copy decided:** "Continue" when the next screen has the same stage; "Continue to {rail label}" when the stage changes (for example "Continue to Predict"); "See the answer" on a `predict` screen whose next screen is its `reveal`; "Finish lesson" on the last screen. Layout: below 768 px and inside the 1440 reading column, row 1 is Back (left) and the count (right), row 2 is the CTA full width; from 768 to 1279 px, one row: Back, count, CTA at the right.
 
-**Layout per width** (DOM order is the 1440 reading order; CSS `order` and `contents` rearrange it below 1280 px exactly as the Phase 4 floodlit screens do; Tailwind `xl` = 1280 px):
+**Layout per width** (Tailwind `xl` = 1280 px). **Amended 2026-11-29: narrow order is heading, body, visual for WCAG 1.3.2/2.4.3; supersedes "visual first at 768" and "heading, visual, body at 375" (05-14 keyboard pass).** Below 1280 px the DOM order is the visual order, with no CSS `order`; from 1280 px grid placement puts the visual in the centre columns and the step and the tail (legend, source, nav) in the reading columns:
 
 | Width | Order and sizes |
 |-------|-----------------|
-| **375** | top bar; compact rail line ("Touch it, step 3 of 7" with the 7-segment bar); breadcrumb; title and context; step heading; visual (pitch vertical, 343 px wide) and interaction; readout; body; legend (1 column); source line; nav. Page padding 16 px, region gap 16 px. |
-| **768** | top bar; rail strip; breadcrumb; title; visual (about 720 px) and interaction; controls and readout in one row; step (heading and body); legend (2 columns); source line; nav (one row). Page padding 24 px, region gap 24 px. |
+| **375** | top bar; compact rail line ("Touch it, step 3 of 7" with the 7-segment bar); breadcrumb; title and context; step heading; body; visual (pitch vertical, 343 px wide) and interaction; readout; legend (1 column); source line; nav. Page padding 16 px, region gap 16 px. |
+| **768** | top bar; rail strip; breadcrumb; title; step (heading and body); visual (about 720 px) and interaction; controls and readout in one row; legend (2 columns); source line; nav (one row). Page padding 24 px, region gap 24 px. |
 | **1440** | top bar; then `grid-cols-12`, column gap 32 px, page padding 32 px, 48 px under the top bar. Columns 1-2: the vertical rail (sticky, top 24 px). Breadcrumb, title and context span columns 3-12. Centre: the visual and interaction. Right: step, legend, source line, nav at the column foot (`mt-auto`). |
 
 Column spans by template (the spec's `template`, DESIGN.md section 6):
@@ -292,13 +292,13 @@ Column spans by template (the spec's `template`, DESIGN.md section 6):
 | `regulation` | 2 / 6 / 4, plus the date line under the title and the rule card in the reading column | Built |
 | `case-study`, `review`, `capstone` | not built in Phase 5 | **Decided:** a draft using one renders in the concept frame with a dev-only notice "Template “{template}” is not built yet; showing the concept layout."; the validator fails a `shippable` or `shipped` lesson that uses one (rule id `template-unbuilt`). |
 
-**Text-only screens.** A step with no `<Visual>` and no interaction (allowed for `hook` and `connect` only) puts the step region in the centre columns (at most 65ch) and leaves the reading column to the legend-free source line and nav. **Question screens.** When the interaction is `quiz-choice`, `predict-then-reveal` or `order-sequence`, the body comes before the interaction below 1280 px (read the task, then answer); for the visual interactions the DESIGN.md order above holds.
+**Text-only screens.** A step with no `<Visual>` and no interaction (allowed for `hook` and `connect` only) puts the step region in the centre columns (at most 65ch) and leaves the reading column to the legend-free source line and nav. **Question screens.** The body comes before the interaction below 1280 px (read the task, then answer); since the 2026-11-29 amendment every screen with a visual or interaction follows the same order.
 
 **Screen change behaviour** (Back, CTA or a deep link):
 - The new screen replaces the old one at once. No slide, fade or scroll animation (decided: motion carries meaning and a screen swap carries none).
 - The window scrolls to the top of `<main>` instantly; focus moves to the new step heading; a polite live region announces "{rail label}, screen {i} of {n}: {step heading}".
 - No single-key shortcuts in Phase 5 (WCAG 2.1.4). Tab, Shift+Tab, Enter and Space do everything.
-- Tab order follows visual order at every width: the walker's keyboard pass asserts that each newly focused element inside `<main>` is not above the previous one by more than 1 px, except when focus enters the 1440 reading column from the centre column.
+- Tab order follows visual order at every width: the walker's keyboard pass asserts that each newly focused element inside `<main>` is not above the previous one by more than 1 px, except when focus changes between the centre and reading columns at 1440 (either way; amended 2026-11-29 because the step now precedes the visual in the DOM).
 
 **Loading and errors in the lesson:**
 - The title, rail and breadcrumb come from the eager lesson manifest and render at once. While the lesson's MDX chunk loads, the step region shows the status line "Loading the lesson…" (`role="status"`, `aria-busy` on the step). No spinner, no shimmer, no skeleton animation.

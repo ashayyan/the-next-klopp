@@ -1,6 +1,8 @@
 // The lesson frame (DESIGN.md section 6, 05-UI-SPEC "Lesson runtime /learn/:lessonId"): top bar,
 // step rail, breadcrumb and title, the step region (the MDX `<Step>` of the current screen only),
-// the visual region `<Visual>` portals into, the source region and the step nav. The current screen
+// the visual region `<Visual>` portals into, the source region and the step nav. Below 1280 px the
+// DOM order is the visual order (step, visual and interaction, legend, source, nav), so Tab follows
+// what the eye sees; from 1280 px the grid puts the visual in the centre columns. The current screen
 // comes from `?step=`; moving on rewrites it with `replace`, so browser Back leaves the lesson and
 // the in-app Back moves one screen. A screen change is instant: the window scrolls to the top,
 // focus moves to the new step heading and one polite region announces the screen.
@@ -339,40 +341,44 @@ export function LessonFrame({
                 ) : null}
               </div>
             </div>
-            <div data-region="visual" className={classes.centre}>
-              {/* <Visual> portals in here; the interaction slot comes after it. */}
-              <div data-visual-target ref={setVisualTarget} className="contents" />
-              {finished || chunkFailed || !step.interaction ? null : (
-                <InteractionSlot
-                  key={step.id}
-                  interaction={step.interaction}
-                  stepId={step.id}
-                  headingId={frame.headingId}
-                  quiz={lesson.quiz}
-                  steps={lesson.steps}
-                  forceFallback={fallback}
-                  onDone={() => markStepDone(step.id)}
-                  visit={visit}
-                />
-              )}
-            </div>
+            {/* DOM order is the order below 1280 px: step heading and body, then the visual and
+                interaction, then legend, source line and nav. From 1280 px the grid places them. */}
             <div data-region="reading" className={classes.reading}>
               {stepRegion}
-              <div data-region="legend" ref={setLegendTarget} className={classes.legend} />
-              <div data-region="source" className={classes.source}>
-                {finished || chunkFailed ? null : <SourceLine citations={claimScope.citations} />}
+              <div data-region="visual" className={classes.centre}>
+                {/* <Visual> portals in here; the interaction slot comes after it. */}
+                <div data-visual-target ref={setVisualTarget} className="contents" />
+                {finished || chunkFailed || !step.interaction ? null : (
+                  <InteractionSlot
+                    key={step.id}
+                    interaction={step.interaction}
+                    stepId={step.id}
+                    headingId={frame.headingId}
+                    quiz={lesson.quiz}
+                    steps={lesson.steps}
+                    forceFallback={fallback}
+                    onDone={() => markStepDone(step.id)}
+                    visit={visit}
+                  />
+                )}
               </div>
-              {finished || chunkFailed ? null : (
-                <StepNav
-                  index={index}
-                  total={steps.length}
-                  label={ctaLabel(steps, index)}
-                  showCta={showCta}
-                  onBack={() => goTo(index - 1)}
-                  onNext={() => (last ? finish() : goTo(index + 1))}
-                  className={classes.nav}
-                />
-              )}
+              <div data-region="tail" className={classes.tail}>
+                <div data-region="legend" ref={setLegendTarget} className={classes.legend} />
+                <div data-region="source" className={classes.source}>
+                  {finished || chunkFailed ? null : <SourceLine citations={claimScope.citations} />}
+                </div>
+                {finished || chunkFailed ? null : (
+                  <StepNav
+                    index={index}
+                    total={steps.length}
+                    label={ctaLabel(steps, index)}
+                    showCta={showCta}
+                    onBack={() => goTo(index - 1)}
+                    onNext={() => (last ? finish() : goTo(index + 1))}
+                    className={classes.nav}
+                  />
+                )}
+              </div>
             </div>
           </div>
         </main>

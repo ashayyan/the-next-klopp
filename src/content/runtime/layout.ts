@@ -1,7 +1,10 @@
 // The lesson frame layout per template and screen kind (05-UI-SPEC "Layout per width", "Column
-// spans by template", "Text-only screens", "Question screens"). DOM order is the 1440 reading order;
-// below 1280 px (`xl`) the centre and reading columns and the step region are `display: contents`,
-// so CSS `order` gives the 375 and 768 sequences, as the Phase 4 floodlit screens do.
+// spans by template", "Text-only screens", "Question screens"). Below 1280 px (`xl`) the frame is one
+// column in DOM order: heading, body, visual and interaction, legend, source, nav (amended
+// 2026-11-29 so tab order equals visual order, WCAG 1.3.2 and 2.4.3). The reading wrapper, the step
+// and the tail (legend, source, nav) are `display: contents` there; from 1280 px the grid places
+// the step and the tail in the reading columns and the visual in the centre columns by explicit
+// column and row, so DOM order and visual order differ only by a column change.
 // Literal class strings only: Tailwind generates the classes it can read in the source.
 import type { LessonTemplate } from "../../schemas/lesson.ts";
 
@@ -20,16 +23,17 @@ export interface TemplateLayout {
   rail: string;
   /** The visual region (pitch, chart, interaction). */
   centre: string;
-  /** Step, legend, source line and nav. */
+  /** The step region (heading and body), row 2 of the reading columns. */
   reading: string;
+  /** Legend, source line and nav, row 3 of the reading columns (nav at the foot). */
+  tail: string;
   /** Text-only screens: the step region in the centre columns. */
   textStep: string;
-  /** Text-only screens: the source line and the nav in the reading columns. */
-  textSource: string;
-  textNav: string;
+  /** Text-only screens: the source line and the nav together, rows 2-3 of the reading columns. */
+  textTail: string;
 }
 
-const RAIL = "order-1 xl:order-none xl:col-start-1 xl:col-span-2 xl:row-start-1 xl:row-span-3";
+const RAIL = "xl:col-start-1 xl:col-span-2 xl:row-start-1 xl:row-span-3";
 
 /** 1440 spans rail / centre / reading: concept 2 / 7 / 3; the others 2 / 6 / 4. */
 export const LAYOUT: Readonly<Record<BuiltTemplate, TemplateLayout>> = {
@@ -37,33 +41,33 @@ export const LAYOUT: Readonly<Record<BuiltTemplate, TemplateLayout>> = {
     rail: RAIL,
     centre: "xl:col-start-3 xl:col-span-7 xl:row-start-2",
     reading: "xl:col-start-10 xl:col-span-3 xl:row-start-2",
+    tail: "xl:col-start-10 xl:col-span-3 xl:row-start-3",
     textStep: "xl:col-start-3 xl:col-span-7 xl:row-start-2 xl:row-span-2",
-    textSource: "xl:col-start-10 xl:col-span-3 xl:row-start-2",
-    textNav: "xl:col-start-10 xl:col-span-3 xl:row-start-3 xl:self-end",
+    textTail: "xl:col-start-10 xl:col-span-3 xl:row-start-2 xl:row-span-2",
   },
   simulation: {
     rail: RAIL,
     centre: "xl:col-start-3 xl:col-span-6 xl:row-start-2",
     reading: "xl:col-start-9 xl:col-span-4 xl:row-start-2",
+    tail: "xl:col-start-9 xl:col-span-4 xl:row-start-3",
     textStep: "xl:col-start-3 xl:col-span-6 xl:row-start-2 xl:row-span-2",
-    textSource: "xl:col-start-9 xl:col-span-4 xl:row-start-2",
-    textNav: "xl:col-start-9 xl:col-span-4 xl:row-start-3 xl:self-end",
+    textTail: "xl:col-start-9 xl:col-span-4 xl:row-start-2 xl:row-span-2",
   },
   "data-lab": {
     rail: RAIL,
     centre: "xl:col-start-3 xl:col-span-6 xl:row-start-2",
     reading: "xl:col-start-9 xl:col-span-4 xl:row-start-2",
+    tail: "xl:col-start-9 xl:col-span-4 xl:row-start-3",
     textStep: "xl:col-start-3 xl:col-span-6 xl:row-start-2 xl:row-span-2",
-    textSource: "xl:col-start-9 xl:col-span-4 xl:row-start-2",
-    textNav: "xl:col-start-9 xl:col-span-4 xl:row-start-3 xl:self-end",
+    textTail: "xl:col-start-9 xl:col-span-4 xl:row-start-2 xl:row-span-2",
   },
   regulation: {
     rail: RAIL,
     centre: "xl:col-start-3 xl:col-span-6 xl:row-start-2",
     reading: "xl:col-start-9 xl:col-span-4 xl:row-start-2",
+    tail: "xl:col-start-9 xl:col-span-4 xl:row-start-3",
     textStep: "xl:col-start-3 xl:col-span-6 xl:row-start-2 xl:row-span-2",
-    textSource: "xl:col-start-9 xl:col-span-4 xl:row-start-2",
-    textNav: "xl:col-start-9 xl:col-span-4 xl:row-start-3 xl:self-end",
+    textTail: "xl:col-start-9 xl:col-span-4 xl:row-start-2 xl:row-span-2",
   },
 };
 
@@ -94,9 +98,9 @@ export function screenKind(hasVisual: boolean, interactionId: string | undefined
 
 /** The outer frame: one column with region gaps below 1280 px, the 12-column grid from 1280 px. */
 export const FRAME =
-  "flex flex-col gap-4 px-4 pt-4 pb-16 md:gap-6 md:px-6 md:pt-6 xl:grid xl:grid-cols-12 xl:gap-8 xl:px-8 xl:pt-12";
+  "flex flex-col gap-4 px-4 pt-4 pb-16 md:gap-6 md:px-6 md:pt-6 xl:grid xl:grid-cols-12 xl:grid-rows-[auto_auto_1fr] xl:gap-8 xl:px-8 xl:pt-12";
 
-export const HEADER = "order-2 xl:order-none xl:col-start-3 xl:col-span-10 xl:row-start-1";
+export const HEADER = "xl:col-start-3 xl:col-span-10 xl:row-start-1";
 
 export interface ScreenClasses {
   rail: string;
@@ -108,6 +112,8 @@ export interface ScreenClasses {
   body: string;
   /** The Notation legend of a pitch on the screen (empty and hidden otherwise). */
   legend: string;
+  /** Wraps the legend, source line and nav. */
+  tail: string;
   source: string;
   nav: string;
   /** The "Loading the lesson…" line stands where the step heading goes. */
@@ -123,27 +129,28 @@ export function screenClasses(template: LessonTemplate, kind: ScreenKind): Scree
       header: HEADER,
       centre: "hidden",
       reading: "contents",
-      step: `order-3 flex max-w-prose flex-col gap-4 xl:order-none ${t.textStep}`,
+      step: `flex max-w-prose flex-col gap-4 ${t.textStep}`,
       heading: "",
       body: "",
       legend: "hidden",
-      source: `order-7 empty:hidden xl:order-none ${t.textSource}`,
-      nav: `order-8 xl:order-none ${t.textNav}`,
-      loading: `order-3 xl:order-none ${t.textStep}`,
+      tail: `contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8 ${t.textTail}`,
+      source: "empty:hidden",
+      nav: "xl:mt-auto",
+      loading: t.textStep,
     };
   }
-  const question = kind === "question";
   return {
     rail: t.rail,
     header: HEADER,
-    centre: `${question ? "order-5" : "order-4 md:order-3"} flex min-w-0 flex-col gap-4 empty:hidden md:gap-6 xl:order-none xl:gap-8 ${t.centre}`,
-    reading: `contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8 ${t.reading}`,
-    step: "contents xl:flex xl:flex-col xl:gap-4",
-    heading: question ? "order-3 xl:order-none" : "order-3 md:order-4 xl:order-none",
-    body: question ? "order-4 xl:order-none" : "order-5 xl:order-none",
-    legend: "order-6 empty:hidden xl:order-none",
-    source: "order-7 empty:hidden xl:order-none",
-    nav: "order-8 xl:order-none xl:mt-auto",
-    loading: "order-3 xl:order-none",
+    centre: `flex min-w-0 flex-col gap-4 empty:hidden md:gap-6 xl:gap-8 ${t.centre} xl:row-span-2`,
+    reading: "contents",
+    step: `contents xl:flex xl:min-w-0 xl:flex-col xl:gap-4 ${t.reading}`,
+    heading: "",
+    body: "",
+    legend: "empty:hidden",
+    tail: `contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8 ${t.tail}`,
+    source: "empty:hidden",
+    nav: "xl:mt-auto",
+    loading: t.reading,
   };
 }
