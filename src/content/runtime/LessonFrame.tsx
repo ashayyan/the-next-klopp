@@ -191,7 +191,9 @@ export function LessonFrame({
       nextParams.set("step", id);
       pending.current = { focus: true, announce: true };
       window.scrollTo({ top: 0, behavior: "instant" });
-      setSearchParams(nextParams, { replace: true });
+      // flushSync: the router would otherwise render the new screen in a transition, so the URL
+      // already names the next step while the old screen (and focus on its button) is still shown.
+      setSearchParams(nextParams, { replace: true, flushSync: true });
     },
     [searchParams, setSearchParams, steps],
   );

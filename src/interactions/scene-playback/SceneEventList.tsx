@@ -2,7 +2,7 @@
 // a numbered list in words, "Mangala passes to Danilo, 0.0 s", each with "Show on the pitch", which
 // moves the clock to that event and pauses it. The pitch sits above the list and shows the chosen
 // moment; it has no playback bar and never moves by itself. Done when every event was shown.
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Scene, SceneEvent } from "../../scene/schema.ts";
 import { Button } from "../../ui/Button.tsx";
 import type { ScenePlaybackProps } from "../schemas.ts";
@@ -105,7 +105,8 @@ function EventListReady({ scene, onDone }: { scene: Scene; onDone: () => void })
   const total = scene.events.length;
   const done = shown.size >= total;
 
-  useEffect(() => {
+  // A layout effect, so the step CTA appears in the same commit as data-done (no frame between).
+  useLayoutEffect(() => {
     if (!done || called.current) return;
     called.current = true;
     onDone();

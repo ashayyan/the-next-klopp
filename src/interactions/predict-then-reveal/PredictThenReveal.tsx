@@ -8,7 +8,7 @@
 // without the pitch.
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
-import { useEffect, useId, useState } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 import { ZoneGlyph, ZoneShape } from "../../pitch/glyphs/MarkGlyphs.tsx";
 import { Pitch } from "../../pitch/Pitch.tsx";
 import type { LessonStep } from "../../schemas/lesson.ts";
@@ -298,7 +298,8 @@ export function PredictThenRevealScreens({
   });
   const reveal = props.phase === "reveal";
   // The reveal screen is done once it shows.
-  useEffect(() => {
+  // A layout effect, so the step CTA appears in the same commit as data-done (no frame between).
+  useLayoutEffect(() => {
     if (reveal) onDone();
   }, [reveal, onDone]);
 

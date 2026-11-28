@@ -3,7 +3,7 @@
 // hook (pointer capture; arrow keys nudge 1 m and Shift+arrow 5 m, in SceneLayer's DraggableHandle).
 // Done when the target player has settled inside the zone: after a drop, a settled run of nudges, or
 // a typed value in the text version (DragTable.tsx, which shares the board and the rules below).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
@@ -159,7 +159,8 @@ export function useBoard(props: DragPlayerProps, onDone: () => void) {
   const target = settled[props.target.player];
   const done = target !== undefined && insideZone(target, props.target.zone);
 
-  useEffect(() => {
+  // A layout effect, so the step CTA appears in the same commit as data-done (no frame between).
+  useLayoutEffect(() => {
     if (!done || called.current) return;
     called.current = true;
     onDone();

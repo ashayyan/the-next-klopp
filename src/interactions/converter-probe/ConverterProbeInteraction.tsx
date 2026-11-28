@@ -5,7 +5,7 @@
 //
 // Imports ConverterProbe.tsx and probe.ts only, never src/routes/dev-pitch.tsx, so no dev-only
 // marker enters a lesson chunk (threat T-05-40).
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { PointGlyph } from "../../pitch/glyphs/MarkGlyphs.tsx";
 import { Pitch } from "../../pitch/Pitch.tsx";
@@ -32,7 +32,8 @@ export default function ConverterProbeInteraction({
   const result = probeConvert(value.provider, value.xText, value.yText, PITCH);
   const called = useRef(false);
 
-  useEffect(() => {
+  // A layout effect, so the step CTA appears in the same commit as data-done (no frame between).
+  useLayoutEffect(() => {
     if (!result.ok || called.current) return;
     called.current = true;
     onDone();
