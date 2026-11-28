@@ -230,29 +230,41 @@ export interface Tree {
   lessonSpecPaths(): string[];
 }
 
+/** git's words for a path that is not in the commit or the index (as opposed to a git failure). */
+export const MISSING_PATH = /does not exist|exists on disk, but not in/;
+
+type GitRun = (args: string[]) => { status: number; stdout: string; stderr: string };
+
+/**
+ * The file at `spec` (`<rev>:<path>` or `:<path>`), or `null` when git says the path is not there.
+ * Any other failure throws (IN-03): a git error must not read as "nothing frozen" and pass.
+ */
+export function gitShow(spec: string, run: GitRun = git): string | null {
+  const r = run(["show", spec]);
+  if (r.status === 0) return r.stdout;
+  if (MISSING_PATH.test(r.stderr)) return null;
+  throw new Error(`git show ${spec} failed: ${r.stderr.trim() || `exit ${r.status}`}`);
+}
+
+function gitList(args: string[]): string[] {
+  const r = git(args);
+  if (r.status !== 0) {
+    throw new Error(`git ${args[0]} failed: ${r.stderr.trim() || `exit ${r.status}`}`);
+  }
+  return r.stdout.split("\n").filter(isSpecPath);
+}
+
 function commitTree(rev: string): Tree {
   return {
-    read(path) {
-      const r = git(["show", `${rev}:${path}`]);
-      return r.status === 0 ? r.stdout : null;
-    },
-    lessonSpecPaths() {
-      const r = git(["ls-tree", "-r", "--name-only", rev, "--", TRACKS_DIR]);
-      return r.status === 0 ? r.stdout.split("\n").filter(isSpecPath) : [];
-    },
+    read: (path) => gitShow(`${rev}:${path}`),
+    lessonSpecPaths: () => gitList(["ls-tree", "-r", "--name-only", rev, "--", TRACKS_DIR]),
   };
 }
 
 function indexTree(): Tree {
   return {
-    read(path) {
-      const r = git(["show", `:${path}`]);
-      return r.status === 0 ? r.stdout : null;
-    },
-    lessonSpecPaths() {
-      const r = git(["ls-files", "--", TRACKS_DIR]);
-      return r.status === 0 ? r.stdout.split("\n").filter(isSpecPath) : [];
-    },
+    read: (path) => gitShow(`:${path}`),
+    lessonSpecPaths: () => gitList(["ls-files", "--", TRACKS_DIR]),
   };
 }
 
@@ -299,14 +311,16 @@ export function readSpecs(tree: Tree): { specs: Map<string, SpecLite>; duplicate
 function compare(baseTree: Tree | null, headTree: Tree): number {
   let baseLock: FrozenLock | null = null;
   let headLock: FrozenLock;
+  let head: ReturnType<typeof readSpecs>;
   try {
     baseLock = baseTree === null ? null : readLock(baseTree);
     headLock = readLock(headTree) ?? emptyLock();
+    // A git failure here (not a missing path) is exit 2, never a silent pass (IN-03).
+    head = readSpecs(headTree);
   } catch (error) {
     console.error(`check-frozen: ${(error as Error).message}`);
     return 2;
   }
-  const head = readSpecs(headTree);
   const violations = [...head.duplicates, ...findFrozenViolations(baseLock, headLock, head.specs)];
   if (violations.length > 0) {
     for (const line of violations) console.error(line);

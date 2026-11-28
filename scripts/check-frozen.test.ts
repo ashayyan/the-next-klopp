@@ -10,6 +10,7 @@ import {
   type FrozenEntry,
   type FrozenLock,
   findFrozenViolations,
+  gitShow,
   readSpecs,
   type SpecLite,
   specLite,
@@ -333,6 +334,33 @@ describe("check-frozen CLI", () => {
     dirs.push(root);
     git(root, ["init", "-q"]);
     expect(run(root, ["--staged"]).status).toBe(0);
+  });
+});
+
+describe("gitShow (IN-03)", () => {
+  const fake =
+    (status: number, stderr: string, stdout = "") =>
+    () => ({ status, stdout, stderr });
+
+  it("returns the file, or null only when git says the path is not there", () => {
+    expect(gitShow("HEAD:a.json", fake(0, "", "{}"))).toBe("{}");
+    expect(gitShow("HEAD:a.json", fake(128, "fatal: path 'a.json' does not exist in 'HEAD'"))).toBe(
+      null,
+    );
+    expect(
+      gitShow(":a.json", fake(128, "fatal: path 'a.json' exists on disk, but not in the index")),
+    ).toBe(null);
+  });
+
+  it("throws on any other git failure instead of reading it as nothing frozen", () => {
+    expect(() => gitShow("HEAD:a.json", fake(128, "fatal: not a git repository"))).toThrow(
+      /git show HEAD:a.json failed: fatal: not a git repository/,
+    );
+    expect(() => gitShow("HEAD:a.json", fake(1, ""))).toThrow(/exit 1/);
+  });
+
+  it("reads null for a real missing path in this repository", () => {
+    expect(gitShow("HEAD:content/no-such-file.json")).toBe(null);
   });
 });
 
