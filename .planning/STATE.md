@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-05-PLAN.md
-last_updated: "2026-11-28T17:01:29.386Z"
+stopped_at: Completed 05-08-PLAN.md
+last_updated: "2026-11-28T17:16:48.832Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 8089991b8885bf4f89baae2c18cb6c725c50559e
+state_head: 696d502b9d45aa033ab3987a8264dac9830fa81d
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 64
+  completed_plans: 65
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 7 of 20
+Plan: 8 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -112,6 +112,7 @@ Progress: [█████░░░░░] 50%
 | Phase 5 P04 | 25min | 3 tasks | 17 files |
 | Phase 05 P06 | 6min | 3 tasks | 22 files |
 | Phase 05 P05 | 17min | 3 tasks | 20 files |
+| Phase 05 P08 | 13 min | 3 tasks | 44 files |
 
 ## Accumulated Context
 
@@ -206,6 +207,10 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-05: frame layout is literal class tables per template and screen kind (visual, question, text-only) in src/content/runtime/layout.ts
 - [Phase 05]: 05-05: interactions reveal the step CTA through LessonFrameContext.markStepDone; one accent fill per screen
 - [Phase 05]: 05-05: script-focused headings (tabIndex -1) draw no focus ring
+- [Phase 05]: 05-08: effective_date is an optional registry field written after as_of only when present; a member without it counts as disagreeing in the merge report
+- [Phase 05]: 05-08: rules read dataset manifests through RuleContext.publishedManifests/localManifests (filled in context.ts), never from disk
+- [Phase 05]: 05-08: local-only data refs fail data-ref in shippable or shipped lessons before any existence check; drafts resolve against git-ignored data/
+- [Phase 05]: 05-08: formation lookahead allows a sentence-ending full stop and still rejects decimals; Num-kind hints use straight quotes
 
 ### Pending Todos
 
@@ -235,6 +240,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T17:01:28.818Z
-Stopped at: Completed 05-05-PLAN.md
+Last session: 2026-11-28T17:16:48.126Z
+Stopped at: Completed 05-08-PLAN.md
 Resume file: None
