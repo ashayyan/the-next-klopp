@@ -30,6 +30,7 @@ import { contentSha256 } from "../lib/content/hash.ts";
 import { resolveSource } from "../lib/content/rules/claims.ts";
 import type { LessonInput, RuleContext } from "../lib/content/rules/index.ts";
 import {
+  bindingProblems,
   excerptProblems,
   needsOpus,
   OPUS,
@@ -203,6 +204,12 @@ function refusals(
     out.push(
       `“${spec.id}” has rule or stat claims, so the verifier model must be Opus, not “${model}”.`,
     );
+  }
+  const byId = new Map(claims.map((c) => [c.claimId, c]));
+  for (const v of verdicts) {
+    const claim = byId.get(v.claimId);
+    if (claim)
+      for (const problem of bindingProblems(claim, v, ctx)) out.push(`The verdict ${problem}.`);
   }
   for (const v of verdicts) {
     if (!resolveSource(v.sourceId, ctx)) {

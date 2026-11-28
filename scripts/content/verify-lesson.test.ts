@@ -190,6 +190,21 @@ describe("verify-lesson --record", () => {
     expect(record(RULE_LESSON, file, "gsd-verifier/test", "claude-opus-5-5").code).toBe(0);
   });
 
+  it("refuses a verdict whose URL is not the registry URL of the claim's source", () => {
+    const file = verdicts(["do-the-check/fact-1"], { url: "https://example.org/elsewhere" });
+    const r = record(FACT_LESSON, file, "gsd-verifier/test", "claude-opus-5-5");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("not the registry URL");
+    expect(existsSync(recordPath("fx-fact"))).toBe(false);
+  });
+
+  it("refuses a contested verdict on a claim that is not a Contested side", () => {
+    const file = verdicts(["do-the-check/fact-1"], { verdict: "contested" });
+    const r = record(FACT_LESSON, file, "gsd-verifier/test", "claude-opus-5-5");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("as contested");
+  });
+
   it("refuses an excerpt over 25 words", () => {
     const excerpt = Array.from({ length: 26 }, () => "word").join(" ");
     const r = record(

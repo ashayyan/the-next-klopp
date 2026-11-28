@@ -1,7 +1,8 @@
 // The shippable gate (QA-01, QA-04, 05-CONTEXT "Shippable gate location?", "Verification record
 // format?"): a lesson marked shippable or shipped needs a verification.json written by someone
 // other than its author, for the content as it is now (contentSha256), covering exactly the
-// lesson's claims (extractClaims), every claim supported, Opus as verifier when a <Rule> or <Stat>
+// lesson's claims (extractClaims), each bound to the claim's own source, URL or data ref (WR-04),
+// every claim supported, Opus as verifier when a <Rule> or <Stat>
 // is present, every excerptId matching the registry excerpt hash, and non-empty roles and
 // competencies. Every failing case is reported, in the order of UI-SPEC "Terminal copy".
 // `excerpt-length` (T-05-13) runs on any lesson with a record: an excerpt is a paraphrase of at
@@ -43,6 +44,55 @@ export function registryExcerptSha(
     | { sha256?: unknown }
     | undefined;
   return typeof hit?.sha256 === "string" ? hit.sha256 : undefined;
+}
+
+/** The fields of a record claim (or a verifier verdict) that bind it to the lesson's claim. */
+export interface RecordBinding {
+  claimId: string;
+  sourceId: string;
+  url: string;
+  dataRef?: string | undefined;
+  verdict: string;
+}
+
+/**
+ * Why a record claim does not stand for the lesson claim of the same id (WR-04), as phrases that
+ * follow "but". A claim citing a registry source must be verified against that source (alias or
+ * id), at the registry entry's URL. A data-bound `<Stat>` must be verified against the same data
+ * ref, at its `/data/` URL. Only a `<Contested>` side may carry the verdict `contested`.
+ */
+export function bindingProblems(claim: Claim, rec: RecordBinding, ctx: RuleContext): string[] {
+  const problems: string[] = [];
+  const canonical = (id: string) => ctx.aliases.aliases[id] ?? id;
+  const id = claim.claimId;
+  if (claim.dataRef !== null) {
+    if (rec.dataRef !== claim.dataRef) {
+      problems.push(
+        `records data “${rec.dataRef ?? "none"}” for “${id}”, not the lesson's “${claim.dataRef}”`,
+      );
+    } else if (rec.url !== `/data/${claim.dataRef}`) {
+      problems.push(`records URL “${rec.url}” for “${id}”, not /data/${claim.dataRef}`);
+    }
+  }
+  if (claim.sourceIds.length > 0) {
+    const cited = claim.sourceIds.map(canonical);
+    if (!cited.includes(canonical(rec.sourceId))) {
+      problems.push(
+        `records source “${rec.sourceId}” for “${id}”, which cites “${claim.sourceIds.join("”, “")}”`,
+      );
+    } else if (claim.dataRef === null) {
+      const url = resolveSource(rec.sourceId, ctx)?.url;
+      if (typeof url === "string" && rec.url !== url) {
+        problems.push(
+          `records URL “${rec.url}” for “${id}”, not the registry URL of “${rec.sourceId}”`,
+        );
+      }
+    }
+  }
+  if (rec.verdict === "contested" && claim.component !== "Contested") {
+    problems.push(`records “${id}” as contested though it is not a <Contested> side`);
+  }
+  return problems;
 }
 
 /** True when the lesson has a <Rule> or <Stat> claim. */
@@ -124,6 +174,14 @@ function checkRecord(
       `has an unverified claim “${claim.claimId}”`,
       "Run the verifier sub-agent",
     );
+  }
+  const byId = new Map(claims.map((c) => [c.claimId, c]));
+  for (const rec of record.claims) {
+    const claim = byId.get(rec.claimId);
+    if (!claim) continue;
+    for (const problem of bindingProblems(claim, rec, ctx)) {
+      gate(file, at(rec.claimId), problem, "Re-verify");
+    }
   }
   for (const claim of record.claims) {
     if (current.has(claim.claimId)) continue;
