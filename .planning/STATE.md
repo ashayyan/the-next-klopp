@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-09-PLAN.md
-last_updated: "2026-11-28T17:50:58.650Z"
+stopped_at: Completed 05-10-PLAN.md
+last_updated: "2026-11-28T18:03:29.915Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 5d17c1e569c8e51491488db510158a7e241722d6
+state_head: 9d634f67324d8791255784e14e84924e62eb60b3
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 67
+  completed_plans: 68
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 10 of 20
+Plan: 11 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -115,6 +115,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P08 | 13 min | 3 tasks | 44 files |
 | Phase 05 P07 | 15min | 2 tasks | 9 files |
 | Phase 05 P09 | 25min | 3 tasks | 35 files |
+| Phase 05 P10 | 12min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -219,6 +220,7 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-09: Validator step words add Contested side claims and each Stat value plus unit, matching review step-words
 - [Phase 05]: 05-09: Frame gains a legend region; Visual scene portals its Notation legend there
 - [Phase 05]: 05-09: The app never imports scripts/lib/content/claims.ts (it would bundle the MDX parser); dataCitationKey is mirrored in claimContext.ts
+- [Phase 05]: 05-10: nextAction takes an optional conceptSummaries 4th argument; narrow app bar Menu is RadioMenu with a links prop; skip link is an offscreen 44 px anchor; ErrorBoundary attached by mapping the final route list
 
 ### Pending Todos
 
@@ -248,6 +250,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T17:50:57.983Z
-Stopped at: Completed 05-09-PLAN.md
+Last session: 2026-11-28T18:03:29.237Z
+Stopped at: Completed 05-10-PLAN.md
 Resume file: None
