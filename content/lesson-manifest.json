@@ -4,7 +4,7 @@
     {
       "id": "fx-a-goal-in-ten-actions",
       "title": "A goal in ten actions",
-      "status": "draft",
+      "status": "shippable",
       "fixture": true,
       "dir": "content/_fixtures/fx-a-goal-in-ten-actions",
       "route": "/learn/fx-a-goal-in-ten-actions",

@@ -8,7 +8,7 @@
   "prerequisites": [],
   "durationMin": 7,
   "effort": "normal",
-  "status": "draft",
+  "status": "shippable",
   "author": "gsd-executor/phase-05-fixture",
   "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis", "set-piece-coach"],
   "competencies": ["match-reading", "opposition-analysis"],
