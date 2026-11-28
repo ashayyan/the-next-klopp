@@ -214,6 +214,9 @@ export function mergeSources(
     conflict("free", (s) => s.free);
     conflict("quality", (s) => s.quality);
     conflict("as_of", (s) => s.as_of);
+    // effective_date (05-08) follows the same all-members-agree rule; a member without it differs
+    // from one with it, so a half-dated work is reported rather than silently dated.
+    conflict("effective_date", (s) => s.effective_date);
 
     // Name and terms URL come from the first member that has one; a second, different value is
     // a conflict the report must show (members without the field are not a conflict).
@@ -311,6 +314,11 @@ export function mergeSources(
       }
     }
 
+    // Written only when a member has it (first-seen), right after as_of, so undated entries keep
+    // their Phase 2 shape byte for byte.
+    const effectiveDate = members.find((m) => typeof m.source.effective_date === "string")?.source
+      .effective_date;
+
     const entry: SourceEntry = {
       id,
       title: first.source.title,
@@ -324,6 +332,7 @@ export function mergeSources(
       quality,
       recency: first.source.recency,
       as_of: asOf,
+      ...(typeof effectiveDate === "string" ? { effective_date: effectiveDate } : {}),
       best_for: bestFor,
       notes,
       status,

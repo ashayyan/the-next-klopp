@@ -78,6 +78,8 @@ export const sourceSchema = z
     quality: z.number().int().min(1).max(5),
     recency: isoDate,
     as_of: isoDate,
+    /** When a regulation starts to apply (05-08). Additive and optional; `as_of` is when the entry was checked. */
+    effective_date: isoDate.optional(),
     best_for: z.array(nonEmpty).min(1),
     notes: z.string(),
     status: z.enum(["active", "removed", "unverified"]),
