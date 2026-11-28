@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-17-PLAN.md
-last_updated: "2026-11-28T18:44:19.333Z"
+stopped_at: Completed 05-12-PLAN.md
+last_updated: "2026-11-28T19:19:43.286Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 368a978e9300fb6d0434c781d9678e0f11e5a6fc
+state_head: 02a5b21727ae014164e0360ff046ca64f26a1dee
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 70
+  completed_plans: 71
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 13 of 20
+Plan: 14 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -118,6 +118,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P10 | 12min | 2 tasks | 12 files |
 | Phase 05 P11 | 23 min | 3 tasks | 40 files |
 | Phase 5 P17 | 25min | 3 tasks | 17 files |
+| Phase 5 P12 | not recorded | 3 tasks | 30 files |
 
 ## Accumulated Context
 
@@ -229,6 +230,7 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-11: Interaction components receive the lesson steps and a lesson-visit Map; the reveal reads its predict step's settings and guess
 - [Phase 05]: 05-11: The frame shows the step CTA when an interaction cannot render; the slot error boundary marks the step done when it throws
 - [Phase 5]: 05-17: fixture lessons never count toward a track or part; browse helpers are pure in src/content/browse.ts so page tests mock only build data
+- [Phase 5]: 05-12: all four new interactions place their notation through one shared SceneLegend (lesson frame legend slot); converter-probe uses fallback same; a second fixture lesson fx-pitch-tools covers the pitch interactions without editing the walker spec
 
 ### Pending Todos
 
@@ -258,6 +260,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T18:44:18.661Z
-Stopped at: Completed 05-17-PLAN.md
+Last session: 2026-11-28T19:19:42.543Z
+Stopped at: Completed 05-12-PLAN.md
 Resume file: None
