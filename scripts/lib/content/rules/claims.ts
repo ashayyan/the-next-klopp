@@ -5,6 +5,7 @@
 // Messages follow UI-SPEC "Terminal copy". Erasable TypeScript only.
 import { type Claim, extractClaims } from "../claims.ts";
 import type { RegistryEntryLike } from "../curriculum.ts";
+import { lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
 /** The registry entry an id or alias names, or `undefined`. */
@@ -16,6 +17,60 @@ export function resolveSource(id: string, ctx: RuleContext): RegistryEntryLike |
 /** The claims of a lesson; none when the MDX did not parse (mdx-parse reports that). */
 export function lessonClaims(lesson: LessonInput): Claim[] {
   return lesson.parseError ? [] : extractClaims(lesson.tree);
+}
+
+/** The registry id an id or alias stands for (the id itself when it is not an alias). */
+function canonicalId(id: string, ctx: RuleContext): string {
+  return ctx.aliases.aliases[id] ?? id;
+}
+
+function citationMessage(id: string): string {
+  return `Source “${id}” is not in research/SOURCE_REGISTRY.json. Use a registry id or alias, or add the source to the registry first.`;
+}
+
+function citation(lesson: LessonInput, ctx: RuleContext): Issue[] {
+  const issues: Issue[] = [];
+  for (const id of lesson.spec?.sources ?? []) {
+    if (resolveSource(id, ctx)) continue;
+    issues.push({
+      file: lesson.specPath,
+      line: lineIn(lesson.specText, id),
+      ruleId: "citation",
+      message: citationMessage(id),
+    });
+  }
+  for (const claim of lessonClaims(lesson)) {
+    for (const id of claim.sourceIds) {
+      if (resolveSource(id, ctx)) continue;
+      issues.push({
+        file: lesson.mdxPath,
+        line: claim.line,
+        ruleId: "citation",
+        message: citationMessage(id),
+      });
+    }
+  }
+  return issues;
+}
+
+/** sources[] is the complete list the source line and chip numbers read from (05-09). */
+function sourceUnlisted(lesson: LessonInput, ctx: RuleContext): Issue[] {
+  const spec = lesson.spec;
+  if (!spec) return [];
+  const listed = new Set(spec.sources.map((id) => canonicalId(id, ctx)));
+  const issues: Issue[] = [];
+  for (const claim of lessonClaims(lesson)) {
+    for (const id of claim.sourceIds) {
+      if (listed.has(canonicalId(id, ctx))) continue;
+      issues.push({
+        file: lesson.mdxPath,
+        line: claim.line,
+        ruleId: "source-unlisted",
+        message: `Source “${id}” is cited in step “${claim.stepId}” but missing from sources[] in lesson.json. Add it there.`,
+      });
+    }
+  }
+  return issues;
 }
 
 const RULE_DATE_FIELDS = ["effective_date", "as_of"] as const;
@@ -43,4 +98,8 @@ function ruleDates(lesson: LessonInput, ctx: RuleContext): Issue[] {
   return issues;
 }
 
-export const claimsRules: readonly RuleEntry[] = [{ id: "rule-dates", run: ruleDates }];
+export const claimsRules: readonly RuleEntry[] = [
+  { id: "citation", run: citation },
+  { id: "source-unlisted", run: sourceUnlisted },
+  { id: "rule-dates", run: ruleDates },
+];

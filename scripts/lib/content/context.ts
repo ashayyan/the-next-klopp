@@ -121,21 +121,50 @@ function arrayOrEmpty(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+/** `<dataset>/<version>` keys of the catalog datasets, mapped to their parsed public manifest. */
+function readPublishedManifests(root: string, catalog: unknown): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const datasets = (catalog as { datasets?: unknown } | null)?.datasets;
+  for (const raw of arrayOrEmpty(datasets)) {
+    const d = raw as { dataset?: unknown; version?: unknown };
+    if (typeof d.dataset !== "string" || typeof d.version !== "string") continue;
+    const key = `${d.dataset}/${d.version}`;
+    const manifest = readJson(root, `public/data/${key}/manifest.json`);
+    if (manifest !== null) out[key] = manifest;
+  }
+  return out;
+}
+
+/** Every `data/<dataset>/<version>/manifest.json` on disk for the local-only datasets. */
+function readLocalManifests(root: string, datasets: readonly string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const dataset of datasets) {
+    for (const version of subdirs(abs(root, `data/${dataset}`))) {
+      const manifest = readJson(root, `data/${dataset}/${version}/manifest.json`);
+      if (manifest !== null) out[`${dataset}/${version}`] = manifest;
+    }
+  }
+  return out;
+}
+
 /** The shared inputs, with `lessons` left empty (tests swap in their own lessons). */
 export function loadSharedInputs(root: string): RuleContext {
   const deny = DenyManifestSchema.safeParse(readJson(root, "deploy/deny-manifest.json"));
   const conceptMap = readJson(root, "research/concept-map.json");
   const aliases = readJson(root, "research/SOURCE_ALIASES.json");
+  const catalog = readJson(root, "public/data/catalog.json");
   return {
     lessons: [],
     registry: arrayOrEmpty(readJson(root, "research/SOURCE_REGISTRY.json")) as RegistryEntryLike[],
     aliases: (aliases ?? { aliases: {} }) as AliasesLike,
-    catalog: readJson(root, "public/data/catalog.json"),
+    catalog,
     roles: arrayOrEmpty(readJson(root, "research/roles.json")),
     competencies: arrayOrEmpty(readJson(root, "research/competencies.json")),
     conceptMap: (conceptMap ?? { concepts: [] }) as ConceptMapLike,
     denyManifest: deny.success ? deny.data : null,
     interactions: {},
+    publishedManifests: readPublishedManifests(root, catalog),
+    localManifests: readLocalManifests(root, deny.success ? deny.data.localOnlyDatasets : []),
   };
 }
 

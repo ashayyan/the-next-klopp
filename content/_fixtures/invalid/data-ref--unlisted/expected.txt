@@ -1,0 +1,1 @@
+content/_fixtures/invalid/data-ref--unlisted/lesson.mdx:45 data-ref: Data ref “wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json” is used in step “do-the-check” but missing from dataRefs[] in lesson.json. Add it there.

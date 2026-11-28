@@ -21,7 +21,7 @@ function idsOf(list: readonly unknown[]): Set<string> {
 }
 
 /** 1-based line of the first `"needle"` in lesson.json; 1 if absent. */
-function lineIn(specText: string, needle: string): number {
+export function lineIn(specText: string, needle: string): number {
   const quoted = JSON.stringify(needle);
   const lines = specText.replace(/\r\n/g, "\n").split("\n");
   const at = lines.findIndex((l) => l.includes(quoted));

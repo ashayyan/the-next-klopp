@@ -1,0 +1,1 @@
+content/_fixtures/invalid/citation/lesson.json:59 citation: Source “src-not-in-the-registry” is not in research/SOURCE_REGISTRY.json. Use a registry id or alias, or add the source to the registry first.

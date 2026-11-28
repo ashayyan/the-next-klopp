@@ -8,6 +8,7 @@ import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
 import { claimsRules } from "./claims.ts";
+import { dataRules } from "./data.ts";
 import { idsRules } from "./ids.ts";
 import { loopRules } from "./loop.ts";
 import { prereqRules } from "./prereq.ts";
@@ -58,6 +59,16 @@ export interface RuleContext {
   denyManifest: DenyManifest | null;
   /** Interaction registry props schemas, keyed by id (filled by 05-11). */
   interactions: Record<string, unknown>;
+  /**
+   * Parsed manifest.json of every published dataset version the catalog lists, keyed
+   * `<dataset>/<version>` (public/data/<dataset>/<version>/manifest.json; absent file, no key).
+   */
+  publishedManifests: Record<string, unknown>;
+  /**
+   * Parsed manifest.json of every local-only dataset version on disk (ADR 0008), keyed
+   * `<dataset>/<version>` (data/<dataset>/<version>/manifest.json, git-ignored, never shipped).
+   */
+  localManifests: Record<string, unknown>;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -76,6 +87,7 @@ export const RULES: readonly RuleEntry[] = [
   ...prereqRules,
   ...templateRules,
   ...claimsRules,
+  ...dataRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {
