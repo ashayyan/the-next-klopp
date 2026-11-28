@@ -32,6 +32,8 @@ vi.mock("../../content/lessons.ts", () => ({
   },
 }));
 
+import ChapterPage from "./ChapterPage.tsx";
+import TrackPage from "./TrackPage.tsx";
 import TracksPage from "./TracksPage.tsx";
 
 const render = (path = "/tracks") =>
@@ -39,6 +41,8 @@ const render = (path = "/tracks") =>
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/tracks" element={<TracksPage />} />
+        <Route path="/tracks/:trackId" element={<TrackPage />} />
+        <Route path="/tracks/:trackId/:chapterId" element={<ChapterPage />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -169,5 +173,159 @@ describe("TracksPage", () => {
     expect(html).toMatch(
       /<a[^>]*aria-current="page"[^>]*href="\/tracks"|<a[^>]*href="\/tracks"[^>]*aria-current="page"/,
     );
+  });
+});
+
+describe("TrackPage", () => {
+  const at = (id: string) => render(`/tracks/${id}`);
+
+  it("shows the breadcrumb, the h1, the context line and the part rows", () => {
+    const html = at("t00-start-here");
+    expect(html).toMatch(/<nav[^>]*aria-label="Breadcrumb"/);
+    expect(html).toMatch(/<a[^>]*href="\/tracks"[^>]*>Tracks<\/a>/);
+    expect(html).toMatch(/<span aria-current="page"[^>]*>Start here<\/span>/);
+    expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Start here<\/h1>/);
+    expect(html).toContain("Track 0. 5 concepts in 2 parts.");
+  });
+
+  it("makes a part with lessons a link row and a part without one a plain row with the Coming next badge", () => {
+    const html = at("t00-start-here");
+    expect(html).toMatch(/<a[^>]*href="\/tracks\/t00-start-here\/part-a"/);
+    expect(html).toContain("2 lessons ready");
+    expect(count(html, "/tracks/t00-start-here/part-")).toBe(1);
+    const partB = html.slice(html.indexOf("Part B"));
+    expect(partB).toContain("Coming next</span>");
+    expect(html).not.toMatch(/href="\/tracks\/t00-start-here\/part-b"/);
+  });
+
+  it("says '1 concept in 1 part' for the smallest track", () => {
+    state.lessons = [lesson("l1", "t02-language-of-space", "part-a")];
+    const html = at("t02-language-of-space");
+    expect(html).toContain("Track 2. 1 concept in 1 part.");
+    expect(html).toContain("1 lesson ready");
+  });
+
+  it("shows the coming-next panel with two links and no primary button when the track has no lesson", () => {
+    const html = at("t01-the-game");
+    expect(html).toMatch(/<h1[^>]*>The game<\/h1>/);
+    expect(html).toContain("This track is coming next");
+    expect(html).toContain("Its lessons are still being built.");
+    expect(html).toMatch(/<a[^>]*href="\/tracks"[^>]*>Browse the tracks<\/a>/);
+    expect(html).toMatch(/<a[^>]*href="\/whats-new"[^>]*>What’s new<\/a>/);
+    expect(count(html, 'data-variant="primary"')).toBe(0);
+    expect(html).not.toContain("data-list-row");
+    expect(html).not.toMatch(/href="\/tracks\/t01-the-game\//);
+  });
+
+  it("treats a fixture lesson as no lesson for the track", () => {
+    state.lessons = [lesson("fx-one", "t01-the-game", "part-a", { fixture: true })];
+    expect(at("t01-the-game")).toContain("This track is coming next");
+  });
+
+  it("shows the not-found layout naming an unknown id, as text", () => {
+    const html = at("t99-none");
+    expect(html).toMatch(/<h1[^>]*>No track called “t99-none”<\/h1>/);
+    expect(html).toContain("This build has no track with that id. Pick one from the tracks list.");
+    expect(html).toMatch(/data-variant="primary"[^>]*>Browse the tracks</);
+    expect(at("%3Cimg%20src=x%3E")).not.toContain("<img");
+  });
+});
+
+describe("ChapterPage", () => {
+  const at = (track: string, chapter: string) => render(`/tracks/${track}/${chapter}`);
+
+  beforeEach(() => {
+    state.lessons = [
+      lesson("the-pitch", "t00-start-here", "part-a", { title: "The pitch", durationMin: 6 }),
+      lesson("what-is-football", "t00-start-here", "part-a", {
+        title: "What is football?",
+        durationMin: 7,
+      }),
+    ];
+    state.order = ["what-is-football", "the-pitch"];
+  });
+
+  it("lists the lessons in study order as links to /learn with the time, under the breadcrumb and h1", () => {
+    const html = at("t00-start-here", "part-a");
+    expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Start here, part A<\/h1>/);
+    expect(html).toContain("2 lessons. About 13 min in total.");
+    expect(html.indexOf("What is football?")).toBeLessThan(html.indexOf("The pitch"));
+    expect(html).toMatch(/<a[^>]*href="\/learn\/what-is-football"/);
+    expect(html).toContain("About 7 min");
+    expect(html).toMatch(/<span aria-current="page"[^>]*>Part A<\/span>/);
+    expect(html).toMatch(/<a[^>]*href="\/tracks\/t00-start-here"[^>]*>Start here<\/a>/);
+  });
+
+  it("says '1 lesson' for a single lesson", () => {
+    state.lessons = [lesson("the-pitch", "t00-start-here", "part-a", { durationMin: 6 })];
+    state.order = ["the-pitch"];
+    expect(at("t00-start-here", "part-a")).toContain("1 lesson. About 6 min in total.");
+  });
+
+  it("shows the ink New badge only for a lesson in an entry dated within 14 days of the build date", () => {
+    state.whatsNew = {
+      schemaVersion: 1,
+      entries: [
+        { date: "2026-11-20", title: "t", summary: "s", lessonIds: ["what-is-football"] },
+        { date: "2026-10-01", title: "old", summary: "s", lessonIds: ["the-pitch"] },
+      ],
+    };
+    const html = at("t00-start-here", "part-a");
+    expect(count(html, 'data-badge="new"')).toBe(1);
+    const firstRow = html.slice(html.indexOf("What is football?"), html.indexOf("The pitch"));
+    expect(firstRow).toContain('data-badge="new"');
+    expect(html).toContain(">New</span>");
+  });
+
+  it("counts exactly 14 days as new and 15 days as not new", () => {
+    const entry = (date: string) => ({
+      schemaVersion: 1,
+      entries: [{ date, title: "t", summary: "s", lessonIds: ["the-pitch"] }],
+    });
+    state.whatsNew = entry("2026-11-14");
+    expect(at("t00-start-here", "part-a")).toContain('data-badge="new"');
+    state.whatsNew = entry("2026-11-13");
+    expect(at("t00-start-here", "part-a")).not.toContain('data-badge="new"');
+  });
+
+  it("shows the dev status badge for a draft lesson in the dev build", () => {
+    state.lessons = [lesson("the-pitch", "t00-start-here", "part-a", { status: "draft" })];
+    state.order = ["the-pitch"];
+    expect(at("t00-start-here", "part-a")).toContain(">Draft</span>");
+  });
+
+  it("closes the list with the more-coming line only when concepts outnumber lessons", () => {
+    expect(at("t00-start-here", "part-a")).toContain("More lessons in this part are coming next.");
+    state.curriculum = {
+      tracks: [
+        {
+          id: "t00-start-here",
+          number: 0,
+          title: "Start here",
+          parts: [part("A", 2), part("B", 2)],
+        },
+      ],
+    };
+    expect(at("t00-start-here", "part-a")).not.toContain("More lessons in this part");
+  });
+
+  it("shows the empty panel with a way back for a part with no lesson", () => {
+    const html = at("t00-start-here", "part-b");
+    expect(html).toContain("This part is coming next");
+    expect(html).toContain("No lesson in this part has shipped yet.");
+    expect(html).toMatch(/<a[^>]*href="\/tracks\/t00-start-here"[^>]*>Back to Start here<\/a>/);
+    expect(count(html, 'data-variant="primary"')).toBe(0);
+  });
+
+  it("does not count a fixture lesson in its part", () => {
+    state.lessons = [lesson("fx-one", "t00-start-here", "part-a", { fixture: true })];
+    expect(at("t00-start-here", "part-a")).toContain("This part is coming next");
+  });
+
+  it("shows the not-found layout for an unknown part, naming the track, and for an unknown track", () => {
+    const part404 = at("t00-start-here", "part-z");
+    expect(part404).toMatch(/<h1[^>]*>No part called “part-z” in Start here<\/h1>/);
+    expect(part404).toMatch(/data-variant="primary"[^>]*>Back to Start here</);
+    expect(at("t99-none", "part-a")).toMatch(/<h1[^>]*>No track called “t99-none”<\/h1>/);
   });
 });

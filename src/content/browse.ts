@@ -62,3 +62,46 @@ export function findPart(
 export function trackConceptCount(track: CurriculumTrack): number {
   return track.parts.reduce((sum, part) => sum + part.conceptCount, 0);
 }
+
+/** Included lessons of one part in study order (`order`), fixtures left out. */
+export function chapterLessons<L extends BrowseLesson>(
+  lessons: readonly L[],
+  order: readonly string[],
+  trackId: string,
+  chapter: string,
+): L[] {
+  const position = new Map(order.map((id, i) => [id, i]));
+  return studyLessons(lessons)
+    .filter((lesson) => lesson.track === trackId && lesson.chapter === chapter)
+    .sort(
+      (a, b) =>
+        (position.get(a.id) ?? Number.POSITIVE_INFINITY) -
+        (position.get(b.id) ?? Number.POSITIVE_INFINITY),
+    );
+}
+
+/** The window, in days before the build date, in which a lesson in What's new counts as new. */
+export const NEW_WINDOW_DAYS = 14;
+
+const DAY_MS = 86_400_000;
+
+function dayNumber(isoDate: string): number {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1) / DAY_MS;
+}
+
+/**
+ * True when a What's new entry dated within the last 14 days of the build date lists the lesson.
+ * An entry dated after the build date (a timezone edge) counts too.
+ */
+export function isNewLesson(
+  lessonId: string,
+  whatsNew: { entries: readonly { date: string; lessonIds: readonly string[] }[] },
+  buildDate: string,
+): boolean {
+  return whatsNew.entries.some(
+    (entry) =>
+      entry.lessonIds.includes(lessonId) &&
+      dayNumber(buildDate) - dayNumber(entry.date) <= NEW_WINDOW_DAYS,
+  );
+}

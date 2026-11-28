@@ -33,6 +33,18 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
         Component: (await import("./routes/tracks/TracksPage.tsx")).default,
       }),
     },
+    {
+      path: "/tracks/:trackId",
+      lazy: async () => ({
+        Component: (await import("./routes/tracks/TrackPage.tsx")).default,
+      }),
+    },
+    {
+      path: "/tracks/:trackId/:chapterId",
+      lazy: async () => ({
+        Component: (await import("./routes/tracks/ChapterPage.tsx")).default,
+      }),
+    },
   ];
 
   // The `import.meta.env.DEV` check lets the production build drop the dev chunk entirely.

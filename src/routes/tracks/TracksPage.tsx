@@ -12,11 +12,8 @@ import { Badge } from "../../ui/lesson/Badge.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { ListRow, RowList } from "../../ui/shell/ListRow.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
+import { SHELL_H1, SHELL_MAIN } from "./layout.tsx";
 
-export const SHELL_MAIN =
-  "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:pt-12 lg:pb-16 xl:px-8";
-export const SHELL_H1 =
-  "text-display font-display [font-stretch:var(--font-display-stretch)] focus:outline-none";
 const H2 =
   "mb-2 font-display text-heading [font-stretch:var(--font-display-stretch)] focus:outline-none";
 
