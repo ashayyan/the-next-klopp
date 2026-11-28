@@ -54,3 +54,40 @@ describe("unknown-ids", () => {
     expect(lines[0]).toContain("concept “role-map”, which is in t00-start-here, part A");
   });
 });
+
+describe("lesson-id", () => {
+  const rule = RULES.filter((r) => r.id === "lesson-id");
+  const check = (lessons: LessonInput[]) => runRules({ ...shared, lessons }, rule).map(formatIssue);
+
+  it("passes the real fixture in its own folder", () => {
+    expect(check([fx])).toEqual([]);
+  });
+
+  it("fails a fixture whose folder is not its id", () => {
+    expect(check([{ ...fx, dir: "content/_fixtures/fx-renamed" }])).toEqual([
+      expect.stringContaining(
+        "is in content/_fixtures/fx-renamed, but its id, track and chapter put it in content/_fixtures/fx-a-goal-in-ten-actions",
+      ),
+    ]);
+  });
+
+  it("fails a track lesson whose folder disagrees with track, chapter or id", () => {
+    if (!fx.spec) throw new Error("fixture lesson has no spec");
+    const spec = fx.spec;
+    const right = `content/tracks/${spec.track}/${spec.chapter}/${spec.id}`;
+    expect(check([{ ...fx, fixture: false, dir: right }])).toEqual([]);
+    for (const dir of [
+      `content/tracks/t00-start-here/${spec.chapter}/${spec.id}`,
+      `content/tracks/${spec.track}/part-g/${spec.id}`,
+      `content/tracks/${spec.track}/${spec.chapter}/other-id`,
+    ]) {
+      expect(check([{ ...fx, fixture: false, dir }]), dir).toHaveLength(1);
+    }
+  });
+
+  it("fails both lessons of a duplicated id", () => {
+    const twin = { ...fx, dir: "content/_fixtures/fx-a-goal-in-ten-actions-copy" };
+    const out = check([fx, twin]);
+    expect(out.filter((l) => l.includes("is also used by"))).toHaveLength(2);
+  });
+});

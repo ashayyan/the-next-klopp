@@ -225,7 +225,7 @@ function git(args: string[]): { status: number; stdout: string; stderr: string }
 }
 
 /** A tree to read: a commit-ish (`git show <rev>:<path>`) or the index (`git show :<path>`). */
-interface Tree {
+export interface Tree {
   read(path: string): string | null;
   lessonSpecPaths(): string[];
 }
@@ -266,19 +266,34 @@ function readLock(tree: Tree): FrozenLock | null {
   return text === null ? null : parseLock(text);
 }
 
-function readSpecs(tree: Tree): Map<string, SpecLite> {
+/**
+ * The head specs by id, plus one line per id that two spec files share (WR-10): with a duplicate,
+ * a second spec that keeps the frozen ids could shadow the real lesson, so it fails outright.
+ */
+export function readSpecs(tree: Tree): { specs: Map<string, SpecLite>; duplicates: string[] } {
   const specs = new Map<string, SpecLite>();
+  const paths = new Map<string, string>();
+  const duplicates: string[] = [];
   for (const path of tree.lessonSpecPaths().sort()) {
     const text = tree.read(path.trim());
     if (text === null) continue;
     try {
       const lite = specLite(JSON.parse(text));
-      if (lite !== null) specs.set(lite.id, lite);
+      if (lite === null) continue;
+      const first = paths.get(lite.id);
+      if (first !== undefined) {
+        duplicates.push(
+          `check-frozen: lesson id “${lite.id}” is used by both ${first} and ${path.trim()}. Give every lesson its own id.`,
+        );
+        continue;
+      }
+      paths.set(lite.id, path.trim());
+      specs.set(lite.id, lite);
     } catch {
       // A broken spec is the content validator's finding; here it counts as absent.
     }
   }
-  return specs;
+  return { specs, duplicates };
 }
 
 function compare(baseTree: Tree | null, headTree: Tree): number {
@@ -291,7 +306,8 @@ function compare(baseTree: Tree | null, headTree: Tree): number {
     console.error(`check-frozen: ${(error as Error).message}`);
     return 2;
   }
-  const violations = findFrozenViolations(baseLock, headLock, readSpecs(headTree));
+  const head = readSpecs(headTree);
+  const violations = [...head.duplicates, ...findFrozenViolations(baseLock, headLock, head.specs)];
   if (violations.length > 0) {
     for (const line of violations) console.error(line);
     return 1;

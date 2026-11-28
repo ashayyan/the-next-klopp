@@ -85,7 +85,43 @@ function duration(lesson: LessonInput): Issue[] {
   ];
 }
 
+/** Folders the generic invalid-fixture test loads; their names follow the rule, not the id. */
+const INVALID_DIR = "content/_fixtures/invalid/";
+
+/**
+ * Lesson ids are unique, and a lesson's folder matches its spec (WR-10): two specs with one id
+ * would shadow each other in the build's loaders, in findLesson, in the prerequisite graph and in
+ * check-frozen. A track lesson lives in `content/tracks/<track>/<chapter>/<id>/`, a fixture in
+ * `content/_fixtures/<id>/`.
+ */
+function lessonId(lesson: LessonInput, ctx: RuleContext): Issue[] {
+  const spec = lesson.spec;
+  if (!spec) return [];
+  const issues: Issue[] = [];
+  const add = (line: number, message: string) =>
+    issues.push({ file: lesson.specPath, line, ruleId: "lesson-id", message });
+  const others = ctx.lessons.filter((l) => l !== lesson && l.spec?.id === spec.id);
+  if (others.length > 0) {
+    add(
+      lineIn(lesson.specText, spec.id),
+      `Lesson id “${spec.id}” is also used by ${others.map((l) => l.dir).join(", ")}. Give every lesson its own id.`,
+    );
+  }
+  if (lesson.dir.startsWith(INVALID_DIR)) return issues;
+  const expected = lesson.fixture
+    ? `content/_fixtures/${spec.id}`
+    : `content/tracks/${spec.track}/${spec.chapter}/${spec.id}`;
+  if (lesson.dir !== expected) {
+    add(
+      lineIn(lesson.specText, spec.id),
+      `Lesson “${spec.id}” is in ${lesson.dir}, but its id, track and chapter put it in ${expected}. Move the folder or fix lesson.json.`,
+    );
+  }
+  return issues;
+}
+
 export const idsRules: readonly RuleEntry[] = [
+  { id: "lesson-id", run: lessonId },
   { id: "unknown-ids", run: unknownIds },
   { id: "duration", run: duration },
 ];

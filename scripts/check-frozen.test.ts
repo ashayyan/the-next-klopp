@@ -10,8 +10,10 @@ import {
   type FrozenEntry,
   type FrozenLock,
   findFrozenViolations,
+  readSpecs,
   type SpecLite,
   specLite,
+  type Tree,
 } from "./check-frozen.ts";
 
 const SCRIPT = resolve("scripts/check-frozen.ts");
@@ -331,6 +333,37 @@ describe("check-frozen CLI", () => {
     dirs.push(root);
     git(root, ["init", "-q"]);
     expect(run(root, ["--staged"]).status).toBe(0);
+  });
+});
+
+describe("readSpecs (WR-10)", () => {
+  const spec = (id: string) =>
+    JSON.stringify({ id, status: "shipped", steps: [{ id: "hook", dataRefs: [] }], quiz: [] });
+  const tree = (files: Record<string, string>): Tree => ({
+    read: (path) => files[path] ?? null,
+    lessonSpecPaths: () => Object.keys(files),
+  });
+
+  it("keeps one spec per id and reports a second spec file with the same id", () => {
+    const out = readSpecs(
+      tree({
+        "content/tracks/t01-the-game/part-a/one/lesson.json": spec("one"),
+        "content/tracks/t01-the-game/part-b/zz-shadow/lesson.json": spec("one"),
+        "content/tracks/t01-the-game/part-a/two/lesson.json": spec("two"),
+      }),
+    );
+    expect([...out.specs.keys()].sort()).toEqual(["one", "two"]);
+    expect(out.duplicates).toEqual([
+      expect.stringContaining(
+        "“one” is used by both content/tracks/t01-the-game/part-a/one/lesson.json and content/tracks/t01-the-game/part-b/zz-shadow/lesson.json",
+      ),
+    ]);
+  });
+
+  it("reports nothing when every id is unique", () => {
+    expect(
+      readSpecs(tree({ "content/tracks/a/b/one/lesson.json": spec("one") })).duplicates,
+    ).toEqual([]);
   });
 });
 

@@ -1,0 +1,2 @@
+content/_fixtures/invalid/lesson-id/a/lesson.json:2 lesson-id: Lesson id “fx-invalid-lesson-id” is also used by content/_fixtures/invalid/lesson-id/b. Give every lesson its own id.
+content/_fixtures/invalid/lesson-id/b/lesson.json:2 lesson-id: Lesson id “fx-invalid-lesson-id” is also used by content/_fixtures/invalid/lesson-id/a. Give every lesson its own id.
