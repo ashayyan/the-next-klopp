@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-16-PLAN.md
-last_updated: "2026-11-28T21:20:23.351Z"
+stopped_at: Completed 05-15-PLAN.md
+last_updated: "2026-11-28T21:32:28.000Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: f3017740ca9ad9332149bee95a05764e70cb3f22
+state_head: 060278c71c5d6c6eb101937902516c902f8234fd
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 74
+  completed_plans: 75
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 17 of 20
+Plan: 18 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -122,6 +122,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P13 | 30 min | 2 tasks | 49 files |
 | Phase 5 P14 | 2 sessions | 2 tasks | 11 files |
 | Phase 5 P16 | 1 session | 2 tasks | 13 files |
+| Phase 05 P15 | 1 session | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -242,6 +243,7 @@ Recent decisions affecting current work:
 - [Phase 5]: 05-14: lesson frame DOM order equals visual order below 1280 px (heading, body, visual, legend, source, nav); 1440 grid places regions by row and column; focus column change allowed either way at 1440; UI-SPEC amended 2026-11-29
 - [Phase 5]: 05-16: check-frozen compares base lock, head lock and head specs at the merge base; head read from HEAD commit or index, never the work tree
 - [Phase 5]: 05-16: generated frozen.lock.json and role-coverage.json are excluded from Biome so --check modes stay stable
+- [Phase 05]: 05-15: byte budgets are the strict gate; vitals are the median of 3 cold loads; interaction latency warns only (goal fixture 128-304 ms)
 
 ### Pending Todos
 
@@ -271,6 +273,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T21:20:22.535Z
-Stopped at: Completed 05-16-PLAN.md
+Last session: 2026-11-28T21:32:26.980Z
+Stopped at: Completed 05-15-PLAN.md
 Resume file: None
