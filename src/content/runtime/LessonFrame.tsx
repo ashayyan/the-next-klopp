@@ -349,6 +349,7 @@ export function LessonFrame({
                   stepId={step.id}
                   headingId={frame.headingId}
                   quiz={lesson.quiz}
+                  steps={lesson.steps}
                   forceFallback={fallback}
                   onDone={() => markStepDone(step.id)}
                   visit={visit}

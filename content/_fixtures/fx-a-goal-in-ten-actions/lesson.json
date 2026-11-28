@@ -17,8 +17,34 @@
     { "id": "hook-ten-actions", "stage": "hook", "dataRefs": [] },
     { "id": "see-the-chain", "stage": "see", "dataRefs": [] },
     { "id": "touch-the-order", "stage": "touch", "dataRefs": [] },
-    { "id": "predict-the-shooter", "stage": "predict", "dataRefs": [] },
-    { "id": "reveal-the-shooter", "stage": "reveal", "dataRefs": [] },
+    {
+      "id": "predict-the-shooter",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Who takes the shot?",
+          "options": [
+            { "id": "sane", "label": "Leroy Sané" },
+            { "id": "mendy", "label": "Benjamin Mendy" },
+            { "id": "de-bruyne", "label": "Kevin De Bruyne" }
+          ],
+          "answer": "sane",
+          "revealText": "Mendy’s pass goes back to Sané, who shoots and scores."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-the-shooter",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": { "phase": "reveal", "from": "predict-the-shooter" }
+      },
+      "dataRefs": []
+    },
     {
       "id": "do-the-goal-rule",
       "stage": "do",

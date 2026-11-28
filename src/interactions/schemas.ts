@@ -13,11 +13,83 @@ const kebabId = z
 /** `quiz-choice`: one item of the lesson's `quiz[]`, by id (rule `quiz-ref` checks it exists). */
 export const quizChoiceProps = z.strictObject({ itemId: kebabId });
 
+const text = (max: number) => z.string().min(1).max(max);
+const metresX = z.number().min(0).max(105);
+const metresY = z.number().min(0).max(68);
+
+/**
+ * A rectangle on the pitch in canonical metres, `[x0, y0, x1, y1]` (x along the 105 m length, y
+ * across the 68 m width), the same shape as the drag-player target zone. A tap inside it picks the
+ * option of `predict-then-reveal` with `target: "pitch"`.
+ */
+export const pitchZone = z
+  .tuple([metresX, metresY, metresX, metresY])
+  .refine(([x0, y0, x1, y1]) => x0 < x1 && y0 < y1, {
+    message: "a zone is [x0, y0, x1, y1] with x0 < x1 and y0 < y1",
+  });
+
+const predictOption = z.strictObject({
+  id: kebabId,
+  label: text(120),
+  zone: pitchZone.optional(),
+});
+
+/** The predict screen: the question, 2-4 options, the answer and the text the reveal screen shows. */
+export const predictPhaseProps = z
+  .strictObject({
+    phase: z.literal("predict"),
+    question: text(200),
+    options: z.array(predictOption).min(2).max(4),
+    answer: kebabId,
+    revealText: text(400),
+    target: z.enum(["options", "pitch"]).optional(),
+  })
+  .superRefine((p, ctx) => {
+    const ids = p.options.map((o) => o.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: "custom", path: ["options"], message: "option ids must be unique" });
+    }
+    if (!ids.includes(p.answer)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["answer"],
+        message: `answer “${p.answer}” is not one of the option ids`,
+      });
+    }
+    if (p.target !== "pitch") return;
+    p.options.forEach((o, i) => {
+      if (o.zone) return;
+      ctx.addIssue({
+        code: "custom",
+        path: ["options", i, "zone"],
+        message: "every option needs a zone when target is pitch",
+      });
+    });
+  });
+
+/** The reveal screen: reads the guess locked in on `from`, the predict step right before it. */
+export const revealPhaseProps = z.strictObject({
+  phase: z.literal("reveal"),
+  from: kebabId,
+});
+
+/** `predict-then-reveal` spans two screens: the predict step and the reveal step after it. */
+export const predictThenRevealProps = z.discriminatedUnion("phase", [
+  predictPhaseProps,
+  revealPhaseProps,
+]);
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
+export type PitchZone = z.infer<typeof pitchZone>;
+export type PredictOption = z.infer<typeof predictOption>;
+export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
+export type RevealPhaseProps = z.infer<typeof revealPhaseProps>;
+export type PredictThenRevealProps = z.infer<typeof predictThenRevealProps>;
 
 /** Every registered interaction id and its props schema. The registry holds one entry per key. */
 export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "quiz-choice": quizChoiceProps,
+  "predict-then-reveal": predictThenRevealProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

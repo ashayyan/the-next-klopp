@@ -5,7 +5,7 @@
 // lacks any of them. Lesson files name an interaction by id and never import it.
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 import type { z } from "zod";
-import { quizChoiceProps } from "./schemas.ts";
+import { predictThenRevealProps, quizChoiceProps } from "./schemas.ts";
 import type { InteractionComponentProps } from "./types.ts";
 
 /** A lazily loaded interaction; its props are checked by the entry's schema before it renders. */
@@ -34,6 +34,13 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     component: lazyInteraction(() => import("./quiz-choice/QuizChoice.tsx")),
     fallback: "same",
     oracle: "tests/oracles/quiz-choice.ts",
+  },
+  {
+    id: "predict-then-reveal",
+    props: predictThenRevealProps,
+    component: lazyInteraction(() => import("./predict-then-reveal/PredictThenReveal.tsx")),
+    fallback: lazyInteraction(() => import("./predict-then-reveal/PredictFallback.tsx")),
+    oracle: "tests/oracles/predict-then-reveal.ts",
   },
 ];
 

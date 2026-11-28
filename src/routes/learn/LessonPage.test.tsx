@@ -64,7 +64,11 @@ describe("LessonPage", () => {
     expect(html).toContain('data-region="source"');
     expect(html).toContain('aria-label="Lesson screens"');
     expect(html).toContain("Screen 4 of 9");
-    expect(html).toContain(">See the answer<");
+    // The predict screen holds predict-then-reveal (05-11): its "Lock in my guess" is the one
+    // primary until the guess is locked; only then does the CTA "See the answer" appear.
+    expect(html).toContain('data-interaction="predict-then-reveal"');
+    expect(html).toContain(">Lock in my guess<");
+    expect(html).not.toContain(">See the answer<");
     expect(html).toContain(">Back<");
   });
 

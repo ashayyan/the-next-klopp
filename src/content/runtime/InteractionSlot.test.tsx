@@ -52,6 +52,7 @@ function slot(overrides: Partial<InteractionSlotProps> = {}): string {
         stepId="lock-in-quiz"
         headingId="step-heading-lock-in-quiz"
         quiz={[]}
+        steps={[]}
         forceFallback={false}
         onDone={() => {}}
         visit={new Map()}

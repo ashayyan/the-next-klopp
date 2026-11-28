@@ -50,7 +50,29 @@
           "heading": "Who takes the shot?",
           "line": 27,
           "words": 18,
-          "interaction": null,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Who takes the shot?",
+              "options": [
+                {
+                  "id": "sane",
+                  "label": "Leroy Sané"
+                },
+                {
+                  "id": "mendy",
+                  "label": "Benjamin Mendy"
+                },
+                {
+                  "id": "de-bruyne",
+                  "label": "Kevin De Bruyne"
+                }
+              ],
+              "answer": "sane",
+              "revealText": "Mendy’s pass goes back to Sané, who shoots and scores."
+            }
+          },
           "dataRefs": []
         },
         {
@@ -60,7 +82,13 @@
           "heading": "Sané finishes the move",
           "line": 35,
           "words": 21,
-          "interaction": null,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-the-shooter"
+            }
+          },
           "dataRefs": []
         },
         {

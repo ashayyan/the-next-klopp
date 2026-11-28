@@ -8,7 +8,7 @@
 import { Component, type ReactNode, Suspense, useState } from "react";
 import { INTERACTIONS, type InteractionEntry } from "../../interactions/registry.ts";
 import { firstIssue } from "../../interactions/schemas.ts";
-import type { QuizItem } from "../../schemas/lesson.ts";
+import type { LessonStep, QuizItem } from "../../schemas/lesson.ts";
 import { Switch } from "../../ui/Switch.tsx";
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 
@@ -73,6 +73,7 @@ export interface InteractionSlotProps {
   stepId: string;
   headingId: string;
   quiz: readonly QuizItem[];
+  steps: readonly LessonStep[];
   /** `?fallback=1`: open the text version. */
   forceFallback: boolean;
   onDone: () => void;
@@ -87,6 +88,7 @@ export function InteractionSlot({
   stepId,
   headingId,
   quiz,
+  steps,
   forceFallback,
   onDone,
   visit,
@@ -137,6 +139,7 @@ export function InteractionSlot({
             props={parsed.data as never}
             stepId={stepId}
             quiz={quiz}
+            steps={steps}
             onDone={onDone}
             headingId={headingId}
             visit={visit}
