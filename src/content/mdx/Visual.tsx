@@ -1,8 +1,9 @@
 // `<Visual>` inside a `<Step>`: the pitch, chart or scene of the screen. Inside the lesson frame its
 // children render through a portal into the frame's visual region, so they sit outside
-// `[data-lesson-step]` and add nothing to the step's word count (the validator's `screen-words`
-// and review:screens `step-words` count the same text). Before the region has mounted it renders
-// nothing; outside a frame (MDX on its own) it renders in place.
+// `[data-lesson-step]` and add nothing to the step's own word count. They are still on the same
+// screen: the validator counts them as `visualWords`, adds them to the screen-words total and
+// checks their numbers (WR-02); the walker compares `[data-visual]` text with that count. Before
+// the region has mounted it renders nothing; outside a frame (MDX on its own) it renders in place.
 // `scene="<dataset>/<version>/<file>"` draws a still of a published scene (`at` "end", the
 // default, or "start"): loaded through loadDataRef, schema-checked before drawing (threat T-05-31),
 // with its Notation legend in the frame's legend region.

@@ -15,6 +15,8 @@ export interface ManifestStep {
   /** Line of the `<Step>` in lesson.mdx, 0 when the step is missing there. */
   line: number;
   words: number;
+  /** Words of the step's `<Visual>` children, shown in the visual region (WR-02). */
+  visualWords: number;
   interaction: { id: string; props: Record<string, unknown> } | null;
   dataRefs: string[];
 }
@@ -68,6 +70,7 @@ export function buildManifest(ctx: RuleContext): LessonManifest {
           heading: info?.heading ?? null,
           line: info?.line ?? 0,
           words: info?.words ?? 0,
+          visualWords: info?.visualWords ?? 0,
           interaction: step.interaction
             ? { id: step.interaction.id, props: step.interaction.props }
             : null,

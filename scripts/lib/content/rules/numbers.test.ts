@@ -50,7 +50,7 @@ describe("bare-number", () => {
     expect(numbers(issues("Heading", "### 3. A lower heading"))).toEqual(["3"]);
   });
 
-  it("skips digits inside claim components, Num, code, inline code and Visual", () => {
+  it("skips digits inside claim components, Num, code and inline code", () => {
     const body = [
       'A <Fact source="src-a">10 men</Fact>, <Stat data="d/v1-a/f.json#/x">18.4 s</Stat>, <Num kind="shirt">9</Num> and `4 spaces`.',
       "",
@@ -66,17 +66,17 @@ describe("bare-number", () => {
       "",
       "</Contested>",
       "",
-      "<Visual>",
-      "",
-      "Frame 12",
-      "",
-      "</Visual>",
-      "",
       "```",
       "x = 42",
       "```",
     ].join("\n");
     expect(issues("Heading", body)).toEqual([]);
+  });
+
+  it("checks Visual children: they show on the same screen", () => {
+    // Issues on one line sort by message, so compare the set of numbers.
+    const out = issues("Heading", "<Visual>\n\nSalah scored 32 in 2018\n\n</Visual>");
+    expect(numbers(out).sort()).toEqual(["2018", "32"]);
   });
 
   it("does not exempt a claim component that names no source", () => {

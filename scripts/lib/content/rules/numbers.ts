@@ -1,7 +1,8 @@
 // Number rules (CONT-02, threat T-05-29): no number reaches a learner without a source or an
 // allowed kind. `bare-number` reports every digit run in a step's prose that sits outside a claim
 // component that names its source (`<Fact>`, `<Stat>`, `<Rule>`, `<Contested>`), `<Num>`, code,
-// inline code or `<Visual>`. An unsourced claim component is no exemption (claim-source).
+// or inline code. An unsourced claim component is no exemption (claim-source). `<Visual>` children
+// are checked too: they render in the visual region of the same screen (WR-02).
 // Formation strings (4-3-3, 4-2-3-1) and a leading ordinal of the step's ## heading ("1. First
 // touch") are allowed. `num-kind` checks `<Num kind>` against the closed list of UI-SPEC; the list is
 // not widened (05-CONTEXT), so "Law 10" belongs inside `<Rule>`. 05-RESEARCH Pattern 4.
@@ -22,8 +23,8 @@ const NUM_KIND_SET = new Set<string>(NUM_KINDS);
 
 /** Claim components: their text is exempt only while the claim names a source (CR-01). */
 const CLAIM_ELEMENTS = new Set(["Fact", "Stat", "Rule", "Contested"]);
-/** Elements whose text carries its own allowed kind, or renders outside the step. */
-const SKIPPED_ELEMENTS = new Set(["Num", "Visual"]);
+/** Elements whose text carries its own allowed kind. */
+const SKIPPED_ELEMENTS = new Set(["Num"]);
 /** Nodes with no prose a learner reads as lesson text (code, expressions, raw html). */
 const SKIPPED_NODES = new Set([
   "code",

@@ -8,15 +8,18 @@ import type { Issue, LessonInput, RuleEntry } from "./index.ts";
 export const MAX_STEP_WORDS = 60;
 export const MAX_HEADING_WORDS = 8;
 
+/** Words on the screen: the step body plus its `<Visual>` children, shown beside it (WR-02). */
+const screenTotal = (step: { words: number; visualWords: number }) => step.words + step.visualWords;
+
 function screenWords(lesson: LessonInput): Issue[] {
   if (lesson.parseError) return [];
   return lesson.steps
-    .filter((step) => step.words > MAX_STEP_WORDS)
+    .filter((step) => screenTotal(step) > MAX_STEP_WORDS)
     .map((step) => ({
       file: lesson.mdxPath,
       line: step.line,
       ruleId: "screen-words",
-      message: `Step “${step.id}” has ${step.words} words; the limit is ${MAX_STEP_WORDS}. Cut ${step.words - MAX_STEP_WORDS} words or split the step in two.`,
+      message: `Step “${step.id}” has ${screenTotal(step)} words${step.visualWords > 0 ? ` (${step.visualWords} of them in <Visual>)` : ""}; the limit is ${MAX_STEP_WORDS}. Cut ${screenTotal(step) - MAX_STEP_WORDS} words or split the step in two.`,
     }));
 }
 

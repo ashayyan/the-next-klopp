@@ -29,6 +29,30 @@ export async function domStepWords(page: Page): Promise<number> {
   return countWords(text);
 }
 
+/**
+ * The words the `<Visual>` children of the screen on show add, by the same rule (WR-02): the text
+ * of every `[data-visual]`, with the scene still (its pitch labels are not prose), claim chrome,
+ * `pre` and `code` hidden in place.
+ */
+export async function domVisualWords(page: Page): Promise<number> {
+  const texts = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-visual]")].map((visual) => {
+      const skipped = [
+        ...visual.querySelectorAll<HTMLElement>("[data-scene-still], [data-claim-meta], pre, code"),
+      ];
+      const before = skipped.map((node) => node.style.display);
+      for (const node of skipped) node.style.display = "none";
+      // biome-ignore lint/performance/useDomNodeTextContent: the rendered text is what a visitor reads.
+      const rendered = visual.innerText ?? visual.textContent ?? "";
+      skipped.forEach((node, i) => {
+        node.style.display = before[i] ?? "";
+      });
+      return rendered.replace(/\s+/g, " ").trim();
+    }),
+  );
+  return texts.reduce((sum, text) => sum + countWords(text), 0);
+}
+
 /** Fails when the screen's DOM word count differs from the manifest, naming the step and both. */
 export async function expectStepWords(page: Page, step: WalkerStep, where: string): Promise<void> {
   const dom = await domStepWords(page);
@@ -36,4 +60,10 @@ export async function expectStepWords(page: Page, step: WalkerStep, where: strin
     dom,
     `${where}: word count differs: manifest says ${step.words}, the screen has ${dom} (step ${step.id})`,
   ).toBe(step.words);
+  const visual = await domVisualWords(page);
+  const expected = step.visualWords ?? 0;
+  expect(
+    visual,
+    `${where}: <Visual> word count differs: manifest says ${expected}, the visual region has ${visual} (step ${step.id})`,
+  ).toBe(expected);
 }

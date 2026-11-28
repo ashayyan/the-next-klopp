@@ -5,7 +5,9 @@
 // whole `<Visual>` subtree (rendered outside `[data-lesson-step]`) add nothing. Each `<Contested>`
 // side's `claim` counts as one block after the topic: the panel shows it. A `<Stat>` adds its
 // value and unit to the word count (not to `text`), because the step renders them.
-// Erasable TypeScript only.
+// `<Visual>` children are counted apart as `visualWords` (WR-02): they render in the visual region
+// of the same screen, so screen-words adds them to the step's words, and the walker compares them
+// with the `[data-visual]` text. Erasable TypeScript only.
 import type { Root } from "mdast";
 import { countWords } from "../words.ts";
 import { contestedSides } from "./contested.ts";
@@ -21,6 +23,8 @@ export interface StepInfo {
   /** Visible text, whitespace collapsed. */
   text: string;
   words: number;
+  /** Words of the step's `<Visual>` children (shown in the visual region of the same screen). */
+  visualWords: number;
 }
 
 /** Nodes that render nothing a learner reads as lesson text. */
@@ -104,6 +108,29 @@ export function statWords(node: MdNode): number {
   return own + (node.children ?? []).reduce((sum, child) => sum + statWords(child), 0);
 }
 
+/** The `<Visual>` elements inside a step, outermost only, in document order. */
+function visualNodes(node: MdNode, out: MdNode[] = []): MdNode[] {
+  for (const child of node.children ?? []) {
+    if (isVisual(child)) out.push(child);
+    else visualNodes(child, out);
+  }
+  return out;
+}
+
+/**
+ * Words the step's `<Visual>` children show (prose plus any `<Stat>` value and unit), by the same
+ * rule as the step body. Attributes such as `scene` add nothing.
+ */
+export function visualWords(step: MdNode): number {
+  return visualNodes(step).reduce(
+    (sum, visual) =>
+      sum +
+      countWords(visibleText(visual)) +
+      (visual.children ?? []).reduce((n, child) => n + statWords(child), 0),
+    0,
+  );
+}
+
 /** The top-level `<Step>` elements of a lesson, in document order. */
 export function stepNodes(tree: Root): MdNode[] {
   return (asNode(tree).children ?? []).filter(
@@ -121,6 +148,7 @@ export function extractSteps(tree: Root): StepInfo[] {
       heading: heading ? headingText(heading) : null,
       text,
       words: countWords(text) + statWords(node),
+      visualWords: visualWords(node),
     };
   });
 }

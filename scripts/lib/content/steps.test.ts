@@ -56,6 +56,16 @@ describe("extractSteps", () => {
     );
     expect(step?.text).toBe("Heading Two words");
     expect(step?.words).toBe(3);
+    // The <Visual> words are on the same screen: counted apart (WR-02).
+    expect(step?.visualWords).toBe(5);
+  });
+
+  it("counts <Visual> prose and Stat value plus unit as visualWords, not scene attributes", () => {
+    const [step] = steps(
+      '<Step id="s">\n\n## H\n\n<Visual scene="a/v1-x/f.json">\n\nA caption with <Stat source="x" value="3" unit="m">gap</Stat>.\n\n</Visual>\n\n</Step>\n',
+    );
+    expect(step?.words).toBe(1);
+    expect(step?.visualWords).toBe(6);
   });
 
   it("counts each <Contested> side's claim, as the panel shows it, after the topic", () => {

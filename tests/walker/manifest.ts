@@ -8,6 +8,8 @@ export interface WalkerStep {
   heading: string | null;
   /** Words the content validator counted in the step's prose (the shared countWords rule). */
   words: number;
+  /** Words of the step's `<Visual>` children, shown in the visual region (WR-02). */
+  visualWords?: number;
   interaction: { id: string; props: Record<string, unknown> } | null;
 }
 

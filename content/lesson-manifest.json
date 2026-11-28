@@ -20,6 +20,7 @@
           "heading": "One goal, many small decisions",
           "line": 1,
           "words": 29,
+          "visualWords": 0,
           "interaction": null,
           "dataRefs": []
         },
@@ -30,6 +31,7 @@
           "heading": "Watch the chain from start to finish",
           "line": 11,
           "words": 43,
+          "visualWords": 0,
           "interaction": {
             "id": "scene-playback",
             "props": {
@@ -45,6 +47,7 @@
           "heading": "Put the actions in order",
           "line": 19,
           "words": 22,
+          "visualWords": 0,
           "interaction": {
             "id": "order-sequence",
             "props": {
@@ -84,6 +87,7 @@
           "heading": "Who takes the shot?",
           "line": 27,
           "words": 18,
+          "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
             "props": {
@@ -116,6 +120,7 @@
           "heading": "Sané finishes the move",
           "line": 35,
           "words": 21,
+          "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
             "props": {
@@ -132,6 +137,7 @@
           "heading": "When does a goal count?",
           "line": 43,
           "words": 33,
+          "visualWords": 0,
           "interaction": {
             "id": "quiz-choice",
             "props": {
@@ -147,6 +153,7 @@
           "heading": "How long was the chain?",
           "line": 57,
           "words": 21,
+          "visualWords": 0,
           "interaction": {
             "id": "quiz-choice",
             "props": {
@@ -162,6 +169,7 @@
           "heading": "Who started the move?",
           "line": 65,
           "words": 15,
+          "visualWords": 0,
           "interaction": {
             "id": "quiz-choice",
             "props": {
@@ -177,6 +185,7 @@
           "heading": "A shape is more than numbers",
           "line": 73,
           "words": 55,
+          "visualWords": 0,
           "interaction": null,
           "dataRefs": []
         }
@@ -218,6 +227,7 @@
           "heading": "The pitch is a grid",
           "line": 1,
           "words": 27,
+          "visualWords": 0,
           "interaction": null,
           "dataRefs": []
         },
@@ -228,6 +238,7 @@
           "heading": "Read a spot on the pitch",
           "line": 9,
           "words": 33,
+          "visualWords": 0,
           "interaction": null,
           "dataRefs": []
         },
@@ -238,6 +249,7 @@
           "heading": "Move the striker",
           "line": 19,
           "words": 24,
+          "visualWords": 0,
           "interaction": {
             "id": "drag-player",
             "props": {
@@ -280,6 +292,7 @@
           "heading": "Which zone is the penalty area?",
           "line": 27,
           "words": 26,
+          "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
             "props": {
@@ -316,6 +329,7 @@
           "heading": "The box in front of goal",
           "line": 35,
           "words": 32,
+          "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
             "props": {
@@ -332,6 +346,7 @@
           "heading": "Turn a provider's point into metres",
           "line": 43,
           "words": 27,
+          "visualWords": 0,
           "interaction": {
             "id": "converter-probe",
             "props": {
@@ -347,6 +362,7 @@
           "heading": "How long is the pitch?",
           "line": 51,
           "words": 12,
+          "visualWords": 0,
           "interaction": {
             "id": "quiz-choice",
             "props": {
@@ -362,6 +378,7 @@
           "heading": "One pitch for every provider",
           "line": 59,
           "words": 24,
+          "visualWords": 0,
           "interaction": null,
           "dataRefs": []
         }
