@@ -138,9 +138,14 @@ function lineFor(result: ProbeResult): string {
   return `NOT PROVEN ${url} returned ${returned}. A dead or unknown URL is not proof of protection; check the URL and run this again.`;
 }
 
+/**
+ * The URL with its host hidden, and the query string and fragment dropped (IN-02): a share token
+ * or `x-vercel-protection-bypass` value must not reach the log or the written results.
+ */
 function redactUrl(url: string): string {
   const u = new URL(url);
-  return `${u.protocol}//<deployment>${u.pathname}${u.search}`;
+  const query = u.search === "" ? "" : "?<redacted>";
+  return `${u.protocol}//<deployment>${u.pathname}${query}`;
 }
 
 interface Args {

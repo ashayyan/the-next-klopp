@@ -143,6 +143,20 @@ describe("smoke:protection CLI", () => {
     expect(text).toContain("https://<deployment>/learn/x");
   });
 
+  it("--redact drops the query string, so no token reaches the output (IN-02)", async () => {
+    const r = await run(
+      [
+        "--redact",
+        "https://one.example.test/learn/x?x-vercel-protection-bypass=s3cr3t&_vercel_share=t0k",
+      ],
+      PROTECTED_FETCH,
+    );
+    const text = r.out.join("\n");
+    expect(text).not.toContain("s3cr3t");
+    expect(text).not.toContain("t0k");
+    expect(text).toContain("https://<deployment>/learn/x?<redacted>");
+  });
+
   it("--out writes JSON results under test-results/ and refuses other places", async () => {
     const target = join("test-results", `smoke-protection-test-${process.pid}.json`);
     try {
