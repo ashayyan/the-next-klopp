@@ -1,4 +1,5 @@
 // Contract tests for the Vercel deploy configuration kept in git (05-19, PLAT-03, PLAT-04).
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -53,11 +54,58 @@ describe("vercel.json", () => {
     expect(config.github?.silent).toBe(true);
   });
 
-  it("carries no password, bypass or CSP setting", () => {
+  it("carries no password or bypass setting", () => {
     const text = JSON.stringify(config).toLowerCase();
     expect(text).not.toContain("password");
     expect(text).not.toContain("bypass");
-    expect(text).not.toContain("content-security-policy");
+  });
+});
+
+describe("Content-Security-Policy (IN-01)", () => {
+  const all = config.headers?.find((h) => h.source === "/(.*)")?.headers ?? [];
+  const csp = all.find((h) => h.key === "Content-Security-Policy")?.value ?? "";
+  const directives = new Map(
+    csp
+      .split(";")
+      .map((d) => d.trim().split(/\s+/))
+      .filter((parts) => parts[0] !== "")
+      .map((parts) => [parts[0] as string, parts.slice(1)]),
+  );
+
+  it("is the exact policy string on every path", () => {
+    expect(csp).toBe(
+      "default-src 'self'; script-src 'self' 'sha256-sRjtsprpUO9IXDBQm3ptfWqvtyCf43jwtBf589LPrkg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+    );
+  });
+
+  it("forbids framing, plugins and a foreign base, and allows only the nocookie embed", () => {
+    expect(directives.get("frame-ancestors")).toEqual(["'none'"]);
+    expect(directives.get("object-src")).toEqual(["'none'"]);
+    expect(directives.get("base-uri")).toEqual(["'self'"]);
+    expect(directives.get("frame-src")).toEqual(["https://www.youtube-nocookie.com"]);
+    expect(directives.get("default-src")).toEqual(["'self'"]);
+    for (const name of ["connect-src", "font-src"]) {
+      expect(directives.get(name), name).toEqual(["'self'"]);
+    }
+  });
+
+  it("allows no inline or eval script except the hash of index.html's theme script", () => {
+    const script = directives.get("script-src") ?? [];
+    expect(script).not.toContain("'unsafe-inline'");
+    expect(script).not.toContain("'unsafe-eval'");
+    const html = readFileSync("index.html", "utf8");
+    const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "");
+    expect(inline).toHaveLength(1);
+    const hashes = inline.map(
+      (body) => `'sha256-${createHash("sha256").update(body).digest("base64")}'`,
+    );
+    expect(script).toEqual(["'self'", ...hashes]);
+  });
+
+  it("is also sent by vite preview, so the walker runs under it", () => {
+    const vite = readFileSync("vite.config.ts", "utf8");
+    expect(vite).toContain("headers: deployHeaders()");
+    expect(vite).toContain('new URL("./vercel.json", import.meta.url)');
   });
 });
 

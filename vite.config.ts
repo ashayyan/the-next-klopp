@@ -1,9 +1,19 @@
+import { readFileSync } from "node:fs";
 import mdx from "@mdx-js/rollup";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import remarkFrontmatter from "remark-frontmatter";
 import { defineConfig } from "vite";
 import { lessonsPlugin } from "./scripts/lib/content/vite-plugin.ts";
+
+/** The headers vercel.json sets on every path, as a `{ key: value }` map. */
+function deployHeaders(): Record<string, string> {
+  const config = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8")) as {
+    headers?: { source: string; headers: { key: string; value: string }[] }[];
+  };
+  const all = config.headers?.find((h) => h.source === "/(.*)")?.headers ?? [];
+  return Object.fromEntries(all.map((h) => [h.key, h.value]));
+}
 
 export default defineConfig({
   plugins: [
@@ -57,5 +67,7 @@ export default defineConfig({
   // dist/ never carries one.
   build: { manifest: process.env.VITE_INCLUDE_FIXTURES === "1" },
   server: { port: 5173, strictPort: true, host: "localhost" },
-  preview: { port: 4173, strictPort: true, host: "localhost" },
+  // `vite preview` sends the deployment's headers (vercel.json, CSP included), so `npm run study`
+  // and the walker on dist-walker run under the same policy as the Vercel build (IN-01).
+  preview: { port: 4173, strictPort: true, host: "localhost", headers: deployHeaders() },
 });

@@ -63,6 +63,23 @@ test("no walker or oracle source disables color-contrast", () => {
   }
 });
 
+// IN-01: vite preview sends the deployment's CSP (vite.config.ts reads vercel.json), so every pass
+// below runs under it. This proves the header is there and a lesson loads with no CSP violation.
+test("the walker server sends the deployment CSP and a lesson runs under it", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+  });
+  const first = lessons[0];
+  if (!first) throw new Error("no lesson to open");
+  const response = await page.goto(first.route);
+  const csp = response?.headers()["content-security-policy"] ?? "";
+  expect(csp, "Content-Security-Policy header").toContain("frame-ancestors 'none'");
+  expect(csp).toContain("script-src 'self' 'sha256-");
+  await expect(page.locator("[data-lesson-step] h2").first()).toBeVisible();
+  expect(violations, "CSP violations on the lesson page").toEqual([]);
+});
+
 // QA-03 performance budget. Bytes are the strict gate; vitals use the median of three cold loads.
 const budget = loadBudget();
 
