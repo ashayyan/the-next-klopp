@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-19-PLAN.md
-last_updated: "2026-11-28T21:38:50.233Z"
+stopped_at: "Halted 05-18-PLAN.md (verifier stop: 1 unsupported claim)"
+last_updated: "2026-11-28T21:47:48.714Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 978e7a0c6b0118de6824f308e124c6c211cc4c66
+state_head: c2dc4b4afa4ff6218f96214bf7abb79431cd690a
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 76
+  completed_plans: 77
   percent: 50
 ---
 
@@ -124,6 +124,7 @@ Progress: [█████░░░░░] 50%
 | Phase 5 P16 | 1 session | 2 tasks | 13 files |
 | Phase 05 P15 | 1 session | 3 tasks | 8 files |
 | Phase 05 P19 | about 1 session | 3 tasks | 12 files |
+| Phase 5 P18 | 10min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -246,6 +247,7 @@ Recent decisions affecting current work:
 - [Phase 5]: 05-16: generated frozen.lock.json and role-coverage.json are excluded from Biome so --check modes stay stable
 - [Phase 05]: 05-15: byte budgets are the strict gate; vitals are the median of 3 cold loads; interaction latency warns only (goal fixture 128-304 ms)
 - [Phase 05]: 05-19: check-bundle content-leak fails closed on a missing lesson manifest; smoke:protection lets the app fingerprint win over any status; --out limited to test-results/
+- [Phase 5]: 05-18 verifier: connect-shapes/fact-1 of fx-a-goal-in-ten-actions is unsupported by src-planetfootball-formations-whiteboard (no passage defines formation as base label vs structure as per-phase shape); fixture stays draft
 
 ### Pending Todos
 
@@ -258,6 +260,7 @@ Recent decisions affecting current work:
 - [Phase 5]: Vercel plan must support protection scope "All Deployments"; learner logs into Vercel and `gh` themselves
 - [Later]: Local big-5 and Wyscout data paths not given; ask at the data-pipeline checkpoint before Track 15/18 work
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
+- fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
 
 ## Deferred Verification
 
@@ -275,6 +278,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T21:38:48.858Z
-Stopped at: Completed 05-19-PLAN.md
+Last session: 2026-11-28T21:47:47.680Z
+Stopped at: Halted 05-18-PLAN.md (verifier stop: 1 unsupported claim)
 Resume file: None
