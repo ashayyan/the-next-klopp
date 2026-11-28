@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
-status: executing
-stopped_at: Completed 05-18-PLAN.md
-last_updated: "2026-11-28T22:09:34.161Z"
+status: verifying
+stopped_at: Completed 05-20-PLAN.md
+last_updated: "2026-11-28T22:17:53.982Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: e9ab913e6acd2d6a89cdfeadd2db00223ec3869a
+state_head: c3377e72792149771dfca2b7dbc1bc649b8f8b93
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 77
+  completed_plans: 78
   percent: 50
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
 Plan: 20 of 20
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
 Progress: [█████░░░░░] 50%
@@ -126,6 +126,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P19 | about 1 session | 3 tasks | 12 files |
 | Phase 5 P18 | 10min | 2 tasks | 2 files |
 | Phase 5 P18 | 35min | 2 tasks | 3 files |
+| Phase 05 P20 | 6 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -250,6 +251,9 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-19: check-bundle content-leak fails closed on a missing lesson manifest; smoke:protection lets the app fingerprint win over any status; --out limited to test-results/
 - [Phase 5]: 05-18 verifier: connect-shapes/fact-1 of fx-a-goal-in-ten-actions is unsupported by src-planetfootball-formations-whiteboard (no passage defines formation as base label vs structure as per-phase shape); fixture stays draft
 - [Phase 5]: 05-18: fresh verifier gsd-verifier/05-18 (Opus) re-judged all 5 fixture claims as supported against freshly fetched sources; fx-a-goal-in-ten-actions is shippable
+- [Phase 05]: 05-20: Vercel project the-next-klopp protected with Vercel Authentication, All Deployments, set by vercel api PATCH and read back before the first deploy; production, production domain, all aliases and a preview proven PROTECTED (302 to Vercel login)
+- [Phase 05]: 05-20: vercel git connect succeeded (GitHub App already installed); production branch main, PR Git previews on; CLI deploys documented as fallback
+- [Phase 05]: 05-20: In Git Bash, vercel api needs MSYS_NO_PATHCONV=1; vercel link's .gitignore append is reverted because existing rules cover it
 
 ### Pending Todos
 
@@ -280,6 +284,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T22:09:33.323Z
-Stopped at: Completed 05-18-PLAN.md
+Last session: 2026-11-28T22:17:53.336Z
+Stopped at: Completed 05-20-PLAN.md
 Resume file: None
