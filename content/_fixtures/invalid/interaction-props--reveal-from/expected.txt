@@ -1,0 +1,1 @@
+content/_fixtures/invalid/interaction-props--reveal-from/lesson.json:57 interaction-props: The settings for “predict-then-reveal” in step “reveal-the-call” don’t match its schema: from is “touch-the-ball”, but it must name the predict step right before it (the step before is “predict-the-call”). Fix the props in lesson.json.

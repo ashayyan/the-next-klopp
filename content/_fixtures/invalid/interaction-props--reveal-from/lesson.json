@@ -1,0 +1,87 @@
+{
+  "id": "fx-invalid-reveal-from",
+  "version": 1,
+  "title": "Invalid fixture: reveal from",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["scoring-a-goal"],
+  "prerequisites": [],
+  "durationMin": 5,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/phase-05-fixture",
+  "roles": ["head-coach"],
+  "competencies": ["match-reading"],
+  "template": "concept",
+  "steps": [
+    {
+      "id": "hook-the-goal",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-the-line",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-the-ball",
+      "stage": "touch",
+      "dataRefs": []
+    },
+    {
+      "id": "predict-the-call",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Goal or no goal?",
+          "options": [
+            {
+              "id": "goal",
+              "label": "Goal"
+            },
+            {
+              "id": "play-on",
+              "label": "Play goes on"
+            }
+          ],
+          "answer": "play-on",
+          "revealText": "Part of the ball is still on the line, so play goes on."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-the-call",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "touch-the-ball"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-the-check",
+      "stage": "do",
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-recall",
+      "stage": "lock-in",
+      "dataRefs": []
+    },
+    {
+      "id": "connect-next",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [],
+  "sources": [],
+  "dataRefs": []
+}
