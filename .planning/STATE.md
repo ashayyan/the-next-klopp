@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-10-PLAN.md
-last_updated: "2026-11-28T18:03:29.915Z"
+stopped_at: Completed 05-11-PLAN.md
+last_updated: "2026-11-28T18:33:26.956Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 9d634f67324d8791255784e14e84924e62eb60b3
+state_head: 515a238609989707f3d49000cb5178d7433cb9ef
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 68
+  completed_plans: 69
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 11 of 20
+Plan: 12 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -116,6 +116,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P07 | 15min | 2 tasks | 9 files |
 | Phase 05 P09 | 25min | 3 tasks | 35 files |
 | Phase 05 P10 | 12min | 2 tasks | 12 files |
+| Phase 05 P11 | 23 min | 3 tasks | 40 files |
 
 ## Accumulated Context
 
@@ -221,6 +222,11 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-09: Frame gains a legend region; Visual scene portals its Notation legend there
 - [Phase 05]: 05-09: The app never imports scripts/lib/content/claims.ts (it would bundle the MDX parser); dataCitationKey is mirrored in claimContext.ts
 - [Phase 05]: 05-10: nextAction takes an optional conceptSummaries 4th argument; narrow app bar Menu is RadioMenu with a links prop; skip link is an offscreen 44 px anchor; ErrorBoundary attached by mapping the final route list
+- [Phase 05]: 05-11: Interaction registry entries are id, pure Zod props schema (src/interactions/schemas.ts, no UI imports), lazy component, fallback or "same", oracle path; registry.test.ts enforces all plus the ORACLES entry
+- [Phase 05]: 05-11: quiz-choice and predict-then-reveal options are Base UI Radio.Root rows in the QuizOption look (QuizOption exports quizOptionClassName and QuizOptionFace)
+- [Phase 05]: 05-11: Pitch zones for predict-then-reveal are [x0, y0, x1, y1] metres, matching the 05-12 drag-player zone; no scene prop (the step's Visual draws scenes)
+- [Phase 05]: 05-11: Interaction components receive the lesson steps and a lesson-visit Map; the reveal reads its predict step's settings and guess
+- [Phase 05]: 05-11: The frame shows the step CTA when an interaction cannot render; the slot error boundary marks the step done when it throws
 
 ### Pending Todos
 
@@ -250,6 +256,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T18:03:29.237Z
-Stopped at: Completed 05-10-PLAN.md
+Last session: 2026-11-28T18:33:26.259Z
+Stopped at: Completed 05-11-PLAN.md
 Resume file: None
