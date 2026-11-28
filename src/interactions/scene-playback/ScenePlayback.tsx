@@ -136,6 +136,7 @@ export function useSceneClock(scene: Scene, motion?: MotionMode): StoreApi<Playb
 
 function PlaybackReady({ scene, onDone }: { scene: Scene; onDone: () => void }) {
   const store = useSceneClock(scene);
+  const motion = useStore(store, (s) => s.motion);
   const [done, setDone] = useState(false);
   const called = useRef(false);
   useEffect(() => {
@@ -149,7 +150,12 @@ function PlaybackReady({ scene, onDone }: { scene: Scene; onDone: () => void }) 
     return store.subscribe(check);
   }, [store, onDone]);
   return (
-    <div data-scene-playback="ready" data-done={done ? "true" : undefined} className="w-full">
+    <div
+      data-scene-playback="ready"
+      data-motion={motion}
+      data-done={done ? "true" : undefined}
+      className="w-full"
+    >
       <PlaybackStage scene={scene} store={store}>
         <PlaybackBar store={store} />
       </PlaybackStage>
