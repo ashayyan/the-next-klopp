@@ -87,6 +87,11 @@ async function checkSourceChips(page: Page, where: string): Promise<void> {
   }
 }
 
+/** The number of visible primary buttons on the page. */
+function visiblePrimaries(page: Page): Promise<number> {
+  return page.locator('[data-variant="primary"]:visible').count();
+}
+
 /** The `id` of the focused element, or its tag name when it has none. */
 function focusedId(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -149,8 +154,14 @@ for (const lesson of lessons) {
         if (step.interaction) {
           const oracle = ORACLES[step.interaction.id];
           if (!oracle) throw new Error(`no oracle for ${step.interaction.id}`);
+          // One accent fill at a time: the interaction's commit button, or the step CTA, never both.
+          expect(
+            await visiblePrimaries(page),
+            `${where}: at most one primary before the answer`,
+          ).toBeLessThanOrEqual(1);
           await oracle.complete(pointerDriver(page), step.interaction.props, { quiz });
           await oracle.assertDone(page, step.interaction.props);
+          expect(await visiblePrimaries(page), `${where}: one primary after the answer`).toBe(1);
           await expectNoAxeViolations(page, `${where} after the interaction`);
         }
 

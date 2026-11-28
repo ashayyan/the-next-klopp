@@ -1,0 +1,115 @@
+{
+  "id": "fx-invalid-interaction-props",
+  "version": 1,
+  "title": "Invalid fixture: interaction-props",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["scoring-a-goal"],
+  "prerequisites": [],
+  "durationMin": 5,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/phase-05-fixture",
+  "roles": ["head-coach"],
+  "competencies": ["match-reading"],
+  "template": "concept",
+  "steps": [
+    {
+      "id": "hook-the-goal",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-the-line",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-the-ball",
+      "stage": "touch",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": 7
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-the-call",
+      "stage": "predict",
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-the-call",
+      "stage": "reveal",
+      "dataRefs": []
+    },
+    {
+      "id": "do-the-check",
+      "stage": "do",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-short",
+          "extra": true
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-recall",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-wordy"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-next",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-short",
+      "type": "choice",
+      "question": "Does the whole ball have to cross the line?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, all of it"
+        },
+        {
+          "id": "no",
+          "label": "No, most of it"
+        }
+      ],
+      "answer": "yes",
+      "explanation": "The whole ball must cross the goal line."
+    },
+    {
+      "id": "q-wordy",
+      "type": "choice",
+      "question": "When the ball sits on the goal line with a small part still touching the line and the rest over it, what does the referee decide here",
+      "options": [
+        {
+          "id": "goal",
+          "label": "Goal"
+        },
+        {
+          "id": "play-on",
+          "label": "Play goes on"
+        }
+      ],
+      "answer": "play-on",
+      "explanation": "Part of the ball is still on the line, so it is not a goal yet."
+    }
+  ],
+  "sources": [],
+  "dataRefs": []
+}

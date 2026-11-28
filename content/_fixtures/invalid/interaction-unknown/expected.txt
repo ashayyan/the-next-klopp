@@ -1,0 +1,1 @@
+content/_fixtures/invalid/interaction-unknown/lesson.json:28 interaction-unknown: Step “touch-the-ball” uses interaction “ball-dragger”, which is not registered. Add it to src/interactions/registry.ts or fix the id in lesson.json.
