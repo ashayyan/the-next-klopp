@@ -16,7 +16,29 @@
   "steps": [
     { "id": "hook-ten-actions", "stage": "hook", "dataRefs": [] },
     { "id": "see-the-chain", "stage": "see", "dataRefs": [] },
-    { "id": "touch-the-order", "stage": "touch", "dataRefs": [] },
+    {
+      "id": "touch-the-order",
+      "stage": "touch",
+      "interaction": {
+        "id": "order-sequence",
+        "props": {
+          "prompt": "Put the first four City actions in the order they happened.",
+          "items": [
+            { "id": "mangala-to-danilo", "label": "Mangala passes to Danilo" },
+            { "id": "danilo-to-mangala", "label": "Danilo passes back to Mangala" },
+            { "id": "mangala-to-stones", "label": "Mangala passes to Stones" },
+            { "id": "stones-to-walker", "label": "Stones passes to Walker" }
+          ],
+          "correctOrder": [
+            "mangala-to-danilo",
+            "danilo-to-mangala",
+            "mangala-to-stones",
+            "stones-to-walker"
+          ]
+        }
+      },
+      "dataRefs": []
+    },
     {
       "id": "predict-the-shooter",
       "stage": "predict",

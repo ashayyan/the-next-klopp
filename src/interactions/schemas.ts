@@ -79,7 +79,40 @@ export const predictThenRevealProps = z.discriminatedUnion("phase", [
   revealPhaseProps,
 ]);
 
+const orderItem = z.strictObject({ id: kebabId, label: text(120) });
+
+/**
+ * `order-sequence`: a prompt and 3-6 items to put in order. `correctOrder` lists every item id once,
+ * in the right order; the start order is a seeded shuffle of it (never already correct). Word limits
+ * (at most 10 words an item) are a validator check, like the other copy limits.
+ */
+export const orderSequenceProps = z
+  .strictObject({
+    prompt: text(200),
+    items: z.array(orderItem).min(3).max(6),
+    correctOrder: z.array(kebabId).min(3).max(6),
+  })
+  .superRefine((p, ctx) => {
+    const ids = p.items.map((i) => i.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: "custom", path: ["items"], message: "item ids must be unique" });
+    }
+    const sameSet =
+      p.correctOrder.length === ids.length &&
+      new Set(p.correctOrder).size === ids.length &&
+      p.correctOrder.every((id) => ids.includes(id));
+    if (!sameSet) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["correctOrder"],
+        message: "correctOrder must list every item id exactly once",
+      });
+    }
+  });
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
+export type OrderItem = z.infer<typeof orderItem>;
+export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
 export type PitchZone = z.infer<typeof pitchZone>;
 export type PredictOption = z.infer<typeof predictOption>;
 export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
@@ -90,6 +123,7 @@ export type PredictThenRevealProps = z.infer<typeof predictThenRevealProps>;
 export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "quiz-choice": quizChoiceProps,
   "predict-then-reveal": predictThenRevealProps,
+  "order-sequence": orderSequenceProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */
