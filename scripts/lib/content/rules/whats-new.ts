@@ -1,7 +1,8 @@
 // What's new (PLAT-02, 05-CONTEXT "What's new source?"): a shipped lesson is always announced, so
 // a `shipped` lesson that no content/whats-new.json entry lists fails, and an entry that lists an
-// id which is not a shipped study lesson (unknown, a draft, a fixture) fails too. The feed-wide check runs once, with the first lesson of the
-// run, so a bad id is reported a single time. Messages follow the 05-13 plan copy.
+// id which is not a shipped study lesson (unknown, a draft, a fixture) fails too. The feed-wide
+// check runs once per validation (`runOnce`), also in a tree with no lessons (IN-04), so a bad id is
+// reported a single time. Messages follow the 05-13 plan copy.
 // Erasable TypeScript only.
 import { lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
@@ -21,7 +22,14 @@ function whatsNew(lesson: LessonInput, ctx: RuleContext): Issue[] {
     });
   }
 
-  if (feed === null || lesson !== ctx.lessons[0]) return issues;
+  return issues;
+}
+
+/** The feed itself: schema, and every listed id a shipped study lesson. Runs once per validation. */
+function whatsNewFeed(ctx: RuleContext): Issue[] {
+  const issues: Issue[] = [];
+  const feed = ctx.whatsNew;
+  if (feed === null) return issues;
   if (feed.data === null) {
     issues.push({
       file: feed.file,
@@ -57,4 +65,6 @@ function whatsNew(lesson: LessonInput, ctx: RuleContext): Issue[] {
   return issues;
 }
 
-export const whatsNewRules: readonly RuleEntry[] = [{ id: "whats-new", run: whatsNew }];
+export const whatsNewRules: readonly RuleEntry[] = [
+  { id: "whats-new", run: whatsNew, runOnce: whatsNewFeed },
+];

@@ -188,6 +188,15 @@ describe("whats-new", () => {
     ]);
   });
 
+  it("checks the feed once even when there are no lessons (IN-04)", () => {
+    expect(run([], feed([["fx-nope"]]))).toEqual([
+      expect.stringContaining("lists “fx-nope”, which is not a lesson"),
+    ]);
+    expect(
+      run([], { file: "content/whats-new.json", text: "{}", data: null } as never),
+    ).toHaveLength(1);
+  });
+
   it("fails a feed that breaks the schema", () => {
     expect(
       run([base], { file: "content/whats-new.json", text: "{}", data: null } as never),

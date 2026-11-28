@@ -100,6 +100,8 @@ export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
 export interface RuleEntry {
   id: string;
   run: Rule;
+  /** A check of the shared inputs, run once per validation whatever the lessons (IN-04). */
+  runOnce?: (ctx: RuleContext) => Issue[];
 }
 
 export const RULES: readonly RuleEntry[] = [
@@ -125,9 +127,10 @@ export function compareIssues(a: Issue, b: Issue): number {
   return a.message < b.message ? -1 : a.message > b.message ? 1 : 0;
 }
 
-/** Every rule over every lesson, sorted by file, line and rule id. */
+/** Every rule over every lesson, plus each rule's once-per-run check, sorted by file, line and rule id. */
 export function runRules(ctx: RuleContext, rules: readonly RuleEntry[] = RULES): Issue[] {
   const issues: Issue[] = [];
+  for (const rule of rules) if (rule.runOnce) issues.push(...rule.runOnce(ctx));
   for (const lesson of ctx.lessons) {
     for (const rule of rules) issues.push(...rule.run(lesson, ctx));
   }
