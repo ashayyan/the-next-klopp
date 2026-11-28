@@ -77,6 +77,20 @@ function bareNumber(lesson: LessonInput): Issue[] {
     const stepId = stringAttribute(step, "id") ?? "";
     const heading = (step.children ?? []).find((c) => c.type === "heading" && c.depth === 2);
     walk(step, (node, ancestors) => {
+      // "1987. The year…" is an ordered list starting at 1987: the marker is a number the
+      // learner reads (WR-03). A list counting from 1 is a plain numbered list.
+      const list = node as MdNode & { ordered?: boolean | null; start?: number | null };
+      if (list.type === "list" && list.ordered === true && (list.start ?? 1) !== 1) {
+        if (!skipped(node, ancestors)) {
+          issues.push({
+            file: lesson.mdxPath,
+            line: lineOf(node, lineOf(step)),
+            ruleId: "bare-number",
+            message: `“${list.start}” in step “${stepId}” starts a numbered list, so it shows as a number with no source. Start the list at 1, or write the line as a sentence and wrap the number in a claim component.`,
+          });
+        }
+        return;
+      }
       if (node.type !== "text" || typeof node.value !== "string") return;
       if (skipped(node, ancestors)) return;
       let text = node.value.replace(FORMATION, blank);

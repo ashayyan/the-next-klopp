@@ -73,6 +73,12 @@ describe("bare-number", () => {
     expect(issues("Heading", body)).toEqual([]);
   });
 
+  it("reports an ordered list that does not start at 1, not one that does", () => {
+    expect(numbers(issues("Heading", "1987. The year it changed."))).toEqual(["1987"]);
+    expect(numbers(issues("Heading", "0. Zero first."))).toEqual(["0"]);
+    expect(issues("Heading", "1. First\n2. Second")).toEqual([]);
+  });
+
   it("checks Visual children: they show on the same screen", () => {
     // Issues on one line sort by message, so compare the set of numbers.
     const out = issues("Heading", "<Visual>\n\nSalah scored 32 in 2018\n\n</Visual>");
