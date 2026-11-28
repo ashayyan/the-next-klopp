@@ -23,7 +23,8 @@ export function sceneSourceLine(scene: Scene): string {
   return `Source: ${scene.source.attribution} · Licence: ${scene.source.licence}`;
 }
 
-function useStageWidth(initial: number) {
+/** The measured width of the element `ref` points at; `initial` until it has been measured. */
+export function useStageWidth(initial: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initial);
   useEffect(() => {

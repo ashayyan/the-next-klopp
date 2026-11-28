@@ -15,7 +15,15 @@
   "template": "data-lab",
   "steps": [
     { "id": "hook-ten-actions", "stage": "hook", "dataRefs": [] },
-    { "id": "see-the-chain", "stage": "see", "dataRefs": [] },
+    {
+      "id": "see-the-chain",
+      "stage": "see",
+      "interaction": {
+        "id": "scene-playback",
+        "props": { "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json" }
+      },
+      "dataRefs": []
+    },
     {
       "id": "touch-the-order",
       "stage": "touch",

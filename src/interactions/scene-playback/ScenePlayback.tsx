@@ -1,0 +1,181 @@
+// `scene-playback` (05-UI-SPEC "Registered interactions"): a published scene on the Pitch with the
+// Phase 3 playback bar and the Notation legend. The scene loads through loadDataRef and the Scene v1
+// schema before anything is drawn (threat T-05-39). One clock per mount; the requestAnimationFrame
+// loop runs only while playing. The task is done once the clock has reached the last frame, which
+// also holds when the learner drags the scrubber to its right end. The text version is
+// SceneEventList.tsx, which uses the same stage and loader.
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useStore } from "zustand";
+import type { StoreApi } from "zustand/vanilla";
+import { useDataRef } from "../../content/data.ts";
+import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
+import { SCENE_UNAVAILABLE } from "../../content/mdx/Visual.tsx";
+import { useLessonFrame } from "../../content/runtime/context.ts";
+import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
+import { describeScene } from "../../pitch/legend/glyphIds.ts";
+import { Legend } from "../../pitch/legend/Legend.tsx";
+import { Pitch } from "../../pitch/Pitch.tsx";
+import { autoOrientation } from "../../pitch/view.ts";
+import { startPlaybackLoop } from "../../scene/playback/loop.ts";
+import { PlaybackBar } from "../../scene/playback/PlaybackBar.tsx";
+import type { MotionMode } from "../../scene/playback/sample.ts";
+import {
+  createPlaybackStore,
+  defaultMotion,
+  type PlaybackState,
+} from "../../scene/playback/store.ts";
+import type { Scene } from "../../scene/schema.ts";
+import { parseScene } from "../../scene/validate.ts";
+import type { ScenePlaybackProps } from "../schemas.ts";
+import type { InteractionComponentProps } from "../types.ts";
+
+/**
+ * The scrubber's own step is 0.04 s, so for a scene whose length is not a multiple of it the right
+ * end of the track is just short of the last frame. Within one step of the end counts as the end.
+ */
+export const END_TOLERANCE_S = 0.05;
+
+/** True once the clock stands on the last frame (or within one scrubber step of it). */
+export function reachedEnd(state: Pick<PlaybackState, "t" | "duration" | "ended">): boolean {
+  return state.duration > 0 && (state.ended || state.t >= state.duration - END_TOLERANCE_S);
+}
+
+/** The motion the clock starts in: Stepped when the system asks for reduced motion. */
+export function startingMotion(): MotionMode {
+  const reduced =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false;
+  return defaultMotion(reduced);
+}
+
+/** Draws the scene at the clock's time; subscribes to `t` and `motion` only. */
+function ClockLayer({ scene, store }: { scene: Scene; store: StoreApi<PlaybackState> }) {
+  const t = useStore(store, (s) => s.t);
+  const motion = useStore(store, (s) => s.motion);
+  return <SceneLayer scene={scene} t={t} mode={motion} />;
+}
+
+export interface PlaybackStageProps {
+  scene: Scene;
+  store: StoreApi<PlaybackState>;
+  children?: ReactNode;
+}
+
+/**
+ * The pitch with the scene at the clock's time, the source line under it, and the legend in the
+ * frame's legend region (or right below, outside a frame). `children` follow the pitch.
+ */
+export function PlaybackStage({ scene, store, children }: PlaybackStageProps) {
+  const frame = useLessonFrame();
+  const [stageRef, width] = useStageWidth(720);
+  const legend = (
+    <Legend
+      scene={scene}
+      density={false}
+      sticky={false}
+      columnsClassName="grid-cols-1 md:grid-cols-2 xl:grid-cols-1"
+    />
+  );
+  const legendTarget = frame?.legendTarget ?? null;
+  return (
+    <>
+      <div ref={stageRef} data-scene-playback-stage className="flex min-w-0 flex-col gap-2">
+        <Pitch
+          title={scene.label}
+          desc={describeScene(scene)}
+          orientation={autoOrientation(width)}
+          length={scene.pitch.length}
+          width={scene.pitch.width}
+        >
+          <ClockLayer scene={scene} store={store} />
+        </Pitch>
+        <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
+        {children}
+      </div>
+      {frame ? (legendTarget ? createPortal(legend, legendTarget) : null) : legend}
+    </>
+  );
+}
+
+/** The state of the scene file: loading, a drawable scene, or the fixed unavailable line. */
+export function SceneLoader({
+  sceneRef,
+  onUnavailable,
+  children,
+}: {
+  sceneRef: string;
+  /** The scene cannot be drawn: the step must not strand the learner. */
+  onUnavailable: () => void;
+  children: (scene: Scene) => ReactNode;
+}) {
+  const state = useDataRef(sceneRef);
+  // Parsed once per loaded value: the clock is keyed on the scene object, so it must stay the same one.
+  const parsed = useMemo(
+    () => (state?.status === "ready" ? parseScene(state.value) : null),
+    [state],
+  );
+  const failed =
+    state !== null && state.status !== "loading" && (state.status !== "ready" || !parsed?.ok);
+  useEffect(() => {
+    if (failed) onUnavailable();
+  }, [failed, onUnavailable]);
+  if (state === null || state.status === "loading") {
+    return (
+      <div data-scene-playback="loading" aria-busy="true" className="aspect-[111/74] w-full" />
+    );
+  }
+  if (!parsed?.ok) {
+    return (
+      <p data-scene-playback="error" role="alert" className="text-label">
+        {SCENE_UNAVAILABLE}
+      </p>
+    );
+  }
+  return <>{children(parsed.scene)}</>;
+}
+
+/** One clock per scene, never autoplaying; its animation loop stops on unmount. */
+export function useSceneClock(scene: Scene, motion?: MotionMode): StoreApi<PlaybackState> {
+  const store = useMemo(
+    () => createPlaybackStore(scene, { motion: motion ?? startingMotion() }),
+    [scene, motion],
+  );
+  useEffect(() => startPlaybackLoop(store), [store]);
+  return store;
+}
+
+function PlaybackReady({ scene, onDone }: { scene: Scene; onDone: () => void }) {
+  const store = useSceneClock(scene);
+  const [done, setDone] = useState(false);
+  const called = useRef(false);
+  useEffect(() => {
+    const check = (state: PlaybackState) => {
+      if (called.current || !reachedEnd(state)) return;
+      called.current = true;
+      setDone(true);
+      onDone();
+    };
+    check(store.getState());
+    return store.subscribe(check);
+  }, [store, onDone]);
+  return (
+    <div data-scene-playback="ready" data-done={done ? "true" : undefined} className="w-full">
+      <PlaybackStage scene={scene} store={store}>
+        <PlaybackBar store={store} />
+      </PlaybackStage>
+    </div>
+  );
+}
+
+export default function ScenePlayback({
+  props,
+  onDone,
+}: InteractionComponentProps<ScenePlaybackProps>) {
+  return (
+    <SceneLoader sceneRef={props.scene} onUnavailable={onDone}>
+      {(scene) => <PlaybackReady scene={scene} onDone={onDone} />}
+    </SceneLoader>
+  );
+}

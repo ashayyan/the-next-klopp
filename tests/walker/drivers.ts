@@ -8,7 +8,16 @@ export interface PointerDriver {
   page: Page;
 }
 
-type Key = "Enter" | "Space" | "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "Shift+Tab";
+type Key =
+  | "Enter"
+  | "Space"
+  | "ArrowUp"
+  | "ArrowDown"
+  | "ArrowLeft"
+  | "ArrowRight"
+  | "Home"
+  | "End"
+  | "Shift+Tab";
 
 export interface KeyboardDriver {
   kind: "keyboard";

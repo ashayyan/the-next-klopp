@@ -4,6 +4,7 @@
 // runtime check (05-RESEARCH Pitfall 4). Word limits are validator checks, not refinements here, so
 // this file stays free of the word counter. Erasable TypeScript only.
 import { z } from "zod";
+import { dataRef } from "../schemas/lesson.ts";
 
 const kebabId = z
   .string()
@@ -110,9 +111,16 @@ export const orderSequenceProps = z
     }
   });
 
+/**
+ * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`. The pitch, the
+ * playback bar and the legend come from the scene; the file must be listed in the lesson dataRefs.
+ */
+export const scenePlaybackProps = z.strictObject({ scene: dataRef });
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
 export type OrderItem = z.infer<typeof orderItem>;
 export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
+export type ScenePlaybackProps = z.infer<typeof scenePlaybackProps>;
 export type PitchZone = z.infer<typeof pitchZone>;
 export type PredictOption = z.infer<typeof predictOption>;
 export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
@@ -124,6 +132,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "quiz-choice": quizChoiceProps,
   "predict-then-reveal": predictThenRevealProps,
   "order-sequence": orderSequenceProps,
+  "scene-playback": scenePlaybackProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

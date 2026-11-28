@@ -30,7 +30,12 @@
           "heading": "Watch the chain from start to finish",
           "line": 11,
           "words": 43,
-          "interaction": null,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+            }
+          },
           "dataRefs": []
         },
         {
