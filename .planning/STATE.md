@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-12-PLAN.md
-last_updated: "2026-11-28T19:21:07.607Z"
+stopped_at: Completed 05-13-PLAN.md
+last_updated: "2026-11-28T20:52:53.417Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 97e54e51874b5362dea7eb7ffb21ba7163f89024
+state_head: 49be4523bb5793d505bb49d54766e6bb34f2418f
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 71
+  completed_plans: 72
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 14 of 20
+Plan: 15 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -119,6 +119,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P11 | 23 min | 3 tasks | 40 files |
 | Phase 5 P17 | 25min | 3 tasks | 17 files |
 | Phase 5 P12 | not recorded | 3 tasks | 30 files |
+| Phase 05 P13 | 30 min | 2 tasks | 49 files |
 
 ## Accumulated Context
 
@@ -232,6 +233,10 @@ Recent decisions affecting current work:
 - [Phase 5]: 05-17: fixture lessons never count toward a track or part; browse helpers are pure in src/content/browse.ts so page tests mock only build data
 - [Phase 5]: 05-12: all four new interactions place their notation through one shared SceneLegend (lesson frame legend slot); converter-probe uses fallback same; a second fixture lesson fx-pitch-tools covers the pitch interactions without editing the walker spec
 - [Phase 5]: ADR 0012: Inkworks method (one driver value, step/scrub/slow, honest phases, one meaning per colour, numbered callouts, show the inside, real behaviour, 3D only where needed) for every visual from Phase 6 on, floodlit look kept (learner choice)
+- [Phase 05]: 05-13: contentSha256 = sha256(tnk-lesson-v1 tag + LF MDX + NUL separator + canonicalJson(spec minus status, shippedAt)) over the schema-parsed spec; changing the recipe stales every record
+- [Phase 05]: 05-13: the shippable gate reports every failing case; verifier equals author is compared trimmed and case-insensitive against the spec author and the record author
+- [Phase 05]: 05-13: excerpt-length runs on any lesson with a record; a verbatim excerpt (hash equals the passage hash) is allowed only when the registry licence derivative is yes or conditional
+- [Phase 05]: 05-13: npm run content:verify --record refuses every case the gate would fail, so a refused record never reaches the validator
 
 ### Pending Todos
 
@@ -261,6 +266,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T19:19:42.543Z
-Stopped at: Completed 05-12-PLAN.md
+Last session: 2026-11-28T20:52:52.790Z
+Stopped at: Completed 05-13-PLAN.md
 Resume file: None
