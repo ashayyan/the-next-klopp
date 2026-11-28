@@ -27,6 +27,15 @@ function tempRoot(): string {
   return dir;
 }
 
+/** The id rules (unknown-ids) read the frozen research files, so a temp tree needs copies. */
+function withResearch(root: string): string {
+  mkdirSync(join(root, "research"), { recursive: true });
+  for (const name of ["concept-map.json", "roles.json", "competencies.json"]) {
+    cpSync(join(ROOT, "research", name), join(root, "research", name));
+  }
+  return root;
+}
+
 afterEach(() => {
   for (const dir of temps.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
@@ -40,7 +49,7 @@ describe("validate-content CLI", () => {
   });
 
   it("exits 1 with one line per break and the fail summary on a tree holding an invalid lesson", () => {
-    const root = tempRoot();
+    const root = withResearch(tempRoot());
     const lesson = join(root, "content", "tracks", "t01-the-game", "part-a", "broken");
     cpSync(join(ROOT, "content", "_fixtures", "invalid", "step-heading"), lesson, {
       recursive: true,
@@ -60,7 +69,7 @@ describe("validate-content CLI", () => {
   });
 
   it("--write creates the manifest, after which a plain run passes; an edit makes it stale", () => {
-    const root = tempRoot();
+    const root = withResearch(tempRoot());
     cpSync(
       join(ROOT, "content", "_fixtures", "fx-a-goal-in-ten-actions"),
       join(root, "content", "_fixtures", "fx-a-goal-in-ten-actions"),

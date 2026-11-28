@@ -9,8 +9,10 @@ import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curricul
 import type { StepInfo } from "../steps.ts";
 import { idsRules } from "./ids.ts";
 import { loopRules } from "./loop.ts";
+import { prereqRules } from "./prereq.ts";
 import { safetyRules } from "./safety.ts";
 import { structureRules } from "./structure.ts";
+import { templateRules } from "./template.ts";
 import { wordsRules } from "./words.ts";
 
 export interface Issue {
@@ -70,6 +72,8 @@ export const RULES: readonly RuleEntry[] = [
   ...wordsRules,
   ...loopRules,
   ...idsRules,
+  ...prereqRules,
+  ...templateRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

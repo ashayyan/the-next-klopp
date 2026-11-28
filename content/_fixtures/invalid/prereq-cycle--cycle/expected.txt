@@ -1,0 +1,1 @@
+content/_fixtures/invalid/prereq-cycle--cycle/one/lesson.json:8 prereq-cycle: Prerequisites go in a circle: fx-cycle-one needs fx-cycle-two, and fx-cycle-two needs fx-cycle-one. Remove one of them.

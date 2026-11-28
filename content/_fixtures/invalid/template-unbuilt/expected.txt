@@ -1,0 +1,1 @@
+content/_fixtures/invalid/template-unbuilt/lesson.json:15 template-unbuilt: Template “case-study” is not built yet, so this lesson can’t ship. Use concept, simulation, data-lab or regulation.
