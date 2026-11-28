@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-11-28T16:29:07.536Z"
+stopped_at: Completed 05-06-PLAN.md
+last_updated: "2026-11-28T16:37:54.413Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 3f12d9bc90700b9e20dcebd5e1b4e9dd9690c957
+state_head: 67631e4e294df243107e0494c6e11e9c761fe7da
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 62
+  completed_plans: 63
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 5 of 20
+Plan: 6 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -110,6 +110,7 @@ Progress: [█████░░░░░] 50%
 | Phase 05 P02 | 12min | 3 tasks | 22 files |
 | Phase 5 P03 | 22min | 2 tasks | 44 files |
 | Phase 5 P04 | 25min | 3 tasks | 17 files |
+| Phase 05 P06 | 6min | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -198,6 +199,8 @@ Recent decisions affecting current work:
 - [Phase 5]: link-scheme allows only https: and root-relative paths; //host is rejected
 - [Phase 5]: 05-04: walker parks the pointer before axe; primary button hover contrast (4.2:1 light) deferred to design system (deferred-items.md)
 - [Phase 5]: 05-04: required build job runs in the Playwright v1.65.1-noble container with 20-minute timeout; review:screens --fixtures previews dist-walker on 4175
+- [Phase 05]: 05-06: findCycles reports one cycle per DFS back edge, each once rotated to smallest id
+- [Phase 05]: 05-06: unknown-ids with an unknown track reports only the Track line and skips the chapter check
 
 ### Pending Todos
 
@@ -227,6 +230,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T16:29:07.071Z
-Stopped at: Completed 05-04-PLAN.md
+Last session: 2026-11-28T16:37:53.759Z
+Stopped at: Completed 05-06-PLAN.md
 Resume file: None
