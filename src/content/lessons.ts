@@ -52,18 +52,6 @@ export function trackById(id: string): CurriculumTrack | undefined {
   return curriculum.tracks.find((track) => track.id === id);
 }
 
-/** Included lessons of one chapter, in study order. Fixture lessons never count toward a chapter. */
-export function lessonsInChapter(trackId: string, chapter: string): LessonEntry[] {
-  const position = new Map(order.map((id, i) => [id, i]));
-  return lessons
-    .filter((lesson) => !lesson.fixture && lesson.track === trackId && lesson.chapter === chapter)
-    .sort(
-      (a, b) =>
-        (position.get(a.id) ?? Number.POSITIVE_INFINITY) -
-        (position.get(b.id) ?? Number.POSITIVE_INFINITY),
-    );
-}
-
 /** The sources cited on one screen, in source-line order (empty for a screen with no claim). */
 export function citationsFor(lessonId: string, stepId: string): readonly string[] {
   const steps = Object.hasOwn(moduleCitations, lessonId) ? moduleCitations[lessonId] : undefined;

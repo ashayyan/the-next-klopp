@@ -1,11 +1,12 @@
 // The typed accessors over `virtual:tnk-lessons`. Vitest runs in test mode, so the module holds
 // every lesson and fixture (scripts/lib/content/select.ts).
 import { describe, expect, it } from "vitest";
+import { chapterLessons } from "./browse.ts";
 import {
   buildDate,
   curriculum,
   findLesson,
-  lessonsInChapter,
+  lessons,
   order,
   sourceById,
   trackById,
@@ -20,7 +21,7 @@ describe("content accessors", () => {
   });
 
   it("keeps the fixture lesson out of its chapter but in the study order", () => {
-    expect(lessonsInChapter("t01-the-game", "part-a").map((l) => l.id)).not.toContain(
+    expect(chapterLessons(lessons, order, "t01-the-game", "part-a").map((l) => l.id)).not.toContain(
       "fx-a-goal-in-ten-actions",
     );
     expect(order).toContain("fx-a-goal-in-ten-actions");
