@@ -1,15 +1,18 @@
 import type { RouteObject } from "react-router";
+import RouteError from "./routes/route-error.tsx";
 
 export interface BuildRoutesOptions {
   /** True only in the dev server build. `/dev/*` holds agent and draft routes and never ships to study. */
   includeDev: boolean;
 }
 
-// URL surface: `/`, `/learn/:lessonId` (both builds; the lessons each build includes are chosen at
-// build time in virtual:tnk-lessons), `/dev`, `/dev/pitch`, `/dev/review-fixture`, `/dev/directions` and
-// `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId` (dev only) and the
-// catch-all not-found route.
-// `/review` and `/whats-new` arrive with their phases.
+// URL surface: `/` (home), `/learn/:lessonId` (both builds; the lessons each build includes are chosen
+// at build time in virtual:tnk-lessons), `/dev`, `/dev/pitch`, `/dev/review-fixture`,
+// `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
+// (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
+// `/tracks/:trackId/:chapterId` and `/whats-new` arrive with 05-17; `/review` with Phase 6.
+// Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
+// error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
   const routes: RouteObject[] = [
     {
@@ -81,5 +84,5 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
     }),
   });
 
-  return routes;
+  return routes.map((route) => ({ ...route, ErrorBoundary: RouteError }));
 }

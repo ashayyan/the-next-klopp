@@ -27,6 +27,8 @@ export interface StatusPanelProps {
   /** At most one primary action on a screen. */
   primary?: StatusPanelPrimary;
   links?: { label: string; to: string }[];
+  /** Extra content after the actions (the route error’s "Error details" disclosure). */
+  children?: ReactNode;
   className?: string;
 }
 
@@ -41,6 +43,7 @@ export function StatusPanel({
   tone = "plain",
   primary,
   links,
+  children,
   className,
 }: StatusPanelProps) {
   const navigate = useNavigate();
@@ -75,6 +78,7 @@ export function StatusPanel({
             ))}
           </div>
         ) : null}
+        {children}
       </div>
     </Surface>
   );
