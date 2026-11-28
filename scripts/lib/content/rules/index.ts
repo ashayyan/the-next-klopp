@@ -11,6 +11,7 @@ import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
 import { idsRules } from "./ids.ts";
 import { loopRules } from "./loop.ts";
+import { numbersRules } from "./numbers.ts";
 import { prereqRules } from "./prereq.ts";
 import { safetyRules } from "./safety.ts";
 import { structureRules } from "./structure.ts";
@@ -88,6 +89,7 @@ export const RULES: readonly RuleEntry[] = [
   ...templateRules,
   ...claimsRules,
   ...dataRules,
+  ...numbersRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {
