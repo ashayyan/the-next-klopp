@@ -1,9 +1,13 @@
 // One spec for every lesson: reads content/lesson-manifest.json, so a lesson needs no test code.
 // Pointer pass: open the route, and on each screen check the h2 against the manifest heading, run
 // axe (zero violations), complete the step's interaction through its oracle, then press the primary
-// button. Keyboard, reduced-motion and performance passes arrive in 05-14 and 05-15.
+// button. The CTA copy, the screen count and Back are checked on every screen against the frame's
+// own wording rules (src/content/runtime/stages.ts). Keyboard, reduced-motion and performance passes
+// arrive in 05-14 and 05-15.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { ctaLabel, screenCount } from "../../src/content/runtime/stages.ts";
+import type { LessonStage } from "../../src/schemas/lesson.ts";
 import { ORACLES } from "../oracles/index.ts";
 import { pointerDriver, type QuizKey } from "./drivers.ts";
 import { walkedLessons } from "./manifest.ts";
@@ -38,6 +42,8 @@ for (const lesson of lessons) {
         answerLabel: q.answerLabel ?? q.answer,
       }));
       await page.goto(lesson.route);
+      const stages = lesson.steps.map((s) => ({ stage: s.stage as LessonStage }));
+      const nav = page.getByRole("navigation", { name: "Lesson screens" });
 
       for (const [index, step] of lesson.steps.entries()) {
         const where = `${lesson.id} step ${index + 1} (${step.id})`;
@@ -64,7 +70,17 @@ for (const lesson of lessons) {
           await oracle.assertDone(page, step.interaction.props);
         }
 
-        await page.locator('main [data-variant="primary"]').first().click();
+        await expect(nav.locator("[data-screen-count]"), `${where}: screen count`).toHaveText(
+          screenCount(index, lesson.steps.length),
+        );
+        await expect(
+          nav.getByRole("button", { name: "Back", exact: true }),
+          `${where}: Back`,
+        ).toHaveCount(index === 0 ? 0 : 1);
+        const cta = page.locator('main [data-variant="primary"]');
+        await expect(cta, `${where}: one primary action`).toHaveCount(1);
+        await expect(cta, `${where}: CTA copy`).toHaveText(ctaLabel(stages, index));
+        await cta.click();
       }
 
       await expect(

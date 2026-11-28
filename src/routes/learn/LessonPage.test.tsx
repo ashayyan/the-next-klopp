@@ -1,14 +1,15 @@
 // @vitest-environment node
 // Renders /learn/:lessonId through a memory data router with React's static prerender, which waits
 // for the lazy route and the lazy lesson MDX (Suspense) before it returns the HTML.
-// The repo has no DOM test environment, so "Continue" is checked through the step it targets
-// (`data-next-step`) and the router navigation it performs (`?step=` with replace).
+// The repo has no DOM test environment, so the frame is checked through its HTML and the router
+// navigation the CTA performs (`?step=` with replace); focus and announcements are walker checks.
 import { prerenderToNodeStream } from "react-dom/static";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { findLesson } from "../../content/lessons.ts";
+import { resolveStepIndex } from "../../content/runtime/LessonFrame.tsx";
 import { buildRoutes } from "../../routes.ts";
-import { nextStepId, resolveStepId } from "./LessonPage.tsx";
+import { lessonPlace } from "./LessonPage.tsx";
 
 const LESSON_ID = "fx-a-goal-in-ten-actions";
 
@@ -48,7 +49,48 @@ describe("LessonPage", () => {
     expect(html).toMatch(/<h1[^>]*>A goal in ten actions<\/h1>/);
     expect(count(html, "data-lesson-step")).toBe(1);
     expect(html).toContain(`data-step-id="${lesson?.steps[0]?.id}"`);
-    expect(html).toContain(">Continue<");
+    expect(html).toContain(">Continue to See it<");
+  });
+
+  it("renders the frame regions: rail, title, context, step, visual, source and nav", async () => {
+    const router = createMemoryRouter(buildRoutes({ includeDev: false }), {
+      initialEntries: [`/learn/${LESSON_ID}?step=predict-the-shooter`],
+    });
+    const html = await render(router);
+    expect(html).toContain("data-step-rail");
+    expect(html).toMatch(/data-step="predict" data-status="current" aria-current="step"/);
+    expect(html).toContain("The game, part A");
+    expect(html).toContain('data-region="visual"');
+    expect(html).toContain('data-region="source"');
+    expect(html).toContain('aria-label="Lesson screens"');
+    expect(html).toContain("Screen 4 of 9");
+    expect(html).toContain(">See the answer<");
+    expect(html).toContain(">Back<");
+  });
+
+  it("has no Back on the first screen and puts the step heading in the step region", async () => {
+    const router = createMemoryRouter(buildRoutes({ includeDev: false }), {
+      initialEntries: [`/learn/${LESSON_ID}`],
+    });
+    const html = await render(router);
+    expect(html).toContain("Screen 1 of 9");
+    expect(html).not.toContain(">Back<");
+    expect(html).toMatch(
+      /<section[^>]*data-lesson-step[^>]*>\s*<h2[^>]*id="step-heading-hook-ten-actions"[^>]*tabindex="-1"/i,
+    );
+  });
+
+  it("keeps the rail at Predict on the reveal screen and at Lock it in on lock-in-recall", async () => {
+    for (const [stepId, rail] of [
+      ["reveal-the-shooter", "predict"],
+      ["lock-in-recall", "lock-it-in"],
+    ] as const) {
+      const router = createMemoryRouter(buildRoutes({ includeDev: false }), {
+        initialEntries: [`/learn/${LESSON_ID}?step=${stepId}`],
+      });
+      const html = await render(router);
+      expect(html).toMatch(new RegExp(`data-step="${rail}" data-status="current"`));
+    }
   });
 
   it("Continue targets the second step and moving there renders it alone", async () => {
@@ -57,8 +99,7 @@ describe("LessonPage", () => {
     const router = createMemoryRouter(buildRoutes({ includeDev: false }), {
       initialEntries: [`/learn/${LESSON_ID}`],
     });
-    const before = await render(router);
-    expect(before).toContain(`data-next-step="${second}"`);
+    await render(router);
 
     // The same navigation the button's handler performs.
     await router.navigate(`/learn/${LESSON_ID}?step=${second}`, { replace: true });
@@ -87,20 +128,22 @@ describe("LessonPage", () => {
   });
 });
 
-describe("step helpers", () => {
+describe("frame helpers", () => {
   const steps = [
     { id: "a", stage: "hook" },
     { id: "b", stage: "see" },
   ];
 
   it("opens the requested step, or the first one when it is unknown or missing", () => {
-    expect(resolveStepId(steps, "b")).toBe("b");
-    expect(resolveStepId(steps, "zzz")).toBe("a");
-    expect(resolveStepId(steps, null)).toBe("a");
+    expect(resolveStepIndex(steps, "b")).toBe(1);
+    expect(resolveStepIndex(steps, "zzz")).toBe(0);
+    expect(resolveStepIndex(steps, null)).toBe(0);
   });
 
-  it("returns the next step id and null on the last screen", () => {
-    expect(nextStepId(steps, "a")).toBe("b");
-    expect(nextStepId(steps, "b")).toBeNull();
+  it("names the track and part letter of a lesson", () => {
+    expect(lessonPlace({ track: "t01-the-game", chapter: "part-a" })).toEqual({
+      trackTitle: "The game",
+      letter: "A",
+    });
   });
 });

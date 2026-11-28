@@ -1,13 +1,10 @@
-// `/learn/:lessonId`: the lesson title from the eager lesson list, then the lesson MDX (lazy, its
-// own chunk) one `<Step>` screen at a time. `?step=<id>` deep-links a screen; moving on rewrites
-// it with `replace`. The full frame, rail, nav and states arrive in 05-05 to 05-07.
-import { MDXProvider } from "@mdx-js/react";
+// `/learn/:lessonId`: the lesson frame (src/content/runtime/LessonFrame.tsx) around the lesson's
+// MDX, which loads lazily as its own chunk. The title, rail and nav come from the eager lesson
+// list. Loading, error and unknown-id states follow in 05-07.
 import type { MDXContent } from "mdx/types";
-import { Suspense, use, useState } from "react";
-import { useParams, useSearchParams } from "react-router";
-import { findLesson, type LessonStepSpec, loaders } from "../../content/lessons.ts";
-import { CurrentStepContext, lessonComponents } from "../../content/mdx/components.tsx";
-import { Button } from "../../ui/Button.tsx";
+import { useParams } from "react-router";
+import { findLesson, type LessonEntry, loaders, trackById } from "../../content/lessons.ts";
+import { LessonFrame } from "../../content/runtime/LessonFrame.tsx";
 
 const mdxCache = new Map<string, Promise<{ default: MDXContent }>>();
 
@@ -22,33 +19,21 @@ function loadLessonMdx(id: string): Promise<{ default: MDXContent }> {
   return pending;
 }
 
-/** The screen to show: the `?step=` id when the lesson has it, otherwise the first screen. */
-export function resolveStepId(
-  steps: readonly Pick<LessonStepSpec, "id">[],
-  requested: string | null,
-): string {
-  const match = requested === null ? undefined : steps.find((s) => s.id === requested);
-  return match?.id ?? steps[0]?.id ?? "";
-}
-
-/** The screen after `current`, or null on the last screen. */
-export function nextStepId(
-  steps: readonly Pick<LessonStepSpec, "id">[],
-  current: string,
-): string | null {
-  const index = steps.findIndex((s) => s.id === current);
-  return index === -1 ? null : (steps[index + 1]?.id ?? null);
-}
-
-function LessonContent({ lessonId }: { lessonId: string }) {
-  const { default: Content } = use(loadLessonMdx(lessonId));
-  return <Content />;
+/** The track title and part letter of a lesson, for the context line and the breadcrumb. */
+export function lessonPlace(lesson: Pick<LessonEntry, "track" | "chapter">): {
+  trackTitle: string;
+  letter: string;
+} {
+  const track = trackById(lesson.track);
+  const part = track?.parts.find((p) => p.chapter === lesson.chapter);
+  return {
+    trackTitle: track?.title ?? lesson.track,
+    letter: part?.letter ?? lesson.chapter.replace(/^part-/, "").toUpperCase(),
+  };
 }
 
 export default function LessonPage() {
   const { lessonId = "" } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [finishedId, setFinishedId] = useState<string | null>(null);
   const lesson = findLesson(lessonId);
 
   if (!lesson) {
@@ -62,48 +47,14 @@ export default function LessonPage() {
     );
   }
 
-  const current = resolveStepId(lesson.steps, searchParams.get("step"));
-  const next = nextStepId(lesson.steps, current);
-  const finished = finishedId === lesson.id;
-
-  function moveOn() {
-    if (next === null) {
-      setFinishedId(lesson?.id ?? null);
-      return;
-    }
-    setSearchParams({ step: next }, { replace: true });
-  }
-
+  const { trackTitle, letter } = lessonPlace(lesson);
   return (
-    <main id="content" className="flex flex-col gap-6 p-8">
-      <h1 className="text-display">{lesson.title}</h1>
-      {finished ? (
-        <section data-lesson-complete>
-          <h2 className="text-heading">Lesson finished</h2>
-          <p className="mt-2 text-body">{`You finished “${lesson.title}”.`}</p>
-        </section>
-      ) : (
-        <>
-          <Suspense
-            fallback={
-              <p role="status" className="text-body">
-                Loading the lesson…
-              </p>
-            }
-          >
-            <CurrentStepContext.Provider value={current}>
-              <MDXProvider components={lessonComponents}>
-                <LessonContent lessonId={lesson.id} />
-              </MDXProvider>
-            </CurrentStepContext.Provider>
-          </Suspense>
-          <div>
-            <Button data-next-step={next ?? undefined} onClick={moveOn}>
-              {next === null ? "Finish lesson" : "Continue"}
-            </Button>
-          </div>
-        </>
-      )}
-    </main>
+    <LessonFrame
+      // A new lesson id starts a fresh frame: step state, done steps and the complete view reset.
+      key={lesson.id}
+      lesson={lesson}
+      load={loadLessonMdx(lesson.id)}
+      context={`${trackTitle}, part ${letter}`}
+    />
   );
 }
