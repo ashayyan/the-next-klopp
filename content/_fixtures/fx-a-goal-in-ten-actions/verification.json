@@ -1,0 +1,58 @@
+{
+  "lessonId": "fx-a-goal-in-ten-actions",
+  "lessonVersion": 1,
+  "contentSha256": "01b21ca67d53ff27f601595c81a80bc51d21ac341afe97882c78e45ed7265b2a",
+  "author": "gsd-executor/phase-05-fixture",
+  "verifier": "gsd-verifier/05-18",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-28T21:42:39Z",
+  "claims": [
+    {
+      "claimId": "see-the-chain/stat-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-28T21:41:42Z",
+      "excerptSha256": "26f4d18f72b3b1f5799a3e528e448f92d387e14805d9b55c708dc88e2458b09b",
+      "excerpt": "Pointer /events/9/t: the shot is at 18.37 s after the first pass at 0 s; rounded to one digit the chain lasts 18.4 s.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-the-goal-rule/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-28T21:40:09Z",
+      "excerptSha256": "f413f12fdee3cf7bfa872dde7026c0efa9502a12d099c9fd267f26063b7b6ac3",
+      "excerpt": "Law 10.1: a goal needs the whole ball over the goal line, between the posts and under the crossbar, with no scoring-team offence.",
+      "excerptId": "goal-scored",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "connect-shapes/contested-1.side-1",
+      "sourceId": "src-coachesvoice-formations-explained",
+      "url": "https://learning.coachesvoice.com/cv/formations-football-tactics-explained-best-most-used/",
+      "fetchedAt": "2026-11-28T21:40:10Z",
+      "excerptSha256": "ed170b5aca972afa1b556eb0fc060daa9657423d403f8cf9e37e14fa45a42bcb",
+      "excerpt": "Guardiola says formations are only phone numbers; the article reads this as his players leaving their starting positions so often the label hardly matters.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "connect-shapes/contested-1.side-2",
+      "sourceId": "src-planetfootball-formations-whiteboard",
+      "url": "https://www.planetfootball.com/in-depth/formations-worth-whiteboard-theyre-written",
+      "fetchedAt": "2026-11-28T21:40:12Z",
+      "excerptSha256": "25a64f67b8409921ee8359d58c5c781f5d4921bfb2d70ea6305b3a5c278fc277",
+      "excerpt": "Cox: formations still work defensively, sides keep a solid shape without the ball, and three at the back differs fundamentally from four.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "connect-shapes/fact-1",
+      "sourceId": "src-planetfootball-formations-whiteboard",
+      "url": "https://www.planetfootball.com/in-depth/formations-worth-whiteboard-theyre-written",
+      "fetchedAt": "2026-11-28T21:40:12Z",
+      "excerptSha256": "56b2ed073ddf6d9d2243d998e286199b7e3056ca6efa3603dc7948ce8e93a1e1",
+      "excerpt": "Closest passage: Klopp defends in a 4-4-2 but says in possession anything goes. No passage defines formation versus per-phase structure.",
+      "verdict": "unsupported"
+    }
+  ]
+}
