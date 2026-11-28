@@ -25,6 +25,7 @@ import { lessonComponents } from "../mdx/components.tsx";
 import { RuleDateLine } from "../mdx/Rule.tsx";
 import { devBadgeFor } from "./badges.ts";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
+import { InteractionSlot } from "./InteractionSlot.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
@@ -128,6 +129,7 @@ export function LessonFrame({
   const [visualTarget, setVisualTarget] = useState<HTMLElement | null>(null);
   const [legendTarget, setLegendTarget] = useState<HTMLElement | null>(null);
   const [done, setDone] = useState<ReadonlySet<string>>(() => new Set());
+  const [visit] = useState(() => new Map<string, unknown>());
   const [finished, setFinished] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [, setSettledTick] = useState(0);
@@ -204,6 +206,7 @@ export function LessonFrame({
             fallback,
             markStepDone,
             isStepDone,
+            visit,
             headingId: stepHeadingId(step.id),
             stepClassName: classes.step,
             headingClassName: classes.heading,
@@ -221,6 +224,7 @@ export function LessonFrame({
       fallback,
       markStepDone,
       isStepDone,
+      visit,
       classes,
       onHeadingMount,
       registerVisual,
@@ -333,7 +337,22 @@ export function LessonFrame({
                 ) : null}
               </div>
             </div>
-            <div data-region="visual" ref={setVisualTarget} className={classes.centre} />
+            <div data-region="visual" className={classes.centre}>
+              {/* <Visual> portals in here; the interaction slot comes after it. */}
+              <div data-visual-target ref={setVisualTarget} className="contents" />
+              {finished || chunkFailed || !step.interaction ? null : (
+                <InteractionSlot
+                  key={step.id}
+                  interaction={step.interaction}
+                  stepId={step.id}
+                  headingId={frame.headingId}
+                  quiz={lesson.quiz}
+                  forceFallback={fallback}
+                  onDone={() => markStepDone(step.id)}
+                  visit={visit}
+                />
+              )}
+            </div>
             <div data-region="reading" className={classes.reading}>
               {stepRegion}
               <div data-region="legend" ref={setLegendTarget} className={classes.legend} />

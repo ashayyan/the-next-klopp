@@ -80,7 +80,12 @@
           "heading": "How long was the chain?",
           "line": 57,
           "words": 21,
-          "interaction": null,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-chain-length"
+            }
+          },
           "dataRefs": []
         },
         {
@@ -104,7 +109,13 @@
           "dataRefs": []
         }
       ],
-      "quiz": []
+      "quiz": [
+        {
+          "id": "q-chain-length",
+          "answer": "ten",
+          "answerLabel": "Ten actions"
+        }
+      ]
     }
   ]
 }

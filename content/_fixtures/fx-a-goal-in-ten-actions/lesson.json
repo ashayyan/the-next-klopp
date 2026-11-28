@@ -20,11 +20,29 @@
     { "id": "predict-the-shooter", "stage": "predict", "dataRefs": [] },
     { "id": "reveal-the-shooter", "stage": "reveal", "dataRefs": [] },
     { "id": "do-the-goal-rule", "stage": "do", "dataRefs": [] },
-    { "id": "lock-in-quiz", "stage": "lock-in", "dataRefs": [] },
+    {
+      "id": "lock-in-quiz",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-chain-length" } },
+      "dataRefs": []
+    },
     { "id": "lock-in-recall", "stage": "lock-in", "dataRefs": [] },
     { "id": "connect-shapes", "stage": "connect", "dataRefs": [] }
   ],
-  "quiz": [],
+  "quiz": [
+    {
+      "id": "q-chain-length",
+      "type": "choice",
+      "question": "How many City actions led to the goal?",
+      "options": [
+        { "id": "six", "label": "Six actions" },
+        { "id": "ten", "label": "Ten actions" },
+        { "id": "fifteen", "label": "Fifteen actions" }
+      ],
+      "answer": "ten",
+      "explanation": "The chain had ten City actions: nine passes and Sané’s shot."
+    }
+  ],
   "sources": [
     "src-ifab-laws-2026-27",
     "src-coachesvoice-formations-explained",

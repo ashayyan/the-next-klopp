@@ -1,0 +1,42 @@
+// The interaction registry (CONT-03, 05-UI-SPEC "Registered interactions"): one entry per id with
+// its Zod props schema (from the pure schemas.ts), a lazy component, a fallback for the "Text
+// version" switch ("same" when the main component is already keyboard and screen-reader complete,
+// so no switch is shown) and the path of its walker oracle. registry.test.ts fails when an entry
+// lacks any of them. Lesson files name an interaction by id and never import it.
+import { type ComponentType, type LazyExoticComponent, lazy } from "react";
+import type { z } from "zod";
+import { quizChoiceProps } from "./schemas.ts";
+import type { InteractionComponentProps } from "./types.ts";
+
+/** A lazily loaded interaction; its props are checked by the entry's schema before it renders. */
+export type LazyInteraction = LazyExoticComponent<ComponentType<InteractionComponentProps<never>>>;
+
+export interface InteractionEntry {
+  id: string;
+  props: z.ZodType;
+  component: LazyInteraction;
+  /** The text version, or "same" when the main component needs none. */
+  fallback: LazyInteraction | "same";
+  /** Repo-relative path of the oracle module, which exports `complete` and `assertDone`. */
+  oracle: string;
+}
+
+function lazyInteraction<P>(
+  load: () => Promise<{ default: ComponentType<InteractionComponentProps<P>> }>,
+): LazyInteraction {
+  return lazy(load) as unknown as LazyInteraction;
+}
+
+export const INTERACTIONS: readonly InteractionEntry[] = [
+  {
+    id: "quiz-choice",
+    props: quizChoiceProps,
+    component: lazyInteraction(() => import("./quiz-choice/QuizChoice.tsx")),
+    fallback: "same",
+    oracle: "tests/oracles/quiz-choice.ts",
+  },
+];
+
+export function findInteraction(id: string): InteractionEntry | undefined {
+  return INTERACTIONS.find((entry) => entry.id === id);
+}

@@ -151,6 +151,7 @@ for (const lesson of lessons) {
           if (!oracle) throw new Error(`no oracle for ${step.interaction.id}`);
           await oracle.complete(pointerDriver(page), step.interaction.props, { quiz });
           await oracle.assertDone(page, step.interaction.props);
+          await expectNoAxeViolations(page, `${where} after the interaction`);
         }
 
         await expect(nav.locator("[data-screen-count]"), `${where}: screen count`).toHaveText(

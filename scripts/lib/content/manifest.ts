@@ -32,8 +32,8 @@ export interface ManifestLesson {
   chapter: string;
   durationMin: number;
   steps: ManifestStep[];
-  /** The answer key of each quiz item, for the walker's oracle. */
-  quiz: { id: string; answer: string }[];
+  /** The answer key of each quiz item, for the walker's oracle: the option id and its label. */
+  quiz: { id: string; answer: string; answerLabel: string }[];
 }
 
 export interface LessonManifest {
@@ -74,7 +74,11 @@ export function buildManifest(ctx: RuleContext): LessonManifest {
           dataRefs: [...step.dataRefs],
         };
       }),
-      quiz: spec.quiz.map((q) => ({ id: q.id, answer: q.answer })),
+      quiz: spec.quiz.map((q) => ({
+        id: q.id,
+        answer: q.answer,
+        answerLabel: q.options.find((o) => o.id === q.answer)?.label ?? q.answer,
+      })),
     });
   }
   lessons.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

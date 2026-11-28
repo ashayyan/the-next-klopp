@@ -17,6 +17,11 @@ export interface LessonFrameValue {
   /** An interaction calls this once its task is done, so the step CTA appears. */
   markStepDone: (stepId: string) => void;
   isStepDone: (stepId: string) => boolean;
+  /**
+   * Memory for this lesson visit only (a predict step's guess, the Text version switch). It lives as
+   * long as the frame; nothing is stored or sent.
+   */
+  visit: Map<string, unknown>;
   /** Id of the current step heading `h2` (the interaction slot's `aria-labelledby`). */
   headingId: string;
   /** Classes for the `<section data-lesson-step>` region (layout.ts). */

@@ -1,5 +1,9 @@
-// Oracle map: interaction registry id to the code that completes it. Empty until the interactions
-// land (05-11 and 05-12 add entries). The walker fails a lesson step whose interaction has no entry.
+// Oracle map: interaction registry id to the code that completes it (tests/oracles/<id>.ts, which
+// exports `complete` and `assertDone`). The walker fails a lesson step whose interaction has no
+// entry, and src/interactions/registry.test.ts fails a registry entry with no oracle here.
 import type { Oracle } from "../walker/drivers.ts";
+import * as quizChoice from "./quiz-choice.ts";
 
-export const ORACLES: Record<string, Oracle<unknown>> = {};
+export const ORACLES: Record<string, Oracle<unknown>> = {
+  "quiz-choice": quizChoice,
+};
