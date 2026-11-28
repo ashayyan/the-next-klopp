@@ -7,6 +7,7 @@ import type { LessonSpec } from "../../../../src/schemas/lesson.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
+import { idsRules } from "./ids.ts";
 import { loopRules } from "./loop.ts";
 import { safetyRules } from "./safety.ts";
 import { structureRules } from "./structure.ts";
@@ -68,6 +69,7 @@ export const RULES: readonly RuleEntry[] = [
   ...safetyRules,
   ...wordsRules,
   ...loopRules,
+  ...idsRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

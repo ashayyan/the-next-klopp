@@ -1,0 +1,1 @@
+content/_fixtures/invalid/unknown-ids--chapter/lesson.json:6 unknown-ids: Chapter “part-b” does not match concept “scoring-a-goal”, which is in t01-the-game, part A. Fix chapter or the concept list.

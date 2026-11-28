@@ -1,0 +1,1 @@
+content/_fixtures/invalid/duration/lesson.json:9 duration: durationMin is 13; a lesson takes 5 to 12 minutes. Change durationMin or split the lesson.
