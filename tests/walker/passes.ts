@@ -14,6 +14,7 @@ import { keyboardDriver, pointerDriver, type QuizKey } from "./drivers.ts";
 import type { WalkerLesson } from "./manifest.ts";
 import { runningAnimationNames, runningAnimations } from "./motion.ts";
 import { installPerfObservers, loadBudget, readInteractionLatency } from "./perf.ts";
+import { expectStepWords } from "./words.ts";
 
 export const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -265,6 +266,7 @@ export async function pointerPass(page: Page, lesson: WalkerLesson): Promise<voi
       expect(await page.evaluate(() => window.scrollY), `${where}: scrolled to the top`).toBe(0);
     }
 
+    await expectStepWords(page, step, where);
     await expectNoAxeViolations(page, where);
     await checkSourceChips(page, where);
 

@@ -1669,7 +1669,13 @@ The machine verdict is necessary, not sufficient. For a lesson screen, QA-02 nee
 |--------|-------|------------|
 | Fonts | 200 KB of WOFF2 in total (floodlit: 121 KB) | `npm run fonts -- --check` |
 | Initial route JavaScript | 180 KB gzip, with lazy labs (DuckDB, Pyodide) excluded | the build report, and the walker from Phase 5 |
+| Lesson route JavaScript | 300 KB gzip: every `.js` file a `/learn/:id` cold load fetches until screen 1 is interactive | the walker (gzip of the loaded files in `dist-walker/`) |
+| Lesson MDX chunk | 20 KB gzip for one lesson | the walker (`dist-walker/.vite/manifest.json`) |
+| Interaction chunk | 60 KB gzip for one interaction, own code, shared vendor excluded | the walker (same manifest) |
+| Largest contentful paint | 2,500 ms on a `/learn/:id` cold load, median of 3 | the walker |
+| Long-task total | 200 ms: the sum of (duration minus 50 ms) over long tasks, median of 3 | the walker |
 | Layout shift | CLS below 0.1 (fonts preloaded, `font-display: swap`, pitch height fixed by its aspect ratio) | the walker from Phase 5 |
+| Interaction latency | 200 ms for the slowest input event in the pointer pass; warn only in Phase 5, fail from Phase 7 | the walker |
 | Pitch playback | 60 fps: mean frame work at most 6 ms, p95 frame interval at most 20 ms | `npm run check:pitch` |
 
 ### Visual baselines

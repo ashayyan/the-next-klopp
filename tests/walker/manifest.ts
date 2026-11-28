@@ -6,6 +6,8 @@ export interface WalkerStep {
   screen: string;
   stage: string;
   heading: string | null;
+  /** Words the content validator counted in the step's prose (the shared countWords rule). */
+  words: number;
   interaction: { id: string; props: Record<string, unknown> } | null;
 }
 
