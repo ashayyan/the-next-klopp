@@ -33,6 +33,8 @@ export interface StepRailProps {
   numbered?: boolean;
   /** Forced look for the gallery, written to `data-state`. */
   state?: string;
+  /** Every step shows the complete look and none is current (the lesson-complete view). */
+  allComplete?: boolean;
   className?: string;
 }
 
@@ -98,14 +100,24 @@ function bands(form: StepRailForm | StepRailForms): [Band, StepRailForm][] {
  * the compact form below 768 px is a sentence plus a decorative 7-segment bar. Steps are not
  * links: there is no other step to open yet.
  */
-export function StepRail({ current, form, numbered = false, state, className }: StepRailProps) {
+export function StepRail({
+  current,
+  form,
+  numbered = false,
+  state,
+  allComplete = false,
+  className,
+}: StepRailProps) {
   // Lesson specs arrive as JSON from outside the type system: an unknown step falls back to the
   // first one everywhere (list, sentence and bar), never to "step 0".
-  const index = Math.max(
-    0,
-    LESSON_LOOP_STEPS.findIndex((s) => s.id === current),
-  );
-  const currentStep = LESSON_LOOP_STEPS[index] ?? LESSON_LOOP_STEPS[0];
+  const index = allComplete
+    ? LESSON_LOOP_STEPS.length
+    : Math.max(
+        0,
+        LESSON_LOOP_STEPS.findIndex((s) => s.id === current),
+      );
+  const currentStep =
+    LESSON_LOOP_STEPS[Math.min(index, LESSON_LOOP_STEPS.length - 1)] ?? LESSON_LOOP_STEPS[0];
   const forms = bands(form);
   const listClass = forms.map(([band, f]) => LIST[f][band]).join(" ");
   const compactClass = forms
@@ -168,10 +180,14 @@ export function StepRail({ current, form, numbered = false, state, className }: 
         })}
       </ol>
       <div className={`${compactClass} flex-col gap-1.5`} data-step-compact>
-        <p>
-          <span className="font-semibold">{currentStep.label}</span>
-          {`, step ${index + 1} of ${LESSON_LOOP_STEPS.length}`}
-        </p>
+        {allComplete ? (
+          <p>{`All ${LESSON_LOOP_STEPS.length} steps done`}</p>
+        ) : (
+          <p>
+            <span className="font-semibold">{currentStep.label}</span>
+            {`, step ${index + 1} of ${LESSON_LOOP_STEPS.length}`}
+          </p>
+        )}
         {/* One SVG, not seven boxes: a progress bar, stretched to the rail's width. */}
         <svg
           aria-hidden="true"

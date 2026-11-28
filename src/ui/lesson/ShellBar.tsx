@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { MoreIcon, ThemeIcon } from "../icons/index.tsx";
 import { RadioMenu } from "../Menu.tsx";
 import { Switch } from "../Switch.tsx";
@@ -40,8 +40,9 @@ export function FocusToggle({ checked, onCheckedChange, state }: FocusToggleProp
 export interface ShellBarProps {
   /** Lesson length in minutes, shown as "About {n} min". */
   minutes: number;
-  focus: boolean;
-  onFocusChange: (focus: boolean) => void;
+  /** Focus mode; the switch renders only when both focus props are given (Phase 6 lessons). */
+  focus?: boolean;
+  onFocusChange?: (focus: boolean) => void;
   /** The learner's theme choice; with onThemeChange the bar shows the theme menus. */
   theme?: ThemeChoice;
   onThemeChange?: (theme: ThemeChoice) => void;
@@ -51,6 +52,10 @@ export interface ShellBarProps {
   className?: string;
   /** Classes for the wordmark: the display face and its stretch. */
   wordmarkClassName?: string;
+  /** Makes the wordmark a link (the lesson frame links it to `/`). */
+  wordmarkHref?: string;
+  /** Click handler for the wordmark link, for in-app navigation. */
+  onWordmarkClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   state?: string;
   /**
    * Hold one menu open for the gallery: "theme" is the menu shown from 768 px, "overflow" the
@@ -74,6 +79,8 @@ export function ShellBar({
   confusion,
   className,
   wordmarkClassName,
+  wordmarkHref,
+  onWordmarkClick,
   state,
   openMenu,
   menuContainer,
@@ -84,11 +91,21 @@ export function ShellBar({
       data-state={state}
       className={`flex h-14 items-center justify-between gap-2${className ? ` ${className}` : ""}`}
     >
-      <span
-        className={`whitespace-nowrap text-label max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
-      >
-        The Next Klopp
-      </span>
+      {wordmarkHref ? (
+        <a
+          href={wordmarkHref}
+          onClick={onWordmarkClick}
+          className={`inline-flex min-h-11 items-center whitespace-nowrap text-ink text-label no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
+        >
+          The Next Klopp
+        </a>
+      ) : (
+        <span
+          className={`whitespace-nowrap text-label max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
+        >
+          The Next Klopp
+        </span>
+      )}
       <div className="flex shrink-0 items-center gap-3 [&>*]:shrink-0">
         {focus ? null : (
           <span
@@ -98,7 +115,9 @@ export function ShellBar({
             {`About ${minutes} min`}
           </span>
         )}
-        <FocusToggle checked={focus} onCheckedChange={onFocusChange} />
+        {focus !== undefined && onFocusChange ? (
+          <FocusToggle checked={focus} onCheckedChange={onFocusChange} />
+        ) : null}
         {confusion}
         {focus || !theme || !onThemeChange ? null : (
           <>

@@ -64,7 +64,7 @@ describe("Breadcrumb", () => {
     );
     expect(html).toMatch(/<nav[^>]*aria-label="Breadcrumb"[^>]*><ol/);
     expect(count(html, "<li")).toBe(3);
-    expect(count(html, 'aria-hidden="true">/</span>')).toBe(2);
+    expect(html.match(/<span aria-hidden="true"[^>]*>\/<\/span>/g)).toHaveLength(2);
     expect(html).toContain('href="/tracks"');
     expect(html).toContain('href="/tracks/t01-the-game"');
     expect(html).toMatch(/<span aria-current="page"[^>]*>Part A<\/span>/);

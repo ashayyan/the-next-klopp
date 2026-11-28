@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { findLesson } from "../../content/lessons.ts";
 import { resolveStepIndex } from "../../content/runtime/LessonFrame.tsx";
 import { buildRoutes } from "../../routes.ts";
-import { lessonPlace } from "./LessonPage.tsx";
+import { lessonBreadcrumb, lessonPlace } from "./LessonPage.tsx";
 
 const LESSON_ID = "fx-a-goal-in-ten-actions";
 
@@ -138,6 +138,18 @@ describe("frame helpers", () => {
     expect(resolveStepIndex(steps, "b")).toBe(1);
     expect(resolveStepIndex(steps, "zzz")).toBe(0);
     expect(resolveStepIndex(steps, null)).toBe(0);
+  });
+
+  it("builds the breadcrumb: Tracks / track / Part letter, or Home / Test fixture", () => {
+    expect(lessonBreadcrumb({ track: "t01-the-game", fixture: false }, "The game", "A")).toEqual([
+      { label: "Tracks", href: "/tracks" },
+      { label: "The game", href: "/tracks/t01-the-game" },
+      { label: "Part A" },
+    ]);
+    expect(lessonBreadcrumb({ track: "t01-the-game", fixture: true }, "The game", "A")).toEqual([
+      { label: "Home", href: "/" },
+      { label: "Test fixture" },
+    ]);
   });
 
   it("names the track and part letter of a lesson", () => {
