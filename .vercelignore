@@ -1,7 +1,9 @@
 # Files a CLI deploy must never upload (05-19). A CLI deploy sends the working directory, so
-# everything local-only or personal is listed here. Keep in step with .gitignore.
+# everything local-only or personal is listed here. Every .gitignore rule is listed too (a test
+# keeps this file a superset of .gitignore).
 
-# Raw and local-only data (ADR 0008): never leaves this machine
+# Raw and local-only data (ADR 0008): never leaves this machine. Every local-only dataset of
+# deploy/deny-manifest.json has its data/ and public/data/ line (scripts/deploy-config.test.ts).
 pipeline/data/raw/
 pipeline/.venv/
 data/raw/
@@ -16,6 +18,10 @@ public/data/metrica/
 public/data/skillcorner/
 *.parquet
 !public/data/**/*.parquet
+# Staging folders of an interrupted pipeline write (.<version>.tmp)
+.*.tmp/
+__pycache__/
+*.pyc
 
 # Secrets: only the documented example may travel
 .env
@@ -24,6 +30,10 @@ public/data/skillcorner/
 
 # Local-only runtime output and build folders
 feedback/
+public/pyodide/
+coverage/
+*.tsbuildinfo
+*.log
 test-results/
 playwright-report/
 dist/

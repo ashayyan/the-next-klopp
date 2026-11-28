@@ -101,6 +101,23 @@ describe(".vercelignore", () => {
     expect(entries).toContain(entry);
   });
 
+  it("lists every rule of .gitignore, so nothing git-ignored is uploaded (IN-05)", () => {
+    const ignored = lines(".gitignore");
+    expect(ignored.length).toBeGreaterThan(0);
+    for (const entry of ignored) expect(entries, entry).toContain(entry);
+  });
+
+  it("lists data/ and public/data/ for every local-only dataset of the deny manifest", () => {
+    const deny = JSON.parse(readFileSync("deploy/deny-manifest.json", "utf8")) as {
+      localOnlyDatasets: string[];
+    };
+    expect(deny.localOnlyDatasets.length).toBeGreaterThan(0);
+    for (const dataset of deny.localOnlyDatasets) {
+      expect(entries).toContain(`data/${dataset}/`);
+      expect(entries).toContain(`public/data/${dataset}/`);
+    }
+  });
+
   it("covers every local-only data line of .gitignore", () => {
     const local = lines(".gitignore").filter(
       (l) => /(^|\/)data\//.test(l) && !l.startsWith("!") && !l.includes("*"),
