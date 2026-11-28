@@ -1,0 +1,21 @@
+{
+  "lessonId": "fx-invalid-whats-new-entry",
+  "lessonVersion": 1,
+  "contentSha256": "75b212aa0c9e4829083d196e5bdacca08b97d0e6ebf427c219360a59c3b903ce",
+  "author": "gsd-executor/phase-05-fixture",
+  "verifier": "gsd-verifier/phase-05-fixture",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-28T12:00:00Z",
+  "claims": [
+    {
+      "claimId": "do-the-check/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-28T12:00:00Z",
+      "excerptSha256": "f413f12fdee3cf7bfa872dde7026c0efa9502a12d099c9fd267f26063b7b6ac3",
+      "excerpt": "A goal needs the whole ball over the goal line, between the posts and under the crossbar.",
+      "excerptId": "goal-scored",
+      "verdict": "supported"
+    }
+  ]
+}

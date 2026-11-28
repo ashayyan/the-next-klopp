@@ -19,6 +19,7 @@ import { safetyRules } from "./safety.ts";
 import { shippableRules } from "./shippable.ts";
 import { structureRules } from "./structure.ts";
 import { templateRules } from "./template.ts";
+import { whatsNewRules } from "./whats-new.ts";
 import { wordsRules } from "./words.ts";
 
 export interface Issue {
@@ -110,6 +111,7 @@ export const RULES: readonly RuleEntry[] = [
   ...prereqRules,
   ...templateRules,
   ...shippableRules,
+  ...whatsNewRules,
   ...claimsRules,
   ...dataRules,
   ...numbersRules,

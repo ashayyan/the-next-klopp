@@ -21,6 +21,7 @@
     "guard:immutable": "node scripts/check-immutable.ts --base origin/main",
     "validate": "node scripts/validate-content.ts",
     "validate:schemas": "vitest run schemas",
+    "content:verify": "node scripts/content/verify-lesson.ts",
     "data": "uv run --locked --project pipeline klopp-pipeline run-all",
     "data:fetch": "uv run --locked --project pipeline klopp-pipeline fetch --all",
     "data:coverage": "uv run --locked --project pipeline klopp-pipeline coverage",

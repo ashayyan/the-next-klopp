@@ -1,9 +1,11 @@
 // The shippable gate beyond the one-line fixtures (05-13 Task 1): a correct record passes, a
 // shippable-to-shipped flip keeps it valid, an excerptId with the wrong hash fails, a broken
-// record fails, a draft is never gated and every failing case is reported together.
+// record fails, a draft is never gated and every failing case is reported together. Also the
+// excerpt-length and whats-new rules in memory.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { LessonSpec, VerificationRecord } from "../../../../src/schemas/lesson.ts";
+import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { loadLesson, loadSharedInputs, loadVerification } from "../context.ts";
 import { formatIssue, type LessonInput, RULES, runRules, type VerificationFile } from "./index.ts";
 
@@ -84,5 +86,96 @@ describe("shippable gate", () => {
       "was verified by its own author. Run the verifier sub-agent, then validate again.",
       "has an unsupported claim “do-the-check/fact-1”. Fix the claim, then validate again.",
     ]);
+  });
+});
+
+describe("excerpt-length", () => {
+  const rule = RULES.filter((r) => r.id === "excerpt-length");
+  const withExcerpt = (excerpt: string, excerptSha: string) => {
+    const claims = supported.claims.map((c) => ({ ...c, excerpt, excerptSha256: excerptSha }));
+    const rec = { ...supported, claims };
+    const file = { ...baseFile, text: JSON.stringify(rec, null, 2), record: rec };
+    const ctx = { ...shared, lessons: [base], verification: new Map([[DIR, file]]) };
+    return runRules(ctx, rule).map(formatIssue);
+  };
+
+  it("passes a paraphrase of 25 words", () => {
+    expect(withExcerpt(Array(25).fill("word").join(" "), "0".repeat(64))).toEqual([]);
+  });
+
+  it("allows a verbatim quote from a source whose licence allows derivatives", () => {
+    const quote = "Short quote.";
+    expect(withExcerpt(quote, excerptSha256(quote))).toEqual([]);
+  });
+
+  it("refuses a verbatim quote when the licence does not allow derivatives", () => {
+    const quote = "Short quote.";
+    const registry = shared.registry.map((e) =>
+      e.id === "src-ifab-laws-2026-27"
+        ? { ...e, license: { ...e.license, derivative: { value: "no" } } }
+        : e,
+    );
+    const claims = supported.claims.map((c) => ({
+      ...c,
+      excerpt: quote,
+      excerptSha256: excerptSha256(quote),
+    }));
+    const rec = { ...supported, claims };
+    const file = { ...baseFile, text: JSON.stringify(rec, null, 2), record: rec };
+    const ctx = { ...shared, registry, lessons: [base], verification: new Map([[DIR, file]]) };
+    expect(runRules(ctx, rule).map(formatIssue)).toEqual([
+      expect.stringContaining("is the source passage word for word"),
+    ]);
+  });
+});
+
+describe("whats-new", () => {
+  const rule = RULES.filter((r) => r.id === "whats-new");
+  const shipped: LessonInput = {
+    ...base,
+    spec: { ...(base.spec as LessonSpec), status: "shipped" },
+  };
+  const feed = (lessonIds: string[][]) => {
+    const data = {
+      schemaVersion: 1 as const,
+      entries: lessonIds.map((ids) => ({
+        date: "2026-11-28",
+        title: "T",
+        summary: "S",
+        lessonIds: ids,
+      })),
+    };
+    return { file: "content/whats-new.json", text: JSON.stringify(data, null, 2), data };
+  };
+  const run = (lessons: LessonInput[], whatsNew: ReturnType<typeof feed> | null) =>
+    runRules({ ...shared, lessons, whatsNew }, rule).map(formatIssue);
+
+  it("passes a shipped lesson that an entry lists", () => {
+    expect(run([shipped], feed([[], ["fx-invalid-shippable-unsupported"]]))).toEqual([]);
+  });
+
+  it("ignores lessons that are not shipped", () => {
+    expect(run([base], feed([]))).toEqual([]);
+  });
+
+  it("fails a shipped lesson when the feed is absent", () => {
+    expect(run([shipped], null)).toHaveLength(1);
+  });
+
+  it("reports an unknown id once, however many lessons or entries", () => {
+    const other: LessonInput = {
+      ...base,
+      dir: `${DIR}-b`,
+      spec: { ...(base.spec as LessonSpec), id: "fx-b" },
+    };
+    expect(run([base, other], feed([["fx-nope"], ["fx-nope"]]))).toEqual([
+      expect.stringContaining("lists “fx-nope”, which is not a lesson"),
+    ]);
+  });
+
+  it("fails a feed that breaks the schema", () => {
+    expect(
+      run([base], { file: "content/whats-new.json", text: "{}", data: null } as never),
+    ).toEqual([expect.stringContaining("breaks the What’s new schema")]);
   });
 });

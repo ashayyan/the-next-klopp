@@ -4,8 +4,13 @@
 // lesson's claims (extractClaims), every claim supported, Opus as verifier when a <Rule> or <Stat>
 // is present, every excerptId matching the registry excerpt hash, and non-empty roles and
 // competencies. Every failing case is reported, in the order of UI-SPEC "Terminal copy".
+// `excerpt-length` (T-05-13) runs on any lesson with a record: an excerpt is a paraphrase of at
+// most 25 words, and the source passage word for word only when the registry licence allows
+// derivatives (`yes` or `conditional`).
 // Pure: the record and the registry come from the context. Erasable TypeScript only.
 import type { VerificationRecord } from "../../../../src/schemas/lesson.ts";
+import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
+import { countWords } from "../../words.ts";
 import type { Claim } from "../claims.ts";
 import { contentSha256 } from "../hash.ts";
 import { lessonClaims, resolveSource } from "./claims.ts";
@@ -16,9 +21,15 @@ export const GATED_STATUSES: ReadonlySet<string> = new Set(["shippable", "shippe
 
 /** Components whose claims need an Opus verifier: regulations and metrics (Pattern 7). */
 const OPUS_COMPONENTS: ReadonlySet<string> = new Set(["Rule", "Stat"]);
-const OPUS = /opus/i;
+export const OPUS = /opus/i;
 
-const sameActor = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const EXCERPT_WORD_LIMIT = 25;
+
+/** Licence values under which a short verbatim quote may be stored (05-RESEARCH Pattern 7). */
+const QUOTABLE: ReadonlySet<string> = new Set(["yes", "conditional"]);
+
+export const sameActor = (a: string, b: string) =>
+  a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /** The registry excerpt sha256 a record claim names through `excerptId`, or `undefined`. */
 export function registryExcerptSha(
@@ -144,4 +155,53 @@ function checkRecord(
   }
 }
 
-export const shippableRules: readonly RuleEntry[] = [{ id: "shippable", run: shippable }];
+/** True when the registry licence of the source allows storing a short verbatim quote. */
+export function quoteAllowed(sourceId: string, ctx: RuleContext): boolean {
+  const license = resolveSource(sourceId, ctx)?.license as
+    | { derivative?: { value?: unknown } }
+    | undefined;
+  const value = license?.derivative?.value;
+  return typeof value === "string" && QUOTABLE.has(value);
+}
+
+/** The excerpt problems of one record claim, as messages (shared with the verifier helper). */
+export function excerptProblems(
+  claim: { claimId: string; sourceId: string; excerpt: string; excerptSha256: string },
+  ctx: RuleContext,
+): string[] {
+  const problems: string[] = [];
+  const n = countWords(claim.excerpt);
+  if (n > EXCERPT_WORD_LIMIT) {
+    problems.push(
+      `The excerpt for “${claim.claimId}” has ${n} words; the limit is ${EXCERPT_WORD_LIMIT}. Shorten the paraphrase in verification.json.`,
+    );
+  }
+  if (excerptSha256(claim.excerpt) === claim.excerptSha256 && !quoteAllowed(claim.sourceId, ctx)) {
+    problems.push(
+      `The excerpt for “${claim.claimId}” is the source passage word for word, and the licence of “${claim.sourceId}” does not allow quoting it. Paraphrase it in verification.json.`,
+    );
+  }
+  return problems;
+}
+
+function excerptLength(lesson: LessonInput, ctx: RuleContext): Issue[] {
+  const found = ctx.verification.get(lesson.dir) ?? null;
+  if (found?.record == null) return [];
+  const issues: Issue[] = [];
+  for (const claim of found.record.claims) {
+    for (const message of excerptProblems(claim, ctx)) {
+      issues.push({
+        file: found.file,
+        line: lineIn(found.text, claim.claimId),
+        ruleId: "excerpt-length",
+        message,
+      });
+    }
+  }
+  return issues;
+}
+
+export const shippableRules: readonly RuleEntry[] = [
+  { id: "shippable", run: shippable },
+  { id: "excerpt-length", run: excerptLength },
+];
