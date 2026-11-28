@@ -12,6 +12,7 @@ import {
   type LessonEntry,
   type LessonStepSpec,
   buildDate as moduleBuildDate,
+  citations as moduleCitations,
   conceptSummaries as moduleConceptSummaries,
   curriculum as moduleCurriculum,
   order as moduleOrder,
@@ -57,6 +58,12 @@ export function lessonsInChapter(trackId: string, chapter: string): LessonEntry[
         (position.get(a.id) ?? Number.POSITIVE_INFINITY) -
         (position.get(b.id) ?? Number.POSITIVE_INFINITY),
     );
+}
+
+/** The sources cited on one screen, in source-line order (empty for a screen with no claim). */
+export function citationsFor(lessonId: string, stepId: string): readonly string[] {
+  const steps = Object.hasOwn(moduleCitations, lessonId) ? moduleCitations[lessonId] : undefined;
+  return steps && Object.hasOwn(steps, stepId) ? (steps[stepId] ?? []) : [];
 }
 
 /** The registry entry behind a cited source id (an alias resolves to its target entry). */

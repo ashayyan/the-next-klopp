@@ -40,6 +40,44 @@ async function expectNoAxeViolations(page: Page, where: string): Promise<void> {
   ).toEqual([]);
 }
 
+/**
+ * Source chips (05-09, generic for every lesson): the source line numbers its items 1..n, every
+ * chip k names the same source as item k, and each chip opens a dialog with "Open the source"
+ * that Escape closes, handing focus back to the chip. Axe runs once with a popover open.
+ */
+async function checkSourceChips(page: Page, where: string): Promise<void> {
+  const items = await page.locator("[data-source-line] li").evaluateAll((els) =>
+    els.map((el) => ({
+      n: el.getAttribute("data-source-item"),
+      cite: el.getAttribute("data-cite"),
+    })),
+  );
+  expect(
+    items.map((item) => item.n),
+    `${where}: source line numbered in order`,
+  ).toEqual(items.map((_, i) => String(i + 1)));
+  const chips = page.locator("[data-source-chip]");
+  const total = await chips.count();
+  for (let i = 0; i < total; i++) {
+    const chip = chips.nth(i);
+    const k = Number(await chip.getAttribute("data-source-chip"));
+    const item = items[k - 1];
+    expect(item, `${where}: chip ${i + 1} (number ${k}) has a source-line item`).toBeDefined();
+    expect(await chip.getAttribute("data-cite"), `${where}: chip ${k} names item ${k}`).toBe(
+      item?.cite,
+    );
+    await expect(chip, `${where}: chip ${i + 1} numeral`).toHaveText(String(k));
+    await chip.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog, `${where}: chip ${k} opens its source`).toContainText("Open the source");
+    await expect(chip, `${where}: chip ${k} expanded`).toHaveAttribute("aria-expanded", "true");
+    if (i === 0) await expectNoAxeViolations(page, `${where} with a source popover open`);
+    await page.keyboard.press("Escape");
+    await expect(dialog, `${where}: Escape closes chip ${k}`).toHaveCount(0);
+    await expect(chip, `${where}: focus back on chip ${k}`).toBeFocused();
+  }
+}
+
 /** The `id` of the focused element, or its tag name when it has none. */
 function focusedId(page: Page): Promise<string> {
   return page.evaluate(() => {
@@ -97,6 +135,7 @@ for (const lesson of lessons) {
         }
 
         await expectNoAxeViolations(page, where);
+        await checkSourceChips(page, where);
 
         if (step.interaction) {
           const oracle = ORACLES[step.interaction.id];

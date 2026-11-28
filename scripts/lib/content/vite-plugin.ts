@@ -13,6 +13,7 @@ import {
   type WhatsNew,
   whatsNewSchema,
 } from "../../../src/schemas/lesson.ts";
+import { type Claim, extractClaims, stepCitationOrder } from "./claims.ts";
 import {
   type AliasesLike,
   buildConceptSummaries,
@@ -24,6 +25,7 @@ import {
   type SourceSummary,
   studyOrder,
 } from "./curriculum.ts";
+import { parseLesson } from "./parse.ts";
 import { type SelectMode, selectLessons } from "./select.ts";
 
 export const VIRTUAL_ID = "virtual:tnk-lessons";
@@ -116,6 +118,11 @@ export interface ModuleData {
   order: string[];
   whatsNew: WhatsNew;
   buildDate: string;
+  /**
+   * Per lesson and step, the cited registry ids in order of first appearance (aliases resolved):
+   * the chip numbers and the source line of that step (05-09).
+   */
+  citations: Record<string, Record<string, string[]>>;
 }
 
 /** The research and What's new files, read once per build (and again after a dev edit). */
@@ -154,20 +161,45 @@ export function localDate(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/**
+ * The claims of each included lesson, read from its lesson.mdx with the validator's own parser
+ * (05-03), so the chip numbers and the validator see the same claim list. A lesson without an MDX
+ * file has no claims; MDX that does not parse stops the build, as the MDX compiler would.
+ */
+export function readLessonClaims(
+  root: string,
+  included: readonly DiscoveredLesson[],
+): Record<string, Claim[]> {
+  const out: Record<string, Claim[]> = {};
+  for (const lesson of included) {
+    const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
+    if (!existsSync(file)) continue;
+    out[lesson.spec.id] = extractClaims(parseLesson(file, readFileSync(file, "utf8")));
+  }
+  return out;
+}
+
 /** The curriculum facts for the included lessons only (threat T-05-17). */
 export function buildModuleData(
   files: DataFiles,
   included: readonly DiscoveredLesson[],
   buildDate: string,
+  claims: Readonly<Record<string, readonly Claim[]>> = {},
 ): ModuleData {
   const specs = included.map((l) => l.spec);
+  const citations: Record<string, Record<string, string[]>> = {};
+  for (const spec of specs) {
+    citations[spec.id] = stepCitationOrder(claims[spec.id] ?? [], files.aliases.aliases);
+  }
+  // Chips and the source line look sources up by the resolved registry id as well as the cited id.
+  const cited = Object.values(citations).flatMap((steps) => Object.values(steps).flat());
   return {
+    citations,
     curriculum: buildCurriculum(files.conceptMap),
-    sources: buildSourcesSlice(
-      files.registry,
-      files.aliases,
-      specs.flatMap((s) => s.sources),
-    ),
+    sources: buildSourcesSlice(files.registry, files.aliases, [
+      ...specs.flatMap((s) => s.sources),
+      ...cited,
+    ]),
     conceptSummaries: buildConceptSummaries(files.conceptMap, specs),
     order: studyOrder(files.conceptMap, specs),
     whatsNew: files.whatsNew,
@@ -196,6 +228,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const order = ${JSON.stringify(data.order)};`,
     `export const whatsNew = ${JSON.stringify(data.whatsNew)};`,
     `export const buildDate = ${JSON.stringify(data.buildDate)};`,
+    `export const citations = ${JSON.stringify(data.citations)};`,
     "",
   ].join("\n");
 }
@@ -249,7 +282,10 @@ export function lessonsPlugin(): Plugin {
       // Selection happens here, at build time: an excluded lesson gets no dynamic import, so no chunk.
       const included = selectLessons(discoverLessons(root), mode);
       files ??= readDataFiles(root);
-      return renderModule(included, buildModuleData(files, included, localDate()));
+      return renderModule(
+        included,
+        buildModuleData(files, included, localDate(), readLessonClaims(root, included)),
+      );
     },
   };
 }

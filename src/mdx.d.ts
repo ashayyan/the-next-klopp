@@ -36,4 +36,9 @@ declare module "virtual:tnk-lessons" {
   export const whatsNew: WhatsNew;
   /** YYYY-MM-DD, local date of the build. */
   export const buildDate: string;
+  /**
+   * Per lesson id and step id: the cited registry ids in order of first appearance (aliases
+   * resolved). A chip's number is its source's position here plus one; the source line lists them.
+   */
+  export const citations: Record<string, Record<string, string[]>>;
 }

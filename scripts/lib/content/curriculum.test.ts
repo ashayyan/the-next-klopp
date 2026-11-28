@@ -193,6 +193,7 @@ describe("renderModule with curriculum data", () => {
       order: [],
       whatsNew: { schemaVersion: 1, entries: [] },
       buildDate: "2026-11-28",
+      citations: {},
     });
     for (const name of [
       "lessons",
@@ -203,6 +204,7 @@ describe("renderModule with curriculum data", () => {
       "order",
       "whatsNew",
       "buildDate",
+      "citations",
     ]) {
       expect(code).toContain(`export const ${name} = `);
     }

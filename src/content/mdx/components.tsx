@@ -3,6 +3,7 @@
 import type { MDXComponents } from "mdx/types";
 import { Children, type ComponentProps, isValidElement, type ReactNode, useCallback } from "react";
 import { useLessonFrame } from "../runtime/context.ts";
+import { Fact } from "./Fact.tsx";
 import { Visual } from "./Visual.tsx";
 
 export interface StepProps {
@@ -69,4 +70,4 @@ export function Step({ id, children }: StepProps) {
   );
 }
 
-export const lessonComponents: MDXComponents = { Step, Visual, h2: StepHeading };
+export const lessonComponents: MDXComponents = { Step, Visual, Fact, h2: StepHeading };

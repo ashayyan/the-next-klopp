@@ -14,13 +14,15 @@ import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Brea
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
-import type { LessonEntry, LessonStepSpec } from "../lessons.ts";
+import { citationsFor, type LessonEntry, type LessonStepSpec } from "../lessons.ts";
+import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
 import { lessonComponents } from "../mdx/components.tsx";
 import { devBadgeFor } from "./badges.ts";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
 import { LessonComplete } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
+import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
 
@@ -216,6 +218,16 @@ export function LessonFrame({
     ],
   );
 
+  // The current screen's citations number its chips and fill its source line (05-09).
+  const stepId = step?.id;
+  const claimScope = useMemo<ClaimScope>(
+    () => ({
+      ...DEFAULT_CLAIM_SCOPE,
+      citations: stepId === undefined ? [] : citationsFor(lesson.id, stepId),
+    }),
+    [lesson.id, stepId],
+  );
+
   if (!step || !frame) return null;
 
   const badge = devBadgeFor(lesson.status, {
@@ -256,76 +268,80 @@ export function LessonFrame({
 
   return (
     <LessonFrameContext.Provider value={frame}>
-      <ShellBar
-        minutes={lesson.durationMin}
-        theme={theme}
-        onThemeChange={(choice) => {
-          setTheme(choice);
-          applyDocumentTheme(choice);
-        }}
-        wordmarkHref="/"
-        onWordmarkClick={inAppClick(navigate, "/")}
-        className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
-        wordmarkClassName={DISPLAY}
-      />
-      <main id="content" className="mx-auto w-full max-w-360">
-        <p data-screen-announcer aria-live="polite" className="sr-only">
-          {announcement}
-        </p>
-        <div data-template={lesson.template} data-screen-kind={kind} className={FRAME}>
-          <div data-region="rail" className={classes.rail}>
-            <div className="xl:sticky xl:top-6">
-              <StepRail
-                current={railStepFor(step.stage)}
-                allComplete={finished}
-                form={{ base: "compact", md: "strip", xl: "vertical" }}
-              />
-            </div>
-          </div>
-          <div data-region="title" className={`flex flex-col gap-2 ${classes.header}`}>
-            <Breadcrumb items={breadcrumb} />
-            {unknownStep ? (
-              <p role="status" className="text-label text-ink-muted">
-                {`No screen called “${requested}” in this lesson, so it opens at the start.`}
-              </p>
-            ) : null}
-            <div className="flex flex-col gap-1">
-              <h1
-                ref={titleRef}
-                tabIndex={-1}
-                className={`text-display ${DISPLAY} ${HEADING_FOCUS}`}
-              >
-                {lesson.title}
-              </h1>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-label text-ink-muted">{context}</p>
-                {badge ? <Badge kind="neutral">{badge}</Badge> : null}
+      <ClaimScopeContext.Provider value={claimScope}>
+        <ShellBar
+          minutes={lesson.durationMin}
+          theme={theme}
+          onThemeChange={(choice) => {
+            setTheme(choice);
+            applyDocumentTheme(choice);
+          }}
+          wordmarkHref="/"
+          onWordmarkClick={inAppClick(navigate, "/")}
+          className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
+          wordmarkClassName={DISPLAY}
+        />
+        <main id="content" className="mx-auto w-full max-w-360">
+          <p data-screen-announcer aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
+          <div data-template={lesson.template} data-screen-kind={kind} className={FRAME}>
+            <div data-region="rail" className={classes.rail}>
+              <div className="xl:sticky xl:top-6">
+                <StepRail
+                  current={railStepFor(step.stage)}
+                  allComplete={finished}
+                  form={{ base: "compact", md: "strip", xl: "vertical" }}
+                />
               </div>
-              {import.meta.env.DEV && !isBuiltTemplate(lesson.template) ? (
+            </div>
+            <div data-region="title" className={`flex flex-col gap-2 ${classes.header}`}>
+              <Breadcrumb items={breadcrumb} />
+              {unknownStep ? (
                 <p role="status" className="text-label text-ink-muted">
-                  {`Template “${lesson.template}” is not built yet; showing the concept layout.`}
+                  {`No screen called “${requested}” in this lesson, so it opens at the start.`}
                 </p>
               ) : null}
+              <div className="flex flex-col gap-1">
+                <h1
+                  ref={titleRef}
+                  tabIndex={-1}
+                  className={`text-display ${DISPLAY} ${HEADING_FOCUS}`}
+                >
+                  {lesson.title}
+                </h1>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-label text-ink-muted">{context}</p>
+                  {badge ? <Badge kind="neutral">{badge}</Badge> : null}
+                </div>
+                {import.meta.env.DEV && !isBuiltTemplate(lesson.template) ? (
+                  <p role="status" className="text-label text-ink-muted">
+                    {`Template “${lesson.template}” is not built yet; showing the concept layout.`}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <div data-region="visual" ref={setVisualTarget} className={classes.centre} />
+            <div data-region="reading" className={classes.reading}>
+              {stepRegion}
+              <div data-region="source" className={classes.source}>
+                {finished || chunkFailed ? null : <SourceLine citations={claimScope.citations} />}
+              </div>
+              {finished || chunkFailed ? null : (
+                <StepNav
+                  index={index}
+                  total={steps.length}
+                  label={ctaLabel(steps, index)}
+                  showCta={showCta}
+                  onBack={() => goTo(index - 1)}
+                  onNext={() => (last ? finish() : goTo(index + 1))}
+                  className={classes.nav}
+                />
+              )}
             </div>
           </div>
-          <div data-region="visual" ref={setVisualTarget} className={classes.centre} />
-          <div data-region="reading" className={classes.reading}>
-            {stepRegion}
-            <div data-region="source" className={classes.source} />
-            {finished || chunkFailed ? null : (
-              <StepNav
-                index={index}
-                total={steps.length}
-                label={ctaLabel(steps, index)}
-                showCta={showCta}
-                onBack={() => goTo(index - 1)}
-                onNext={() => (last ? finish() : goTo(index + 1))}
-                className={classes.nav}
-              />
-            )}
-          </div>
-        </div>
-      </main>
+        </main>
+      </ClaimScopeContext.Provider>
     </LessonFrameContext.Provider>
   );
 }

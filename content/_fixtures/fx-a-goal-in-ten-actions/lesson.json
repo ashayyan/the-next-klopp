@@ -25,6 +25,6 @@
     { "id": "connect-shapes", "stage": "connect", "dataRefs": [] }
   ],
   "quiz": [],
-  "sources": [],
+  "sources": ["src-planetfootball-formations-whiteboard"],
   "dataRefs": []
 }

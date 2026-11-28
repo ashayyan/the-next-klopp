@@ -12,6 +12,7 @@ import {
   localDate,
   type ModuleData,
   readDataFiles,
+  readLessonClaims,
   renderModule,
 } from "./vite-plugin.ts";
 
@@ -121,6 +122,7 @@ const data: ModuleData = {
   order: [],
   whatsNew: { schemaVersion: 1, entries: [] },
   buildDate: "2026-11-28",
+  citations: {},
 };
 
 describe("renderModule", () => {
@@ -145,6 +147,7 @@ describe("renderModule", () => {
         "export const order = [];",
         'export const whatsNew = {"schemaVersion":1,"entries":[]};',
         'export const buildDate = "2026-11-28";',
+        "export const citations = {};",
         "",
       ].join("\n"),
     );
@@ -173,6 +176,18 @@ describe("readDataFiles", () => {
     expect(out.order).toEqual(included.map((l) => l.spec.id));
     expect(out.conceptSummaries).toHaveProperty("scoring-a-goal");
     expect(out.whatsNew.entries.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("numbers each fixture screen's sources from its claims and puts them in the sources slice", () => {
+    const repo = join(import.meta.dirname, "..", "..", "..");
+    const included = discoverLessons(repo).filter((l) => l.fixture);
+    const files = readDataFiles(repo);
+    const out = buildModuleData(files, included, "2026-11-28", readLessonClaims(repo, included));
+    const steps = out.citations["fx-a-goal-in-ten-actions"] ?? {};
+    expect(steps["connect-shapes"]).toContain("src-planetfootball-formations-whiteboard");
+    for (const id of Object.values(steps).flat()) {
+      if (!id.startsWith("data:")) expect(out.sources[id]?.id).toBe(id);
+    }
   });
 });
 
