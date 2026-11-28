@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 5
 current_phase_name: Content Engine, App Shell & Deploy
 status: executing
-stopped_at: Completed 05-13-PLAN.md
-last_updated: "2026-11-28T20:52:53.417Z"
+stopped_at: Completed 05-14-PLAN.md
+last_updated: "2026-11-28T21:13:42.747Z"
 last_activity: 2026-11-28
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: 49be4523bb5793d505bb49d54766e6bb34f2418f
+state_head: e76ec0fb3c62190f5db1b1da688246cc4f6aa099
 progress:
   total_phases: 8
   completed_phases: 4
   total_plans: 78
-  completed_plans: 72
+  completed_plans: 73
   percent: 50
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 15 of 20
+Plan: 16 of 20
 Status: Ready to execute
 Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
 
@@ -120,6 +120,7 @@ Progress: [█████░░░░░] 50%
 | Phase 5 P17 | 25min | 3 tasks | 17 files |
 | Phase 5 P12 | not recorded | 3 tasks | 30 files |
 | Phase 05 P13 | 30 min | 2 tasks | 49 files |
+| Phase 5 P14 | 2 sessions | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -237,6 +238,7 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-13: the shippable gate reports every failing case; verifier equals author is compared trimmed and case-insensitive against the spec author and the record author
 - [Phase 05]: 05-13: excerpt-length runs on any lesson with a record; a verbatim excerpt (hash equals the passage hash) is allowed only when the registry licence derivative is yes or conditional
 - [Phase 05]: 05-13: npm run content:verify --record refuses every case the gate would fail, so a refused record never reaches the validator
+- [Phase 5]: 05-14: lesson frame DOM order equals visual order below 1280 px (heading, body, visual, legend, source, nav); 1440 grid places regions by row and column; focus column change allowed either way at 1440; UI-SPEC amended 2026-11-29
 
 ### Pending Todos
 
@@ -266,6 +268,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T20:52:52.790Z
-Stopped at: Completed 05-13-PLAN.md
+Last session: 2026-11-28T21:13:41.737Z
+Stopped at: Completed 05-14-PLAN.md
 Resume file: None
