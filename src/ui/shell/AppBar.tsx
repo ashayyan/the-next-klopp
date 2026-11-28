@@ -43,7 +43,7 @@ export function AppBar({ current }: AppBarProps) {
     <>
       <a
         href="#content"
-        className="sr-only rounded-md border border-control-border bg-surface-raised px-4 py-3 text-ink text-label outline-offset-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:outline-2 focus:outline-focus-ring"
+        className="fixed top-2 left-2 z-50 inline-flex min-h-11 -translate-y-[200%] items-center rounded-md border border-control-border bg-surface-raised px-4 text-ink text-label outline-offset-2 focus:translate-y-0 focus:outline-2 focus:outline-focus-ring"
       >
         Skip to content
       </a>
