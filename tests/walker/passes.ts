@@ -6,13 +6,14 @@
 // The keyboard pass builds only a `KeyboardDriver`, which has no click, so no oracle can pass it by
 // clicking (threat T-05-41).
 import AxeBuilder from "@axe-core/playwright";
-import { type Browser, expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import { ctaLabel, screenAnnouncement, screenCount } from "../../src/content/runtime/stages.ts";
 import type { LessonStage } from "../../src/schemas/lesson.ts";
 import { ORACLES } from "../oracles/index.ts";
 import { keyboardDriver, pointerDriver, type QuizKey } from "./drivers.ts";
 import type { WalkerLesson } from "./manifest.ts";
 import { runningAnimationNames, runningAnimations } from "./motion.ts";
+import { installPerfObservers, loadBudget, readInteractionLatency } from "./perf.ts";
 
 export const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -240,6 +241,7 @@ export async function pointerPass(page: Page, lesson: WalkerLesson): Promise<voi
   const stages = lesson.steps.map((s) => ({ stage: s.stage as LessonStage }));
   const total = lesson.steps.length;
   const quiz = quizKeys(lesson);
+  await installPerfObservers(page);
   await page.goto(lesson.route);
   await expect(page, `${lesson.id}: page title`).toHaveTitle(`${lesson.title} – The Next Klopp`);
   await expect(page.locator("h1"), `${lesson.id}: h1 focused on load`).toBeFocused();
@@ -294,6 +296,25 @@ export async function pointerPass(page: Page, lesson: WalkerLesson): Promise<voi
   }
 
   await expectCompleteView(page, lesson);
+  await reportInteractionLatency(page, lesson);
+}
+
+/**
+ * Interaction latency: the slowest input event of the pointer pass. Warn only in Phase 5 (a
+ * Playwright annotation and a console line); the budget file says when it starts to fail.
+ */
+async function reportInteractionLatency(page: Page, lesson: WalkerLesson): Promise<void> {
+  const budget = loadBudget();
+  const slowest = await readInteractionLatency(page);
+  const line = `${lesson.id}: slowest input event ${Math.round(slowest)} ms (budget ${budget.interactionLatencyMs} ms)`;
+  console.log(line);
+  if (slowest <= budget.interactionLatencyMs) return;
+  if (budget.interactionLatency === "fail") {
+    expect(slowest, line).toBeLessThanOrEqual(budget.interactionLatencyMs);
+    return;
+  }
+  test.info().annotations.push({ type: "warning", description: line });
+  console.warn(`WARN ${line}`);
 }
 
 /**

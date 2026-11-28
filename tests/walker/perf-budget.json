@@ -1,0 +1,11 @@
+{
+  "shellEntryKbGzip": 180,
+  "lessonRouteKbGzip": 300,
+  "mdxChunkKbGzip": 20,
+  "interactionChunkKbGzip": 60,
+  "lcpMs": 2500,
+  "longTaskTotalMs": 200,
+  "clsBelow": 0.1,
+  "interactionLatencyMs": 200,
+  "interactionLatency": "warn"
+}

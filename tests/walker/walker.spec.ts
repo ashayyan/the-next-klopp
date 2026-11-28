@@ -18,6 +18,14 @@ import {
   quizKeys,
   reducedMotionPass,
 } from "./passes.ts";
+import {
+  describeLoad,
+  interactionChunks,
+  loadBudget,
+  mdxChunkBytes,
+  measureMedian,
+  toKb,
+} from "./perf.ts";
 
 const lessons = walkedLessons();
 
@@ -55,8 +63,77 @@ test("no walker or oracle source disables color-contrast", () => {
   }
 });
 
+// QA-03 performance budget. Bytes are the strict gate; vitals use the median of three cold loads.
+const budget = loadBudget();
+
+/** The walker server's origin, from the project config (a new context does not inherit it). */
+function originOf(testInfo: { project: { use: { baseURL?: string } } }): string {
+  const baseURL = testInfo.project.use.baseURL;
+  if (!baseURL) throw new Error("the walker config has no baseURL");
+  return baseURL;
+}
+
+for (const route of ["/", "/tracks"]) {
+  test(`shell entry JavaScript on ${route} is within budget (perf)`, async ({
+    browser,
+  }, testInfo) => {
+    const load = await measureMedian(browser, `${originOf(testInfo)}${route}`);
+    const line = `shell ${route}: ${describeLoad(load)}`;
+    console.log(line);
+    testInfo.annotations.push({ type: "perf", description: line });
+    expect(
+      toKb(load.jsBytesGzip),
+      `${line}; files: ${load.jsFiles.map((f) => `${f.path} ${toKb(f.bytes).toFixed(1)}`).join(", ")}`,
+    ).toBeLessThanOrEqual(budget.shellEntryKbGzip);
+  });
+}
+
+test("every interaction chunk is within budget (perf)", () => {
+  const chunks = interactionChunks();
+  expect(
+    chunks.length,
+    "the fixtures build lists interaction chunks in its manifest",
+  ).toBeGreaterThan(0);
+  for (const chunk of chunks) {
+    expect(
+      toKb(chunk.bytes),
+      `${chunk.src} is ${toKb(chunk.bytes).toFixed(1)} KB gzip`,
+    ).toBeLessThanOrEqual(budget.interactionChunkKbGzip);
+  }
+  console.log(
+    `interaction chunks: ${chunks.map((c) => `${c.src.split("/").pop()} ${toKb(c.bytes).toFixed(1)} KB`).join(", ")}`,
+  );
+});
+
 for (const lesson of lessons) {
   test.describe(lesson.id, () => {
+    test("performance budget (perf)", async ({ browser }, testInfo) => {
+      const load = await measureMedian(
+        browser,
+        `${originOf(testInfo)}${lesson.route}`,
+        "[data-lesson-step]",
+      );
+      const mdx = mdxChunkBytes(lesson.id);
+      const line = `${lesson.id}: ${describeLoad(load)}, MDX chunk ${mdx === null ? "missing" : `${toKb(mdx).toFixed(1)} KB gzip`}`;
+      console.log(line);
+      testInfo.annotations.push({ type: "perf", description: line });
+      const files = load.jsFiles.map((f) => `${f.path} ${toKb(f.bytes).toFixed(1)}`).join(", ");
+      expect(
+        toKb(load.jsBytesGzip),
+        `route JavaScript: ${line}; files: ${files}`,
+      ).toBeLessThanOrEqual(budget.lessonRouteKbGzip);
+      expect(
+        mdx,
+        "the fixtures build lists this lesson's MDX chunk in its manifest",
+      ).not.toBeNull();
+      expect(toKb(mdx ?? 0), "one lesson MDX chunk").toBeLessThanOrEqual(budget.mdxChunkKbGzip);
+      expect(load.lcp, `LCP, median of 3 (${line})`).toBeLessThanOrEqual(budget.lcpMs);
+      expect(load.longTask, `long-task total, median of 3 (${line})`).toBeLessThanOrEqual(
+        budget.longTaskTotalMs,
+      );
+      expect(load.cls, `CLS, median of 3 (${line})`).toBeLessThan(budget.clsBelow);
+    });
+
     const total = lesson.steps.length;
     const quiz = quizKeys(lesson);
 
