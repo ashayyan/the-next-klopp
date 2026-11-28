@@ -123,6 +123,8 @@ export interface ModuleData {
    * the chip numbers and the source line of that step (05-09).
    */
   citations: Record<string, Record<string, string[]>>;
+  /** Per lesson, the registry id of its first `<Rule>`: the regulation template's title date line. */
+  ruleSources: Record<string, string>;
 }
 
 /** The research and What's new files, read once per build (and again after a dev edit). */
@@ -188,13 +190,18 @@ export function buildModuleData(
 ): ModuleData {
   const specs = included.map((l) => l.spec);
   const citations: Record<string, Record<string, string[]>> = {};
+  const ruleSources: Record<string, string> = {};
   for (const spec of specs) {
-    citations[spec.id] = stepCitationOrder(claims[spec.id] ?? [], files.aliases.aliases);
+    const lessonClaims = claims[spec.id] ?? [];
+    citations[spec.id] = stepCitationOrder(lessonClaims, files.aliases.aliases);
+    const rule = lessonClaims.find((c) => c.component === "Rule")?.sourceIds[0];
+    if (rule !== undefined) ruleSources[spec.id] = files.aliases.aliases[rule] ?? rule;
   }
   // Chips and the source line look sources up by the resolved registry id as well as the cited id.
   const cited = Object.values(citations).flatMap((steps) => Object.values(steps).flat());
   return {
     citations,
+    ruleSources,
     curriculum: buildCurriculum(files.conceptMap),
     sources: buildSourcesSlice(files.registry, files.aliases, [
       ...specs.flatMap((s) => s.sources),
@@ -229,6 +236,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const whatsNew = ${JSON.stringify(data.whatsNew)};`,
     `export const buildDate = ${JSON.stringify(data.buildDate)};`,
     `export const citations = ${JSON.stringify(data.citations)};`,
+    `export const ruleSources = ${JSON.stringify(data.ruleSources)};`,
     "",
   ].join("\n");
 }

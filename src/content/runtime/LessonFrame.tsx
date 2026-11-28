@@ -14,9 +14,15 @@ import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Brea
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
-import { citationsFor, type LessonEntry, type LessonStepSpec } from "../lessons.ts";
+import {
+  citationsFor,
+  firstRuleSource,
+  type LessonEntry,
+  type LessonStepSpec,
+} from "../lessons.ts";
 import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
 import { lessonComponents } from "../mdx/components.tsx";
+import { RuleDateLine } from "../mdx/Rule.tsx";
 import { devBadgeFor } from "./badges.ts";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
 import { LessonComplete } from "./LessonComplete.tsx";
@@ -237,6 +243,8 @@ export function LessonFrame({
   // A failed chunk leaves one way forward, "Reload page"; the step nav's own primary would be a second.
   const chunkFailed = peekLessonLoad(load).status === "error";
   const last = index === steps.length - 1;
+  // Regulation template: the first rule's date line also sits under the title (05-UI-SPEC).
+  const regulationRule = lesson.template === "regulation" ? firstRuleSource(lesson.id) : undefined;
   const showCta = !step.interaction || done.has(step.id);
 
   function finish() {
@@ -314,6 +322,7 @@ export function LessonFrame({
                   <p className="text-label text-ink-muted">{context}</p>
                   {badge ? <Badge kind="neutral">{badge}</Badge> : null}
                 </div>
+                {regulationRule ? <RuleDateLine cite={regulationRule} /> : null}
                 {import.meta.env.DEV && !isBuiltTemplate(lesson.template) ? (
                   <p role="status" className="text-label text-ink-muted">
                     {`Template “${lesson.template}” is not built yet; showing the concept layout.`}

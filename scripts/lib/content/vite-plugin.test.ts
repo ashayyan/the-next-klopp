@@ -123,6 +123,7 @@ const data: ModuleData = {
   whatsNew: { schemaVersion: 1, entries: [] },
   buildDate: "2026-11-28",
   citations: {},
+  ruleSources: {},
 };
 
 describe("renderModule", () => {
@@ -148,6 +149,7 @@ describe("renderModule", () => {
         'export const whatsNew = {"schemaVersion":1,"entries":[]};',
         'export const buildDate = "2026-11-28";',
         "export const citations = {};",
+        "export const ruleSources = {};",
         "",
       ].join("\n"),
     );
@@ -185,6 +187,8 @@ describe("readDataFiles", () => {
     const out = buildModuleData(files, included, "2026-11-28", readLessonClaims(repo, included));
     const steps = out.citations["fx-a-goal-in-ten-actions"] ?? {};
     expect(steps["connect-shapes"]).toContain("src-planetfootball-formations-whiteboard");
+    expect(steps["do-the-goal-rule"]).toEqual(["src-ifab-laws-2026-27"]);
+    expect(out.ruleSources["fx-a-goal-in-ten-actions"]).toBe("src-ifab-laws-2026-27");
     for (const id of Object.values(steps).flat()) {
       if (!id.startsWith("data:")) expect(out.sources[id]?.id).toBe(id);
     }

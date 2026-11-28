@@ -16,6 +16,7 @@ import {
   conceptSummaries as moduleConceptSummaries,
   curriculum as moduleCurriculum,
   order as moduleOrder,
+  ruleSources as moduleRuleSources,
   sources as moduleSources,
   whatsNew as moduleWhatsNew,
   type SourceSummary,
@@ -64,6 +65,11 @@ export function lessonsInChapter(trackId: string, chapter: string): LessonEntry[
 export function citationsFor(lessonId: string, stepId: string): readonly string[] {
   const steps = Object.hasOwn(moduleCitations, lessonId) ? moduleCitations[lessonId] : undefined;
   return steps && Object.hasOwn(steps, stepId) ? (steps[stepId] ?? []) : [];
+}
+
+/** The registry id of a lesson's first `<Rule>`, if it has one. */
+export function firstRuleSource(lessonId: string): string | undefined {
+  return Object.hasOwn(moduleRuleSources, lessonId) ? moduleRuleSources[lessonId] : undefined;
 }
 
 /** The registry entry behind a cited source id (an alias resolves to its target entry). */

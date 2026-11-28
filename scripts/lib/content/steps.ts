@@ -2,10 +2,12 @@
 // Word counting follows 05-RESEARCH Pitfall 1 so the validator and `review:screens` agree:
 // inside a paragraph, text and inline-element text join with no space ("line" + "." is one word);
 // blocks join with one space; code, inline code, image alt, every JSX attribute value and the
-// whole `<Visual>` subtree (rendered outside `[data-lesson-step]`) add nothing.
+// whole `<Visual>` subtree (rendered outside `[data-lesson-step]`) add nothing. Each `<Contested>`
+// side's `claim` counts as one block after the topic: the panel shows it.
 // Erasable TypeScript only.
 import type { Root } from "mdast";
 import { countWords } from "../words.ts";
+import { contestedSides } from "./contested.ts";
 import { asNode, lineOf, type MdNode, stringAttribute } from "./parse.ts";
 
 export interface StepInfo {
@@ -58,6 +60,10 @@ function collectBlocks(node: MdNode, out: string[]): void {
     return;
   }
   for (const child of node.children ?? []) collectBlocks(child, out);
+  // The Contested panel shows each side's claim after the topic, so the learner reads it (05-09).
+  if (node.type === "mdxJsxFlowElement" && node.name === "Contested") {
+    for (const side of contestedSides(node)) out.push(side.claim);
+  }
 }
 
 function collapse(text: string): string {

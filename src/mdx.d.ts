@@ -41,4 +41,6 @@ declare module "virtual:tnk-lessons" {
    * resolved). A chip's number is its source's position here plus one; the source line lists them.
    */
   export const citations: Record<string, Record<string, string[]>>;
+  /** Per lesson id, the registry id of its first `<Rule>` (the regulation title date line). */
+  export const ruleSources: Record<string, string>;
 }

@@ -19,7 +19,7 @@
           "stage": "hook",
           "heading": "One goal, many small decisions",
           "line": 1,
-          "words": 30,
+          "words": 29,
           "interaction": null,
           "dataRefs": []
         },
@@ -69,7 +69,7 @@
           "stage": "do",
           "heading": "When does a goal count?",
           "line": 41,
-          "words": 30,
+          "words": 33,
           "interaction": null,
           "dataRefs": []
         },
@@ -78,7 +78,7 @@
           "screen": "lock-in-quiz",
           "stage": "lock-in",
           "heading": "How long was the chain?",
-          "line": 49,
+          "line": 55,
           "words": 21,
           "interaction": null,
           "dataRefs": []
@@ -88,7 +88,7 @@
           "screen": "lock-in-recall",
           "stage": "lock-in",
           "heading": "Who started the move?",
-          "line": 57,
+          "line": 63,
           "words": 15,
           "interaction": null,
           "dataRefs": []
@@ -98,8 +98,8 @@
           "screen": "connect-shapes",
           "stage": "connect",
           "heading": "A shape is more than numbers",
-          "line": 65,
-          "words": 36,
+          "line": 71,
+          "words": 52,
           "interaction": null,
           "dataRefs": []
         }

@@ -25,6 +25,10 @@
     { "id": "connect-shapes", "stage": "connect", "dataRefs": [] }
   ],
   "quiz": [],
-  "sources": ["src-planetfootball-formations-whiteboard"],
+  "sources": [
+    "src-ifab-laws-2026-27",
+    "src-coachesvoice-formations-explained",
+    "src-planetfootball-formations-whiteboard"
+  ],
   "dataRefs": []
 }

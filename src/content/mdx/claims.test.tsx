@@ -4,8 +4,11 @@
 // tests/walker/walker.spec.ts.
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
-import type { SourceSummary } from "../lessons.ts";
+import { findLesson, type LessonEntry, type SourceSummary } from "../lessons.ts";
+import { LessonFrame } from "../runtime/LessonFrame.tsx";
+import type { LessonModule } from "../runtime/load.ts";
 import { SourceLine } from "../runtime/SourceLine.tsx";
 import { Contested } from "./Contested.tsx";
 import { type ClaimScope, ClaimScopeContext } from "./claimContext.ts";
@@ -146,6 +149,38 @@ describe("Rule", () => {
     expect(html).toMatch(/^<p[^>]*data-claim-meta/);
     expect(text(html)).toBe("Effective from 1 July 2026 · As of 27 November 2026");
     expect(render(<RuleDateLine cite="src-nope" />)).toBe("");
+  });
+});
+
+describe("regulation template title", () => {
+  const fixture = findLesson("fx-a-goal-in-ten-actions") as LessonEntry;
+  const frame = (lesson: LessonEntry) =>
+    renderToStaticMarkup(
+      <MemoryRouter initialEntries={[`/learn/${lesson.id}`]}>
+        <LessonFrame
+          lesson={lesson}
+          load={new Promise<LessonModule>(() => {})}
+          context="The game, part A"
+          breadcrumb={[{ label: "Home", href: "/" }]}
+          trackTitle="The game"
+          letter="A"
+          chapterHref="/tracks/t01-the-game/part-a"
+          next={null}
+        />
+      </MemoryRouter>,
+    );
+
+  it("puts the lesson's first rule date line under the title in the regulation template", () => {
+    const html = frame({ ...fixture, template: "regulation" });
+    const title = html.slice(
+      html.indexOf('data-region="title"'),
+      html.indexOf('data-region="visual"'),
+    );
+    expect(text(title)).toContain("Effective from 1 July 2026 · As of 27 November 2026");
+  });
+
+  it("leaves it out in the other templates", () => {
+    expect(text(frame(fixture))).not.toContain("Effective from");
   });
 });
 
