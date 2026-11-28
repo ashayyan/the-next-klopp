@@ -105,3 +105,35 @@ export function isNewLesson(
       dayNumber(buildDate) - dayNumber(entry.date) <= NEW_WINDOW_DAYS,
   );
 }
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+/** "2026-11-28" as "28 November 2026" (day month year, no weekday), without a locale or timezone. */
+export function formatLongDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const month = MONTHS[(m ?? 1) - 1];
+  return `${d} ${month} ${y}`;
+}
+
+/** What's new entries newest first; entries with the same date keep their file order. */
+export function newestFirst<E extends { date: string }>(entries: readonly E[]): E[] {
+  return entries
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) =>
+      a.entry.date < b.entry.date ? 1 : a.entry.date > b.entry.date ? -1 : a.index - b.index,
+    )
+    .map(({ entry }) => entry);
+}

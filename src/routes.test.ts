@@ -10,6 +10,7 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/whats-new",
       "/dev",
       "/dev/pitch",
       "/dev/review-fixture",
@@ -29,6 +30,7 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/whats-new",
       "*",
     ]);
   });

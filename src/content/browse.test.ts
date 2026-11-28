@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { chapterLessons, isNewLesson, studyLessons, trackLessonCount } from "./browse.ts";
+import {
+  chapterLessons,
+  formatLongDate,
+  isNewLesson,
+  newestFirst,
+  studyLessons,
+  trackLessonCount,
+} from "./browse.ts";
 
 const lesson = (id: string, extra: object = {}) => ({
   id,
@@ -42,5 +49,21 @@ describe("browse helpers", () => {
     const wn = { entries: [{ date: "2026-12-25", lessonIds: ["a"] }] };
     expect(isNewLesson("a", wn, "2027-01-08")).toBe(true);
     expect(isNewLesson("a", wn, "2027-01-09")).toBe(false);
+  });
+});
+
+describe("What's new helpers", () => {
+  it("writes a date as day month year", () => {
+    expect(formatLongDate("2026-11-28")).toBe("28 November 2026");
+    expect(formatLongDate("2027-01-05")).toBe("5 January 2027");
+  });
+
+  it("sorts newest first and keeps file order for the same date", () => {
+    const rows = [
+      { date: "2026-11-01", id: "a" },
+      { date: "2026-11-28", id: "b" },
+      { date: "2026-11-28", id: "c" },
+    ];
+    expect(newestFirst(rows).map((r) => r.id)).toEqual(["b", "c", "a"]);
   });
 });
