@@ -10,6 +10,8 @@ export interface LessonFrameValue {
   step: LessonStepSpec;
   /** The visual region element; `<Visual>` portals into it. `null` until it has mounted. */
   visualTarget: HTMLElement | null;
+  /** The legend region element; a `<Visual scene>` portals its Notation legend into it. */
+  legendTarget: HTMLElement | null;
   /** `?fallback=1`: every interaction opens in its text version. */
   fallback: boolean;
   /** An interaction calls this once its task is done, so the step CTA appears. */

@@ -106,6 +106,8 @@ export interface ScreenClasses {
   step: string;
   heading: string;
   body: string;
+  /** The Notation legend of a pitch on the screen (empty and hidden otherwise). */
+  legend: string;
   source: string;
   nav: string;
   /** The "Loading the lesson…" line stands where the step heading goes. */
@@ -124,6 +126,7 @@ export function screenClasses(template: LessonTemplate, kind: ScreenKind): Scree
       step: `order-3 flex max-w-prose flex-col gap-4 xl:order-none ${t.textStep}`,
       heading: "",
       body: "",
+      legend: "hidden",
       source: `order-7 empty:hidden xl:order-none ${t.textSource}`,
       nav: `order-8 xl:order-none ${t.textNav}`,
       loading: `order-3 xl:order-none ${t.textStep}`,
@@ -138,6 +141,7 @@ export function screenClasses(template: LessonTemplate, kind: ScreenKind): Scree
     step: "contents xl:flex xl:flex-col xl:gap-4",
     heading: question ? "order-3 xl:order-none" : "order-3 md:order-4 xl:order-none",
     body: question ? "order-4 xl:order-none" : "order-5 xl:order-none",
+    legend: "order-6 empty:hidden xl:order-none",
     source: "order-7 empty:hidden xl:order-none",
     nav: "order-8 xl:order-none xl:mt-auto",
     loading: "order-3 xl:order-none",

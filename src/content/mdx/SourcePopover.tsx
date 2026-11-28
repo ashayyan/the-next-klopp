@@ -48,7 +48,7 @@ export function SourcePopover({ entry, problem, data }: SourcePopoverProps) {
       <dl className="flex flex-col gap-1 text-label">
         <Row term="Type">{typeInWords(entry.type)}</Row>
         <Row term="Licence">{entry.licence ?? "Not stated"}</Row>
-        <Row term="Checked">{formatIsoDate(entry.checked)}</Row>
+        {entry.checked ? <Row term="Checked">{formatIsoDate(entry.checked)}</Row> : null}
         {regulation && entry.effectiveDate ? (
           <Row term="Effective from">{formatIsoDate(entry.effectiveDate)}</Row>
         ) : null}

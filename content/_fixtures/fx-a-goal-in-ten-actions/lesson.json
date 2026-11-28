@@ -28,7 +28,8 @@
   "sources": [
     "src-ifab-laws-2026-27",
     "src-coachesvoice-formations-explained",
-    "src-planetfootball-formations-whiteboard"
+    "src-planetfootball-formations-whiteboard",
+    "src-nature-pappalardo-wyscout-events"
   ],
-  "dataRefs": []
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
 }

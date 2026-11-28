@@ -27,12 +27,22 @@ function tempRoot(): string {
   return dir;
 }
 
-/** The id rules (unknown-ids) read the frozen research files, so a temp tree needs copies. */
+/**
+ * The id rules (unknown-ids) read the frozen research files, and the claim rules (citation,
+ * data-ref) read the source registry and the published data catalog, so a temp tree needs copies.
+ */
 function withResearch(root: string): string {
   mkdirSync(join(root, "research"), { recursive: true });
-  for (const name of ["concept-map.json", "roles.json", "competencies.json"]) {
+  for (const name of [
+    "concept-map.json",
+    "roles.json",
+    "competencies.json",
+    "SOURCE_REGISTRY.json",
+    "SOURCE_ALIASES.json",
+  ]) {
     cpSync(join(ROOT, "research", name), join(root, "research", name));
   }
+  cpSync(join(ROOT, "public", "data"), join(root, "public", "data"), { recursive: true });
   return root;
 }
 

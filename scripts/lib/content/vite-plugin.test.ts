@@ -4,11 +4,14 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LessonSpec } from "../../../src/schemas/lesson.ts";
 import {
+  buildDatasets,
   buildModuleData,
   DATA_FILES,
   discoverLessons,
+  doiUrl,
   isDataFile,
   isLessonFile,
+  licenceName,
   localDate,
   type ModuleData,
   readDataFiles,
@@ -124,6 +127,7 @@ const data: ModuleData = {
   buildDate: "2026-11-28",
   citations: {},
   ruleSources: {},
+  datasets: {},
 };
 
 describe("renderModule", () => {
@@ -150,6 +154,7 @@ describe("renderModule", () => {
         'export const buildDate = "2026-11-28";',
         "export const citations = {};",
         "export const ruleSources = {};",
+        "export const datasets = {};",
         "",
       ].join("\n"),
     );
@@ -189,9 +194,44 @@ describe("readDataFiles", () => {
     expect(steps["connect-shapes"]).toContain("src-planetfootball-formations-whiteboard");
     expect(steps["do-the-goal-rule"]).toEqual(["src-ifab-laws-2026-27"]);
     expect(out.ruleSources["fx-a-goal-in-ten-actions"]).toBe("src-ifab-laws-2026-27");
+    expect(steps["see-the-chain"]).toEqual(["data:wyscout/v1-809b8aff1fda"]);
+    expect(out.datasets["wyscout/v1-809b8aff1fda"]).toEqual({
+      dataset: "wyscout",
+      version: "v1-809b8aff1fda",
+      licence: "CC BY 4.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+      attribution:
+        "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+      generatedAt: "2026-11-28T01:48:01Z",
+      url: "https://doi.org/10.1038/s41597-019-0247-7",
+    });
     for (const id of Object.values(steps).flat()) {
       if (!id.startsWith("data:")) expect(out.sources[id]?.id).toBe(id);
     }
+  });
+});
+
+describe("data credits", () => {
+  it("writes CC licence ids in words and keeps others", () => {
+    expect(licenceName("CC-BY-4.0")).toBe("CC BY 4.0");
+    expect(licenceName("ODbL-1.0")).toBe("ODbL-1.0");
+  });
+
+  it("links the DOI in an attribution", () => {
+    expect(doiUrl("Sci Data 6 (2019). doi:10.1038/s41597-019-0247-7")).toBe(
+      "https://doi.org/10.1038/s41597-019-0247-7",
+    );
+    expect(doiUrl("See doi:10.1000/xyz. Thanks")).toBe("https://doi.org/10.1000/xyz");
+    expect(doiUrl("No identifier here")).toBeUndefined();
+  });
+
+  it("credits only cited data keys that the catalog lists", () => {
+    const catalog = {
+      datasets: [{ dataset: "w", version: "v1-a", license: "CC-BY-4.0", attribution: "A" }],
+    };
+    expect(buildDatasets(catalog, ["data:w/v1-a", "data:w/v1-b", "src-x"])).toEqual({
+      "w/v1-a": { dataset: "w", version: "v1-a", licence: "CC BY 4.0", attribution: "A" },
+    });
   });
 });
 

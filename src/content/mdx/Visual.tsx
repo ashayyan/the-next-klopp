@@ -3,11 +3,54 @@
 // `[data-lesson-step]` and add nothing to the step's word count (the validator's `screen-words`
 // and review:screens `step-words` count the same text). Before the region has mounted it renders
 // nothing; outside a frame (MDX on its own) it renders in place.
+// `scene="<dataset>/<version>/<file>"` draws a still of a published scene (`at` "end", the
+// default, or "start"): loaded through loadDataRef, schema-checked before drawing (threat T-05-31),
+// with its Notation legend in the frame's legend region.
 import { type ReactNode, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
+import { parseScene } from "../../scene/validate.ts";
+import { useDataRef } from "../data.ts";
 import { useLessonFrame } from "../runtime/context.ts";
+import { SceneStill, type StillAt } from "./SceneStill.tsx";
 
-export function Visual({ children }: { children?: ReactNode }) {
+export interface VisualProps {
+  /** A published scene file, `<dataset>/<version>/<file>`. */
+  scene?: string;
+  at?: StillAt;
+  children?: ReactNode;
+}
+
+/** Copy for a scene whose file did not load or did not pass the scene schema. */
+export const SCENE_UNAVAILABLE =
+  "The scene didn’t load: the data file is missing or invalid. Run npm run data, then reload this page.";
+
+function SceneFromData({ scene: ref, at }: { scene: string; at: StillAt }) {
+  const frame = useLessonFrame();
+  const state = useDataRef(ref);
+  const legendTarget = frame?.legendTarget ?? null;
+  if (state === null || state.status === "loading") {
+    return <div data-scene-still="loading" aria-busy="true" className="aspect-[111/74] w-full" />;
+  }
+  const parsed = state.status === "ready" ? parseScene(state.value) : null;
+  if (!parsed?.ok) {
+    return (
+      <p data-scene-still="error" role="alert" className="text-label">
+        {SCENE_UNAVAILABLE}
+      </p>
+    );
+  }
+  return (
+    <SceneStill
+      scene={parsed.scene}
+      at={at}
+      placeLegend={
+        frame ? (legend) => (legendTarget ? createPortal(legend, legendTarget) : null) : undefined
+      }
+    />
+  );
+}
+
+export function Visual({ scene, at = "end", children }: VisualProps) {
   const frame = useLessonFrame();
   const registerVisual = frame?.registerVisual;
   // Registered while mounted, so the frame lays the screen out as a visual screen, not text-only.
@@ -15,6 +58,7 @@ export function Visual({ children }: { children?: ReactNode }) {
 
   const content = (
     <div data-visual className="flex min-w-0 flex-col gap-4">
+      {scene ? <SceneFromData scene={scene} at={at} /> : null}
       {children}
     </div>
   );

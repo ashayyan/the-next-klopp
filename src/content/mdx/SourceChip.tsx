@@ -2,12 +2,14 @@
 // the item in the screen's source line, that opens the registry entry in a popover. It carries
 // `data-claim-meta`, so neither word counter counts it. A registry id that does not resolve shows
 // "Source missing" in the dev build only; the validator stops such a lesson from shipping.
+// A data-bound stat cites its dataset as `data:<dataset>/<version>`: the chip then opens the data
+// credit (attribution, licence, generation date, the field read) with the same rows.
 import { Popover } from "../../ui/Popover.tsx";
-import { citationKey, citationNumber, useClaimScope } from "./claimContext.ts";
+import { citationKey, citationNumber, datasetOf, useClaimScope } from "./claimContext.ts";
 import { type PopoverEntry, SourcePopover } from "./SourcePopover.tsx";
 
 export interface SourceChipProps {
-  /** The registry id (or alias) as cited. */
+  /** The registry id (or alias) as cited, or a `data:<dataset>/<version>` key. */
   cite: string;
   /** Popover first row, for a data-bound stat whose file did not load. */
   problem?: string;
@@ -42,24 +44,48 @@ export function MissingSourceChip() {
   );
 }
 
+interface Resolved {
+  title: string;
+  entry: PopoverEntry;
+}
+
 export function SourceChip({ cite, problem, data, size = "inline" }: SourceChipProps) {
   const scope = useClaimScope();
-  const source = scope.source(cite);
-  if (!source) return scope.dev ? <MissingSourceChip /> : null;
+  let resolved: Resolved | null = null;
+  const dataset = datasetOf(scope, cite);
+  const source = dataset ? undefined : scope.source(cite);
+  if (dataset) {
+    resolved = {
+      title: dataset.attribution,
+      entry: {
+        publisher: `${dataset.dataset} ${dataset.version}`,
+        type: "dataset",
+        licence: dataset.licence,
+        checked: dataset.generatedAt ?? "",
+        url: dataset.url,
+      },
+    };
+  } else if (source) {
+    resolved = {
+      title: source.title,
+      entry: {
+        publisher: source.publisher,
+        type: source.type,
+        licence: source.licence,
+        checked: source.as_of,
+        effectiveDate: source.effective_date,
+        url: source.url,
+      },
+    };
+  }
+  if (!resolved) return scope.dev ? <MissingSourceChip /> : null;
+  const { title, entry } = resolved;
   const n = citationNumber(scope, cite);
-  const entry: PopoverEntry = {
-    publisher: source.publisher,
-    type: source.type,
-    licence: source.licence,
-    checked: source.as_of,
-    effectiveDate: source.effective_date,
-    url: source.url,
-  };
-  const name = `Source${n === null ? "" : ` ${n}`}: ${source.publisher}, ${source.title}`;
+  const name = `Source${n === null ? "" : ` ${n}`}: ${entry.publisher}, ${title}`;
   return (
     <Popover
-      tooltip={`Source: ${source.publisher}`}
-      title={source.title}
+      tooltip={`Source: ${entry.publisher}`}
+      title={title}
       titleClassName="text-body font-semibold"
       trigger={
         <button

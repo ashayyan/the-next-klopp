@@ -108,6 +108,7 @@ export const DATA_FILES: readonly string[] = [
   "research/SOURCE_REGISTRY.json",
   "research/SOURCE_ALIASES.json",
   "content/whats-new.json",
+  "public/data/catalog.json",
 ];
 
 /** Everything the module exports besides `lessons` and `loaders`. */
@@ -125,6 +126,72 @@ export interface ModuleData {
   citations: Record<string, Record<string, string[]>>;
   /** Per lesson, the registry id of its first `<Rule>`: the regulation template's title date line. */
   ruleSources: Record<string, string>;
+  /** The published datasets cited by data-bound stats, keyed `<dataset>/<version>` (data credits). */
+  datasets: Record<string, DatasetSummary>;
+}
+
+/** What a data credit shows: the source line's "Data: …" item and the data chip's popover. */
+export interface DatasetSummary {
+  dataset: string;
+  version: string;
+  /** Licence name in words ("CC BY 4.0"). */
+  licence: string;
+  licenceUrl?: string;
+  attribution: string;
+  /** ISO timestamp the version was generated (the popover's Checked row). */
+  generatedAt?: string;
+  /** Where the source can be read: the DOI in the attribution, if any. */
+  url?: string;
+}
+
+/** The parts of public/data/catalog.json a data credit needs. */
+export interface CatalogLike {
+  datasets: {
+    dataset: string;
+    version?: string;
+    license?: string;
+    licenceUrl?: string;
+    attribution?: string;
+    generatedAt?: string;
+  }[];
+}
+
+/** An SPDX licence id in words: "CC-BY-4.0" as "CC BY 4.0"; other ids are kept as written. */
+export function licenceName(spdx: string): string {
+  return /^CC-/.test(spdx) ? spdx.replaceAll("-", " ") : spdx;
+}
+
+/** The https://doi.org link for a "doi:10.…" in an attribution, else `undefined`. */
+export function doiUrl(attribution: string): string | undefined {
+  const doi = /\bdoi:\s*(10\.\d{4,9}\/\S+?)[.,;]?(?:\s|$)/i.exec(attribution)?.[1];
+  return doi ? `https://doi.org/${doi}` : undefined;
+}
+
+/** Data credits for the cited `data:<dataset>/<version>` keys found in the catalog. */
+export function buildDatasets(
+  catalog: CatalogLike,
+  keys: readonly string[],
+): Record<string, DatasetSummary> {
+  const out: Record<string, DatasetSummary> = {};
+  for (const key of new Set(keys)) {
+    if (!key.startsWith("data:")) continue;
+    const id = key.slice("data:".length);
+    const entry = catalog.datasets.find((d) => `${d.dataset}/${d.version ?? ""}` === id);
+    if (!entry?.version) continue;
+    const attribution = entry.attribution ?? "";
+    const summary: DatasetSummary = {
+      dataset: entry.dataset,
+      version: entry.version,
+      licence: licenceName(entry.license ?? "Not stated"),
+      attribution,
+    };
+    if (entry.licenceUrl) summary.licenceUrl = entry.licenceUrl;
+    if (entry.generatedAt) summary.generatedAt = entry.generatedAt;
+    const url = doiUrl(attribution);
+    if (url) summary.url = url;
+    out[id] = summary;
+  }
+  return out;
 }
 
 /** The research and What's new files, read once per build (and again after a dev edit). */
@@ -133,6 +200,7 @@ export interface DataFiles {
   registry: RegistryEntryLike[];
   aliases: AliasesLike;
   whatsNew: WhatsNew;
+  catalog: CatalogLike;
 }
 
 function readJsonFile(root: string, rel: string): unknown {
@@ -154,6 +222,9 @@ export function readDataFiles(root: string): DataFiles {
     registry: readJsonFile(root, "research/SOURCE_REGISTRY.json") as RegistryEntryLike[],
     aliases: readJsonFile(root, "research/SOURCE_ALIASES.json") as AliasesLike,
     whatsNew: whatsNew.data,
+    catalog: existsSync(join(root, "public", "data", "catalog.json"))
+      ? (readJsonFile(root, "public/data/catalog.json") as CatalogLike)
+      : { datasets: [] },
   };
 }
 
@@ -193,7 +264,7 @@ export function buildModuleData(
   const ruleSources: Record<string, string> = {};
   for (const spec of specs) {
     const lessonClaims = claims[spec.id] ?? [];
-    citations[spec.id] = stepCitationOrder(lessonClaims, files.aliases.aliases);
+    citations[spec.id] = stepCitationOrder(lessonClaims, files.aliases.aliases, { data: true });
     const rule = lessonClaims.find((c) => c.component === "Rule")?.sourceIds[0];
     if (rule !== undefined) ruleSources[spec.id] = files.aliases.aliases[rule] ?? rule;
   }
@@ -202,6 +273,7 @@ export function buildModuleData(
   return {
     citations,
     ruleSources,
+    datasets: buildDatasets(files.catalog, cited),
     curriculum: buildCurriculum(files.conceptMap),
     sources: buildSourcesSlice(files.registry, files.aliases, [
       ...specs.flatMap((s) => s.sources),
@@ -237,6 +309,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const buildDate = ${JSON.stringify(data.buildDate)};`,
     `export const citations = ${JSON.stringify(data.citations)};`,
     `export const ruleSources = ${JSON.stringify(data.ruleSources)};`,
+    `export const datasets = ${JSON.stringify(data.datasets)};`,
     "",
   ].join("\n");
 }

@@ -46,6 +46,15 @@ async function expectNoAxeViolations(page: Page, where: string): Promise<void> {
  * that Escape closes, handing focus back to the chip. Axe runs once with a popover open.
  */
 async function checkSourceChips(page: Page, where: string): Promise<void> {
+  // Data-bound stats and scene stills settle to their data: the walked build ships public/data.
+  await expect(
+    page.locator('[data-stat]:not([data-status="ready"])'),
+    `${where}: every data-bound stat shows its value`,
+  ).toHaveCount(0);
+  await expect(
+    page.locator('[data-scene-still="loading"], [data-scene-still="error"]'),
+    `${where}: every scene still is drawn`,
+  ).toHaveCount(0);
   const items = await page.locator("[data-source-line] li").evaluateAll((els) =>
     els.map((el) => ({
       n: el.getAttribute("data-source-item"),

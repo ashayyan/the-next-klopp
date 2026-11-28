@@ -7,6 +7,7 @@ import {
   type Curriculum,
   type CurriculumPart,
   type CurriculumTrack,
+  type DatasetSummary,
   lessons as includedLessons,
   loaders as includedLoaders,
   type LessonEntry,
@@ -15,6 +16,7 @@ import {
   citations as moduleCitations,
   conceptSummaries as moduleConceptSummaries,
   curriculum as moduleCurriculum,
+  datasets as moduleDatasets,
   order as moduleOrder,
   ruleSources as moduleRuleSources,
   sources as moduleSources,
@@ -27,6 +29,7 @@ export type {
   Curriculum,
   CurriculumPart,
   CurriculumTrack,
+  DatasetSummary,
   LessonEntry,
   LessonStepSpec,
   SourceSummary,
@@ -65,6 +68,12 @@ export function lessonsInChapter(trackId: string, chapter: string): LessonEntry[
 export function citationsFor(lessonId: string, stepId: string): readonly string[] {
   const steps = Object.hasOwn(moduleCitations, lessonId) ? moduleCitations[lessonId] : undefined;
   return steps && Object.hasOwn(steps, stepId) ? (steps[stepId] ?? []) : [];
+}
+
+/** The published dataset behind a `data:<dataset>/<version>` key or a "<dataset>/<version>" id. */
+export function datasetByKey(key: string): DatasetSummary | undefined {
+  const id = key.startsWith("data:") ? key.slice("data:".length) : key;
+  return Object.hasOwn(moduleDatasets, id) ? moduleDatasets[id] : undefined;
 }
 
 /** The registry id of a lesson's first `<Rule>`, if it has one. */

@@ -17,6 +17,8 @@ declare module "virtual:tnk-lessons" {
   export type CurriculumPart = import("../scripts/lib/content/curriculum.ts").CurriculumPart;
   /** The display fields of one registry entry a source chip shows. */
   export type SourceSummary = import("../scripts/lib/content/curriculum.ts").SourceSummary;
+  /** A published dataset a data-bound stat cites (catalog fields, licence in words). */
+  export type DatasetSummary = import("../scripts/lib/content/vite-plugin.ts").DatasetSummary;
 
   /** A lesson this build includes. `dir` is root-relative with forward slashes. */
   export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };
@@ -43,4 +45,6 @@ declare module "virtual:tnk-lessons" {
   export const citations: Record<string, Record<string, string[]>>;
   /** Per lesson id, the registry id of its first `<Rule>` (the regulation title date line). */
   export const ruleSources: Record<string, string>;
+  /** Published datasets cited by included lessons, keyed "<dataset>/<version>". */
+  export const datasets: Record<string, DatasetSummary>;
 }

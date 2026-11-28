@@ -89,23 +89,33 @@ export function extractClaims(tree: Root): Claim[] {
   return claims;
 }
 
+/** `data:<dataset>/<version>` for a data ref `<dataset>/<version>/<file>`, else `null`. */
+export function dataCitationKey(dataRef: string): string | null {
+  const [dataset, version] = dataRef.split("/");
+  return dataset && version ? `data:${dataset}/${version}` : null;
+}
+
 /**
  * Registry ids per step in order of first appearance: the source-line order and the chip numbers
  * of 05-09 (one id cited twice in a step keeps its number). `aliases` maps an alias to its
- * registry id so both count as one source.
+ * registry id so both count as one source. With `data: true` a data-bound `<Stat>` also adds its
+ * dataset as `data:<dataset>/<version>`, after the claim's own sources (its chip uses that item).
  */
 export function stepCitationOrder(
   claims: readonly Claim[],
   aliases: Readonly<Record<string, string>> = {},
+  options: { data?: boolean } = {},
 ): Record<string, string[]> {
   const order: Record<string, string[]> = {};
+  const add = (stepId: string, key: string) => {
+    const list = order[stepId] ?? [];
+    if (!list.includes(key)) list.push(key);
+    order[stepId] = list;
+  };
   for (const claim of claims) {
-    for (const raw of claim.sourceIds) {
-      const id = aliases[raw] ?? raw;
-      const list = order[claim.stepId] ?? [];
-      if (!list.includes(id)) list.push(id);
-      order[claim.stepId] = list;
-    }
+    for (const raw of claim.sourceIds) add(claim.stepId, aliases[raw] ?? raw);
+    const key = options.data && claim.dataRef !== null ? dataCitationKey(claim.dataRef) : null;
+    if (key !== null) add(claim.stepId, key);
   }
   return order;
 }

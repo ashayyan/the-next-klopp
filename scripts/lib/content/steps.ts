@@ -3,7 +3,8 @@
 // inside a paragraph, text and inline-element text join with no space ("line" + "." is one word);
 // blocks join with one space; code, inline code, image alt, every JSX attribute value and the
 // whole `<Visual>` subtree (rendered outside `[data-lesson-step]`) add nothing. Each `<Contested>`
-// side's `claim` counts as one block after the topic: the panel shows it.
+// side's `claim` counts as one block after the topic: the panel shows it. A `<Stat>` adds its
+// value and unit to the word count (not to `text`), because the step renders them.
 // Erasable TypeScript only.
 import type { Root } from "mdast";
 import { countWords } from "../words.ts";
@@ -87,6 +88,22 @@ export function headingText(node: MdNode): string {
   return collapse(inlineText(node));
 }
 
+function isStat(node: MdNode): boolean {
+  return (
+    (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") && node.name === "Stat"
+  );
+}
+
+/**
+ * Words a `<Stat>` shows that its MDX text does not hold: the value (one token, whether authored
+ * or read from data) and its unit. Counted outside `<Visual>`, as the step region renders them.
+ */
+export function statWords(node: MdNode): number {
+  if (SILENT.has(node.type) || isVisual(node)) return 0;
+  const own = isStat(node) ? 1 + countWords(stringAttribute(node, "unit") ?? "") : 0;
+  return own + (node.children ?? []).reduce((sum, child) => sum + statWords(child), 0);
+}
+
 /** The top-level `<Step>` elements of a lesson, in document order. */
 export function stepNodes(tree: Root): MdNode[] {
   return (asNode(tree).children ?? []).filter(
@@ -103,7 +120,7 @@ export function extractSteps(tree: Root): StepInfo[] {
       line: lineOf(node),
       heading: heading ? headingText(heading) : null,
       text,
-      words: countWords(text),
+      words: countWords(text) + statWords(node),
     };
   });
 }

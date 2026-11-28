@@ -126,6 +126,7 @@ export function LessonFrame({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [visualTarget, setVisualTarget] = useState<HTMLElement | null>(null);
+  const [legendTarget, setLegendTarget] = useState<HTMLElement | null>(null);
   const [done, setDone] = useState<ReadonlySet<string>>(() => new Set());
   const [finished, setFinished] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -199,6 +200,7 @@ export function LessonFrame({
             stepIndex: index,
             step,
             visualTarget,
+            legendTarget,
             fallback,
             markStepDone,
             isStepDone,
@@ -215,6 +217,7 @@ export function LessonFrame({
       index,
       step,
       visualTarget,
+      legendTarget,
       fallback,
       markStepDone,
       isStepDone,
@@ -333,6 +336,7 @@ export function LessonFrame({
             <div data-region="visual" ref={setVisualTarget} className={classes.centre} />
             <div data-region="reading" className={classes.reading}>
               {stepRegion}
+              <div data-region="legend" ref={setLegendTarget} className={classes.legend} />
               <div data-region="source" className={classes.source}>
                 {finished || chunkFailed ? null : <SourceLine citations={claimScope.citations} />}
               </div>

@@ -28,8 +28,8 @@
           "screen": "see-the-chain",
           "stage": "see",
           "heading": "Watch the chain from start to finish",
-          "line": 9,
-          "words": 31,
+          "line": 11,
+          "words": 43,
           "interaction": null,
           "dataRefs": []
         },
@@ -38,7 +38,7 @@
           "screen": "touch-the-order",
           "stage": "touch",
           "heading": "Put the actions in order",
-          "line": 17,
+          "line": 19,
           "words": 22,
           "interaction": null,
           "dataRefs": []
@@ -48,7 +48,7 @@
           "screen": "predict-the-shooter",
           "stage": "predict",
           "heading": "Who takes the shot?",
-          "line": 25,
+          "line": 27,
           "words": 18,
           "interaction": null,
           "dataRefs": []
@@ -58,7 +58,7 @@
           "screen": "reveal-the-shooter",
           "stage": "reveal",
           "heading": "Sané finishes the move",
-          "line": 33,
+          "line": 35,
           "words": 21,
           "interaction": null,
           "dataRefs": []
@@ -68,7 +68,7 @@
           "screen": "do-the-goal-rule",
           "stage": "do",
           "heading": "When does a goal count?",
-          "line": 41,
+          "line": 43,
           "words": 33,
           "interaction": null,
           "dataRefs": []
@@ -78,7 +78,7 @@
           "screen": "lock-in-quiz",
           "stage": "lock-in",
           "heading": "How long was the chain?",
-          "line": 55,
+          "line": 57,
           "words": 21,
           "interaction": null,
           "dataRefs": []
@@ -88,7 +88,7 @@
           "screen": "lock-in-recall",
           "stage": "lock-in",
           "heading": "Who started the move?",
-          "line": 63,
+          "line": 65,
           "words": 15,
           "interaction": null,
           "dataRefs": []
@@ -98,7 +98,7 @@
           "screen": "connect-shapes",
           "stage": "connect",
           "heading": "A shape is more than numbers",
-          "line": 71,
+          "line": 73,
           "words": 52,
           "interaction": null,
           "dataRefs": []
