@@ -40,7 +40,8 @@ export type QuizKey = { id: string; answer: string; answerLabel: string };
 
 export interface Oracle<P> {
   complete(d: PointerDriver | KeyboardDriver, props: P, ctx: { quiz: QuizKey[] }): Promise<void>;
-  assertDone(page: Page, props: P): Promise<void>;
+  /** `ctx` carries the quiz keys, so an oracle can check the graded result against them. */
+  assertDone(page: Page, props: P, ctx?: { quiz: QuizKey[] }): Promise<void>;
 }
 
 export function pointerDriver(page: Page): PointerDriver {

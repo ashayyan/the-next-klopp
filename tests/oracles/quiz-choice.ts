@@ -1,9 +1,11 @@
 // Oracle for `quiz-choice`: picks the option whose label is the quiz key's answer label, checks it,
 // and confirms the feedback. Pointer: click the option, then "Check answer". Keyboard: Tab into the
 // radio group, arrow keys (or Space on the first option) until the answer is checked, Tab to "Check
-// answer", Enter. The same assertDone ends both passes.
+// answer", Enter. The same assertDone ends both passes, and checks the component graded the
+// manifest's answer correct.
 import { expect, type Page } from "@playwright/test";
 import type { QuizChoiceProps } from "../../src/interactions/schemas.ts";
+import { QUIZ_CORRECT } from "../../src/ui/lesson/QuizOption.tsx";
 import type { KeyboardDriver, PointerDriver, QuizKey } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="quiz-choice"]';
@@ -47,7 +49,11 @@ export async function complete(
   await d.press("Enter");
 }
 
-export async function assertDone(page: Page, props: QuizChoiceProps): Promise<void> {
+export async function assertDone(
+  page: Page,
+  props: QuizChoiceProps,
+  ctx?: { quiz: QuizKey[] },
+): Promise<void> {
   const quiz = page.locator(`${SLOT} [data-quiz-choice="${props.itemId}"]`);
   const panel = quiz.locator("[data-quiz-explanation]");
   await expect(panel, "quiz-choice: explanation panel").toBeVisible();
@@ -58,4 +64,23 @@ export async function assertDone(page: Page, props: QuizChoiceProps): Promise<vo
     "quiz-choice: Check answer removed",
   ).toHaveCount(0);
   await expect(quiz.locator("[data-interaction-readout]"), "quiz-choice: readout").not.toBeEmpty();
+  // The oracle chose the manifest's answer, so the component must grade it correct (WR-12): one
+  // option marked correct, none incorrect, the readout opening with "Correct".
+  const correct = quiz.locator('[data-quiz-option][data-answer="correct"]');
+  await expect(correct, "quiz-choice: one option graded correct").toHaveCount(1);
+  await expect(
+    quiz.locator('[data-quiz-option][data-answer="incorrect"]'),
+    "quiz-choice: the chosen answer is not graded incorrect",
+  ).toHaveCount(0);
+  await expect(
+    quiz.locator("[data-interaction-readout]"),
+    "quiz-choice: the readout says the answer is correct",
+  ).toHaveText(new RegExp(`^${QUIZ_CORRECT}[.]`));
+  if (ctx) {
+    const key = keyFor(props, ctx.quiz);
+    await expect(
+      correct,
+      "quiz-choice: the correct option is the manifest's answer",
+    ).toHaveAttribute("data-quiz-option", key.answer);
+  }
 }

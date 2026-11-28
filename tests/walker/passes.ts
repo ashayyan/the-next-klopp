@@ -286,7 +286,7 @@ export async function pointerPass(page: Page, lesson: WalkerLesson): Promise<voi
         `${where}: at most one primary before the answer`,
       ).toBeLessThanOrEqual(1);
       await oracle.complete(pointerDriver(page), step.interaction.props, { quiz });
-      await oracle.assertDone(page, step.interaction.props);
+      await oracle.assertDone(page, step.interaction.props, { quiz });
       expect(await visiblePrimaries(page), `${where}: one primary after the answer`).toBe(1);
       await expectNoAxeViolations(page, `${where} after the interaction`);
     }
@@ -353,7 +353,7 @@ export async function keyboardPass(page: Page, lesson: WalkerLesson): Promise<vo
       const oracle = ORACLES[step.interaction.id];
       if (!oracle) throw new Error(`no oracle for ${step.interaction.id}`);
       await oracle.complete(d, step.interaction.props, { quiz });
-      await oracle.assertDone(page, step.interaction.props);
+      await oracle.assertDone(page, step.interaction.props, { quiz });
       await expectNoAxeViolations(page, `${where} after the interaction`);
     }
 
@@ -437,7 +437,7 @@ export async function reducedMotionPass(
           ).toHaveAttribute("data-motion", "stepped");
         }
         await oracle.complete(pointerDriver(page), step.interaction.props, { quiz });
-        await oracle.assertDone(page, step.interaction.props);
+        await oracle.assertDone(page, step.interaction.props, { quiz });
         await expectCalm(page, `${where} after the interaction`);
         await expectNoAxeViolations(page, `${where} after the interaction`);
       }
