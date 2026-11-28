@@ -3,6 +3,7 @@
 import type { MDXComponents } from "mdx/types";
 import { Children, type ComponentProps, isValidElement, type ReactNode, useCallback } from "react";
 import { useLessonFrame } from "../runtime/context.ts";
+import { Visual } from "./Visual.tsx";
 
 export interface StepProps {
   id: string;
@@ -11,7 +12,7 @@ export interface StepProps {
 
 /** The display face at the direction's stretch (DESIGN.md 3.2), as Dialog.tsx uses it. */
 const HEADING =
-  "font-display text-heading [font-stretch:var(--font-display-stretch)] outline-offset-2 fv:outline-2 fv:outline-focus-ring";
+  "font-display text-heading [font-stretch:var(--font-display-stretch)] focus:outline-none";
 
 /**
  * The `##` that opens a `<Step>`: the step heading `h2`. Inside the lesson frame it takes the
@@ -58,11 +59,14 @@ export function Step({ id, children }: StepProps) {
   return (
     <section data-lesson-step data-step-id={id} className={frame?.stepClassName}>
       {heading}
-      <div data-step-body className={`flex flex-col gap-4 text-body ${frame?.bodyClassName ?? ""}`}>
+      <div
+        data-step-body
+        className={`flex max-w-prose flex-col gap-4 text-body ${frame?.bodyClassName ?? ""}`}
+      >
         {body}
       </div>
     </section>
   );
 }
 
-export const lessonComponents: MDXComponents = { Step, h2: StepHeading };
+export const lessonComponents: MDXComponents = { Step, Visual, h2: StepHeading };

@@ -80,6 +80,19 @@ describe("LessonPage", () => {
     );
   });
 
+  it("lays the data-lab fixture out on the 12-column grid with a text-only step in the centre", async () => {
+    const router = createMemoryRouter(buildRoutes({ includeDev: false }), {
+      initialEntries: [`/learn/${LESSON_ID}?step=connect-shapes`],
+    });
+    const html = await render(router);
+    expect(html).toContain('data-template="data-lab"');
+    expect(html).toContain("xl:grid xl:grid-cols-12");
+    expect(html).toContain('data-screen-kind="text-only"');
+    expect(html).toMatch(
+      /<section data-lesson-step="true" data-step-id="connect-shapes" class="[^"]*xl:col-start-3 xl:col-span-6/,
+    );
+  });
+
   it("keeps the rail at Predict on the reveal screen and at Lock it in on lock-in-recall", async () => {
     for (const [stepId, rail] of [
       ["reveal-the-shooter", "predict"],

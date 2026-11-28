@@ -7,7 +7,7 @@ import { Link } from "../../ui/Link.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 
 const HEADING =
-  "font-display text-heading [font-stretch:var(--font-display-stretch)] outline-offset-2 fv:outline-2 fv:outline-focus-ring";
+  "font-display text-heading [font-stretch:var(--font-display-stretch)] focus:outline-none";
 
 export interface LessonCompleteProps {
   title: string;

@@ -17,6 +17,7 @@ import type { LessonEntry, LessonStepSpec } from "../lessons.ts";
 import { lessonComponents } from "../mdx/components.tsx";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
 import { LessonComplete } from "./LessonComplete.tsx";
+import { FRAME, screenClasses, screenKind } from "./layout.ts";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
 
@@ -33,7 +34,8 @@ export function resolveStepIndex(
 }
 
 const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
-const FOCUS_RING = "outline-offset-2 fv:outline-2 fv:outline-focus-ring";
+// Headings take focus only from script (tabIndex -1) and are not controls, so they draw no ring.
+const HEADING_FOCUS = "focus:outline-none";
 
 function LessonContent({ load }: { load: Promise<{ default: MDXContent }> }) {
   const { default: Content } = use(load);
@@ -91,7 +93,15 @@ export function LessonFrame({
     setDone((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
   }, []);
   const isStepDone = useCallback((id: string) => done.has(id), [done]);
-  const registerVisual = useCallback(() => () => {}, []);
+  // Mounted `<Visual>`s on the current screen: none (and no interaction) makes it text-only.
+  const [visuals, setVisuals] = useState(0);
+  const registerVisual = useCallback(() => {
+    setVisuals((n) => n + 1);
+    return () => setVisuals((n) => n - 1);
+  }, []);
+
+  const kind = finished ? "text-only" : screenKind(visuals > 0, step?.interaction?.id);
+  const classes = useMemo(() => screenClasses(lesson.template, kind), [lesson.template, kind]);
 
   const stage = step?.stage;
   const onHeadingMount = useCallback(
@@ -132,9 +142,9 @@ export function LessonFrame({
             markStepDone,
             isStepDone,
             headingId: stepHeadingId(step.id),
-            stepClassName: "flex flex-col gap-2",
-            headingClassName: "",
-            bodyClassName: "",
+            stepClassName: classes.step,
+            headingClassName: classes.heading,
+            bodyClassName: classes.body,
             onHeadingMount,
             registerVisual,
           }
@@ -147,6 +157,7 @@ export function LessonFrame({
       fallback,
       markStepDone,
       isStepDone,
+      classes,
       onHeadingMount,
       registerVisual,
     ],
@@ -171,13 +182,14 @@ export function LessonFrame({
         trackTitle={trackTitle}
         letter={letter}
         chapterHref={chapterHref}
+        className={classes.step}
       />
     );
   } else {
     stepRegion = (
       <Suspense
         fallback={
-          <p role="status" className="text-body">
+          <p role="status" className={`text-body ${classes.loading}`}>
             Loading the lesson…
           </p>
         }
@@ -207,8 +219,8 @@ export function LessonFrame({
         <p data-screen-announcer aria-live="polite" className="sr-only">
           {announcement}
         </p>
-        <div className="flex flex-col gap-4 px-4 pt-4 pb-16 md:gap-6 md:px-6 md:pt-6 xl:grid xl:grid-cols-12 xl:gap-8 xl:px-8 xl:pt-12">
-          <div data-region="rail" className="xl:col-span-2 xl:row-span-2">
+        <div data-template={lesson.template} data-screen-kind={kind} className={FRAME}>
+          <div data-region="rail" className={classes.rail}>
             <div className="xl:sticky xl:top-6">
               <StepRail
                 current={railStepFor(step.stage)}
@@ -217,19 +229,23 @@ export function LessonFrame({
               />
             </div>
           </div>
-          <div data-region="title" className="flex flex-col gap-2 xl:col-span-10">
+          <div data-region="title" className={`flex flex-col gap-2 ${classes.header}`}>
             <Breadcrumb items={breadcrumb} />
             <div className="flex flex-col gap-1">
-              <h1 ref={titleRef} tabIndex={-1} className={`text-display ${DISPLAY} ${FOCUS_RING}`}>
+              <h1
+                ref={titleRef}
+                tabIndex={-1}
+                className={`text-display ${DISPLAY} ${HEADING_FOCUS}`}
+              >
                 {lesson.title}
               </h1>
               <p className="text-label text-ink-muted">{context}</p>
             </div>
           </div>
-          <div data-region="visual" ref={setVisualTarget} className="empty:hidden xl:col-span-6" />
-          <div className="flex flex-col gap-6 xl:col-span-4">
+          <div data-region="visual" ref={setVisualTarget} className={classes.centre} />
+          <div data-region="reading" className={classes.reading}>
             {stepRegion}
-            <div data-region="source" className="empty:hidden" />
+            <div data-region="source" className={classes.source} />
             {finished ? null : (
               <StepNav
                 index={index}
@@ -238,7 +254,7 @@ export function LessonFrame({
                 showCta={showCta}
                 onBack={() => goTo(index - 1)}
                 onNext={() => (last ? finish() : goTo(index + 1))}
-                className="xl:mt-auto"
+                className={classes.nav}
               />
             )}
           </div>

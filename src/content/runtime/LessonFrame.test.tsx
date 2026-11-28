@@ -6,7 +6,9 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { pageTitle } from "../../ui/shell/usePageTitle.ts";
+import { Visual } from "../mdx/Visual.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
+import { LAYOUT, layoutFor, QUESTION_INTERACTIONS, screenClasses, screenKind } from "./layout.ts";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
 const count = (html: string, needle: string) => html.split(needle).length - 1;
@@ -76,5 +78,72 @@ describe("pageTitle", () => {
   it("joins the page title and the app name with an en dash", () => {
     expect(pageTitle("A goal in ten actions")).toBe("A goal in ten actions – The Next Klopp");
     expect(pageTitle(null)).toBe("The Next Klopp");
+  });
+});
+
+describe("layout", () => {
+  it("gives the data-lab template the 2 / 6 / 4 spans at 1440", () => {
+    const c = screenClasses("data-lab", "visual");
+    expect(c.rail).toContain("xl:col-span-2");
+    expect(c.centre).toContain("xl:col-start-3 xl:col-span-6");
+    expect(c.reading).toContain("xl:col-start-9 xl:col-span-4");
+    expect(LAYOUT["data-lab"].centre).toContain("xl:col-span-6");
+  });
+
+  it("gives concept 2 / 7 / 3, and simulation and regulation 2 / 6 / 4", () => {
+    expect(LAYOUT.concept.centre).toContain("xl:col-span-7");
+    expect(LAYOUT.concept.reading).toContain("xl:col-span-3");
+    for (const t of ["simulation", "regulation"] as const) {
+      expect(LAYOUT[t].centre).toContain("xl:col-span-6");
+      expect(LAYOUT[t].reading).toContain("xl:col-span-4");
+    }
+  });
+
+  it("lays an unbuilt template out in the concept frame", () => {
+    expect(layoutFor("case-study")).toBe(LAYOUT.concept);
+    expect(layoutFor("capstone")).toBe(LAYOUT.concept);
+  });
+
+  it("puts a text-only screen's step in the centre columns at most 65ch wide", () => {
+    const c = screenClasses("data-lab", "text-only");
+    expect(c.step).toContain("xl:col-start-3 xl:col-span-6");
+    expect(c.step).toContain("max-w-prose");
+    expect(c.centre).toBe("hidden");
+    expect(c.reading).toBe("contents");
+    expect(c.nav).toContain("xl:col-start-9");
+  });
+
+  it("orders heading, visual and body for visual screens, and the body first for questions", () => {
+    const visual = screenClasses("concept", "visual");
+    expect(visual.heading).toContain("order-3 md:order-4");
+    expect(visual.centre).toContain("order-4 md:order-3");
+    expect(visual.body).toContain("order-5");
+    const question = screenClasses("concept", "question");
+    expect(question.heading).toContain("order-3");
+    expect(question.body).toContain("order-4");
+    expect(question.centre).toContain("order-5");
+    for (const c of [visual, question]) {
+      expect(c.source).toContain("order-7");
+      expect(c.nav).toContain("order-8");
+    }
+  });
+
+  it("classifies screens by visual and interaction", () => {
+    expect(screenKind(false, undefined)).toBe("text-only");
+    expect(screenKind(true, undefined)).toBe("visual");
+    expect(screenKind(true, "scene-playback")).toBe("visual");
+    expect(screenKind(false, "drag-player")).toBe("visual");
+    for (const id of QUESTION_INTERACTIONS) expect(screenKind(true, id)).toBe("question");
+  });
+});
+
+describe("Visual", () => {
+  it("renders in place outside a lesson frame, marked data-visual", () => {
+    const html = renderToStaticMarkup(
+      <Visual>
+        <svg aria-hidden="true" />
+      </Visual>,
+    );
+    expect(html).toMatch(/^<div data-visual[^>]*><svg/);
   });
 });

@@ -54,6 +54,8 @@ export function Breadcrumb({ items, className }: { items: BreadcrumbItem[]; clas
               ) : (
                 <Link
                   variant="standalone"
+                  // 44 px wide even for a short word such as "Home" (tap-size).
+                  className="min-w-11"
                   href={item.href}
                   onClick={inAppClick(navigate, item.href)}
                 >
