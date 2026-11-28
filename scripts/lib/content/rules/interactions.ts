@@ -1,0 +1,164 @@
+// Interaction rules (CONT-02, CONT-03): every step's interaction id is registered, its props pass the
+// registry's Zod schema (src/interactions/schemas.ts, loaded without the UI) and the 05-UI-SPEC word
+// limits, and a quiz-choice step names an item that is in quiz[]. Issues point at the step's line
+// in lesson.json. Erasable TypeScript only.
+import { firstIssue } from "../../../../src/interactions/schemas.ts";
+import type { LessonSpec, LessonStep, QuizItem } from "../../../../src/schemas/lesson.ts";
+import { countWords } from "../../words.ts";
+import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
+import { stepLineInSpec } from "./structure.ts";
+
+/** 05-UI-SPEC "Typography": quiz and reveal copy limits, in words. */
+export const LIMITS = {
+  question: 25,
+  option: 12,
+  explanation: 30,
+  orderItem: 10,
+  orderMin: 3,
+  orderMax: 6,
+} as const;
+
+function over(what: string, text: string, limit: number): string | null {
+  const n = countWords(text);
+  return n > limit ? `${what} has ${n} words; the limit is ${limit}` : null;
+}
+
+/** The first quiz copy over its limit (question, then each option, then the explanation). */
+export function quizWordIssue(item: QuizItem): string | null {
+  return (
+    over(`the question of quiz item “${item.id}”`, item.question, LIMITS.question) ??
+    item.options
+      .map((o) => over(`option “${o.id}” of quiz item “${item.id}”`, o.label, LIMITS.option))
+      .find((m) => m !== null) ??
+    over(`the explanation of quiz item “${item.id}”`, item.explanation, LIMITS.explanation)
+  );
+}
+
+interface PredictLike {
+  phase: "predict";
+  question: string;
+  options: { id: string; label: string }[];
+  revealText: string;
+}
+
+/** The predict screen follows the quiz limits; the reveal text takes the explanation limit. */
+export function predictWordIssue(p: PredictLike): string | null {
+  return (
+    over("the question", p.question, LIMITS.question) ??
+    p.options.map((o) => over(`option “${o.id}”`, o.label, LIMITS.option)).find((m) => m) ??
+    over("revealText", p.revealText, LIMITS.explanation)
+  );
+}
+
+/** order-sequence (05-12): 3 to 6 items, each at most 10 words. */
+export function orderSequenceWordIssue(p: {
+  items: { id: string; label: string }[];
+}): string | null {
+  const n = p.items.length;
+  if (n < LIMITS.orderMin || n > LIMITS.orderMax) {
+    return `items has ${n} entries; an order task takes ${LIMITS.orderMin} to ${LIMITS.orderMax}`;
+  }
+  return (
+    p.items.map((i) => over(`item “${i.id}”`, i.label, LIMITS.orderItem)).find((m) => m) ?? null
+  );
+}
+
+/** A reveal step reads the guess of `from`, which must be the predict step right before it. */
+function revealFromIssue(spec: LessonSpec, index: number, from: string): string | null {
+  const previous = spec.steps[index - 1];
+  const props = previous?.interaction?.props as { phase?: unknown } | undefined;
+  if (
+    previous?.id === from &&
+    previous.interaction?.id === "predict-then-reveal" &&
+    props?.phase === "predict"
+  ) {
+    return null;
+  }
+  const before = previous ? `“${previous.id}”` : "none";
+  return `from is “${from}”, but it must name the predict step right before it (the step before is ${before})`;
+}
+
+/** Copy checks that need the lesson around the props: quiz items, reveal order. */
+function contextIssue(
+  spec: LessonSpec,
+  index: number,
+  step: LessonStep,
+  props: unknown,
+): string | null {
+  const id = step.interaction?.id;
+  if (id === "quiz-choice") {
+    const item = spec.quiz.find((q) => q.id === (props as { itemId: string }).itemId);
+    return item ? quizWordIssue(item) : null;
+  }
+  if (id === "predict-then-reveal") {
+    const p = props as PredictLike | { phase: "reveal"; from: string };
+    return p.phase === "predict" ? predictWordIssue(p) : revealFromIssue(spec, index, p.from);
+  }
+  if (id === "order-sequence") {
+    return orderSequenceWordIssue(props as { items: { id: string; label: string }[] });
+  }
+  return null;
+}
+
+type Check = (
+  lesson: LessonInput,
+  spec: LessonSpec,
+  index: number,
+  step: LessonStep & { interaction: NonNullable<LessonStep["interaction"]> },
+  ctx: RuleContext,
+) => string | null;
+
+function perStep(ruleId: string, check: Check) {
+  return (lesson: LessonInput, ctx: RuleContext): Issue[] => {
+    const spec = lesson.spec;
+    if (!spec) return [];
+    const issues: Issue[] = [];
+    spec.steps.forEach((step, index) => {
+      if (!step.interaction) return;
+      const message = check(lesson, spec, index, { ...step, interaction: step.interaction }, ctx);
+      if (message === null) return;
+      issues.push({
+        file: lesson.specPath,
+        line: stepLineInSpec(lesson.specText, step.id),
+        ruleId,
+        message,
+      });
+    });
+    return issues;
+  };
+}
+
+const unknownId: Check = (_lesson, _spec, _index, step, ctx) => {
+  const id = step.interaction.id;
+  if (Object.hasOwn(ctx.interactions, id)) return null;
+  return `Step “${step.id}” uses interaction “${id}”, which is not registered. Add it to src/interactions/registry.ts or fix the id in lesson.json.`;
+};
+
+const props: Check = (_lesson, spec, index, step, ctx) => {
+  const id = step.interaction.id;
+  if (!Object.hasOwn(ctx.interactions, id)) return null;
+  const schema = ctx.interactions[id];
+  if (!schema) return null;
+  const parsed = schema.safeParse(step.interaction.props);
+  const issue = parsed.success
+    ? contextIssue(spec, index, step, parsed.data)
+    : firstIssue(parsed.error).replace(/\.$/, "");
+  if (issue === null) return null;
+  return `The settings for “${id}” in step “${step.id}” don’t match its schema: ${issue}. Fix the props in lesson.json.`;
+};
+
+const quizRef: Check = (_lesson, spec, _index, step, ctx) => {
+  if (step.interaction.id !== "quiz-choice") return null;
+  const schema = ctx.interactions["quiz-choice"];
+  const parsed = schema?.safeParse(step.interaction.props);
+  if (!parsed?.success) return null;
+  const itemId = (parsed.data as { itemId: string }).itemId;
+  if (spec.quiz.some((q) => q.id === itemId)) return null;
+  return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
+};
+
+export const interactionsRules: readonly RuleEntry[] = [
+  { id: "interaction-unknown", run: perStep("interaction-unknown", unknownId) },
+  { id: "interaction-props", run: perStep("interaction-props", props) },
+  { id: "quiz-ref", run: perStep("quiz-ref", quizRef) },
+];

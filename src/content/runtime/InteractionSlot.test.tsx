@@ -74,8 +74,9 @@ describe("Text version switch", () => {
   it("shows when the fallback is a separate component, first in the slot, off by default", () => {
     const html = slot();
     expect(html).toContain('role="switch"');
-    const firstControl = html.search(/<button|role="radio"|role="switch"/);
-    expect(html.indexOf('role="switch"')).toBeLessThanOrEqual(firstControl + 40);
+    // The first control in the slot's markup is the switch.
+    const firstControl = /<(button|input|a|select|textarea)\b[^>]*>/.exec(html)?.[0] ?? "";
+    expect(firstControl).toContain('role="switch"');
     expect(text(html)).toContain(TEXT_VERSION);
     expect(html).toMatch(/role="switch"[^>]*aria-checked="false"/);
     expect(html).toContain("data-main");
@@ -137,7 +138,7 @@ describe("an interaction that throws", () => {
 
   it("renders its children until something throws", () => {
     const boundary = new SlotErrorBoundary({ onError: () => {}, children: <p>fine</p> });
-    expect(renderToStaticMarkup(<>{boundary.render()}</>)).toBe("<p>fine</p>");
+    expect(renderToStaticMarkup(boundary.render())).toBe("<p>fine</p>");
   });
 });
 

@@ -19,7 +19,7 @@ function withoutFinalStop(text: string): string {
 }
 
 /** 1-based line of the first occurrence of `"value"` at or after the `"steps"` key; 1 if absent. */
-function stepLineInSpec(specText: string, value: string): number {
+export function stepLineInSpec(specText: string, value: string): number {
   const lines = specText.replace(/\r\n/g, "\n").split("\n");
   const start = Math.max(
     0,

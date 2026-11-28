@@ -3,6 +3,7 @@
 // Later plans append rules to RULES only: the generic fixture test (rules.test.ts) picks up a new
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
 import type { Root } from "mdast";
+import type { ZodType } from "zod";
 import type { LessonSpec } from "../../../../src/schemas/lesson.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
@@ -10,6 +11,7 @@ import type { StepInfo } from "../steps.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
 import { idsRules } from "./ids.ts";
+import { interactionsRules } from "./interactions.ts";
 import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
 import { prereqRules } from "./prereq.ts";
@@ -58,8 +60,8 @@ export interface RuleContext {
   competencies: unknown[];
   conceptMap: ConceptMapLike;
   denyManifest: DenyManifest | null;
-  /** Interaction registry props schemas, keyed by id (filled by 05-11). */
-  interactions: Record<string, unknown>;
+  /** Interaction registry props schemas, keyed by id (src/interactions/schemas.ts INTERACTION_PROPS). */
+  interactions: Readonly<Record<string, ZodType>>;
   /**
    * Parsed manifest.json of every published dataset version the catalog lists, keyed
    * `<dataset>/<version>` (public/data/<dataset>/<version>/manifest.json; absent file, no key).
@@ -90,6 +92,7 @@ export const RULES: readonly RuleEntry[] = [
   ...claimsRules,
   ...dataRules,
   ...numbersRules,
+  ...interactionsRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

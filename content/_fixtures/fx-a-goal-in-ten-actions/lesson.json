@@ -19,14 +19,24 @@
     { "id": "touch-the-order", "stage": "touch", "dataRefs": [] },
     { "id": "predict-the-shooter", "stage": "predict", "dataRefs": [] },
     { "id": "reveal-the-shooter", "stage": "reveal", "dataRefs": [] },
-    { "id": "do-the-goal-rule", "stage": "do", "dataRefs": [] },
+    {
+      "id": "do-the-goal-rule",
+      "stage": "do",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-goal-line" } },
+      "dataRefs": []
+    },
     {
       "id": "lock-in-quiz",
       "stage": "lock-in",
       "interaction": { "id": "quiz-choice", "props": { "itemId": "q-chain-length" } },
       "dataRefs": []
     },
-    { "id": "lock-in-recall", "stage": "lock-in", "dataRefs": [] },
+    {
+      "id": "lock-in-recall",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-first-pass" } },
+      "dataRefs": []
+    },
     { "id": "connect-shapes", "stage": "connect", "dataRefs": [] }
   ],
   "quiz": [
@@ -41,6 +51,30 @@
       ],
       "answer": "ten",
       "explanation": "The chain had ten City actions: nine passes and Sané’s shot."
+    },
+    {
+      "id": "q-goal-line",
+      "type": "choice",
+      "question": "When does a goal count?",
+      "options": [
+        { "id": "whole", "label": "When the whole ball crosses the line between the posts" },
+        { "id": "most", "label": "When most of the ball is over the line" },
+        { "id": "touch", "label": "When the ball touches the goal line" }
+      ],
+      "answer": "whole",
+      "explanation": "A goal counts only when the whole ball crosses the goal line, between the posts and under the bar."
+    },
+    {
+      "id": "q-first-pass",
+      "type": "choice",
+      "question": "Who made the first pass of the chain?",
+      "options": [
+        { "id": "mangala", "label": "Eliaquim Mangala" },
+        { "id": "stones", "label": "John Stones" },
+        { "id": "de-bruyne", "label": "Kevin De Bruyne" }
+      ],
+      "answer": "mangala",
+      "explanation": "Mangala started the move with a pass to Danilo in City’s own half."
     }
   ],
   "sources": [

@@ -5,6 +5,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Root } from "mdast";
+import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
 import { lessonSchema } from "../../../src/schemas/lesson.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
@@ -162,7 +163,7 @@ export function loadSharedInputs(root: string): RuleContext {
     competencies: arrayOrEmpty(readJson(root, "research/competencies.json")),
     conceptMap: (conceptMap ?? { concepts: [] }) as ConceptMapLike,
     denyManifest: deny.success ? deny.data : null,
-    interactions: {},
+    interactions: INTERACTION_PROPS,
     publishedManifests: readPublishedManifests(root, catalog),
     localManifests: readLocalManifests(root, deny.success ? deny.data.localOnlyDatasets : []),
   };

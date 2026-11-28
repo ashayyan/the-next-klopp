@@ -70,7 +70,12 @@
           "heading": "When does a goal count?",
           "line": 43,
           "words": 33,
-          "interaction": null,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-line"
+            }
+          },
           "dataRefs": []
         },
         {
@@ -95,7 +100,12 @@
           "heading": "Who started the move?",
           "line": 65,
           "words": 15,
-          "interaction": null,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-first-pass"
+            }
+          },
           "dataRefs": []
         },
         {
@@ -114,6 +124,16 @@
           "id": "q-chain-length",
           "answer": "ten",
           "answerLabel": "Ten actions"
+        },
+        {
+          "id": "q-goal-line",
+          "answer": "whole",
+          "answerLabel": "When the whole ball crosses the line between the posts"
+        },
+        {
+          "id": "q-first-pass",
+          "answer": "mangala",
+          "answerLabel": "Eliaquim Mangala"
         }
       ]
     }

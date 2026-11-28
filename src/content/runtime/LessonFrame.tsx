@@ -25,7 +25,7 @@ import { lessonComponents } from "../mdx/components.tsx";
 import { RuleDateLine } from "../mdx/Rule.tsx";
 import { devBadgeFor } from "./badges.ts";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
-import { InteractionSlot } from "./InteractionSlot.tsx";
+import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
@@ -252,7 +252,9 @@ export function LessonFrame({
   const last = index === steps.length - 1;
   // Regulation template: the first rule's date line also sits under the title (05-UI-SPEC).
   const regulationRule = lesson.template === "regulation" ? firstRuleSource(lesson.id) : undefined;
-  const showCta = !step.interaction || done.has(step.id);
+  // An interaction that cannot render (unknown id, invalid props) never strands the learner.
+  const showCta =
+    !step.interaction || done.has(step.id) || interactionProblem(step.interaction) !== null;
 
   function finish() {
     window.scrollTo({ top: 0, behavior: "instant" });
