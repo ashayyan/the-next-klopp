@@ -157,7 +157,64 @@ const quizRef: Check = (_lesson, spec, _index, step, ctx) => {
   return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
 };
 
+/** 1-based line of the first `"value"` at or after the `"quiz"` key of lesson.json; 1 if absent. */
+function quizLine(specText: string, value: string): number {
+  const lines = specText.replace(/\r\n/g, "\n").split("\n");
+  const start = Math.max(
+    0,
+    lines.findIndex((l) => l.includes('"quiz"')),
+  );
+  const needle = JSON.stringify(value);
+  for (let i = start; i < lines.length; i += 1) {
+    if (lines[i]?.includes(needle)) return i + 1;
+  }
+  return 1;
+}
+
+/**
+ * Every quiz[] item, asked by a step or not (WR-05): option ids are unique, the answer is one of
+ * them, and the copy keeps the word limits. The schema leaves these to the validator (its
+ * `$comment`). Word limits of an item a quiz-choice step asks are interaction-props' to report.
+ */
+function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
+  const spec = lesson.spec;
+  if (!spec) return [];
+  const schema = ctx.interactions["quiz-choice"];
+  const asked = new Set<string>();
+  for (const step of spec.steps) {
+    if (step.interaction?.id !== "quiz-choice") continue;
+    const parsed = schema?.safeParse(step.interaction.props);
+    if (parsed?.success) asked.add((parsed.data as { itemId: string }).itemId);
+  }
+  const issues: Issue[] = [];
+  for (const item of spec.quiz) {
+    const add = (message: string) =>
+      issues.push({
+        file: lesson.specPath,
+        line: quizLine(lesson.specText, item.id),
+        ruleId: "quiz-item",
+        message,
+      });
+    const ids = item.options.map((o) => o.id);
+    const repeated = ids.find((id, i) => ids.indexOf(id) !== i);
+    if (repeated !== undefined) {
+      add(
+        `Quiz item “${item.id}” has option id “${repeated}” twice. Give every option its own id.`,
+      );
+    }
+    if (!ids.includes(item.answer)) {
+      add(
+        `The answer “${item.answer}” of quiz item “${item.id}” is not one of its option ids (${ids.join(", ")}). Set answer to the id of the correct option.`,
+      );
+    }
+    const words = asked.has(item.id) ? null : quizWordIssue(item);
+    if (words !== null) add(`In lesson.json, ${words}. Shorten it.`);
+  }
+  return issues;
+}
+
 export const interactionsRules: readonly RuleEntry[] = [
+  { id: "quiz-item", run: quizItem },
   { id: "interaction-unknown", run: perStep("interaction-unknown", unknownId) },
   { id: "interaction-props", run: perStep("interaction-props", props) },
   { id: "quiz-ref", run: perStep("quiz-ref", quizRef) },

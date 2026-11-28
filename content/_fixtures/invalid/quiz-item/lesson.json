@@ -1,0 +1,136 @@
+{
+  "id": "fx-invalid-quiz-item",
+  "version": 1,
+  "title": "Invalid fixture: quiz-item",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["scoring-a-goal"],
+  "prerequisites": [],
+  "durationMin": 5,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/phase-05-fixture",
+  "roles": ["head-coach"],
+  "competencies": ["match-reading"],
+  "template": "concept",
+  "steps": [
+    {
+      "id": "hook-the-goal",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-the-line",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-the-ball",
+      "stage": "touch",
+      "dataRefs": []
+    },
+    {
+      "id": "predict-the-call",
+      "stage": "predict",
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-the-call",
+      "stage": "reveal",
+      "dataRefs": []
+    },
+    {
+      "id": "do-the-check",
+      "stage": "do",
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-recall",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-goal"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-next",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-goal",
+      "type": "choice",
+      "question": "Does the whole ball have to cross the line?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, all of it"
+        },
+        {
+          "id": "no",
+          "label": "No, most of it"
+        }
+      ],
+      "answer": "yes",
+      "explanation": "The whole ball must cross the goal line."
+    },
+    {
+      "id": "q-key",
+      "type": "choice",
+      "question": "Which part of the ball must cross the line?",
+      "options": [
+        {
+          "id": "all",
+          "label": "All of it"
+        },
+        {
+          "id": "half",
+          "label": "Half of it"
+        }
+      ],
+      "answer": "most",
+      "explanation": "The whole ball must cross the goal line."
+    },
+    {
+      "id": "q-twice",
+      "type": "choice",
+      "question": "Is a goal given when the whole ball is over the line?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "yes",
+          "label": "Yes, always"
+        }
+      ],
+      "answer": "yes",
+      "explanation": "The whole ball must cross the goal line."
+    },
+    {
+      "id": "q-long",
+      "type": "choice",
+      "question": "When the ball rolls along the goal line and only part of it is over the line, with the keeper diving and the defender sliding in, does the referee give a goal?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "answer": "no",
+      "explanation": "The whole ball must cross the goal line."
+    }
+  ],
+  "sources": [],
+  "dataRefs": []
+}
