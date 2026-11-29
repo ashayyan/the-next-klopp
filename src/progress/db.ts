@@ -3,7 +3,7 @@
 // step, so the table list and index strings below are complete from the first release.
 // Only src/progress/store.ts opens this class; app code goes through the ProgressStore interface.
 import Dexie, { type DexieOptions, type Table } from "dexie";
-import type { TableRows } from "./store.ts";
+import type { TableKeys, TableRows } from "./store.ts";
 
 export const DB_NAME = "tnk";
 export const DB_VERSION = 1;
@@ -28,14 +28,14 @@ export type TableName = keyof typeof TABLE_SCHEMA;
 export const TABLE_NAMES = Object.keys(TABLE_SCHEMA) as TableName[];
 
 export class TnkDb extends Dexie {
-  declare settings: Table<TableRows["settings"], string>;
-  declare lessonProgress: Table<TableRows["lessonProgress"], string>;
-  declare cards: Table<TableRows["cards"], string>;
-  declare reviewLogs: Table<TableRows["reviewLogs"], number>;
-  declare attempts: Table<TableRows["attempts"], number>;
-  declare studyDays: Table<TableRows["studyDays"], string>;
-  declare notes: Table<TableRows["notes"], number>;
-  declare feedback: Table<TableRows["feedback"], number>;
+  declare settings: Table<TableRows["settings"], TableKeys["settings"]>;
+  declare lessonProgress: Table<TableRows["lessonProgress"], TableKeys["lessonProgress"]>;
+  declare cards: Table<TableRows["cards"], TableKeys["cards"]>;
+  declare reviewLogs: Table<TableRows["reviewLogs"], TableKeys["reviewLogs"]>;
+  declare attempts: Table<TableRows["attempts"], TableKeys["attempts"]>;
+  declare studyDays: Table<TableRows["studyDays"], TableKeys["studyDays"]>;
+  declare notes: Table<TableRows["notes"], TableKeys["notes"]>;
+  declare feedback: Table<TableRows["feedback"], TableKeys["feedback"]>;
 
   /** Tests pass `{ indexedDB, IDBKeyRange }` from fake-indexeddb so each test gets its own database. */
   constructor(options?: DexieOptions) {

@@ -2,26 +2,16 @@
 // throw and writes are fire and forget: a failed store means the lesson still runs, with no toast
 // and no "Saved" flash (UI-SPEC "Resume").
 import { now } from "./clock.ts";
+import type { LessonProgressRow } from "./schema.ts";
 import { getProgressStore } from "./store.ts";
 
-export interface LessonProgressRow {
-  lessonId: string;
-  lessonVersion: number;
-  stepId: string;
-  /** The Lesson Loop stage of `stepId`, for the changed-lesson fallback (D-10). */
-  stage: string;
-  doneStepIds: string[];
-  /** ISO instants from `clock.now()`. */
-  startedAt: string;
-  updatedAt: string;
-  finishedAt?: string;
-}
+export type { LessonProgressRow };
 
 export interface SaveLessonProgressInput {
   lessonId: string;
   lessonVersion: number;
   stepId: string;
-  stage: string;
+  stage: LessonProgressRow["stage"];
   doneStepIds: readonly string[];
   finishedAt?: string;
 }
