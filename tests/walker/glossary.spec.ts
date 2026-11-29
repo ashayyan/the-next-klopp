@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { AXE_TAGS } from "./passes.ts";
+import { AXE_TAGS, settle } from "./passes.ts";
 
 interface Entry {
   id: string;
@@ -98,6 +98,7 @@ test.describe("glossary", () => {
     // Nothing moves and no playback bar is drawn (D-14), but the legend key is there.
     await expect(visual.locator("[data-legend]")).toHaveCount(1);
     await expect(visual.getByRole("slider")).toHaveCount(0);
+    await settle(page);
     const result = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(
       result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
@@ -144,6 +145,8 @@ test.describe("glossary", () => {
     expect(fit.scrollWidth).toBeLessThanOrEqual(fit.clientWidth);
     expect(fit.left).toBeGreaterThanOrEqual(0);
     expect(fit.right).toBeLessThanOrEqual(fit.viewport);
+    // Axe reads the card once its open transition has finished, never mid-fade (see `settle`).
+    await settle(page);
     const result = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(
       result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),

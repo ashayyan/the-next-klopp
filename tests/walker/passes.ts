@@ -44,9 +44,17 @@ export function quizKeys(lesson: WalkerLesson): QuizKey[] {
 /**
  * Axe reads the resting screen: the pointer parks in the corner (the primary button's hover look is
  * not a screen state; see deferred-items.md) and running CSS transitions finish first.
+ *
+ * A popup that has just opened has no transition yet: Base UI mounts it with `data-starting-style`
+ * (opacity 0) and drops the attribute a frame later, and only then does the CSS transition exist.
+ * An empty `getAnimations()` therefore does not mean "settled". Axe reads an opacity-0 dialog as
+ * not visible, decides no modal is open, and reports the popup's `aria-hidden` focus guards as
+ * `aria-hidden-focus` violations (06-05 glossary flake). So wait for the starting state to leave
+ * first, then for the transition it starts.
  */
 export async function settle(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
+  await page.waitForFunction(() => document.querySelector("[data-starting-style]") === null);
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
   );
