@@ -84,7 +84,7 @@ export function IfThenPlan({
           />
         </div>
       </div>
-      <div role="status" aria-live="polite" data-plan-preview-slot="">
+      <div role="status" aria-live="polite" data-plan-slot="">
         {ready ? (
           <p data-plan-preview="" className="break-words text-body">
             {planPreview(when.trim(), action)}

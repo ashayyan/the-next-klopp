@@ -97,3 +97,147 @@ test.describe("goals: target role", () => {
     );
   });
 });
+
+/** The stored `goals` settings value in IndexedDB `tnk`, or null while it is absent. */
+function storedGoals(page: Page): Promise<Record<string, unknown> | null> {
+  return page.evaluate(
+    () =>
+      new Promise<Record<string, unknown> | null>((resolve) => {
+        const open = indexedDB.open("tnk");
+        open.onerror = () => resolve(null);
+        open.onsuccess = () => {
+          const db = open.result;
+          if (!db.objectStoreNames.contains("settings")) {
+            db.close();
+            resolve(null);
+            return;
+          }
+          const get = db.transaction("settings", "readonly").objectStore("settings").get("goals");
+          get.onsuccess = () => {
+            db.close();
+            resolve((get.result?.value as Record<string, unknown> | undefined) ?? null);
+          };
+          get.onerror = () => {
+            db.close();
+            resolve(null);
+          };
+        };
+      }),
+  );
+}
+
+test.describe("goals: why and the study plan", () => {
+  test("goals: why stops at 280, counts from 240, saves on blur and an empty field is absent", async ({
+    page,
+  }) => {
+    await open(page);
+    const why = page.getByRole("textbox", { name: "Why this matters to me" });
+    const counter = page.locator("[data-goals-counter]");
+    await why.pressSequentially("x".repeat(239));
+    await expect(counter).toHaveText("");
+    await why.pressSequentially("x");
+    await expect(counter).toHaveText("40 characters left");
+    await why.pressSequentially("x".repeat(41));
+    await expect(why).toHaveValue("x".repeat(280));
+    await expect(counter).toHaveText("0 characters left");
+
+    await page.keyboard.press("Tab");
+    await expect(page.getByText(SAVED)).toBeVisible();
+    await expect.poll(async () => (await storedGoals(page))?.why).toBe("x".repeat(280));
+
+    await why.fill("");
+    await why.blur();
+    await expect
+      .poll(
+        async () =>
+          (await storedGoals(page)) !== null && !("why" in ((await storedGoals(page)) ?? {})),
+      )
+      .toBe(true);
+    await expect(counter).toHaveText("");
+  });
+
+  test("goals: a text change saves after a pause without leaving the field", async ({ page }) => {
+    await open(page);
+    const why = page.getByRole("textbox", { name: "Why this matters to me" });
+    await why.pressSequentially("To work in a recruitment department");
+    await expect(why).toBeFocused();
+    await expect(page.getByText(SAVED)).toBeVisible();
+    await expect
+      .poll(async () => (await storedGoals(page))?.why)
+      .toBe("To work in a recruitment department");
+  });
+
+  test("goals: the plan stops at 60 characters, needs both fields for the preview and survives a reload", async ({
+    page,
+  }) => {
+    await open(page);
+    const when = page.getByRole("textbox", { name: "When or where" });
+    const preview = page.locator("[data-plan-preview]");
+    // No hint text inside the field.
+    expect(await when.getAttribute("placeholder")).toBeNull();
+    await expect(page.getByText("A study plan (optional)")).toBeVisible();
+
+    await when.pressSequentially("y".repeat(61));
+    await expect(when).toHaveValue("y".repeat(60));
+    await when.fill("After dinner");
+    await expect(preview).toHaveCount(0);
+
+    await choose(page, "I will", "open a short session");
+    await expect(preview).toHaveText("When After dinner, I will open a short session.");
+    await expect
+      .poll(async () => (await storedGoals(page))?.plan)
+      .toEqual({
+        when: "After dinner",
+        action: "open-short-session",
+      });
+
+    await page.reload();
+    await expect(page.locator("[data-goals-loading]")).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "When or where" })).toHaveValue("After dinner");
+    await expect(page.getByRole("combobox", { name: "I will", exact: true })).toHaveText(
+      "open a short session",
+    );
+    await expect(page.locator("[data-plan-preview]")).toHaveText(
+      "When After dinner, I will open a short session.",
+    );
+    await expect(
+      page.getByText(
+        "Plans in this form help many people follow through. Studies with ADHD are few.",
+      ),
+    ).toBeVisible();
+    await expect(page.locator("[data-goals-section=plan] [data-source-chip]")).toHaveCount(2);
+  });
+
+  test("goals: with one plan field set no preview shows", async ({ page }) => {
+    await open(page);
+    await choose(page, "I will", "do today’s reviews");
+    await expect(page.locator("[data-plan-preview]")).toHaveCount(0);
+  });
+});
+
+test.describe("goals: layout", () => {
+  test("goals: the plan fields stack below 768 and nothing scrolls sideways at 320", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await open(page);
+    const when = await page.getByRole("textbox", { name: "When or where" }).boundingBox();
+    const will = await page.getByRole("combobox", { name: "I will", exact: true }).boundingBox();
+    expect(when && will && will.y > when.y + when.height - 1).toBe(true);
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    await page.setViewportSize({ width: 1024, height: 800 });
+    const wide = await page.getByRole("textbox", { name: "When or where" }).boundingBox();
+    const wideWill = await page
+      .getByRole("combobox", { name: "I will", exact: true })
+      .boundingBox();
+    expect(
+      wide && wideWill && Math.abs(wide.y + wide.height - (wideWill.y + wideWill.height)) < 2,
+    ).toBe(true);
+  });
+});

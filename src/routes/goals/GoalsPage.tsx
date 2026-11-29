@@ -4,7 +4,7 @@
 // computer." shows at most once per visit. Nothing here is required, dated or counted, and nothing
 // elsewhere asks the learner to fill it in. Text is shown only as React text and never leaves the
 // device (T-07-31, T-07-33). The target role is the one the Role Map marks and opens first.
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { SourceChip } from "../../content/mdx/SourceChip.tsx";
 import { PFSA } from "../../placement/content.ts";
@@ -18,7 +18,6 @@ import {
 import { readPlacement, savePfsa } from "../../placement/store.ts";
 import { readGoals, writeGoals } from "../../progress/goals.ts";
 import { ROLES } from "../../roles/content.ts";
-import { INPUT_CLASS } from "../../ui/Field.tsx";
 import { CrossIcon } from "../../ui/icons/index.tsx";
 import { Link } from "../../ui/Link.tsx";
 import { Select } from "../../ui/Select.tsx";
@@ -31,7 +30,6 @@ import { StartScope } from "../start/StartScope.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 import { useAutosave } from "./autosave.ts";
 import {
-  charactersLeft,
   GOALS_INTRO,
   GOALS_TITLE,
   LOADING,
@@ -47,10 +45,6 @@ import {
   SECOND_LABEL,
   TARGET_LABEL,
   TARGET_NOTE,
-  WHY_COUNTER_FROM,
-  WHY_HEADING,
-  WHY_LABEL,
-  WHY_MAX,
 } from "./copy.ts";
 import { IF_THEN_SOURCES, IfThenPlan } from "./IfThenPlan.tsx";
 import {
@@ -61,9 +55,9 @@ import {
   goalsOf,
   NONE,
   roleGroups,
-  whyLeft,
   withPrimary,
 } from "./model.ts";
+import { WhyField } from "./WhyField.tsx";
 
 const H2 = "font-display text-heading [font-stretch:var(--font-display-stretch)]";
 const SECTION = "flex flex-col gap-4 border-control-border border-t pt-8";
@@ -89,8 +83,6 @@ interface GoalsViewProps {
 function GoalsView({ notify }: GoalsViewProps) {
   const navigate = useNavigate();
   const h1 = useRef<HTMLHeadingElement>(null);
-  const whyId = useId();
-  const counterId = useId();
   usePageTitle(GOALS_TITLE, { heading: h1 });
 
   const [form, setForm] = useState<GoalsForm>(EMPTY_FORM);
@@ -149,7 +141,6 @@ function GoalsView({ notify }: GoalsViewProps) {
     [form.primary],
   );
 
-  const left = whyLeft(form.why, WHY_COUNTER_FROM);
   const citations = useMemo(
     () => (PFSA ? [...IF_THEN_SOURCES, PFSA.source] : [...IF_THEN_SOURCES]),
     [],
@@ -230,40 +221,15 @@ function GoalsView({ notify }: GoalsViewProps) {
               </div>
             </section>
 
-            <section aria-labelledby="goals-why" data-goals-section="why" className={SECTION}>
-              <h2 id="goals-why" className={H2}>
-                {WHY_HEADING}
-              </h2>
-              <div className="flex flex-col items-start gap-1">
-                <label htmlFor={whyId} className="font-semibold text-label text-ink">
-                  {WHY_LABEL}
-                </label>
-                <textarea
-                  id={whyId}
-                  data-goals-why=""
-                  rows={4}
-                  maxLength={WHY_MAX}
-                  value={form.why}
-                  disabled={!loaded}
-                  aria-describedby={counterId}
-                  onChange={(event) => {
-                    update({ ...formRef.current, why: event.target.value });
-                    autosave.type();
-                  }}
-                  onBlur={() => autosave.flush()}
-                  className={`${INPUT_CLASS} resize-y py-2`}
-                />
-                <p
-                  id={counterId}
-                  role="status"
-                  aria-live="polite"
-                  data-goals-counter=""
-                  className="text-ink-muted text-label"
-                >
-                  {left === null ? null : charactersLeft(left)}
-                </p>
-              </div>
-            </section>
+            <WhyField
+              value={form.why}
+              disabled={!loaded}
+              onChange={(why) => {
+                update({ ...formRef.current, why });
+                autosave.type();
+              }}
+              onBlur={() => autosave.flush()}
+            />
 
             <IfThenPlan
               when={form.when}
