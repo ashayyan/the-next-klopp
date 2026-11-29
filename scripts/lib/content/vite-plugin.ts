@@ -18,6 +18,7 @@ import {
   type WhatsNew,
   whatsNewSchema,
 } from "../../../src/schemas/lesson.ts";
+import { type Placement, placementSchema } from "../../../src/schemas/placement.ts";
 import { type Claim, extractClaims, stepCitationOrder } from "./claims.ts";
 import {
   type AliasesLike,
@@ -32,11 +33,17 @@ import {
 } from "./curriculum.ts";
 import { discoverLessonDirs } from "./discover.ts";
 import { asNode, isJsxElement, parseLesson, stringAttribute, walk } from "./parse.ts";
-import { type SelectMode, selectLessons } from "./select.ts";
+import { type SelectMode, selectContent, selectLessons } from "./select.ts";
+import { buildStartData, renderStartModule, type TitledConcept } from "./start.ts";
 import { extractSteps } from "./steps.ts";
 
 export const VIRTUAL_ID = "virtual:tnk-lessons";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
+/** The second module (07-05): the placement questions and their sources, imported only by the lazy /start routes. */
+export const START_VIRTUAL_ID = "virtual:tnk-start";
+const RESOLVED_START_ID = `\0${START_VIRTUAL_ID}`;
+/** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
+export const PLACEMENT_FILE = "content/placement/placement.json";
 
 export interface DiscoveredLesson {
   /** The parsed, schema-valid lesson.json (lesson spec v1). */
@@ -245,6 +252,17 @@ export function readDataFiles(root: string): DataFiles {
   };
 }
 
+/**
+ * content/placement/placement.json, or `null` when the tree has none. A file that breaks its schema
+ * stops the build and the dev server, naming the file, as an invalid lesson does (T-07-12).
+ */
+export function readPlacementFile(root: string): Placement | null {
+  if (!existsSync(join(root, ...PLACEMENT_FILE.split("/")))) return null;
+  const parsed = placementSchema.safeParse(readJsonFile(root, PLACEMENT_FILE));
+  if (!parsed.success) throw new Error(`/${PLACEMENT_FILE}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
 /** Local calendar date as YYYY-MM-DD. */
 export function localDate(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -424,6 +442,11 @@ export function isDataFile(root: string, file: string): boolean {
   return DATA_FILES.includes(rel);
 }
 
+/** True for the placement questions file. */
+export function isPlacementFile(root: string, file: string): boolean {
+  return relative(root, file).replaceAll("\\", "/") === PLACEMENT_FILE;
+}
+
 // True for a `lesson.json` or `lesson.mdx` anywhere under content/, the files the module reads.
 export function isLessonFile(root: string, file: string): boolean {
   const rel = relative(root, file).replaceAll("\\", "/");
@@ -446,13 +469,19 @@ export function lessonsPlugin(): Plugin {
     },
     configureServer(server) {
       // Adding, editing or deleting a lesson or a data file changes the module: rebuild and reload.
-      server.watcher.add(DATA_FILES.map((rel) => join(root, ...rel.split("/"))));
+      server.watcher.add(
+        [...DATA_FILES, PLACEMENT_FILE].map((rel) => join(root, ...rel.split("/"))),
+      );
       const refresh = (file: string) => {
         const data = isDataFile(root, file);
-        if (!data && !isLessonFile(root, file)) return;
+        const placement = isPlacementFile(root, file);
+        if (!data && !placement && !isLessonFile(root, file)) return;
         if (data) files = null;
-        const mod = server.moduleGraph.getModuleById(RESOLVED_ID);
-        if (mod) server.moduleGraph.invalidateModule(mod);
+        // A lesson edit moves "You'll meet this in", so the start module is rebuilt with it.
+        for (const id of [RESOLVED_ID, RESOLVED_START_ID]) {
+          const mod = server.moduleGraph.getModuleById(id);
+          if (mod) server.moduleGraph.invalidateModule(mod);
+        }
         server.ws.send({ type: "full-reload" });
       };
       server.watcher.on("add", refresh);
@@ -460,9 +489,35 @@ export function lessonsPlugin(): Plugin {
       server.watcher.on("unlink", refresh);
     },
     resolveId(id) {
+      if (id === START_VIRTUAL_ID) return RESOLVED_START_ID;
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },
     load(id) {
+      if (id === RESOLVED_START_ID) {
+        // The placement questions: left out of the study and Vercel builds unless shipped (T-07-12).
+        const included = selectLessons(discoverLessons(root), mode);
+        files ??= readDataFiles(root);
+        const placement = readPlacementFile(root);
+        return renderStartModule(
+          buildStartData({
+            placement,
+            selected: placement !== null && selectContent(placement.status, mode),
+            conceptMap: files.conceptMap as { concepts: readonly TitledConcept[] },
+            registry: files.registry,
+            aliases: files.aliases,
+            lessons: included.map((l) => ({
+              id: l.spec.id,
+              title: l.spec.title,
+              track: l.spec.track,
+              chapter: l.spec.chapter,
+              concepts: l.spec.concepts,
+              status: l.spec.status,
+              fixture: l.fixture,
+              ...(l.spec.reference === undefined ? {} : { reference: l.spec.reference }),
+            })),
+          }),
+        );
+      }
       if (id !== RESOLVED_ID) return null;
       // Selection happens here, at build time: an excluded lesson gets no dynamic import, so no chunk.
       const included = selectLessons(discoverLessons(root), mode);

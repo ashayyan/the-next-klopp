@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type SelectMode, selectLessons } from "./select.ts";
+import { type SelectMode, selectContent, selectLessons } from "./select.ts";
 
 const lesson = (id: string, status: string, fixture = false, reference = false) => ({
   spec: { id, status, ...(reference ? { reference: true } : {}) },
@@ -99,5 +99,28 @@ describe("selectLessons", () => {
     const copy = structuredClone(ALL);
     selectLessons(ALL, { command: "build", includeFixtures: false, test: false });
     expect(ALL).toEqual(copy);
+  });
+});
+
+describe("selectContent", () => {
+  const modes: Record<string, SelectMode> = {
+    test: { command: "build", includeFixtures: false, test: true },
+    serve: { command: "serve", includeFixtures: false, test: false },
+    fixtures: { command: "build", includeFixtures: true, test: false },
+    study: { command: "build", includeFixtures: false, test: false },
+  };
+
+  it("carries a draft file in tests, dev and the fixtures build", () => {
+    expect(selectContent("draft", modes.test as SelectMode)).toBe(true);
+    expect(selectContent("draft", modes.serve as SelectMode)).toBe(true);
+    expect(selectContent("draft", modes.fixtures as SelectMode)).toBe(true);
+  });
+
+  it("keeps a draft file out of the study and Vercel builds (T-07-12)", () => {
+    expect(selectContent("draft", modes.study as SelectMode)).toBe(false);
+  });
+
+  it("carries a shipped file in every build", () => {
+    for (const mode of Object.values(modes)) expect(selectContent("shipped", mode)).toBe(true);
   });
 });

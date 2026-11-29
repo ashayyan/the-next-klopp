@@ -13,6 +13,7 @@ describe("buildRoutes", () => {
       "/progress",
       "/review",
       "/session",
+      "/start/placement/:partId",
       "/whats-new",
       "/dev",
       "/dev/pitch",
@@ -36,6 +37,7 @@ describe("buildRoutes", () => {
       "/progress",
       "/review",
       "/session",
+      "/start/placement/:partId",
       "/whats-new",
       "*",
     ]);

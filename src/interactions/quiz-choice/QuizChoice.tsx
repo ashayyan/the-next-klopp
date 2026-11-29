@@ -225,7 +225,7 @@ export default function QuizChoice({
       item={item}
       state={state}
       panelRef={panelRef}
-      mode={mode}
+      mode={review ? "review" : "lesson"}
       labelledBy={headingId}
       onShow={() => {
         const next = showAnswer(state);

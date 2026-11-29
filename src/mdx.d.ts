@@ -54,3 +54,24 @@ declare module "virtual:tnk-lessons" {
   /** Per lesson id and step id: the heading text of that screen (home's recap names it). */
   export const stepHeadings: Record<string, Record<string, string>>;
 }
+
+// The Start Here module (07-05): placement questions, PFSA list, concept words and sources. Only the
+// lazy /start routes import it (through src/placement/content.ts), so the shell chunk carries none of it.
+declare module "virtual:tnk-start" {
+  /** A concept a placement item tests, with the track it sits in. */
+  export type StartConcept = import("../scripts/lib/content/start.ts").StartConcept;
+  export type StartPart = import("./schemas/placement.ts").PlacementPart;
+  export type StartPfsa = import("./schemas/placement.ts").Placement["pfsa"];
+  export type StartSource = import("../scripts/lib/content/curriculum.ts").SourceSummary;
+
+  /** The four parts with their items, or null when this build leaves placement out. */
+  export const placement: { parts: StartPart[] } | null;
+  /** The PFSA course names (D-26), or null with the placement file. */
+  export const pfsa: StartPfsa | null;
+  /** The concepts of the placement items, keyed by id. */
+  export const concepts: Record<string, StartConcept>;
+  /** Per concept: the lesson that teaches it (shipped or the golden reference), else its track title. */
+  export const meetIn: Record<string, string>;
+  /** Registry entries the Start Here chips show, keyed by the id as cited. */
+  export const sources: Record<string, StartSource>;
+}

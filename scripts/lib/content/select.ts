@@ -37,3 +37,15 @@ export function selectLessons<T extends Selectable>(all: readonly T[], mode: Sel
   }
   return all.filter((l) => !l.fixture && l.spec.status === "shipped");
 }
+
+/**
+ * Whether a content file with this status (the placement questions, 07-05) belongs in a build. The
+ * rules of {@link selectLessons} without the fixture and reference cases:
+ * - test and dev (serve): always;
+ * - the fixtures build (the walker): always, so the walker and the screen review see a draft file;
+ * - any other build (study and Vercel): `shipped` only.
+ */
+export function selectContent(status: string, mode: SelectMode): boolean {
+  if (mode.test || mode.command === "serve" || mode.includeFixtures) return true;
+  return status === "shipped";
+}
