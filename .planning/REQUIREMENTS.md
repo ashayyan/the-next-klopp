@@ -70,7 +70,7 @@
 - [x] **LRN-03**: Learner can turn on focus mode to hide everything except the current step
 - [x] **LRN-04**: Learner sees a time estimate per lesson and can resume from the last checkpoint
 - [x] **LRN-05**: Learner can answer by tapping on a pitch or arranging a shape, not only by multiple choice
-- [ ] **LRN-06**: Learner can press "I'm confused here" on any screen; the location and note are saved to a local feedback file the build agents read
+- [x] **LRN-06**: Learner can press "I'm confused here" on any screen; the location and note are saved to a local feedback file the build agents read
 - [x] **LRN-07**: Learner can use keyboard navigation, reduced-motion mode, colour-blind-safe palettes and captions throughout
 
 ### Progress and Motivation
@@ -208,7 +208,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | LRN-03 | Phase 6 | Complete |
 | LRN-04 | Phase 6 | Complete |
 | LRN-05 | Phase 6 | Complete |
-| LRN-06 | Phase 6 | Pending |
+| LRN-06 | Phase 6 | Complete |
 | LRN-07 | Phase 6 | Complete |
 | PROG-01 | Phase 6 | Complete |
 | PROG-02 | Phase 6 | Pending |
