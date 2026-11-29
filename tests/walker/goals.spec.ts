@@ -11,11 +11,16 @@ const SAVED = "Saved on this computer.";
 
 test.use({ timezoneId: "Asia/Riyadh" });
 
-/** Open the app with the clock fixed (and a synthetic profile when asked), then go to `path`. */
-async function open(page: Page, path = GOALS, profile?: string): Promise<void> {
+/** Start the app with the clock fixed (and a synthetic profile when asked). */
+async function start(page: Page, profile?: string): Promise<void> {
   const seed = profile ? `tnk-profile=${profile}&` : "";
   await page.goto(`/?${seed}tnk-now=${NOW}`);
   await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+}
+
+/** Open the goals page (or `path`, which must show the goals heading) after `start`. */
+async function open(page: Page, path = GOALS, profile?: string): Promise<void> {
+  await start(page, profile);
   await page.goto(path);
   await expect(page.locator("h1")).toHaveText("Your goals");
   await expect(page.locator("[data-goals-loading]")).toHaveCount(0);
@@ -239,5 +244,90 @@ test.describe("goals: layout", () => {
     expect(
       wide && wideWill && Math.abs(wide.y + wide.height - (wideWill.y + wideWill.height)) < 2,
     ).toBe(true);
+  });
+});
+
+test.describe("goals: PFSA, the map link and a filled page", () => {
+  const box = (page: Page, name: string) => page.getByRole("checkbox", { name, exact: true });
+
+  test("goals: a fresh page says Not answered yet, saves a ticked course at once and never nags", async ({
+    page,
+  }) => {
+    await open(page);
+    const section = page.locator("[data-goals-section=pfsa]");
+    await expect(section.getByRole("heading", { level: 2, name: "PFSA courses" })).toBeVisible();
+    await expect(page.getByText("Not answered yet.")).toBeVisible();
+    await expect(page.getByText("Nothing here is required", { exact: false })).toBeVisible();
+
+    await box(page, "Level 2 Data Analysis").click();
+    await expect(page.getByText(SAVED)).toBeVisible();
+    await expect(page.getByText("Not answered yet.")).toHaveCount(0);
+    await expect(box(page, "Level 2 Data Analysis")).toBeChecked();
+
+    // None clears the courses, a course clears None (the same rule as the map card).
+    await box(page, "None").click();
+    await expect(box(page, "None")).toBeChecked();
+    await expect(box(page, "Level 2 Data Analysis")).not.toBeChecked();
+    await box(page, "Level 2 Opposition Analysis").click();
+    await expect(box(page, "None")).not.toBeChecked();
+
+    // Unticking the last box saves nothing and says so; the last saved answer stays.
+    await box(page, "Level 2 Opposition Analysis").click();
+    await expect(page.locator("[data-pfsa-empty]")).toHaveText(
+      "Tick at least one box. Your last saved answer stays until you do.",
+    );
+    await page.reload();
+    await expect(page.locator("[data-goals-loading]")).toHaveCount(0);
+    await expect(box(page, "Level 2 Opposition Analysis")).toBeChecked();
+    await expect(page.getByRole("button", { name: /skip/i })).toHaveCount(0);
+  });
+
+  test("goals: with goals-filled every field is prefilled", async ({ page }) => {
+    await open(page, GOALS, "goals-filled");
+    await expect(page.getByRole("combobox", { name: "Target role", exact: true })).toHaveText(
+      "Head of Recruitment / Head of Scouting",
+    );
+    await expect(page.getByRole("combobox", { name: "Second role (optional)" })).toContainText(
+      "Sporting Director",
+    );
+    await expect(page.getByRole("textbox", { name: "Why this matters to me" })).toHaveValue(
+      /^I want to help a club choose players well/,
+    );
+    await expect(page.getByRole("textbox", { name: "When or where" })).toHaveValue(
+      "Sunday morning",
+    );
+    await expect(page.getByRole("combobox", { name: "I will", exact: true })).toHaveText(
+      "do today’s reviews",
+    );
+    await expect(page.locator("[data-plan-preview]")).toHaveText(
+      "When Sunday morning, I will do today’s reviews.",
+    );
+    await expect(box(page, "Level 2 Opposition Analysis")).toBeChecked();
+    await expect(box(page, "Level 2 Data Analysis")).toBeChecked();
+    await expect(box(page, "Level 2 Technical Scouting")).not.toBeChecked();
+    await expect(page.getByText("Not answered yet.")).toHaveCount(0);
+    await expectNoAxeViolations(page, "/goals filled");
+  });
+
+  test("goals: unticking a course updates the map's PFSA line and the map link opens /goals", async ({
+    page,
+  }) => {
+    await start(page, "goals-filled");
+    await page.goto("/start/placement/map");
+    await expect(page.locator("h1")).toHaveText("Your starting-point map");
+    const lines = page.locator("[data-pfsa-answer]");
+    await expect(lines).toHaveCount(2);
+    await expect(lines.first()).toContainText("PFSA: Level 2 Opposition Analysis.");
+
+    await page.getByRole("link", { name: "Change on your goals page" }).click();
+    await expect(page.locator("h1")).toHaveText("Your goals");
+    await box(page, "Level 2 Data Analysis").click();
+    await expect(box(page, "Level 2 Data Analysis")).not.toBeChecked();
+    await expect(page.getByText(SAVED)).toBeVisible();
+
+    await page.goto("/start/placement/map");
+    await expect(page.locator("[data-pfsa-answer]")).toHaveCount(1);
+    await expect(page.locator("[data-pfsa-answer]")).not.toContainText("Data Analysis");
+    await expect(page.getByRole("link", { name: "Change on your goals page" })).toBeVisible();
   });
 });

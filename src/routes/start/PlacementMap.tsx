@@ -163,6 +163,16 @@ export default function PlacementMap() {
               {line}
             </p>
           ))}
+          {matched.length > 0 ? (
+            <Link
+              variant="standalone"
+              href="/goals"
+              data-pfsa-change=""
+              onClick={inAppClick(navigate, "/goals")}
+            >
+              Change on your goals page
+            </Link>
+          ) : null}
 
           {value === null ? (
             <p role="status" className="mt-6 text-body">

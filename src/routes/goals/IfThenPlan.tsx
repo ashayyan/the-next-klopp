@@ -91,7 +91,7 @@ export function IfThenPlan({
           </p>
         ) : null}
       </div>
-      <p className="max-w-prose text-ink-muted text-label">
+      <p className="text-ink-muted text-label">
         {PLAN_HELPER}
         {IF_THEN_SOURCES.map((id) => (
           <SourceChip key={id} cite={id} />
