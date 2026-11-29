@@ -1,4 +1,6 @@
-// CLI: npm run review:screens -- <route> [--widths 375,768,1440] [--theme light|dark|both] [--port <n>] [--states <query,query>] [--fixtures]
+// CLI: npm run review:screens -- <route> [--widths 375,768,1440] [--theme light|dark|both] [--port <n>] [--states <query,query>] [--click <css selector>] [--fixtures]
+// --click clicks the first visible match once after each page load and before measuring, so an open popover,
+// dialog or checked state is reviewed with the real tool; no match exits 2.
 // Captures a route at each width and theme in Chrome, runs the DOM rule checks and the taste-skill
 // review, and writes test-results/review/<route-slug>/report.json, report.md and the screenshots
 // (git-ignored artefacts, not baselines). The first line of report.md is "REVIEW: PASS ..." or
@@ -86,6 +88,7 @@ async function main(): Promise<number> {
       widths: args.widths,
       themes,
       states: args.states,
+      click: args.click,
       outDir,
       primaryTheme: primary,
       tokens,

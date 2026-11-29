@@ -41,12 +41,14 @@ export interface ReviewArgs {
   theme: Theme | "both";
   port: number | null;
   states: string[];
+  /** A CSS selector clicked once after each page load and before anything is measured (06-17), or null. */
+  click: string | null;
   /** Review the fixtures build (`dist-walker`), the only build that holds the test lessons. */
   fixtures: boolean;
 }
 
 const UNKNOWN_OPTION = (flag: string) =>
-  `Unknown option ${flag}. Use --widths, --theme, --port, --states or --fixtures.`;
+  `Unknown option ${flag}. Use --widths, --theme, --port, --states, --click or --fixtures.`;
 export const ROUTE_ERROR =
   'Route must start with "/" and contain no "..", spaces, backslash or scheme.';
 
@@ -89,6 +91,11 @@ export function undoMsysPathConversion(arg: string, exepath: string | undefined)
   return arg;
 }
 
+/** The plain message of a `--click` selector that matched nothing (the run exits 2). */
+export function clickMissMessage(selector: string, url: string): string {
+  return `--click "${selector}" matched no visible element on ${url}. Check the selector against the page.`;
+}
+
 export function parseArgs(argv: readonly string[]): ReviewArgs | { error: string } {
   const out: ReviewArgs = {
     route: "",
@@ -96,6 +103,7 @@ export function parseArgs(argv: readonly string[]): ReviewArgs | { error: string
     theme: "both",
     port: null,
     states: [],
+    click: null,
     fixtures: false,
   };
   const positional: string[] = [];
@@ -112,7 +120,13 @@ export function parseArgs(argv: readonly string[]): ReviewArgs | { error: string
     const [flag, inline] = a.includes("=")
       ? [a.slice(0, a.indexOf("=")), a.slice(a.indexOf("=") + 1)]
       : [a, undefined];
-    if (flag !== "--widths" && flag !== "--theme" && flag !== "--port" && flag !== "--states") {
+    if (
+      flag !== "--widths" &&
+      flag !== "--theme" &&
+      flag !== "--port" &&
+      flag !== "--states" &&
+      flag !== "--click"
+    ) {
       return { error: UNKNOWN_OPTION(flag as string) };
     }
     const value = inline ?? argv[i + 1];
@@ -135,6 +149,8 @@ export function parseArgs(argv: readonly string[]): ReviewArgs | { error: string
         return { error: "--port must be a whole number from 1024 to 65535." };
       }
       out.port = port;
+    } else if (flag === "--click") {
+      out.click = value;
     } else {
       out.states = value.split(",").filter((s) => s !== "");
     }

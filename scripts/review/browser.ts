@@ -16,6 +16,7 @@ import {
   type CheckResult,
   type ColourGroup,
   type ControlProbe,
+  clickMissMessage,
   type EyebrowProbe,
   evalArrowSuffix,
   evalBannedEmoji,
@@ -654,6 +655,8 @@ export interface CaptureInput {
   widths: number[];
   themes: Theme[];
   states: string[];
+  /** A CSS selector clicked once after each load, before anything is measured; null for none. */
+  click?: string | null;
   outDir: string;
   /** The theme whose capture supplies the visible text for copy-lint. */
   primaryTheme: Theme;
@@ -755,6 +758,25 @@ async function collectFonts(names: string[]): Promise<FontLocalProbe["families"]
 
 const VISIONS = ["deuteranopia", "achromatopsia"] as const;
 
+/**
+ * Click the first element a CSS selector matches (06-17, `--click`), then let the page settle. The
+ * selector runs inside the page only (Playwright's `css=` engine, which also reads `:has-text()`);
+ * nothing reaches a shell. A selector that matches nothing is a run that cannot be reviewed: exit 2.
+ */
+async function clickOnce(page: Page, selector: string, url: string): Promise<void> {
+  const target = page.locator(`css=${selector}`).first();
+  try {
+    await target.waitFor({ state: "visible", timeout: 5_000 });
+  } catch {
+    throw new ReviewUnavailableError(clickMissMessage(selector, url));
+  }
+  await target.click();
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+  );
+  await sleep(150);
+}
+
 export async function capture(browser: Browser, input: CaptureInput): Promise<CaptureOutput> {
   mkdirSync(input.outDir, { recursive: true });
   const screenshots: ScreenshotRecord[] = [];
@@ -813,6 +835,7 @@ export async function capture(browser: Browser, input: CaptureInput): Promise<Ca
           }
           await page.evaluate(() => document.fonts.ready);
           await sleep(100);
+          if (input.click) await clickOnce(page, input.click, page.url());
 
           // Reduced motion first, before any input: two reads of the glyph boxes 500 ms apart.
           const motion = await page.evaluate(collectMotion);
