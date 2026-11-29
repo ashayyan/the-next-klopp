@@ -19,6 +19,8 @@ export interface AnswerReport {
   errorsM?: number[];
   tap?: { x: number; y: number };
   positions?: { id: string; x: number; y: number }[];
+  /** "Show the answer" was pressed in review mode: graded Again whatever `correct` says (D-26). */
+  shown?: boolean;
   /** Time to answer in milliseconds, from the first render of the step to the check (a duration). */
   ms: number;
 }
@@ -40,6 +42,12 @@ export interface InteractionComponentProps<P> {
    * writes its guess under its step id and the reveal step reads it.
    */
   visit: Map<string, unknown>;
+  /**
+   * Where the component runs. "lesson" (the default) is a lesson step: the step CTA follows `onDone`.
+   * "review" is a review card (06-12): the page owns the question `h2` (named by `headingId`) and
+   * "Next card", the component adds the quiet "Show the answer" and never calls `onDone` for a CTA.
+   */
+  mode?: "lesson" | "review";
   /** Call once on the first real check with what the learner answered (the frame stores it). */
   onAnswer?: (report: AnswerReport) => void;
 }

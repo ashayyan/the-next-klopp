@@ -54,3 +54,14 @@ export function saveLessonProgress(input: SaveLessonProgressInput): void {
     }
   })();
 }
+
+/** The ids of the lessons the learner has finished (a row with `finishedAt`). Never throws. */
+export async function finishedLessonIds(): Promise<Set<string>> {
+  try {
+    const store = await getProgressStore();
+    const rows = await store.lessonProgress.toArray();
+    return new Set(rows.filter((row) => row.finishedAt !== undefined).map((row) => row.lessonId));
+  } catch {
+    return new Set();
+  }
+}

@@ -80,6 +80,8 @@ export interface InteractionSlotProps {
   onDone: () => void;
   /** An answering interaction reports its first check here (the frame stores it). */
   onAnswer?: (report: AnswerReport) => void;
+  /** "review" renders the review-card look of the interaction (06-12). */
+  mode?: "lesson" | "review";
   visit: Map<string, unknown>;
   /** The registry to look the id up in; tests pass their own. */
   entries?: readonly InteractionEntry[];
@@ -95,6 +97,7 @@ export function InteractionSlot({
   forceFallback,
   onDone,
   onAnswer,
+  mode,
   visit,
   entries = INTERACTIONS,
   className,
@@ -146,6 +149,7 @@ export function InteractionSlot({
             steps={steps}
             onDone={onDone}
             onAnswer={onAnswer}
+            mode={mode}
             headingId={headingId}
             visit={visit}
           />

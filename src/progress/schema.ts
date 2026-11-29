@@ -31,7 +31,7 @@ const theme = z.enum(["system", "light", "dark"]);
 /** Settings: a closed set of version 1 keys, each with its own value schema (D-04). */
 export const REVIEW_CAPS = [5, 10, 15, 20, 25, 30] as const;
 
-const queueValue = z.strictObject({
+export const queueValueSchema = z.strictObject({
   day,
   ids: z.array(id).max(30),
   answered: z.array(id).max(30),
@@ -51,7 +51,7 @@ export const settingRowSchema = z.union([
   z.strictObject({ key: z.literal("reviewCap"), value: z.literal([...REVIEW_CAPS]) }),
   z.strictObject({ key: z.literal("lastExportAt"), value: instant }),
   z.strictObject({ key: z.literal("persist"), value: z.enum(["granted", "refused"]) }),
-  z.strictObject({ key: z.literal("queue"), value: queueValue }),
+  z.strictObject({ key: z.literal("queue"), value: queueValueSchema }),
   z.strictObject({ key: z.literal("lastUnit"), value: lastUnitValue }),
   z.strictObject({ key: z.string().regex(/^badge:[a-z0-9]+(?:-[a-z0-9]+)*$/), value: badgeValue }),
 ]);
@@ -226,6 +226,7 @@ export const ROW_SCHEMAS = {
 } as const;
 
 export type SettingRow = z.infer<typeof settingRowSchema>;
+export type QueueValue = z.infer<typeof queueValueSchema>;
 export type LessonProgressRow = z.infer<typeof lessonProgressRowSchema>;
 export type CardRow = z.infer<typeof cardRowSchema>;
 export type ReviewLogRow = z.infer<typeof reviewLogRowSchema>;

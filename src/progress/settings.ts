@@ -3,7 +3,7 @@
 // the default on anything missing, invalid or unreadable (T-06-07); a write validates first and
 // refuses a value the schema rejects. Neither call throws: a failed store means the default, and the
 // lesson still runs.
-import { settingRowSchema } from "./schema.ts";
+import { type QueueValue, queueValueSchema, settingRowSchema } from "./schema.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
 
 /** The keys with a default; the other keys of the table (queue, lastUnit, badges) have their own owners. */
@@ -54,4 +54,12 @@ export async function putSetting<K extends SettingKey>(
   } catch {
     return false;
   }
+}
+
+/** The stored review queue of a learner day (`queue` setting), or null when none is stored or it is unreadable. */
+export async function readQueue(store: ProgressStore): Promise<QueueValue | null> {
+  const row = await store.settings.get("queue");
+  if (row?.key !== "queue") return null;
+  const parsed = queueValueSchema.safeParse(row.value);
+  return parsed.success ? parsed.data : null;
 }

@@ -11,7 +11,8 @@ import type { AnswerReport } from "../interactions/types.ts";
 import type { LessonSpec, LessonStage, QuizItem } from "../schemas/lesson.ts";
 import { now } from "./clock.ts";
 import { dayKey } from "./days.ts";
-import type { AttemptRow, CardRow } from "./schema.ts";
+import type { AttemptRow, CardRow, SettingRow } from "./schema.ts";
+import { readQueue } from "./settings.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
 import { recordStudyUnit } from "./studyDays.ts";
 
@@ -164,5 +165,92 @@ export async function recordAnswer(
       stepId: step.id,
     });
     return { cardCreated };
+  });
+}
+
+export interface RecordReviewInput {
+  /** The stored card being reviewed. */
+  card: CardRow;
+  item: QuizItem;
+  lesson: AnswerLesson;
+  /** What the learner answered; a pitch or choice check. */
+  correct: boolean;
+  /** "Show the answer" was pressed: the review is graded Again whatever `correct` says (D-26). */
+  shown: boolean;
+  /** The option chosen, for a choice item. */
+  choiceId?: string;
+  /** The gap in metres of a pitch item. */
+  errorM?: number;
+  ms: number;
+}
+
+/** The queue setting with `id` added to its answered list, or null when there is nothing to change. */
+async function withAnswered(
+  tx: ProgressStore,
+  today: string,
+  id: string,
+): Promise<{ row: SettingRow; count: number } | null> {
+  const value = await readQueue(tx);
+  if (!value || value.day !== today || !value.ids.includes(id)) return null;
+  const answered = value.answered.includes(id) ? value.answered : [...value.answered, id];
+  return { row: { key: "queue", value: { ...value, answered } }, count: answered.length };
+}
+
+/**
+ * Store one review answer (D-26, D-34): the FSRS review (Good only when correct and not shown, else
+ * Again; nothing shows the learner the rating), its log with `shown`, an attempt of kind "review"
+ * with the item type, the study unit of the day and the id added to the day's queue, in one
+ * transaction. The scheduler is resolved before it opens. If the card was reviewed elsewhere in the
+ * meantime (a second tab), its schedule is left alone and the attempt is still kept. Rejects when the
+ * store fails; the caller drops it, because a review never stops for storage.
+ */
+export async function recordReview(input: RecordReviewInput, store?: ProgressStore): Promise<void> {
+  const { card, item, lesson, correct, shown } = input;
+  const target = store ?? (await getProgressStore());
+  const instant = now();
+  const today = dayKey(instant);
+  const { answerCard } = await import("./fsrs.ts");
+  const outcome = await answerCard(
+    card,
+    {
+      cardId: card.cardId,
+      lessonId: card.lessonId,
+      itemId: card.itemId,
+      itemType: card.itemType,
+      track: card.track,
+      chapter: card.chapter,
+      skills: card.skills,
+    },
+    correct && !shown,
+    today,
+    instant,
+  );
+  const attempt: AttemptRow = defined({
+    kind: "review" as const,
+    lessonId: lesson.id,
+    lessonVersion: lesson.version,
+    itemId: item.id,
+    itemType: card.itemType,
+    skills: skillsOf(lesson, item),
+    correct: correct && !shown,
+    ms: Math.max(0, Math.round(input.ms)),
+    choiceId: input.choiceId,
+    errorM: input.errorM,
+    at: instant.toISOString(),
+  });
+
+  await target.transaction(async (tx) => {
+    await tx.attempts.add(attempt);
+    const stored = await tx.cards.get(card.cardId);
+    if (stored && stored.fsrs.lastReviewAt === card.fsrs.lastReviewAt) {
+      await tx.cards.put(outcome.card);
+      await tx.reviewLogs.add({ ...outcome.log, shown });
+    }
+    const queued = await withAnswered(tx, today, card.cardId);
+    if (queued) await tx.settings.put(queued.row);
+    await recordStudyUnit("review", input.ms, tx, {
+      lessonId: lesson.id,
+      ...(queued ? { count: queued.count } : {}),
+    });
   });
 }

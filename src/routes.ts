@@ -11,7 +11,7 @@ export interface BuildRoutesOptions {
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
 // `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/progress` (06-03) holds
-// the learner's data and backup; `/review` arrives later in Phase 6.
+// the learner's data and backup; `/review` (06-12) is today's capped review queue.
 // Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
 // error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
@@ -59,6 +59,14 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
       // export or an import.
       lazy: async () => {
         const mod = await import("./routes/progress/ProgressPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
+    },
+    {
+      path: "/review",
+      // The loader reads (or builds) the learner day's queue before the first render.
+      lazy: async () => {
+        const mod = await import("./routes/review/ReviewPage.tsx");
         return { loader: mod.loader, Component: mod.default };
       },
     },
