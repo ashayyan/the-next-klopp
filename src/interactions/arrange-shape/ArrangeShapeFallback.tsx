@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import type { Pt } from "../../pitch/view.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Select, type SelectGroup, type SelectOption } from "../../ui/Select.tsx";
+import { ReviewButtons } from "../ReviewButtons.tsx";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { ArrangeShapeProps } from "../schemas.ts";
 import { CELL_COLUMNS, CELL_ROWS, type Cell, cellCentre, cellName } from "../tap-pitch/cells.ts";
@@ -47,9 +48,11 @@ export default function ArrangeShapeFallback({
   quiz,
   onDone,
   onAnswer,
+  mode = "lesson",
 }: InteractionComponentProps<ArrangeShapeProps>) {
   const item = findShapeItem(props.itemId, quiz);
-  const task = useShapeTask(item, onDone, onAnswer);
+  const review = mode === "review";
+  const task = useShapeTask(item, onDone, onAnswer, review);
   const scene = useMemo(() => shapeScene(item), [item]);
   const attack = attackOf(item);
   const [orientation, setOrientation] = useState<"horizontal" | "vertical">("horizontal");
@@ -78,6 +81,12 @@ export default function ArrangeShapeFallback({
     task.submit(result, Object.fromEntries(result.pairs.map((pair) => [pair.playerId, pair.at])));
   }
 
+  function show() {
+    if (task.checked) return;
+    const result = gradeShapeCells(item, cells);
+    task.show(result, Object.fromEntries(result.pairs.map((pair) => [pair.playerId, pair.at])));
+  }
+
   return (
     <div
       data-arrange-shape={JSON.stringify(driver)}
@@ -87,7 +96,7 @@ export default function ArrangeShapeFallback({
       className="flex w-full min-w-0 max-w-180 flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <p className="font-semibold text-body text-ink">{item.question}</p>
+        {review ? null : <p className="font-semibold text-body text-ink">{item.question}</p>}
         <p data-attack-line="" className="text-label text-ink-muted">
           {attackLine(attack, orientation)}
         </p>
@@ -141,16 +150,23 @@ export default function ArrangeShapeFallback({
           ))}
         </tbody>
       </table>
-      {task.checked ? null : (
+      {task.checked ? null : review ? (
+        <ReviewButtons checkLabel={CHECK_SHAPE} onCheck={check} onShow={show} />
+      ) : (
         <Button variant="primary" onClick={check} className="self-start">
           {CHECK_SHAPE}
         </Button>
       )}
       {task.checked && task.state.result ? (
-        <ShapeFeedback item={item} result={task.state.result} panelRef={task.panelRef} />
+        <ShapeFeedback
+          item={item}
+          result={task.state.result}
+          shown={task.state.shown}
+          panelRef={task.panelRef}
+        />
       ) : null}
       <p data-interaction-readout="" aria-live="polite" className="sr-only">
-        {spokenFeedback(item, task.state.result)}
+        {spokenFeedback(item, task.state.result, task.state.shown)}
       </p>
     </div>
   );

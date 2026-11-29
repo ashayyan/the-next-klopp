@@ -31,6 +31,8 @@ import { CheckIcon, CrossIcon } from "../../ui/icons/index.tsx";
 import { QUIZ_CORRECT, QUIZ_INCORRECT } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
 import { useAnswerTimer } from "../answerTimer.ts";
+import { ReviewButtons } from "../ReviewButtons.tsx";
+import { HERE_IS_THE_ANSWER } from "../reviewCopy.ts";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { TapPitchProps } from "../schemas.ts";
 import type { AnswerReport, InteractionComponentProps } from "../types.ts";
@@ -102,15 +104,27 @@ interface TaskState {
   result: TapResult | null;
   /** "Check answer" was pressed with nothing placed. */
   error: boolean;
+  /** Review mode: "Show the answer" was pressed, so nothing was graded right or wrong. */
+  shown?: boolean;
 }
 
-const START: TaskState = { answerState: "empty", tap: null, result: null, error: false };
+const START: TaskState = {
+  answerState: "empty",
+  tap: null,
+  result: null,
+  error: false,
+  shown: false,
+};
 
-/** What both versions hold: the answer state, the graded result, the panel focus and `onDone`. */
+/**
+ * What both versions hold: the answer state, the graded result, the panel focus and `onDone`. In
+ * review mode (`review`) the page owns "Next card", so `onDone` is never called.
+ */
 export function useTapTask(
   item: TapPitchItem,
   onDone: () => void,
   onAnswer?: (report: AnswerReport) => void,
+  review = false,
 ) {
   const [state, setState] = useState<TaskState>(START);
   const elapsed = useAnswerTimer();
@@ -123,7 +137,9 @@ export function useTapTask(
     if (!checked || called.current) return;
     called.current = true;
     // The first check is the answer (D-41): the spot, or the cell centre in the text version.
-    if (state.result) {
+    if (state.shown) {
+      onAnswer?.({ itemId: item.id, correct: false, shown: true, ms: elapsed() });
+    } else if (state.result) {
       onAnswer?.({
         itemId: item.id,
         correct: state.result.correct,
@@ -132,8 +148,8 @@ export function useTapTask(
         ms: elapsed(),
       });
     }
-    onDone();
-  }, [checked, onDone, onAnswer, state.result, item.id, elapsed]);
+    if (!review) onDone();
+  }, [checked, onDone, onAnswer, review, state.result, state.shown, item.id, elapsed]);
 
   useEffect(() => {
     if (checked) panelRef.current?.focus();
@@ -148,7 +164,7 @@ export function useTapTask(
       setState((s) =>
         s.answerState === "checked"
           ? s
-          : { answerState: "placed", tap: p, result: null, error: false },
+          : { answerState: "placed", tap: p, result: null, error: false, shown: false },
       );
     },
     /** "Check answer" on the main version. */
@@ -159,14 +175,31 @@ export function useTapTask(
         return;
       }
       const result = gradeTap(item, state.tap);
-      setState({ answerState: "checked", tap: state.tap, result, error: false });
+      setState({ answerState: "checked", tap: state.tap, result, error: false, shown: false });
+    },
+    /**
+     * Review mode: reveal the answer. A spot the learner already placed keeps its gap line; with
+     * nothing placed only the answer is drawn. Nothing is graded right or wrong.
+     */
+    show(result: TapResult | null = state.tap ? gradeTap(item, state.tap) : null) {
+      setState((s) =>
+        s.answerState === "checked"
+          ? s
+          : {
+              answerState: "checked",
+              tap: result ? result.at : s.tap,
+              result,
+              error: false,
+              shown: true,
+            },
+      );
     },
     /** A graded answer from the text version. */
     submit(result: TapResult) {
       setState((s) =>
         s.answerState === "checked"
           ? s
-          : { answerState: "checked", tap: result.at, result, error: false },
+          : { answerState: "checked", tap: result.at, result, error: false, shown: false },
       );
     },
     /** "Check answer" on the text version with a list still empty. */
@@ -298,7 +331,8 @@ export interface TapBoardProps {
 /** The legend entries on screen: before checking "Your answer", after it the rest that are drawn. */
 export function answerGlyphsOnScreen(state: TaskState): AnswerGlyphId[] {
   if (state.answerState !== "checked") return ["answer-yours"];
-  return state.result?.correct
+  if (!state.result) return state.tap ? ["answer-yours", "answer-key"] : ["answer-key"];
+  return state.result.correct
     ? ["answer-yours", "answer-key"]
     : ["answer-yours", "answer-key", "gap"];
 }
@@ -368,6 +402,7 @@ export function boardCaption(
   context: ContextFrame | null,
 ): string | null {
   if (state.answerState === "checked" && state.result) return describeGap(state.result, item);
+  if (state.answerState === "checked") return null;
   return context ? contextCaption(context.scene, context.t, item.phases) : null;
 }
 
@@ -375,35 +410,55 @@ export function boardCaption(
 export function TapFeedback({
   item,
   result,
+  shown = false,
   panelRef,
 }: {
   item: TapPitchItem;
-  result: TapResult;
+  /** Null only after "Show the answer" with nothing placed. */
+  result: TapResult | null;
+  /** Review mode, "Show the answer": the neutral line replaces the verdict. */
+  shown?: boolean;
   panelRef: Ref<HTMLDivElement>;
 }) {
-  const lines = feedbackLines(item, result);
+  const lines = result ? feedbackLines(item, result) : null;
   return (
     <div ref={panelRef} tabIndex={-1} data-tap-feedback="" className="focus:outline-none">
       <Surface level="panel" className="flex flex-col gap-2 rounded-md px-6 py-4">
-        <p data-quiz-feedback className="flex items-center gap-2 font-semibold text-label">
-          {result.correct ? (
-            <CheckIcon className="size-4 shrink-0" />
-          ) : (
-            <CrossIcon className="size-4 shrink-0" />
-          )}
-          <span>{lines.verdict}</span>
-        </p>
-        <p data-tap-gap="" className="text-body">
-          {lines.gap}
-        </p>
-        <p className="max-w-prose text-body">{lines.explanation}</p>
+        {shown ? (
+          <p data-quiz-result="shown" className="font-semibold text-body">
+            {HERE_IS_THE_ANSWER}
+          </p>
+        ) : result ? (
+          <p data-quiz-feedback className="flex items-center gap-2 font-semibold text-label">
+            {result.correct ? (
+              <CheckIcon className="size-4 shrink-0" />
+            ) : (
+              <CrossIcon className="size-4 shrink-0" />
+            )}
+            <span>{lines?.verdict}</span>
+          </p>
+        ) : null}
+        {lines ? (
+          <p data-tap-gap="" className="text-body">
+            {lines.gap}
+          </p>
+        ) : null}
+        <p className="max-w-prose text-body">{item.explanation}</p>
       </Surface>
     </div>
   );
 }
 
 /** The text the polite region speaks after checking: the panel's lines in one sentence run. */
-export function spokenFeedback(item: TapPitchItem, result: TapResult | null): string {
+export function spokenFeedback(
+  item: TapPitchItem,
+  result: TapResult | null,
+  shown = false,
+): string {
+  if (shown) {
+    const gap = result ? ` ${feedbackLines(item, result).gap}` : "";
+    return `${HERE_IS_THE_ANSWER}${gap} ${item.explanation}`;
+  }
   if (!result) return "";
   const lines = feedbackLines(item, result);
   return `${lines.verdict}. ${lines.gap} ${lines.explanation}`;
@@ -419,9 +474,11 @@ export default function TapPitch({
   quiz,
   onDone,
   onAnswer,
+  mode = "lesson",
 }: InteractionComponentProps<TapPitchProps>) {
   const item = findTapItem(props.itemId, quiz);
-  const task = useTapTask(item, onDone, onAnswer);
+  const review = mode === "review";
+  const task = useTapTask(item, onDone, onAnswer, review);
   const context = useContextFrame(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   // What the polite readout says: set when an answer settles (a tap, a drop, a run of arrows ends),
@@ -444,7 +501,7 @@ export default function TapPitch({
       className="flex w-full min-w-0 max-w-180 flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <p className="font-semibold text-body text-ink">{item.question}</p>
+        {review ? null : <p className="font-semibold text-body text-ink">{item.question}</p>}
         <p data-attack-line="" className="text-label text-ink-muted">
           {attackLine(attack, orientation)}
         </p>
@@ -470,7 +527,14 @@ export default function TapPitch({
           {PICK_A_SPOT}
         </p>
       ) : null}
-      {task.checked ? null : (
+      {task.checked ? null : review ? (
+        <ReviewButtons
+          checkLabel={CHECK_ANSWER}
+          onCheck={task.check}
+          onShow={() => task.show()}
+          describedBy={task.state.error ? errorId : undefined}
+        />
+      ) : (
         <Button
           variant="primary"
           onClick={task.check}
@@ -480,11 +544,16 @@ export default function TapPitch({
           {CHECK_ANSWER}
         </Button>
       )}
-      {task.checked && task.state.result ? (
-        <TapFeedback item={item} result={task.state.result} panelRef={task.panelRef} />
+      {task.checked ? (
+        <TapFeedback
+          item={item}
+          result={task.state.result}
+          shown={task.state.shown}
+          panelRef={task.panelRef}
+        />
       ) : null}
       <p data-interaction-readout="" aria-live="polite" className="sr-only">
-        {spokenFeedback(item, task.state.result)}
+        {spokenFeedback(item, task.state.result, task.state.shown)}
       </p>
     </div>
   );

@@ -18,13 +18,12 @@ import {
 } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
 import { useAnswerTimer } from "../answerTimer.ts";
+import { HERE_IS_THE_ANSWER, SHOW_ANSWER } from "../reviewCopy.ts";
 import type { QuizChoiceProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
 
 export const CHECK_ANSWER = "Check answer";
-/** Review mode only: reveals the answer and grades the card Again (D-26). */
-export const SHOW_ANSWER = "Show the answer";
-export const HERE_IS_THE_ANSWER = "Here is the answer.";
+export { HERE_IS_THE_ANSWER, SHOW_ANSWER };
 export const PICK_FIRST = "Pick an answer first.";
 
 export interface QuizState {

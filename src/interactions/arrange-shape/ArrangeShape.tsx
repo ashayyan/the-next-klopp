@@ -32,6 +32,8 @@ import { CheckIcon, CrossIcon } from "../../ui/icons/index.tsx";
 import { QUIZ_CORRECT, QUIZ_INCORRECT } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
 import { useAnswerTimer } from "../answerTimer.ts";
+import { ReviewButtons } from "../ReviewButtons.tsx";
+import { HERE_IS_THE_ANSWER } from "../reviewCopy.ts";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { ArrangeShapeProps } from "../schemas.ts";
 import { attackLine } from "../tap-pitch/TapPitch.tsx";
@@ -151,10 +153,19 @@ export function feedbackLines(
 }
 
 /** The text the polite region speaks after checking: the panel's lines in one run. */
-export function spokenFeedback(item: ArrangeShapeItem, result: ShapeResult | null): string {
+export function spokenFeedback(
+  item: ArrangeShapeItem,
+  result: ShapeResult | null,
+  shown = false,
+): string {
   if (!result) return "";
   const lines = feedbackLines(item, result);
-  return [`${lines.verdict}.`, lines.count, lines.note, lines.explanation]
+  return [
+    shown ? HERE_IS_THE_ANSWER : `${lines.verdict}.`,
+    lines.count,
+    lines.note,
+    lines.explanation,
+  ]
     .filter((part): part is string => part !== null)
     .join(" ");
 }
@@ -174,13 +185,19 @@ interface TaskState {
   result: ShapeResult | null;
   /** The disc picked up for tap then tap; null when none, and always null once checked. */
   selected: string | null;
+  /** Review mode: "Show the answer" was pressed, so nothing was graded right or wrong. */
+  shown?: boolean;
 }
 
-/** What both versions hold: the positions, the graded result, the panel focus and `onDone`. */
+/**
+ * What both versions hold: the positions, the graded result, the panel focus and `onDone`. In
+ * review mode (`review`) the page owns "Next card", so `onDone` is never called.
+ */
 export function useShapeTask(
   item: ArrangeShapeItem,
   onDone: () => void,
   onAnswer?: (report: AnswerReport) => void,
+  review = false,
 ) {
   const elapsed = useAnswerTimer();
   const [state, setState] = useState<TaskState>(() => ({
@@ -198,7 +215,9 @@ export function useShapeTask(
     if (!checked || called.current) return;
     called.current = true;
     // The first check is the answer (D-41): one gap in metres per player and where each disc stood.
-    if (state.result) {
+    if (state.shown) {
+      onAnswer?.({ itemId: item.id, correct: false, shown: true, ms: elapsed() });
+    } else if (state.result) {
       const errorsM = state.result.pairs.map((pair) => pair.distance);
       onAnswer?.({
         itemId: item.id,
@@ -213,8 +232,8 @@ export function useShapeTask(
         ms: elapsed(),
       });
     }
-    onDone();
-  }, [checked, onDone, onAnswer, state.result, item.id, elapsed]);
+    if (!review) onDone();
+  }, [checked, onDone, onAnswer, review, state.result, state.shown, item.id, elapsed]);
 
   useEffect(() => {
     if (checked) panelRef.current?.focus();
@@ -248,6 +267,23 @@ export function useShapeTask(
               positions: s.positions,
               result: gradeShape(item, s.positions),
               selected: null,
+            },
+      );
+    },
+    /**
+     * Review mode: reveal the answer over the discs where they stand (or the graded cells of the text
+     * version). The gap lines are drawn; nothing is graded right or wrong.
+     */
+    show(result?: ShapeResult, positions?: Record<string, Pt>) {
+      setState((s) =>
+        s.answerState === "checked"
+          ? s
+          : {
+              answerState: "checked",
+              positions: positions ?? s.positions,
+              result: result ?? gradeShape(item, s.positions),
+              selected: null,
+              shown: true,
             },
       );
     },
@@ -371,10 +407,13 @@ export function ShapeBoard({
 export function ShapeFeedback({
   item,
   result,
+  shown = false,
   panelRef,
 }: {
   item: ArrangeShapeItem;
   result: ShapeResult;
+  /** Review mode, "Show the answer": the neutral line replaces the verdict. */
+  shown?: boolean;
   panelRef: Ref<HTMLDivElement>;
 }) {
   const lines = feedbackLines(item, result);
@@ -382,14 +421,20 @@ export function ShapeFeedback({
   return (
     <div ref={panelRef} tabIndex={-1} data-shape-feedback="" className="focus:outline-none">
       <Surface level="panel" className="flex flex-col gap-2 rounded-md px-6 py-4">
-        <p data-quiz-feedback className="flex items-center gap-2 font-semibold text-label">
-          {result.correct ? (
-            <CheckIcon className="size-4 shrink-0" />
-          ) : (
-            <CrossIcon className="size-4 shrink-0" />
-          )}
-          <span>{lines.verdict}</span>
-        </p>
+        {shown ? (
+          <p data-quiz-result="shown" className="font-semibold text-body">
+            {HERE_IS_THE_ANSWER}
+          </p>
+        ) : (
+          <p data-quiz-feedback className="flex items-center gap-2 font-semibold text-label">
+            {result.correct ? (
+              <CheckIcon className="size-4 shrink-0" />
+            ) : (
+              <CrossIcon className="size-4 shrink-0" />
+            )}
+            <span>{lines.verdict}</span>
+          </p>
+        )}
         <p data-shape-count="" className="text-body">
           {lines.count}
         </p>
@@ -417,9 +462,11 @@ export default function ArrangeShape({
   quiz,
   onDone,
   onAnswer,
+  mode = "lesson",
 }: InteractionComponentProps<ArrangeShapeProps>) {
   const item = findShapeItem(props.itemId, quiz);
-  const task = useShapeTask(item, onDone, onAnswer);
+  const review = mode === "review";
+  const task = useShapeTask(item, onDone, onAnswer, review);
   const scene = useMemo(() => shapeScene(item), [item]);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   const driver = driverOf(task.state);
@@ -450,7 +497,7 @@ export default function ArrangeShape({
       className="flex w-full min-w-0 max-w-180 flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <p className="font-semibold text-body text-ink">{item.question}</p>
+        {review ? null : <p className="font-semibold text-body text-ink">{item.question}</p>}
         <p data-attack-line="" className="text-label text-ink-muted">
           {attackLine(attack, orientation)}
         </p>
@@ -473,16 +520,23 @@ export default function ArrangeShape({
         extraGlyphs={task.checked ? undefined : ["highlight"]}
         answerGlyphs={answerGlyphsOnScreen(task.state.result)}
       />
-      {task.checked ? null : (
+      {task.checked ? null : review ? (
+        <ReviewButtons checkLabel={CHECK_SHAPE} onCheck={task.check} onShow={() => task.show()} />
+      ) : (
         <Button variant="primary" onClick={task.check} className="self-start">
           {CHECK_SHAPE}
         </Button>
       )}
       {task.checked && task.state.result ? (
-        <ShapeFeedback item={item} result={task.state.result} panelRef={task.panelRef} />
+        <ShapeFeedback
+          item={item}
+          result={task.state.result}
+          shown={task.state.shown}
+          panelRef={task.panelRef}
+        />
       ) : null}
       <p data-interaction-readout="" aria-live="polite" className="sr-only">
-        {spokenFeedback(item, task.state.result)}
+        {spokenFeedback(item, task.state.result, task.state.shown)}
       </p>
     </div>
   );

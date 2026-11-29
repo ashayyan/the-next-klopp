@@ -14,6 +14,7 @@ import {
   quizOptionClassName,
 } from "../../ui/lesson/QuizOption.tsx";
 import { Select } from "../../ui/Select.tsx";
+import { ReviewButtons } from "../ReviewButtons.tsx";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { TapPitchProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
@@ -43,9 +44,11 @@ export default function TapPitchFallback({
   quiz,
   onDone,
   onAnswer,
+  mode = "lesson",
 }: InteractionComponentProps<TapPitchProps>) {
   const item = findTapItem(props.itemId, quiz);
-  const task = useTapTask(item, onDone, onAnswer);
+  const review = mode === "review";
+  const task = useTapTask(item, onDone, onAnswer, review);
   const context = useContextFrame(item);
   const attack = attackOf(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
@@ -69,15 +72,20 @@ export default function TapPitchFallback({
     ? driverOf(task.state, t)
     : { answerState: complete ? ("placed" as const) : ("empty" as const), tap: pendingTap, t };
 
-  function check() {
-    if (task.checked) return;
-    const result = zones
+  /** The graded choice so far, or null while the list is still incomplete. */
+  function gradedChoice() {
+    return zones
       ? zoneId === null
         ? null
         : gradeZone(item, zoneId)
       : cell
         ? gradeCell(item, cell)
         : null;
+  }
+
+  function check() {
+    if (task.checked) return;
+    const result = gradedChoice();
     if (result) task.submit(result);
     else task.fail();
   }
@@ -91,7 +99,7 @@ export default function TapPitchFallback({
       className="flex w-full min-w-0 max-w-180 flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <p className="font-semibold text-body text-ink">{item.question}</p>
+        {review ? null : <p className="font-semibold text-body text-ink">{item.question}</p>}
         <p data-attack-line="" className="text-label text-ink-muted">
           {attackLine(attack, orientation)}
         </p>
@@ -159,7 +167,14 @@ export default function TapPitchFallback({
           {zones ? PICK_A_ZONE : PICK_AREA_AND_SIDE}
         </p>
       ) : null}
-      {task.checked ? null : (
+      {task.checked ? null : review ? (
+        <ReviewButtons
+          checkLabel={CHECK_ANSWER}
+          onCheck={check}
+          onShow={() => task.show(gradedChoice())}
+          describedBy={task.state.error ? errorId : undefined}
+        />
+      ) : (
         <Button
           variant="primary"
           onClick={check}
@@ -169,11 +184,16 @@ export default function TapPitchFallback({
           {CHECK_ANSWER}
         </Button>
       )}
-      {task.checked && task.state.result ? (
-        <TapFeedback item={item} result={task.state.result} panelRef={task.panelRef} />
+      {task.checked ? (
+        <TapFeedback
+          item={item}
+          result={task.state.result}
+          shown={task.state.shown}
+          panelRef={task.panelRef}
+        />
       ) : null}
       <p data-interaction-readout="" aria-live="polite" className="sr-only">
-        {spokenFeedback(item, task.state.result)}
+        {spokenFeedback(item, task.state.result, task.state.shown)}
       </p>
     </div>
   );
