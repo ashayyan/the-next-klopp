@@ -14,6 +14,7 @@ import { dataRules } from "./data.ts";
 import { glossaryRules } from "./glossary.ts";
 import { idsRules } from "./ids.ts";
 import { interactionsRules } from "./interactions.ts";
+import { lockInRules } from "./lock-in.ts";
 import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
 import { prereqRules } from "./prereq.ts";
@@ -129,6 +130,7 @@ export const RULES: readonly RuleEntry[] = [
   ...dataRules,
   ...numbersRules,
   ...interactionsRules,
+  ...lockInRules,
   ...glossaryRules,
 ];
 
