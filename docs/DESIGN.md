@@ -927,6 +927,21 @@ The registry (`src/pitch/glyphs/registry.ts`) is the learner's notation vocabula
 
 Event glyphs follow the clock: an event appears once `t` reaches its time, the current event is at full opacity and earlier ones at 0.4. A disc carries the shirt number, else the entity's label. The legend description names which one the scene shows, read from the scene data, never typed by hand (`discTextKinds` in `src/pitch/legend/glyphIds.ts`): a number is a "shirt number", a label on an entity with a `role` is a "position code" (GK, CB, ST on the City shapes), a label on a named entity without a role is "player initials" (EM, KD, LS on the Wyscout goal), and any other label is a "short label". A side that mixes kinds lists them joined by "or".
 
+### Answer notation
+
+The learner's answers on a pitch use four more glyph words (ADR 0014). They come from an interaction's answer state, not from scene data, so they live in their own registry (`src/pitch/glyphs/answerRegistry.ts`), not in the scene table above, and the legend lists each only when it is drawn. Every glyph renders `data-glyph="<id>"`. One meaning per colour, and the shape carries the meaning too: `--answer-yours` is the ink ring, `--answer-key` is the only green on the pitch, and accent never appears on the pitch.
+
+| Id | Legend label | Drawing |
+|----|--------------|---------|
+| `answer-yours` | Your answer | Tap: a hollow ring the size of a player disc, 2 px solid `--answer-yours`, a centre cross (8 px across, 1.5 px) and a 2 px `--pitch-surface` halo. Placed discs: a 2 px solid `--answer-yours` ring at disc radius plus 4 px. Before any answer, a dashed ring marks the keyboard handle |
+| `answer-key` | The answer | A point: a filled diamond 14 px across in `--answer-key` with a 2 px `--pitch-surface` outline; once revealed, its tolerance is a 1 px dashed `--answer-key` circle. A zone: the polygon filled with `--answer-key` at 0.25 opacity and a 2 px solid `--answer-key` edge (a plain zone is yellow and dashed, so the two never read alike) |
+| `gap` | Gap to the answer | A 1 px solid `--answer-yours` straight line from your answer to its matched answer, drawn only when the gap is over the tolerance. No arrowhead, thinner than every event line (2 px), so it never reads as a pass, run or carry |
+| `callout` | Callout | A numbered balloon: 20 px circle, `--label-bg` fill, 1.5 px `--label-border` edge, the number in glyph text and `--ink`, a 1 px `--label-border` leader to its target. At most three per screen, placed in the sequence-badge order (`placeCallouts`), clear of every disc, answer glyph and earlier balloon with a 2 px gap |
+
+- A screen that shows `answer-yours` shows no `highlight` glyph (both are ink rings; the dashed highlight would compete). A screen shows either sequence badges or callouts, never both.
+- Callouts always come with a numbered text list under the visual at every width, so the numbers never depend on seeing the pitch.
+- Before checking, the legend lists the scene glyphs plus "Your answer"; after checking it adds "The answer", "Gap to the answer" and "Callout" when they are drawn.
+
 ### Sizing
 
 Glyph sizes are screen pixels converted to metres with the live pixels-per-metre and clamped, so a glyph stays legible at 320 px and does not balloon at 1440 px. Positions stay exact metres. Lines use `vector-effect: non-scaling-stroke`.

@@ -14,7 +14,15 @@ import { parseScene } from "../../scene/validate.ts";
 import { Pitch } from "../Pitch.tsx";
 import { canonicalToScreen, makeView, type Orientation } from "../view.ts";
 import { discDiameter } from "./glyphSize.ts";
-import { type Box, boxesIntersect, chipSizePx, placeBadge, placeChip } from "./placement.ts";
+import {
+  type Box,
+  boxesIntersect,
+  CALLOUT_SIZE_PX,
+  chipSizePx,
+  placeBadge,
+  placeCallouts,
+  placeChip,
+} from "./placement.ts";
 import { SceneLayer } from "./SceneLayer.tsx";
 
 const root = join(import.meta.dirname, "..", "..", "..");
@@ -256,5 +264,123 @@ describe("player disc size", () => {
     expect(px(10)).toBeCloseTo(22, 9); // 2.0 m = 20 px, still under 22
     expect(px(12)).toBeCloseTo(24, 9); // 2.0 m = 24 px, inside the band
     expect(px(20)).toBeCloseTo(28, 9); // 2.0 m = 40 px, capped
+  });
+});
+
+describe("numbered callouts (D-47)", () => {
+  // A crowd: a bunch of discs near the targets, so the first side is often taken.
+  const discs = [
+    { x: 50, y: 34 },
+    { x: 53, y: 34 },
+    { x: 50, y: 37 },
+    { x: 47, y: 33 },
+    { x: 53, y: 31 },
+    { x: 56, y: 36 },
+  ];
+  const glyphs = [{ x: 50, y: 31 }];
+  const targets = [
+    { at: { x: 50, y: 34 }, toward: { x: 60, y: 34 } },
+    { at: { x: 53, y: 34 } },
+    { at: { x: 56, y: 36 }, toward: { x: 56, y: 20 } },
+  ];
+
+  for (const [name, orientation, cssWidth] of [
+    ["horizontal 840", "horizontal", 840],
+    ["vertical 343 (phone)", "vertical", 343],
+  ] as [string, Orientation, number][]) {
+    it(`three targets get three balloons clear of every disc, answer glyph and each other at ${name}`, () => {
+      const view = viewFor(orientation, cssWidth);
+      const placed = placeCallouts({ targets, discs, glyphs, view });
+      expect(placed.map((p) => p.n)).toEqual([1, 2, 3]);
+      const discPx = discDiameter(view.pxPerMetre) * view.pxPerMetre;
+      const gap = 2 - 1e-3;
+      const inflate = (b: Box, by: number): Box => ({
+        x: b.x - by,
+        y: b.y - by,
+        w: b.w + 2 * by,
+        h: b.h + 2 * by,
+      });
+      const balloons = placed.map((p) => centred(canonicalToScreen(view, p.at), CALLOUT_SIZE_PX));
+      for (const [i, balloon] of balloons.entries()) {
+        const padded = inflate(balloon, gap);
+        for (const d of discs) {
+          expect(
+            boxesIntersect(padded, centred(canonicalToScreen(view, d), discPx)),
+            `balloon ${i + 1} meets a disc`,
+          ).toBe(false);
+        }
+        for (const g of glyphs) {
+          expect(
+            boxesIntersect(padded, centred(canonicalToScreen(view, g), discPx)),
+            `balloon ${i + 1} meets an answer glyph`,
+          ).toBe(false);
+        }
+        for (const [j, other] of balloons.entries()) {
+          if (j !== i)
+            expect(boxesIntersect(padded, other), `balloons ${i + 1} and ${j + 1}`).toBe(false);
+        }
+        expect(balloon.x).toBeGreaterThanOrEqual(0);
+        expect(balloon.y).toBeGreaterThanOrEqual(0);
+        expect(balloon.x + balloon.w).toBeLessThanOrEqual(view.cssWidth);
+        expect(balloon.y + balloon.h).toBeLessThanOrEqual(view.cssHeight);
+      }
+    });
+  }
+
+  it("places a lone callout disc radius + 12 px from its target, left of the direction of travel", () => {
+    const view = viewFor("horizontal", 840);
+    const target = { x: 50, y: 34 };
+    const [one] = placeCallouts({
+      targets: [{ at: target, toward: { x: 60, y: 34 } }],
+      discs: [target],
+      glyphs: [],
+      view,
+    });
+    const a = canonicalToScreen(view, target);
+    const b = canonicalToScreen(view, one?.at as { x: number; y: number });
+    const radius = (discDiameter(view.pxPerMetre) * view.pxPerMetre) / 2;
+    expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(radius + 12, 6);
+    expect(b.y).toBeLessThan(a.y);
+    expect(b.x).toBeCloseTo(a.x, 6);
+    expect(one?.target).toEqual(target);
+  });
+
+  it("with no direction given, travel is up the screen, so the first balloon goes to its left", () => {
+    const view = viewFor("horizontal", 840);
+    const [one] = placeCallouts({
+      targets: [{ at: { x: 50, y: 34 } }],
+      discs: [],
+      glyphs: [],
+      view,
+    });
+    const a = canonicalToScreen(view, { x: 50, y: 34 });
+    const b = canonicalToScreen(view, one?.at as { x: number; y: number });
+    expect(b.x).toBeLessThan(a.x);
+    expect(b.y).toBeCloseTo(a.y, 6);
+  });
+
+  it("ignores a fourth target", () => {
+    const view = viewFor("horizontal", 840);
+    const four = [...targets, { at: { x: 70, y: 20 } }];
+    const placed = placeCallouts({ targets: four, discs, glyphs, view });
+    expect(placed).toHaveLength(3);
+    expect(placed.map((p) => p.target)).toEqual(targets.map((t) => t.at));
+  });
+
+  it("moves to the next side when the left of travel is taken by an earlier balloon", () => {
+    const view = viewFor("horizontal", 840);
+    const at = { x: 50, y: 34 };
+    const [first, second] = placeCallouts({
+      targets: [
+        { at, toward: { x: 60, y: 34 } },
+        { at, toward: { x: 60, y: 34 } },
+      ],
+      discs: [],
+      glyphs: [],
+      view,
+    });
+    const a = canonicalToScreen(view, at);
+    expect(canonicalToScreen(view, first?.at as { x: number; y: number }).y).toBeLessThan(a.y);
+    expect(canonicalToScreen(view, second?.at as { x: number; y: number }).y).toBeGreaterThan(a.y);
   });
 });

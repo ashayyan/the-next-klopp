@@ -6,6 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ANSWER_GLYPH_IDS } from "../../src/pitch/glyphs/answerRegistry.ts";
 import { GLYPH_IDS } from "../../src/pitch/glyphs/registry.ts";
 import { CHECKS } from "../review/lib.ts";
 import { TASTE_IGNORE_REASON, TASTE_IGNORED } from "../review/taste.ts";
@@ -394,12 +395,24 @@ describe("section 1: principles and anti-slop rules", () => {
 describe("section 4: Pitch Standard", () => {
   const s4 = section(4);
 
-  it("has one registry table row per glyph id, in registry order", () => {
-    const rows = s4
+  const idsIn = (text: string): string[] =>
+    text
       .split("\n")
       .map((l) => /^\| `([a-z-]+)` \|/.exec(l)?.[1])
       .filter((id): id is string => id !== undefined);
-    expect(rows).toEqual([...GLYPH_IDS]);
+  const answerAt = s4.indexOf("### Answer notation");
+  const sizingAt = s4.indexOf("### Sizing");
+
+  it("has one registry table row per glyph id, in registry order", () => {
+    // The scene glyph table ends where the answer notation table starts (ADR 0014).
+    expect(answerAt).toBeGreaterThan(0);
+    expect(idsIn(s4.slice(0, answerAt))).toEqual([...GLYPH_IDS]);
+  });
+
+  it("has one answer notation row per answer glyph id, in registry order (ADR 0014)", () => {
+    expect(sizingAt).toBeGreaterThan(answerAt);
+    expect(idsIn(s4.slice(answerAt, sizingAt))).toEqual([...ANSWER_GLYPH_IDS]);
+    expect(idsIn(s4.slice(sizingAt))).toEqual([]);
   });
 
   it("states the disc sizing, legend and placement rules and links ADR 0009", () => {

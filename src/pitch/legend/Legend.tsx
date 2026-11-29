@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import type { Scene } from "../../scene/schema.ts";
+import { type AnswerGlyphId, answerGlyphsFor } from "../glyphs/answerRegistry.ts";
 import { GLYPHS, type GlyphEntry, type GlyphId } from "../glyphs/registry.ts";
 import { describeDiscText, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
 
@@ -10,6 +11,11 @@ export interface LegendProps {
   density: boolean;
   /** Glyph ids drawn outside the scene (dev overlays such as the probe point). */
   extraGlyphs?: readonly GlyphId[];
+  /**
+   * Answer notation ids drawn on the pitch (ADR 0014), listed after the scene entries in the order
+   * of the answer registry. Only the ids given are listed.
+   */
+  answerGlyphs?: readonly AnswerGlyphId[];
   /** Legend state on first render. Default expanded at every width. */
   initialExpanded?: boolean;
   /** Sticks to the top of its column from 1024 px. Default true (the /dev/pitch side column). */
@@ -46,6 +52,7 @@ export function Legend({
   scene,
   density,
   extraGlyphs = [],
+  answerGlyphs = [],
   initialExpanded = true,
   sticky = true,
   columnsClassName = DEFAULT_COLUMNS,
@@ -57,7 +64,25 @@ export function Legend({
     ...(scene ? glyphIdsForScene(scene, { density }) : []),
     ...extraGlyphs,
   ];
-  const entries = GLYPHS.filter((g) => ids.includes(g.id));
+  const sceneEntries = GLYPHS.filter((g) => ids.includes(g.id));
+  const answerEntries = answerGlyphsFor(answerGlyphs);
+  const entries: readonly {
+    id: string;
+    label: string;
+    description: string;
+    sample: GlyphEntry["sample"];
+    /** The disc text a player swatch shows; answer entries have none. */
+    text: string | null | undefined;
+  }[] = [
+    ...sceneEntries.map((entry) => ({
+      id: entry.id,
+      label: labelFor(entry, scene),
+      description: descriptionFor(entry, scene),
+      sample: entry.sample,
+      text: sampleDiscText(scene, entry.id),
+    })),
+    ...answerEntries.map((entry) => ({ ...entry, text: null })),
+  ];
 
   return (
     <section
@@ -100,11 +125,11 @@ export function Legend({
                 data-legend-entry={entry.id}
                 className="flex min-w-0 items-center gap-1 text-sm leading-snug"
               >
-                <Sample text={sampleDiscText(scene, entry.id)} />
+                <Sample text={entry.text} />
                 <span className="min-w-0">
-                  <span className="text-ink">{labelFor(entry, scene)}</span>
+                  <span className="text-ink">{entry.label}</span>
                   {expanded ? (
-                    <span className="block text-ink-muted">{descriptionFor(entry, scene)}</span>
+                    <span className="block text-ink-muted">{entry.description}</span>
                   ) : null}
                 </span>
               </li>
