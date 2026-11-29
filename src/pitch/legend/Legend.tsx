@@ -16,12 +16,24 @@ export interface LegendProps {
    * of the answer registry. Only the ids given are listed.
    */
   answerGlyphs?: readonly AnswerGlyphId[];
-  /** Legend state on first render. Default expanded at every width. */
+  /**
+   * Legend state on first render. Default: expanded from 768 px and collapsed under it, so a phone
+   * keeps the pitch and the task in view; the collapsed legend still names every swatch.
+   */
   initialExpanded?: boolean;
   /** Sticks to the top of its column from 1024 px. Default true (the /dev/pitch side column). */
   sticky?: boolean;
   /** Grid classes for the expanded list. Default: 1 column, 2 from 600 px, 1 again from 1024 px. */
   columnsClassName?: string;
+}
+
+/** Under this width (px) the legend starts collapsed (06-UI review fix 2). */
+export const LEGEND_COLLAPSE_BELOW_PX = 768;
+
+/** Expanded from 768 px; expanded too where the width cannot be asked (no matchMedia). */
+function defaultExpanded(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  return window.matchMedia(`(min-width: ${LEGEND_COLLAPSE_BELOW_PX}px)`).matches;
 }
 
 const DEFAULT_COLUMNS = "grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-1";
@@ -53,13 +65,13 @@ export function Legend({
   density,
   extraGlyphs = [],
   answerGlyphs = [],
-  initialExpanded = true,
+  initialExpanded,
   sticky = true,
   columnsClassName = DEFAULT_COLUMNS,
 }: LegendProps) {
   const headingId = useId();
   const listId = useId();
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [expanded, setExpanded] = useState(() => initialExpanded ?? defaultExpanded());
   const ids: readonly GlyphId[] = [
     ...(scene ? glyphIdsForScene(scene, { density }) : []),
     ...extraGlyphs,

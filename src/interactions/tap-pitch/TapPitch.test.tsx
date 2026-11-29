@@ -122,10 +122,22 @@ describe("before any answer (main version)", () => {
     expect(html).toContain("Your team attacks towards");
   });
 
-  it("lists only Your answer in the legend", () => {
-    expect(html).toContain("Your answer");
+  it("lists no answer notation in the legend before a tap or placement (ADR 0014)", () => {
+    expect(html).not.toContain('data-legend-entry="answer-yours"');
     expect(html).not.toContain("The answer");
     expect(html).not.toContain("Gap to the answer");
+    const empty = { answerState: "empty", tap: null, result: null, error: false } as const;
+    expect(answerGlyphsOnScreen(empty)).toEqual([]);
+  });
+
+  it("lists Your answer once a spot is placed, and still not the answer", () => {
+    const placed = {
+      answerState: "placed",
+      tap: { x: 40, y: 20 },
+      result: null,
+      error: false,
+    } as const;
+    expect(answerGlyphsOnScreen(placed)).toEqual(["answer-yours"]);
   });
 
   it("keeps the driver value on the root", () => {

@@ -347,9 +347,12 @@ export interface TapBoardProps {
   onOrientation?: (o: Orientation) => void;
 }
 
-/** The legend entries on screen: before checking "Your answer", after it the rest that are drawn. */
+/**
+ * The legend entries on screen: nothing before a tap or placement (the unplaced handle is a dashed
+ * outline, not an answer), then "Your answer", and after checking the rest that are drawn.
+ */
 export function answerGlyphsOnScreen(state: TaskState): AnswerGlyphId[] {
-  if (state.answerState !== "checked") return ["answer-yours"];
+  if (state.answerState !== "checked") return state.tap ? ["answer-yours"] : [];
   if (!state.result) return state.tap ? ["answer-yours", "answer-key"] : ["answer-key"];
   return state.result.correct
     ? ["answer-yours", "answer-key"]
