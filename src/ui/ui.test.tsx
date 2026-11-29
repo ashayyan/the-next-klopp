@@ -484,6 +484,28 @@ describe("GlossaryCard", () => {
     );
     expect(html).toContain('data-glossary-card="Half-space"');
   });
+
+  it("shows one source line per source, linking the title in a new tab", () => {
+    const html = renderToStaticMarkup(
+      <GlossaryCard
+        term="Back four"
+        definition="Four defenders in a line."
+        sources={[
+          { publisher: "The IFAB", title: "Laws of the Game", url: "https://example.org/laws" },
+          { publisher: "Coaches' Voice", title: "Formations", url: "https://example.org/f" },
+        ]}
+      />,
+    );
+    expect(html.match(/data-glossary-source/g)).toHaveLength(2);
+    expect(html).toContain("Source: The IFAB, “");
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('aria-label="Laws of the Game (opens in a new tab)"');
+  });
+
+  it("draws no visual slot for an entry without a visual", () => {
+    const html = renderToStaticMarkup(<GlossaryCard term="Goal line" definition="The line." />);
+    expect(html).not.toContain("data-glossary-visual");
+  });
 });
 
 describe("QuizOption", () => {

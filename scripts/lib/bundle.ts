@@ -63,6 +63,8 @@ export const DEV_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
     marker: "is registered. Add it to src/interactions/registry.ts",
     source: "src/content/runtime/InteractionSlot.tsx",
   },
+  // The dev-only chip beside words whose glossary id does not resolve (06-05).
+  { marker: "Glossary term missing", source: "src/content/mdx/Term.tsx" },
   // DirectionScope imports docs/DESIGN.md?raw; its first section heading marks the whole file.
   { marker: "## 1. Principles and anti-slop rules", source: "docs/DESIGN.md" },
 ];

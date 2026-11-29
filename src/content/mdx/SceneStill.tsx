@@ -48,17 +48,25 @@ export interface SceneStillProps {
    * renders right under the source line.
    */
   placeLegend?: (legend: ReactNode) => ReactNode;
+  /** Draw the frame at this time (seconds) instead of the first or last frame (a glossary card). */
+  t?: number;
+  /**
+   * A small still for a glossary card (06-05): horizontal pitch measured from 240 px, one-column
+   * legend, collapsed so the pitch stays small but is never without its key.
+   */
+  compact?: boolean;
 }
 
-export function SceneStill({ scene, at, placeLegend }: SceneStillProps) {
-  const [stageRef, width] = useStageWidth(720);
-  const t = stillTime(scene, at);
+export function SceneStill({ scene, at, placeLegend, t: frameTime, compact }: SceneStillProps) {
+  const [stageRef, width] = useStageWidth(compact ? 240 : 720);
+  const t = frameTime ?? stillTime(scene, at);
   const legend = (
     <Legend
       scene={scene}
       density={false}
       sticky={false}
-      columnsClassName="grid-cols-1 md:grid-cols-2 xl:grid-cols-1"
+      initialExpanded={!compact}
+      columnsClassName={compact ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 xl:grid-cols-1"}
     />
   );
   return (
@@ -67,7 +75,8 @@ export function SceneStill({ scene, at, placeLegend }: SceneStillProps) {
         <Pitch
           title={scene.label}
           desc={describeScene(scene)}
-          orientation={autoOrientation(width)}
+          orientation={compact ? "horizontal" : autoOrientation(width)}
+          initialCssWidth={compact ? 240 : undefined}
           length={scene.pitch.length}
           width={scene.pitch.width}
         >
