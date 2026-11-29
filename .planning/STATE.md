@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 9
+current_plan: 10
 status: executing
-stopped_at: Completed 07-08-PLAN.md
-last_updated: "2026-11-29T21:47:19.632Z"
+stopped_at: Completed 07-09-PLAN.md
+last_updated: "2026-11-29T22:13:49.524Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: b57879b04b7c5ba1bca04648ec79e8ebed4789e9
+state_head: 646756e99b05af68a2efe35019b77b7fa650509b
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 103
+  completed_plans: 104
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 9
+Current Plan: 10
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -156,6 +156,7 @@ Progress: [████████░░] 75%
 | Phase 07 P06 | 40min | 2 tasks | 24 files |
 | Phase 7 P07 | 70min | 3 tasks | 15 files |
 | Phase 07 P08 | 25 min | 3 tasks | 23 files |
+| Phase 07 P09 | 25 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -333,6 +334,9 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-07: golden see screens use SizeStill, not the pitch-size interaction, because a Rule card plus an interaction on one screen fails the walker axe pass (chip popover re-opens on focus and covers the Rule link); the reveal restates the Law 1 ranges in a Fact
 - [Phase 7]: 07-07: ConnectRow is a block flow component linking only to shipped included lessons, else Coming next (badge is data-claim-meta); unknown concept ids are an unknown-ids problem
 - [Phase 07]: 07-08: PFSA card lists all eight placement.json courses; override error line is not danger-coloured (D-21); Known/Shaky/New marks use data-seq-4 with a palette gate row
+- [Phase 07]: 07-09: Opus verifier re-fetched every cited page and judged each placement claim itself; 25 of 25 supported, placement shipped
+- [Phase 07]: 07-09: half-space tap answer line says half-spaces have no fixed lines and names the lesson's edges from Law 1
+- [Phase 07]: 07-09: PFSA terms forbid robots and copying (automated_access and derivative no); future re-checks by hand in a browser
 
 ### Pending Todos
 
@@ -363,6 +367,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T21:47:18.705Z
-Stopped at: Completed 07-08-PLAN.md
+Last session: 2026-11-29T22:13:48.426Z
+Stopped at: Completed 07-09-PLAN.md
 Resume file: None
