@@ -26,7 +26,7 @@
     {
       "number": "5",
       "name": "Content Engine, App Shell & Deploy",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "6",
@@ -46,8 +46,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 5 of 8 · 50% · ready to verify"
+    "label": "Advance to the next step (plan phase 6)",
+    "reason": "Phase 6 of 8 — needs a plan"
   },
-  "updated_at": "2026-11-28T22:17:47.792Z"
+  "updated_at": "2026-11-29T00:38:54.665Z"
 }

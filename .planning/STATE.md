@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 5
-current_phase_name: Content Engine, App Shell & Deploy
-status: verifying
-stopped_at: Completed 05-20-PLAN.md
-last_updated: "2026-11-28T22:17:53.982Z"
-last_activity: 2026-11-28
-last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: c3377e72792149771dfca2b7dbc1bc649b8f8b93
+current_phase: 6
+current_phase_name: Learner Experience & Progress
+status: planning
+stopped_at: Phase 5 complete, ready to plan Phase 6
+last_updated: "2026-11-29T00:38:54.619Z"
+last_activity: 2026-11-29
+last_activity_desc: Phase 5 complete, transitioned to Phase 6
+state_head: 0063c8c6f7467cb8a819084b16bc1009b56c0e98
 progress:
   total_phases: 8
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 78
   completed_plans: 78
-  percent: 50
+  percent: 63
 ---
 
 # Project State
@@ -27,17 +27,17 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 5 (Content Engine, App Shell & Deploy) — EXECUTING
-Plan: 20 of 20
-Status: Phase complete — ready for verification
-Last activity: 2026-11-28 — Completed 05-01 (MDX lessons through virtual:tnk-lessons, /learn/:lessonId, fixtures build)
+Phase: 6 — Learner Experience & Progress
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
-Progress: [█████░░░░░] 50%
+Progress: [██████░░░░] 63%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 58
+- Total plans completed: 78
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -49,6 +49,7 @@ Progress: [█████░░░░░] 50%
 | 1 | 9 | - | - |
 | 3 | 11 | - | - |
 | 4 | 17 | - | - |
+| 5 | 20 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -285,5 +286,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-11-28T22:17:53.336Z
-Stopped at: Completed 05-20-PLAN.md
+Stopped at: Phase 5 complete, ready to plan Phase 6
 Resume file: None
