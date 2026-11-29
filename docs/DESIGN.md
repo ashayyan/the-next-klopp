@@ -161,10 +161,10 @@ The pitch is one flat fill: no grass stripes, no gradient, no texture and no sha
 | floodlit dark | 24.4 protan / 27.4 | 9.1 deutan / 18.6 | 12.7 | PASS | 9.1 deutan / 18.6 |
 | floodlit light | 21.9 protan / 31.2 | 11.0 deutan / 18.7 | 13.5 | PASS | 10.4 protan / 17.0 |
 
-| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | accent-ink / accent hover | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill | answer-key / pitch surface | corner-handle edge (highlight) / pitch surface |
-|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| floodlit dark | 15.6 | 12.7 | 7.6 | 6.2 | 9.9 | 12.1 | 9.9 | 4.2 | 3.4 | 7.4 | 1.23 | 4.1 | 4.6 | 5.0 | 4.8 | 5.8 | 11.1 | 15.6 | 5.4 | 13.3 |
-| floodlit light | 16.2 | 13.3 | 6.6 | 5.4 | 5.7 | 7.8 | 5.2 | 4.1 | 3.3 | 6.0 | 1.22 | 3.9 | 3.5 | 4.4 | 3.3 | 5.2 | 17.7 | 17.7 | 3.3 | 15.2 |
+| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | accent-ink / accent hover | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill | answer-key / pitch surface | corner-handle edge (highlight) / pitch surface | data-seq-4 / page |
+|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| floodlit dark | 15.6 | 12.7 | 7.6 | 6.2 | 9.9 | 12.1 | 9.9 | 4.2 | 3.4 | 7.4 | 1.23 | 4.1 | 4.6 | 5.0 | 4.8 | 5.8 | 11.1 | 15.6 | 5.4 | 13.3 | 7.3 |
+| floodlit light | 16.2 | 13.3 | 6.6 | 5.4 | 5.7 | 7.8 | 5.2 | 4.1 | 3.3 | 6.0 | 1.22 | 3.9 | 3.5 | 4.4 | 3.3 | 5.2 | 17.7 | 17.7 | 3.3 | 15.2 | 4.7 |
 <!-- palette:end -->
 
 Rules that follow from these numbers: accent is never text (the light accent on a panel is 4.3:1, under 4.5:1); text sits on page, panel or raised surfaces only; panel against page is at least 1.2:1 so the tone step is visible without a border.

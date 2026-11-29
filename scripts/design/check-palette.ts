@@ -121,6 +121,15 @@ export const CONTRAST_ROWS = [
     bg: "pitch-surface",
     min: 3,
   },
+  // The New mark of the Start Here map (07-08, 07-UI-SPEC colour table) and the fill of the Known and
+  // Shaky marks are drawn in the fourth sequential step on the page.
+  {
+    id: "data-seq-4-page",
+    label: "data-seq-4 / page",
+    fg: "seq-4",
+    bg: "surface-page",
+    min: 3,
+  },
 ] as const;
 export type ContrastRowId = (typeof CONTRAST_ROWS)[number]["id"];
 
@@ -370,7 +379,7 @@ export function checkTheme(
 
   const rows = {} as Record<ContrastRowId, number>;
   for (const row of CONTRAST_ROWS) {
-    const lookup = (k: string): string => (r.color[k] ?? r.pitch[k]) as string;
+    const lookup = (k: string): string => (r.color[k] ?? r.pitch[k] ?? r.data[k]) as string;
     const ratio = contrast(lookup(row.fg), lookup(row.bg));
     rows[row.id] = ratio;
     checks.push({
