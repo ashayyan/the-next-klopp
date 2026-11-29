@@ -70,7 +70,7 @@ export function Dialog({
     <BaseDialog.Root
       open={open}
       onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
-      modal={contained ? false : true}
+      modal={!contained}
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}
       <BaseDialog.Portal container={portalContainer ?? undefined}>
