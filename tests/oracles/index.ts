@@ -6,6 +6,7 @@ import * as arrangeShape from "./arrange-shape.ts";
 import * as converterProbe from "./converter-probe.ts";
 import * as dragPlayer from "./drag-player.ts";
 import * as orderSequence from "./order-sequence.ts";
+import * as pitchSize from "./pitch-size.ts";
 import * as predictThenReveal from "./predict-then-reveal.ts";
 import * as quizChoice from "./quiz-choice.ts";
 import * as scenePlayback from "./scene-playback.ts";
@@ -20,4 +21,5 @@ export const ORACLES: Record<string, Oracle<unknown>> = {
   "converter-probe": converterProbe,
   "tap-pitch": tapPitch,
   "arrange-shape": arrangeShape,
+  "pitch-size": pitchSize,
 };

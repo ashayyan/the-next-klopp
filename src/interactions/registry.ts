@@ -10,6 +10,7 @@ import {
   converterProbeProps,
   dragPlayerProps,
   orderSequenceProps,
+  pitchSizeProps,
   predictThenRevealProps,
   quizChoiceProps,
   scenePlaybackProps,
@@ -93,6 +94,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     component: lazyInteraction(() => import("./arrange-shape/ArrangeShape.tsx")),
     fallback: lazyInteraction(() => import("./arrange-shape/ArrangeShapeFallback.tsx")),
     oracle: "tests/oracles/arrange-shape.ts",
+  },
+  {
+    id: "pitch-size",
+    props: pitchSizeProps,
+    component: lazyInteraction(() => import("./pitch-size/PitchSize.tsx")),
+    // The two steppers are always on screen, so the main component is its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/pitch-size.ts",
   },
 ];
 

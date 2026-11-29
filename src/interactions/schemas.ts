@@ -184,6 +184,35 @@ export const converterProbeProps = z.strictObject({
   provider: z.enum(["statsbomb", "opta", "wyscout", "tracking-metres"]).optional(),
 });
 
+/**
+ * `pitch-size` (07 D-05): two steppers (touchline length, goal line length) drive one value
+ * `{ length, width }` inside the Law 1 ranges, and a readout says whether the size is allowed under
+ * Law 1, for international matches and against Premier League Rule K.17. `display` draws bounds
+ * only; `interactive` is the default. `snap` is the step in whole metres. `prompt` is at most 25
+ * words (a validator check, like the other copy limits).
+ */
+export const pitchSizeProps = z.strictObject({
+  mode: z.enum(["display", "interactive"]).default("interactive"),
+  start: z
+    .strictObject({
+      length: z.number().int().min(90).max(120),
+      width: z.number().int().min(45).max(90),
+    })
+    .optional(),
+  snap: z.number().int().min(1).max(5).optional(),
+  bounds: z
+    .array(
+      z.strictObject({
+        length: z.number().int().min(90).max(120),
+        width: z.number().int().min(45).max(90),
+        label: text(40),
+      }),
+    )
+    .max(4)
+    .optional(),
+  prompt: text(200).optional(),
+});
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
 export type TapPitchProps = z.infer<typeof tapPitchProps>;
 export type ArrangeShapeProps = z.infer<typeof arrangeShapeProps>;
@@ -192,6 +221,7 @@ export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
 export type ScenePlaybackProps = z.infer<typeof scenePlaybackProps>;
 export type DragPlayerProps = z.infer<typeof dragPlayerProps>;
 export type ConverterProbeProps = z.infer<typeof converterProbeProps>;
+export type PitchSizeProps = z.infer<typeof pitchSizeProps>;
 export type PitchZone = z.infer<typeof pitchZone>;
 export type PredictOption = z.infer<typeof predictOption>;
 export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
@@ -208,6 +238,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "converter-probe": converterProbeProps,
   "tap-pitch": tapPitchProps,
   "arrange-shape": arrangeShapeProps,
+  "pitch-size": pitchSizeProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

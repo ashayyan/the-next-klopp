@@ -1,0 +1,206 @@
+{
+  "id": "pitch-dimensions",
+  "version": 1,
+  "title": "How big is a pitch?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["pitch-dimensions"],
+  "prerequisites": [],
+  "durationMin": 7,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/07-01",
+  "roles": ["academy-director", "first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading", "regulatory-compliance"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-same-size",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-law-one-range",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-drag-corner",
+      "stage": "touch",
+      "interaction": {
+        "id": "pitch-size",
+        "props": {
+          "mode": "interactive",
+          "start": {
+            "length": 90,
+            "width": 45
+          }
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-where-105-sits",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Where does the Premier League size sit in the Law 1 ranges?",
+          "options": [
+            {
+              "id": "smallest",
+              "label": "Near the smallest legal size"
+            },
+            {
+              "id": "middle",
+              "label": "Near the middle of both ranges"
+            },
+            {
+              "id": "largest",
+              "label": "Near the largest legal size"
+            }
+          ],
+          "answer": "middle",
+          "revealText": "105 m is the middle of 90–120 m, and 68 m is half a metre above the middle of 45–90 m."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-where-105-sits",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-where-105-sits"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-real-goal",
+      "stage": "do",
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "lock-in-touchline",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-touchline-range"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-goal-line",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-goal-line-range"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-pl-size",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-premier-league-size"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-markings",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-touchline-range",
+      "type": "choice",
+      "question": "How long can a touchline be under Law 1?",
+      "options": [
+        {
+          "id": "ninety-to-120",
+          "label": "90 m to 120 m"
+        },
+        {
+          "id": "hundred-to-110",
+          "label": "100 m to 110 m"
+        },
+        {
+          "id": "fixed-105",
+          "label": "Exactly 105 m"
+        }
+      ],
+      "answer": "ninety-to-120",
+      "explanation": "Law 1 sets the touchline between 90 m and 120 m. The 100 m to 110 m range is for international matches."
+    },
+    {
+      "id": "q-goal-line-range",
+      "type": "choice",
+      "question": "How long can a goal line be under Law 1?",
+      "options": [
+        {
+          "id": "forty-five-to-90",
+          "label": "45 m to 90 m"
+        },
+        {
+          "id": "sixty-four-to-75",
+          "label": "64 m to 75 m"
+        },
+        {
+          "id": "ninety-to-120",
+          "label": "90 m to 120 m"
+        }
+      ],
+      "answer": "forty-five-to-90",
+      "explanation": "Law 1 sets the goal line between 45 m and 90 m. The 64 m to 75 m range is for international matches."
+    },
+    {
+      "id": "q-premier-league-size",
+      "type": "choice",
+      "question": "What pitch size do Premier League matches use?",
+      "options": [
+        {
+          "id": "pl-size",
+          "label": "105 m by 68 m"
+        },
+        {
+          "id": "max-size",
+          "label": "120 m by 90 m"
+        },
+        {
+          "id": "intl-size",
+          "label": "100 m by 64 m"
+        }
+      ],
+      "answer": "pl-size",
+      "explanation": "Premier League Rule K.17 sets 105 m by 68 m unless the Board permits otherwise."
+    }
+  ],
+  "sources": [
+    "src-ifab-laws-2026-27",
+    "src-pl-handbook-2026-27",
+    "src-wyscout-data-glossary-pitch-coordinates",
+    "src-kloppy-coordinate-systems-source",
+    "src-nature-pappalardo-wyscout-events"
+  ],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"],
+  "reference": true
+}

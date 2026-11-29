@@ -197,6 +197,8 @@ export const lessonSchema = z.strictObject({
   sources: idList,
   dataRefs: dataRefList,
   shippedAt: isoDate.optional(),
+  /** The golden lesson (07 D-06): the layers spec walks it and the fixtures build keeps it as a draft. */
+  reference: z.boolean().optional(),
 });
 
 export type LessonStep = z.infer<typeof lessonStepSchema>;

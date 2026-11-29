@@ -1,6 +1,30 @@
 {
   "valid": [
     {
+      "name": "reference-lesson",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [],
+        "sources": [],
+        "dataRefs": [],
+        "reference": true
+      }
+    },
+    {
       "name": "fixture-lesson-spec",
       "doc": {
         "id": "fx-a-goal-in-ten-actions",
@@ -252,6 +276,32 @@
     }
   ],
   "invalid": [
+    {
+      "name": "reference-not-boolean",
+      "reason": "reference is a boolean",
+      "expect_path": "/reference",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [],
+        "sources": [],
+        "dataRefs": [],
+        "reference": "yes"
+      }
+    },
     {
       "name": "unknown-top-level-key",
       "reason": "additionalProperties is false: frontmatter-style extras are rejected",

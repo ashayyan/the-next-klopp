@@ -811,6 +811,208 @@
           "answerLabel": "Sixty-eight metres"
         }
       ]
+    },
+    {
+      "id": "pitch-dimensions",
+      "title": "How big is a pitch?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/pitch-dimensions",
+      "route": "/learn/pitch-dimensions",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "reference": true,
+      "steps": [
+        {
+          "id": "hook-same-size",
+          "screen": "hook-same-size",
+          "stage": "hook",
+          "heading": "Is every Premier League pitch the same size?",
+          "line": 1,
+          "words": 31,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-law-one-range",
+          "screen": "see-law-one-range",
+          "stage": "see",
+          "heading": "The Laws give a range, not one size",
+          "line": 9,
+          "words": 49,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-drag-corner",
+          "screen": "touch-drag-corner",
+          "stage": "touch",
+          "heading": "Drag the corner",
+          "line": 23,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-size",
+            "props": {
+              "mode": "interactive",
+              "start": {
+                "length": 90,
+                "width": 45
+              }
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-where-105-sits",
+          "screen": "predict-where-105-sits",
+          "stage": "predict",
+          "heading": "Where does the Premier League size sit?",
+          "line": 31,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Where does the Premier League size sit in the Law 1 ranges?",
+              "options": [
+                {
+                  "id": "smallest",
+                  "label": "Near the smallest legal size"
+                },
+                {
+                  "id": "middle",
+                  "label": "Near the middle of both ranges"
+                },
+                {
+                  "id": "largest",
+                  "label": "Near the largest legal size"
+                }
+              ],
+              "answer": "middle",
+              "revealText": "105 m is the middle of 90–120 m, and 68 m is half a metre above the middle of 45–90 m."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-where-105-sits",
+          "screen": "reveal-where-105-sits",
+          "stage": "reveal",
+          "heading": "Close to the middle of both",
+          "line": 39,
+          "words": 32,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-where-105-sits"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-real-goal",
+          "screen": "do-real-goal",
+          "stage": "do",
+          "heading": "The same pitch, a real goal",
+          "line": 47,
+          "words": 60,
+          "visualWords": 0,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-touchline",
+          "screen": "lock-in-touchline",
+          "stage": "lock-in",
+          "heading": "Touchline range",
+          "line": 57,
+          "words": 9,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-touchline-range"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-goal-line",
+          "screen": "lock-in-goal-line",
+          "stage": "lock-in",
+          "heading": "Goal line range",
+          "line": 65,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-line-range"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-pl-size",
+          "screen": "lock-in-pl-size",
+          "stage": "lock-in",
+          "heading": "The Premier League size",
+          "line": 73,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-premier-league-size"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-markings",
+          "screen": "connect-markings",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 81,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-touchline-range",
+          "type": "choice",
+          "answer": "ninety-to-120",
+          "answerLabel": "90 m to 120 m"
+        },
+        {
+          "id": "q-goal-line-range",
+          "type": "choice",
+          "answer": "forty-five-to-90",
+          "answerLabel": "45 m to 90 m"
+        },
+        {
+          "id": "q-premier-league-size",
+          "type": "choice",
+          "answer": "pl-size",
+          "answerLabel": "105 m by 68 m"
+        }
+      ]
     }
   ]
 }

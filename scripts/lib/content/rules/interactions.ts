@@ -26,6 +26,7 @@ export const LIMITS = {
   orderItem: 10,
   orderMin: 3,
   orderMax: 6,
+  pitchSizePrompt: 25,
 } as const;
 
 function over(what: string, text: string, limit: number): string | null {
@@ -149,6 +150,10 @@ function contextIssue(
   }
   if (id === "order-sequence") {
     return orderSequenceWordIssue(props as { items: { id: string; label: string }[] });
+  }
+  if (id === "pitch-size") {
+    const p = props as { prompt?: string };
+    return p.prompt === undefined ? null : over("prompt", p.prompt, LIMITS.pitchSizePrompt);
   }
   return null;
 }

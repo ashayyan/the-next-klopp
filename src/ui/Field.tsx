@@ -106,6 +106,8 @@ export interface NumberInputProps extends FieldCommon {
   value?: number | null;
   defaultValue?: number;
   onValueChange?: (value: number | null) => void;
+  /** Fires when the box commits (blur, Enter, a stepper press), after any clamp to min and max. */
+  onValueCommit?: (value: number | null) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -123,6 +125,7 @@ export function NumberInput({
   value,
   defaultValue,
   onValueChange,
+  onValueCommit,
   min,
   max,
   step,
@@ -144,6 +147,7 @@ export function NumberInput({
         value={value}
         defaultValue={defaultValue}
         onValueChange={onValueChange ? (next) => onValueChange(next) : undefined}
+        onValueCommitted={onValueCommit ? (next) => onValueCommit(next) : undefined}
         min={min}
         max={max}
         step={step}
