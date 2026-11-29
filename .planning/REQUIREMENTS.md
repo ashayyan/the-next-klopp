@@ -68,14 +68,14 @@
 - [ ] **LRN-01**: Every micro-lesson runs the Lesson Loop: hook, see it, touch it, predict then reveal, do it, lock it in (2–4 retrieval questions), connect it
 - [ ] **LRN-02**: Learner can tap any term to open a visual glossary card
 - [ ] **LRN-03**: Learner can turn on focus mode to hide everything except the current step
-- [ ] **LRN-04**: Learner sees a time estimate per lesson and can resume from the last checkpoint
+- [x] **LRN-04**: Learner sees a time estimate per lesson and can resume from the last checkpoint
 - [ ] **LRN-05**: Learner can answer by tapping on a pitch or arranging a shape, not only by multiple choice
 - [ ] **LRN-06**: Learner can press "I'm confused here" on any screen; the location and note are saved to a local feedback file the build agents read
 - [ ] **LRN-07**: Learner can use keyboard navigation, reduced-motion mode, colour-blind-safe palettes and captions throughout
 
 ### Progress and Motivation
 
-- [ ] **PROG-01**: Progress, review queue, notes and feedback are stored locally (IndexedDB) and survive restarts; learner can export and import everything as JSON
+- [x] **PROG-01**: Progress, review queue, notes and feedback are stored locally (IndexedDB) and survive restarts; learner can export and import everything as JSON
 - [ ] **PROG-02**: Retrieval answers feed a spaced-repetition queue (FSRS) whose daily reviews are capped; overflow is quietly rescheduled with no visible backlog
 - [ ] **PROG-03**: Learner sees mastery rings, track badges and "days learned this month" alongside an all-time total; no streak exists anywhere in the data model
 - [ ] **PROG-04**: Learner can start a 3–5 minute low-energy session with one tap; finishing it counts as a full day
@@ -206,11 +206,11 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | LRN-01 | Phase 6 | Pending |
 | LRN-02 | Phase 6 | Pending |
 | LRN-03 | Phase 6 | Pending |
-| LRN-04 | Phase 6 | Pending |
+| LRN-04 | Phase 6 | Complete |
 | LRN-05 | Phase 6 | Pending |
 | LRN-06 | Phase 6 | Pending |
 | LRN-07 | Phase 6 | Pending |
-| PROG-01 | Phase 6 | Pending |
+| PROG-01 | Phase 6 | Complete |
 | PROG-02 | Phase 6 | Pending |
 | PROG-03 | Phase 6 | Pending |
 | PROG-04 | Phase 6 | Pending |

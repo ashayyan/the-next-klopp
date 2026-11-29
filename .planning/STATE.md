@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Phase 6 UI-SPEC approved
-last_updated: "2026-11-29T09:36:56.571Z"
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-11-29T09:49:50.810Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: a54fb8450e8ad33154d0e6dd2aa299d6a5c264c6
+state_head: d9c8b07b250b51e63b53aef5949a40a08fe9a3ea
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 78
+  completed_plans: 79
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: Not started
+Plan: 2 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -128,6 +128,7 @@ Progress: [██████░░░░] 63%
 | Phase 5 P18 | 10min | 2 tasks | 2 files |
 | Phase 5 P18 | 35min | 2 tasks | 3 files |
 | Phase 05 P20 | 6 min | 3 tasks | 3 files |
+| Phase 06 P01 | 18min | 3 tasks | 25 files |
 
 ## Accumulated Context
 
@@ -255,6 +256,9 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-20: Vercel project the-next-klopp protected with Vercel Authentication, All Deployments, set by vercel api PATCH and read back before the first deploy; production, production domain, all aliases and a preview proven PROTECTED (302 to Vercel login)
 - [Phase 05]: 05-20: vercel git connect succeeded (GitHub App already installed); production branch main, PR Git previews on; CLI deploys documented as fallback
 - [Phase 05]: 05-20: In Git Bash, vercel api needs MSYS_NO_PATHCONV=1; vercel link's .gitignore append is reverted because existing rules cover it
+- [Phase 06]: Local progress: Dexie database tnk v1 with eight tables behind one ProgressStore; memory fallback when IndexedDB fails (D-01, D-02)
+- [Phase 06]: Shell budget 220 KB gzip (ADR 0013); ts-fsrs and dexie-export-import load only via import(), guarded by lazy-imports test
+- [Phase 06]: Lesson route loader reads saved screen before first render; shouldRevalidate only on lesson change
 
 ### Pending Todos
 
@@ -285,6 +289,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T08:24:08.035Z
-Stopped at: Phase 6 UI-SPEC approved
-Resume file: .planning/phases/06-learner-experience-progress/06-UI-SPEC.md
+Last session: 2026-11-29T09:49:50.141Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None
