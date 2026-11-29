@@ -36,7 +36,7 @@ import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
 import { LessonComplete, reviewLineFor } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
-import { ResumeNote } from "./ResumeNote.tsx";
+import { ResumeNote, SESSION_END_HREF, ShortSessionNote } from "./ResumeNote.tsx";
 import { resolveSaved } from "./resume.ts";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
@@ -188,6 +188,9 @@ export function LessonFrame({
   const index = resolved.index;
   const step = steps[index] ?? steps[0];
   const fallback = searchParams.get("fallback") === "1";
+  // `?session=short` (06-16, T-06-43): only the exact word turns the short-session line and the end
+  // navigation on; it never changes grading or what is stored.
+  const shortSession = searchParams.get("session") === "short";
   // A `?step=` the lesson does not have opens screen 1; a polite line says so.
   const unknownStep = requested !== null && !steps.some((s) => s.id === requested);
 
@@ -398,6 +401,11 @@ export function LessonFrame({
       finishedAt: now().toISOString(),
     });
     setCardsCreated(cardsMade.current);
+    if (shortSession) {
+      // A short session ends on its own view, which counts the day (D-37).
+      navigate(SESSION_END_HREF, { replace: true });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
     setFinished(true);
   }
@@ -477,6 +485,9 @@ export function LessonFrame({
                 <p role="status" className="text-label text-ink-muted">
                   {`No screen called “${requested}” in this lesson, so it opens at the start.`}
                 </p>
+              ) : null}
+              {shortSession ? (
+                <ShortSessionNote onEnough={() => navigate(SESSION_END_HREF, { replace: true })} />
               ) : null}
               {resumeNote ? (
                 <ResumeNote

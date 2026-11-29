@@ -12,6 +12,7 @@ import { type LoaderFunctionArgs, useLoaderData, useNavigate } from "react-route
 import { useStore } from "zustand";
 import { nextLesson } from "../../content/homeAction.ts";
 import { conceptSummaries, findLesson, lessons, order } from "../../content/lessons.ts";
+import { SESSION_END_HREF as END_HREF, THAT_IS_ENOUGH } from "../../content/runtime/ResumeNote.tsx";
 import type { AnswerReport } from "../../interactions/types.ts";
 import { recordReview } from "../../progress/answers.ts";
 import { now } from "../../progress/clock.ts";
@@ -36,8 +37,6 @@ import { ReviewCard } from "../review/ReviewCard.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 import { SESSION_DONE_HEADING, SessionEnd } from "./SessionEnd.tsx";
 
-export const THAT_IS_ENOUGH = "That’s enough";
-export const END_HREF = "/session?end=1";
 export const EMPTY_HEADING = "Nothing for a short session yet";
 export const EMPTY_BODY = "Finish one lesson and its questions make a short session.";
 

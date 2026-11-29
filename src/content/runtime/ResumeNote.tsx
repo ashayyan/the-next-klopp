@@ -54,3 +54,41 @@ export function ResumeNote({ kind, railLabel, startHref, onStart }: ResumeNotePr
     </p>
   );
 }
+
+export const SHORT_SESSION_LINE = "Short session.";
+export const THAT_IS_ENOUGH = "That’s enough";
+/** Where "That’s enough" goes: the end view of the short session, which counts the day (D-37). */
+export const SESSION_END_HREF = "/session?end=1";
+
+export interface ShortSessionNoteProps {
+  /** Ends the session. A modified click keeps the browser's own handling of the link. */
+  onEnough: () => void;
+}
+
+/**
+ * The status line of a short-session lesson (06-UI-SPEC "Short session", item 3), in the same slot
+ * as the resume line: "Short session." and the standalone link "That’s enough". It shows in focus
+ * mode too, because the way out must always be on screen. Static text: no timer, no icon, no motion.
+ */
+export function ShortSessionNote({ onEnough }: ShortSessionNoteProps) {
+  return (
+    <p
+      data-short-session-note=""
+      role="status"
+      className="flex flex-wrap items-center gap-x-2 text-label text-ink-muted"
+    >
+      <span>{SHORT_SESSION_LINE}</span>
+      <Link
+        variant="standalone"
+        href={SESSION_END_HREF}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onEnough();
+        }}
+      >
+        {THAT_IS_ENOUGH}
+      </Link>
+    </p>
+  );
+}
