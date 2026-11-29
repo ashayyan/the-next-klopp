@@ -22,6 +22,7 @@ import {
   order as moduleOrder,
   ruleSources as moduleRuleSources,
   sources as moduleSources,
+  stepHeadings as moduleStepHeadings,
   whatsNew as moduleWhatsNew,
   type SourceSummary,
   type WhatsNew,
@@ -46,6 +47,14 @@ export const conceptSummaries: Readonly<Record<string, string>> = moduleConceptS
 export const order: readonly string[] = moduleOrder;
 export const whatsNew: WhatsNew = moduleWhatsNew;
 export const buildDate: string = moduleBuildDate;
+
+/** The heading text of one screen as the lesson shows it, or undefined when the screen has none. */
+export function stepHeading(lessonId: string, stepId: string): string | undefined {
+  const steps = Object.hasOwn(moduleStepHeadings, lessonId)
+    ? moduleStepHeadings[lessonId]
+    : undefined;
+  return steps && Object.hasOwn(steps, stepId) ? steps[stepId] : undefined;
+}
 
 export function findLesson(id: string): LessonEntry | undefined {
   return lessons.find((lesson) => lesson.id === id);

@@ -51,4 +51,6 @@ declare module "virtual:tnk-lessons" {
   export const datasets: Record<string, DatasetSummary>;
   /** Glossary entries an included lesson marks with `<Term id>`, keyed by id. */
   export const glossary: Record<string, GlossarySummary>;
+  /** Per lesson id and step id: the heading text of that screen (home's recap names it). */
+  export const stepHeadings: Record<string, Record<string, string>>;
 }

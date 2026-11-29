@@ -33,6 +33,7 @@ import {
 import { discoverLessonDirs } from "./discover.ts";
 import { asNode, isJsxElement, parseLesson, stringAttribute, walk } from "./parse.ts";
 import { type SelectMode, selectLessons } from "./select.ts";
+import { extractSteps } from "./steps.ts";
 
 export const VIRTUAL_ID = "virtual:tnk-lessons";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
@@ -119,6 +120,11 @@ export interface ModuleData {
    * selection): a term no included lesson uses never reaches the bundle.
    */
   glossary: Record<string, GlossarySlice>;
+  /**
+   * Per lesson and step, the heading text of that screen (06-15): the recap on home names the exact
+   * screen the learner left, with the heading it has today. A step without a heading has no entry.
+   */
+  stepHeadings: Record<string, Record<string, string>>;
 }
 
 /** What a glossary card needs: the term, its definition, its registry ids and its visual. */
@@ -281,6 +287,30 @@ export function readLessonTermIds(root: string, included: readonly DiscoveredLes
   return ids;
 }
 
+/**
+ * The heading of every screen of each included lesson, read from its lesson.mdx with the validator's
+ * own step extractor, so home's recap and the lesson frame show the same words. A lesson without an
+ * MDX file has none.
+ */
+export function readLessonStepHeadings(
+  root: string,
+  included: readonly DiscoveredLesson[],
+): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const lesson of included) {
+    const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
+    if (!existsSync(file)) continue;
+    const headings: Record<string, string> = {};
+    for (const step of extractSteps(parseLesson(file, readFileSync(file, "utf8")))) {
+      if (step.id !== "" && step.heading !== null && step.heading !== "") {
+        headings[step.id] = step.heading;
+      }
+    }
+    out[lesson.spec.id] = headings;
+  }
+  return out;
+}
+
 /** The glossary entries named by `termIds`, in glossary order; an unknown id is left out. */
 export function glossarySlice(
   glossary: Glossary,
@@ -323,6 +353,7 @@ export function buildModuleData(
   buildDate: string,
   claims: Readonly<Record<string, readonly Claim[]>> = {},
   termIds: readonly string[] = [],
+  stepHeadings: Readonly<Record<string, Record<string, string>>> = {},
 ): ModuleData {
   const specs = included.map((l) => l.spec);
   const citations: Record<string, Record<string, string[]>> = {};
@@ -353,6 +384,7 @@ export function buildModuleData(
     order: studyOrder(files.conceptMap, specs),
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
+    stepHeadings: { ...stepHeadings },
   };
 }
 
@@ -381,6 +413,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const ruleSources = ${JSON.stringify(data.ruleSources)};`,
     `export const datasets = ${JSON.stringify(data.datasets)};`,
     `export const glossary = ${JSON.stringify(data.glossary)};`,
+    `export const stepHeadings = ${JSON.stringify(data.stepHeadings)};`,
     "",
   ].join("\n");
 }
@@ -442,6 +475,7 @@ export function lessonsPlugin(): Plugin {
           localDate(),
           readLessonClaims(root, included),
           readLessonTermIds(root, included),
+          readLessonStepHeadings(root, included),
         ),
       );
     },

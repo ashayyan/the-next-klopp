@@ -17,6 +17,7 @@ import {
   type ModuleData,
   readDataFiles,
   readLessonClaims,
+  readLessonStepHeadings,
   readLessonTermIds,
   renderModule,
 } from "./vite-plugin.ts";
@@ -131,6 +132,7 @@ const data: ModuleData = {
   ruleSources: {},
   datasets: {},
   glossary: {},
+  stepHeadings: {},
 };
 
 describe("renderModule", () => {
@@ -159,6 +161,7 @@ describe("renderModule", () => {
         "export const ruleSources = {};",
         "export const datasets = {};",
         "export const glossary = {};",
+        "export const stepHeadings = {};",
         "",
       ].join("\n"),
     );
@@ -232,6 +235,48 @@ describe("readDataFiles", () => {
     for (const id of Object.values(steps).flat()) {
       if (!id.startsWith("data:")) expect(out.sources[id]?.id).toBe(id);
     }
+  });
+});
+
+describe("step headings slice", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  it("reads the heading text of every screen of an included lesson", () => {
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
+    const headings = readLessonStepHeadings(repo, included);
+    expect(Object.keys(headings)).toEqual(["fx-pitch-tools"]);
+    const steps = headings["fx-pitch-tools"] ?? {};
+    expect(steps["predict-the-area"]).toBe("Which zone is the penalty area?");
+    expect(steps["hook-the-grid"]).toBe("The pitch is a grid");
+    for (const step of included[0]?.spec.steps ?? []) {
+      expect(steps[step.id], `heading of ${step.id}`).toBeTruthy();
+    }
+  });
+
+  it("is part of the module data and the rendered module", () => {
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
+    const out = buildModuleData(
+      readDataFiles(repo),
+      included,
+      "2026-11-28",
+      {},
+      [],
+      readLessonStepHeadings(repo, included),
+    );
+    expect(out.stepHeadings["fx-pitch-tools"]?.["see-the-pitch"]).toBe("Read a spot on the pitch");
+    expect(renderModule(included, out)).toContain("export const stepHeadings = {");
+  });
+
+  it("leaves out a lesson with no MDX file and defaults to an empty record", () => {
+    const base = root();
+    const lesson = {
+      spec: spec({ id: "no-mdx", status: "shipped" }),
+      fixture: false,
+      dir: "/content/no-mdx",
+    };
+    expect(readLessonStepHeadings(base, [lesson])).toEqual({});
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
+    expect(out.stepHeadings).toEqual({});
   });
 });
 
