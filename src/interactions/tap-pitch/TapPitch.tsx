@@ -168,6 +168,10 @@ export function useTapTask(
           : { answerState: "placed", tap: p, result: null, error: false, shown: false },
       );
     },
+    /** Back to not placed (Escape on a drag that began with no answer). After checking nothing changes. */
+    clear() {
+      setState((s) => (s.answerState === "checked" ? s : START));
+    },
     /** "Check answer" on the main version. */
     check() {
       if (state.answerState === "checked") return;
@@ -236,17 +240,21 @@ function AnswerHandle({
   tap,
   onMove,
   onSettle,
+  onClear,
   describedBy,
 }: {
   tap: Pt | null;
   onMove: (p: Pt) => void;
   onSettle: (p: Pt) => void;
+  onClear: () => void;
   describedBy?: string;
 }) {
   const { view, length, width } = usePitch();
   const instructionsId = useId();
   const at = tap ?? CENTRE_SPOT;
   const u = unitsPerPx(view.pxPerMetre);
+  // Whether there was an answer when the drag began: Escape then goes back to "not placed", not to the centre spot (WR-B05).
+  const emptyAtStart = useRef(false);
   const binding = useDraggableEntity({
     position: at,
     view,
@@ -256,6 +264,10 @@ function AnswerHandle({
     onMove,
     onEnd: onSettle,
     onTap: onSettle,
+    onDragChange: (start) => {
+      if (start !== null) emptyAtStart.current = tap === null;
+    },
+    onCancel: (start) => (emptyAtStart.current ? onClear() : onMove(start)),
   });
   const d = discDiameter(view.pxPerMetre);
   const name = tap
@@ -324,7 +336,13 @@ export interface TapBoardProps {
    * The keyboard handle (main version, before checking): `onMove` follows a drag or an arrow key,
    * `onSettle` is a drop, a settled run of arrows or a tap.
    */
-  handle?: { onMove: (p: Pt) => void; onSettle: (p: Pt) => void; describedBy?: string };
+  handle?: {
+    onMove: (p: Pt) => void;
+    onSettle: (p: Pt) => void;
+    /** Escape on a drag that began with nothing placed: back to not placed. */
+    onClear: () => void;
+    describedBy?: string;
+  };
   /** The board has moved to this orientation; the parent needs it for the attack line. */
   onOrientation?: (o: Orientation) => void;
 }
@@ -519,6 +537,7 @@ export default function TapPitch({
         handle={{
           onMove: task.place,
           onSettle: settle,
+          onClear: task.clear,
           describedBy: task.state.error ? errorId : undefined,
         }}
         onOrientation={setOrientation}

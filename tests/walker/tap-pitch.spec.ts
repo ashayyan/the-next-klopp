@@ -234,4 +234,28 @@ test.describe("tap-pitch review fixes (06 review)", () => {
     expect(tap?.y ?? 0).toBeGreaterThan(33);
     expect(tap?.y ?? 0).toBeLessThan(35);
   });
+
+  test("Escape during a drag that began unplaced goes back to not placed (WR-B05)", async ({
+    page,
+  }) => {
+    await page.goto(CENTRE);
+    await page.locator("[data-tap-board]").scrollIntoViewIfNeeded();
+    const box = await page.locator("[data-answer-handle] [data-hit]").boundingBox();
+    if (!box) throw new Error("no handle");
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y + 20, { steps: 4 });
+    await expect(page.locator(ROOT)).toHaveAttribute("data-answer-state", "placed");
+    await page.keyboard.press("Escape");
+    // Release away from the pitch, so the release is not itself a click on the pitch.
+    await page.mouse.move(2, 2);
+    await page.mouse.up();
+    await expect(page.locator(ROOT)).toHaveAttribute("data-answer-state", "empty");
+    expect((await driver(page)).tap).toBeNull();
+    // Check answer on the empty board still says to pick a spot first.
+    await page.getByRole("button", { name: "Check answer", exact: true }).click();
+    await expect(page.locator("[data-tap-error]")).toHaveText("Pick a spot first.");
+  });
 });

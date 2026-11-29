@@ -38,6 +38,11 @@ export interface UseDraggableEntityOptions {
    * Not called for Escape or a cancelled gesture.
    */
   onEnd?: (p: Pt) => void;
+  /**
+   * Escape or a cancelled gesture: called with the start position instead of `onMove(start)`, for an
+   * owner whose start was not a real position (an answer that was still empty). Optional and additive.
+   */
+  onCancel?: (start: Pt) => void;
   /** The start position when a drag begins, null when it ends for any reason. */
   onDragChange?: (start: Pt | null) => void;
   /**
@@ -91,13 +96,33 @@ const NUDGE_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 export function useDraggableEntity(options: UseDraggableEntityOptions): DraggableBinding {
-  const { position, view, pitch, runoff = 3, onMove, onEnd, onDragChange, onTap } = options;
+  const {
+    position,
+    view,
+    pitch,
+    runoff = 3,
+    onMove,
+    onEnd,
+    onCancel,
+    onDragChange,
+    onTap,
+  } = options;
   const active = useRef<ActiveDrag | null>(null);
   const [start, setStart] = useState<Pt | null>(null);
 
   // The handlers read the latest callbacks and position without being re-created per render.
-  const latest = useRef({ position, view, pitch, runoff, onMove, onEnd, onDragChange, onTap });
-  latest.current = { position, view, pitch, runoff, onMove, onEnd, onDragChange, onTap };
+  const latest = useRef({
+    position,
+    view,
+    pitch,
+    runoff,
+    onMove,
+    onEnd,
+    onCancel,
+    onDragChange,
+    onTap,
+  });
+  latest.current = { position, view, pitch, runoff, onMove, onEnd, onCancel, onDragChange, onTap };
   // A run of arrow presses is announced once, 500 ms after the last one (rules in nudgeTracker.ts).
   const [tracker] = useState(createNudgeTracker);
   const clearNudge = tracker.clear;
@@ -119,7 +144,8 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     if (!a) return;
     release(a.target, a.pointerId);
     clearNudge();
-    latest.current.onMove(a.start);
+    const restore = latest.current.onCancel ?? latest.current.onMove;
+    restore(a.start);
     finish();
   }, [finish, clearNudge]);
 
