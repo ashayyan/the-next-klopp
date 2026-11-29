@@ -17,6 +17,7 @@ import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   FEEDBACK_PATH,
+  feedbackDir,
   feedbackHandler,
   feedbackPlugin,
   MAX_BODY_BYTES,
@@ -158,6 +159,17 @@ describe("feedback endpoint: accepted", () => {
     rmSync(dir, { recursive: true, force: true });
     expect((await call()).status).toBe(204);
     expect(existsSync(month())).toBe(true);
+  });
+});
+
+describe("feedbackDir (WR-C04)", () => {
+  it("uses the named folder, and <root>/feedback for an unset, empty or blank one", () => {
+    const root = join(tmpdir(), "tnk-root");
+    const fallback = join(root, "feedback");
+    expect(feedbackDir(root, "/some/walker/dir")).toBe("/some/walker/dir");
+    expect(feedbackDir(root, undefined)).toBe(fallback);
+    expect(feedbackDir(root, "")).toBe(fallback);
+    expect(feedbackDir(root, "   ")).toBe(fallback);
   });
 });
 

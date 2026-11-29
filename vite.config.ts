@@ -44,7 +44,7 @@ export default defineConfig({
     lessonsPlugin(),
     // POST /__tnk/feedback on the dev server and `vite preview` only; never in a build (D-21).
     // TNK_FEEDBACK_DIR moves the folder (the walker uses a temp one, so it never writes feedback/).
-    feedbackPlugin({ dir: process.env.TNK_FEEDBACK_DIR }),
+    feedbackPlugin({ dir: process.env.TNK_FEEDBACK_DIR || undefined }),
   ],
   // Pre-bundle the phase 4 UI dependencies so the dev server does not re-optimise and reload the
   // page in the middle of a screenshot or review run.

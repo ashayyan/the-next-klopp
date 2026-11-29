@@ -176,6 +176,15 @@ export function feedbackHandler(options: FeedbackOptions & { dir: string }): Fee
 }
 
 /**
+ * The folder the notes go to: `dir` when it names one, else `<root>/feedback`. A blank `dir` (a shell
+ * that exports `TNK_FEEDBACK_DIR=` empty) is not a folder: `resolve("")` is the current directory, so
+ * notes would land in the repo root (WR-C04).
+ */
+export function feedbackDir(root: string, dir: string | undefined): string {
+  return dir !== undefined && dir.trim() !== "" ? dir : resolve(root, "feedback");
+}
+
+/**
  * The plugin. `dir` defaults to `<project root>/feedback`; vite.config.ts passes
  * `process.env.TNK_FEEDBACK_DIR` so the walker's preview writes to a temp folder (T-06-23).
  */
@@ -186,7 +195,7 @@ export function feedbackPlugin(options: FeedbackOptions = {}): Plugin {
     config: { root: string; logger: { info(message: string): void } };
   };
   const attach = (server: Attachable) => {
-    const dir = options.dir ?? resolve(server.config.root, "feedback");
+    const dir = feedbackDir(server.config.root, options.dir);
     const port = () => {
       const address = server.httpServer?.address();
       if (typeof address === "object" && address !== null && "port" in address) {
