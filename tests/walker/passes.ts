@@ -382,7 +382,7 @@ export async function keyboardPass(page: Page, lesson: WalkerLesson): Promise<vo
  * requestAnimationFrame loop keeps running while nothing plays (WR-11; frames are counted only in
  * the reduced-motion context, which installs the counter).
  */
-async function expectCalm(page: Page, where: string): Promise<void> {
+export async function expectCalm(page: Page, where: string): Promise<void> {
   expect(await runningAnimations(page), `${where}: running animations under reduced motion`).toBe(
     0,
   );
