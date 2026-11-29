@@ -2,6 +2,7 @@
 // registry's Zod schema (src/interactions/schemas.ts, loaded without the UI) and the 05-UI-SPEC word
 // limits, and a quiz-choice step names an item that is in quiz[]. Issues point at the step's line
 // in lesson.json. Erasable TypeScript only.
+import { startsSolved } from "../../../../src/interactions/arrange-shape/grade.ts";
 import { firstIssue } from "../../../../src/interactions/schemas.ts";
 import type { LessonSpec, LessonStep, QuizItem } from "../../../../src/schemas/lesson.ts";
 import { countWords } from "../../words.ts";
@@ -219,6 +220,11 @@ function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>): string[] 
     if (repeated !== undefined) {
       out.push(
         `Quiz item “${item.id}” has player id “${repeated}” twice. Give every player its own id.`,
+      );
+    }
+    if (item.targets.length === item.players.length && startsSolved(item)) {
+      out.push(
+        `Quiz item “${item.id}” starts with every player already on a spot. Move the start positions so the shape has to be made.`,
       );
     }
     for (const [from, to] of item.shapeLines ?? []) {

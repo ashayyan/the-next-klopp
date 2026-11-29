@@ -131,6 +131,48 @@ export function countLine(result: ShapeResult): string {
   return `${result.withinCount} of ${result.pairs.length} players within ${metresText(result.tolerance)} m of a spot.`;
 }
 
+/** One numbered callout: a player over the tolerance, with the words the list under the pitch reads. */
+export interface ShapeCallout {
+  /** 1, 2 or 3, largest gap first. */
+  n: number;
+  playerId: string;
+  label: string;
+  /** Where the disc stands and the spot it is paired with, canonical metres. */
+  at: Pt;
+  target: Pt;
+  /** "Number 5: about 12 m from the spot." (whole metres; at most 8 words after the list number). */
+  text: string;
+}
+
+/**
+ * The callouts of a checked shape (D-47): none when every player is within the tolerance, one each
+ * for one to three misses, and only the three largest gaps beyond that. Ties keep player order.
+ */
+export function calloutsOf(result: ShapeResult): ShapeCallout[] {
+  return result.pairs
+    .map((pair, order) => ({ pair, order }))
+    .filter(({ pair }) => !pair.within)
+    .sort((a, b) => b.pair.distance - a.pair.distance || a.order - b.order)
+    .slice(0, MAX_CALLOUTS)
+    .map(({ pair }, i) => ({
+      n: i + 1,
+      playerId: pair.playerId,
+      label: pair.label,
+      at: pair.at,
+      target: pair.target,
+      text: `Number ${pair.label}: about ${Math.round(pair.distance)} m from the spot.`,
+    }));
+}
+
+/**
+ * True when the item is already solved before the learner does anything, in the main version (the
+ * start positions) or in the text version (the cells the start positions stand in). The content
+ * validator refuses such an item: "Check shape" must never be correct on the first press.
+ */
+export function startsSolved(item: ArrangeShapeItem): boolean {
+  return gradeShape(item, startPositions(item)).correct || gradeShapeCells(item, {}).correct;
+}
+
 /** The cell a disc stands in, named for the attacking team: "Final third, left of centre". */
 export function cellNameOf(p: Pt, attack: Attack): string {
   return cellName(cellOf(p, attack));

@@ -102,9 +102,9 @@ const arrange: ArrangeShapeItem = {
   type: "arrange-shape",
   question: "Drag the back four into a flat line.",
   players: [
-    { id: "rb", label: "2", x: 40, y: 10 },
-    { id: "cb", label: "5", x: 38, y: 26 },
-    { id: "lb", label: "3", x: 40, y: 58 },
+    { id: "rb", label: "2", x: 62, y: 10 },
+    { id: "cb", label: "5", x: 60, y: 26 },
+    { id: "lb", label: "3", x: 64, y: 58 },
   ],
   targets: [
     { x: 35, y: 10 },
@@ -161,6 +161,23 @@ describe("quiz item types", () => {
     expect(own({ ...arrange, targets: arrange.targets.slice(0, 2) })).toEqual([
       "quiz-item: Quiz item “q-line” has 3 players but 2 targets. Give every player one target.",
     ]);
+    const onTheSpots = arrange.players.map((p, i) => ({
+      ...p,
+      x: arrange.targets[i]?.x ?? 0,
+      y: arrange.targets[i]?.y ?? 0,
+    }));
+    expect(own({ ...arrange, players: onTheSpots })).toEqual([
+      "quiz-item: Quiz item “q-line” starts with every player already on a spot. Move the start positions so the shape has to be made.",
+    ]);
+    // Not on the spots, but each start cell holds one: "Check shape" would be correct in the text version.
+    const inTheCells = [
+      { x: 40, y: 10 },
+      { x: 38, y: 26 },
+      { x: 40, y: 58 },
+    ];
+    expect(
+      own({ ...arrange, players: arrange.players.map((p, i) => ({ ...p, ...inTheCells[i] })) }),
+    ).toHaveLength(1);
     expect(own({ ...arrange, shapeLines: [["rb", "ghost"]] })).toEqual([
       "quiz-item: Quiz item “q-line” draws a shape line to “ghost”, who is not one of its players. Use player ids.",
     ]);
