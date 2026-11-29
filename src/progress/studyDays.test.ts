@@ -4,7 +4,14 @@
 import { describe, expect, it } from "vitest";
 import { dayKey } from "./days.ts";
 import type { StudyDayRow } from "./schema.ts";
-import { countStudyDays, daysThisMonth, daysTotal, readStudyDayCounts } from "./studyDays.ts";
+import {
+  countStudyDays,
+  daysThisMonth,
+  daysTotal,
+  readStudyDayCounts,
+  unitMinutes,
+  wholeMs,
+} from "./studyDays.ts";
 import { testStore } from "./testing.ts";
 
 const row = (day: string, units = 1): StudyDayRow => ({ day, units, minutes: 0, lowEnergy: false });
@@ -62,5 +69,15 @@ describe("readStudyDayCounts", () => {
     const store = await testStore();
     store.studyDays.toArray = () => Promise.reject(new Error("closed"));
     expect(await readStudyDayCounts(store)).toEqual({ thisMonth: 0, total: 0 });
+  });
+});
+
+describe("wholeMs (WR-A03)", () => {
+  it("reads NaN, Infinity and negatives as 0 and rounds the rest", () => {
+    expect(wholeMs(Number.NaN)).toBe(0);
+    expect(wholeMs(Number.POSITIVE_INFINITY)).toBe(0);
+    expect(wholeMs(-5)).toBe(0);
+    expect(wholeMs(1234.6)).toBe(1235);
+    expect(unitMinutes(Number.NaN)).toBe(0);
   });
 });

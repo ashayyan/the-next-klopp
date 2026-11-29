@@ -14,7 +14,7 @@ import { dayKey } from "./days.ts";
 import type { AttemptRow, CardRow, SettingRow } from "./schema.ts";
 import { queueOf } from "./settings.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
-import { recordStudyUnit } from "./studyDays.ts";
+import { recordStudyUnit, wholeMs } from "./studyDays.ts";
 
 /** The part of a lesson an answer needs. */
 export type AnswerLesson = Pick<
@@ -83,7 +83,7 @@ function attemptOf(
     stage: step.stage,
     skills,
     correct: report.correct,
-    ms: Math.max(0, Math.round(report.ms)),
+    ms: wholeMs(report.ms),
     at,
   };
   switch (kind) {
@@ -237,7 +237,7 @@ export async function recordReview(input: RecordReviewInput, store?: ProgressSto
     itemType: card.itemType,
     skills: skillsOf(lesson, item),
     correct: correct && !shown,
-    ms: Math.max(0, Math.round(input.ms)),
+    ms: wholeMs(input.ms),
     choiceId: input.choiceId,
     errorM: input.errorM,
     at: instant.toISOString(),

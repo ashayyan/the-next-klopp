@@ -104,6 +104,14 @@ export async function exportProgress(options: ExportOptions = {}): Promise<Progr
   };
 }
 
+/**
+ * True when `file` would pass the importer's own schema, so a backup that cannot be restored is never
+ * offered as a backup (WR-A03). No size check: a large backup is still a backup.
+ */
+export function isRestorable(file: ProgressExportFile): boolean {
+  return progressExportSchema.safeParse(file).success;
+}
+
 // ---- import -------------------------------------------------------------------------------------
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -7,6 +7,7 @@ import { TABLE_NAMES } from "./db.ts";
 import {
   applyImport,
   exportProgress,
+  isRestorable,
   MAX_IMPORT_BYTES,
   type ParsedImport,
   parseImport,
@@ -126,6 +127,19 @@ function accepted(result: ParsedImport) {
 describe("export tables", () => {
   it("the export table list is the database table list", () => {
     expect([...EXPORT_TABLES]).toEqual(TABLE_NAMES);
+  });
+});
+
+describe("isRestorable (WR-A03)", () => {
+  it("is true for a real export and false for one the importer would refuse", async () => {
+    const source = await testStore();
+    await fill(source);
+    const file = await exportProgress({ store: source });
+    expect(isRestorable(file)).toBe(true);
+    const broken = structuredClone(file);
+    const attempts = broken.data.data.find((entry) => entry.tableName === "attempts");
+    (attempts?.rows[0] as { ms: number }).ms = Number.NaN;
+    expect(isRestorable(JSON.parse(JSON.stringify(broken)))).toBe(false);
   });
 });
 

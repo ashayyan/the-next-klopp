@@ -22,7 +22,12 @@ export const MAX_UNIT_MINUTES = 10;
 
 /** Whole minutes of a duration in milliseconds, rounded and capped. */
 export function unitMinutes(ms: number): number {
-  return Math.min(MAX_UNIT_MINUTES, Math.max(0, Math.round(ms / 60_000)));
+  return Math.min(MAX_UNIT_MINUTES, wholeMs(ms / 60_000));
+}
+
+/** A whole number of at least 0; NaN or Infinity read as 0, so a bad timer never makes a row the importer refuses (WR-A03). */
+export function wholeMs(ms: number): number {
+  return Number.isFinite(ms) ? Math.max(0, Math.round(ms)) : 0;
 }
 
 /**

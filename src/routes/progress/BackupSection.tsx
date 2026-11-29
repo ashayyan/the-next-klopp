@@ -73,8 +73,10 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
     setExportFailed(false);
     setFailure(null);
     try {
-      const { exportProgress } = await import("../../progress/export.ts");
+      const { exportProgress, isRestorable } = await import("../../progress/export.ts");
       const file = await exportProgress({ stampLastExport: true });
+      // A file the importer would refuse is not a backup: keep the failure line and stamp nothing.
+      if (!isRestorable(file)) throw new Error("export does not pass the import schema");
       download(exportFileName(new Date(file.meta.exportedAt)), JSON.stringify(file));
       await markExported(file.meta.exportedAt);
       toast.add({ title: "Progress exported." });
