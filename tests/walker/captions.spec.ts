@@ -90,4 +90,25 @@ test.describe("captions", () => {
     await expect(caption).toBeVisible();
     expect(await lineCount(page)).toBeLessThanOrEqual(2);
   });
+
+  test("captions: the setting turns them off and the text version still lists every event", async ({
+    page,
+  }) => {
+    // The profile stores Captions as off; it is read before the first render, so no line ever flashes.
+    await page.goto("/?tnk-profile=captions-off");
+    await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+    await openScene(page);
+    await expect(page.getByRole("button", { name: "Play sequence" })).toBeVisible();
+    await expect(page.locator(CAPTION)).toHaveCount(0);
+    await expect(page.locator(LIVE)).toHaveCount(0);
+    await page.getByRole("button", { name: "Next frame" }).click();
+    await expect(page.locator(CAPTION)).toHaveCount(0);
+
+    // The text version of the same screen still has every event in words.
+    await page.goto(`${SEE}&fallback=1`);
+    const events = page.locator("[data-scene-event-list] li");
+    await expect(events.first()).toBeVisible();
+    await expect(events).toHaveCount(10);
+    await expect(page.locator(CAPTION)).toHaveCount(0);
+  });
 });
