@@ -20,6 +20,7 @@ import {
   quizOptionClassName,
 } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
+import { useAnswerTimer } from "../answerTimer.ts";
 import { SceneLegend } from "../SceneLegend.tsx";
 import {
   type PitchZone,
@@ -286,9 +287,11 @@ export function PredictThenRevealScreens({
   stepId,
   steps,
   onDone,
+  onAnswer,
   visit,
   version,
 }: InteractionComponentProps<PredictThenRevealProps> & { version: "main" | "text" }) {
+  const elapsed = useAnswerTimer();
   // Back to the predict screen in the same visit: the guess is already locked.
   const [state, setState] = useState<PredictState>(() => {
     const stored = props.phase === "predict" ? visit.get(guessKey(stepId)) : undefined;
@@ -328,6 +331,12 @@ export function PredictThenRevealScreens({
         setState(next.state);
         if (!next.done || next.state.selected === null) return;
         visit.set(guessKey(stepId), next.state.selected);
+        // Recorded for the later per-skill view; nothing on screen says right or wrong yet.
+        onAnswer?.({
+          correct: next.state.selected === props.answer,
+          choiceId: next.state.selected,
+          ms: elapsed(),
+        });
         onDone();
       }}
     />

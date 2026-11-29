@@ -42,9 +42,10 @@ export default function TapPitchFallback({
   props,
   quiz,
   onDone,
+  onAnswer,
 }: InteractionComponentProps<TapPitchProps>) {
   const item = findTapItem(props.itemId, quiz);
-  const task = useTapTask(item, onDone);
+  const task = useTapTask(item, onDone, onAnswer);
   const context = useContextFrame(item);
   const attack = attackOf(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");

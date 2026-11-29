@@ -46,9 +46,10 @@ export default function ArrangeShapeFallback({
   props,
   quiz,
   onDone,
+  onAnswer,
 }: InteractionComponentProps<ArrangeShapeProps>) {
   const item = findShapeItem(props.itemId, quiz);
-  const task = useShapeTask(item, onDone);
+  const task = useShapeTask(item, onDone, onAnswer);
   const scene = useMemo(() => shapeScene(item), [item]);
   const attack = attackOf(item);
   const [orientation, setOrientation] = useState<"horizontal" | "vertical">("horizontal");

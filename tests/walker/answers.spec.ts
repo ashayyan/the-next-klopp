@@ -46,6 +46,39 @@ function rowCount(page: Page, table: string): Promise<number> {
   );
 }
 
+/** Every row of one table of IndexedDB `tnk`. */
+function rows<T>(page: Page, table: string): Promise<T[]> {
+  return page.evaluate(
+    (name) =>
+      new Promise<unknown[]>((resolve) => {
+        const open = indexedDB.open("tnk");
+        open.onerror = () => resolve([]);
+        open.onsuccess = () => {
+          const db = open.result;
+          const all = db.transaction(name, "readonly").objectStore(name).getAll();
+          all.onsuccess = () => {
+            db.close();
+            resolve(all.result);
+          };
+          all.onerror = () => {
+            db.close();
+            resolve([]);
+          };
+        };
+      }),
+    table,
+  ) as Promise<T[]>;
+}
+
+interface Attempt {
+  kind: string;
+  stage?: string;
+  errorM?: number;
+  errorsM?: number[];
+  ms: number;
+  skills: string[];
+}
+
 /**
  * The lesson walked a second time. Screens answered before keep their step CTA (06-02), so this walk
  * answers each interaction again and presses the step nav's own button, which is never ambiguous.
@@ -81,8 +114,16 @@ test.describe("answers", () => {
     );
     expect(await rowCount(page, "cards")).toBe(2);
     expect(await rowCount(page, "reviewLogs")).toBe(2);
-    // One attempt per quiz answer: the do-stage question and the two lock-in questions.
-    expect(await rowCount(page, "attempts")).toBe(3);
+    // The line wraps at 320 px: nothing scrolls sideways and the line stays inside the view.
+    await page.setViewportSize({ width: 320, height: 700 });
+    const line = await page.locator(REVIEW_LINE).boundingBox();
+    expect(line && line.x >= 0 && line.x + line.width <= 320).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    // One attempt per answer: the guess, the do-stage question and the two lock-in questions.
+    expect(await rowCount(page, "attempts")).toBe(4);
 
     // Played again: the cards exist, so the line is a reminder, no card is added, and every answer
     // is still recorded.
@@ -92,6 +133,41 @@ test.describe("answers", () => {
     );
     expect(await rowCount(page, "cards")).toBe(2);
     expect(await rowCount(page, "reviewLogs")).toBe(2);
-    expect(await rowCount(page, "attempts")).toBe(6);
+    expect(await rowCount(page, "attempts")).toBe(8);
+  });
+
+  test("answers: a lock-in pitch answer makes a card", async ({ page }) => {
+    const lesson = lessonOf("fx-pitch-answers");
+    await pointerPass(page, lesson);
+    // Three lock-in questions (a tap, a shape and a choice) make three cards.
+    await expect(page.locator(REVIEW_LINE)).toHaveText(
+      "3 questions from this lesson join your reviews, starting tomorrow.",
+    );
+    expect(await rowCount(page, "cards")).toBe(3);
+
+    // Seven answers in the lesson, each with its kind, stage, skills and time; pitch answers carry
+    // their error in metres, and a shape carries one gap per player.
+    const attempts = await rows<Attempt>(page, "attempts");
+    expect(attempts).toHaveLength(7);
+    const byKind = (kind: string) => attempts.filter((a) => a.kind === kind);
+    expect(byKind("tap-pitch")).toHaveLength(4);
+    expect(byKind("arrange-shape")).toHaveLength(2);
+    expect(byKind("quiz")).toHaveLength(1);
+    for (const a of byKind("tap-pitch")) expect(typeof a.errorM).toBe("number");
+    for (const a of byKind("arrange-shape")) expect(a.errorsM?.length).toBeGreaterThanOrEqual(3);
+    for (const a of attempts) {
+      expect(a.skills.length).toBeGreaterThan(0);
+      expect(a.ms).toBeGreaterThanOrEqual(0);
+      expect(a.stage).toBeTruthy();
+    }
+
+    // The day counts (D-34): every screen past the hook is one unit, answered or only read.
+    const screensPastHook = lesson.steps.filter((s) => s.stage !== "hook").length;
+    await expect
+      .poll(async () => {
+        const days = await rows<{ units: number }>(page, "studyDays");
+        return days.reduce((sum, d) => sum + d.units, 0);
+      })
+      .toBe(screensPastHook);
   });
 });

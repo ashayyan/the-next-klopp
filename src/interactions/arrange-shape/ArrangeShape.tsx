@@ -29,10 +29,11 @@ import { Button } from "../../ui/Button.tsx";
 import { CheckIcon, CrossIcon } from "../../ui/icons/index.tsx";
 import { QUIZ_CORRECT, QUIZ_INCORRECT } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
+import { useAnswerTimer } from "../answerTimer.ts";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { ArrangeShapeProps } from "../schemas.ts";
 import { attackLine } from "../tap-pitch/TapPitch.tsx";
-import type { InteractionComponentProps } from "../types.ts";
+import type { AnswerReport, InteractionComponentProps } from "../types.ts";
 import {
   attackOf,
   calloutsOf,
@@ -174,7 +175,12 @@ interface TaskState {
 }
 
 /** What both versions hold: the positions, the graded result, the panel focus and `onDone`. */
-export function useShapeTask(item: ArrangeShapeItem, onDone: () => void) {
+export function useShapeTask(
+  item: ArrangeShapeItem,
+  onDone: () => void,
+  onAnswer?: (report: AnswerReport) => void,
+) {
+  const elapsed = useAnswerTimer();
   const [state, setState] = useState<TaskState>(() => ({
     answerState: "start",
     positions: startPositions(item),
@@ -189,8 +195,24 @@ export function useShapeTask(item: ArrangeShapeItem, onDone: () => void) {
   useLayoutEffect(() => {
     if (!checked || called.current) return;
     called.current = true;
+    // The first check is the answer (D-41): one gap in metres per player and where each disc stood.
+    if (state.result) {
+      const errorsM = state.result.pairs.map((pair) => pair.distance);
+      onAnswer?.({
+        itemId: item.id,
+        correct: state.result.correct,
+        errorM: Math.max(0, ...errorsM),
+        errorsM,
+        positions: state.result.pairs.map((pair) => ({
+          id: pair.playerId,
+          x: pair.at.x,
+          y: pair.at.y,
+        })),
+        ms: elapsed(),
+      });
+    }
     onDone();
-  }, [checked, onDone]);
+  }, [checked, onDone, onAnswer, state.result, item.id, elapsed]);
 
   useEffect(() => {
     if (checked) panelRef.current?.focus();
@@ -388,9 +410,10 @@ export default function ArrangeShape({
   props,
   quiz,
   onDone,
+  onAnswer,
 }: InteractionComponentProps<ArrangeShapeProps>) {
   const item = findShapeItem(props.itemId, quiz);
-  const task = useShapeTask(item, onDone);
+  const task = useShapeTask(item, onDone, onAnswer);
   const scene = useMemo(() => shapeScene(item), [item]);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   const driver = driverOf(task.state);

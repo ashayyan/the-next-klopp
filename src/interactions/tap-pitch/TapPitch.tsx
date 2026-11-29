@@ -27,9 +27,10 @@ import { Button } from "../../ui/Button.tsx";
 import { CheckIcon, CrossIcon } from "../../ui/icons/index.tsx";
 import { QUIZ_CORRECT, QUIZ_INCORRECT } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
+import { useAnswerTimer } from "../answerTimer.ts";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { TapPitchProps } from "../schemas.ts";
-import type { InteractionComponentProps } from "../types.ts";
+import type { AnswerReport, InteractionComponentProps } from "../types.ts";
 import { cellName, cellOf } from "./cells.ts";
 import { type ContextFrame, contextFrame } from "./context.ts";
 import { attackOf, describeGap, gradeTap, type TapResult, toleranceOf } from "./grade.ts";
@@ -103,8 +104,13 @@ interface TaskState {
 const START: TaskState = { answerState: "empty", tap: null, result: null, error: false };
 
 /** What both versions hold: the answer state, the graded result, the panel focus and `onDone`. */
-export function useTapTask(item: TapPitchItem, onDone: () => void) {
+export function useTapTask(
+  item: TapPitchItem,
+  onDone: () => void,
+  onAnswer?: (report: AnswerReport) => void,
+) {
   const [state, setState] = useState<TaskState>(START);
+  const elapsed = useAnswerTimer();
   const panelRef = useRef<HTMLDivElement>(null);
   const called = useRef(false);
   const checked = state.answerState === "checked";
@@ -113,8 +119,18 @@ export function useTapTask(item: TapPitchItem, onDone: () => void) {
   useLayoutEffect(() => {
     if (!checked || called.current) return;
     called.current = true;
+    // The first check is the answer (D-41): the spot, or the cell centre in the text version.
+    if (state.result) {
+      onAnswer?.({
+        itemId: item.id,
+        correct: state.result.correct,
+        errorM: state.result.errorM,
+        tap: { x: state.result.at.x, y: state.result.at.y },
+        ms: elapsed(),
+      });
+    }
     onDone();
-  }, [checked, onDone]);
+  }, [checked, onDone, onAnswer, state.result, item.id, elapsed]);
 
   useEffect(() => {
     if (checked) panelRef.current?.focus();
@@ -382,9 +398,10 @@ export default function TapPitch({
   props,
   quiz,
   onDone,
+  onAnswer,
 }: InteractionComponentProps<TapPitchProps>) {
   const item = findTapItem(props.itemId, quiz);
-  const task = useTapTask(item, onDone);
+  const task = useTapTask(item, onDone, onAnswer);
   const context = useContextFrame(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   // What the polite readout says: set when an answer settles (a tap, a drop, a run of arrows ends),
