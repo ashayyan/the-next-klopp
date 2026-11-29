@@ -535,17 +535,19 @@ await page.clock.setFixedTime(new Date("2026-12-10T09:00:00+03:00")); // new Dat
 | A7 | `ts-fsrs` and `fake-indexeddb` SUS flags are release-recency only | Package Legitimacy Audit | Low: human checkpoint required by protocol |
 | A8 | FSRS-7 is not yet in Anki (forum post, no maintainer source) | State of the Art | Low: the FSRS-6 choice stands on whole-day intervals alone |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Shell performance budget.**
+All six resolved by the orchestrator under learner delegation on 2026-11-29; each recommendation below was adopted in the plans.
+
+1. **RESOLVED (06-01 (ADR 0013, 220 KB)):** **Shell performance budget.**
    - What we know: `/` is about 160 KB of 180 KB gzip; Dexie plus hooks add about 34 KB gzip on the home route.
    - What's unclear: whether the project prefers raising the budget or shaving elsewhere (zod, Base UI pieces in the index chunk).
    - Recommendation: amend `shellEntryKbGzip` to 220 in one decision record (DESIGN.md section 8 row, `perf-budget.json`, `perf-budget.test.ts`) and keep the other three limits.
-2. **`attempts.kind` for review answers.** D-02 lists `review` as a kind; D-41 also wants the item type. Recommendation: `kind: "review"` plus `itemType`.
-3. **Restoring answered state on a revisited step.** Done steps show the CTA but a blank interaction. Recommendation: accept for v1 (the answer is in `attempts`); revisit if the walker UAT finds it confusing.
-4. **Do `do`-stage quiz items create cards?** Recommendation: no, lock-in only (Pitfall 9).
-5. **Spec-based ring denominator** (Pattern 11). Recommendation: lock-in item count of shipped lessons in the part; confirm against the UI-SPEC "Not started." wording during planning.
-6. **Copy-lint scope for D-40.** Words like "missed" and "behind" are legitimate football vocabulary in lesson content (a missed penalty, a run behind the line). Recommendation: lint shell, progress, review and runtime strings (`src/routes`, `src/ui`, `src/progress`, `src/content/runtime`) and the visible text of non-lesson screens in `review:screens`, not `content/**`; implement as a repo-owned Vitest scan plus a check in `scripts/review/lib.ts`, because `copy-lint.mjs` lives in the design-taste skill folder, not in repo-owned code.
+2. **RESOLVED (06-01 (`kind: "review"` + `itemType`)):** **`attempts.kind` for review answers.** D-02 lists `review` as a kind; D-41 also wants the item type. Recommendation: `kind: "review"` plus `itemType`.
+3. **RESOLVED (accepted for v1, no plan change):** **Restoring answered state on a revisited step.** Done steps show the CTA but a blank interaction. Recommendation: accept for v1 (the answer is in `attempts`); revisit if the walker UAT finds it confusing.
+4. **RESOLVED (06-10 (lock-in only)):** **Do `do`-stage quiz items create cards?** Recommendation: no, lock-in only (Pitfall 9).
+5. **RESOLVED (06-14 (spec-based denominator)):** **Spec-based ring denominator** (Pattern 11). Recommendation: lock-in item count of shipped lessons in the part; confirm against the UI-SPEC "Not started." wording during planning.
+6. **RESOLVED (06-17 (repo Vitest scan + review:screens)):** **Copy-lint scope for D-40.** Words like "missed" and "behind" are legitimate football vocabulary in lesson content (a missed penalty, a run behind the line). Recommendation: lint shell, progress, review and runtime strings (`src/routes`, `src/ui`, `src/progress`, `src/content/runtime`) and the visible text of non-lesson screens in `review:screens`, not `content/**`; implement as a repo-owned Vitest scan plus a check in `scripts/review/lib.ts`, because `copy-lint.mjs` lives in the design-taste skill folder, not in repo-owned code.
 
 ## Environment Availability
 

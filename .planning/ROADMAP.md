@@ -295,7 +295,47 @@ Plans:
   3. Progress, review queue, notes and feedback survive a restart (IndexedDB); exporting to JSON and importing into a fresh profile restores everything; the learner sees mastery rings, track badges and "days learned this month" beside an all-time total, and a schema test proves no streak field exists anywhere.
   4. Retrieval answers feed an FSRS review queue with a daily cap; after a long break the overflow is quietly rescheduled and no backlog count is shown; every prediction and Watch Gym answer is recorded per skill.
   5. Learner starts a 3-5 minute low-energy session with one tap and finishing it counts as a full day; after any gap the learner sees a warm recap of where they were and one easy first step, never "you missed X days".
-**Plans**: TBD
+**Plans**: 17 plans in 11 waves
+
+Plans:
+**Wave 1**
+- [ ] 06-01-PLAN.md — Storage tracer: pinned Dexie and ts-fsrs, tnk db version 1 with eight tables, resume after reopen, ADR 0013 shell budget 220, no-streak test (wave 1)
+- [ ] 06-05-PLAN.md — Glossary: content/glossary.json, <Term> cards with source and visual, glossary validator rules (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 06-02-PLAN.md — Focus mode, resume note and "Start from the beginning", "About {n} min left" (wave 2)
+- [ ] 06-03-PLAN.md — /progress backup: export and import with validation and confirm, Progress nav link, walker seed and clock hooks (wave 2)
+- [ ] 06-06-PLAN.md — Lesson spec: tap-pitch and arrange-shape quiz items, skills, lock-in-count rule (wave 2)
+- [ ] 06-07-PLAN.md — Answer notation tokens and glyphs, callout placer, ADR 0014, onPitchClick and onTap (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 06-04-PLAN.md — "I'm confused here" saves locally and to feedback/*.jsonl via the dev/preview plugin, feedback:import (wave 3)
+- [ ] 06-08-PLAN.md — tap-pitch interaction, text version, oracle, fixture fx-pitch-answers (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 06-09-PLAN.md — arrange-shape interaction with matching, tap-then-tap, callouts (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 06-10-PLAN.md — Answers recorded per skill; lock-in answers become FSRS-6 cards; learner days (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 06-11-PLAN.md — Captions under every moving visual, phases from scene events, captions setting (wave 6)
+- [ ] 06-12-PLAN.md — /review: capped, interleaved queue, one card at a time, done and empty views (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 06-13-PLAN.md — Pitch review cards, Show the answer, quiet overflow after a break (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 06-14-PLAN.md — /progress: days learned, mastery rings, track badges, settings (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 06-15-PLAN.md — Home: one next action from real progress, recap and welcome back (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 06-16-PLAN.md — One-tap short session that counts as a full day (wave 10)
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 06-17-PLAN.md — List-row progress, D-40 copy lint, phase-wide accessibility sweep and review:screens (wave 11)
 **UI hint**: yes
 **Research flag**: needs deeper research on FSRS-6 vs FSRS-7 (store `modelVersion` on every card and log) and on review-cap tuning defaults to confirm with the learner.
 
