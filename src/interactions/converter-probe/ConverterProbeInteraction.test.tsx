@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 import { probeConvert } from "../../routes/dev-pitch/probe.ts";
 import { INTERACTIONS } from "../registry.ts";
 import { converterProbeProps } from "../schemas.ts";
-import ConverterProbeInteraction, { initialProbe } from "./ConverterProbeInteraction.tsx";
+import ConverterProbeInteraction, {
+  initialProbe,
+  WORKED_EXAMPLE_NOTE,
+} from "./ConverterProbeInteraction.tsx";
 
 const pitch = { length: 105, width: 68 };
 const noop = () => {};
@@ -25,16 +28,24 @@ const render = () =>
   );
 
 describe("converter-probe", () => {
-  it("starts on the step's provider with empty fields, and is not done", () => {
+  it("starts on the step's provider with the centre spot as a worked example, and is not done", () => {
     expect(initialProbe({ provider: "wyscout" })).toEqual({
       provider: "wyscout",
-      xText: "",
-      yText: "",
+      xText: "50",
+      yText: "50",
     });
-    expect(initialProbe({}).provider).toBe("statsbomb");
+    expect(initialProbe({})).toEqual({ provider: "statsbomb", xText: "60", yText: "40" });
+    for (const provider of ["statsbomb", "opta", "wyscout", "tracking-metres"] as const) {
+      const seed = initialProbe({ provider });
+      const result = probeConvert(provider, seed.xText, seed.yText, pitch);
+      expect(result, provider).toEqual({ ok: true, point: { x: 52.5, y: 34 } });
+    }
     const html = render();
+    // The example draws its point and legend, but the step waits for the learner's own point.
     expect(html).not.toContain("data-done");
-    expect(html).toContain("Enter provider coordinates to convert");
+    expect(html).toContain(WORKED_EXAMPLE_NOTE);
+    expect(html).toContain('data-legend-entry="point"');
+    expect(html).not.toContain("No marks to explain yet.");
   });
 
   it("converts a valid point (done)", () => {

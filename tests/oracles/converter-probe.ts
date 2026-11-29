@@ -1,4 +1,5 @@
-// Oracle for `converter-probe`: types a valid point (50, 50 is inside every provider's range) into
+// Oracle for `converter-probe`: types a valid point (25, 25 is inside every provider's range and is
+// not the centre-spot worked example the step opens on, so it is a real edit) into
 // "Provider x" and "Provider y". Pointer: fill both fields. Keyboard: Tab to each field and type
 // (Tab focus selects the text, so the typing replaces it). assertDone: the probe shows a converted
 // value and no field is invalid.
@@ -7,7 +8,7 @@ import type { ConverterProbeProps } from "../../src/interactions/schemas.ts";
 import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="converter-probe"]';
-const VALUE = "50";
+const VALUE = "25";
 
 export async function complete(
   d: PointerDriver | KeyboardDriver,
