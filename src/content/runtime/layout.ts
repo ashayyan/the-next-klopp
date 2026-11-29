@@ -25,7 +25,11 @@ export interface TemplateLayout {
   centre: string;
   /** The step region (heading and body), row 2 of the reading columns. */
   reading: string;
-  /** Legend, source line and nav, row 3 of the reading columns (nav at the foot). */
+  /**
+   * Legend, source line and nav, row 3 of the reading columns. On visual and question screens the
+   * nav follows the source line (reading-column flow, amended 2026-11-29 after the Phase 5 UI
+   * review), so the CTA sits under what the learner just read, not at the foot of a tall visual.
+   */
   tail: string;
   /** Text-only screens: the step region in the centre columns. */
   textStep: string;
@@ -150,7 +154,7 @@ export function screenClasses(template: LessonTemplate, kind: ScreenKind): Scree
     legend: "empty:hidden",
     tail: `contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8 ${t.tail}`,
     source: "empty:hidden",
-    nav: "xl:mt-auto",
+    nav: "",
     loading: t.reading,
   };
 }

@@ -280,7 +280,7 @@ URL: `/learn/:lessonId?step=<stepId>` (deep link to a screen; unknown or missing
 |-------|-----------------|
 | **375** | top bar; compact rail line ("Touch it, step 3 of 7" with the 7-segment bar); breadcrumb; title and context; step heading; body; visual (pitch vertical, 343 px wide) and interaction; readout; legend (1 column); source line; nav. Page padding 16 px, region gap 16 px. |
 | **768** | top bar; rail strip; breadcrumb; title; step (heading and body); visual (about 720 px) and interaction; controls and readout in one row; legend (2 columns); source line; nav (one row). Page padding 24 px, region gap 24 px. |
-| **1440** | top bar; then `grid-cols-12`, column gap 32 px, page padding 32 px, 48 px under the top bar. Columns 1-2: the vertical rail (sticky, top 24 px). Breadcrumb, title and context span columns 3-12. Centre: the visual and interaction. Right: step, legend, source line, nav at the column foot (`mt-auto`). |
+| **1440** | top bar; then `grid-cols-12`, column gap 32 px, page padding 32 px, 48 px under the top bar. Columns 1-2: the vertical rail (sticky, top 24 px). Breadcrumb, title and context span columns 3-12. Centre: the visual and interaction. Right: step, legend, source line, nav. On visual and question screens the nav follows the source line directly (reading-column flow; amended 2026-11-29 after the Phase 5 UI review, fix 7); on text-only screens it stays at the column foot (`mt-auto`). |
 
 Column spans by template (the spec's `template`, DESIGN.md section 6):
 

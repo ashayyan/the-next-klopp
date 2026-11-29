@@ -127,7 +127,10 @@ describe("layout", () => {
     expect(c.step).toContain("xl:row-start-2");
     expect(c.centre).toContain("xl:row-start-2 xl:row-span-2");
     expect(c.tail).toContain("xl:row-start-3");
-    expect(c.nav).toContain("xl:mt-auto");
+    // The nav follows the legend and source line in the reading column, not the visual's foot.
+    expect(c.nav).not.toContain("xl:mt-auto");
+    expect(screenClasses("concept", "question").nav).not.toContain("xl:mt-auto");
+    expect(screenClasses("concept", "text-only").nav).toContain("xl:mt-auto");
   });
 
   it("classifies screens by visual and interaction", () => {
