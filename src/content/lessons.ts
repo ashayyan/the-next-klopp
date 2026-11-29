@@ -8,6 +8,7 @@ import {
   type CurriculumPart,
   type CurriculumTrack,
   type DatasetSummary,
+  type GlossarySummary,
   lessons as includedLessons,
   loaders as includedLoaders,
   type LessonEntry,
@@ -17,6 +18,7 @@ import {
   conceptSummaries as moduleConceptSummaries,
   curriculum as moduleCurriculum,
   datasets as moduleDatasets,
+  glossary as moduleGlossary,
   order as moduleOrder,
   ruleSources as moduleRuleSources,
   sources as moduleSources,
@@ -30,6 +32,7 @@ export type {
   CurriculumPart,
   CurriculumTrack,
   DatasetSummary,
+  GlossarySummary,
   LessonEntry,
   LessonStepSpec,
   SourceSummary,
@@ -62,6 +65,11 @@ export function citationsFor(lessonId: string, stepId: string): readonly string[
 export function datasetByKey(key: string): DatasetSummary | undefined {
   const id = key.startsWith("data:") ? key.slice("data:".length) : key;
   return Object.hasOwn(moduleDatasets, id) ? moduleDatasets[id] : undefined;
+}
+
+/** The glossary entry behind a `<Term id>`, if an included lesson marks it (D-13). */
+export function glossaryEntry(id: string): GlossarySummary | undefined {
+  return Object.hasOwn(moduleGlossary, id) ? moduleGlossary[id] : undefined;
 }
 
 /** The registry id of a lesson's first `<Rule>`, if it has one. */

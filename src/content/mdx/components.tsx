@@ -11,6 +11,7 @@ import { Fact } from "./Fact.tsx";
 import { Num } from "./Num.tsx";
 import { Rule } from "./Rule.tsx";
 import { Stat } from "./Stat.tsx";
+import { Term } from "./Term.tsx";
 import { Visual } from "./Visual.tsx";
 
 export interface StepProps {
@@ -109,6 +110,7 @@ export const lessonComponents: MDXComponents = {
   Rule,
   Contested,
   Num,
+  Term,
   h2: StepHeading,
   a: LessonLink,
 };

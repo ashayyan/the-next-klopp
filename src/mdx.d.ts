@@ -19,6 +19,8 @@ declare module "virtual:tnk-lessons" {
   export type SourceSummary = import("../scripts/lib/content/curriculum.ts").SourceSummary;
   /** A published dataset a data-bound stat cites (catalog fields, licence in words). */
   export type DatasetSummary = import("../scripts/lib/content/vite-plugin.ts").DatasetSummary;
+  /** One glossary entry a lesson marks: term, definition, registry ids and optional visual. */
+  export type GlossarySummary = import("../scripts/lib/content/vite-plugin.ts").GlossarySlice;
 
   /** A lesson this build includes. `dir` is root-relative with forward slashes. */
   export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };
@@ -47,4 +49,6 @@ declare module "virtual:tnk-lessons" {
   export const ruleSources: Record<string, string>;
   /** Published datasets cited by included lessons, keyed "<dataset>/<version>". */
   export const datasets: Record<string, DatasetSummary>;
+  /** Glossary entries an included lesson marks with `<Term id>`, keyed by id. */
+  export const glossary: Record<string, GlossarySummary>;
 }

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "penalty-area",
+      "term": "Penalty area",
+      "definition": "The marked box in front of each goal. Inside it the goalkeeper may handle the ball, and a foul by a defender there gives a penalty kick.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-areas",
+      "visual": { "kind": "glyph", "id": "zone" }
+    },
+    {
+      "id": "goal-line",
+      "term": "Goal line",
+      "definition": "The line at each end of the pitch between the corner flags. For a goal, the whole ball must cross it between the posts and under the crossbar.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-markings"
+    },
+    {
+      "id": "back-four",
+      "term": "Back four",
+      "definition": "A defence of four players in a line across the pitch, usually two centre-backs with a full-back on each side. Formations such as 4-4-2 and 4-3-3 use it.",
+      "sources": ["src-coachesvoice-formations-explained"],
+      "concept": "back-four-formations",
+      "visual": {
+        "kind": "scene",
+        "ref": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+      }
+    }
+  ]
+}
