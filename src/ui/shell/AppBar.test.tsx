@@ -8,6 +8,9 @@ import { AppBar } from "./AppBar.tsx";
 
 const render = (node: React.ReactNode) => renderToStaticMarkup(<MemoryRouter>{node}</MemoryRouter>);
 
+// The static markup escapes the apostrophe.
+const CONFUSION_LABEL = 'aria-label="I&#x27;m confused here"';
+
 afterEach(() => vi.unstubAllEnvs());
 
 describe("AppBar", () => {
@@ -48,6 +51,31 @@ describe("AppBar", () => {
     const html = render(<AppBar />);
     expect(html).toMatch(/<button[^>]*aria-label="Theme"/);
     expect(html).toMatch(/<button[^>]*aria-label="Menu"/);
+  });
+
+  it("puts I'm confused here after the links and before the Theme menu (06-04)", () => {
+    const html = render(<AppBar />);
+    const at = (needle: string) => html.indexOf(needle);
+    const confusion = at(CONFUSION_LABEL);
+    expect(at('href="/whats-new"')).toBeGreaterThan(-1);
+    expect(at('href="/whats-new"')).toBeLessThan(confusion);
+    expect(confusion).toBeLessThan(at('aria-label="Theme"'));
+  });
+
+  it("shows the confusion button once as a 44 px target with the words only in the name below 768 px", () => {
+    const html = render(<AppBar />);
+    const trigger = /<button[^>]*aria-label="I&#x27;m confused here"[^>]*>[\s\S]*?<\/button>/.exec(
+      html,
+    );
+    expect(html.split(CONFUSION_LABEL)).toHaveLength(2);
+    expect(trigger?.[0]).toContain("min-h-11");
+    expect(trigger?.[0]).toContain("min-w-11");
+    expect(trigger?.[0]).toMatch(/<span class="max-md:sr-only">I&#x27;m confused here<\/span>/);
+  });
+
+  it("puts the confusion button before Menu below 768 px", () => {
+    const html = render(<AppBar />);
+    expect(html.indexOf(CONFUSION_LABEL)).toBeLessThan(html.indexOf('aria-label="Menu"'));
   });
 
   it("shows the Drafts visible badge in the dev build only", () => {

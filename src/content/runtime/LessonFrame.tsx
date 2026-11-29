@@ -9,8 +9,8 @@
 import { MDXProvider } from "@mdx-js/react";
 import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { saveFeedback } from "../../progress/feedback.ts";
 import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
+import { saveFeedbackLazy } from "../../progress/feedbackLazy.ts";
 import { saveLessonProgress } from "../../progress/lessonProgress.ts";
 import { putSetting } from "../../progress/settings.ts";
 import type { LessonStage } from "../../schemas/lesson.ts";
@@ -385,7 +385,7 @@ export function LessonFrame({
           onWordmarkClick={inAppClick(navigate, "/")}
           className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
           wordmarkClassName={DISPLAY}
-          confusion={<ConfusionButton onSave={saveFeedback} />}
+          confusion={<ConfusionButton onSave={saveFeedbackLazy} />}
           skipLink
         />
         <main id="content" tabIndex={-1} className="mx-auto w-full max-w-360 outline-none">

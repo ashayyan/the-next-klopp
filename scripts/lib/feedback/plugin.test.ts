@@ -78,7 +78,7 @@ async function call(options: Call = {}) {
     const res = {
       statusCode: 0,
       writableEnded: false,
-      end() {
+      end(this: { statusCode: number; writableEnded: boolean }) {
         status = this.statusCode;
         this.writableEnded = true;
         resolve();

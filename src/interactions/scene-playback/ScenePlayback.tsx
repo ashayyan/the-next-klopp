@@ -14,6 +14,7 @@ import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Pitch } from "../../pitch/Pitch.tsx";
 import { autoOrientation } from "../../pitch/view.ts";
+import { getFeedbackContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
 import { startPlaybackLoop } from "../../scene/playback/loop.ts";
 import { PlaybackBar } from "../../scene/playback/PlaybackBar.tsx";
 import type { MotionMode } from "../../scene/playback/sample.ts";
@@ -137,6 +138,14 @@ export function useSceneClock(scene: Scene, motion?: MotionMode): StoreApi<Playb
 function PlaybackReady({ scene, onDone }: { scene: Scene; onDone: () => void }) {
   const store = useSceneClock(scene);
   const motion = useStore(store, (s) => s.motion);
+  // A confusion note saved while this scene is on screen records the clock time (D-22).
+  useEffect(() => {
+    const getSceneT = () => store.getState().t;
+    setFeedbackContext({ getSceneT });
+    return () => {
+      if (getFeedbackContext().getSceneT === getSceneT) setFeedbackContext({ getSceneT: null });
+    };
+  }, [store]);
   const [done, setDone] = useState(false);
   const called = useRef(false);
   useEffect(() => {

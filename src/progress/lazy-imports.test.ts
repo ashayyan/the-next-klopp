@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Guard (ADR 0013): ts-fsrs and dexie-export-import are heavy and needed only on a button press or a
+// Guard (ADR 0013): ts-fsrs, dexie-export-import and the confusion-note save are heavy and needed only on a button press or a
 // review answer, so they may enter the app only through `import()`. A static import would put them
 // in the shell entry and break the 220 KB gzip budget. Test helpers (fake-indexeddb) must never
 // reach app code either. Only `import type` is allowed as a static form: with verbatimModuleSyntax a
@@ -11,6 +11,9 @@ import { describe, expect, it } from "vitest";
 const SRC = "src";
 const FSRS = "src/progress/fsrs.ts";
 const EXPORT = "src/progress/export.ts";
+// The confusion-note save pulls in the database and every row schema; the shell reaches it through
+// feedbackLazy.ts only (06-04).
+const FEEDBACK = "src/progress/feedback.ts";
 const TESTING = "src/progress/testing.ts";
 // Test support for the walker's synthetic profiles (06-03): it writes real exports through the test
 // store, so it alone may import the lazy export module and the test helper. App code may not import it.
@@ -72,6 +75,11 @@ function violationsIn(file: string, source: string): string[] {
         `${file}: static import of ${local}; use import() so the chunk stays lazy (ADR 0013)`,
       );
     }
+    if (local === FEEDBACK) {
+      out.push(
+        `${file}: static import of ${local}; use saveFeedbackLazy so the shell stays small (ADR 0013)`,
+      );
+    }
     if (specifier === "fake-indexeddb" || specifier.startsWith("fake-indexeddb/")) {
       if (file !== TESTING) out.push(`${file}: app code imports "${specifier}", a test helper`);
     }
@@ -119,6 +127,21 @@ describe("lazy progress chunks (ADR 0013)", () => {
       expect(
         violationsIn("src/progress/store.ts", 'import { run } from "./export.ts";'),
       ).toHaveLength(1);
+    });
+
+    it("a static import of the confusion-note save", () => {
+      expect(
+        violationsIn(
+          "src/ui/shell/AppBar.tsx",
+          'import { saveFeedback } from "../../progress/feedback.ts";',
+        ),
+      ).toHaveLength(1);
+      expect(
+        violationsIn(
+          "src/ui/shell/AppBar.tsx",
+          'const m = await import("../../progress/feedback.ts");',
+        ),
+      ).toEqual([]);
     });
 
     it("a test helper in app code", () => {

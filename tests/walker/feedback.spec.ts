@@ -15,6 +15,7 @@ interface FeedbackLine {
   stepId?: string;
   stage?: string;
   interactionId?: string;
+  sceneT?: number;
   focus: boolean;
   theme: string;
   viewportWidth: number;
@@ -146,5 +147,81 @@ test.describe("confused", () => {
     for (const key of Object.keys(line ?? {})) {
       expect(ALLOWED_KEYS.has(key), `"${key}" is a D-22 field`).toBe(true);
     }
+    expect(line?.sceneT, "no scene is playing on this screen").toBeUndefined();
+
+    // On a screen with a scene the note also records the scene time and the interaction.
+    const sceneNote = `walker scene note ${Date.now()}`;
+    await openSeeded(page, "/learn/fx-a-goal-in-ten-actions?step=see-the-chain");
+    await expect(page.locator("[data-scene-playback=ready]")).toBeVisible();
+    await trigger(page).click();
+    await page.getByLabel("Note (optional)").fill(sceneNote);
+    await page.getByRole("button", { name: "Save note" }).click();
+    await expect
+      .poll(() => savedLines().filter((l) => l.note === sceneNote).length, { timeout: 10_000 })
+      .toBe(1);
+    const sceneLine = savedLines().find((l) => l.note === sceneNote);
+    expect(sceneLine?.interactionId).toBe("scene-playback");
+    expect(sceneLine?.sceneT).toBeGreaterThanOrEqual(0);
+  });
+
+  test("confused: a shell page note", async ({ page }) => {
+    const note = `walker shell note ${Date.now()}`;
+    await openSeeded(page, "/tracks");
+    await trigger(page).click();
+    await page.getByLabel("Note (optional)").fill(note);
+    await page.getByRole("button", { name: "Save note" }).click();
+    await expect(page.getByText("Note saved on this computer.")).toBeVisible();
+    await expect(trigger(page)).toBeFocused();
+
+    await expect
+      .poll(() => savedLines().filter((line) => line.note === note).length, { timeout: 10_000 })
+      .toBe(1);
+    const line = savedLines().find((l) => l.note === note);
+    expect(line?.route).toBe("/tracks");
+    expect(line?.stepId).toBeUndefined();
+    expect(line?.lessonId).toBeUndefined();
+
+    // An empty field still saves the location.
+    await trigger(page).click();
+    await page.getByRole("button", { name: "Save note" }).click();
+    await expect
+      .poll(() => savedLines().filter((l) => l.route === "/tracks" && l.note === "").length, {
+        timeout: 10_000,
+      })
+      .toBe(1);
+  });
+
+  test("confused: the bar at 320", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await openSeeded(page, "/tracks");
+    const button = trigger(page);
+    await expect(button).toHaveAttribute("aria-label", "I'm confused here");
+    const box = await button.boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(box?.width ?? 0).toBeLessThan(45);
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    // 44 px wide: the icon alone, the words are only in the name.
+
+    await button.click();
+    const popup = page.getByRole("dialog");
+    await expect(popup).toBeVisible();
+    const popupBox = await popup.boundingBox();
+    expect(popupBox?.x ?? -1).toBeGreaterThanOrEqual(0);
+    expect((popupBox?.x ?? 0) + (popupBox?.width ?? 0)).toBeLessThanOrEqual(320);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, "no sideways scroll with the popover open").toBeLessThanOrEqual(0);
+
+    // The field stops at 1,000 characters and counts down from 900.
+    const field = page.getByLabel("Note (optional)");
+    await expect(field).toHaveAttribute("maxlength", "1000");
+    await field.fill("x".repeat(950));
+    await expect(page.getByText("50 characters left")).toBeVisible();
+    // Escape keeps the typed text for this screen; only a save clears it.
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+    await button.click();
+    await expect(page.getByLabel("Note (optional)")).toHaveValue("x".repeat(950));
   });
 });
