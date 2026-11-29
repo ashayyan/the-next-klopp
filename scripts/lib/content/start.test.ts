@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { GOALS_SOURCE_IDS } from "../../../src/placement/sourceIds.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
 import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import type { AliasesLike, RegistryEntryLike } from "./curriculum.ts";
@@ -40,18 +41,29 @@ const input = (lessons: readonly StartLesson[] = [], selected = true) => ({
 
 describe("buildStartData", () => {
   it("is empty when placement is missing or not selected into this build", () => {
+    // The goals page (07-14) cites two sources whether or not placement is in the build, so only they remain.
     const empty = {
       placement: null,
       pfsa: null,
       concepts: {},
       meetIn: {},
-      sources: {},
       roleCards: null,
       roles: [],
       roleLessons: {},
     };
-    expect(buildStartData({ ...input(), placement: null })).toEqual(empty);
-    expect(buildStartData(input([], false))).toEqual(empty);
+    for (const data of [
+      buildStartData({ ...input(), placement: null }),
+      buildStartData(input([], false)),
+    ]) {
+      const { sources, ...rest } = data;
+      expect(rest).toEqual(empty);
+      expect(Object.keys(sources).sort()).toEqual([...GOALS_SOURCE_IDS].sort());
+    }
+  });
+
+  it("puts the two study-plan sources of the goals page in the slice (07-14)", () => {
+    const { sources } = buildStartData(input());
+    for (const id of GOALS_SOURCE_IDS) expect(Object.keys(sources)).toContain(id);
   });
 
   it("carries every part and one entry per placement concept, each with a track title", () => {

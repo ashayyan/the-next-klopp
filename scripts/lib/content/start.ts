@@ -6,7 +6,7 @@
 // lessons per role and the registry entries the cards cite). Erasable TypeScript only.
 
 import { TRACKS } from "../../../src/content/tracks.ts";
-import { GUESS_SOURCE_ID } from "../../../src/placement/sourceIds.ts";
+import { GOALS_SOURCE_IDS, GUESS_SOURCE_ID } from "../../../src/placement/sourceIds.ts";
 import type { Placement, PlacementPart } from "../../../src/schemas/placement.ts";
 import type { RoleCards } from "../../../src/schemas/roleCards.ts";
 import {
@@ -164,7 +164,10 @@ export function buildStartData(input: StartInput): StartModuleData {
     return {
       ...EMPTY,
       ...roleData,
-      sources: buildSourcesSlice(input.registry, input.aliases, roleSources),
+      sources: buildSourcesSlice(input.registry, input.aliases, [
+        ...roleSources,
+        ...GOALS_SOURCE_IDS,
+      ]),
     };
   }
 
@@ -203,6 +206,7 @@ export function buildStartData(input: StartInput): StartModuleData {
     placement.pfsa.source,
     ...placement.parts.flatMap((part) => part.items.flatMap((item) => item.sources)),
     ...roleSources,
+    ...GOALS_SOURCE_IDS,
   ];
   return {
     placement: { parts: placement.parts },

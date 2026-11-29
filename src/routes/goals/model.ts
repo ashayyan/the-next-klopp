@@ -1,0 +1,140 @@
+// The goals form as plain data (07-14): the strings a learner sees in the fields, how they become the
+// stored `goals` value and back, and the role lists of the two Selects. Pure: no React, Dexie or build
+// module, so the rules are unit-tested alone. The stored value holds no date, deadline or number that can
+// be missed (D-29), and an empty field is stored as absent, never as an empty string.
+import { GOAL_PLAN_ACTIONS, type GoalsValue } from "../../progress/schema.ts";
+import {
+  type NO_SECOND,
+  type NOT_CHOSEN,
+  PLAN_WHEN_MAX,
+  type PlanAction,
+  SENIOR_ROLES,
+  SUPPORTING_ROLES,
+  WHY_MAX,
+} from "./copy.ts";
+
+/** The value of an empty choice in a Select. It is not a kebab id, so no role can equal it. */
+export const NONE = "__none";
+
+/** A role of the build: its id, full title and tier. */
+export interface RoleLike {
+  id: string;
+  title: string;
+  tier: "senior" | "supporting";
+}
+
+/** What the fields hold. Empty strings mean empty fields. */
+export interface GoalsForm {
+  primary: string;
+  second: string;
+  why: string;
+  when: string;
+  action: "" | PlanAction;
+}
+
+export const EMPTY_FORM: Readonly<GoalsForm> = {
+  primary: "",
+  second: "",
+  why: "",
+  when: "",
+  action: "",
+};
+
+const isAction = (value: string): value is PlanAction =>
+  (GOAL_PLAN_ACTIONS as readonly string[]).includes(value);
+
+/**
+ * The fields of a stored value. A role id the build does not know is dropped, so a forged or old id is
+ * never drawn, and a second role equal to the first reads as empty.
+ */
+export function formOf(goals: GoalsValue, roles: readonly RoleLike[]): GoalsForm {
+  const known = new Set(roles.map((role) => role.id));
+  const primary =
+    goals.primaryRole !== undefined && known.has(goals.primaryRole) ? goals.primaryRole : "";
+  const second =
+    goals.secondRole !== undefined && known.has(goals.secondRole) && goals.secondRole !== primary
+      ? goals.secondRole
+      : "";
+  return {
+    primary,
+    second,
+    why: goals.why ?? "",
+    when: goals.plan?.when ?? "",
+    action: goals.plan?.action ?? "",
+  };
+}
+
+/**
+ * The value to store. Text is trimmed and an empty field is absent. The plan is stored once its
+ * action is chosen (the stored plan needs one); "When or where" may still be empty then and the
+ * preview waits for both fields.
+ */
+export function goalsOf(form: GoalsForm): GoalsValue {
+  const why = form.why.trim().slice(0, WHY_MAX);
+  const second = form.second !== "" && form.second !== form.primary ? form.second : "";
+  return {
+    version: 1,
+    ...(form.primary !== "" ? { primaryRole: form.primary } : {}),
+    ...(second !== "" ? { secondRole: second } : {}),
+    ...(why !== "" ? { why } : {}),
+    ...(form.action !== ""
+      ? { plan: { when: form.when.trim().slice(0, PLAN_WHEN_MAX), action: form.action } }
+      : {}),
+  };
+}
+
+/** The action a Select value names, or "" for the empty value and anything unknown. */
+export function actionOf(value: string): "" | PlanAction {
+  return isAction(value) ? value : "";
+}
+
+/** The form after the target role changes: a second role equal to the new target is cleared. */
+export function withPrimary(form: GoalsForm, primary: string): GoalsForm {
+  return { ...form, primary, second: form.second === primary ? "" : form.second };
+}
+
+export interface RoleOption {
+  value: string;
+  label: string;
+}
+
+export interface RoleGroup {
+  label: string;
+  options: RoleOption[];
+}
+
+/**
+ * The groups of a role Select: the empty choice first with no title, then "Senior roles" and
+ * "Supporting roles", each in research/roles.json order. `omit` leaves out one role (the second list
+ * never offers the target).
+ */
+export function roleGroups(
+  roles: readonly RoleLike[],
+  emptyLabel: typeof NOT_CHOSEN | typeof NO_SECOND,
+  omit?: string,
+): RoleGroup[] {
+  const options = (tier: RoleLike["tier"]): RoleOption[] =>
+    roles
+      .filter((role) => role.tier === tier && role.id !== omit)
+      .map((role) => ({ value: role.id, label: role.title }));
+  return [
+    { label: "", options: [{ value: NONE, label: emptyLabel }] },
+    { label: SENIOR_ROLES, options: options("senior") },
+    { label: SUPPORTING_ROLES, options: options("supporting") },
+  ];
+}
+
+/** The flat option list of the groups, for the Select's `items`. */
+export function flatOptions(groups: readonly RoleGroup[]): RoleOption[] {
+  return groups.flatMap((group) => group.options);
+}
+
+/** How many characters are left in the why field, or null before the counter shows. */
+export function whyLeft(why: string, from: number): number | null {
+  return why.length >= from ? WHY_MAX - why.length : null;
+}
+
+/** True when both fields of the plan are set, so the preview shows. */
+export function planReady(form: GoalsForm): form is GoalsForm & { action: PlanAction } {
+  return form.action !== "" && form.when.trim() !== "";
+}

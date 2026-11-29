@@ -2,13 +2,16 @@
 // the shipped lessons that build each role and the registry entries the cards cite. Imported by the
 // lazy /roles chunk only, so the shell chunk grows by none of it. A build that leaves the cards out (a
 // draft file in the study or Vercel build) has no cards, and the page says they did not load.
-import { roleCards, roleLessons, roles, sources } from "virtual:tnk-start";
+import { roleCards, roleLessons, roles, type StartRole, sources } from "virtual:tnk-start";
 import type { ClaimScope } from "../content/mdx/claimContext.ts";
 import { DEFAULT_CLAIM_SCOPE } from "../content/mdx/claimContext.ts";
 import type { RoleCard } from "../schemas/roleCards.ts";
 
 export type { RoleCard };
 export type RoleLessonRef = (typeof roleLessons)[string][number];
+
+/** The roles of research/roles.json with full titles and tiers, in file order; empty when this build carries no cards. */
+export const ROLES: readonly StartRole[] = roles;
 
 /** The 15 cards in role-cards.json order; empty when this build carries none. */
 export const ROLE_CARDS: readonly RoleCard[] = roleCards?.roles ?? [];

@@ -5,3 +5,9 @@
 
 /** The pretesting effect: a guess before feedback helps learning (RESEARCH placement decision 4). */
 export const GUESS_SOURCE_ID = "src-richland-pretesting-2009";
+
+/** The goals page's study-plan helper cites these two (07-14): implementation intentions in general, then in ADHD. */
+export const GOALS_SOURCE_IDS = [
+  "src-gollwitzer-implementation-intentions-2006",
+  "src-gawrilow-adhd-if-then-2011",
+] as const;

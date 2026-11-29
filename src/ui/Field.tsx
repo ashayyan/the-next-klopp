@@ -55,6 +55,10 @@ export interface TextInputProps extends FieldCommon {
   onValueChange?: (value: string) => void;
   placeholder?: string;
   type?: "text" | "email" | "search" | "url";
+  /** Stops typing at this many characters (a counter or a rule says so elsewhere). */
+  maxLength?: number;
+  /** Fires when the input loses focus. */
+  onBlur?: () => void;
 }
 
 /** A single-line text input with label, optional help text and optional error. */
@@ -71,6 +75,8 @@ export function TextInput({
   onValueChange,
   placeholder,
   type = "text",
+  maxLength,
+  onBlur,
 }: TextInputProps) {
   const base = useId();
   const errorId = `${base}-error`;
@@ -91,6 +97,8 @@ export function TextInput({
         value={value}
         defaultValue={defaultValue}
         placeholder={placeholder}
+        maxLength={maxLength}
+        onBlur={onBlur}
         onValueChange={onValueChange ? (next) => onValueChange(next) : undefined}
         aria-describedby={describedBy || undefined}
         data-state={state}
