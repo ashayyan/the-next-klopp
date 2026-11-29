@@ -1,7 +1,7 @@
 {
   "lessonId": "fx-invalid-shippable-roles",
   "lessonVersion": 1,
-  "contentSha256": "dc9f6b55526caed6ca5714816695a91b5e1062e912c102767634a610ddd9559f",
+  "contentSha256": "76ba1e5e4a9a2f31222e02a9eacead369be25183829cdbece150e6afb9047908",
   "author": "gsd-executor/phase-05-fixture",
   "verifier": "gsd-verifier/phase-05-fixture",
   "verifierModel": "claude-opus-5-5",

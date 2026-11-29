@@ -375,11 +375,27 @@
           "dataRefs": []
         },
         {
+          "id": "lock-in-width",
+          "screen": "lock-in-width",
+          "stage": "lock-in",
+          "heading": "How wide is the pitch?",
+          "line": 59,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-pitch-width"
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "connect-the-grid",
           "screen": "connect-the-grid",
           "stage": "connect",
           "heading": "One pitch for every provider",
-          "line": 59,
+          "line": 67,
           "words": 24,
           "visualWords": 0,
           "interaction": null,
@@ -392,6 +408,12 @@
           "type": "choice",
           "answer": "one-oh-five",
           "answerLabel": "One hundred and five metres"
+        },
+        {
+          "id": "q-pitch-width",
+          "type": "choice",
+          "answer": "sixty-eight",
+          "answerLabel": "Sixty-eight metres"
         }
       ]
     }

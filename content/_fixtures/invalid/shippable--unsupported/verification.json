@@ -1,7 +1,7 @@
 {
   "lessonId": "fx-invalid-shippable-unsupported",
   "lessonVersion": 1,
-  "contentSha256": "759fedf1e03aa817585de74d6c6f026b02a67d6ae2a3bd1cce3c3310b39deb4f",
+  "contentSha256": "76ba38c776ec0fc7a6e7ba8e6b5744afa6ae0eefc14b1dc1999a22352721384e",
   "author": "gsd-executor/phase-05-fixture",
   "verifier": "gsd-verifier/phase-05-fixture",
   "verifierModel": "claude-opus-5-5",
