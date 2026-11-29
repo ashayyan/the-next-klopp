@@ -3,6 +3,7 @@
 // validators reach the same verdict on every fixture. Cross-document integrity (referenced ids
 // exist, prerequisite graph is acyclic) is checked by the Phase 2 and Phase 5 validators.
 import { z } from "zod";
+import { progressExportSchema } from "../progress/schema.ts";
 import { sceneSchema } from "../scene/schema.ts";
 import { glossarySchema } from "./glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
@@ -165,4 +166,5 @@ export const contractSchemas = {
   verification: verificationSchema,
   "whats-new": whatsNewSchema,
   glossary: glossarySchema,
+  "progress-export": progressExportSchema,
 };

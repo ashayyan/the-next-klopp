@@ -1,0 +1,1339 @@
+{
+  "valid": [
+    {
+      "name": "empty-profile",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "one-row-per-table-with-types-annotation",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 7
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 1
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 3
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 1
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 1
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "focus",
+                  "value": true
+                },
+                {
+                  "key": "reviewCap",
+                  "value": 15
+                },
+                {
+                  "key": "lastExportAt",
+                  "value": "2026-03-02T10:00:00.000Z"
+                },
+                {
+                  "key": "persist",
+                  "value": "granted"
+                },
+                {
+                  "key": "queue",
+                  "value": {
+                    "day": "2026-03-02",
+                    "ids": ["fx-pitch-tools/q1"],
+                    "answered": []
+                  }
+                },
+                {
+                  "key": "lastUnit",
+                  "value": {
+                    "kind": "lesson-screen",
+                    "day": "2026-03-02",
+                    "lessonId": "fx-pitch-tools",
+                    "stepId": "see-the-pitch"
+                  }
+                },
+                {
+                  "key": "badge:fx-track",
+                  "value": {
+                    "earnedAt": "2026-03-02T10:00:00.000Z",
+                    "lessonIds": ["fx-pitch-tools"]
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": [
+                {
+                  "lessonId": "fx-pitch-tools",
+                  "lessonVersion": 1,
+                  "stepId": "see-the-pitch",
+                  "stage": "see",
+                  "doneStepIds": ["hook-the-grid"],
+                  "startedAt": "2026-03-02T10:00:00.000Z",
+                  "updatedAt": "2026-03-02T10:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": [
+                {
+                  "cardId": "fx-pitch-tools/q1",
+                  "lessonId": "fx-pitch-tools",
+                  "itemId": "q1",
+                  "itemType": "choice",
+                  "track": "fx-track",
+                  "chapter": "fx-chapter",
+                  "skills": ["pitch-sizes"],
+                  "modelVersion": "FSRS-6",
+                  "dueDay": "2026-03-04",
+                  "fsrs": {
+                    "stability": 2.3,
+                    "difficulty": 5.1,
+                    "state": 2,
+                    "scheduleStatus": "review",
+                    "dueAt": "2026-03-04T12:00:00.000Z",
+                    "lastReviewAt": "2026-03-02T10:00:00.000Z",
+                    "reps": 1,
+                    "lapses": 0,
+                    "scheduledDays": 2,
+                    "learningStep": 0
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "cardId": "fx-pitch-tools/q1",
+                  "modelVersion": "FSRS-6",
+                  "rating": 3,
+                  "reviewedAt": "2026-03-02T10:00:00.000Z",
+                  "learnerDay": "2026-03-02",
+                  "shown": false,
+                  "revlog": {
+                    "stability": 0,
+                    "difficulty": 0,
+                    "dueAt": "2026-03-02T10:00:00.000Z",
+                    "lastReviewAt": null,
+                    "reviewTime": "2026-03-02T10:00:00.000Z",
+                    "scheduleStatus": "new",
+                    "rating": 3,
+                    "state": 0,
+                    "scheduledDays": 0,
+                    "learningStep": 0
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "kind": "quiz",
+                  "lessonId": "fx-pitch-tools",
+                  "skills": ["pitch-sizes"],
+                  "correct": true,
+                  "ms": 4200,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "$types": {
+                    "skills": "arrayNonindexKeys"
+                  }
+                },
+                {
+                  "id": 2,
+                  "kind": "tap-pitch",
+                  "lessonId": "fx-pitch-tools",
+                  "skills": [],
+                  "correct": false,
+                  "errorM": 6.5,
+                  "ms": 3000,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "tap": {
+                    "x": 60,
+                    "y": 34
+                  }
+                },
+                {
+                  "id": 3,
+                  "kind": "watch-gym",
+                  "skills": [],
+                  "correct": true,
+                  "ms": 900,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "payload": {
+                    "clipId": "clip-1",
+                    "tap": {
+                      "x": 10,
+                      "y": 12
+                    },
+                    "errorM": 1.2
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": [
+                {
+                  "day": "2026-03-02",
+                  "units": 3,
+                  "minutes": 6,
+                  "lowEnergy": false
+                }
+              ]
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "lessonId": "fx-pitch-tools",
+                  "createdAt": "2026-03-02T10:00:00.000Z",
+                  "text": "Check the touchline width."
+                }
+              ]
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "createdAt": "2026-03-02T10:00:00.000Z",
+                  "route": "/learn/fx-pitch-tools",
+                  "focus": false,
+                  "theme": "light",
+                  "viewportWidth": 1024,
+                  "appVersion": "0.0.0",
+                  "note": "Which line is the goal line?"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "only-two-tables-present",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 7
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 1
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 3
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 1
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 1
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "focus",
+                  "value": true
+                },
+                {
+                  "key": "reviewCap",
+                  "value": 15
+                },
+                {
+                  "key": "lastExportAt",
+                  "value": "2026-03-02T10:00:00.000Z"
+                },
+                {
+                  "key": "persist",
+                  "value": "granted"
+                },
+                {
+                  "key": "queue",
+                  "value": {
+                    "day": "2026-03-02",
+                    "ids": ["fx-pitch-tools/q1"],
+                    "answered": []
+                  }
+                },
+                {
+                  "key": "lastUnit",
+                  "value": {
+                    "kind": "lesson-screen",
+                    "day": "2026-03-02",
+                    "lessonId": "fx-pitch-tools",
+                    "stepId": "see-the-pitch"
+                  }
+                },
+                {
+                  "key": "badge:fx-track",
+                  "value": {
+                    "earnedAt": "2026-03-02T10:00:00.000Z",
+                    "lessonIds": ["fx-pitch-tools"]
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": [
+                {
+                  "day": "2026-03-02",
+                  "units": 3,
+                  "minutes": 6,
+                  "lowEnergy": false
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "wrong-format",
+      "reason": "meta.format must be tnk-progress",
+      "expect_path": "/meta/format",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "other",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "newer-export-schema-version",
+      "reason": "exportSchemaVersion 2 is newer than this build reads",
+      "expect_path": "/meta/exportSchemaVersion",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 2,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unknown-table",
+      "reason": "a table this database does not have",
+      "expect_path": "/data/data/0/tableName",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "evil",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unknown-key-in-attempts-row",
+      "reason": "strict rows refuse a key that is not in the schema",
+      "expect_path": "/data/data/4/rows/0/streakDays",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 7
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 1
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 3
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 1
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 1
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 1
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "focus",
+                  "value": true
+                },
+                {
+                  "key": "reviewCap",
+                  "value": 15
+                },
+                {
+                  "key": "lastExportAt",
+                  "value": "2026-03-02T10:00:00.000Z"
+                },
+                {
+                  "key": "persist",
+                  "value": "granted"
+                },
+                {
+                  "key": "queue",
+                  "value": {
+                    "day": "2026-03-02",
+                    "ids": ["fx-pitch-tools/q1"],
+                    "answered": []
+                  }
+                },
+                {
+                  "key": "lastUnit",
+                  "value": {
+                    "kind": "lesson-screen",
+                    "day": "2026-03-02",
+                    "lessonId": "fx-pitch-tools",
+                    "stepId": "see-the-pitch"
+                  }
+                },
+                {
+                  "key": "badge:fx-track",
+                  "value": {
+                    "earnedAt": "2026-03-02T10:00:00.000Z",
+                    "lessonIds": ["fx-pitch-tools"]
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": [
+                {
+                  "lessonId": "fx-pitch-tools",
+                  "lessonVersion": 1,
+                  "stepId": "see-the-pitch",
+                  "stage": "see",
+                  "doneStepIds": ["hook-the-grid"],
+                  "startedAt": "2026-03-02T10:00:00.000Z",
+                  "updatedAt": "2026-03-02T10:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": [
+                {
+                  "cardId": "fx-pitch-tools/q1",
+                  "lessonId": "fx-pitch-tools",
+                  "itemId": "q1",
+                  "itemType": "choice",
+                  "track": "fx-track",
+                  "chapter": "fx-chapter",
+                  "skills": ["pitch-sizes"],
+                  "modelVersion": "FSRS-6",
+                  "dueDay": "2026-03-04",
+                  "fsrs": {
+                    "stability": 2.3,
+                    "difficulty": 5.1,
+                    "state": 2,
+                    "scheduleStatus": "review",
+                    "dueAt": "2026-03-04T12:00:00.000Z",
+                    "lastReviewAt": "2026-03-02T10:00:00.000Z",
+                    "reps": 1,
+                    "lapses": 0,
+                    "scheduledDays": 2,
+                    "learningStep": 0
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "cardId": "fx-pitch-tools/q1",
+                  "modelVersion": "FSRS-6",
+                  "rating": 3,
+                  "reviewedAt": "2026-03-02T10:00:00.000Z",
+                  "learnerDay": "2026-03-02",
+                  "shown": false,
+                  "revlog": {
+                    "stability": 0,
+                    "difficulty": 0,
+                    "dueAt": "2026-03-02T10:00:00.000Z",
+                    "lastReviewAt": null,
+                    "reviewTime": "2026-03-02T10:00:00.000Z",
+                    "scheduleStatus": "new",
+                    "rating": 3,
+                    "state": 0,
+                    "scheduledDays": 0,
+                    "learningStep": 0
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "kind": "quiz",
+                  "lessonId": "fx-pitch-tools",
+                  "skills": ["pitch-sizes"],
+                  "correct": true,
+                  "ms": 4200,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "$types": {
+                    "skills": "arrayNonindexKeys"
+                  },
+                  "streakDays": 4
+                },
+                {
+                  "id": 2,
+                  "kind": "tap-pitch",
+                  "lessonId": "fx-pitch-tools",
+                  "skills": [],
+                  "correct": false,
+                  "errorM": 6.5,
+                  "ms": 3000,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "tap": {
+                    "x": 60,
+                    "y": 34
+                  }
+                },
+                {
+                  "id": 3,
+                  "kind": "watch-gym",
+                  "skills": [],
+                  "correct": true,
+                  "ms": 900,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "payload": {
+                    "clipId": "clip-1",
+                    "tap": {
+                      "x": 10,
+                      "y": 12
+                    },
+                    "errorM": 1.2
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": [
+                {
+                  "day": "2026-03-02",
+                  "units": 3,
+                  "minutes": 6,
+                  "lowEnergy": false
+                }
+              ]
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "lessonId": "fx-pitch-tools",
+                  "createdAt": "2026-03-02T10:00:00.000Z",
+                  "text": "Check the touchline width."
+                }
+              ]
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "createdAt": "2026-03-02T10:00:00.000Z",
+                  "route": "/learn/fx-pitch-tools",
+                  "focus": false,
+                  "theme": "light",
+                  "viewportWidth": 1024,
+                  "appVersion": "0.0.0",
+                  "note": "Which line is the goal line?"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "top-level-extra-key",
+      "reason": "only formatName, formatVersion, meta and data are allowed at the top",
+      "expect_path": "/upload",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        },
+        "upload": "https://example.invalid"
+      }
+    },
+    {
+      "name": "wrong-database-name",
+      "reason": "the file must come from database tnk",
+      "expect_path": "/data/databaseName",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "other",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "missing-meta",
+      "reason": "meta is required",
+      "expect_path": "/meta",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -124,6 +124,70 @@ test.describe("backup", () => {
     await expect.poll(() => savedStep(page)).toBe("see-the-pitch");
   });
 
+  test("a file that cannot be imported shows its panel and writes nothing", async ({ page }) => {
+    await page.goto(`${route}?step=hook-the-grid`);
+    await page.locator('main [data-variant="primary"]').click();
+    await expect.poll(() => savedStep(page)).toBe("see-the-pitch");
+    await page.goto("/progress");
+    const input = page.locator("[data-import-input]");
+    const panel = page.locator("[data-status-panel][data-tone='danger']");
+
+    const send = (text: string) =>
+      input.setInputFiles({
+        name: "progress.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(text),
+      });
+
+    await send("this is not json");
+    await expect(panel.getByRole("heading", { name: "This file can’t be imported" })).toBeVisible();
+    await expect(panel).toContainText(
+      "It isn’t a The Next Klopp progress export. Pick a file saved with Export progress.",
+    );
+
+    const meta = (version: number) => ({
+      formatName: "dexie",
+      formatVersion: 1,
+      meta: {
+        format: "tnk-progress",
+        exportSchemaVersion: version,
+        appVersion: "0",
+        exportedAt: "2026-03-02T10:00:00.000Z",
+      },
+      data: { databaseName: "tnk", databaseVersion: 1, tables: [], data: [] },
+    });
+    await send(JSON.stringify(meta(2)));
+    await expect(panel).toContainText(
+      "It comes from a newer version of the app. Update the app, then import again.",
+    );
+
+    const damaged = meta(1);
+    (damaged.data.data as unknown[]).push({
+      tableName: "attempts",
+      inbound: true,
+      rows: [
+        {
+          kind: "quiz",
+          lessonId: "a",
+          skills: [],
+          correct: true,
+          ms: 1,
+          at: "2026-03-02T10:00:00.000Z",
+          streakDays: 3,
+        },
+      ],
+    });
+    await send(JSON.stringify(damaged));
+    await expect(panel).toContainText(
+      'Part of it is damaged (attempts: row 1, Unrecognized key: "streakDays").',
+    );
+    await expect(panel).toContainText("Nothing was changed.");
+
+    // No dialog opened, and the stored progress is untouched.
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect.poll(() => savedStep(page)).toBe("see-the-pitch");
+  });
+
   test("the app bar links to Progress from 768 px and the Menu lists it below", async ({
     page,
   }) => {

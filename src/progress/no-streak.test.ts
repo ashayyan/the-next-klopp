@@ -2,6 +2,7 @@
 // D-03, PROG-03: progress stores days, never runs of days. No table key, index path or schema property
 // may name a streak, a run of consecutive days, missed days or an overdue or backlog count. Keys only,
 // never values: a note may contain any word. The collector is shared with the export schema check.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { TABLE_SCHEMA } from "./db.ts";
@@ -30,6 +31,16 @@ describe("no-streak", () => {
       jsonSchemaKeys(z.toJSONSchema(schema), table).map((k) => k.key),
     );
     expect(seen).toEqual(expect.arrayContaining(["lessonId", "doneStepIds", "fsrs", "payload"]));
+  });
+
+  it("finds no streak-like property in the export file schema (06-03)", () => {
+    const file = JSON.parse(readFileSync("schemas/progress-export.schema.json", "utf8"));
+    const keys = jsonSchemaKeys(file, "export schema");
+    expect(findStreakKeys(keys).map(line).join("\n")).toBe("");
+    // The collector reached the row properties inside $defs, not only the top level.
+    expect(keys.map((k) => k.key)).toEqual(
+      expect.arrayContaining(["meta", "exportSchemaVersion", "lessonId", "doneStepIds", "payload"]),
+    );
   });
 
   describe("self-test: the collector reports a planted key", () => {
