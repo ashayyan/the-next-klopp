@@ -35,6 +35,9 @@ export function failureBody(failure: ImportFailure): string {
   if (failure.reason === "newer") {
     return "It comes from a newer version of the app. Update the app, then import again.";
   }
+  if (failure.reason === "write-failed") {
+    return "Your progress could not be saved in this browser, so nothing was changed. Free some space or reload the page, then try this file again.";
+  }
   if (failure.reason === "read-failed") {
     return "This file could not be read, so nothing was changed. Reload the page, then pick it again.";
   }
@@ -118,12 +121,7 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
       await applyImport(accepted.data);
     } catch {
       replaced.current = false;
-      setFailure({
-        ok: false,
-        reason: "damaged",
-        table: "this browser",
-        issue: "it could not write the file",
-      });
+      setFailure({ ok: false, reason: "write-failed" });
       return;
     }
     const { lessons, cards } = accepted.counts;

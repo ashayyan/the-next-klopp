@@ -53,8 +53,11 @@ describe("BackupSection lines", () => {
   });
 });
 
-describe("failureBody (WR-A04)", () => {
-  it("does not call a file damaged when the browser could not read it", () => {
+describe("failureBody (WR-A04, WR-C05)", () => {
+  it("does not call a file damaged when the browser could not store or read it", () => {
+    const wrote = failureBody({ ok: false, reason: "write-failed" });
+    expect(wrote).toContain("could not be saved in this browser");
+    expect(wrote).not.toMatch(/damaged/i);
     const read = failureBody({ ok: false, reason: "read-failed" });
     expect(read).toContain("could not be read");
     expect(read).not.toMatch(/damaged|isn.t a/i);

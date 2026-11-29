@@ -36,6 +36,8 @@ export interface ExportCounts {
 export type ImportFailure =
   | { ok: false; reason: "not-export" }
   | { ok: false; reason: "newer" }
+  /** The file was fine but the browser could not store it (quota, blocked database): nothing was changed. */
+  | { ok: false; reason: "write-failed" }
   /** The picked file could not be read or checked (the lazy chunk or the read failed), WR-A04. */
   | { ok: false; reason: "read-failed" }
   | { ok: false; reason: "damaged"; table: string; issue: string };
