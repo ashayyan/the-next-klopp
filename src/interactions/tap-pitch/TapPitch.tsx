@@ -9,6 +9,7 @@ import { type Ref, useEffect, useId, useLayoutEffect, useMemo, useRef, useState 
 import { useDataRef } from "../../content/data.ts";
 import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { useLessonFrame } from "../../content/runtime/context.ts";
+import { clampToRunoff, roundTenth } from "../../pitch/drag.ts";
 import {
   AnswerKeyGlyph,
   AnswerKeyZone,
@@ -488,9 +489,11 @@ export default function TapPitch({
   const errorId = `${id}-error`;
   const attack = attackOf(item);
   const driver = driverOf(task.state, context?.t ?? 0);
-  const settle = (p: Pt) => {
+  const settle = (raw: Pt) => {
     // After "Check answer" the answer is fixed: a click must not rewrite the readout (WR-B03).
     if (task.checked) return;
+    // A click in the run-off or a float-noisy click lands on the field, rounded to 0.1 m, like a drag (WR-B04).
+    const p = roundTenth(clampToRunoff(raw, { length: PITCH_LENGTH_M, width: PITCH_WIDTH_M }, 0));
     task.place(p);
     setSaid(`Your answer: ${cellName(cellOf(p, attack))}.`);
   };

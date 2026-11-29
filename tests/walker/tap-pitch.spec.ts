@@ -222,4 +222,16 @@ test.describe("tap-pitch review fixes (06 review)", () => {
     await expect(page.locator("[data-tap-readout]")).toHaveText(readout);
     expect(await driver(page)).toEqual(before);
   });
+
+  test("a click in the run-off is stored on the field, rounded to 0.1 m (WR-B04)", async ({
+    page,
+  }) => {
+    await page.goto(CENTRE);
+    await clickAt(page, -2.37, 34.123);
+    const tap = (await driver(page)).tap;
+    expect(tap?.x).toBe(0);
+    expect(tap?.y).toBe(Math.round((tap?.y ?? 0) * 10) / 10);
+    expect(tap?.y ?? 0).toBeGreaterThan(33);
+    expect(tap?.y ?? 0).toBeLessThan(35);
+  });
 });
