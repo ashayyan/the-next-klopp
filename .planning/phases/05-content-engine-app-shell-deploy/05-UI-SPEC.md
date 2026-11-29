@@ -255,7 +255,7 @@ URL: `/learn/:lessonId?step=<stepId>` (deep link to a screen; unknown or missing
 
 - **Top bar:** `ShellBar` with the lesson time ("About {n} min") and the Theme menu. Phase 5 passes no focus switch and no "I'm confused here" (Phase 6 adds them; the props become optional, additively). The wordmark is a link to `/`.
 - **Breadcrumb** (Label) above the title: "Tracks" / "{Track title}" / "Part {letter}". Fixture lessons show "Home" / "Test fixture".
-- **Title:** `h1` (Display) lesson title; context line (Label, muted) "{Track title}, part {letter}". Dev build: the status Badge after the context line. Regulation template: the date line from the lesson's `<Rule>` sources sits under the context line (below).
+- **Title:** `h1` (Display) lesson title (below 768 px, from screen 2 on, the title uses the Heading size so the task stays above the fold; amended 2026-11-29 after the Phase 5 UI review, fix 9); context line (Label, muted) "{Track title}, part {letter}". Dev build: the status Badge after the context line. Regulation template: the date line from the lesson's `<Rule>` sources sits under the context line (below).
 - **Step rail:** `StepRail`, forms `{ base: "compact", md: "strip", xl: "vertical" }` (Phase 4). The rail's current marker is the stage of the current screen. **Decided mapping** from the eight spec stages to the seven rail positions (the rail is DESIGN.md's seven-step Lesson Loop; "predict then reveal" is one loop step):
 
   | Spec stage | Rail position | Rail id |

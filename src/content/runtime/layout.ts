@@ -106,6 +106,16 @@ export const FRAME =
 
 export const HEADER = "xl:col-start-3 xl:col-span-10 xl:row-start-1";
 
+/**
+ * The lesson title's size. Display on the first screen at every width; after it, below 768 px the
+ * title drops to the Heading step, so a two-line Display title no longer pushes each task below the
+ * fold on a phone (amended 2026-11-29 after the Phase 5 UI review, fix 9). From 768 px it stays
+ * Display. It is still the page's one h1.
+ */
+export function titleSizeClass(index: number): string {
+  return index === 0 ? "text-display" : "text-heading md:text-display";
+}
+
 export interface ScreenClasses {
   rail: string;
   header: string;

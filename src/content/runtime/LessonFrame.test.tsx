@@ -8,7 +8,14 @@ import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { pageTitle } from "../../ui/shell/usePageTitle.ts";
 import { Visual } from "../mdx/Visual.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
-import { LAYOUT, layoutFor, QUESTION_INTERACTIONS, screenClasses, screenKind } from "./layout.ts";
+import {
+  LAYOUT,
+  layoutFor,
+  QUESTION_INTERACTIONS,
+  screenClasses,
+  screenKind,
+  titleSizeClass,
+} from "./layout.ts";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
 const count = (html: string, needle: string) => html.split(needle).length - 1;
@@ -150,5 +157,13 @@ describe("Visual", () => {
       </Visual>,
     );
     expect(html).toMatch(/^<div data-visual[^>]*><svg/);
+  });
+});
+
+describe("lesson title size", () => {
+  it("is Display on the first screen and Heading below 768 px after it", () => {
+    expect(titleSizeClass(0)).toBe("text-display");
+    expect(titleSizeClass(1)).toBe("text-heading md:text-display");
+    expect(titleSizeClass(7)).toContain("md:text-display");
   });
 });

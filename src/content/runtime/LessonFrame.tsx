@@ -29,7 +29,7 @@ import { devBadgeFor } from "./badges.ts";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
 import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
-import { FRAME, isBuiltTemplate, screenClasses, screenKind } from "./layout.ts";
+import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
@@ -328,7 +328,7 @@ export function LessonFrame({
                 <h1
                   ref={titleRef}
                   tabIndex={-1}
-                  className={`text-display ${DISPLAY} ${HEADING_FOCUS}`}
+                  className={`${titleSizeClass(index)} ${DISPLAY} ${HEADING_FOCUS}`}
                 >
                   {lesson.title}
                 </h1>
