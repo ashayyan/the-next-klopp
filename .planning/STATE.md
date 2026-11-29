@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 4
+current_plan: 5
 status: executing
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-11-29T19:50:14.118Z"
+stopped_at: Completed 07-04-PLAN.md
+last_updated: "2026-11-29T20:15:58.722Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: 260da612a78c7ad8ef7ef5f41e4b465061b9da4d
+state_head: 4a45aa11403219dd8474b21d69b665140e8dd819
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 98
+  completed_plans: 99
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 4
+Current Plan: 5
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -151,6 +151,7 @@ Progress: [████████░░] 75%
 | Phase 7 P01 | 28min | 3 tasks | 28 files |
 | Phase 7 P02 | 25 min | 3 tasks | 32 files |
 | Phase 7 P03 | 14 min | 2 tasks | 9 files |
+| Phase 07 P04 | 26min | 3 tasks | 30 files |
 
 ## Accumulated Context
 
@@ -321,6 +322,7 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-02: placement exact counts are validator rules, not schema bounds; content hash ignores status; verify-content requires an Opus verifier
 - [Phase 7]: 07-02: half-space tap zone is y 13.84 to 24.84 m (overlap of the two lane conventions); half-space and rugby/job-ad sources flagged for the 07-09 verifier
 - [Phase 7]: 07-03: goals rule primaryRole differs from secondRole is Zod-only (JSON Schema cannot compare two properties); placement attempt requires itemId; parts is a partial record over the four part ids
+- [Phase 07]: 07-04: arrow keys on the pitch-size corner follow the screen; useDraggableEntity gained an optional constrain so the Law 1 polygon applies before the nudge tracker records a position (ADR 0016)
 
 ### Pending Todos
 
@@ -351,6 +353,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T19:50:13.323Z
-Stopped at: Completed 07-03-PLAN.md
+Last session: 2026-11-29T20:15:57.940Z
+Stopped at: Completed 07-04-PLAN.md
 Resume file: None
