@@ -62,6 +62,45 @@ describe("build-time lesson selection", () => {
     expect(existsSync(join(outDir, ".vite", "manifest.json"))).toBe(false);
   }, 120_000);
 
+  it("study build: no lesson that is not shipped, the reference draft included", () => {
+    const lessons: { id: string; status: string; fixture: boolean; reference?: boolean }[] =
+      JSON.parse(readFileSync(join(ROOT, "content", "lesson-manifest.json"), "utf8")).lessons;
+    const notShipped = lessons.filter((l) => !l.fixture && l.status !== "shipped");
+    expect(
+      notShipped.length,
+      "the tree has at least one lesson that is not shipped",
+    ).toBeGreaterThan(0);
+    const outDir = build(false);
+    for (const l of notShipped) {
+      const title: string = JSON.parse(
+        readFileSync(join(ROOT, "content", "lesson-manifest.json"), "utf8"),
+      ).lessons.find((x: { id: string }) => x.id === l.id).title;
+      expect(chunksWith(outDir, title), `${l.id} (${l.status}) is in the study build`).toEqual([]);
+    }
+    const reference = lessons.find((l) => l.reference === true);
+    expect(reference, "one lesson is the reference").toBeDefined();
+    expect(reference?.status).not.toBe("shipped");
+  }, 120_000);
+
+  it("fixtures build: the reference draft is kept as a draft, no other draft is", () => {
+    const manifest: {
+      lessons: {
+        id: string;
+        title: string;
+        status: string;
+        fixture: boolean;
+        reference?: boolean;
+      }[];
+    } = JSON.parse(readFileSync(join(ROOT, "content", "lesson-manifest.json"), "utf8"));
+    const outDir = build(true);
+    for (const l of manifest.lessons.filter((x) => !x.fixture && x.status === "draft")) {
+      const hits = chunksWith(outDir, l.title).length;
+      if (l.reference === true)
+        expect(hits, `${l.id} reference draft is in the fixtures build`).toBeGreaterThanOrEqual(1);
+      else expect(hits, `${l.id} is a draft and must be left out`).toBe(0);
+    }
+  }, 120_000);
+
   it("fixtures build: the fixture's MDX becomes a chunk and the manifest lists it", () => {
     const outDir = build(true);
     expect(chunksWith(outDir, fixtureTitle).length).toBeGreaterThanOrEqual(1);

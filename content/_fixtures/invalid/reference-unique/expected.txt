@@ -1,0 +1,1 @@
+content/_fixtures/invalid/reference-unique/second/lesson.json:61 reference-unique: Lesson “fx-reference-second” is marked reference, but “fx-reference-first” already is. Only one golden lesson may be the reference; remove reference from one of them.
