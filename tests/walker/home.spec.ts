@@ -206,21 +206,32 @@ test.describe("home", () => {
   });
 
   test("home: one primary", async ({ page }) => {
-    const cases: [string, string][] = [
-      ["fresh", DEC_10],
-      ["mid-lesson", STUDY_DAY_NOW],
-      ["mid-lesson", TWO_DAYS_NOW],
-      ["reviews-due", DEC_10],
-      ["away-8-days", DEC_10],
-      ["all-done", BEFORE_DUE],
+    // The third value says whether a short session has something to offer. `fresh` and
+    // `mid-lesson` have no card, and their next lesson is the shipped golden lesson (effort normal,
+    // 7 min), which a short session never offers (D-36), so home shows no Short session button
+    // there (07-13).
+    const cases: [string, string, boolean][] = [
+      ["fresh", DEC_10, false],
+      ["mid-lesson", STUDY_DAY_NOW, false],
+      ["mid-lesson", TWO_DAYS_NOW, false],
+      ["reviews-due", DEC_10, true],
+      ["away-8-days", DEC_10, true],
+      ["all-done", BEFORE_DUE, true],
     ];
-    for (const [profile, now] of cases) {
+    for (const [profile, now, session] of cases) {
       await openHome(page, profile, now);
       await expectOnePrimary(page);
       // Standalone links carry no accent fill; the only other button is the quiet Short session
       // button (06-16), which has no accent fill either.
       await expect(page.locator("main button:not([data-session-button])")).toHaveCount(1);
-      await expect(page.locator("[data-session-button]")).toHaveAttribute("data-variant", "quiet");
+      if (session) {
+        await expect(page.locator("[data-session-button]")).toHaveAttribute(
+          "data-variant",
+          "quiet",
+        );
+      } else {
+        await expect(page.locator("[data-session-button]")).toHaveCount(0);
+      }
     }
   });
 

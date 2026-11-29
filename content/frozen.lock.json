@@ -1,4 +1,28 @@
 {
   "schemaVersion": 1,
-  "lessons": {}
+  "lessons": {
+    "pitch-dimensions": {
+      "steps": [
+        "hook-same-size",
+        "see-law-one-range",
+        "see-international-range",
+        "touch-drag-corner",
+        "predict-where-105-sits",
+        "reveal-where-105-sits",
+        "do-real-goal",
+        "lock-in-touchline",
+        "lock-in-goal-line",
+        "lock-in-pl-size",
+        "connect-markings"
+      ],
+      "quiz": [
+        "q-touchline-range",
+        "q-goal-line-range",
+        "q-premier-league-size"
+      ],
+      "dataRefs": [
+        "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+      ]
+    }
+  }
 }

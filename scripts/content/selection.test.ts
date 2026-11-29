@@ -62,24 +62,38 @@ describe("build-time lesson selection", () => {
     expect(existsSync(join(outDir, ".vite", "manifest.json"))).toBe(false);
   }, 120_000);
 
-  it("study build: no lesson that is not shipped, the reference draft included", () => {
-    const lessons: { id: string; status: string; fixture: boolean; reference?: boolean }[] =
-      JSON.parse(readFileSync(join(ROOT, "content", "lesson-manifest.json"), "utf8")).lessons;
-    const notShipped = lessons.filter((l) => !l.fixture && l.status !== "shipped");
-    expect(
-      notShipped.length,
-      "the tree has at least one lesson that is not shipped",
-    ).toBeGreaterThan(0);
-    const outDir = build(false);
-    for (const l of notShipped) {
-      const title: string = JSON.parse(
-        readFileSync(join(ROOT, "content", "lesson-manifest.json"), "utf8"),
-      ).lessons.find((x: { id: string }) => x.id === l.id).title;
-      expect(chunksWith(outDir, title), `${l.id} (${l.status}) is in the study build`).toEqual([]);
-    }
+  // The reference lesson was a draft until 07-13 shipped it. The test now proves both sides on the
+  // real tree: every lesson that is not shipped is left out, every shipped lesson is in, and the
+  // reference is in the study build exactly when it is shipped. Drafts are also covered by
+  // scripts/lib/content/select.test.ts, and every Vercel build by the check-bundle content-leak rule.
+  it("study build: every shipped lesson and no lesson that is not shipped", () => {
+    const lessons: {
+      id: string;
+      title: string;
+      status: string;
+      fixture: boolean;
+      reference?: boolean;
+    }[] = JSON.parse(readFileSync(join(ROOT, "content", "lesson-manifest.json"), "utf8")).lessons;
+    const study = lessons.filter((l) => !l.fixture);
+    expect(study.length, "the tree has at least one study lesson").toBeGreaterThan(0);
     const reference = lessons.find((l) => l.reference === true);
     expect(reference, "one lesson is the reference").toBeDefined();
-    expect(reference?.status).not.toBe("shipped");
+    const outDir = build(false);
+    for (const l of study.filter((x) => x.status !== "shipped")) {
+      expect(chunksWith(outDir, l.title), `${l.id} (${l.status}) is in the study build`).toEqual(
+        [],
+      );
+    }
+    for (const l of study.filter((x) => x.status === "shipped")) {
+      expect(
+        chunksWith(outDir, l.title).length,
+        `${l.id} is shipped and must be in the study build`,
+      ).toBeGreaterThanOrEqual(1);
+    }
+    expect(
+      chunksWith(outDir, reference?.title ?? "missing").length > 0,
+      "the reference is in the study build exactly when it is shipped",
+    ).toBe(reference?.status === "shipped");
   }, 120_000);
 
   it("fixtures build: the reference draft is kept as a draft, no other draft is", () => {
@@ -93,6 +107,14 @@ describe("build-time lesson selection", () => {
       }[];
     } = JSON.parse(readFileSync(join(ROOT, "content", "lesson-manifest.json"), "utf8"));
     const outDir = build(true);
+    // The walker's layers spec walks the reference, so the fixtures build always holds it, draft or
+    // shipped (07-13 shipped it).
+    const reference = manifest.lessons.find((x) => x.reference === true);
+    expect(reference, "one lesson is the reference").toBeDefined();
+    expect(
+      chunksWith(outDir, reference?.title ?? "missing").length,
+      "the reference is in the fixtures build",
+    ).toBeGreaterThanOrEqual(1);
     for (const l of manifest.lessons.filter((x) => !x.fixture && x.status === "draft")) {
       const hits = chunksWith(outDir, l.title).length;
       if (l.reference === true)

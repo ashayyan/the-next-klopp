@@ -19,7 +19,7 @@
       {
         "name": "lessonProgress",
         "schema": "lessonId",
-        "rowCount": 3
+        "rowCount": 4
       },
       {
         "name": "cards",
@@ -129,6 +129,31 @@
             "startedAt": "2026-12-02T09:00:00.000Z",
             "updatedAt": "2026-12-02T09:20:00.000Z",
             "finishedAt": "2026-12-02T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "pitch-dimensions",
+            "lessonVersion": 1,
+            "stepId": "connect-markings",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-same-size",
+              "see-law-one-range",
+              "see-international-range",
+              "touch-drag-corner",
+              "predict-where-105-sits",
+              "reveal-where-105-sits",
+              "do-real-goal",
+              "lock-in-touchline",
+              "lock-in-goal-line",
+              "lock-in-pl-size",
+              "connect-markings"
+            ],
+            "startedAt": "2026-12-04T09:00:00.000Z",
+            "updatedAt": "2026-12-04T09:20:00.000Z",
+            "finishedAt": "2026-12-04T09:20:00.000Z",
             "$types": {
               "doneStepIds": "arrayNonindexKeys"
             }

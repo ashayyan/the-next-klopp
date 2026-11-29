@@ -815,7 +815,7 @@
     {
       "id": "pitch-dimensions",
       "title": "How big is a pitch?",
-      "status": "shippable",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t01-the-game/part-a/pitch-dimensions",
       "route": "/learn/pitch-dimensions",
