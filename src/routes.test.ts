@@ -16,6 +16,7 @@ describe("buildRoutes", () => {
       "/start/placement",
       "/start/placement/map",
       "/start/placement/:partId",
+      "/roles",
       "/whats-new",
       "/dev",
       "/dev/pitch",
@@ -42,6 +43,7 @@ describe("buildRoutes", () => {
       "/start/placement",
       "/start/placement/map",
       "/start/placement/:partId",
+      "/roles",
       "/whats-new",
       "*",
     ]);

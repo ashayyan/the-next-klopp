@@ -19,6 +19,7 @@ import {
   whatsNewSchema,
 } from "../../../src/schemas/lesson.ts";
 import { type Placement, placementSchema } from "../../../src/schemas/placement.ts";
+import { type RoleCards, roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import { type Claim, extractClaims, stepCitationOrder } from "./claims.ts";
 import {
   type AliasesLike,
@@ -44,6 +45,9 @@ export const START_VIRTUAL_ID = "virtual:tnk-start";
 const RESOLVED_START_ID = `\0${START_VIRTUAL_ID}`;
 /** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
 export const PLACEMENT_FILE = "content/placement/placement.json";
+/** The role cards of the Role Map (07-12) and the role titles; also behind {@link START_VIRTUAL_ID}. */
+export const ROLE_CARDS_FILE = "content/roles/role-cards.json";
+export const ROLES_FILE = "research/roles.json";
 
 export interface DiscoveredLesson {
   /** The parsed, schema-valid lesson.json (lesson spec v1). */
@@ -263,6 +267,29 @@ export function readPlacementFile(root: string): Placement | null {
   return parsed.data;
 }
 
+/**
+ * content/roles/role-cards.json, or `null` when the tree has none. A file that breaks its schema
+ * stops the build and the dev server, naming the file (T-07-27).
+ */
+export function readRoleCardsFile(root: string): RoleCards | null {
+  if (!existsSync(join(root, ...ROLE_CARDS_FILE.split("/")))) return null;
+  const parsed = roleCardsSchema.safeParse(readJsonFile(root, ROLE_CARDS_FILE));
+  if (!parsed.success) throw new Error(`/${ROLE_CARDS_FILE}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
+/** The id and full title of each role in research/roles.json order; empty for a tree with none. */
+export function readRoleTitles(root: string): { id: string; title: string }[] {
+  if (!existsSync(join(root, ...ROLES_FILE.split("/")))) return [];
+  const raw = readJsonFile(root, ROLES_FILE);
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry: { id?: unknown; title?: unknown }) =>
+    typeof entry.id === "string" && typeof entry.title === "string"
+      ? [{ id: entry.id, title: entry.title }]
+      : [],
+  );
+}
+
 /** Local calendar date as YYYY-MM-DD. */
 export function localDate(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -442,9 +469,10 @@ export function isDataFile(root: string, file: string): boolean {
   return DATA_FILES.includes(rel);
 }
 
-/** True for the placement questions file. */
+/** True for a file behind `virtual:tnk-start` besides the lessons: the placement questions, the role cards, the role titles. */
 export function isPlacementFile(root: string, file: string): boolean {
-  return relative(root, file).replaceAll("\\", "/") === PLACEMENT_FILE;
+  const rel = relative(root, file).replaceAll("\\", "/");
+  return rel === PLACEMENT_FILE || rel === ROLE_CARDS_FILE || rel === ROLES_FILE;
 }
 
 // True for a `lesson.json` or `lesson.mdx` anywhere under content/, the files the module reads.
@@ -470,7 +498,9 @@ export function lessonsPlugin(): Plugin {
     configureServer(server) {
       // Adding, editing or deleting a lesson or a data file changes the module: rebuild and reload.
       server.watcher.add(
-        [...DATA_FILES, PLACEMENT_FILE].map((rel) => join(root, ...rel.split("/"))),
+        [...DATA_FILES, PLACEMENT_FILE, ROLE_CARDS_FILE, ROLES_FILE].map((rel) =>
+          join(root, ...rel.split("/")),
+        ),
       );
       const refresh = (file: string) => {
         const data = isDataFile(root, file);
@@ -498,10 +528,14 @@ export function lessonsPlugin(): Plugin {
         const included = selectLessons(discoverLessons(root), mode);
         files ??= readDataFiles(root);
         const placement = readPlacementFile(root);
+        const roleCards = readRoleCardsFile(root);
         return renderStartModule(
           buildStartData({
             placement,
             selected: placement !== null && selectContent(placement.status, mode),
+            roleCards,
+            roleCardsSelected: roleCards !== null && selectContent(roleCards.status, mode),
+            roleTitles: readRoleTitles(root),
             conceptMap: files.conceptMap as { concepts: readonly TitledConcept[] },
             registry: files.registry,
             aliases: files.aliases,
@@ -513,6 +547,7 @@ export function lessonsPlugin(): Plugin {
               concepts: l.spec.concepts,
               status: l.spec.status,
               fixture: l.fixture,
+              roles: l.spec.roles,
               ...(l.spec.reference === undefined ? {} : { reference: l.spec.reference }),
             })),
           }),

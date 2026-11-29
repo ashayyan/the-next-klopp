@@ -63,6 +63,9 @@ declare module "virtual:tnk-start" {
   export type StartPart = import("./schemas/placement.ts").PlacementPart;
   export type StartPfsa = import("./schemas/placement.ts").Placement["pfsa"];
   export type StartSource = import("../scripts/lib/content/curriculum.ts").SourceSummary;
+  export type StartRole = import("../scripts/lib/content/start.ts").StartRole;
+  export type StartRoleLesson = import("../scripts/lib/content/start.ts").RoleLessonRef;
+  export type StartRoleCards = import("./schemas/roleCards.ts").RoleCards;
 
   /** The four parts with their items, or null when this build leaves placement out. */
   export const placement: { parts: StartPart[] } | null;
@@ -74,4 +77,10 @@ declare module "virtual:tnk-start" {
   export const meetIn: Record<string, string>;
   /** Registry entries the Start Here chips show, keyed by the id as cited. */
   export const sources: Record<string, StartSource>;
+  /** The role cards of the Role Map (07-12), or null when this build leaves them out (a draft file). */
+  export const roleCards: StartRoleCards | null;
+  /** The roles of research/roles.json with their full titles and tiers, in file order; empty without cards. */
+  export const roles: StartRole[];
+  /** Per role id: the shipped lessons that build it, in study order. */
+  export const roleLessons: Record<string, StartRoleLesson[]>;
 }

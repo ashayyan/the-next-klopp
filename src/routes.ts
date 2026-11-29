@@ -11,7 +11,7 @@ export interface BuildRoutesOptions {
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
 // `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/progress` (06-03) holds
-// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session; `/start/placement/:partId` (07-05) is one placement part of Start here.
+// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session; `/start/placement/:partId` (07-05) is one placement part of Start here; `/roles` (07-12) is the Role Map.
 // Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
 // error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
@@ -106,6 +106,14 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
         const mod = await import("./routes/start/PlacementPart.tsx");
         return { loader: mod.loader, Component: mod.default };
       },
+    },
+    {
+      path: "/roles",
+      // The Role Map (07-12): the org chart of the 15 roles and their cards. It reads the goals row after the first render
+      // and imports the lazy virtual:tnk-start module, so no role string reaches the shell chunk.
+      lazy: async () => ({
+        Component: (await import("./routes/roles/RolesPage.tsx")).default,
+      }),
     },
     {
       path: "/whats-new",

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { placementSchema } from "../../../src/schemas/placement.ts";
+import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import type { AliasesLike, RegistryEntryLike } from "./curriculum.ts";
 import {
   buildStartData,
@@ -21,6 +22,9 @@ const conceptMap = json("research/concept-map.json") as { concepts: readonly Tit
 const registry = json("research/SOURCE_REGISTRY.json") as RegistryEntryLike[];
 const aliases = json("research/SOURCE_ALIASES.json") as AliasesLike;
 
+const roleCards = roleCardsSchema.parse(json("content/roles/role-cards.json"));
+const roleTitles = json("research/roles.json") as { id: string; title: string }[];
+
 const conceptIds = [
   ...new Set(placement.parts.flatMap((part) => part.items.map((item) => item.concept))),
 ];
@@ -36,7 +40,16 @@ const input = (lessons: readonly StartLesson[] = [], selected = true) => ({
 
 describe("buildStartData", () => {
   it("is empty when placement is missing or not selected into this build", () => {
-    const empty = { placement: null, pfsa: null, concepts: {}, meetIn: {}, sources: {} };
+    const empty = {
+      placement: null,
+      pfsa: null,
+      concepts: {},
+      meetIn: {},
+      sources: {},
+      roleCards: null,
+      roles: [],
+      roleLessons: {},
+    };
     expect(buildStartData({ ...input(), placement: null })).toEqual(empty);
     expect(buildStartData(input([], false))).toEqual(empty);
   });
@@ -83,12 +96,86 @@ describe("buildStartData", () => {
 });
 
 describe("renderStartModule", () => {
-  it("writes five named exports that parse back to the data", () => {
+  it("writes eight named exports that parse back to the data", () => {
     const data = buildStartData(input());
     const text = renderStartModule(data);
     const names = [...text.matchAll(/^export const (\w+) = /gm)].map((m) => m[1]);
-    expect(names).toEqual(["placement", "pfsa", "concepts", "meetIn", "sources"]);
+    expect(names).toEqual([
+      "placement",
+      "pfsa",
+      "concepts",
+      "meetIn",
+      "sources",
+      "roleCards",
+      "roles",
+      "roleLessons",
+    ]);
     const line = text.split("\n").find((l) => l.startsWith("export const meetIn")) ?? "";
     expect(JSON.parse(line.slice("export const meetIn = ".length, -1))).toEqual(data.meetIn);
+  });
+});
+
+describe("buildStartData role slices (07-12)", () => {
+  const withRoles = (lessons: readonly StartLesson[] = [], selected = true) => ({
+    ...input(lessons),
+    roleCards,
+    roleCardsSelected: selected,
+    roleTitles,
+  });
+  const lesson = (over: Partial<StartLesson>): StartLesson => ({
+    id: "teacher",
+    title: "A teaching lesson",
+    track: "t01-the-game",
+    chapter: "part-a",
+    concepts: [conceptIds[0] as string],
+    status: "shipped",
+    fixture: false,
+    roles: ["head-coach"],
+    ...over,
+  });
+
+  it("leaves the cards out when the build does not select them, even with placement", () => {
+    const data = buildStartData(withRoles([], false));
+    expect(data.roleCards).toBeNull();
+    expect(data.roles).toEqual([]);
+    expect(data.roleLessons).toEqual({});
+    expect(data.placement?.parts).toHaveLength(4);
+  });
+
+  it("carries the cards without placement, the 15 roles in roles.json order and every cited source", () => {
+    const data = buildStartData({ ...withRoles(), placement: null });
+    expect(data.placement).toBeNull();
+    expect(data.roles.map((r) => r.id)).toEqual(roleTitles.map((r) => r.id));
+    expect(data.roles).toHaveLength(15);
+    expect(data.roles.filter((r) => r.tier === "senior")).toHaveLength(8);
+    const cited = roleCards.roles.flatMap((card) =>
+      [
+        card.purpose,
+        card.reportsTo,
+        ...(card.responsibilities ?? []),
+        ...(card.decisions ?? []),
+      ].flatMap((line) => ("notStated" in line ? [] : line.sources)),
+    );
+    expect(cited.length).toBeGreaterThan(0);
+    for (const id of cited) expect(data.sources[id], id).toBeDefined();
+  });
+
+  it("lists only shipped, non-fixture lessons per role, in study order", () => {
+    const data = buildStartData(
+      withRoles([
+        lesson({ id: "b-lesson", title: "B", concepts: [conceptIds[1] as string] }),
+        lesson({ id: "a-lesson", title: "A" }),
+        lesson({ id: "draft-lesson", status: "draft" }),
+        lesson({ id: "shippable-lesson", status: "shippable" }),
+        lesson({ id: "fixture-lesson", fixture: true }),
+        lesson({ id: "other-role", roles: ["club-ceo"] }),
+      ]),
+    );
+    const ids = (data.roleLessons["head-coach"] ?? []).map((l) => l.id);
+    expect(ids).toEqual(expect.arrayContaining(["a-lesson", "b-lesson"]));
+    expect(ids).toHaveLength(2);
+    expect(data.roleLessons["head-coach"]?.[0]?.route).toBe(`/learn/${ids[0]}`);
+    expect(data.roleLessons["club-ceo"]?.map((l) => l.id)).toEqual(["other-role"]);
+    expect(data.roleLessons["loan-manager"]).toEqual([]);
   });
 });

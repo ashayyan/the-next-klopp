@@ -2,11 +2,13 @@
 // titles of the placement concepts, the lesson or track each one leads to and the registry entries
 // the Start Here chips show. The lazy /start routes import it; the shell chunk never does, so no
 // placement string reaches home (RESEARCH Pitfall 8). Pure and Vite-free, so it is unit-tested on its
-// own. Erasable TypeScript only.
+// own. Since 07-12 it also carries the Role Map data (the role cards, the role titles, the shipped
+// lessons per role and the registry entries the cards cite). Erasable TypeScript only.
 
 import { TRACKS } from "../../../src/content/tracks.ts";
 import { GUESS_SOURCE_ID } from "../../../src/placement/sourceIds.ts";
 import type { Placement, PlacementPart } from "../../../src/schemas/placement.ts";
+import type { RoleCards } from "../../../src/schemas/roleCards.ts";
 import {
   type AliasesLike,
   buildSourcesSlice,
@@ -27,6 +29,20 @@ export interface StartConcept {
   trackNumber: number;
 }
 
+/** A role of research/roles.json with its tier from the role cards. */
+export interface StartRole {
+  id: string;
+  title: string;
+  tier: "senior" | "supporting";
+}
+
+/** A shipped lesson that builds a role: its title and the in-app route. */
+export interface RoleLessonRef {
+  id: string;
+  title: string;
+  route: string;
+}
+
 export interface StartModuleData {
   /** The parts and their items, or null when this build leaves placement out. */
   placement: { parts: PlacementPart[] } | null;
@@ -36,6 +52,12 @@ export interface StartModuleData {
   /** Per placement concept: the title of the lesson that teaches it, else its track title. */
   meetIn: Record<string, string>;
   sources: Record<string, SourceSummary>;
+  /** The role cards of the Role Map, or null when this build leaves them out (a draft file). */
+  roleCards: RoleCards | null;
+  /** The 15 roles in research/roles.json order; empty without role cards. */
+  roles: StartRole[];
+  /** Per role id: the included, shipped, non-fixture lessons whose roles contain it, in study order. */
+  roleLessons: Record<string, RoleLessonRef[]>;
 }
 
 /** The part of a concept-map entry this module reads. */
@@ -50,6 +72,8 @@ export interface StartLesson extends LessonLike {
   status: string;
   fixture: boolean;
   reference?: boolean;
+  /** The role ids the lesson serves (lesson spec `roles`). */
+  roles?: readonly string[];
 }
 
 export interface StartInput {
@@ -61,6 +85,12 @@ export interface StartInput {
   aliases: AliasesLike;
   /** The lessons this build includes (fixtures included; they are filtered here). */
   lessons: readonly StartLesson[];
+  /** The parsed content/roles/role-cards.json, or null when the tree has none. */
+  roleCards?: RoleCards | null;
+  /** False when `selectContent` leaves the role cards out of this build (a draft file in the study build). */
+  roleCardsSelected?: boolean;
+  /** research/roles.json: the full title of each role. */
+  roleTitles?: readonly { id: string; title: string }[];
 }
 
 const EMPTY: StartModuleData = {
@@ -69,6 +99,9 @@ const EMPTY: StartModuleData = {
   concepts: {},
   meetIn: {},
   sources: {},
+  roleCards: null,
+  roles: [],
+  roleLessons: {},
 };
 
 /** True for a lesson the learner can really open and that teaches: shipped, shippable or the golden reference. */
@@ -79,9 +112,61 @@ function teaches(lesson: StartLesson): boolean {
   );
 }
 
+/** True for a lesson the Role Map may list: shipped and not a fixture (D-34; never a draft or a reference). */
+function shipped(lesson: StartLesson): boolean {
+  return !lesson.fixture && lesson.status === "shipped";
+}
+
+/** The role slices (07-12): cards, titles in roles.json order, and the shipped lessons per role. */
+function buildRoleData(
+  input: StartInput,
+): Pick<StartModuleData, "roleCards" | "roles" | "roleLessons"> {
+  const cards = input.roleCards ?? null;
+  if (cards === null || input.roleCardsSelected === false) {
+    return { roleCards: null, roles: [], roleLessons: {} };
+  }
+  const tierOf = new Map(cards.roles.map((card) => [card.id, card.tier]));
+  const roles: StartRole[] = (input.roleTitles ?? []).flatMap((role) => {
+    const tier = tierOf.get(role.id);
+    return tier === undefined ? [] : [{ id: role.id, title: role.title, tier }];
+  });
+  const lessons = input.lessons.filter(shipped);
+  const order = studyOrder(input.conceptMap, lessons);
+  const roleLessons: Record<string, RoleLessonRef[]> = {};
+  for (const role of roles) {
+    roleLessons[role.id] = order.flatMap((id) => {
+      const lesson = lessons.find((l) => l.id === id);
+      return lesson?.roles?.includes(role.id)
+        ? [{ id, title: lesson.title, route: `/learn/${id}` }]
+        : [];
+    });
+  }
+  return { roleCards: cards, roles, roleLessons };
+}
+
+/** Every registry id a role card cites, in order of first appearance. */
+function roleCardSources(cards: RoleCards | null): string[] {
+  if (cards === null) return [];
+  const lines = cards.roles.flatMap((card) => [
+    card.purpose,
+    card.reportsTo,
+    ...(card.responsibilities ?? []),
+    ...(card.decisions ?? []),
+  ]);
+  return lines.flatMap((line) => ("notStated" in line ? [] : line.sources));
+}
+
 export function buildStartData(input: StartInput): StartModuleData {
   const { placement } = input;
-  if (placement === null || !input.selected) return { ...EMPTY };
+  const roleData = buildRoleData(input);
+  const roleSources = roleCardSources(roleData.roleCards);
+  if (placement === null || !input.selected) {
+    return {
+      ...EMPTY,
+      ...roleData,
+      sources: buildSourcesSlice(input.registry, input.aliases, roleSources),
+    };
+  }
 
   const conceptIds = [
     ...new Set(placement.parts.flatMap((part) => part.items.map((item) => item.concept))),
@@ -117,6 +202,7 @@ export function buildStartData(input: StartInput): StartModuleData {
     GUESS_SOURCE_ID,
     placement.pfsa.source,
     ...placement.parts.flatMap((part) => part.items.flatMap((item) => item.sources)),
+    ...roleSources,
   ];
   return {
     placement: { parts: placement.parts },
@@ -124,6 +210,7 @@ export function buildStartData(input: StartInput): StartModuleData {
     concepts,
     meetIn,
     sources: buildSourcesSlice(input.registry, input.aliases, cited),
+    ...roleData,
   };
 }
 
@@ -135,6 +222,9 @@ export function renderStartModule(data: StartModuleData): string {
     `export const concepts = ${JSON.stringify(data.concepts)};`,
     `export const meetIn = ${JSON.stringify(data.meetIn)};`,
     `export const sources = ${JSON.stringify(data.sources)};`,
+    `export const roleCards = ${JSON.stringify(data.roleCards)};`,
+    `export const roles = ${JSON.stringify(data.roles)};`,
+    `export const roleLessons = ${JSON.stringify(data.roleLessons)};`,
     "",
   ].join("\n");
 }
