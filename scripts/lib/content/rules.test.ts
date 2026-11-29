@@ -1,8 +1,8 @@
 // The generic fixture test: every folder under content/_fixtures/invalid/ is one failing lesson
 // (or a set of lesson subfolders for a cross-lesson rule) plus expected.txt, the exact validator
-// output lines. A folder may carry its own verification.json (next to each lesson), whats-new.json
-// and glossary.json; without one the What’s new feed and the glossary are empty. A new rule needs
-// only a new folder.
+// output lines. A folder may carry its own verification.json (next to each lesson), whats-new.json,
+// glossary.json and placement.json; without one the What’s new feed and the glossary are empty and
+// there is no placement file. A new rule needs only a new folder.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,6 +11,7 @@ import {
   loadContext,
   loadGlossary,
   loadLesson,
+  loadPlacement,
   loadSharedInputs,
   loadVerifications,
   loadWhatsNew,
@@ -65,9 +66,16 @@ describe("invalid fixtures", () => {
         text: "",
         data: { schemaVersion: 1 as const, entries: [] },
       };
-      const output = runRules({ ...shared, lessons, verification, whatsNew, glossary }).map(
-        formatIssue,
-      );
+      // A fixture without its own placement.json has no placement file: the real one is not under test.
+      const placement = loadPlacement(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/placement.json`);
+      const output = runRules({
+        ...shared,
+        lessons,
+        verification,
+        whatsNew,
+        glossary,
+        placement,
+      }).map(formatIssue);
       const expected = readFileSync(join(INVALID, folder, "expected.txt"), "utf8")
         .replace(/\r\n/g, "\n")
         .split("\n")

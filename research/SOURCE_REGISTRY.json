@@ -5301,6 +5301,38 @@
     "status": "active"
   },
   {
+    "id": "src-pfsa-course-list",
+    "title": "PFSA football scouting courses (course list)",
+    "url": "https://thepfsa.co.uk/football-scouting-courses/",
+    "type": "website",
+    "publisher": "Professional Football Scouts Association (PFSA)",
+    "free": true,
+    "license": {
+      "read": {
+        "value": "yes",
+        "note": "public course page, read on 2026-11-29"
+      },
+      "automated_access": {
+        "value": "unknown",
+        "note": "names only; checked by the placement verifier"
+      },
+      "redistribute": {
+        "value": "no",
+        "note": "course names and the page link only; no course text or descriptions are copied"
+      },
+      "derivative": {
+        "value": "unknown",
+        "note": "names only; checked by the placement verifier"
+      }
+    },
+    "quality": 3,
+    "recency": "2026-11-29",
+    "as_of": "2026-11-29",
+    "best_for": ["PFSA course names for the placement PFSA question (T0-02, D-26)"],
+    "notes": "The page has no date. Course names only: Level 1 and Introduction courses, Level 2 courses, Level 3 courses and Analysis and Recruitment In Women's Football. Used by content/placement/placement.json; the placement verifier re-reads it before the file ships.",
+    "status": "unverified"
+  },
+  {
     "id": "src-pl-352-explained",
     "title": "The 3-5-2: football tactics explained (Premier League)",
     "url": "https://www.premierleague.com/en/news/4244123",

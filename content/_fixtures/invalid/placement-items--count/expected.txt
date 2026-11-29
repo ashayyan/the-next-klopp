@@ -1,0 +1,1 @@
+content/_fixtures/invalid/placement-items--count/placement.json:275 placement-items: Placement part “watching-and-analysis” has 5 questions; it needs exactly 6. Add or remove items in content/placement/placement.json.

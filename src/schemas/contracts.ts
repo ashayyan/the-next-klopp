@@ -7,6 +7,7 @@ import { progressExportSchema } from "../progress/schema.ts";
 import { sceneSchema } from "../scene/schema.ts";
 import { glossarySchema } from "./glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
+import { placementSchema } from "./placement.ts";
 
 // Shared helpers, mirroring schemas/common.schema.json $defs.
 // URLs and UTC date-times use the same patterns as the JSON Schema, never the built-in Zod URL check or the
@@ -166,5 +167,6 @@ export const contractSchemas = {
   verification: verificationSchema,
   "whats-new": whatsNewSchema,
   glossary: glossarySchema,
+  placement: placementSchema,
   "progress-export": progressExportSchema,
 };

@@ -6,6 +6,7 @@ import type { Root } from "mdast";
 import type { ZodType } from "zod";
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
+import type { Placement } from "../../../../src/schemas/placement.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
@@ -17,6 +18,7 @@ import { interactionsRules } from "./interactions.ts";
 import { lockInRules } from "./lock-in.ts";
 import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
+import { placementRules } from "./placement.ts";
 import { prereqRules } from "./prereq.ts";
 import { safetyRules } from "./safety.ts";
 import { shippableRules } from "./shippable.ts";
@@ -76,6 +78,13 @@ export interface GlossaryInput {
   data: Glossary | null;
 }
 
+/** content/placement/placement.json (T0-02): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface PlacementInput {
+  file: string;
+  text: string;
+  data: Placement | null;
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -110,6 +119,8 @@ export interface RuleContext {
   whatsNew: WhatsNewInput | null;
   /** content/glossary.json, or `null` when absent. */
   glossary: GlossaryInput | null;
+  /** content/placement/placement.json, or `null` when absent. */
+  placement: PlacementInput | null;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -137,6 +148,7 @@ export const RULES: readonly RuleEntry[] = [
   ...interactionsRules,
   ...lockInRules,
   ...glossaryRules,
+  ...placementRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

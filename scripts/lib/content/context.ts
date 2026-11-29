@@ -8,6 +8,7 @@ import type { Root } from "mdast";
 import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
 import { glossarySchema } from "../../../src/schemas/glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/schemas/lesson.ts";
+import { placementSchema } from "../../../src/schemas/placement.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
 import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
@@ -16,6 +17,7 @@ import type {
   GlossaryInput,
   LessonInput,
   ParseError,
+  PlacementInput,
   RuleContext,
   VerificationFile,
   WhatsNewInput,
@@ -30,6 +32,8 @@ export const VERIFICATION_FILE = "verification.json";
 export const WHATS_NEW_PATH = "content/whats-new.json";
 /** The glossary of terms a lesson may mark (LRN-02). */
 export const GLOSSARY_PATH = "content/glossary.json";
+/** The placement questions of the Start Here track (T0-02, D-25). */
+export const PLACEMENT_PATH = "content/placement/placement.json";
 
 function subdirs(abs: string): string[] {
   if (!existsSync(abs)) return [];
@@ -160,6 +164,20 @@ export function loadGlossary(root: string, rel: string = GLOSSARY_PATH): Glossar
   return { file: rel, text, data };
 }
 
+/** The placement questions (default content/placement/placement.json), or `null` when the file is absent. */
+export function loadPlacement(root: string, rel: string = PLACEMENT_PATH): PlacementInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  let data: PlacementInput["data"] = null;
+  try {
+    const parsed = placementSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file: rel, text, data };
+}
+
 function arrayOrEmpty(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
@@ -228,6 +246,7 @@ export function loadSharedInputs(root: string): RuleContext {
     verification: new Map(),
     whatsNew: loadWhatsNew(root),
     glossary: loadGlossary(root),
+    placement: loadPlacement(root),
   };
 }
 
