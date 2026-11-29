@@ -46,6 +46,8 @@
   --zone-fill-opacity: 0.45;
   --zone-line: #4C5967;
   --highlight: #111922;
+  --answer-yours: #111922;
+  --answer-key: #00936B;
   --density-mark: #1119224D;
   --label-bg: #FFFFFF;
   --label-border: #B8C3CC;
@@ -109,6 +111,8 @@
   --zone-fill-opacity: 0.45;
   --zone-line: #4C5967;
   --highlight: #111922;
+  --answer-yours: #111922;
+  --answer-key: #00936B;
   --density-mark: #1119224D;
   --label-bg: #FFFFFF;
   --label-border: #B8C3CC;
@@ -155,6 +159,8 @@
   --zone-fill-opacity: 0.2;
   --zone-line: #C9C27A;
   --highlight: #E8EDF1;
+  --answer-yours: #E8EDF1;
+  --answer-key: #3DAA6E;
   --density-mark: #E8EDF159;
   --label-bg: #0E151D;
   --label-border: #5E6E7D;
@@ -202,6 +208,8 @@
     --zone-fill-opacity: 0.2;
     --zone-line: #C9C27A;
     --highlight: #E8EDF1;
+    --answer-yours: #E8EDF1;
+    --answer-key: #3DAA6E;
     --density-mark: #E8EDF159;
     --label-bg: #0E151D;
     --label-border: #5E6E7D;

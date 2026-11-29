@@ -106,6 +106,13 @@ export const CONTRAST_ROWS = [
     bg: "team-b-fill",
     min: 4.5,
   },
+  {
+    id: "answer-key-surface",
+    label: "answer-key / pitch surface",
+    fg: "answer-key",
+    bg: "pitch-surface",
+    min: 3,
+  },
 ] as const;
 export type ContrastRowId = (typeof CONTRAST_ROWS)[number]["id"];
 
@@ -129,6 +136,8 @@ type Distances = { cvd: number; cvdKind: CvdKind; normal: number; tritan: number
 
 export interface PaletteMetrics {
   teams: Distances;
+  /** The answer-key green against team A and team B (06-UI-SPEC D-46). */
+  answerKey: Distances;
   categorical: Distances;
   /** Diverging poles, minimum over protan and deutan. */
   divergingCvd: number;
@@ -254,6 +263,26 @@ export function checkTheme(
   );
   checks.push(...teams.checks);
 
+  // "The answer" green is a third pitch hue: it must stay apart from both team colours under
+  // protan and deutan simulation as well as for normal vision (same thresholds as the teams).
+  const answerKeyDist = worstDistances([pitch("answer-key"), pitch("team-a"), pitch("team-b")]);
+  checks.push(
+    {
+      id: "answer-key-cvd",
+      pass: answerKeyDist.cvd >= THRESHOLDS.cvdDeltaE,
+      value: answerKeyDist.cvd,
+      threshold: `>= ${THRESHOLDS.cvdDeltaE}`,
+      detail: `answer key vs teams worst colour-blind delta E ${r1(answerKeyDist.cvd)} (${answerKeyDist.cvdKind})`,
+    },
+    {
+      id: "answer-key-normal",
+      pass: answerKeyDist.normal >= THRESHOLDS.normalDeltaE,
+      value: answerKeyDist.normal,
+      threshold: `>= ${THRESHOLDS.normalDeltaE}`,
+      detail: `answer key vs teams worst normal-vision delta E ${r1(answerKeyDist.normal)}`,
+    },
+  );
+
   const cat = markChecks(
     "cat",
     ["cat-1", "cat-2", "cat-3"],
@@ -349,6 +378,7 @@ export function checkTheme(
     checks,
     metrics: {
       teams: teams.worst,
+      answerKey: answerKeyDist,
       categorical: cat.worst,
       divergingCvd,
       ordinal: { pass: ordinalPass, minStepL, hueSpread, minContrast: minOrdinalContrast },
@@ -379,12 +409,12 @@ export function renderMarkdown(results: readonly PaletteResult[]): string {
   const name = (r: PaletteResult) => `${r.direction} ${r.theme}`;
   const dist = (d: Distances) => `${f1(d.cvd)} ${d.cvdKind} / ${f1(d.normal)}`;
   const head1 = [
-    "| Set | Teams on pitch surface (all pairs): worst CVD ΔE / normal ΔE | Categorical 1-3 on page (all pairs): worst CVD ΔE / normal ΔE | Diverging poles CVD ΔE | Sequential ordinal |",
-    "|-----|------|------|------|------|",
+    "| Set | Teams on pitch surface (all pairs): worst CVD ΔE / normal ΔE | Categorical 1-3 on page (all pairs): worst CVD ΔE / normal ΔE | Diverging poles CVD ΔE | Sequential ordinal | Answer key vs teams (all pairs): worst CVD ΔE / normal ΔE |",
+    "|-----|------|------|------|------|------|",
   ];
   const rows1 = results.map(
     (r) =>
-      `| ${name(r)} | ${dist(r.metrics.teams)} | ${dist(r.metrics.categorical)} | ${f1(r.metrics.divergingCvd)} | ${r.metrics.ordinal.pass ? "PASS" : "FAIL"} |`,
+      `| ${name(r)} | ${dist(r.metrics.teams)} | ${dist(r.metrics.categorical)} | ${f1(r.metrics.divergingCvd)} | ${r.metrics.ordinal.pass ? "PASS" : "FAIL"} | ${dist(r.metrics.answerKey)} |`,
   );
   const labels = CONTRAST_ROWS.map((row) => row.label);
   const head2 = [
