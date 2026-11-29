@@ -13,11 +13,17 @@ import { parseScene } from "../../scene/validate.ts";
 import { useDataRef } from "../data.ts";
 import { useLessonFrame } from "../runtime/context.ts";
 import { SceneStill, type StillAt } from "./SceneStill.tsx";
+import { TapRevealStill } from "./TapReveal.tsx";
 
 export interface VisualProps {
   /** A published scene file, `<dataset>/<version>/<file>`. */
   scene?: string;
   at?: StillAt;
+  /**
+   * The id of a `tap-pitch` quiz item: the scene is drawn as the reveal of that item (the true pass,
+   * the answer, and the learner's stored tap with the gap line when there is one).
+   */
+  reveal?: string;
   children?: ReactNode;
 }
 
@@ -25,7 +31,15 @@ export interface VisualProps {
 export const SCENE_UNAVAILABLE =
   "The scene didn’t load: the data file is missing or invalid. Run npm run data, then reload this page.";
 
-function SceneFromData({ scene: ref, at }: { scene: string; at: StillAt }) {
+function SceneFromData({
+  scene: ref,
+  at,
+  reveal,
+}: {
+  scene: string;
+  at: StillAt;
+  reveal: string | undefined;
+}) {
   const frame = useLessonFrame();
   const state = useDataRef(ref);
   const legendTarget = frame?.legendTarget ?? null;
@@ -40,18 +54,17 @@ function SceneFromData({ scene: ref, at }: { scene: string; at: StillAt }) {
       </p>
     );
   }
-  return (
-    <SceneStill
-      scene={parsed.scene}
-      at={at}
-      placeLegend={
-        frame ? (legend) => (legendTarget ? createPortal(legend, legendTarget) : null) : undefined
-      }
-    />
+  const placeLegend = frame
+    ? (legend: ReactNode) => (legendTarget ? createPortal(legend, legendTarget) : null)
+    : undefined;
+  return reveal ? (
+    <TapRevealStill scene={parsed.scene} itemId={reveal} placeLegend={placeLegend} />
+  ) : (
+    <SceneStill scene={parsed.scene} at={at} placeLegend={placeLegend} />
   );
 }
 
-export function Visual({ scene, at = "end", children }: VisualProps) {
+export function Visual({ scene, at = "end", reveal, children }: VisualProps) {
   const frame = useLessonFrame();
   const registerVisual = frame?.registerVisual;
   // Registered while mounted, so the frame lays the screen out as a visual screen, not text-only.
@@ -59,7 +72,7 @@ export function Visual({ scene, at = "end", children }: VisualProps) {
 
   const content = (
     <div data-visual className="flex min-w-0 flex-col gap-4">
-      {scene ? <SceneFromData scene={scene} at={at} /> : null}
+      {scene ? <SceneFromData scene={scene} at={at} reveal={reveal} /> : null}
       {children}
     </div>
   );

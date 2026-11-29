@@ -31,7 +31,12 @@ import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/
 import { lessonComponents } from "../mdx/components.tsx";
 import { RuleDateLine } from "../mdx/Rule.tsx";
 import { devBadgeFor } from "./badges.ts";
-import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
+import {
+  LessonFrameContext,
+  type LessonFrameValue,
+  stepHeadingId,
+  tapVisitKey,
+} from "./context.ts";
 import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
 import { LessonComplete, reviewLineFor } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
@@ -227,6 +232,8 @@ export function LessonFrame({
   const answerHandlerFor = useCallback(
     (answered: LessonStep) => (report: AnswerReport) => {
       countedScreens.current.add(answered.id);
+      // The reveal screen reads this visit's tap back without waiting for storage.
+      if (report.itemId && report.tap) visit.set(tapVisitKey(report.itemId), report.tap);
       const stored = recordAnswer({ lesson, step: answered, report })
         .then((result) => {
           if (result.cardCreated) cardsMade.current += 1;
@@ -234,7 +241,7 @@ export function LessonFrame({
         .catch(() => undefined);
       pendingAnswers.current.push(stored);
     },
-    [lesson],
+    [lesson, visit],
   );
   const isStepDone = useCallback((id: string) => done.has(id), [done]);
   // Mounted `<Visual>`s on the current screen: none (and no interaction) makes it text-only.

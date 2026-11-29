@@ -48,3 +48,6 @@ export function useLessonFrame(): LessonFrameValue | null {
 export function stepHeadingId(stepId: string): string {
   return `step-heading-${stepId}`;
 }
+
+/** Key of a `tap-pitch` answer in the lesson-visit memory, so the reveal screen can draw it. */
+export const tapVisitKey = (itemId: string): string => `tap:${itemId}`;

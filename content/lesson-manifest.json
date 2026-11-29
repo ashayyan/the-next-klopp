@@ -302,14 +302,14 @@
           "words": 28,
           "visualWords": 0,
           "interaction": null,
-          "dataRefs": []
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
         },
         {
           "id": "do-the-box",
           "screen": "do-the-box",
           "stage": "do",
           "heading": "Show the penalty area",
-          "line": 49,
+          "line": 51,
           "words": 20,
           "visualWords": 0,
           "interaction": {
@@ -325,7 +325,7 @@
           "screen": "lock-in-mark",
           "stage": "lock-in",
           "heading": "Tap the penalty mark",
-          "line": 57,
+          "line": 59,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -341,7 +341,7 @@
           "screen": "lock-in-shape",
           "stage": "lock-in",
           "heading": "Make the back four",
-          "line": 65,
+          "line": 67,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -357,7 +357,7 @@
           "screen": "lock-in-depth",
           "stage": "lock-in",
           "heading": "How deep is the penalty area?",
-          "line": 73,
+          "line": 75,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -373,7 +373,7 @@
           "screen": "connect-the-answers",
           "stage": "connect",
           "heading": "Answers on the pitch",
-          "line": 81,
+          "line": 83,
           "words": 29,
           "visualWords": 0,
           "interaction": null,

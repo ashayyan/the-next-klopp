@@ -24,3 +24,17 @@ export function contextFrame(scene: Scene, atEvent: number | undefined): Context
   if (!decision) return { scene: { ...scene, events: [] }, t: first };
   return { scene: { ...scene, events: scene.events.slice(0, atEvent) }, t: decision.t };
 }
+
+/**
+ * The scene at the decision, with the decision event drawn: the true pass the learner was asked to
+ * predict (the reveal step, ADR 0012 rule 3). Events after it stay hidden so the reveal shows the
+ * one action and not what came next. Without `atEvent`, or past the last event, it is the last frame
+ * with every event shown, like a still at "end".
+ */
+export function revealFrame(scene: Scene, atEvent: number | undefined): ContextFrame {
+  const decision = atEvent === undefined ? undefined : scene.events[atEvent];
+  if (atEvent === undefined || !decision) {
+    return { scene, t: scene.frames[scene.frames.length - 1]?.t ?? 0 };
+  }
+  return { scene: { ...scene, events: scene.events.slice(0, atEvent + 1) }, t: decision.t };
+}

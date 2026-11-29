@@ -60,7 +60,7 @@
     {
       "id": "reveal-the-pass",
       "stage": "reveal",
-      "dataRefs": []
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
     },
     {
       "id": "do-the-box",
