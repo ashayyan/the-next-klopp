@@ -923,8 +923,8 @@
           "stage": "do",
           "heading": "The same pitch, a real goal",
           "line": 47,
-          "words": 60,
-          "visualWords": 0,
+          "words": 23,
+          "visualWords": 22,
           "interaction": {
             "id": "scene-playback",
             "props": {
@@ -938,7 +938,7 @@
           "screen": "lock-in-touchline",
           "stage": "lock-in",
           "heading": "Touchline range",
-          "line": 57,
+          "line": 61,
           "words": 9,
           "visualWords": 0,
           "interaction": {
@@ -954,7 +954,7 @@
           "screen": "lock-in-goal-line",
           "stage": "lock-in",
           "heading": "Goal line range",
-          "line": 65,
+          "line": 69,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -970,7 +970,7 @@
           "screen": "lock-in-pl-size",
           "stage": "lock-in",
           "heading": "The Premier League size",
-          "line": 73,
+          "line": 77,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -986,7 +986,7 @@
           "screen": "connect-markings",
           "stage": "connect",
           "heading": "Where this leads",
-          "line": 81,
+          "line": 85,
           "words": 22,
           "visualWords": 0,
           "interaction": null,
