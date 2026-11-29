@@ -133,6 +133,14 @@ describe("ShellBar", () => {
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>The Next Klopp<\/a>/);
   });
 
+  it("shows timeLabel in place of the plain length, in the bar and in the More options menu", () => {
+    const html = renderToStaticMarkup(
+      <ShellBar minutes={6} timeLabel="About 4 min left" theme="system" onThemeChange={() => {}} />,
+    );
+    expect(html).toContain("About 4 min left");
+    expect(html).not.toContain("About 6 min");
+  });
+
   it("hides the lesson time in focus mode and keeps the switch", () => {
     const html = renderToStaticMarkup(<ShellBar minutes={6} focus onFocusChange={() => {}} />);
     expect(html).not.toContain("About 6 min");

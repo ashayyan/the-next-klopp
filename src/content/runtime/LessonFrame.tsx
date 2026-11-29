@@ -34,6 +34,7 @@ import { resolveSaved } from "./resume.ts";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
+import { timeLeftLabel } from "./time.ts";
 
 /** What the route loader read for this lesson: where the learner left it. */
 export interface SavedLessonView {
@@ -352,6 +353,7 @@ export function LessonFrame({
       <ClaimScopeContext.Provider value={claimScope}>
         <ShellBar
           minutes={lesson.durationMin}
+          timeLabel={timeLeftLabel(lesson.durationMin, steps.length, index)}
           focus={focus}
           onFocusChange={onFocusChange}
           theme={theme}

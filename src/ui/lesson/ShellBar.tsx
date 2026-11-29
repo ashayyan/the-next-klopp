@@ -41,6 +41,11 @@ export function FocusToggle({ checked, onCheckedChange, state }: FocusToggleProp
 export interface ShellBarProps {
   /** Lesson length in minutes, shown as "About {n} min". */
   minutes: number;
+  /**
+   * The whole time line when it is not the plain length, e.g. "About 4 min left" inside a lesson.
+   * It replaces "About {minutes} min" in the bar and in the More options menu.
+   */
+  timeLabel?: string;
   /** Focus mode; the switch renders only when both focus props are given (Phase 6 lessons). */
   focus?: boolean;
   onFocusChange?: (focus: boolean) => void;
@@ -75,6 +80,7 @@ export interface ShellBarProps {
  */
 export function ShellBar({
   minutes,
+  timeLabel,
   focus,
   onFocusChange,
   theme,
@@ -89,6 +95,7 @@ export function ShellBar({
   menuContainer,
   skipLink,
 }: ShellBarProps) {
+  const time = timeLabel ?? `About ${minutes} min`;
   return (
     <>
       {skipLink ? <SkipLink /> : null}
@@ -118,7 +125,7 @@ export function ShellBar({
               data-lesson-time
               className="hidden whitespace-nowrap text-label text-ink-muted md:inline"
             >
-              {`About ${minutes} min`}
+              {time}
             </span>
           )}
           {focus !== undefined && onFocusChange ? (
@@ -145,7 +152,7 @@ export function ShellBar({
                   value={theme}
                   onValueChange={onThemeChange}
                   options={THEME_OPTIONS}
-                  before={`About ${minutes} min`}
+                  before={time}
                   open={openMenu === "overflow" ? true : undefined}
                   portalContainer={openMenu === "overflow" ? menuContainer : undefined}
                 />

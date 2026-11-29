@@ -170,3 +170,73 @@ test.describe("focus mode", () => {
     expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(1);
   });
 });
+
+test.describe("time left", () => {
+  test("time left: first and last screen", async ({ page }) => {
+    // fx-pitch-tools is 6 min over 8 screens: ceil(6 x 8 / 8) = 6 on the first, ceil(6 x 1 / 8) = 1 on the last.
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto(`${POOL}?step=hook-the-grid`);
+    const time = page.locator("[data-lesson-time]");
+    await expect(time).toHaveText("About 6 min left");
+    // It never ticks: still the same after a while, and no seconds anywhere in the bar.
+    await page.waitForTimeout(1200);
+    await expect(time).toHaveText("About 6 min left");
+    await expect(page.locator("[data-shell-bar]")).not.toContainText(/\d\s*sec|\d:\d\d/);
+
+    await page.goto(`${POOL}?step=connect-the-grid`);
+    await expect(page.locator("[data-lesson-step] h2").first()).toBeVisible();
+    await expect(time).toHaveText("About 1 min left");
+
+    // Below 768 px the line sits in the More options menu, not in the bar.
+    await page.setViewportSize({ width: 375, height: 800 });
+    await expect(time).toBeHidden();
+    await page.getByRole("button", { name: "More options" }).click();
+    await expect(page.getByRole("menu", { name: "More options" })).toContainText(
+      "About 1 min left",
+    );
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${POOL}?step=hook-the-grid`);
+    await page.getByRole("button", { name: "More options" }).click();
+    await expect(page.getByRole("menu", { name: "More options" })).toContainText(
+      "About 6 min left",
+    );
+  });
+
+  test("time left: the lesson bar fits at 320", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`${POOL}?step=hook-the-grid`);
+    await expect(page.locator("[data-shell-bar]")).toBeVisible();
+    const fit = await page.evaluate(() => {
+      const root = document.scrollingElement;
+      return { scrollWidth: root?.scrollWidth ?? 0, clientWidth: root?.clientWidth ?? 0 };
+    });
+    expect(fit.scrollWidth).toBeLessThanOrEqual(fit.clientWidth);
+    // Visible controls only: the Theme menu is hidden below 768 px (More options holds it).
+    const controls = page
+      .locator('[data-shell-bar] a, [data-shell-bar] button, [data-shell-bar] [role="switch"]')
+      .filter({ visible: true });
+    const count = await controls.count();
+    expect(count).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < count; i++) {
+      const box = await controls.nth(i).boundingBox();
+      const name = await controls
+        .nth(i)
+        .evaluate((el) => el.textContent || el.getAttribute("aria-label"));
+      expect(
+        box?.height ?? 0,
+        `bar control ${i} (${name}) is at least 44 px tall`,
+      ).toBeGreaterThanOrEqual(44);
+      expect(
+        box?.width ?? 0,
+        `bar control ${i} (${name}) is at least 44 px wide`,
+      ).toBeGreaterThanOrEqual(44);
+      expect(
+        (box?.x ?? 0) + (box?.width ?? 0),
+        `bar control ${i} stays inside 320 px`,
+      ).toBeLessThanOrEqual(320);
+    }
+    // The switch keeps its full accessible name with only the track showing.
+    await expect(focusSwitch(page)).toBeVisible();
+  });
+});
