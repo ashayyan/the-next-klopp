@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 11
+current_plan: 12
 status: executing
-stopped_at: Completed 07-10-PLAN.md
-last_updated: "2026-11-29T22:29:15.813Z"
+stopped_at: Completed 07-11-PLAN.md (lesson stays draft, authoring fix needed)
+last_updated: "2026-11-29T22:39:55.444Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: e81acc625f610d7e9db906f4af60a780d579c7ee
+state_head: 41036af6c156fcd2f5b92afc944658fbdaacb55d
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 105
+  completed_plans: 106
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 11
+Current Plan: 12
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -158,6 +158,7 @@ Progress: [████████░░] 75%
 | Phase 07 P08 | 25 min | 3 tasks | 23 files |
 | Phase 07 P09 | 25 min | 2 tasks | 5 files |
 | Phase 07 P10 | 25 min | 2 tasks | 3 files |
+| Phase 07 P11 | 15 min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -341,6 +342,7 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-10: head of analysis and head of data science reporting lines are not stated; no fetched page shows either under the sporting director
 - [Phase 07]: 07-10: no shipped role-card line cites jobsinfootball (HTTP 403) or UEFA (connection reset); logged for a manual browser check
 - [Phase 07]: 07-10: stated flags are false where the cited ad is for a different post (lead data scientist, academy medical head); recruitment analyst sits in the data-roles column
+- [Phase 07]: 07-11: pitch-dimensions stays draft; 9/9 MDX claims supported (record by gsd-verifier/07-11, Opus) but the do-real-goal Build-up phase text says City pass to draw the press out, an intent no source or scene field states
 
 ### Pending Todos
 
@@ -354,6 +356,7 @@ Recent decisions affecting current work:
 - [Later]: Local big-5 and Wyscout data paths not given; ask at the data-pipeline checkpoint before Track 15/18 work
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
 - fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
+- 07-11: golden lesson held at draft; fix do-real-goal phase 0 text in lesson.json (drop 'deep' and 'to draw the press out'), then re-run 07-11 with a fresh Opus verifier
 
 ## Deferred Verification
 
@@ -371,6 +374,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T22:29:14.948Z
-Stopped at: Completed 07-10-PLAN.md
+Last session: 2026-11-29T22:39:54.567Z
+Stopped at: Completed 07-11-PLAN.md (lesson stays draft, authoring fix needed)
 Resume file: None
