@@ -2,13 +2,17 @@
 
 ## Is every Premier League pitch the same size?
 
-Walk into two Premier League grounds and the pitches look alike. Are they the same size, or only close? The rule book decides.
+<SizeStill show="standard" />
+
+Walk into any two Premier League grounds and the pitches look alike. Are they exactly the same size, or only close?
 
 </Step>
 
 <Step id="see-law-one-range">
 
 ## The Laws give a range, not one size
+
+<SizeStill show="law1" />
 
 <Rule source="src-ifab-laws-2026-27" law="Law 1">
 
@@ -17,6 +21,20 @@ Law 1 sets the touchline between 90 m and 120 m, and the goal line between 45 m 
 </Rule>
 
 <Fact source="src-ifab-laws-2026-27">Competitions choose the exact length and width inside that range</Fact>.
+
+</Step>
+
+<Step id="see-international-range">
+
+## International matches have a tighter range
+
+<SizeStill show="international" />
+
+<Rule source="src-ifab-laws-2026-27" law="Law 1">
+
+For international matches the touchline must be between 100 m and 110 m, and the goal line between 64 m and 75 m.
+
+</Rule>
 
 </Step>
 
@@ -32,7 +50,9 @@ Drag the corner of the pitch, or type the touchline and the goal line in the two
 
 ## Where does the Premier League size sit?
 
-Look at the two ranges the Laws allow. Pick where you think the Premier League size falls.
+<SizeStill show="ranges" />
+
+<Fact source="src-pl-handbook-2026-27">Premier League matches use a pitch of 105 m by 68 m unless the Board permits otherwise</Fact>. Look at the two ranges, then pick where that size falls.
 
 </Step>
 
@@ -40,7 +60,9 @@ Look at the two ranges the Laws allow. Pick where you think the Premier League s
 
 ## Close to the middle of both
 
-<Fact source="src-pl-handbook-2026-27">Premier League matches use a pitch of 105 m by 68 m unless the Board permits otherwise</Fact>. That sits close to the middle of both ranges.
+<SizeStill show="answer" />
+
+The Premier League size sits halfway along the length range, and just above halfway along the width range. <Fact source="src-ifab-laws-2026-27">Law 1 allows a touchline of 90 m to 120 m and a goal line of 45 m to 90 m</Fact>.
 
 </Step>
 
@@ -52,7 +74,7 @@ Press play on a real goal. The first pass starts <Stat data="wyscout/v1-809b8aff
 
 <Visual>
 
-The shot starts <Stat data="wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json#/events/9/start/x" unit="m" digits="1">from it</Stat>. <Fact source="src-kloppy-coordinate-systems-source">Wyscout runs 0 to 100 on each axis</Fact>; the app scales that to the pitch.
+The shot starts <Stat data="wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json#/events/9/start/x" unit="m" digits="1">from it</Stat>. <Fact source="src-nature-pappalardo-wyscout-events">Wyscout records positions from 0 to 100 on each axis</Fact>; the app scales them to <Fact source="src-pl-handbook-2026-27">105 m by 68 m</Fact>.
 
 </Visual>
 

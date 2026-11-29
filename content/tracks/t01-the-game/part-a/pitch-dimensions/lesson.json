@@ -25,6 +25,11 @@
       "dataRefs": []
     },
     {
+      "id": "see-international-range",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
       "id": "touch-drag-corner",
       "stage": "touch",
       "interaction": {
@@ -46,7 +51,7 @@
         "id": "predict-then-reveal",
         "props": {
           "phase": "predict",
-          "question": "Where does the Premier League size sit in the Law 1 ranges?",
+          "question": "Where does 105 m by 68 m sit in the Law 1 ranges?",
           "options": [
             {
               "id": "smallest",
@@ -85,7 +90,27 @@
       "interaction": {
         "id": "scene-playback",
         "props": {
-          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+          "phases": [
+            {
+              "fromEvent": 0,
+              "name": "Build-up",
+              "nickname": "Build-up",
+              "text": "City start deep in their own half, passing back and across to draw the press out."
+            },
+            {
+              "fromEvent": 5,
+              "name": "Progression",
+              "nickname": "Progress",
+              "text": "Mangala finds De Bruyne and City move up the pitch."
+            },
+            {
+              "fromEvent": 7,
+              "name": "Final third",
+              "nickname": "Final third",
+              "text": "City play the ball into the box and Sané shoots."
+            }
+          ]
         }
       },
       "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]

@@ -831,7 +831,7 @@
           "stage": "hook",
           "heading": "Is every Premier League pitch the same size?",
           "line": 1,
-          "words": 31,
+          "words": 29,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -841,8 +841,19 @@
           "screen": "see-law-one-range",
           "stage": "see",
           "heading": "The Laws give a range, not one size",
-          "line": 9,
+          "line": 11,
           "words": 49,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-international-range",
+          "screen": "see-international-range",
+          "stage": "see",
+          "heading": "International matches have a tighter range",
+          "line": 27,
+          "words": 29,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -852,7 +863,7 @@
           "screen": "touch-drag-corner",
           "stage": "touch",
           "heading": "Drag the corner",
-          "line": 23,
+          "line": 41,
           "words": 29,
           "visualWords": 0,
           "interaction": {
@@ -872,14 +883,14 @@
           "screen": "predict-where-105-sits",
           "stage": "predict",
           "heading": "Where does the Premier League size sit?",
-          "line": 31,
-          "words": 24,
+          "line": 49,
+          "words": 35,
           "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
             "props": {
               "phase": "predict",
-              "question": "Where does the Premier League size sit in the Law 1 ranges?",
+              "question": "Where does 105 m by 68 m sit in the Law 1 ranges?",
               "options": [
                 {
                   "id": "smallest",
@@ -905,8 +916,8 @@
           "screen": "reveal-where-105-sits",
           "stage": "reveal",
           "heading": "Close to the middle of both",
-          "line": 39,
-          "words": 32,
+          "line": 59,
+          "words": 45,
           "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
@@ -922,13 +933,33 @@
           "screen": "do-real-goal",
           "stage": "do",
           "heading": "The same pitch, a real goal",
-          "line": 47,
+          "line": 69,
           "words": 23,
-          "visualWords": 22,
+          "visualWords": 27,
           "interaction": {
             "id": "scene-playback",
             "props": {
-              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "phases": [
+                {
+                  "fromEvent": 0,
+                  "name": "Build-up",
+                  "nickname": "Build-up",
+                  "text": "City start deep in their own half, passing back and across to draw the press out."
+                },
+                {
+                  "fromEvent": 5,
+                  "name": "Progression",
+                  "nickname": "Progress",
+                  "text": "Mangala finds De Bruyne and City move up the pitch."
+                },
+                {
+                  "fromEvent": 7,
+                  "name": "Final third",
+                  "nickname": "Final third",
+                  "text": "City play the ball into the box and Sané shoots."
+                }
+              ]
             }
           },
           "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
@@ -938,7 +969,7 @@
           "screen": "lock-in-touchline",
           "stage": "lock-in",
           "heading": "Touchline range",
-          "line": 61,
+          "line": 83,
           "words": 9,
           "visualWords": 0,
           "interaction": {
@@ -954,7 +985,7 @@
           "screen": "lock-in-goal-line",
           "stage": "lock-in",
           "heading": "Goal line range",
-          "line": 69,
+          "line": 91,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -970,7 +1001,7 @@
           "screen": "lock-in-pl-size",
           "stage": "lock-in",
           "heading": "The Premier League size",
-          "line": 77,
+          "line": 99,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -986,7 +1017,7 @@
           "screen": "connect-markings",
           "stage": "connect",
           "heading": "Where this leads",
-          "line": 85,
+          "line": 107,
           "words": 22,
           "visualWords": 0,
           "interaction": null,
