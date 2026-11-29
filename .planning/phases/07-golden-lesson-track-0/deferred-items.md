@@ -35,3 +35,9 @@
 - **Seen:** 2026-11-30, `npm run build:vercel` after 07-12: `bundle: content-leak: assets/_virtual_tnk-start-….js (contains the id of a lesson that is not shipped: "pitch-dimensions")`. The only occurrences are the placement items' `concept:"pitch-dimensions"` and the concept and meet-in keys, all from `content/placement/placement.json`, which became `shipped` in 646756e (07-09). It is not from the Role Map slice (the role cards and the new slices never name that id).
 - **Cause:** the concept id and the golden lesson id are the same string, and the lesson is `shippable`, not `shipped`, so the leak rule reads the concept id as a leaked lesson.
 - **Not fixed here:** loosening the rule would weaken a gate. A fix needs a decision: either the rule skips concept ids that the build lists as concepts, or the lesson ships (status `shipped`) so the id is no longer "not shipped". Needed before the first Vercel deploy.
+- **Resolved:** 2026-11-30 (07-13). `pitch-dimensions` is now `shipped`, so the concept id is no longer the id of a lesson that is not shipped. `npm run build:vercel` ends with `bundle ok: 101 files`; the study bundle holds the pitch-dimensions MDX chunk and no fixture id. The leak rule was not changed.
+
+## 07-13 one-off full-suite vitest failure in src/routes.test.ts (not reproduced)
+
+- **Seen:** 2026-11-30, one `npx vitest run` of the whole suite: `src/routes.test.ts > buildRoutes > resolves every lazy route to a component function` failed once, next to the expected `selection.test.ts` failure (fixed in d9a5dbc). The failure text was not captured.
+- **Not reproduced:** the focused run of `src/routes.test.ts` and the next full run (183 files, 2983 passed, 11 skipped) both passed. Same family as the 07-03/07-04 flake above (heavy parallel builds in `selection.test.ts`). Not investigated; no code in this plan touches routes.

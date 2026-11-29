@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 13
+current_plan: 14
 status: executing
-stopped_at: Completed 07-12-PLAN.md
-last_updated: "2026-11-29T23:13:37.250Z"
+stopped_at: Completed 07-13-PLAN.md
+last_updated: "2026-11-29T23:35:37.118Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: "0bab2429298204208182ecd6dc48791fbf5e15ce"
+state_head: e85de8900aa8ba303e6d35265d03ee99ae08fac0
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 107
+  completed_plans: 108
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 13
+Current Plan: 14
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -160,6 +160,7 @@ Progress: [████████░░] 75%
 | Phase 07 P10 | 25 min | 2 tasks | 3 files |
 | Phase 07 P11 | 15 min | 2 tasks | 2 files |
 | Phase 07 P12 | 2h | 3 tasks | 20 files |
+| Phase 7 P13 | 60min | 2 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -347,6 +348,9 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-11 re-run: pitch-dimensions is shippable; a fresh Opus verifier judged all 9 claims supported and the edited Build-up text matches the scene events
 - [Phase 07]: 07-12: Role Map stacks roles that share a column and row so no line crosses a role (CEO above Sporting Director; the SD board line takes the gap beside the column); lines enter a role 20 px from its left edge, clear of the Your target badge.
 - [Phase 07]: 07-12: roleLessons come from included lessons with status shipped and not fixtures, computed in the build; no lesson is shipped yet, so every card says lessons are coming.
+- [Phase 7]: 07-13: pitch-dimensions shipped 2026-11-30; only status and shippedAt changed (outside the content hash), so the 07-11 Opus record stays valid; study build passes the bundle leak gate
+- [Phase 7]: 07-13: walker fixtures fixed by profile: all-done, low-lesson and no-session finish the golden lesson; review ends and fresh/mid-lesson home expect the shipped golden lesson
+- [Phase 7]: 07-13: ADR 0015 records pitch-dimensions as the reference template and the placement evidence limits; docs/lesson-playbook.md is the checklist every later lesson plan cites
 
 ### Pending Todos
 
@@ -360,7 +364,6 @@ Recent decisions affecting current work:
 - [Later]: Local big-5 and Wyscout data paths not given; ask at the data-pipeline checkpoint before Track 15/18 work
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
 - fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
-- 07-12: npm run build:vercel fails the bundle content-leak gate on the placement concept id pitch-dimensions (same string as the shippable golden lesson id); pre-existing since placement shipped in 07-09; see deferred-items.md; needs a decision before the first Vercel deploy.
 
 ## Deferred Verification
 
@@ -378,6 +381,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T23:13:36.247Z
-Stopped at: Completed 07-12-PLAN.md
+Last session: 2026-11-29T23:35:36.247Z
+Stopped at: Completed 07-13-PLAN.md
 Resume file: None
