@@ -12,7 +12,7 @@ import type { LessonSpec, LessonStage, QuizItem } from "../schemas/lesson.ts";
 import { now } from "./clock.ts";
 import { dayKey } from "./days.ts";
 import type { AttemptRow, CardRow, SettingRow } from "./schema.ts";
-import { readQueue } from "./settings.ts";
+import { queueOf } from "./settings.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
 import { recordStudyUnit } from "./studyDays.ts";
 
@@ -184,13 +184,17 @@ export interface RecordReviewInput {
   ms: number;
 }
 
-/** The queue setting with `id` added to its answered list, or null when there is nothing to change. */
-async function withAnswered(
-  tx: ProgressStore,
+/**
+ * The queue setting with `id` added to its answered list, or null when there is nothing to change.
+ * Synchronous on purpose: it runs inside a Dexie transaction, where an extra async layer around a
+ * store read ends the transaction early (PrematureCommitError).
+ */
+function withAnswered(
+  row: SettingRow | undefined,
   today: string,
   id: string,
-): Promise<{ row: SettingRow; count: number } | null> {
-  const value = await readQueue(tx);
+): { row: SettingRow; count: number } | null {
+  const value = queueOf(row);
   if (!value || value.day !== today || !value.ids.includes(id)) return null;
   const answered = value.answered.includes(id) ? value.answered : [...value.answered, id];
   return { row: { key: "queue", value: { ...value, answered } }, count: answered.length };
@@ -246,7 +250,7 @@ export async function recordReview(input: RecordReviewInput, store?: ProgressSto
       await tx.cards.put(outcome.card);
       await tx.reviewLogs.add({ ...outcome.log, shown });
     }
-    const queued = await withAnswered(tx, today, card.cardId);
+    const queued = withAnswered(await tx.settings.get("queue"), today, card.cardId);
     if (queued) await tx.settings.put(queued.row);
     await recordStudyUnit("review", input.ms, tx, {
       lessonId: lesson.id,

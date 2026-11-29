@@ -2,7 +2,14 @@
 // recordAnswer on a real Dexie store over fake-indexeddb: one attempt per answer, one card with its
 // first review for a lock-in question, and all of it in one transaction (T-06-29).
 import { afterEach, describe, expect, it } from "vitest";
-import { type AnswerLesson, type AnswerStep, cardIdOf, recordAnswer, skillsOf } from "./answers.ts";
+import {
+  type AnswerLesson,
+  type AnswerStep,
+  cardIdOf,
+  recordAnswer,
+  recordReview,
+  skillsOf,
+} from "./answers.ts";
 import { setNowForWalker } from "./clock.ts";
 import { attemptRowSchema } from "./schema.ts";
 import type { ProgressStore } from "./store.ts";
@@ -273,5 +280,118 @@ describe("recordAnswer", () => {
     expect(await store.reviewLogs.count()).toBe(0);
     expect(await store.studyDays.count()).toBe(0);
     expect(await store.settings.get("lastUnit")).toBeUndefined();
+  });
+});
+
+describe("recordReview", () => {
+  const item = lesson.quiz[0] as (typeof lesson.quiz)[number];
+
+  /** A card first answered Good on 2026-12-01 (due 2026-12-04), read back from the store; the clock then moves to the 10th. */
+  async function dueCard(store: ProgressStore) {
+    setNowForWalker(new Date("2026-12-01T09:00:00Z"));
+    await recordAnswer(
+      {
+        lesson,
+        step: lockIn,
+        report: { itemId: "q-lock", correct: true, choiceId: "a", ms: 1000 },
+      },
+      store,
+    );
+    setNowForWalker(new Date("2026-12-10T20:30:00Z"));
+    const card = await store.cards.get(cardIdOf("lesson-a", "q-lock"));
+    if (!card) throw new Error("no card");
+    return card;
+  }
+
+  it("a correct answer is graded Good and reschedules the card", async () => {
+    const store = await testStore();
+    const card = await dueCard(store);
+    await recordReview(
+      { card, item, lesson, correct: true, shown: false, choiceId: "a", ms: 5000 },
+      store,
+    );
+    const logs = await store.reviewLogs.toArray();
+    expect(logs).toHaveLength(2);
+    expect(logs[1]).toMatchObject({ rating: 3, shown: false, learnerDay: "2026-12-10" });
+    const after = await store.cards.get(card.cardId);
+    expect(after?.dueDay && after.dueDay > "2026-12-10").toBe(true);
+    expect(after?.fsrs.reps).toBe(2);
+  });
+
+  it("a wrong answer is graded Again and the card is due the next day", async () => {
+    const store = await testStore();
+    const card = await dueCard(store);
+    await recordReview({ card, item, lesson, correct: false, shown: false, ms: 900 }, store);
+    expect((await store.reviewLogs.toArray())[1]?.rating).toBe(1);
+    expect((await store.cards.get(card.cardId))?.dueDay).toBe("2026-12-11");
+  });
+
+  it("a correct answer after Show the answer is graded Again, and the log says shown", async () => {
+    const store = await testStore();
+    const card = await dueCard(store);
+    await recordReview({ card, item, lesson, correct: true, shown: true, ms: 700 }, store);
+    const log = (await store.reviewLogs.toArray())[1];
+    expect(log).toMatchObject({ rating: 1, shown: true });
+    expect((await store.attempts.toArray()).at(-1)?.correct).toBe(false);
+  });
+
+  it("writes an attempt of kind review with the item type, and counts the day", async () => {
+    const store = await testStore();
+    const card = await dueCard(store);
+    await recordReview(
+      { card, item, lesson, correct: true, shown: false, choiceId: "a", ms: 5000 },
+      store,
+    );
+    const attempt = attemptRowSchema.parse((await store.attempts.toArray()).at(-1));
+    expect(attempt).toMatchObject({
+      kind: "review",
+      itemType: "choice",
+      lessonId: "lesson-a",
+      itemId: "q-lock",
+      skills: ["own-skill"],
+      correct: true,
+      choiceId: "a",
+      ms: 5000,
+    });
+    const days = await store.studyDays.toArray();
+    expect(days.find((d) => d.day === "2026-12-10")?.units).toBe(1);
+    expect((await store.settings.get("lastUnit"))?.value).toMatchObject({
+      kind: "review",
+      day: "2026-12-10",
+    });
+  });
+
+  it("adds the card to the answered list of the day's queue", async () => {
+    const store = await testStore();
+    const card = await dueCard(store);
+    await store.settings.put({
+      key: "queue",
+      value: { day: "2026-12-10", ids: [card.cardId, "other/x"], answered: [] },
+    });
+    await recordReview({ card, item, lesson, correct: true, shown: false, ms: 1 }, store);
+    expect((await store.settings.get("queue"))?.value).toMatchObject({ answered: [card.cardId] });
+    expect((await store.settings.get("lastUnit"))?.value).toMatchObject({ count: 1 });
+  });
+
+  it("a card reviewed elsewhere meanwhile keeps its schedule; the attempt is still kept", async () => {
+    const store = await testStore();
+    const card = await dueCard(store);
+    const elsewhere = { ...card, fsrs: { ...card.fsrs, lastReviewAt: "2026-12-10T10:00:00.000Z" } };
+    await store.cards.put(elsewhere);
+    await recordReview({ card, item, lesson, correct: true, shown: false, ms: 1 }, store);
+    expect(await store.cards.get(card.cardId)).toEqual(elsewhere);
+    expect(await store.reviewLogs.count()).toBe(1);
+    expect(await store.attempts.count()).toBe(2);
+  });
+
+  it("is all or nothing when the card write fails", async () => {
+    const store = await testStore();
+    const card = await dueCard(store);
+    const before = { attempts: await store.attempts.count(), logs: await store.reviewLogs.count() };
+    await expect(
+      recordReview({ card, item, lesson, correct: true, shown: false, ms: 1 }, failingCards(store)),
+    ).rejects.toThrow("disk full");
+    expect(await store.attempts.count()).toBe(before.attempts);
+    expect(await store.reviewLogs.count()).toBe(before.logs);
   });
 });
