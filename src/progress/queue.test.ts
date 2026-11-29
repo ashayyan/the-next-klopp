@@ -11,6 +11,7 @@ import {
   clampLimit,
   dueToday,
   interleave,
+  spreadOverflow,
   todayQueue,
 } from "./queue.ts";
 import type { CardRow } from "./schema.ts";
@@ -133,6 +134,85 @@ describe("interleave", () => {
   it("leaves the order unchanged when every card is from one lesson", () => {
     const cards = [card("1", "A"), card("2", "A"), card("3", "A")];
     expect(ids(interleave(cards))).toEqual(["A/1", "A/2", "A/3"]);
+  });
+});
+
+describe("spreadOverflow (06-13, D-28, D-39)", () => {
+  const TODAY = "2026-12-10";
+  /** Cards c00 to c39 due today; retrievability grows with the index, so c00 is the most forgotten. */
+  const forty = Array.from({ length: 40 }, (_, i) =>
+    card(`c${String(i).padStart(2, "0")}`, `lesson-${i}`),
+  );
+  const byIndex = (c: CardRow) => Number(c.itemId.slice(1)) / 100;
+  const apply = (cards: CardRow[], changed: CardRow[]) =>
+    cards.map((c) => changed.find((x) => x.cardId === c.cardId) ?? c);
+  const perDay = (cards: readonly CardRow[]) => {
+    const days = new Map<string, number>();
+    for (const c of cards) days.set(c.dueDay, (days.get(c.dueDay) ?? 0) + 1);
+    return days;
+  };
+
+  it("keeps the 15 most forgotten of 40 cards due today and spreads the other 25, 15 a day at most", () => {
+    const changed = spreadOverflow(forty, TODAY, 15, byIndex);
+    expect(changed).toHaveLength(25);
+    const after = apply(forty, changed);
+    const days = perDay(after);
+    expect(days.get(TODAY)).toBe(15);
+    expect(days.get("2026-12-11")).toBe(15);
+    expect(days.get("2026-12-12")).toBe(10);
+    // The cards that stay are the lowest retrievability, and the next day takes the next lowest.
+    expect(new Set(ids(after.filter((c) => c.dueDay === TODAY)))).toEqual(
+      new Set(ids(forty.slice(0, 15))),
+    );
+    expect(new Set(ids(after.filter((c) => c.dueDay === "2026-12-11")))).toEqual(
+      new Set(ids(forty.slice(15, 30))),
+    );
+  });
+
+  it("counts the cards already due on a later day against that day's cap", () => {
+    const six = Array.from({ length: 6 }, (_, i) => card(`t${i}`, `lesson-t${i}`));
+    const tomorrow = Array.from({ length: 4 }, (_, i) =>
+      card(`n${i}`, `lesson-n${i}`, "t01", "2026-12-11"),
+    );
+    // Cap 5, six due today: one card moves, and tomorrow holds four so one more fits there.
+    const changed = spreadOverflow([...six, ...tomorrow], TODAY, 5, () => 0.5);
+    expect(changed).toHaveLength(1);
+    expect(changed[0]?.dueDay).toBe("2026-12-11");
+    // With tomorrow already at the cap the card goes to the day after.
+    const full = [...six, ...tomorrow, card("n4", "lesson-n4", "t01", "2026-12-11")];
+    const moved = spreadOverflow(full, TODAY, 5, () => 0.5);
+    expect(moved[0]?.dueDay).toBe("2026-12-12");
+  });
+
+  it("changes nothing when it runs again the same day", () => {
+    const first = spreadOverflow(forty, TODAY, 15, byIndex);
+    const after = apply(forty, first);
+    expect(spreadOverflow(after, TODAY, 15, byIndex)).toEqual([]);
+  });
+
+  it("changes nothing when no more than the cap is due", () => {
+    expect(spreadOverflow(forty.slice(0, 15), TODAY, 15, byIndex)).toEqual([]);
+  });
+
+  it("changes only dueDay and fsrs.dueAt, to noon UTC of the new day", () => {
+    const changed = spreadOverflow(forty, TODAY, 15, byIndex);
+    for (const row of changed) {
+      const before = forty.find((c) => c.cardId === row.cardId) as CardRow;
+      expect({ ...row, dueDay: "", fsrs: { ...row.fsrs, dueAt: "" } }).toEqual({
+        ...before,
+        dueDay: "",
+        fsrs: { ...before.fsrs, dueAt: "" },
+      });
+      expect(row.dueDay > TODAY).toBe(true);
+      expect(row.fsrs.dueAt).toBe(`${row.dueDay}T12:00:00.000Z`);
+    }
+  });
+
+  it("leaves a card whose retrievability is unreadable where it is", () => {
+    const cards = [...forty.slice(0, 7), card("bad", "lesson-bad")];
+    const retr = (c: CardRow) => (c.itemId === "bad" ? Number.NaN : byIndex(c));
+    const changed = spreadOverflow(cards, TODAY, 5, retr);
+    expect(changed.map((c) => c.itemId).toSorted()).toEqual(["c05", "c06"]);
   });
 });
 
