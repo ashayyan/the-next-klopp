@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
-status: executing
-stopped_at: Completed 06-16-PLAN.md
-last_updated: "2026-11-29T14:13:17.508Z"
+status: verifying
+stopped_at: Completed 06-17-PLAN.md
+last_updated: "2026-11-29T15:18:51.586Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 40ce938f8cf8270052768e564b4ba22fe16524e1
+state_head: 06a84a0983d1205862398e138cb17eb734873615
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 94
+  completed_plans: 95
   percent: 63
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
 Plan: 17 of 17
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
 Progress: [██████░░░░] 63%
@@ -144,6 +144,7 @@ Progress: [██████░░░░] 63%
 | Phase 6 P14 | 20min | 3 tasks | 22 files |
 | Phase 06 P15 | 35min | 3 tasks | 22 files |
 | Phase 06 P16 | 40min | 3 tasks | 17 files |
+| Phase 6 P17 | 3h 15min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -306,6 +307,9 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-15: nextAction skips finished lessons; homeAction adds a browse case; the home loader loads queue code only when a card is due (shell 207 KB of 220); the recap shows until one study unit exists that day and never returns the gap
 - [Phase 06]: 06-16: short session reuses ReviewCard; every end path (cards done, lesson done, That's enough) goes to /session?end=1, which records one short-session unit
 - [Phase 06]: 06-16: added no-session walker profile because the fixtures build always offers fx-pitch-answers as a low-effort lesson on a fresh profile
+- [Phase 6]: 06-17: row progress shows counts only for a started lesson with review cards; the visible words are aria-hidden and the compact ring's Meter name carries them
+- [Phase 6]: 06-17: copy lint scans string, template and JSX text of shell, ui, progress, runtime and interactions source (not dev routes, tests or no-streak.ts)
+- [Phase 6]: 06-17: review:screens --click is repeatable, applies to each --states capture, and the tool ignores controls under an open popover and fixed elements off screen
 
 ### Pending Todos
 
@@ -336,6 +340,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T14:13:16.776Z
-Stopped at: Completed 06-16-PLAN.md
+Last session: 2026-11-29T15:18:50.753Z
+Stopped at: Completed 06-17-PLAN.md
 Resume file: None

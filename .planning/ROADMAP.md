@@ -295,7 +295,7 @@ Plans:
   3. Progress, review queue, notes and feedback survive a restart (IndexedDB); exporting to JSON and importing into a fresh profile restores everything; the learner sees mastery rings, track badges and "days learned this month" beside an all-time total, and a schema test proves no streak field exists anywhere.
   4. Retrieval answers feed an FSRS review queue with a daily cap; after a long break the overflow is quietly rescheduled and no backlog count is shown; every prediction and Watch Gym answer is recorded per skill.
   5. Learner starts a 3-5 minute low-energy session with one tap and finishing it counts as a full day; after any gap the learner sees a warm recap of where they were and one easy first step, never "you missed X days".
-**Plans**: 16/17 plans executed in 11 waves
+**Plans**: 17/17 plans executed in 11 waves
 
 Plans:
 **Wave 1**
@@ -335,7 +335,7 @@ Plans:
 - [x] 06-16-PLAN.md — One-tap short session that counts as a full day (wave 10)
 
 **Wave 11** *(blocked on Wave 10 completion)*
-- [ ] 06-17-PLAN.md — List-row progress, D-40 copy lint, phase-wide accessibility sweep and review:screens (wave 11)
+- [x] 06-17-PLAN.md — List-row progress, D-40 copy lint, phase-wide accessibility sweep and review:screens (wave 11)
 **UI hint**: yes
 **Research flag**: needs deeper research on FSRS-6 vs FSRS-7 (store `modelVersion` on every card and log) and on review-cap tuning defaults to confirm with the learner.
 
@@ -381,6 +381,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 
 | 3. Pitch Standard & Data Pipeline | 11/11 | Complete    | 2026-11-28 |
 | 4. Design Direction & System | 17/17 | Complete    | 2026-11-28 |
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
-| 6. Learner Experience & Progress | 16/17 | In Progress | - |
+| 6. Learner Experience & Progress | 17/17 | In Progress | - |
 | 7. Golden Lesson & Track 0 | 0/TBD | Not started | - |
 | 8. Track 1 & Watch Gym Level 1 | 0/TBD | Not started | - |
