@@ -217,8 +217,10 @@ test.describe("home", () => {
     for (const [profile, now] of cases) {
       await openHome(page, profile, now);
       await expectOnePrimary(page);
-      // Standalone links carry no accent fill, and no other button competes.
-      await expect(page.locator("main button")).toHaveCount(1);
+      // Standalone links carry no accent fill; the only other button is the quiet Short session
+      // button (06-16), which has no accent fill either.
+      await expect(page.locator("main button:not([data-session-button])")).toHaveCount(1);
+      await expect(page.locator("[data-session-button]")).toHaveAttribute("data-variant", "quiet");
     }
   });
 
