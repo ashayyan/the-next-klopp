@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-08-PLAN.md
-last_updated: "2026-11-29T11:45:22.681Z"
+stopped_at: Completed 06-09-PLAN.md
+last_updated: "2026-11-29T12:04:50.879Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 6299b9fdaf5891609a6f562c4970685213cedd9b
+state_head: ab4340bfcfbf0f05f24b0312f37df36ba5c33f62
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 86
+  completed_plans: 87
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 9 of 17
+Plan: 10 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -136,6 +136,7 @@ Progress: [██████░░░░] 63%
 | Phase 06 P07 | 62min | 3 tasks | 21 files |
 | Phase 06 P04 | 50min | 3 tasks | 27 files |
 | Phase 6 P08 | 70min | 3 tasks | 20 files |
+| Phase 06 P09 | 85min | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -280,6 +281,10 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-04: feedback save loads lazily (feedbackLazy.ts) to keep the shell entry at 169 KB gzip; endpoint counts only a 204 as working
 - [Phase 6]: 06-08: item questions carry no direction word; the component writes 'Your team attacks towards ...' from the orientation on screen
 - [Phase 6]: 06-08: the tap-pitch context scene hides the decision event and later events (cut at atEvent) so the pass to predict is not drawn
+- [Phase 06]: arrange-shape: correctness is a perfect one-to-one matching within tolerance; the display uses the minimum-total assignment, limited to the tolerance when the shape is correct
+- [Phase 06]: arrange-shape start positions must be unsolved in the main and the text version (validator checks both)
+- [Phase 06]: arrange-shape tap then tap keeps the disc picked up after a placing tap; checking clears the pick
+- [Phase 06]: arrange-shape callout words sit in the feedback panel list, numbers only on the pitch
 
 ### Pending Todos
 
@@ -310,6 +315,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T11:45:21.984Z
-Stopped at: Completed 06-08-PLAN.md
+Last session: 2026-11-29T12:04:50.216Z
+Stopped at: Completed 06-09-PLAN.md
 Resume file: None
