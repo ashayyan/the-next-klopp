@@ -78,3 +78,17 @@ Gate results: every route `REVIEW: PASS — 0 fail, 0 warn`. The gate does not j
 - `.planning/phases/06-learner-experience-progress/06-UI-SPEC.md`, `06-CONTEXT.md`, `06-*-SUMMARY.md`
 - `scripts/review-screens.ts`, `scripts/review/*`
 - `test-results/review/{root,review,progress,session,tracks*,learn-fx-pitch-answers*,tnk-profile-*}/` (screenshots, report.md)
+
+---
+
+## Post-review fixes
+
+Applied 2026-11-29 on branch `gsd/phase-06-learner-experience-progress`, one commit per fix (top 3 priority fixes only; fixes 4 to 9 remain open).
+
+| Fix | Commit | What changed |
+|-----|--------|--------------|
+| 1. Reveal screen shows no pitch and no gap line | `ad6bb65` | `<Visual scene reveal="<itemId>">` draws the scene at the decision with the true pass, the answer diamond and, when a tap is stored (this visit, else the latest stored attempt), the ring, the gap line and the gap in words. With no stored tap it says "No answer is recorded for this pass, so only the real pass is shown." The step now has a visual, so its CTA sits under the content. Fixture `fx-pitch-answers` uses it; manifest regenerated. |
+| 2. Legend lists things the board does not show | `20c2f3d` | `tap-pitch` lists "Your answer" only after a tap or placement. The Notation panel starts collapsed under 768 px (swatches and labels stay, descriptions fold) and expanded from 768 px. |
+| 3. `/session` order and empty `/review` | `5add0b0` | "That’s enough" sits under the Start button in the `/session` intro. The empty `/review` state gains a "Browse the tracks" link beside the primary. No streak, overdue or leftover counts (copy lint passes). |
+
+Verified: typecheck, lint, test (2625 passed), validate, `build:vercel` (bundle ok), `npm run e2e` (129 passed). `review:screens` on port 4175 for `/session`, `/review` and the reveal step: `REVIEW: PASS`; the reveal step has one `taste-copy` warning (`copy-stat-strip`, dark theme; the source line carries numbers). The 375 and 1440 captures were viewed.
