@@ -8,6 +8,7 @@ import * as orderSequence from "./order-sequence.ts";
 import * as predictThenReveal from "./predict-then-reveal.ts";
 import * as quizChoice from "./quiz-choice.ts";
 import * as scenePlayback from "./scene-playback.ts";
+import * as tapPitch from "./tap-pitch.ts";
 
 export const ORACLES: Record<string, Oracle<unknown>> = {
   "quiz-choice": quizChoice,
@@ -16,4 +17,5 @@ export const ORACLES: Record<string, Oracle<unknown>> = {
   "scene-playback": scenePlayback,
   "drag-player": dragPlayer,
   "converter-probe": converterProbe,
+  "tap-pitch": tapPitch,
 };

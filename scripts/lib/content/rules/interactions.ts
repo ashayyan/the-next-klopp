@@ -88,7 +88,7 @@ function contextIssue(
   props: unknown,
 ): string | null {
   const id = step.interaction?.id;
-  if (id === "quiz-choice") {
+  if (id === "quiz-choice" || id === "tap-pitch") {
     const item = spec.quiz.find((q) => q.id === (props as { itemId: string }).itemId);
     return item ? quizWordIssue(item) : null;
   }
@@ -159,7 +159,7 @@ const ITEM_TYPE_OF: Readonly<Record<string, QuizItem["type"]>> = {
 /**
  * The quiz item a step names, or null when its interaction does not name one. A registered
  * interaction is read through its props schema (a bad props object is the props rule's to report);
- * one that is not registered yet (tap-pitch and arrange-shape, until 06-08 and 06-09) is read raw.
+ * one that is not registered yet (arrange-shape, until 06-09) is read raw.
  */
 function namedItemId(step: LessonStep, ctx: RuleContext): string | null {
   const id = step.interaction?.id;
@@ -250,16 +250,17 @@ function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>): string[] 
 /**
  * Every quiz[] item, asked by a step or not (WR-05): option ids are unique, the answer is one of
  * them, and the copy keeps the word limits (pitch items: pitchItemIssues). The schema leaves these to the validator (its
- * `$comment`). Word limits of an item a quiz-choice step asks are interaction-props' to report.
+ * `$comment`). Word limits of an item a quiz-choice or tap-pitch step asks are interaction-props' to report.
  */
 function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
   const spec = lesson.spec;
   if (!spec) return [];
-  const schema = ctx.interactions["quiz-choice"];
   const asked = new Set<string>();
   for (const step of spec.steps) {
-    if (step.interaction?.id !== "quiz-choice") continue;
-    const parsed = schema?.safeParse(step.interaction.props);
+    // The item words of these two are the props rule's to report (contextIssue).
+    const id = step.interaction?.id;
+    if (id !== "quiz-choice" && id !== "tap-pitch") continue;
+    const parsed = ctx.interactions[id]?.safeParse(step.interaction?.props);
     if (parsed?.success) asked.add((parsed.data as { itemId: string }).itemId);
   }
   const issues: Issue[] = [];

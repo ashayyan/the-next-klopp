@@ -212,6 +212,237 @@
       ]
     },
     {
+      "id": "fx-pitch-answers",
+      "title": "Pitch answers test",
+      "status": "draft",
+      "fixture": true,
+      "dir": "content/_fixtures/fx-pitch-answers",
+      "route": "/learn/fx-pitch-answers",
+      "template": "simulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 5,
+      "steps": [
+        {
+          "id": "hook-the-answer",
+          "screen": "hook-the-answer",
+          "stage": "hook",
+          "heading": "Point at the answer",
+          "line": 1,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-the-spots",
+          "screen": "see-the-spots",
+          "stage": "see",
+          "heading": "Name the spots first",
+          "line": 9,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-the-centre",
+          "screen": "touch-the-centre",
+          "stage": "touch",
+          "heading": "Tap the centre mark",
+          "line": 17,
+          "words": 26,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-centre-mark"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-the-pass",
+          "screen": "predict-the-pass",
+          "stage": "predict",
+          "heading": "Where does the pass go?",
+          "line": 25,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-next-pass"
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "reveal-the-pass",
+          "screen": "reveal-the-pass",
+          "stage": "reveal",
+          "heading": "The pass to Sané",
+          "line": 33,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "do-the-box",
+          "screen": "do-the-box",
+          "stage": "do",
+          "heading": "Show the penalty area",
+          "line": 41,
+          "words": 20,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-penalty-area"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-mark",
+          "screen": "lock-in-mark",
+          "stage": "lock-in",
+          "heading": "Tap the penalty mark",
+          "line": 49,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-penalty-mark"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-depth",
+          "screen": "lock-in-depth",
+          "stage": "lock-in",
+          "heading": "How deep is the penalty area?",
+          "line": 57,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-depth"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-the-answers",
+          "screen": "connect-the-answers",
+          "stage": "connect",
+          "heading": "Answers on the pitch",
+          "line": 65,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-tap-centre-mark",
+          "type": "tap-pitch",
+          "answer": "point",
+          "item": {
+            "id": "q-tap-centre-mark",
+            "type": "tap-pitch",
+            "question": "Tap the centre mark of the pitch.",
+            "answer": {
+              "kind": "point",
+              "x": 52.5,
+              "y": 34,
+              "tolerance": 3
+            },
+            "explanation": "The centre mark sits in the middle of the halfway line. Every kick-off starts there."
+          }
+        },
+        {
+          "id": "q-tap-next-pass",
+          "type": "tap-pitch",
+          "answer": "point",
+          "item": {
+            "id": "q-tap-next-pass",
+            "type": "tap-pitch",
+            "question": "Manchester City have the ball. Where does De Bruyne's pass arrive?",
+            "answer": {
+              "kind": "point",
+              "x": 82.61,
+              "y": 19.95,
+              "tolerance": 5
+            },
+            "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+            "atEvent": 6,
+            "explanation": "De Bruyne played the ball to Sané, who received it in the final third, left of centre."
+          }
+        },
+        {
+          "id": "q-tap-penalty-area",
+          "type": "tap-pitch",
+          "answer": "zone",
+          "item": {
+            "id": "q-tap-penalty-area",
+            "type": "tap-pitch",
+            "question": "Tap anywhere inside the penalty area at the end your team attacks.",
+            "answer": {
+              "kind": "zone",
+              "polygon": [[88.5, 13.84], [105, 13.84], [105, 54.16], [88.5, 54.16]]
+            },
+            "zones": [
+              {
+                "id": "box-right",
+                "label": "The box at the right-hand end",
+                "polygon": [[88.5, 13.84], [105, 13.84], [105, 54.16], [88.5, 54.16]]
+              },
+              {
+                "id": "centre-circle",
+                "label": "The area round the centre mark",
+                "polygon": [[43.35, 24.85], [61.65, 24.85], [61.65, 43.15], [43.35, 43.15]]
+              },
+              {
+                "id": "box-left",
+                "label": "The box at the left-hand end",
+                "polygon": [[0, 13.84], [16.5, 13.84], [16.5, 54.16], [0, 54.16]]
+              }
+            ],
+            "explanation": "The penalty area reaches out from the goal line, in front of the goal. A defender's foul inside it gives a penalty kick."
+          }
+        },
+        {
+          "id": "q-tap-penalty-mark",
+          "type": "tap-pitch",
+          "answer": "point",
+          "item": {
+            "id": "q-tap-penalty-mark",
+            "type": "tap-pitch",
+            "question": "Tap the penalty mark at the end your team attacks.",
+            "answer": {
+              "kind": "point",
+              "x": 94,
+              "y": 34,
+              "tolerance": 3
+            },
+            "explanation": "The penalty mark is 11 metres from the goal line, level with the middle of the goal."
+          }
+        },
+        {
+          "id": "q-penalty-depth",
+          "type": "choice",
+          "answer": "sixteen-and-a-half",
+          "answerLabel": "Sixteen and a half metres"
+        }
+      ]
+    },
+    {
       "id": "fx-pitch-tools",
       "title": "Pitch tools test",
       "status": "draft",

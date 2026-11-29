@@ -1,0 +1,183 @@
+{
+  "id": "fx-pitch-answers",
+  "version": 1,
+  "title": "Pitch answers test",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["pitch-areas"],
+  "prerequisites": [],
+  "durationMin": 5,
+  "effort": "low",
+  "status": "draft",
+  "author": "gsd-executor/phase-06-fixture",
+  "roles": ["academy-director", "first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading", "regulatory-compliance"],
+  "template": "simulation",
+  "steps": [
+    {
+      "id": "hook-the-answer",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-the-spots",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-the-centre",
+      "stage": "touch",
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-tap-centre-mark"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-the-pass",
+      "stage": "predict",
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-tap-next-pass"
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "reveal-the-pass",
+      "stage": "reveal",
+      "dataRefs": []
+    },
+    {
+      "id": "do-the-box",
+      "stage": "do",
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-tap-penalty-area"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-mark",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-tap-penalty-mark"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-depth",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-penalty-depth"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-the-answers",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-tap-centre-mark",
+      "type": "tap-pitch",
+      "question": "Tap the centre mark of the pitch.",
+      "answer": {
+        "kind": "point",
+        "x": 52.5,
+        "y": 34,
+        "tolerance": 3
+      },
+      "explanation": "The centre mark sits in the middle of the halfway line. Every kick-off starts there."
+    },
+    {
+      "id": "q-tap-next-pass",
+      "type": "tap-pitch",
+      "question": "Manchester City have the ball. Where does De Bruyne's pass arrive?",
+      "answer": {
+        "kind": "point",
+        "x": 82.61,
+        "y": 19.95,
+        "tolerance": 5
+      },
+      "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "atEvent": 6,
+      "explanation": "De Bruyne played the ball to Sané, who received it in the final third, left of centre."
+    },
+    {
+      "id": "q-tap-penalty-area",
+      "type": "tap-pitch",
+      "question": "Tap anywhere inside the penalty area at the end your team attacks.",
+      "answer": {
+        "kind": "zone",
+        "polygon": [[88.5, 13.84], [105, 13.84], [105, 54.16], [88.5, 54.16]]
+      },
+      "zones": [
+        {
+          "id": "box-right",
+          "label": "The box at the right-hand end",
+          "polygon": [[88.5, 13.84], [105, 13.84], [105, 54.16], [88.5, 54.16]]
+        },
+        {
+          "id": "centre-circle",
+          "label": "The area round the centre mark",
+          "polygon": [[43.35, 24.85], [61.65, 24.85], [61.65, 43.15], [43.35, 43.15]]
+        },
+        {
+          "id": "box-left",
+          "label": "The box at the left-hand end",
+          "polygon": [[0, 13.84], [16.5, 13.84], [16.5, 54.16], [0, 54.16]]
+        }
+      ],
+      "explanation": "The penalty area reaches out from the goal line, in front of the goal. A defender's foul inside it gives a penalty kick."
+    },
+    {
+      "id": "q-tap-penalty-mark",
+      "type": "tap-pitch",
+      "question": "Tap the penalty mark at the end your team attacks.",
+      "answer": {
+        "kind": "point",
+        "x": 94,
+        "y": 34,
+        "tolerance": 3
+      },
+      "explanation": "The penalty mark is 11 metres from the goal line, level with the middle of the goal."
+    },
+    {
+      "id": "q-penalty-depth",
+      "type": "choice",
+      "question": "How far out from the goal line does the penalty area reach?",
+      "options": [
+        {
+          "id": "eleven",
+          "label": "Eleven metres"
+        },
+        {
+          "id": "sixteen-and-a-half",
+          "label": "Sixteen and a half metres"
+        },
+        {
+          "id": "twenty",
+          "label": "Twenty metres"
+        }
+      ],
+      "answer": "sixteen-and-a-half",
+      "explanation": "The penalty area reaches 16.5 metres out from the goal line, and the penalty mark sits inside it."
+    }
+  ],
+  "sources": ["src-ifab-laws-2026-27", "src-nature-pappalardo-wyscout-events"],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

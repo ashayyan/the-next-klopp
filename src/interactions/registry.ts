@@ -12,6 +12,7 @@ import {
   predictThenRevealProps,
   quizChoiceProps,
   scenePlaybackProps,
+  tapPitchProps,
 } from "./schemas.ts";
 import type { InteractionComponentProps } from "./types.ts";
 
@@ -77,6 +78,13 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // Already inputs: the main component is its own text version.
     fallback: "same",
     oracle: "tests/oracles/converter-probe.ts",
+  },
+  {
+    id: "tap-pitch",
+    props: tapPitchProps,
+    component: lazyInteraction(() => import("./tap-pitch/TapPitch.tsx")),
+    fallback: lazyInteraction(() => import("./tap-pitch/TapPitchFallback.tsx")),
+    oracle: "tests/oracles/tap-pitch.ts",
   },
 ];
 

@@ -177,3 +177,42 @@ describe("quiz item types", () => {
     ]);
   });
 });
+
+describe("tap-pitch steps (06-08)", () => {
+  /** The real fixture lesson with its lock-in-quiz step asking a tap-pitch item by `itemId`. */
+  function tapIssues(itemId: string, quiz: LessonSpec["quiz"]): string[] {
+    const lesson = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true);
+    const spec = lesson.spec as LessonSpec;
+    const steps = spec.steps.map((s) =>
+      s.id === "lock-in-quiz" ? { ...s, interaction: { id: "tap-pitch", props: { itemId } } } : s,
+    );
+    const ctx = {
+      ...loadSharedInputs(ROOT),
+      lessons: [{ ...lesson, spec: { ...spec, steps, quiz } }],
+    };
+    return runRules(ctx, interactionsRules).map((i) => `${i.ruleId}: ${i.message}`);
+  }
+  const choices = (
+    loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true).spec as LessonSpec
+  ).quiz.filter((q) => q.type === "choice" && q.id !== "q-chain-length");
+
+  it("quiz-ref accepts a tap-pitch item and reports no word issue twice", () => {
+    expect(tapIssues("q-spot", [...choices, tap])).toEqual([]);
+  });
+
+  it("quiz-ref refuses a missing item and an item of another type", () => {
+    expect(tapIssues("q-ghost", choices)).toContain(
+      "quiz-ref: Step “lock-in-quiz” asks quiz item “q-ghost”, which is not in quiz[]. Add the item or fix the id.",
+    );
+    expect(tapIssues("q-line", [...choices, arrange])).toContain(
+      "quiz-ref: Step “lock-in-quiz” asks quiz item “q-line” of type “arrange-shape”, but tap-pitch needs a tap-pitch item. Fix the item type or the interaction.",
+    );
+  });
+
+  it("reports a prompt over 25 words once, from the props rule", () => {
+    const long = { ...tap, question: words(26) };
+    const lines = tapIssues("q-spot", [...choices, long]).filter((l) => l.includes("26 words"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("interaction-props");
+  });
+});
