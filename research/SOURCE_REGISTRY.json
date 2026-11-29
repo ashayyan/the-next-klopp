@@ -7303,6 +7303,38 @@
     "status": "unverified"
   },
   {
+    "id": "src-spielverlagerung-half-space",
+    "title": "Spielverlagerung glossary: Half-Space",
+    "url": "https://spielverlagerung.com/glossary/pitch-zones/half-space/",
+    "type": "blog",
+    "publisher": "Spielverlagerung",
+    "free": true,
+    "license": {
+      "read": {
+        "value": "unknown",
+        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+      },
+      "automated_access": {
+        "value": "unknown",
+        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+      },
+      "redistribute": {
+        "value": "unknown",
+        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+      },
+      "derivative": {
+        "value": "unknown",
+        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+      }
+    },
+    "quality": 3,
+    "recency": "2026-11-30",
+    "as_of": "2026-11-30",
+    "best_for": ["definition of the half-space as the vertical strips between centre and wings"],
+    "notes": "not appraised; glossary page fetched 2026-11-30 for the 07-09 placement verification. It defines half-spaces as the vertical strips between centre and wings and gives no metre values.",
+    "status": "unverified"
+  },
+  {
     "id": "src-springer-temporal-occlusion-meta",
     "title": "Accelerating visual anticipation in sport through temporal occlusion training: a meta-analysis (Muller et al.)",
     "url": "https://link.springer.com/article/10.1007/s40279-024-02073-6",
