@@ -29,3 +29,9 @@
 - **Suggested authoring fix:** "City start in their own half, passing back and across." The same phrase sits in `content/_fixtures/fx-pitch-answers/lesson.json` (fixture only, not learner-facing).
 - **Next step:** an authoring executor edits the phase text (this changes the content hash), then plan 07-11 is re-run by a fresh Opus verifier, which re-records and marks the lesson shippable.
 - **Resolved:** 2026-11-29. The text was fixed in 85f3fa7. A fresh Opus verifier re-ran 07-11 and judged 9 of 9 claims supported, with no prop issue. The lesson is shippable (commit 1c84aee).
+
+## 07-12 study build fails the bundle content-leak gate on the placement concept id "pitch-dimensions" (pre-existing)
+
+- **Seen:** 2026-11-30, `npm run build:vercel` after 07-12: `bundle: content-leak: assets/_virtual_tnk-start-….js (contains the id of a lesson that is not shipped: "pitch-dimensions")`. The only occurrences are the placement items' `concept:"pitch-dimensions"` and the concept and meet-in keys, all from `content/placement/placement.json`, which became `shipped` in 646756e (07-09). It is not from the Role Map slice (the role cards and the new slices never name that id).
+- **Cause:** the concept id and the golden lesson id are the same string, and the lesson is `shippable`, not `shipped`, so the leak rule reads the concept id as a leaked lesson.
+- **Not fixed here:** loosening the rule would weaken a gate. A fix needs a decision: either the rule skips concept ids that the build lists as concepts, or the lesson ships (status `shipped`) so the id is no longer "not shipped". Needed before the first Vercel deploy.
