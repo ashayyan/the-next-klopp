@@ -4,6 +4,8 @@
 // in lesson.json. Erasable TypeScript only.
 import { startsSolved } from "../../../../src/interactions/arrange-shape/grade.ts";
 import { firstIssue } from "../../../../src/interactions/schemas.ts";
+import { allCells } from "../../../../src/interactions/tap-pitch/cells.ts";
+import { gradeCell, gradeZone } from "../../../../src/interactions/tap-pitch/grade.ts";
 import { CAPTION_MAX_WORDS, longestCaption } from "../../../../src/scene/playback/caption.ts";
 import { parseScene } from "../../../../src/scene/validate.ts";
 import type {
@@ -255,7 +257,7 @@ const firstRepeat = (values: readonly string[]) => values.find((v, i) => values.
  * The rules JSON Schema cannot state for the pitch item types (D-19): one target per player,
  * unique ids, shape lines that join existing players, scene phases that rise by `fromEvent`.
  */
-function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>): string[] {
+function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>, ctx: RuleContext): string[] {
   const out: string[] = [];
   if (item.type === "arrange-shape") {
     if (item.targets.length !== item.players.length) {
@@ -284,11 +286,22 @@ function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>): string[] 
         break;
       }
     }
-  } else if (item.zones) {
-    const repeated = firstRepeat(item.zones.map((z) => z.id));
-    if (repeated !== undefined) {
+  } else {
+    if (item.zones) {
+      const repeated = firstRepeat(item.zones.map((z) => z.id));
+      if (repeated !== undefined) {
+        out.push(
+          `Quiz item “${item.id}” has zone id “${repeated}” twice. Give every zone its own id.`,
+        );
+      }
+    }
+    // The text version is the zone list when zones[] is named, else the 6 x 4 grid: it must hold a right answer (WR-B01).
+    const reachable = item.zones
+      ? item.zones.some((z) => gradeZone(item, z.id)?.correct === true)
+      : allCells().some((cell) => gradeCell(item, cell).correct);
+    if (!reachable) {
       out.push(
-        `Quiz item “${item.id}” has zone id “${repeated}” twice. Give every zone its own id.`,
+        `Quiz item “${item.id}”: no grid cell or zone of the text version can be correct. Enlarge the zone or add a zone that holds the spot.`,
       );
     }
   }

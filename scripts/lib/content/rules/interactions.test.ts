@@ -196,6 +196,52 @@ describe("quiz item types", () => {
   });
 });
 
+describe("tap-pitch answerability (WR-B01)", () => {
+  const spec = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true)
+    .spec as LessonSpec;
+  const choices = spec.quiz.filter((q) => q.type === "choice");
+  const own = (item: TapPitchItem) =>
+    issuesWith([...choices, item]).filter((l) => l.startsWith("quiz-item:"));
+  const square = (x: number, y: number, side: number): [number, number][] => [
+    [x, y],
+    [x + side, y],
+    [x + side, y + side],
+    [x, y + side],
+  ];
+
+  it("reports a zone answer too small to fill half of any grid cell", () => {
+    const lines = own({ ...tap, answer: { kind: "zone", polygon: square(90, 30, 6) } });
+    expect(lines).toEqual([
+      "quiz-item: Quiz item “q-spot”: no grid cell or zone of the text version can be correct. Enlarge the zone or add a zone that holds the spot.",
+    ]);
+  });
+
+  it("accepts a zone answer that fills a grid cell, and a point answer", () => {
+    expect(own({ ...tap, answer: { kind: "zone", polygon: square(70, 0, 35) } })).toEqual([]);
+    expect(own(tap)).toEqual([]);
+  });
+
+  it("reports named zones when none of them holds the spot", () => {
+    const lines = own({
+      ...tap,
+      zones: [
+        { id: "left", label: "Left", polygon: square(10, 10, 10) },
+        { id: "right", label: "Right", polygon: square(10, 40, 10) },
+      ],
+    });
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("no grid cell or zone of the text version can be correct");
+    const ok = own({
+      ...tap,
+      zones: [
+        { id: "left", label: "Left", polygon: square(10, 10, 10) },
+        { id: "box", label: "Box", polygon: square(88, 28, 12) },
+      ],
+    });
+    expect(ok).toEqual([]);
+  });
+});
+
 describe("tap-pitch steps (06-08)", () => {
   /** The real fixture lesson with its lock-in-quiz step asking a tap-pitch item by `itemId`. */
   function tapIssues(itemId: string, quiz: LessonSpec["quiz"]): string[] {
