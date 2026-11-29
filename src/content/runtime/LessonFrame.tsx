@@ -11,6 +11,7 @@ import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useS
 import { useNavigate, useSearchParams } from "react-router";
 import { saveLessonProgress } from "../../progress/lessonProgress.ts";
 import { putSetting } from "../../progress/settings.ts";
+import type { LessonStage } from "../../schemas/lesson.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
 import { StepRail } from "../../ui/lesson/StepRail.tsx";
@@ -18,12 +19,7 @@ import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Brea
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
-import {
-  citationsFor,
-  firstRuleSource,
-  type LessonEntry,
-  type LessonStepSpec,
-} from "../lessons.ts";
+import { citationsFor, firstRuleSource, type LessonEntry } from "../lessons.ts";
 import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
 import { lessonComponents } from "../mdx/components.tsx";
 import { RuleDateLine } from "../mdx/Rule.tsx";
@@ -33,31 +29,18 @@ import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
+import { ResumeNote } from "./ResumeNote.tsx";
+import { resolveSaved } from "./resume.ts";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
 
-/**
- * The screen to show. An explicit `?step=` the lesson has wins; then the saved screen when the lesson
- * still has it (LRN-04); otherwise the first screen. The same-stage fallback for a changed lesson
- * arrives with plan 06-02.
- */
-export function resolveStepIndex(
-  steps: readonly Pick<LessonStepSpec, "id">[],
-  requested: string | null,
-  savedStepId?: string | null,
-): number {
-  const find = (id: string) => steps.findIndex((s) => s.id === id);
-  if (requested !== null && find(requested) >= 0) return find(requested);
-  if (requested === null && savedStepId != null && find(savedStepId) >= 0) {
-    return find(savedStepId);
-  }
-  return 0;
-}
-
 /** What the route loader read for this lesson: where the learner left it. */
 export interface SavedLessonView {
   stepId: string;
+  /** The stage of `stepId`, for the changed-lesson fallback (D-10). */
+  stage?: LessonStage;
+  finishedAt?: string | undefined;
   doneStepIds: readonly string[];
   startedAt?: string;
 }
@@ -177,7 +160,11 @@ export function LessonFrame({
 
   const steps = lesson.steps;
   const requested = searchParams.get("step");
-  const index = resolveStepIndex(steps, requested, saved?.stepId);
+  // Which screen opens: `?step=`, then the saved screen, then the first screen of its stage, then
+  // screen 1 (D-10). The note shows only until the learner leaves the opening screen: any screen
+  // change writes `?step=`, which wins from then on.
+  const resolved = useMemo(() => resolveSaved(steps, requested, saved), [steps, requested, saved]);
+  const index = resolved.index;
   const step = steps[index] ?? steps[0];
   const fallback = searchParams.get("fallback") === "1";
   // A `?step=` the lesson does not have opens screen 1; a polite line says so.
@@ -326,6 +313,13 @@ export function LessonFrame({
   const showCta =
     !step.interaction || done.has(step.id) || interactionProblem(step.interaction) !== null;
 
+  // The resume line shows on the opening screen of the visit and goes with the first screen change
+  // (which writes `?step=`). "Start from the beginning" only moves to screen 1: the done set and every
+  // stored answer stay.
+  const resumeNote = requested === null && !finished ? resolved.note : null;
+  const startParams = new URLSearchParams(searchParams);
+  startParams.set("step", steps[0]?.id ?? "");
+
   function finish() {
     window.scrollTo({ top: 0, behavior: "instant" });
     setFinished(true);
@@ -403,6 +397,14 @@ export function LessonFrame({
                 <p role="status" className="text-label text-ink-muted">
                   {`No screen called “${requested}” in this lesson, so it opens at the start.`}
                 </p>
+              ) : null}
+              {resumeNote ? (
+                <ResumeNote
+                  kind={resumeNote}
+                  railLabel={resolved.railLabel}
+                  startHref={`?${startParams.toString()}`}
+                  onStart={() => goTo(0)}
+                />
               ) : null}
               <div className="flex flex-col gap-1">
                 <h1

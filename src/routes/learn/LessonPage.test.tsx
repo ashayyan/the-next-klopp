@@ -7,7 +7,7 @@ import { prerenderToNodeStream } from "react-dom/static";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { findLesson } from "../../content/lessons.ts";
-import { resolveStepIndex } from "../../content/runtime/LessonFrame.tsx";
+import { resolveSaved } from "../../content/runtime/resume.ts";
 import { buildRoutes } from "../../routes.ts";
 import { lessonBreadcrumb, lessonPlace } from "./LessonPage.tsx";
 
@@ -151,12 +151,12 @@ describe("frame helpers", () => {
   const steps = [
     { id: "a", stage: "hook" },
     { id: "b", stage: "see" },
-  ];
+  ] as const;
 
   it("opens the requested step, or the first one when it is unknown or missing", () => {
-    expect(resolveStepIndex(steps, "b")).toBe(1);
-    expect(resolveStepIndex(steps, "zzz")).toBe(0);
-    expect(resolveStepIndex(steps, null)).toBe(0);
+    expect(resolveSaved(steps, "b", null).index).toBe(1);
+    expect(resolveSaved(steps, "zzz", null).index).toBe(0);
+    expect(resolveSaved(steps, null, null).index).toBe(0);
   });
 
   it("builds the breadcrumb: Tracks / track / Part letter, or Home / Test fixture", () => {

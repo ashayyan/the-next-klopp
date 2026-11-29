@@ -12,7 +12,6 @@ import { pageTitle } from "../../ui/shell/usePageTitle.ts";
 import { findLesson } from "../lessons.ts";
 import { Visual } from "../mdx/Visual.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
-import { resolveStepIndex } from "./LessonFrame.tsx";
 import {
   LAYOUT,
   layoutFor,
@@ -221,12 +220,18 @@ describe("resume: the saved screen", () => {
   const lesson = findLesson(LESSON_ID);
   const third = lesson?.steps[2]?.id ?? "";
 
-  async function renderSaved(url: string, savedStepId: string): Promise<string> {
+  async function renderSaved(
+    url: string,
+    savedStepId: string,
+    extra: { stage?: string; finishedAt?: string } = {},
+  ): Promise<string> {
     const router = createMemoryRouter(
       [
         {
           path: "/learn/:lessonId",
-          loader: () => ({ saved: { stepId: savedStepId, doneStepIds: ["gone-step"] } }),
+          loader: () => ({
+            saved: { stepId: savedStepId, doneStepIds: ["gone-step"], ...extra },
+          }),
           Component: LessonPage,
         },
       ],
@@ -263,12 +268,44 @@ describe("resume: the saved screen", () => {
     expect(html).toContain("Screen 1 of");
   });
 
-  it("resolves requested, then saved, then the first screen", () => {
-    const steps = [{ id: "a" }, { id: "b" }, { id: "c" }];
-    expect(resolveStepIndex(steps, null, "c")).toBe(2);
-    expect(resolveStepIndex(steps, "b", "c")).toBe(1);
-    expect(resolveStepIndex(steps, "zzz", "c")).toBe(0);
-    expect(resolveStepIndex(steps, null, "zzz")).toBe(0);
-    expect(resolveStepIndex(steps, null, null)).toBe(0);
+  it("shows the resume note and the start link on a reopened lesson, text only", async () => {
+    const html = await renderSaved(`/learn/${LESSON_ID}`, third, { stage: "touch" });
+    expect(html).toContain('data-resume-note="resumed"');
+    expect(text(html)).toContain("Picked up where you left off.");
+    expect(html).toMatch(/<a[^>]*data-variant="standalone"[^>]*>Start from the beginning<\/a>/);
+    expect(html).toContain(`href="?step=${lesson?.steps[0]?.id}"`);
+  });
+
+  it("shows no note with an explicit ?step=, with nothing saved on screen 1, or when finished", async () => {
+    const first = lesson?.steps[0]?.id ?? "";
+    const explicit = await renderSaved(`/learn/${LESSON_ID}?step=${first}`, third);
+    expect(explicit).not.toContain("data-resume-note");
+    const atStart = await renderSaved(`/learn/${LESSON_ID}`, first, { stage: "hook" });
+    expect(atStart).not.toContain("data-resume-note");
+    const done = await renderSaved(`/learn/${LESSON_ID}`, third, {
+      stage: "touch",
+      finishedAt: "2026-11-29T10:00:00.000Z",
+    });
+    expect(done).not.toContain("data-resume-note");
+    expect(done).toContain("Screen 1 of");
+  });
+
+  it("opens the first screen of the same stage with the changed-stage note", async () => {
+    const html = await renderSaved(`/learn/${LESSON_ID}`, "a-screen-this-lesson-lost", {
+      stage: "touch",
+    });
+    expect(text(html)).toContain(
+      "This lesson changed since your last visit, so it opens at the start of Touch it.",
+    );
+    expect(html).not.toContain("Start from the beginning");
+    expect(html).toContain(`data-step-id="${lesson?.steps[2]?.id}"`);
+  });
+
+  it("opens screen 1 with the changed note when the saved stage is unknown too", async () => {
+    const html = await renderSaved(`/learn/${LESSON_ID}`, "a-screen-this-lesson-lost");
+    expect(text(html)).toContain(
+      "This lesson changed since your last visit, so it opens at the start.",
+    );
+    expect(html).toContain("Screen 1 of");
   });
 });
