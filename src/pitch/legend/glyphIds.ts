@@ -72,6 +72,28 @@ export function discTextKinds(scene: Scene, side: "a" | "b"): DiscText[] {
 }
 
 /**
+ * The disc text a legend swatch should show for a player or goalkeeper glyph id: the text of the
+ * first disc of that kind and side in the scene that carries any (the number, else the label, the
+ * same rule as playerText), so the swatch reads "LS" when the pitch shows initials and "7" only
+ * for shirt numbers (DESIGN.md section 4). Null when the scene draws those discs without text;
+ * undefined for other ids or with no scene (the swatch keeps its default).
+ */
+export function sampleDiscText(scene: Scene | null, id: GlyphId): string | null | undefined {
+  if (!scene) return undefined;
+  const match = /^(player|goalkeeper)-(a|b)$/.exec(id);
+  if (!match) return undefined;
+  const [, type, side] = match;
+  const sideOf = new Map(scene.teams.map((t) => [t.id, t.side]));
+  for (const entity of scene.entities) {
+    if (entity.type !== type) continue;
+    if (((entity.team ? sideOf.get(entity.team) : undefined) ?? "a") !== side) continue;
+    if (entity.number !== undefined) return String(entity.number);
+    if (entity.label !== undefined) return entity.label;
+  }
+  return null;
+}
+
+/**
  * Fills the `{disc-text}` slot of a registry description from the scene: "Filled disc with
  * {disc-text}." reads "Filled disc with position code." on the City shapes and "Filled disc with
  * shirt number." when no scene is given. A side whose discs carry no text drops the clause.

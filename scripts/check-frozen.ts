@@ -1,0 +1,363 @@
+// Frozen-id gate CLI (CONT-06, T-05-09, T-05-45).
+//   node scripts/check-frozen.ts --staged        HEAD is the base, the git index is the head (pre-commit)
+//   node scripts/check-frozen.ts --base <ref>    <ref> (at its merge base with HEAD) is the base, HEAD is the head
+// content/frozen.lock.json lists, for every `shipped` lesson, its step ids, quiz item ids and data
+// refs. Once frozen, an entry can only grow: a removal, a rename or a data version change fails.
+// Three comparisons: the base lock against the head lock; the head lock against the head specs
+// (stops "delete from the lock and the spec"); the head specs against the head lock (a shipped
+// lesson must be frozen). Additions pass. Exit 0 ok, 1 violations, 2 bad arguments, unknown ref or
+// unreadable lock.
+// Dependency-free (the guards job has no npm ci): nothing is imported outside node:. Erasable
+// TypeScript only. Git is spawned with argument arrays, never a shell.
+
+import { spawnSync } from "node:child_process";
+
+const USAGE = "usage: node scripts/check-frozen.ts --staged | --base <ref>";
+const ZERO_SHA = /^0{40,64}$/;
+
+export const LOCK_PATH = "content/frozen.lock.json";
+const TRACKS_DIR = "content/tracks";
+
+export interface FrozenEntry {
+  steps: string[];
+  quiz: string[];
+  dataRefs: string[];
+}
+
+export interface FrozenLock {
+  schemaVersion: 1;
+  lessons: Record<string, FrozenEntry>;
+}
+
+/** What check-frozen needs from one lesson spec. */
+export interface SpecLite {
+  id: string;
+  status: string;
+  entry: FrozenEntry;
+}
+
+export function emptyLock(): FrozenLock {
+  return { schemaVersion: 1, lessons: {} };
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+function idsOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const item of value) {
+    const id = (item as { id?: unknown } | null)?.id;
+    if (typeof id === "string") out.push(id);
+  }
+  return out;
+}
+
+/**
+ * The frozen part of a parsed lesson spec: step ids and quiz item ids in spec order, data refs
+ * (lesson level plus every step) sorted and unique. `null` when the value has no string id.
+ */
+export function specLite(spec: unknown): SpecLite | null {
+  if (typeof spec !== "object" || spec === null) return null;
+  const s = spec as Record<string, unknown>;
+  if (typeof s.id !== "string") return null;
+  const steps = Array.isArray(s.steps) ? s.steps : [];
+  const refs = new Set<string>(stringList(s.dataRefs));
+  for (const step of steps) {
+    for (const ref of stringList((step as { dataRefs?: unknown } | null)?.dataRefs)) refs.add(ref);
+  }
+  return {
+    id: s.id,
+    status: typeof s.status === "string" ? s.status : "",
+    entry: {
+      steps: idsOf(steps),
+      quiz: idsOf(s.quiz),
+      dataRefs: [...refs].sort(),
+    },
+  };
+}
+
+/** Parses a lock file. Throws an Error with a plain message when the shape is wrong. */
+export function parseLock(text: string): FrozenLock {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error(`${LOCK_PATH} is not valid JSON`);
+  }
+  const lessons = (raw as { lessons?: unknown } | null)?.lessons;
+  if (typeof lessons !== "object" || lessons === null || Array.isArray(lessons)) {
+    throw new Error(`${LOCK_PATH} has no "lessons" object`);
+  }
+  const out: Record<string, FrozenEntry> = {};
+  for (const [id, value] of Object.entries(lessons)) {
+    const v = value as Record<string, unknown> | null;
+    if (
+      typeof v !== "object" ||
+      v === null ||
+      !Array.isArray(v.steps) ||
+      !Array.isArray(v.quiz) ||
+      !Array.isArray(v.dataRefs)
+    ) {
+      throw new Error(`${LOCK_PATH}: lesson “${id}” needs steps, quiz and dataRefs lists`);
+    }
+    out[id] = {
+      steps: stringList(v.steps),
+      quiz: stringList(v.quiz),
+      dataRefs: stringList(v.dataRefs),
+    };
+  }
+  return { schemaVersion: 1, lessons: out };
+}
+
+/** Entries counted in a lock: lessons, steps, quiz items and data refs. */
+export function countEntries(lock: FrozenLock): number {
+  let n = 0;
+  for (const e of Object.values(lock.lessons)) {
+    n += 1 + e.steps.length + e.quiz.length + e.dataRefs.length;
+  }
+  return n;
+}
+
+function message(kind: string, id: string, lesson: string, what: string): string {
+  return `check-frozen: ${kind} “${id}” in lesson “${lesson}” was ${what}. Shipped ids and data versions are frozen; add a new id instead.`;
+}
+
+function splitRef(ref: string): { dataset: string; version: string; file: string } | null {
+  const parts = ref.split("/");
+  if (parts.length < 3) return null;
+  const [dataset = "", version = "", ...rest] = parts;
+  return { dataset, version, file: rest.join("/") };
+}
+
+/** Frozen ids of one kind that vanished between two lists. A new id at the same place is a rename. */
+function diffIds(
+  kind: string,
+  lesson: string,
+  frozen: readonly string[],
+  now: readonly string[],
+): string[] {
+  const out: string[] = [];
+  frozen.forEach((id, index) => {
+    if (now.includes(id)) return;
+    const there = now[index];
+    const renamed = there !== undefined && !frozen.includes(there);
+    out.push(message(kind, id, lesson, renamed ? "renamed" : "removed"));
+  });
+  return out;
+}
+
+function diffDataRefs(lesson: string, frozen: readonly string[], now: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const ref of frozen) {
+    if (now.includes(ref)) continue;
+    const old = splitRef(ref);
+    const moved = old
+      ? now
+          .map(splitRef)
+          .find((n) => n !== null && n.dataset === old.dataset && n.file === old.file)
+      : undefined;
+    out.push(
+      old && moved
+        ? message("data ref", ref, lesson, `changed from ${old.version} to ${moved.version}`)
+        : message("data ref", ref, lesson, "removed"),
+    );
+  }
+  return out;
+}
+
+function diffEntry(lesson: string, frozen: FrozenEntry, now: FrozenEntry): string[] {
+  return [
+    ...diffIds("step", lesson, frozen.steps, now.steps),
+    ...diffIds("quiz item", lesson, frozen.quiz, now.quiz),
+    ...diffDataRefs(lesson, frozen.dataRefs, now.dataRefs),
+  ];
+}
+
+/**
+ * Every frozen-id violation, as terminal lines in a stable order, without duplicates.
+ * `baseLock` is `null` when the base has no lock (nothing was frozen yet).
+ * `headSpecs` holds the lessons under content/tracks at the head, keyed by lesson id.
+ */
+export function findFrozenViolations(
+  baseLock: FrozenLock | null,
+  headLock: FrozenLock,
+  headSpecs: ReadonlyMap<string, SpecLite>,
+): string[] {
+  const found: string[] = [];
+
+  if (baseLock !== null) {
+    for (const lesson of Object.keys(baseLock.lessons).sort()) {
+      const frozen = baseLock.lessons[lesson];
+      if (frozen === undefined) continue;
+      const now = headLock.lessons[lesson];
+      if (now === undefined) found.push(message("lesson", lesson, lesson, "removed"));
+      else found.push(...diffEntry(lesson, frozen, now));
+    }
+  }
+
+  for (const lesson of Object.keys(headLock.lessons).sort()) {
+    const frozen = headLock.lessons[lesson];
+    if (frozen === undefined) continue;
+    const spec = headSpecs.get(lesson);
+    if (spec === undefined) found.push(message("lesson", lesson, lesson, "removed"));
+    else found.push(...diffEntry(lesson, frozen, spec.entry));
+  }
+
+  for (const lesson of [...headSpecs.keys()].sort()) {
+    if (headSpecs.get(lesson)?.status === "shipped" && headLock.lessons[lesson] === undefined) {
+      found.push(
+        `check-frozen: lesson “${lesson}” is shipped but not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
+      );
+    }
+  }
+
+  return [...new Set(found)];
+}
+
+function git(args: string[]): { status: number; stdout: string; stderr: string } {
+  const r = spawnSync("git", ["-c", "core.quotePath=false", ...args], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return { status: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
+}
+
+/** A tree to read: a commit-ish (`git show <rev>:<path>`) or the index (`git show :<path>`). */
+export interface Tree {
+  read(path: string): string | null;
+  lessonSpecPaths(): string[];
+}
+
+/** git's words for a path that is not in the commit or the index (as opposed to a git failure). */
+export const MISSING_PATH = /does not exist|exists on disk, but not in/;
+
+type GitRun = (args: string[]) => { status: number; stdout: string; stderr: string };
+
+/**
+ * The file at `spec` (`<rev>:<path>` or `:<path>`), or `null` when git says the path is not there.
+ * Any other failure throws (IN-03): a git error must not read as "nothing frozen" and pass.
+ */
+export function gitShow(spec: string, run: GitRun = git): string | null {
+  const r = run(["show", spec]);
+  if (r.status === 0) return r.stdout;
+  if (MISSING_PATH.test(r.stderr)) return null;
+  throw new Error(`git show ${spec} failed: ${r.stderr.trim() || `exit ${r.status}`}`);
+}
+
+function gitList(args: string[]): string[] {
+  const r = git(args);
+  if (r.status !== 0) {
+    throw new Error(`git ${args[0]} failed: ${r.stderr.trim() || `exit ${r.status}`}`);
+  }
+  return r.stdout.split("\n").filter(isSpecPath);
+}
+
+function commitTree(rev: string): Tree {
+  return {
+    read: (path) => gitShow(`${rev}:${path}`),
+    lessonSpecPaths: () => gitList(["ls-tree", "-r", "--name-only", rev, "--", TRACKS_DIR]),
+  };
+}
+
+function indexTree(): Tree {
+  return {
+    read: (path) => gitShow(`:${path}`),
+    lessonSpecPaths: () => gitList(["ls-files", "--", TRACKS_DIR]),
+  };
+}
+
+function isSpecPath(line: string): boolean {
+  const path = line.trim();
+  return path.startsWith(`${TRACKS_DIR}/`) && path.endsWith("/lesson.json");
+}
+
+function readLock(tree: Tree): FrozenLock | null {
+  const text = tree.read(LOCK_PATH);
+  return text === null ? null : parseLock(text);
+}
+
+/**
+ * The head specs by id, plus one line per id that two spec files share (WR-10): with a duplicate,
+ * a second spec that keeps the frozen ids could shadow the real lesson, so it fails outright.
+ */
+export function readSpecs(tree: Tree): { specs: Map<string, SpecLite>; duplicates: string[] } {
+  const specs = new Map<string, SpecLite>();
+  const paths = new Map<string, string>();
+  const duplicates: string[] = [];
+  for (const path of tree.lessonSpecPaths().sort()) {
+    const text = tree.read(path.trim());
+    if (text === null) continue;
+    try {
+      const lite = specLite(JSON.parse(text));
+      if (lite === null) continue;
+      const first = paths.get(lite.id);
+      if (first !== undefined) {
+        duplicates.push(
+          `check-frozen: lesson id “${lite.id}” is used by both ${first} and ${path.trim()}. Give every lesson its own id.`,
+        );
+        continue;
+      }
+      paths.set(lite.id, path.trim());
+      specs.set(lite.id, lite);
+    } catch {
+      // A broken spec is the content validator's finding; here it counts as absent.
+    }
+  }
+  return { specs, duplicates };
+}
+
+function compare(baseTree: Tree | null, headTree: Tree): number {
+  let baseLock: FrozenLock | null = null;
+  let headLock: FrozenLock;
+  let head: ReturnType<typeof readSpecs>;
+  try {
+    baseLock = baseTree === null ? null : readLock(baseTree);
+    headLock = readLock(headTree) ?? emptyLock();
+    // A git failure here (not a missing path) is exit 2, never a silent pass (IN-03).
+    head = readSpecs(headTree);
+  } catch (error) {
+    console.error(`check-frozen: ${(error as Error).message}`);
+    return 2;
+  }
+  const violations = [...head.duplicates, ...findFrozenViolations(baseLock, headLock, head.specs)];
+  if (violations.length > 0) {
+    for (const line of violations) console.error(line);
+    return 1;
+  }
+  console.log(`check-frozen: ${countEntries(headLock)} frozen entries unchanged.`);
+  return 0;
+}
+
+export function main(argv: string[]): number {
+  const mode = argv[0];
+  if (mode === "--staged" && argv.length === 1) {
+    const head = git(["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]);
+    if (head.status !== 0) {
+      console.log("check-frozen: no commit yet, nothing frozen.");
+      return 0;
+    }
+    return compare(commitTree("HEAD"), indexTree());
+  }
+  if (mode === "--base" && argv.length === 2 && argv[1]) {
+    const base = argv[1];
+    if (ZERO_SHA.test(base)) {
+      console.log("check-frozen: base is all zeros (first push of a branch), nothing to compare");
+      return 0;
+    }
+    const known = git(["rev-parse", "--verify", "--quiet", `${base}^{commit}`]);
+    if (known.status !== 0) {
+      console.error(`check-frozen: unknown ref: ${base}`);
+      return 2;
+    }
+    const mergeBase = git(["merge-base", base, "HEAD"]);
+    const rev =
+      mergeBase.status === 0 && mergeBase.stdout.trim() !== "" ? mergeBase.stdout.trim() : base;
+    return compare(commitTree(rev), commitTree("HEAD"));
+  }
+  console.error(USAGE);
+  return 2;
+}
+
+if (import.meta.main) process.exit(main(process.argv.slice(2)));

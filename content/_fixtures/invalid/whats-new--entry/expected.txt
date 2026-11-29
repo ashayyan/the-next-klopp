@@ -1,0 +1,2 @@
+content/_fixtures/invalid/whats-new--entry/lesson.json:11 whats-new: Lesson “fx-invalid-whats-new-entry” is shipped but no entry in content/whats-new.json lists it. Add an entry with its date, then validate again.
+content/_fixtures/invalid/whats-new--entry/whats-new.json:8 whats-new: content/whats-new.json lists “fx-invalid-not-a-lesson”, which is not a lesson. Fix the id.

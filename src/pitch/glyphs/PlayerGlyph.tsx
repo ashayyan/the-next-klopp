@@ -248,23 +248,51 @@ export function DraggableHandle({
   );
 }
 
-function Swatch({ id, text }: { id: PlayerGlyphId; text: string }) {
+/**
+ * Disc text for a player swatch: the text a disc of the scene shows ("LS", "CB", "9"), null when the
+ * scene draws that disc without text, absent for the registry default (a shirt number).
+ */
+export interface PlayerSwatchProps {
+  text?: string | null;
+}
+
+/**
+ * Player swatches draw the smallest disc the pitch draws (22 px, discDiameter's floor), so the
+ * swatch text fits exactly as it does on the pitch: a 16 px disc squeezed "CB" against its ring.
+ * The frame is 26 px tall so the 3 px team B ring is not clipped.
+ */
+export const PLAYER_SWATCH = { disc: 22, height: 26 } as const;
+
+function Swatch({ id, text }: { id: PlayerGlyphId; text: string | undefined }) {
   return (
-    <SwatchFrame>
-      <PlayerShape id={id} x={16} y={10} d={16} u={1} text={text} />
+    <SwatchFrame height={PLAYER_SWATCH.height}>
+      <PlayerShape
+        id={id}
+        x={16}
+        y={PLAYER_SWATCH.height / 2}
+        d={PLAYER_SWATCH.disc}
+        u={1}
+        text={text}
+      />
     </SwatchFrame>
   );
 }
 
-export function PlayerASwatch() {
-  return <Swatch id="player-a" text="7" />;
+/** Absent means the default; null means a disc with no text, as the scene draws it. */
+function swatchText(text: string | null | undefined, fallback: string): string | undefined {
+  if (text === undefined) return fallback;
+  return text ?? undefined;
 }
-export function PlayerBSwatch() {
-  return <Swatch id="player-b" text="7" />;
+
+export function PlayerASwatch({ text }: PlayerSwatchProps) {
+  return <Swatch id="player-a" text={swatchText(text, "7")} />;
 }
-export function GoalkeeperASwatch() {
-  return <Swatch id="goalkeeper-a" text="1" />;
+export function PlayerBSwatch({ text }: PlayerSwatchProps) {
+  return <Swatch id="player-b" text={swatchText(text, "7")} />;
 }
-export function GoalkeeperBSwatch() {
-  return <Swatch id="goalkeeper-b" text="1" />;
+export function GoalkeeperASwatch({ text }: PlayerSwatchProps) {
+  return <Swatch id="goalkeeper-a" text={swatchText(text, "1")} />;
+}
+export function GoalkeeperBSwatch({ text }: PlayerSwatchProps) {
+  return <Swatch id="goalkeeper-b" text={swatchText(text, "1")} />;
 }

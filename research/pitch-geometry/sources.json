@@ -28,6 +28,7 @@
     "quality": 5,
     "recency": "2026-07-01",
     "as_of": "2026-11-27",
+    "effective_date": "2026-07-01",
     "best_for": ["current Laws edition and effective date", "Law 1 pitch dimensions and markings"],
     "notes": "Edition effective from 1 July 2026 (PDF p.4). Law 1 pages 45-50 read with pypdf on 2026-11-27; PDF page numbers equal printed page numbers. Excerpt hashes re-derived from that read.",
     "status": "active",

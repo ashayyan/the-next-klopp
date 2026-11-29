@@ -1,0 +1,1 @@
+content/_fixtures/invalid/bare-number/lesson.mdx:45 bare-number: “18” in step “do-the-check” has no source. Wrap it in <Stat>, <Fact>, <Rule> or <Contested>, or in <Num kind="…"> if it is a shirt number, ordinal, formation, time in the lesson or a count on screen.

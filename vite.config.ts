@@ -1,9 +1,38 @@
+import { readFileSync } from "node:fs";
+import mdx from "@mdx-js/rollup";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import remarkFrontmatter from "remark-frontmatter";
 import { defineConfig } from "vite";
+import { lessonsPlugin } from "./scripts/lib/content/vite-plugin.ts";
+
+/** The headers vercel.json sets on every path, as a `{ key: value }` map. */
+function deployHeaders(): Record<string, string> {
+  const config = JSON.parse(readFileSync(new URL("./vercel.json", import.meta.url), "utf8")) as {
+    headers?: { source: string; headers: { key: string; value: string }[] }[];
+  };
+  const all = config.headers?.find((h) => h.source === "/(.*)")?.headers ?? [];
+  return Object.fromEntries(all.map((h) => [h.key, h.value]));
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    // MDX first (enforce pre) so lesson.mdx is JavaScript before the React transform sees it.
+    // remark-frontmatter only makes a stray YAML block parse instead of render; lessons carry none.
+    // `include` keeps plain .md out: the plugin strips the query, so `DESIGN.md?raw` would compile.
+    {
+      enforce: "pre",
+      ...mdx({
+        include: /\.mdx$/,
+        providerImportSource: "@mdx-js/react",
+        remarkPlugins: [remarkFrontmatter],
+      }),
+    },
+    react({ include: /\.(jsx|js|mdx|md|tsx|ts)$/ }),
+    tailwindcss(),
+    // virtual:tnk-lessons: the lessons and lazy MDX loaders this build includes.
+    lessonsPlugin(),
+  ],
   // Pre-bundle the phase 4 UI dependencies so the dev server does not re-optimise and reload the
   // page in the middle of a screenshot or review run.
   optimizeDeps: {
@@ -31,8 +60,14 @@ export default defineConfig({
       "@base-ui/react/scroll-area",
       "@base-ui/react/separator",
       "@base-ui/react/button",
+      "@mdx-js/react",
     ],
   },
+  // Only the fixtures build (dist-walker) writes .vite/manifest.json, for the per-chunk budget;
+  // dist/ never carries one.
+  build: { manifest: process.env.VITE_INCLUDE_FIXTURES === "1" },
   server: { port: 5173, strictPort: true, host: "localhost" },
-  preview: { port: 4173, strictPort: true, host: "localhost" },
+  // `vite preview` sends the deployment's headers (vercel.json, CSP included), so `npm run study`
+  // and the walker on dist-walker run under the same policy as the Vercel build (IN-01).
+  preview: { port: 4173, strictPort: true, host: "localhost", headers: deployHeaders() },
 });

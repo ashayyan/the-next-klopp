@@ -17,6 +17,8 @@
       "!!data",
       "!!public/data",
       "!!src/styles/tokens.css",
+      "!!content/frozen.lock.json",
+      "!!docs/reports/role-coverage.json",
       "!!research/summary",
       "!!**/package-lock.json",
       "!!skills-lock.json",

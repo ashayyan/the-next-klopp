@@ -25,6 +25,7 @@ export const REQUIRED_COLOR_KEYS = [
   "surface-raised",
   "accent",
   "accent-ink",
+  "accent-strong",
   "ink",
   "ink-muted",
   "control-border",

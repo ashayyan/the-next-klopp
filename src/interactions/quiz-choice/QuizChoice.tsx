@@ -1,0 +1,161 @@
+// `quiz-choice` (05-UI-SPEC "Registered interactions"): one item of the lesson's quiz[] as a radio
+// group of QuizOption rows, "Check answer", then icon-plus-words feedback, the explanation panel
+// (which takes focus) and a polite readout. Checking calls onDone, so the step CTA appears only after
+// the answer and the screen never holds two primary buttons. No retry and no score in Phase 5.
+// The component is its own text version: Base UI radios are keyboard and screen-reader complete.
+import { Radio as BaseRadio } from "@base-ui/react/radio";
+import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
+import { type Ref, useEffect, useId, useRef, useState } from "react";
+import type { QuizItem } from "../../schemas/lesson.ts";
+import { Button } from "../../ui/Button.tsx";
+import {
+  QUIZ_CORRECT,
+  QUIZ_INCORRECT,
+  QuizOptionFace,
+  type QuizOptionState,
+  quizOptionClassName,
+} from "../../ui/lesson/QuizOption.tsx";
+import { Surface } from "../../ui/Surface.tsx";
+import type { QuizChoiceProps } from "../schemas.ts";
+import type { InteractionComponentProps } from "../types.ts";
+
+export const CHECK_ANSWER = "Check answer";
+export const PICK_FIRST = "Pick an answer first.";
+
+export interface QuizState {
+  selected: string | null;
+  checked: boolean;
+  /** "Check answer" was pressed with nothing chosen. */
+  error: boolean;
+}
+
+export const INITIAL_QUIZ: QuizState = { selected: null, checked: false, error: false };
+
+/** Choosing an option clears the error; after checking nothing changes. */
+export function selectOption(state: QuizState, id: string): QuizState {
+  if (state.checked) return state;
+  return { selected: id, checked: false, error: false };
+}
+
+/** Checking with nothing chosen shows the error; `done` is true only on the first real check. */
+export function checkAnswer(state: QuizState): { state: QuizState; done: boolean } {
+  if (state.checked) return { state, done: false };
+  if (state.selected === null) return { state: { ...state, error: true }, done: false };
+  return { state: { ...state, checked: true, error: false }, done: true };
+}
+
+/** The look of one option: choosing looks before the check, the revealed answer after it. */
+export function optionState(item: QuizItem, state: QuizState, optionId: string): QuizOptionState {
+  if (!state.checked) return state.selected === optionId ? "selected" : "idle";
+  if (optionId === item.answer) return "correct";
+  if (optionId === state.selected) return "incorrect";
+  return "disabled";
+}
+
+/** The readout after checking: "Correct. {explanation}" or "Not quite — … {right option}. {explanation}". */
+export function quizAnnouncement(item: QuizItem, state: QuizState): string {
+  if (!state.checked) return "";
+  if (state.selected === item.answer) return `${QUIZ_CORRECT}. ${item.explanation}`;
+  const right = item.options.find((o) => o.id === item.answer)?.label ?? "";
+  return `${QUIZ_INCORRECT}. ${right}. ${item.explanation}`;
+}
+
+export interface QuizChoiceViewProps {
+  item: QuizItem;
+  state: QuizState;
+  onSelect: (id: string) => void;
+  onCheck: () => void;
+  /** The explanation panel, which takes focus after checking. */
+  panelRef?: Ref<HTMLDivElement>;
+}
+
+/** The quiz in one state; QuizChoice holds the state. */
+export function QuizChoiceView({ item, state, onSelect, onCheck, panelRef }: QuizChoiceViewProps) {
+  const id = useId();
+  const questionId = `${id}-question`;
+  const errorId = `${id}-error`;
+  return (
+    <div data-quiz-choice={item.id} className="flex w-full max-w-180 flex-col gap-4">
+      <BaseRadioGroup
+        aria-labelledby={questionId}
+        aria-describedby={state.error ? errorId : undefined}
+        value={state.selected}
+        onValueChange={(value) => onSelect(String(value))}
+        className="flex flex-col gap-2"
+      >
+        <p id={questionId} className="font-semibold text-body text-ink">
+          {item.question}
+        </p>
+        {item.options.map((option) => {
+          const look = optionState(item, state, option.id);
+          const revealed = look === "correct" || look === "incorrect";
+          return (
+            <BaseRadio.Root
+              key={option.id}
+              value={option.id}
+              data-quiz-option={option.id}
+              data-answer={revealed ? look : undefined}
+              readOnly={revealed || undefined}
+              disabled={look === "disabled" || undefined}
+              className={quizOptionClassName(look)}
+            >
+              <QuizOptionFace label={option.label} state={look} />
+            </BaseRadio.Root>
+          );
+        })}
+      </BaseRadioGroup>
+      {state.error ? (
+        <p id={errorId} data-quiz-error className="text-danger text-label">
+          {PICK_FIRST}
+        </p>
+      ) : null}
+      {state.checked ? null : (
+        <Button variant="primary" onClick={onCheck} className="self-start">
+          {CHECK_ANSWER}
+        </Button>
+      )}
+      {state.checked ? (
+        <div ref={panelRef} tabIndex={-1} data-quiz-explanation className="focus:outline-none">
+          <Surface level="panel" className="rounded-md px-6 py-4">
+            <p className="max-w-prose text-body">{item.explanation}</p>
+          </Surface>
+        </div>
+      ) : null}
+      <p data-interaction-readout aria-live="polite" className="sr-only">
+        {quizAnnouncement(item, state)}
+      </p>
+    </div>
+  );
+}
+
+export default function QuizChoice({
+  props,
+  quiz,
+  onDone,
+}: InteractionComponentProps<QuizChoiceProps>) {
+  const [state, setState] = useState<QuizState>(INITIAL_QUIZ);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (state.checked) panelRef.current?.focus();
+  }, [state.checked]);
+
+  const item = quiz.find((q) => q.id === props.itemId);
+  // An item missing from quiz[] is a content bug the validator blocks (`quiz-ref`); the slot's
+  // error boundary turns this into "This activity didn’t load" with the step CTA.
+  if (!item) throw new Error(`Quiz item “${props.itemId}” is not in quiz[]`);
+
+  return (
+    <QuizChoiceView
+      item={item}
+      state={state}
+      panelRef={panelRef}
+      onSelect={(id) => setState((s) => selectOption(s, id))}
+      onCheck={() => {
+        const next = checkAnswer(state);
+        setState(next.state);
+        if (next.done) onDone();
+      }}
+    />
+  );
+}

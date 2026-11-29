@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 5
-current_phase_name: Content Engine, App Shell & Deploy
+current_phase: 6
+current_phase_name: Learner Experience & Progress
 status: planning
-stopped_at: Phase 4 complete, ready to plan Phase 5
-last_updated: "2026-11-28T12:05:06.822Z"
-last_activity: 2026-11-28
-last_activity_desc: Phase 4 complete, transitioned to Phase 5
-state_head: d909d6d51211609b7d2b14db7a481b7e6ec4d04c
+stopped_at: Phase 5 complete, ready to plan Phase 6
+last_updated: "2026-11-29T00:38:54.619Z"
+last_activity: 2026-11-29
+last_activity_desc: Phase 5 complete, transitioned to Phase 6
+state_head: 0063c8c6f7467cb8a819084b16bc1009b56c0e98
 progress:
   total_phases: 8
-  completed_phases: 4
-  total_plans: 58
-  completed_plans: 58
-  percent: 50
+  completed_phases: 5
+  total_plans: 78
+  completed_plans: 78
+  percent: 63
 ---
 
 # Project State
@@ -27,17 +27,17 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 5 — Content Engine, App Shell & Deploy
+Phase: 6 — Learner Experience & Progress
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-28 — Phase 4 complete, transitioned to Phase 5
+Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
-Progress: [█████░░░░░] 50%
+Progress: [██████░░░░] 63%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 58
+- Total plans completed: 78
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -49,6 +49,7 @@ Progress: [█████░░░░░] 50%
 | 1 | 9 | - | - |
 | 3 | 11 | - | - |
 | 4 | 17 | - | - |
+| 5 | 20 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -106,6 +107,27 @@ Progress: [█████░░░░░] 50%
 | Phase 4 P15 | 95 min | 3 tasks | 21 files |
 | Phase 04 P16 | 150min | 3 tasks | 20 files |
 | Phase 04 P17 | 70min | 3 tasks | 6 files |
+| Phase 05 P01 | 15min | 2 tasks | 22 files |
+| Phase 05 P02 | 12min | 3 tasks | 22 files |
+| Phase 5 P03 | 22min | 2 tasks | 44 files |
+| Phase 5 P04 | 25min | 3 tasks | 17 files |
+| Phase 05 P06 | 6min | 3 tasks | 22 files |
+| Phase 05 P05 | 17min | 3 tasks | 20 files |
+| Phase 05 P08 | 13 min | 3 tasks | 44 files |
+| Phase 05 P07 | 15min | 2 tasks | 9 files |
+| Phase 05 P09 | 25min | 3 tasks | 35 files |
+| Phase 05 P10 | 12min | 2 tasks | 12 files |
+| Phase 05 P11 | 23 min | 3 tasks | 40 files |
+| Phase 5 P17 | 25min | 3 tasks | 17 files |
+| Phase 5 P12 | not recorded | 3 tasks | 30 files |
+| Phase 05 P13 | 30 min | 2 tasks | 49 files |
+| Phase 5 P14 | 2 sessions | 2 tasks | 11 files |
+| Phase 5 P16 | 1 session | 2 tasks | 13 files |
+| Phase 05 P15 | 1 session | 3 tasks | 8 files |
+| Phase 05 P19 | about 1 session | 3 tasks | 12 files |
+| Phase 5 P18 | 10min | 2 tasks | 2 files |
+| Phase 5 P18 | 35min | 2 tasks | 3 files |
+| Phase 05 P20 | 6 min | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -183,6 +205,56 @@ Recent decisions affecting current work:
 - [Phase 4]: 04-15: Base UI controls and overlays shown in the gallery; the open AlertDialog state is a non-modal Dialog with role alertdialog so a screenshot is not made inert; the safe action Keep board takes focus on open
 - [Phase 04]: 04-16: inventory.json is the single list of the 37 gallery ids and states; revealed quiz answers stay focusable with aria-disabled and feedback is icon plus words
 - [Phase 04]: 04-17: visual baselines are CI-only Linux; update-snapshots is a two-job workflow (generate in the Playwright image, commit on the hosted runner); first baseline dispatch deferred until the workflow is on main
+- [Phase 05]: 05-01: MDX plugin limited to .mdx (include /\.mdx$/) because @mdx-js/rollup strips queries and would compile DESIGN.md?raw
+- [Phase 05]: 05-01: lesson selection runs at build time in virtual:tnk-lessons; study build ships shipped lessons only, fixtures only in dist-walker
+- [Phase 05]: Lesson spec v1 frozen: steps[].dataRefs required, concepts[] min 1, schema bounds durationMin 1-60 and title 40 chars; friendly limits are validator rules
+- [Phase 05]: Verification claimId pattern <stepId>/<component>-<n>(.side-<n>); claim url is http(s) or /data/ path
+- [Phase 05]: virtual:tnk-lessons sources slice keyed by cited id (alias carries target entry); unknown ids left out for the citation rule
+- [Phase 05]: TRACKS moved to src/content/tracks.ts; scripts/research/lib/domains.ts re-exports it
+- [Phase 5]: Validator adds rule mdx-parse: a missing lesson.mdx or MDX syntax error is a validator line, not a crash
+- [Phase 5]: content/lesson-manifest.json drift is checked by parsed-JSON equality so Biome formatting never stales it; steps carry screen (screen ?? id)
+- [Phase 5]: link-scheme allows only https: and root-relative paths; //host is rejected
+- [Phase 5]: 05-04: walker parks the pointer before axe; primary button hover contrast (4.2:1 light) deferred to design system (deferred-items.md)
+- [Phase 5]: 05-04: required build job runs in the Playwright v1.65.1-noble container with 20-minute timeout; review:screens --fixtures previews dist-walker on 4175
+- [Phase 05]: 05-06: findCycles reports one cycle per DFS back edge, each once rotated to smallest id
+- [Phase 05]: 05-06: unknown-ids with an unknown track reports only the Track line and skips the chapter check
+- [Phase 05]: 05-05: a valid ?step= deep link focuses the step h2 on load; other loads focus the h1
+- [Phase 05]: 05-05: frame layout is literal class tables per template and screen kind (visual, question, text-only) in src/content/runtime/layout.ts
+- [Phase 05]: 05-05: interactions reveal the step CTA through LessonFrameContext.markStepDone; one accent fill per screen
+- [Phase 05]: 05-05: script-focused headings (tabIndex -1) draw no focus ring
+- [Phase 05]: 05-08: effective_date is an optional registry field written after as_of only when present; a member without it counts as disagreeing in the merge report
+- [Phase 05]: 05-08: rules read dataset manifests through RuleContext.publishedManifests/localManifests (filled in context.ts), never from disk
+- [Phase 05]: 05-08: local-only data refs fail data-ref in shippable or shipped lessons before any existence check; drafts resolve against git-ignored data/
+- [Phase 05]: 05-08: formation lookahead allows a sentence-ending full stop and still rejects decimals; Num-kind hints use straight quotes
+- [Phase 05]: 05-07: kept Suspense+use() for the lesson chunk; failed chunk hides step nav so Reload page is the only primary; dev badge labels behind import.meta.env.DEV
+- [Phase 05]: 05-09: A data-bound Stat cites its dataset as data:<dataset>/<version>; its chip opens a data credit (attribution, licence in words, generatedAt, field) linking the DOI
+- [Phase 05]: 05-09: Rule chip ends the date line (inline flow) so it stays a 24 px inline target; figure Stat chip is a 44 px target
+- [Phase 05]: 05-09: Validator step words add Contested side claims and each Stat value plus unit, matching review step-words
+- [Phase 05]: 05-09: Frame gains a legend region; Visual scene portals its Notation legend there
+- [Phase 05]: 05-09: The app never imports scripts/lib/content/claims.ts (it would bundle the MDX parser); dataCitationKey is mirrored in claimContext.ts
+- [Phase 05]: 05-10: nextAction takes an optional conceptSummaries 4th argument; narrow app bar Menu is RadioMenu with a links prop; skip link is an offscreen 44 px anchor; ErrorBoundary attached by mapping the final route list
+- [Phase 05]: 05-11: Interaction registry entries are id, pure Zod props schema (src/interactions/schemas.ts, no UI imports), lazy component, fallback or "same", oracle path; registry.test.ts enforces all plus the ORACLES entry
+- [Phase 05]: 05-11: quiz-choice and predict-then-reveal options are Base UI Radio.Root rows in the QuizOption look (QuizOption exports quizOptionClassName and QuizOptionFace)
+- [Phase 05]: 05-11: Pitch zones for predict-then-reveal are [x0, y0, x1, y1] metres, matching the 05-12 drag-player zone; no scene prop (the step's Visual draws scenes)
+- [Phase 05]: 05-11: Interaction components receive the lesson steps and a lesson-visit Map; the reveal reads its predict step's settings and guess
+- [Phase 05]: 05-11: The frame shows the step CTA when an interaction cannot render; the slot error boundary marks the step done when it throws
+- [Phase 5]: 05-17: fixture lessons never count toward a track or part; browse helpers are pure in src/content/browse.ts so page tests mock only build data
+- [Phase 5]: 05-12: all four new interactions place their notation through one shared SceneLegend (lesson frame legend slot); converter-probe uses fallback same; a second fixture lesson fx-pitch-tools covers the pitch interactions without editing the walker spec
+- [Phase 5]: ADR 0012: Inkworks method (one driver value, step/scrub/slow, honest phases, one meaning per colour, numbered callouts, show the inside, real behaviour, 3D only where needed) for every visual from Phase 6 on, floodlit look kept (learner choice)
+- [Phase 05]: 05-13: contentSha256 = sha256(tnk-lesson-v1 tag + LF MDX + NUL separator + canonicalJson(spec minus status, shippedAt)) over the schema-parsed spec; changing the recipe stales every record
+- [Phase 05]: 05-13: the shippable gate reports every failing case; verifier equals author is compared trimmed and case-insensitive against the spec author and the record author
+- [Phase 05]: 05-13: excerpt-length runs on any lesson with a record; a verbatim excerpt (hash equals the passage hash) is allowed only when the registry licence derivative is yes or conditional
+- [Phase 05]: 05-13: npm run content:verify --record refuses every case the gate would fail, so a refused record never reaches the validator
+- [Phase 5]: 05-14: lesson frame DOM order equals visual order below 1280 px (heading, body, visual, legend, source, nav); 1440 grid places regions by row and column; focus column change allowed either way at 1440; UI-SPEC amended 2026-11-29
+- [Phase 5]: 05-16: check-frozen compares base lock, head lock and head specs at the merge base; head read from HEAD commit or index, never the work tree
+- [Phase 5]: 05-16: generated frozen.lock.json and role-coverage.json are excluded from Biome so --check modes stay stable
+- [Phase 05]: 05-15: byte budgets are the strict gate; vitals are the median of 3 cold loads; interaction latency warns only (goal fixture 128-304 ms)
+- [Phase 05]: 05-19: check-bundle content-leak fails closed on a missing lesson manifest; smoke:protection lets the app fingerprint win over any status; --out limited to test-results/
+- [Phase 5]: 05-18 verifier: connect-shapes/fact-1 of fx-a-goal-in-ten-actions is unsupported by src-planetfootball-formations-whiteboard (no passage defines formation as base label vs structure as per-phase shape); fixture stays draft
+- [Phase 5]: 05-18: fresh verifier gsd-verifier/05-18 (Opus) re-judged all 5 fixture claims as supported against freshly fetched sources; fx-a-goal-in-ten-actions is shippable
+- [Phase 05]: 05-20: Vercel project the-next-klopp protected with Vercel Authentication, All Deployments, set by vercel api PATCH and read back before the first deploy; production, production domain, all aliases and a preview proven PROTECTED (302 to Vercel login)
+- [Phase 05]: 05-20: vercel git connect succeeded (GitHub App already installed); production branch main, PR Git previews on; CLI deploys documented as fallback
+- [Phase 05]: 05-20: In Git Bash, vercel api needs MSYS_NO_PATHCONV=1; vercel link's .gitignore append is reverted because existing rules cover it
 
 ### Pending Todos
 
@@ -195,6 +267,7 @@ Recent decisions affecting current work:
 - [Phase 5]: Vercel plan must support protection scope "All Deployments"; learner logs into Vercel and `gh` themselves
 - [Later]: Local big-5 and Wyscout data paths not given; ask at the data-pipeline checkpoint before Track 15/18 work
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
+- fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
 
 ## Deferred Verification
 
@@ -212,6 +285,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T10:39:37.668Z
-Stopped at: Phase 4 complete, ready to plan Phase 5
+Last session: 2026-11-28T22:17:53.336Z
+Stopped at: Phase 5 complete, ready to plan Phase 6
 Resume file: None

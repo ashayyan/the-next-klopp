@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "lessons": [
+    {
+      "id": "fx-a-goal-in-ten-actions",
+      "title": "A goal in ten actions",
+      "status": "shippable",
+      "fixture": true,
+      "dir": "content/_fixtures/fx-a-goal-in-ten-actions",
+      "route": "/learn/fx-a-goal-in-ten-actions",
+      "template": "data-lab",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "steps": [
+        {
+          "id": "hook-ten-actions",
+          "screen": "hook-ten-actions",
+          "stage": "hook",
+          "heading": "One goal, many small decisions",
+          "line": 1,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-the-chain",
+          "screen": "see-the-chain",
+          "stage": "see",
+          "heading": "Watch the chain from start to finish",
+          "line": 11,
+          "words": 43,
+          "visualWords": 0,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "touch-the-order",
+          "screen": "touch-the-order",
+          "stage": "touch",
+          "heading": "Put the actions in order",
+          "line": 19,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put the first four City actions in the order they happened.",
+              "items": [
+                {
+                  "id": "mangala-to-danilo",
+                  "label": "Mangala passes to Danilo"
+                },
+                {
+                  "id": "danilo-to-mangala",
+                  "label": "Danilo passes back to Mangala"
+                },
+                {
+                  "id": "mangala-to-stones",
+                  "label": "Mangala passes to Stones"
+                },
+                {
+                  "id": "stones-to-walker",
+                  "label": "Stones passes to Walker"
+                }
+              ],
+              "correctOrder": [
+                "mangala-to-danilo",
+                "danilo-to-mangala",
+                "mangala-to-stones",
+                "stones-to-walker"
+              ]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-the-shooter",
+          "screen": "predict-the-shooter",
+          "stage": "predict",
+          "heading": "Who takes the shot?",
+          "line": 27,
+          "words": 18,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Who takes the shot?",
+              "options": [
+                {
+                  "id": "sane",
+                  "label": "Leroy Sané"
+                },
+                {
+                  "id": "mendy",
+                  "label": "Benjamin Mendy"
+                },
+                {
+                  "id": "de-bruyne",
+                  "label": "Kevin De Bruyne"
+                }
+              ],
+              "answer": "sane",
+              "revealText": "Mendy’s pass goes back to Sané, who shoots and scores."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-the-shooter",
+          "screen": "reveal-the-shooter",
+          "stage": "reveal",
+          "heading": "Sané finishes the move",
+          "line": 35,
+          "words": 21,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-the-shooter"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-the-goal-rule",
+          "screen": "do-the-goal-rule",
+          "stage": "do",
+          "heading": "When does a goal count?",
+          "line": 43,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-line"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-quiz",
+          "screen": "lock-in-quiz",
+          "stage": "lock-in",
+          "heading": "How long was the chain?",
+          "line": 57,
+          "words": 21,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-chain-length"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-recall",
+          "screen": "lock-in-recall",
+          "stage": "lock-in",
+          "heading": "Who started the move?",
+          "line": 65,
+          "words": 15,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-first-pass"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-shapes",
+          "screen": "connect-shapes",
+          "stage": "connect",
+          "heading": "A shape is more than numbers",
+          "line": 73,
+          "words": 55,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-chain-length",
+          "answer": "ten",
+          "answerLabel": "Ten actions"
+        },
+        {
+          "id": "q-goal-line",
+          "answer": "whole",
+          "answerLabel": "When the whole ball crosses the line between the posts"
+        },
+        {
+          "id": "q-first-pass",
+          "answer": "mangala",
+          "answerLabel": "Eliaquim Mangala"
+        }
+      ]
+    },
+    {
+      "id": "fx-pitch-tools",
+      "title": "Pitch tools test",
+      "status": "draft",
+      "fixture": true,
+      "dir": "content/_fixtures/fx-pitch-tools",
+      "route": "/learn/fx-pitch-tools",
+      "template": "simulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 6,
+      "steps": [
+        {
+          "id": "hook-the-grid",
+          "screen": "hook-the-grid",
+          "stage": "hook",
+          "heading": "The pitch is a grid",
+          "line": 1,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-the-pitch",
+          "screen": "see-the-pitch",
+          "stage": "see",
+          "heading": "Read a spot on the pitch",
+          "line": 9,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-the-striker",
+          "screen": "touch-the-striker",
+          "stage": "touch",
+          "heading": "Move the striker",
+          "line": 19,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": {
+            "id": "drag-player",
+            "props": {
+              "players": [
+                {
+                  "id": "striker",
+                  "label": "Striker",
+                  "team": "a",
+                  "x": 62,
+                  "y": 34
+                },
+                {
+                  "id": "right-back",
+                  "label": "Right back",
+                  "team": "a",
+                  "x": 40,
+                  "y": 10
+                },
+                {
+                  "id": "centre-back",
+                  "label": "Centre back",
+                  "team": "b",
+                  "x": 78,
+                  "y": 56
+                }
+              ],
+              "target": {
+                "player": "striker",
+                "zone": [88.5, 13.84, 105, 54.16],
+                "label": "Penalty area"
+              }
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-the-area",
+          "screen": "predict-the-area",
+          "stage": "predict",
+          "heading": "Which zone is the penalty area?",
+          "line": 27,
+          "words": 26,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Which zone is the penalty area at the right-hand end?",
+              "target": "pitch",
+              "options": [
+                {
+                  "id": "right-end",
+                  "label": "Right end",
+                  "zone": [88.5, 13.84, 105, 54.16]
+                },
+                {
+                  "id": "centre",
+                  "label": "Centre",
+                  "zone": [42, 14, 63, 54]
+                },
+                {
+                  "id": "left-end",
+                  "label": "Left end",
+                  "zone": [0, 13.84, 16.5, 54.16]
+                }
+              ],
+              "answer": "right-end",
+              "revealText": "The penalty area at the right-hand end reaches out from the goal line, in front of the goal."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-the-area",
+          "screen": "reveal-the-area",
+          "stage": "reveal",
+          "heading": "The box in front of goal",
+          "line": 35,
+          "words": 32,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-the-area"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-the-probe",
+          "screen": "do-the-probe",
+          "stage": "do",
+          "heading": "Turn a provider's point into metres",
+          "line": 43,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": {
+            "id": "converter-probe",
+            "props": {
+              "provider": "wyscout"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-pitch",
+          "screen": "lock-in-pitch",
+          "stage": "lock-in",
+          "heading": "How long is the pitch?",
+          "line": 51,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-pitch-length"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-the-grid",
+          "screen": "connect-the-grid",
+          "stage": "connect",
+          "heading": "One pitch for every provider",
+          "line": 59,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-pitch-length",
+          "answer": "one-oh-five",
+          "answerLabel": "One hundred and five metres"
+        }
+      ]
+    }
+  ]
+}

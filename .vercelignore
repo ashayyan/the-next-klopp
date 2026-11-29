@@ -1,0 +1,56 @@
+# Files a CLI deploy must never upload (05-19). A CLI deploy sends the working directory, so
+# everything local-only or personal is listed here. Every .gitignore rule is listed too (a test
+# keeps this file a superset of .gitignore).
+
+# Raw and local-only data (ADR 0008): never leaves this machine. Every local-only dataset of
+# deploy/deny-manifest.json has its data/ and public/data/ line (scripts/deploy-config.test.ts).
+pipeline/data/raw/
+pipeline/.venv/
+data/raw/
+**/raw/
+data/statsbomb/
+data/last-row/
+data/metrica/
+data/skillcorner/
+public/data/statsbomb/
+public/data/last-row/
+public/data/metrica/
+public/data/skillcorner/
+*.parquet
+!public/data/**/*.parquet
+# Staging folders of an interrupted pipeline write (.<version>.tmp)
+.*.tmp/
+__pycache__/
+*.pyc
+
+# Secrets: only the documented example may travel
+.env
+.env.*
+!.env.example
+
+# Local-only runtime output and build folders
+feedback/
+public/pyodide/
+coverage/
+*.tsbuildinfo
+*.log
+test-results/
+playwright-report/
+dist/
+dist-walker/
+node_modules/
+.vercel/
+
+# The learner's brief and personal profile
+NEW_PROJECT_INPUT.md
+THE_NEXT_KLOPP_MASTER_PROMPT*.md
+scratch_tmp_review/
+
+# Project-local tooling and agent working folders
+.claude/skills/
+.claude/settings.local.json
+.claude/worktrees/
+.agents/
+.taste-skill/
+.gsd/
+.planning/ui-reviews/

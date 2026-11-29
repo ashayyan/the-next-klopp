@@ -1,0 +1,1 @@
+content/_fixtures/invalid/rule-dates/lesson.mdx:47 rule-dates: <Rule> in step “do-the-check” cites “src-nature-pappalardo-wyscout-events”, which has no effective_date. Add the date to the registry entry first.

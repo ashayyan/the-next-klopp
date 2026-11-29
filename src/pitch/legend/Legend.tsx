@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Scene } from "../../scene/schema.ts";
 import { GLYPHS, type GlyphEntry, type GlyphId } from "../glyphs/registry.ts";
-import { describeDiscText, glyphIdsForScene } from "./glyphIds.ts";
+import { describeDiscText, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
 
 export interface LegendProps {
   /** The scene on the pitch, or null for a pitch with no scene. */
@@ -24,8 +24,12 @@ function labelFor(entry: GlyphEntry, scene: Scene | null): string {
   if (!entry.label.includes("{team}")) return entry.label;
   const side = entry.id.endsWith("-b") ? "b" : "a";
   const team = scene?.teams.find((t) => t.side === side);
-  // Without a team name the dash and the placeholder go, so no brace ever reaches the screen.
-  return team ? entry.label.replace("{team}", team.name) : entry.label.replace(" — {team}", "");
+  // Without a team name the dash and the placeholder go, so no brace ever reaches the screen. A team
+  // with only the generic name ("Team A") drops the suffix too: "Team A player", not
+  // "Team A player — Team A".
+  const bare = entry.label.replace(" — {team}", "");
+  if (!team || bare.includes(team.name)) return bare;
+  return entry.label.replace("{team}", team.name);
 }
 
 /** The registry description with the disc text the scene actually shows (DESIGN.md section 4). */
@@ -96,7 +100,7 @@ export function Legend({
                 data-legend-entry={entry.id}
                 className="flex min-w-0 items-center gap-1 text-sm leading-snug"
               >
-                <Sample />
+                <Sample text={sampleDiscText(scene, entry.id)} />
                 <span className="min-w-0">
                   <span className="text-ink">{labelFor(entry, scene)}</span>
                   {expanded ? (

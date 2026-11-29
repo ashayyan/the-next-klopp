@@ -191,10 +191,80 @@ describe("checkBundle", () => {
     }
   });
 
+  it("flags the title of a non-shipped lesson inside a code chunk as content-leak", () => {
+    const { files, catalog } = cleanDist();
+    const leaky = file("assets/lesson-abc123.js", 'const t = "A goal in ten actions";');
+    const out = checkBundle([...files, leaky], MANIFEST, catalog, {
+      leakTitles: ["A goal in ten actions"],
+    });
+    expect(out.map((v) => v.rule)).toEqual(["content-leak"]);
+    expect(out[0]?.path).toBe("assets/lesson-abc123.js");
+  });
+
+  it("flags an escaped title and a quoted id or lesson route of a non-shipped lesson (WR-08)", () => {
+    const { files, catalog } = cleanDist();
+    const title = 'Klopp’s "press" à la carte';
+    for (const body of [
+      'const t = "Klopp’s \\"press\\" à la carte";',
+      'const t = "Klopp\\u2019s \\"press\\" \\u00e0 la carte";',
+      'const t = "Klopp\\u2019s \\"press\\" \\u00E0 la carte";',
+    ]) {
+      const out = checkBundle([...files, file("assets/a-1.js", body)], MANIFEST, catalog, {
+        leakTitles: [title],
+      });
+      expect(
+        out.map((v) => v.rule),
+        body,
+      ).toEqual(["content-leak"]);
+    }
+    for (const body of [
+      'route("fx-pitch-tools")',
+      "route('fx-pitch-tools')",
+      "route(`fx-pitch-tools`)",
+      'href:"/learn/fx-pitch-tools"',
+    ]) {
+      const out = checkBundle([...files, file("assets/a-1.js", body)], MANIFEST, catalog, {
+        leakTitles: [],
+        leakIds: ["fx-pitch-tools"],
+      });
+      expect(
+        out.map((v) => v.rule),
+        body,
+      ).toEqual(["content-leak"]);
+      expect(out[0]?.detail).toContain("id of a lesson");
+    }
+    // An id that is only part of a longer word or path is not a match.
+    expect(
+      checkBundle([...files, file("assets/a-1.js", 'x("fx-pitch-tools-2")')], MANIFEST, catalog, {
+        leakTitles: [],
+        leakIds: ["fx-pitch-tools"],
+      }),
+    ).toEqual([]);
+  });
+
+  it("ignores lesson titles outside code chunks and when no titles are given", () => {
+    const { files, catalog } = cleanDist();
+    const page = file("notes.txt", "A goal in ten actions");
+    expect(
+      checkBundle([...files, page], MANIFEST, catalog, { leakTitles: ["A goal in ten actions"] }),
+    ).toEqual([]);
+    const leaky = file("assets/lesson-abc123.js", "A goal in ten actions");
+    expect(checkBundle([...files, leaky], MANIFEST, catalog)).toEqual([]);
+  });
+
   it("does not deny a hashed asset by file name alone", () => {
     const { files, catalog } = cleanDist();
     const named = file("assets/statsbomb-xyz.js", "console.log(2)");
     expect(checkBundle([...files, named], MANIFEST, catalog)).toEqual([]);
+  });
+});
+
+describe("build:vercel", () => {
+  it("is vite build followed by the bundle gate, so a denied file fails the deploy build", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts["build:vercel"]).toBe("vite build && node scripts/check-bundle.ts");
   });
 });
 
@@ -261,6 +331,34 @@ describe("check-bundle CLI", () => {
     const r = run(dist);
     expect(r.status).toBe(1);
     expect(`${r.stdout}${r.stderr}`).toContain("symlink");
+  });
+
+  it("exits 1 on a fixture lesson title in a chunk, and 0 with --allow-fixtures", () => {
+    const title = "A goal in ten actions";
+    const dist = makeDist({
+      ...cleanEntries(),
+      "assets/index-abc123.js": `log(${JSON.stringify(title)})`,
+    });
+    const strict = run(dist);
+    expect(strict.status).toBe(1);
+    expect(`${strict.stdout}${strict.stderr}`).toContain("content-leak");
+    const allowed = spawnSync(
+      process.execPath,
+      ["scripts/check-bundle.ts", "--dist", dist, "--allow-fixtures"],
+      { encoding: "utf8" },
+    );
+    expect(allowed.status).toBe(0);
+  });
+
+  it("exits 1 on a dev-only lesson string in a chunk, even with --allow-fixtures", () => {
+    const dist = makeDist({ ...cleanEntries(), "assets/index-abc123.js": 'x="Drafts visible"' });
+    const r = spawnSync(
+      process.execPath,
+      ["scripts/check-bundle.ts", "--dist", dist, "--allow-fixtures"],
+      { encoding: "utf8" },
+    );
+    expect(r.status).toBe(1);
+    expect(`${r.stdout}${r.stderr}`).toContain("dev-leak");
   });
 
   it("exits 2 on a missing dist", () => {

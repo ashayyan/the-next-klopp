@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Research Wave 1** - Parallel research, data-coverage matrix, clip-supply decision, machine-readable registry and concept map, learner approval checkpoint (completed 2026-11-28)
 - [x] **Phase 3: Pitch Standard & Data Pipeline** - Canonical pitch renderer, coordinate converters, glyphs and legend, Scene/Frame format, kloppy pipeline with licence gates (completed 2026-11-28)
 - [x] **Phase 4: Design Direction & System** - 2-3 rendered directions, learner pick, DESIGN.md, tokens, component gallery, screenshot-review gate (completed 2026-11-28)
-- [ ] **Phase 5: Content Engine, App Shell & Deploy** - Lesson-as-data engine, validator, claim components, Playwright walker, quality gates, shell, protected Vercel deploy
+- [x] **Phase 5: Content Engine, App Shell & Deploy** - Lesson-as-data engine, validator, claim components, Playwright walker, quality gates, shell, protected Vercel deploy (completed 2026-11-29)
 - [ ] **Phase 6: Learner Experience & Progress** - Lesson Loop runtime, glossary, focus mode, confusion button, accessibility, local progress, capped FSRS queue, low-energy and welcome-back
 - [ ] **Phase 7: Golden Lesson & Track 0** - Tracer lesson through every layer, polished golden lesson, app tour, placement diagnostic, goals page, Role Map
 - [ ] **Phase 8: Track 1 & Watch Gym Level 1** - Laws, pitch geometry, positions, Tactics Board v1, tactics timeline, Watch Gym clips answered on a pitch panel
@@ -230,10 +230,59 @@ Plans:
   3. The generic Playwright walker completes a fixture lesson end-to-end with no per-lesson test code and runs axe, keyboard, reduced-motion, contrast and performance-budget checks; CI blocks merging when any fails or when a frozen lesson, step or item ID or data artifact version changes non-additively.
   4. A lesson cannot be marked shippable without a verification record from a verifier other than its author (checked against fetched source excerpts) and without role and competency tags; a role-coverage report generates.
   5. Learner opens the home screen with one obvious next action, navigates by track and chapter, and reads the "What's new" page; the app is deployed to the learner's Vercel account with protection scope "All Deployments", a smoke script proves the production URL and a PR preview URL are not public, and a deny-manifest check fails the build if licensed raw data is in the deployed bundle.
-**Plans**: TBD
+**Plans**: 20/20 plans complete in 13 waves
+
+Plans:
+**Wave 1**
+- [x] 05-01-PLAN.md — Tracer: deps gate, MDX + virtual:tnk-lessons, fixture renders at /learn, build-time selection (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 05-02-PLAN.md — Lesson, verification and What's new schemas v1; curriculum, sources and order in the virtual module; ADR 0011 (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 05-03-PLAN.md — Validator CLI, manifest, shared countWords, structural and safety rules, pre-commit and CI test job (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 05-04-PLAN.md — Generic walker with axe, required build job in the Playwright image, review:screens --fixtures (wave 4)
+- [x] 05-06-PLAN.md — Rules: screen-words, heading-words, loop-stage, unknown-ids, duration, prereq-cycle, template-unbuilt (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 05-05-PLAN.md — Lesson frame: rail mapping, step nav and CTA copy, deep links, focus, complete view, layout (wave 5)
+- [x] 05-08-PLAN.md — Registry effective_date, claim extractor, rule-dates, citation, data-ref, bare-number (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [x] 05-07-PLAN.md — Lesson states: StatusPanel, loading, failed chunk, unknown ids, dev badges (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [x] 05-09-PLAN.md — Claim components: chips, popover, source line, Rule, Contested, Stat, Visual scene (wave 7)
+- [x] 05-10-PLAN.md — Shell A: app bar, home with nextAction, not-found, route error (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [x] 05-11-PLAN.md — Interaction registry, slot, quiz-choice, predict-then-reveal, interaction rules (wave 8)
+- [x] 05-17-PLAN.md — Shell B: tracks, track, part, What's new, shell review (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [x] 05-12-PLAN.md — order-sequence, scene-playback, drag-player, converter-probe, second fixture (wave 9)
+- [x] 05-13-PLAN.md — Shippable gate: content hash, verification rules, verifier helper, What's new rule (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [x] 05-14-PLAN.md — Walker keyboard pass at three widths, reduced-motion pass, axe on every state (wave 10)
+- [x] 05-16-PLAN.md — Frozen ids (content:freeze, check-frozen in guards) and role-coverage report (wave 10)
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [x] 05-15-PLAN.md — Performance budget, word-count parity, full fixture review (wave 11)
+- [x] 05-19-PLAN.md — build:vercel with content-leak gate, vercel.json, .vercelignore, smoke:protection (wave 11)
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [x] 05-18-PLAN.md — Fresh Opus verifier writes the fixture's verification record; fixture becomes shippable (wave 12)
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [x] 05-20-PLAN.md — Live Vercel: protection before first deploy, production and preview proven protected, docs (wave 13)
 **UI hint**: yes
 **Checkpoint**: learner logs into Vercel and `gh` themselves; Claude never handles their passwords.
 **Research flag**: needs deeper research on Vercel plan availability for the "All Deployments" protection scope (verify in the dashboard, then with `curl -I`).
+
+**Cross-cutting constraint (Phases 6–8, ADR 0012, learner choice 2026-11-28):** every visual explainer, pitch scene, chart and interaction follows the Inkworks method in the floodlit look: one driver value; step, scrub and slow motion; honest phases; one meaning per colour; numbered callouts that never pile up; show the inside; real behaviour with flagged rounding; 3D (Inkworks kit) only where a lesson needs it. Planning, plan checks, UI review and `review:screens` check against it.
 
 ### Phase 6: Learner Experience & Progress
 **Goal:** As a learner with ADHD, I want a lesson runtime that guides me through the Lesson Loop and a quiet, honest progress system, so that I can study at any energy level without guilt or pressure.
@@ -291,7 +340,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 
 | 2. Research Wave 1 | 21/21 | Complete    | 2026-11-28 |
 | 3. Pitch Standard & Data Pipeline | 11/11 | Complete    | 2026-11-28 |
 | 4. Design Direction & System | 17/17 | Complete    | 2026-11-28 |
-| 5. Content Engine, App Shell & Deploy | 0/TBD | Not started | - |
+| 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
 | 6. Learner Experience & Progress | 0/TBD | Not started | - |
 | 7. Golden Lesson & Track 0 | 0/TBD | Not started | - |
 | 8. Track 1 & Watch Gym Level 1 | 0/TBD | Not started | - |

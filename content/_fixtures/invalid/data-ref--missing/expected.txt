@@ -1,0 +1,1 @@
+content/_fixtures/invalid/data-ref--missing/lesson.json:60 data-ref: Data ref “wyscout/v1-000000000000/scene-wyscout-2499754-sane-goal.json” has no published artifact with that version. Run npm run data, or pin the version in the dataset’s manifest.json.

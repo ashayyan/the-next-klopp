@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { MoreIcon, ThemeIcon } from "../icons/index.tsx";
 import { RadioMenu } from "../Menu.tsx";
 import { Switch } from "../Switch.tsx";
+import { SkipLink } from "../shell/SkipLink.tsx";
 import type { ThemeChoice } from "../theme.ts";
 
 export const THEME_OPTIONS = [
@@ -40,8 +41,9 @@ export function FocusToggle({ checked, onCheckedChange, state }: FocusToggleProp
 export interface ShellBarProps {
   /** Lesson length in minutes, shown as "About {n} min". */
   minutes: number;
-  focus: boolean;
-  onFocusChange: (focus: boolean) => void;
+  /** Focus mode; the switch renders only when both focus props are given (Phase 6 lessons). */
+  focus?: boolean;
+  onFocusChange?: (focus: boolean) => void;
   /** The learner's theme choice; with onThemeChange the bar shows the theme menus. */
   theme?: ThemeChoice;
   onThemeChange?: (theme: ThemeChoice) => void;
@@ -51,6 +53,10 @@ export interface ShellBarProps {
   className?: string;
   /** Classes for the wordmark: the display face and its stretch. */
   wordmarkClassName?: string;
+  /** Makes the wordmark a link (the lesson frame links it to `/`). */
+  wordmarkHref?: string;
+  /** Click handler for the wordmark link, for in-app navigation. */
+  onWordmarkClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   state?: string;
   /**
    * Hold one menu open for the gallery: "theme" is the menu shown from 768 px, "overflow" the
@@ -58,6 +64,8 @@ export interface ShellBarProps {
    */
   openMenu?: "theme" | "overflow";
   menuContainer?: HTMLElement | null;
+  /** Renders the "Skip to content" link before the bar (the lesson frame sets it, IN-09). */
+  skipLink?: boolean;
 }
 
 /**
@@ -74,60 +82,78 @@ export function ShellBar({
   confusion,
   className,
   wordmarkClassName,
+  wordmarkHref,
+  onWordmarkClick,
   state,
   openMenu,
   menuContainer,
+  skipLink,
 }: ShellBarProps) {
   return (
-    <header
-      data-shell-bar
-      data-state={state}
-      className={`flex h-14 items-center justify-between gap-2${className ? ` ${className}` : ""}`}
-    >
-      <span
-        className={`whitespace-nowrap text-label max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
+    <>
+      {skipLink ? <SkipLink /> : null}
+      <header
+        data-shell-bar
+        data-state={state}
+        className={`flex h-14 items-center justify-between gap-2${className ? ` ${className}` : ""}`}
       >
-        The Next Klopp
-      </span>
-      <div className="flex shrink-0 items-center gap-3 [&>*]:shrink-0">
-        {focus ? null : (
-          <span
-            data-lesson-time
-            className="hidden whitespace-nowrap text-label text-ink-muted md:inline"
+        {wordmarkHref ? (
+          <a
+            href={wordmarkHref}
+            onClick={onWordmarkClick}
+            className={`inline-flex min-h-11 items-center whitespace-nowrap text-ink text-label no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
           >
-            {`About ${minutes} min`}
+            The Next Klopp
+          </a>
+        ) : (
+          <span
+            className={`whitespace-nowrap text-label max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
+          >
+            The Next Klopp
           </span>
         )}
-        <FocusToggle checked={focus} onCheckedChange={onFocusChange} />
-        {confusion}
-        {focus || !theme || !onThemeChange ? null : (
-          <>
-            <span className="hidden md:inline-flex">
-              <RadioMenu
-                label="Theme"
-                icon={<ThemeIcon />}
-                value={theme}
-                onValueChange={onThemeChange}
-                options={THEME_OPTIONS}
-                open={openMenu === "theme" ? true : undefined}
-                portalContainer={openMenu === "theme" ? menuContainer : undefined}
-              />
+        <div className="flex shrink-0 items-center gap-3 [&>*]:shrink-0">
+          {focus ? null : (
+            <span
+              data-lesson-time
+              className="hidden whitespace-nowrap text-label text-ink-muted md:inline"
+            >
+              {`About ${minutes} min`}
             </span>
-            <span className="inline-flex md:hidden">
-              <RadioMenu
-                label="More options"
-                icon={<MoreIcon />}
-                value={theme}
-                onValueChange={onThemeChange}
-                options={THEME_OPTIONS}
-                before={`About ${minutes} min`}
-                open={openMenu === "overflow" ? true : undefined}
-                portalContainer={openMenu === "overflow" ? menuContainer : undefined}
-              />
-            </span>
-          </>
-        )}
-      </div>
-    </header>
+          )}
+          {focus !== undefined && onFocusChange ? (
+            <FocusToggle checked={focus} onCheckedChange={onFocusChange} />
+          ) : null}
+          {confusion}
+          {focus || !theme || !onThemeChange ? null : (
+            <>
+              <span className="hidden md:inline-flex">
+                <RadioMenu
+                  label="Theme"
+                  icon={<ThemeIcon />}
+                  value={theme}
+                  onValueChange={onThemeChange}
+                  options={THEME_OPTIONS}
+                  open={openMenu === "theme" ? true : undefined}
+                  portalContainer={openMenu === "theme" ? menuContainer : undefined}
+                />
+              </span>
+              <span className="inline-flex md:hidden">
+                <RadioMenu
+                  label="More options"
+                  icon={<MoreIcon />}
+                  value={theme}
+                  onValueChange={onThemeChange}
+                  options={THEME_OPTIONS}
+                  before={`About ${minutes} min`}
+                  open={openMenu === "overflow" ? true : undefined}
+                  portalContainer={openMenu === "overflow" ? menuContainer : undefined}
+                />
+              </span>
+            </>
+          )}
+        </div>
+      </header>
+    </>
   );
 }

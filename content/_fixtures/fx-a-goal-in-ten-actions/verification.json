@@ -1,0 +1,58 @@
+{
+  "lessonId": "fx-a-goal-in-ten-actions",
+  "lessonVersion": 1,
+  "contentSha256": "b1c4eb976d7648d198fba57cd011f5fa5031cd8b9e8fbec5b9402b241e600bce",
+  "author": "gsd-executor/phase-05-fixture",
+  "verifier": "gsd-verifier/05-18",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-28T22:05:43Z",
+  "claims": [
+    {
+      "claimId": "see-the-chain/stat-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-28T22:05:36Z",
+      "excerptSha256": "26f4d18f72b3b1f5799a3e528e448f92d387e14805d9b55c708dc88e2458b09b",
+      "excerpt": "Scene file: first pass at 0 s, Sané's goal shot at 18.37 s; one decimal gives 18.4 s.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-the-goal-rule/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-28T22:02:11Z",
+      "excerptSha256": "f413f12fdee3cf7bfa872dde7026c0efa9502a12d099c9fd267f26063b7b6ac3",
+      "excerpt": "Law 10: a goal needs the whole ball over the goal line, between the posts and under the crossbar, with no scoring-team offence.",
+      "excerptId": "goal-scored",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "connect-shapes/contested-1.side-1",
+      "sourceId": "src-coachesvoice-formations-explained",
+      "url": "https://learning.coachesvoice.com/cv/formations-football-tactics-explained-best-most-used/",
+      "fetchedAt": "2026-11-28T22:02:09Z",
+      "excerptSha256": "3968acf752c07934d14386719d02c41504f034b0737adf2f50e34d1f8183ca86",
+      "excerpt": "Guardiola says formations are just phone numbers; the article reads this as his players moving so much the starting shape barely matters.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "connect-shapes/contested-1.side-2",
+      "sourceId": "src-planetfootball-formations-whiteboard",
+      "url": "https://www.planetfootball.com/in-depth/formations-worth-whiteboard-theyre-written",
+      "fetchedAt": "2026-11-28T22:02:11Z",
+      "excerptSha256": "deef7415773b6947f1ec5c63212c1c1e5336b717ac955cb5bd2da22269b563d9",
+      "excerpt": "Michael Cox argues formations still describe defensive shape well, and three at the back differs fundamentally from four at the back.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "connect-shapes/fact-1",
+      "sourceId": "src-planetfootball-formations-whiteboard",
+      "url": "https://www.planetfootball.com/in-depth/formations-worth-whiteboard-theyre-written",
+      "fetchedAt": "2026-11-28T22:02:11Z",
+      "excerptSha256": "6b0aa6c35dd710dad464be318b5ce4adce2dfe0f6a7981ec46dd2dc65ea7d479",
+      "excerpt": "After beating Hull in 2016, Klopp said Liverpool defend in a 4-4-2 but in possession the shape can be anything.",
+      "verdict": "supported"
+    }
+  ]
+}

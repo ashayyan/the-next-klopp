@@ -17,6 +17,9 @@ export interface ConverterProbeProps {
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+/** The idle prompt, in body type: an instruction, not a terminal message. */
+export const PROBE_HINT = "Type an x and a y to see the point in metres.";
+
 const control = `min-h-11 w-full rounded-sm border border-control-border bg-surface-page px-2 text-sm text-ink ${focusRing}`;
 
 /**
@@ -110,10 +113,15 @@ export function ConverterProbe({ value, onChange, result }: ConverterProbeProps)
             </p>
           ) : null}
         </div>
-        <p data-readout="probe" aria-live="polite" className="font-mono text-sm tabular-nums">
+        {/* Mono with tabular figures only for the numbers; the prompt is body copy. */}
+        <p
+          data-readout="probe"
+          aria-live="polite"
+          className={result.ok ? "font-mono text-sm tabular-nums" : "text-body text-ink-muted"}
+        >
           {result.ok
             ? `Canonical x ${result.point.x.toFixed(2)} m · y ${result.point.y.toFixed(2)} m`
-            : "Enter provider coordinates to convert"}
+            : PROBE_HINT}
         </p>
       </div>
     </section>

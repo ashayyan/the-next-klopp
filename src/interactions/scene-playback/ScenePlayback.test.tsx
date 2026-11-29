@@ -1,0 +1,196 @@
+// @vitest-environment node
+// scene-playback (05-UI-SPEC "Registered interactions"). No DOM test environment here, so the
+// rules are pure functions and the list is checked through its static HTML. Playing, scrubbing, the
+// "Show on the pitch" presses and the clock reaching the end are driven in a browser by the walker
+// through tests/oracles/scene-playback.ts.
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { createPlaybackStore, defaultMotion } from "../../scene/playback/store.ts";
+import type { Scene } from "../../scene/schema.ts";
+import { parseScene } from "../../scene/validate.ts";
+import { scenePlaybackProps } from "../schemas.ts";
+import {
+  describeEvent,
+  eventLine,
+  eventsInOrder,
+  SceneEventList,
+  SHOW_ON_PITCH,
+  showAnnouncement,
+} from "./SceneEventList.tsx";
+import { END_TOLERANCE_S, reachedEnd } from "./ScenePlayback.tsx";
+
+function mustParse(input: unknown): Scene {
+  const result = parseScene(input);
+  if (!result.ok) throw new Error(result.issues.map((i) => i.message).join("; "));
+  return result.scene;
+}
+
+const pt = (x: number, y: number) => ({ x, y });
+
+const scene = mustParse({
+  id: "test-chain",
+  schemaVersion: 1,
+  kind: "authored",
+  label: "A short move",
+  pitch: { length: 105, width: 68 },
+  teams: [
+    { id: "city", name: "Manchester City", side: "a", venue: "home", attack: { "1": "ltr" } },
+  ],
+  entities: [
+    { id: "mangala", type: "player", team: "city", number: 4, name: "Eliaquim Mangala" },
+    { id: "danilo", type: "player", team: "city", number: 2, name: "Danilo Luiz da Silva" },
+    { id: "sane", type: "player", team: "city", number: 19, name: "Leroy Sané" },
+    { id: "ball", type: "ball" },
+  ],
+  frames: [
+    {
+      t: 0,
+      positions: { mangala: pt(20, 30), danilo: pt(30, 50), sane: pt(80, 30), ball: pt(20, 30) },
+    },
+    {
+      t: 3,
+      positions: { mangala: pt(25, 30), danilo: pt(40, 50), sane: pt(85, 30), ball: pt(40, 50) },
+    },
+    {
+      t: 6.5,
+      positions: { mangala: pt(25, 30), danilo: pt(40, 50), sane: pt(90, 34), ball: pt(90, 34) },
+    },
+  ],
+  events: [
+    {
+      id: "ev-shot",
+      type: "shot",
+      t: 6.5,
+      team: "city",
+      player: "sane",
+      start: pt(90, 34),
+      end: pt(105, 34),
+      goal: true,
+    },
+    {
+      id: "ev-pass",
+      type: "pass",
+      t: 0,
+      team: "city",
+      player: "mangala",
+      receiver: "danilo",
+      start: pt(20, 30),
+      end: pt(30, 50),
+    },
+    {
+      id: "ev-carry",
+      type: "carry",
+      t: 3,
+      team: "city",
+      player: "danilo",
+      start: pt(30, 50),
+      end: pt(40, 50),
+    },
+  ],
+  annotations: [],
+  source: {
+    type: "authored",
+    sourceIds: [],
+    licence: "project-authored",
+    attribution: "Authored for The Next Klopp",
+    shippable: true,
+  },
+});
+
+const noop = () => {};
+const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+describe("event wording", () => {
+  const [pass, carry, shot] = eventsInOrder(scene);
+  it("puts the events in time order", () => {
+    expect(eventsInOrder(scene).map((e) => e.id)).toEqual(["ev-pass", "ev-carry", "ev-shot"]);
+  });
+
+  it("says who did what to whom", () => {
+    if (!pass || !carry || !shot) throw new Error("scene has no events");
+    expect(describeEvent(scene, pass)).toBe("Eliaquim Mangala passes to Danilo Luiz da Silva");
+    expect(describeEvent(scene, carry)).toBe("Danilo Luiz da Silva carries the ball");
+    expect(describeEvent(scene, shot)).toBe("Leroy Sané shoots and scores");
+  });
+
+  it("adds the time with one decimal", () => {
+    if (!pass || !shot) throw new Error("scene has no events");
+    expect(eventLine(scene, pass)).toBe("Eliaquim Mangala passes to Danilo Luiz da Silva, 0.0 s");
+    expect(eventLine(scene, shot)).toBe("Leroy Sané shoots and scores, 6.5 s");
+  });
+
+  it("announces the moment shown", () => {
+    if (!shot) throw new Error("scene has no events");
+    expect(showAnnouncement(scene, shot)).toBe(
+      "Showing Leroy Sané shoots and scores at 6.5 seconds.",
+    );
+  });
+});
+
+describe("the text version list", () => {
+  const html = renderToStaticMarkup(<SceneEventList scene={scene} current={null} onShow={noop} />);
+
+  it("is an ordered list with one item per event and a Show on the pitch button each", () => {
+    expect(html.split("<li ").length - 1).toBe(3);
+    expect(html.split("data-show-event=").length - 1).toBe(3);
+    expect(text(html).split(SHOW_ON_PITCH).length - 1).toBe(3);
+    expect(html.startsWith("<ol")).toBe(true);
+  });
+
+  it("keeps the visible words inside each button's name", () => {
+    expect(html).toContain(
+      `aria-label="${SHOW_ON_PITCH}: Eliaquim Mangala passes to Danilo Luiz da Silva, 0.0 s"`,
+    );
+  });
+
+  it("marks only the event on the pitch as current", () => {
+    const marked = renderToStaticMarkup(
+      <SceneEventList scene={scene} current="ev-carry" onShow={noop} />,
+    );
+    expect(marked.split("aria-current").length - 1).toBe(1);
+  });
+});
+
+describe("done", () => {
+  it("is not done at the start and is done on the last frame", () => {
+    const store = createPlaybackStore(scene, { motion: "smooth" });
+    expect(reachedEnd(store.getState())).toBe(false);
+    store.getState().last();
+    expect(reachedEnd(store.getState())).toBe(true);
+  });
+
+  it("counts the right end of the scrubber as the end when the last step falls short", () => {
+    const store = createPlaybackStore(scene, { motion: "smooth" });
+    store.getState().seek(6.5 - 0.04);
+    expect(reachedEnd(store.getState())).toBe(true);
+    store.getState().seek(6.5 - 2 * END_TOLERANCE_S);
+    expect(reachedEnd(store.getState())).toBe(false);
+  });
+
+  it("starts paused, so nothing moves before input", () => {
+    const store = createPlaybackStore(scene, { motion: defaultMotion(false) });
+    expect(store.getState().playing).toBe(false);
+    expect(store.getState().t).toBe(0);
+  });
+
+  it("starts Stepped under reduced motion", () => {
+    expect(defaultMotion(true)).toBe("stepped");
+  });
+
+  it('"Show on the pitch" seeks the clock and pauses it', () => {
+    const store = createPlaybackStore(scene, { motion: "stepped" });
+    store.getState().play();
+    store.getState().seek(3);
+    expect(store.getState().t).toBe(3);
+    expect(store.getState().playing).toBe(false);
+  });
+});
+
+describe("props schema", () => {
+  it("takes one data ref", () => {
+    const ref = "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json";
+    expect(scenePlaybackProps.safeParse({ scene: ref }).success).toBe(true);
+    expect(scenePlaybackProps.safeParse({ scene: "../../etc/passwd" }).success).toBe(false);
+    expect(scenePlaybackProps.safeParse({ scene: ref, extra: 1 }).success).toBe(false);
+  });
+});

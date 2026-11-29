@@ -1,0 +1,128 @@
+// Behaviour tests for the frozen-id lock generator (CONT-06) on temporary content trees.
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { buildLock, main, renderLock } from "./freeze.ts";
+
+const dirs: string[] = [];
+afterEach(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+});
+
+function tree(): string {
+  const root = mkdtempSync(join(tmpdir(), "klopp-freeze-"));
+  dirs.push(root);
+  return root;
+}
+
+function put(root: string, rel: string, body: unknown): void {
+  const full = join(root, rel);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, typeof body === "string" ? body : JSON.stringify(body));
+}
+
+function spec(id: string, status: string, extra: Record<string, unknown> = {}) {
+  return {
+    id,
+    status,
+    steps: [
+      { id: "s-one", stage: "hook", dataRefs: [] },
+      { id: "s-two", stage: "see", dataRefs: ["wyscout/v1-aaa/b.json"] },
+    ],
+    quiz: [{ id: "q-one" }, { id: "q-two" }],
+    dataRefs: ["wyscout/v1-aaa/a.json", "wyscout/v1-aaa/b.json"],
+    ...extra,
+  };
+}
+
+describe("buildLock", () => {
+  it("freezes shipped lessons only, never drafts or fixtures", () => {
+    const root = tree();
+    put(root, "content/tracks/t01-the-game/part-a/one/lesson.json", spec("one", "shipped"));
+    put(root, "content/tracks/t01-the-game/part-a/two/lesson.json", spec("two", "draft"));
+    put(root, "content/tracks/t01-the-game/part-a/three/lesson.json", spec("three", "shippable"));
+    put(root, "content/_fixtures/fx-one/lesson.json", spec("fx-one", "shipped"));
+    const lock = buildLock(root);
+    expect(Object.keys(lock.lessons)).toEqual(["one"]);
+    expect(lock.lessons.one).toEqual({
+      steps: ["s-one", "s-two"],
+      quiz: ["q-one", "q-two"],
+      dataRefs: ["wyscout/v1-aaa/a.json", "wyscout/v1-aaa/b.json"],
+    });
+  });
+
+  it("includes step data refs that the lesson list lacks, sorted and unique", () => {
+    const root = tree();
+    put(
+      root,
+      "content/tracks/t01-the-game/part-a/one/lesson.json",
+      spec("one", "shipped", { dataRefs: ["wyscout/v1-aaa/z.json"] }),
+    );
+    expect(buildLock(root).lessons.one?.dataRefs).toEqual([
+      "wyscout/v1-aaa/b.json",
+      "wyscout/v1-aaa/z.json",
+    ]);
+  });
+
+  it("sorts lessons by id and gives the same text on every run", () => {
+    const root = tree();
+    put(root, "content/tracks/t01-the-game/part-a/b/lesson.json", spec("zeta", "shipped"));
+    put(root, "content/tracks/t01-the-game/part-a/a/lesson.json", spec("alpha", "shipped"));
+    const first = renderLock(buildLock(root));
+    expect(Object.keys(JSON.parse(first).lessons)).toEqual(["alpha", "zeta"]);
+    expect(renderLock(buildLock(root))).toBe(first);
+    expect(first.endsWith("}\n")).toBe(true);
+    expect(first).not.toContain("\r");
+  });
+
+  it("gives an empty lock for a tree without lessons", () => {
+    expect(buildLock(tree())).toEqual({ schemaVersion: 1, lessons: {} });
+  });
+});
+
+describe("freeze CLI", () => {
+  it("writes the lock and --check then agrees", () => {
+    const root = tree();
+    put(root, "content/tracks/t01-the-game/part-a/one/lesson.json", spec("one", "shipped"));
+    expect(main(["--root", root])).toBe(0);
+    const written = readFileSync(join(root, "content", "frozen.lock.json"), "utf8");
+    expect(JSON.parse(written).lessons.one.steps).toEqual(["s-one", "s-two"]);
+    expect(main(["--root", root, "--check"])).toBe(0);
+  });
+
+  it("--check exits 1 when a lesson ships without a fresh lock", () => {
+    const root = tree();
+    put(root, "content/frozen.lock.json", renderLock({ schemaVersion: 1, lessons: {} }));
+    put(root, "content/tracks/t01-the-game/part-a/one/lesson.json", spec("one", "shipped"));
+    expect(main(["--root", root, "--check"])).toBe(1);
+  });
+
+  it("reports a spec that is not JSON and exits 1", () => {
+    const root = tree();
+    put(root, "content/tracks/t01-the-game/part-a/one/lesson.json", "{ nope");
+    expect(main(["--root", root])).toBe(1);
+  });
+
+  it("bad arguments exit 2", () => {
+    expect(main(["--bogus"])).toBe(2);
+  });
+});
+
+describe("freeze --check wiring (WR-06)", () => {
+  it("runs in the required test job and in the pre-commit hook", () => {
+    const ci = readFileSync(".github/workflows/ci.yml", "utf8").replace(/\r\n/g, "\n");
+    const test = ci.slice(ci.indexOf("\n  test:"), ci.indexOf("\n  build:"));
+    expect(test).toContain("- run: node scripts/content/freeze.ts --check");
+    expect(readFileSync(".husky/pre-commit", "utf8")).toContain(
+      "node scripts/content/freeze.ts --check",
+    );
+  });
+
+  it("keeps the six required job keys", () => {
+    const ci = readFileSync(".github/workflows/ci.yml", "utf8").replace(/\r\n/g, "\n");
+    for (const key of ["lint", "typecheck", "test", "build", "guards", "windows-smoke"]) {
+      expect(ci).toContain(`\n  ${key}:\n`);
+    }
+  });
+});

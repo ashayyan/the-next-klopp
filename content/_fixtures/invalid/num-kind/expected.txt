@@ -1,0 +1,1 @@
+content/_fixtures/invalid/num-kind/lesson.mdx:45 num-kind: <Num kind="score"> is not a known kind. Use shirt, ordinal, formation, time-in-lesson or count-on-screen.

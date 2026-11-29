@@ -14,7 +14,15 @@ export interface DistFile {
 }
 
 export interface BundleViolation {
-  rule: "denied" | "unlisted-data" | "oversize" | "catalog" | "marker" | "dev-leak" | "symlink";
+  rule:
+    | "denied"
+    | "unlisted-data"
+    | "oversize"
+    | "catalog"
+    | "marker"
+    | "dev-leak"
+    | "content-leak"
+    | "symlink";
   path: string;
   detail: string;
 }
@@ -41,6 +49,19 @@ export const DEV_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
   {
     marker: "This page exists so the review command can be tested",
     source: "src/routes/dev-review-fixture.tsx",
+  },
+  // Dev-only lesson strings (05-19): the dev badge, the draft badges, and the two lesson-frame
+  // fallbacks. None of them may reach the study build; each is dropped by import.meta.env.DEV.
+  { marker: "Drafts visible", source: "src/ui/shell/AppBar.tsx" },
+  { marker: "Ready to ship", source: "src/content/runtime/badges.ts" },
+  { marker: "In review", source: "src/content/runtime/badges.ts" },
+  {
+    marker: "is not built yet; showing the concept layout",
+    source: "src/content/runtime/LessonFrame.tsx",
+  },
+  {
+    marker: "is registered. Add it to src/interactions/registry.ts",
+    source: "src/content/runtime/InteractionSlot.tsx",
   },
   // DirectionScope imports docs/DESIGN.md?raw; its first section heading marks the whole file.
   { marker: "## 1. Principles and anti-slop rules", source: "docs/DESIGN.md" },
@@ -78,10 +99,45 @@ function matchesInScope(path: string, globs: readonly string[]): boolean {
   return matchesAny(path, globs) || matchesAny(`public/${path}`, globs);
 }
 
+export interface BundleOptions {
+  /**
+   * Titles of lessons that must not ship (drafts, in review, fixtures). Any of them inside a code
+   * chunk under assets/ is a content leak. Built from content/lesson-manifest.json by check-bundle.ts.
+   */
+  leakTitles: readonly string[];
+  /**
+   * Ids of the same lessons (WR-08). Kebab ASCII, so they survive minification unchanged: a quoted
+   * id or its `/learn/<id>` route in a code chunk is a leak even when the title is not there (an
+   * MDX chunk never holds the spec title).
+   */
+  leakIds?: readonly string[];
+}
+
+const hex4 = (code: number) => code.toString(16).padStart(4, "0");
+
+/** Every form a title may take in a minified chunk: raw, JSON-escaped, non-ASCII as `\uXXXX`. */
+export function titleForms(title: string): string[] {
+  const json = JSON.stringify(title).slice(1, -1);
+  let lower = "";
+  let upper = "";
+  for (const char of json) {
+    const code = char.charCodeAt(0);
+    lower += code > 0x7f ? `\\u${hex4(code)}` : char;
+    upper += code > 0x7f ? `\\u${hex4(code).toUpperCase()}` : char;
+  }
+  return [...new Set([title, json, lower, upper])];
+}
+
+/** The forms of a lesson id that betray it in a chunk: quoted, or as its lesson route. */
+export function idForms(id: string): string[] {
+  return [`"${id}"`, `'${id}'`, `\`${id}\``, `/learn/${id}`];
+}
+
 export function checkBundle(
   files: readonly DistFile[],
   manifest: DenyManifest,
   catalog: unknown | null,
+  options: BundleOptions = { leakTitles: [] },
 ): BundleViolation[] {
   const out: BundleViolation[] = [];
   const denied = new Set<string>();
@@ -121,6 +177,24 @@ export function checkBundle(
         for (const { marker, source } of DEV_ONLY_MARKERS) {
           if (f.text.includes(marker)) {
             out.push({ rule: "dev-leak", path, detail: `contains dev-only text from ${source}` });
+          }
+        }
+        for (const title of options.leakTitles) {
+          if (title.length > 0 && titleForms(title).some((form) => f.text?.includes(form))) {
+            out.push({
+              rule: "content-leak",
+              path,
+              detail: `contains the title of a lesson that is not shipped: "${title}"`,
+            });
+          }
+        }
+        for (const id of options.leakIds ?? []) {
+          if (id.length > 0 && idForms(id).some((form) => f.text?.includes(form))) {
+            out.push({
+              rule: "content-leak",
+              path,
+              detail: `contains the id of a lesson that is not shipped: "${id}"`,
+            });
           }
         }
       }

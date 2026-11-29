@@ -1,0 +1,85 @@
+{
+  "id": "fx-invalid-quiz-ref",
+  "version": 1,
+  "title": "Invalid fixture: quiz-ref",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["scoring-a-goal"],
+  "prerequisites": [],
+  "durationMin": 5,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/phase-05-fixture",
+  "roles": ["head-coach"],
+  "competencies": ["match-reading"],
+  "template": "concept",
+  "steps": [
+    {
+      "id": "hook-the-goal",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-the-line",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-the-ball",
+      "stage": "touch",
+      "dataRefs": []
+    },
+    {
+      "id": "predict-the-call",
+      "stage": "predict",
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-the-call",
+      "stage": "reveal",
+      "dataRefs": []
+    },
+    {
+      "id": "do-the-check",
+      "stage": "do",
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-recall",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-missing"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-next",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-goal",
+      "type": "choice",
+      "question": "Does the whole ball have to cross the line?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, all of it"
+        },
+        {
+          "id": "no",
+          "label": "No, most of it"
+        }
+      ],
+      "answer": "yes",
+      "explanation": "The whole ball must cross the goal line."
+    }
+  ],
+  "sources": [],
+  "dataRefs": []
+}

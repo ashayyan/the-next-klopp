@@ -1,0 +1,196 @@
+// Props schemas of the registered interactions (CONT-03), keyed by registry id. Pure Zod and nothing
+// else: the content validator imports this file under Node (scripts/lib/content/context.ts) to check
+// every step's `interaction.props` without loading the UI, and the registry imports it for the
+// runtime check (05-RESEARCH Pitfall 4). Word limits are validator checks, not refinements here, so
+// this file stays free of the word counter. Erasable TypeScript only.
+import { z } from "zod";
+import { dataRef } from "../schemas/lesson.ts";
+
+const kebabId = z
+  .string()
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/** `quiz-choice`: one item of the lesson's `quiz[]`, by id (rule `quiz-ref` checks it exists). */
+export const quizChoiceProps = z.strictObject({ itemId: kebabId });
+
+const text = (max: number) => z.string().min(1).max(max);
+const metresX = z.number().min(0).max(105);
+const metresY = z.number().min(0).max(68);
+
+/**
+ * A rectangle on the pitch in canonical metres, `[x0, y0, x1, y1]` (x along the 105 m length, y
+ * across the 68 m width), the same shape as the drag-player target zone. A tap inside it picks the
+ * option of `predict-then-reveal` with `target: "pitch"`.
+ */
+export const pitchZone = z
+  .tuple([metresX, metresY, metresX, metresY])
+  .refine(([x0, y0, x1, y1]) => x0 < x1 && y0 < y1, {
+    message: "a zone is [x0, y0, x1, y1] with x0 < x1 and y0 < y1",
+  });
+
+const predictOption = z.strictObject({
+  id: kebabId,
+  label: text(120),
+  zone: pitchZone.optional(),
+});
+
+/** The predict screen: the question, 2-4 options, the answer and the text the reveal screen shows. */
+export const predictPhaseProps = z
+  .strictObject({
+    phase: z.literal("predict"),
+    question: text(200),
+    options: z.array(predictOption).min(2).max(4),
+    answer: kebabId,
+    revealText: text(400),
+    target: z.enum(["options", "pitch"]).optional(),
+  })
+  .superRefine((p, ctx) => {
+    const ids = p.options.map((o) => o.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: "custom", path: ["options"], message: "option ids must be unique" });
+    }
+    if (!ids.includes(p.answer)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["answer"],
+        message: `answer “${p.answer}” is not one of the option ids`,
+      });
+    }
+    if (p.target !== "pitch") return;
+    p.options.forEach((o, i) => {
+      if (o.zone) return;
+      ctx.addIssue({
+        code: "custom",
+        path: ["options", i, "zone"],
+        message: "every option needs a zone when target is pitch",
+      });
+    });
+  });
+
+/** The reveal screen: reads the guess locked in on `from`, the predict step right before it. */
+export const revealPhaseProps = z.strictObject({
+  phase: z.literal("reveal"),
+  from: kebabId,
+});
+
+/** `predict-then-reveal` spans two screens: the predict step and the reveal step after it. */
+export const predictThenRevealProps = z.discriminatedUnion("phase", [
+  predictPhaseProps,
+  revealPhaseProps,
+]);
+
+const orderItem = z.strictObject({ id: kebabId, label: text(120) });
+
+/**
+ * `order-sequence`: a prompt and 3-6 items to put in order. `correctOrder` lists every item id once,
+ * in the right order; the start order is a seeded shuffle of it (never already correct). Word limits
+ * (at most 10 words an item) are a validator check, like the other copy limits.
+ */
+export const orderSequenceProps = z
+  .strictObject({
+    prompt: text(200),
+    items: z.array(orderItem).min(3).max(6),
+    correctOrder: z.array(kebabId).min(3).max(6),
+  })
+  .superRefine((p, ctx) => {
+    const ids = p.items.map((i) => i.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: "custom", path: ["items"], message: "item ids must be unique" });
+    }
+    const sameSet =
+      p.correctOrder.length === ids.length &&
+      new Set(p.correctOrder).size === ids.length &&
+      p.correctOrder.every((id) => ids.includes(id));
+    if (!sameSet) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["correctOrder"],
+        message: "correctOrder must list every item id exactly once",
+      });
+    }
+  });
+
+/**
+ * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`. The pitch, the
+ * playback bar and the legend come from the scene; the file must be listed in the lesson dataRefs.
+ */
+export const scenePlaybackProps = z.strictObject({ scene: dataRef });
+
+const dragPlayerOne = z.strictObject({
+  id: kebabId,
+  label: text(24),
+  team: z.enum(["a", "b"]),
+  x: metresX,
+  y: metresY,
+});
+
+/**
+ * `drag-player`: 1-6 players the learner can move and a target. The target names one player, a
+ * zone `[x0, y0, x1, y1]` in canonical metres (the same shape as a pitch zone of predict-then-reveal)
+ * and the zone's label, which is drawn on the pitch. That player must start outside the zone, so the
+ * task is never done before the learner acts.
+ */
+export const dragPlayerProps = z
+  .strictObject({
+    players: z.array(dragPlayerOne).min(1).max(6),
+    target: z.strictObject({ player: kebabId, zone: pitchZone, label: text(40) }),
+  })
+  .superRefine((p, ctx) => {
+    const ids = p.players.map((player) => player.id);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: "custom", path: ["players"], message: "player ids must be unique" });
+    }
+    const mover = p.players.find((player) => player.id === p.target.player);
+    if (!mover) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["target", "player"],
+        message: `target player “${p.target.player}” is not one of the players`,
+      });
+      return;
+    }
+    const [x0, y0, x1, y1] = p.target.zone;
+    if (mover.x >= x0 && mover.x <= x1 && mover.y >= y0 && mover.y <= y1) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["players"],
+        message: "the target player must start outside the target zone",
+      });
+    }
+  });
+
+/** `converter-probe`: the Phase 3 probe; `provider` is the provider the select starts on. */
+export const converterProbeProps = z.strictObject({
+  provider: z.enum(["statsbomb", "opta", "wyscout", "tracking-metres"]).optional(),
+});
+
+export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
+export type OrderItem = z.infer<typeof orderItem>;
+export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
+export type ScenePlaybackProps = z.infer<typeof scenePlaybackProps>;
+export type DragPlayerProps = z.infer<typeof dragPlayerProps>;
+export type ConverterProbeProps = z.infer<typeof converterProbeProps>;
+export type PitchZone = z.infer<typeof pitchZone>;
+export type PredictOption = z.infer<typeof predictOption>;
+export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
+export type RevealPhaseProps = z.infer<typeof revealPhaseProps>;
+export type PredictThenRevealProps = z.infer<typeof predictThenRevealProps>;
+
+/** Every registered interaction id and its props schema. The registry holds one entry per key. */
+export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
+  "quiz-choice": quizChoiceProps,
+  "predict-then-reveal": predictThenRevealProps,
+  "order-sequence": orderSequenceProps,
+  "scene-playback": scenePlaybackProps,
+  "drag-player": dragPlayerProps,
+  "converter-probe": converterProbeProps,
+};
+
+/** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */
+export function firstIssue(error: z.ZodError): string {
+  const issue = error.issues[0];
+  if (!issue) return "invalid settings";
+  const path = issue.path.map(String).join(".");
+  return path ? `${path}: ${issue.message}` : issue.message;
+}

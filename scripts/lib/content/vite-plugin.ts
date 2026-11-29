@@ -1,0 +1,367 @@
+// Vite plugin for `virtual:tnk-lessons`: reads every lesson.json at build time and emits the
+// lessons this build includes plus one lazy MDX loader each (05-RESEARCH Pattern 1).
+// A lesson that is not emitted has no dynamic import, so it never becomes a chunk.
+// It also emits the curriculum facts the app needs (track list, cited registry slice, concept
+// summaries, study order, What's new, build date), so the app never bundles the research files.
+// Erasable TypeScript only.
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import type { Plugin } from "vite";
+import {
+  type LessonSpec,
+  lessonSchema,
+  type WhatsNew,
+  whatsNewSchema,
+} from "../../../src/schemas/lesson.ts";
+import { type Claim, extractClaims, stepCitationOrder } from "./claims.ts";
+import {
+  type AliasesLike,
+  buildConceptSummaries,
+  buildCurriculum,
+  buildSourcesSlice,
+  type ConceptMapLike,
+  type Curriculum,
+  type RegistryEntryLike,
+  type SourceSummary,
+  studyOrder,
+} from "./curriculum.ts";
+import { discoverLessonDirs } from "./discover.ts";
+import { parseLesson } from "./parse.ts";
+import { type SelectMode, selectLessons } from "./select.ts";
+
+export const VIRTUAL_ID = "virtual:tnk-lessons";
+const RESOLVED_ID = `\0${VIRTUAL_ID}`;
+
+export interface DiscoveredLesson {
+  /** The parsed, schema-valid lesson.json (lesson spec v1). */
+  spec: LessonSpec;
+  fixture: boolean;
+  /** Root-relative folder with forward slashes, e.g. `/content/_fixtures/fx-a-goal-in-ten-actions`. */
+  dir: string;
+}
+
+/** The first schema issue as `<json-pointer>: <message>`, e.g. `/steps/0/stage: Invalid option…`. */
+export function firstIssue(
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
+): string {
+  const issue = issues[0];
+  if (!issue) return "invalid lesson spec";
+  const pointer = issue.path.map((p) => `/${String(p)}`).join("") || "/";
+  return `${pointer}: ${issue.message}`;
+}
+
+function readLesson(root: string, segments: string[], fixture: boolean): DiscoveredLesson | null {
+  const file = join(root, ...segments, "lesson.json");
+  if (!existsSync(file)) return null;
+  const dir = `/${segments.join("/")}`;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`${dir}/lesson.json: not valid JSON (${(error as Error).message})`);
+  }
+  // A lesson that breaks spec v1 stops the build and the dev server (threat T-05-16).
+  const parsed = lessonSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error(`${dir}/lesson.json: ${firstIssue(parsed.error.issues)}`);
+  }
+  return { spec: parsed.data, fixture, dir };
+}
+
+/**
+ * Finds `content/tracks/<track>/<chapter>/<lesson>/lesson.json` and
+ * `content/_fixtures/<lesson>/lesson.json` under the Vite root, in a stable order.
+ */
+export function discoverLessons(root: string): DiscoveredLesson[] {
+  const found: DiscoveredLesson[] = [];
+  // The same walk as the validator and the freezer (IN-07).
+  for (const { dir, fixture } of discoverLessonDirs(root)) {
+    const entry = readLesson(root, dir.split("/"), fixture);
+    if (entry) found.push(entry);
+  }
+  return found;
+}
+
+/** Root-relative data files the module reads besides the lessons; editing one rebuilds it in dev. */
+export const DATA_FILES: readonly string[] = [
+  "research/concept-map.json",
+  "research/SOURCE_REGISTRY.json",
+  "research/SOURCE_ALIASES.json",
+  "content/whats-new.json",
+  "public/data/catalog.json",
+];
+
+/** Everything the module exports besides `lessons` and `loaders`. */
+export interface ModuleData {
+  curriculum: Curriculum;
+  sources: Record<string, SourceSummary>;
+  conceptSummaries: Record<string, string>;
+  order: string[];
+  whatsNew: WhatsNew;
+  buildDate: string;
+  /**
+   * Per lesson and step, the cited registry ids in order of first appearance (aliases resolved):
+   * the chip numbers and the source line of that step (05-09).
+   */
+  citations: Record<string, Record<string, string[]>>;
+  /** Per lesson, the registry id of its first `<Rule>`: the regulation template's title date line. */
+  ruleSources: Record<string, string>;
+  /** The published datasets cited by data-bound stats, keyed `<dataset>/<version>` (data credits). */
+  datasets: Record<string, DatasetSummary>;
+}
+
+/** What a data credit shows: the source line's "Data: …" item and the data chip's popover. */
+export interface DatasetSummary {
+  dataset: string;
+  version: string;
+  /** Licence name in words ("CC BY 4.0"). */
+  licence: string;
+  licenceUrl?: string;
+  attribution: string;
+  /** ISO timestamp the version was generated (the popover's Checked row). */
+  generatedAt?: string;
+  /** Where the source can be read: the DOI in the attribution, if any. */
+  url?: string;
+}
+
+/** The parts of public/data/catalog.json a data credit needs. */
+export interface CatalogLike {
+  datasets: {
+    dataset: string;
+    version?: string;
+    license?: string;
+    licenceUrl?: string;
+    attribution?: string;
+    generatedAt?: string;
+  }[];
+}
+
+/** An SPDX licence id in words: "CC-BY-4.0" as "CC BY 4.0"; other ids are kept as written. */
+export function licenceName(spdx: string): string {
+  return /^CC-/.test(spdx) ? spdx.replaceAll("-", " ") : spdx;
+}
+
+/** The https://doi.org link for a "doi:10.…" in an attribution, else `undefined`. */
+export function doiUrl(attribution: string): string | undefined {
+  const doi = /\bdoi:\s*(10\.\d{4,9}\/\S+?)[.,;]?(?:\s|$)/i.exec(attribution)?.[1];
+  return doi ? `https://doi.org/${doi}` : undefined;
+}
+
+/** Data credits for the cited `data:<dataset>/<version>` keys found in the catalog. */
+export function buildDatasets(
+  catalog: CatalogLike,
+  keys: readonly string[],
+): Record<string, DatasetSummary> {
+  const out: Record<string, DatasetSummary> = {};
+  for (const key of new Set(keys)) {
+    if (!key.startsWith("data:")) continue;
+    const id = key.slice("data:".length);
+    const entry = catalog.datasets.find((d) => `${d.dataset}/${d.version ?? ""}` === id);
+    if (!entry?.version) continue;
+    const attribution = entry.attribution ?? "";
+    const summary: DatasetSummary = {
+      dataset: entry.dataset,
+      version: entry.version,
+      licence: licenceName(entry.license ?? "Not stated"),
+      attribution,
+    };
+    if (entry.licenceUrl) summary.licenceUrl = entry.licenceUrl;
+    if (entry.generatedAt) summary.generatedAt = entry.generatedAt;
+    const url = doiUrl(attribution);
+    if (url) summary.url = url;
+    out[id] = summary;
+  }
+  return out;
+}
+
+/** The research and What's new files, read once per build (and again after a dev edit). */
+export interface DataFiles {
+  conceptMap: ConceptMapLike;
+  registry: RegistryEntryLike[];
+  aliases: AliasesLike;
+  whatsNew: WhatsNew;
+  catalog: CatalogLike;
+}
+
+function readJsonFile(root: string, rel: string): unknown {
+  try {
+    return JSON.parse(readFileSync(join(root, ...rel.split("/")), "utf8"));
+  } catch (error) {
+    throw new Error(`/${rel}: not readable JSON (${(error as Error).message})`);
+  }
+}
+
+/** Reads {@link DATA_FILES}; content/whats-new.json must pass `whatsNewSchema` or the build stops. */
+export function readDataFiles(root: string): DataFiles {
+  const whatsNew = whatsNewSchema.safeParse(readJsonFile(root, "content/whats-new.json"));
+  if (!whatsNew.success) {
+    throw new Error(`/content/whats-new.json: ${firstIssue(whatsNew.error.issues)}`);
+  }
+  return {
+    conceptMap: readJsonFile(root, "research/concept-map.json") as ConceptMapLike,
+    registry: readJsonFile(root, "research/SOURCE_REGISTRY.json") as RegistryEntryLike[],
+    aliases: readJsonFile(root, "research/SOURCE_ALIASES.json") as AliasesLike,
+    whatsNew: whatsNew.data,
+    catalog: existsSync(join(root, "public", "data", "catalog.json"))
+      ? (readJsonFile(root, "public/data/catalog.json") as CatalogLike)
+      : { datasets: [] },
+  };
+}
+
+/** Local calendar date as YYYY-MM-DD. */
+export function localDate(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/**
+ * The claims of each included lesson, read from its lesson.mdx with the validator's own parser
+ * (05-03), so the chip numbers and the validator see the same claim list. A lesson without an MDX
+ * file has no claims; MDX that does not parse stops the build, as the MDX compiler would.
+ */
+export function readLessonClaims(
+  root: string,
+  included: readonly DiscoveredLesson[],
+): Record<string, Claim[]> {
+  const out: Record<string, Claim[]> = {};
+  for (const lesson of included) {
+    const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
+    if (!existsSync(file)) continue;
+    out[lesson.spec.id] = extractClaims(parseLesson(file, readFileSync(file, "utf8")));
+  }
+  return out;
+}
+
+/** The curriculum facts for the included lessons only (threat T-05-17). */
+/**
+ * The What's new feed without entries about lessons this build leaves out (WR-09): an entry that
+ * names lessons, none of them included, would announce content that is not there. An entry with
+ * no lesson ids (an app note) always stays.
+ */
+export function announcedOnly(feed: WhatsNew, included: readonly DiscoveredLesson[]): WhatsNew {
+  const ids = new Set(included.map((l) => l.spec.id));
+  return {
+    ...feed,
+    entries: feed.entries.filter(
+      (e) => e.lessonIds.length === 0 || e.lessonIds.some((id) => ids.has(id)),
+    ),
+  };
+}
+
+export function buildModuleData(
+  files: DataFiles,
+  included: readonly DiscoveredLesson[],
+  buildDate: string,
+  claims: Readonly<Record<string, readonly Claim[]>> = {},
+): ModuleData {
+  const specs = included.map((l) => l.spec);
+  const citations: Record<string, Record<string, string[]>> = {};
+  const ruleSources: Record<string, string> = {};
+  for (const spec of specs) {
+    const lessonClaims = claims[spec.id] ?? [];
+    citations[spec.id] = stepCitationOrder(lessonClaims, files.aliases.aliases, { data: true });
+    const rule = lessonClaims.find((c) => c.component === "Rule")?.sourceIds[0];
+    if (rule !== undefined) ruleSources[spec.id] = files.aliases.aliases[rule] ?? rule;
+  }
+  // Chips and the source line look sources up by the resolved registry id as well as the cited id.
+  const cited = Object.values(citations).flatMap((steps) => Object.values(steps).flat());
+  return {
+    citations,
+    ruleSources,
+    datasets: buildDatasets(files.catalog, cited),
+    curriculum: buildCurriculum(files.conceptMap),
+    sources: buildSourcesSlice(files.registry, files.aliases, [
+      ...specs.flatMap((s) => s.sources),
+      ...cited,
+    ]),
+    conceptSummaries: buildConceptSummaries(files.conceptMap, specs),
+    order: studyOrder(files.conceptMap, specs),
+    whatsNew: announcedOnly(files.whatsNew, included),
+    buildDate,
+  };
+}
+
+/**
+ * The module source. Every id is root-relative and written with JSON.stringify, never an absolute
+ * path or string-built code (05-RESEARCH Pitfall 11, ADR 0006).
+ */
+export function renderModule(included: readonly DiscoveredLesson[], data: ModuleData): string {
+  const lessons = included.map((l) => ({ ...l.spec, fixture: l.fixture, dir: l.dir }));
+  const loaders = included
+    .map(
+      (l) =>
+        `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${l.dir}/lesson.mdx`)}),`,
+    )
+    .join("\n");
+  return [
+    `export const lessons = ${JSON.stringify(lessons)};`,
+    `export const loaders = {\n${loaders}\n};`,
+    `export const curriculum = ${JSON.stringify(data.curriculum)};`,
+    `export const sources = ${JSON.stringify(data.sources)};`,
+    `export const conceptSummaries = ${JSON.stringify(data.conceptSummaries)};`,
+    `export const order = ${JSON.stringify(data.order)};`,
+    `export const whatsNew = ${JSON.stringify(data.whatsNew)};`,
+    `export const buildDate = ${JSON.stringify(data.buildDate)};`,
+    `export const citations = ${JSON.stringify(data.citations)};`,
+    `export const ruleSources = ${JSON.stringify(data.ruleSources)};`,
+    `export const datasets = ${JSON.stringify(data.datasets)};`,
+    "",
+  ].join("\n");
+}
+
+/** True for one of {@link DATA_FILES}. */
+export function isDataFile(root: string, file: string): boolean {
+  const rel = relative(root, file).replaceAll("\\", "/");
+  return DATA_FILES.includes(rel);
+}
+
+// True for a `lesson.json` or `lesson.mdx` anywhere under content/, the files the module reads.
+export function isLessonFile(root: string, file: string): boolean {
+  const rel = relative(root, file).replaceAll("\\", "/");
+  return /^content\/.+\/lesson\.(json|mdx)$/.test(rel);
+}
+
+export function lessonsPlugin(): Plugin {
+  let root = process.cwd();
+  let mode: SelectMode = { command: "build", includeFixtures: false, test: false };
+  let files: DataFiles | null = null;
+  return {
+    name: "tnk-lessons",
+    configResolved(config) {
+      root = config.root;
+      mode = {
+        command: config.command,
+        includeFixtures: process.env.VITE_INCLUDE_FIXTURES === "1",
+        test: config.mode === "test",
+      };
+    },
+    configureServer(server) {
+      // Adding, editing or deleting a lesson or a data file changes the module: rebuild and reload.
+      server.watcher.add(DATA_FILES.map((rel) => join(root, ...rel.split("/"))));
+      const refresh = (file: string) => {
+        const data = isDataFile(root, file);
+        if (!data && !isLessonFile(root, file)) return;
+        if (data) files = null;
+        const mod = server.moduleGraph.getModuleById(RESOLVED_ID);
+        if (mod) server.moduleGraph.invalidateModule(mod);
+        server.ws.send({ type: "full-reload" });
+      };
+      server.watcher.on("add", refresh);
+      server.watcher.on("change", refresh);
+      server.watcher.on("unlink", refresh);
+    },
+    resolveId(id) {
+      return id === VIRTUAL_ID ? RESOLVED_ID : null;
+    },
+    load(id) {
+      if (id !== RESOLVED_ID) return null;
+      // Selection happens here, at build time: an excluded lesson gets no dynamic import, so no chunk.
+      const included = selectLessons(discoverLessons(root), mode);
+      files ??= readDataFiles(root);
+      return renderModule(
+        included,
+        buildModuleData(files, included, localDate(), readLessonClaims(root, included)),
+      );
+    },
+  };
+}

@@ -4,6 +4,7 @@
 // exist, prerequisite graph is acyclic) is checked by the Phase 2 and Phase 5 validators.
 import { z } from "zod";
 import { sceneSchema } from "../scene/schema.ts";
+import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
 
 // Shared helpers, mirroring schemas/common.schema.json $defs.
 // URLs and UTC date-times use the same patterns as the JSON Schema, never the built-in Zod URL check or the
@@ -77,6 +78,8 @@ export const sourceSchema = z
     quality: z.number().int().min(1).max(5),
     recency: isoDate,
     as_of: isoDate,
+    /** When a regulation starts to apply (05-08). Additive and optional; `as_of` is when the entry was checked. */
+    effective_date: isoDate.optional(),
     best_for: z.array(nonEmpty).min(1),
     notes: z.string(),
     status: z.enum(["active", "removed", "unverified"]),
@@ -157,4 +160,7 @@ export const contractSchemas = {
   competency: competencySchema,
   role: roleSchema,
   scene: sceneSchema,
+  lesson: lessonSchema,
+  verification: verificationSchema,
+  "whats-new": whatsNewSchema,
 };

@@ -130,6 +130,50 @@ describe("mergeSources", () => {
     );
   });
 
+  it("carries effective_date when every member agrees, right after as_of", () => {
+    const { registry, report } = mergeSources([
+      {
+        origin: "laws-of-the-game",
+        sources: [src("src-r", "https://example.org/r", { effective_date: "2026-07-01" })],
+      },
+      {
+        origin: "pitch-geometry",
+        sources: [src("src-r", "https://example.org/r", { effective_date: "2026-07-01" })],
+      },
+    ]);
+    const e = registry[0];
+    expect(e?.effective_date).toBe("2026-07-01");
+    const keys = Object.keys(e ?? {});
+    expect(keys[keys.indexOf("as_of") + 1]).toBe("effective_date");
+    expect(report.conflicts.filter((c) => c.field === "effective_date")).toEqual([]);
+  });
+
+  it("reports a disagreeing or half-present effective_date and keeps the first-seen value", () => {
+    const { registry, report } = mergeSources([
+      {
+        origin: "seed",
+        sources: [src("src-r", "https://example.org/r", { effective_date: "2026-07-01" })],
+      },
+      {
+        origin: "laws",
+        sources: [src("src-r", "https://example.org/r", { effective_date: "2025-07-01" })],
+      },
+      { origin: "pitch", sources: [src("src-r", "https://example.org/r")] },
+    ]);
+    expect(registry[0]?.effective_date).toBe("2026-07-01");
+    const c = report.conflicts.find((x) => x.field === "effective_date");
+    expect(c?.values.map((v) => v.value)).toEqual(["2026-07-01", "2025-07-01", "undefined"]);
+  });
+
+  it("writes no effective_date when no member has one", () => {
+    const { registry, report } = mergeSources([
+      { origin: "seed", sources: [src("src-r", "https://example.org/r")] },
+      { origin: "laws", sources: [src("src-r", "https://example.org/r")] },
+    ]);
+    expect(registry[0] && "effective_date" in registry[0]).toBe(false);
+    expect(report.conflicts).toEqual([]);
+  });
+
   it("renames a clashing excerpt id and records an alias only for a different source id", () => {
     const ex = (sha256: string, paraphrase: string) => ({
       id: "edition",

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/quiz-ref/lesson.json:48 quiz-ref: Step “lock-in-recall” asks quiz item “q-missing”, which is not in quiz[]. Add the item or fix the id.

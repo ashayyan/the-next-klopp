@@ -1,8 +1,12 @@
+import type { ReactNode } from "react";
+
 export interface StatFigure {
   /** The number as shown, already formatted ("18.4"). */
   value: string;
   unit?: string;
   label: string;
+  /** Shown in place of `label` (a lesson `<Stat>` caption with its source chip); `label` stays the key. */
+  caption?: ReactNode;
   /** loading shows "…"; missing shows "—" and the `reason` line. */
   status?: "loading" | "missing";
   /** Why the number is missing, for example "No tracking data for this match". */
@@ -43,7 +47,9 @@ export function StatCard({
           key={f.label}
           className={`flex min-w-0 items-baseline gap-2${f.status === "missing" ? " flex-wrap gap-y-0" : ""}`}
         >
-          <dt className={`order-2 text-label ${labelClassName ?? "text-ink-muted"}`}>{f.label}</dt>
+          <dt className={`order-2 text-label ${labelClassName ?? "text-ink-muted"}`}>
+            {f.caption ?? f.label}
+          </dt>
           <dd
             data-stat-figure
             data-status={f.status}

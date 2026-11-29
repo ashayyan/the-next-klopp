@@ -1,0 +1,1 @@
+content/_fixtures/invalid/loop-stage--backwards/lesson.mdx:25 loop-stage: Step “see-the-line” (stage “see”) comes after a “predict” step, and stages never go back. Move the step earlier or change its stage.

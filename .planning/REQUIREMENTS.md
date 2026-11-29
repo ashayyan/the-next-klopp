@@ -50,18 +50,18 @@
 ### Platform and App Shell
 
 - [x] **PLAT-01**: The app runs on Windows localhost with one documented command, on a fixed port
-- [ ] **PLAT-02**: The app shell has a home screen with one obvious next action, navigation by track/chapter, and a "What's new" changelog page
-- [ ] **PLAT-03**: The app is deployed to the learner's Vercel account with Deployment Protection scope "All Deployments"; a smoke script proves production and preview URLs are not public
-- [ ] **PLAT-04**: The deployed bundle contains no licensed raw data (deny-manifest check)
+- [x] **PLAT-02**: The app shell has a home screen with one obvious next action, navigation by track/chapter, and a "What's new" changelog page
+- [x] **PLAT-03**: The app is deployed to the learner's Vercel account with Deployment Protection scope "All Deployments"; a smoke script proves production and preview URLs are not public
+- [x] **PLAT-04**: The deployed bundle contains no licensed raw data (deny-manifest check)
 
 ### Content Engine
 
-- [ ] **CONT-01**: Each lesson is an MDX file plus a JSON spec (steps, components, data refs, quiz items, sources, prerequisites, role tags, duration, effort)
-- [ ] **CONT-02**: A validator blocks shipping when a screen exceeds 60 words, Lesson Loop stages are missing or out of order, citations don't resolve to the source registry, prerequisites form a cycle, data refs are missing, or prose contains bare unsourced numbers
-- [ ] **CONT-03**: An interaction registry gives every interaction a props schema, an accessibility fallback and a test oracle
-- [ ] **CONT-04**: A generic Playwright walker completes every shipped lesson end-to-end with no per-lesson test code
-- [ ] **CONT-05**: `<Fact>`, `<Rule>`, `<Stat>` and `<Contested>` components bind claims to registry entries or pipeline outputs; regulations show effective date and as-of date
-- [ ] **CONT-06**: Shipped lesson, step and item IDs and data artifact versions are frozen; changes are additive
+- [x] **CONT-01**: Each lesson is an MDX file plus a JSON spec (steps, components, data refs, quiz items, sources, prerequisites, role tags, duration, effort)
+- [x] **CONT-02**: A validator blocks shipping when a screen exceeds 60 words, Lesson Loop stages are missing or out of order, citations don't resolve to the source registry, prerequisites form a cycle, data refs are missing, or prose contains bare unsourced numbers
+- [x] **CONT-03**: An interaction registry gives every interaction a props schema, an accessibility fallback and a test oracle
+- [x] **CONT-04**: A generic Playwright walker completes every shipped lesson end-to-end with no per-lesson test code
+- [x] **CONT-05**: `<Fact>`, `<Rule>`, `<Stat>` and `<Contested>` components bind claims to registry entries or pipeline outputs; regulations show effective date and as-of date
+- [x] **CONT-06**: Shipped lesson, step and item IDs and data artifact versions are frozen; changes are additive
 
 ### Lesson Experience
 
@@ -113,11 +113,11 @@
 
 ### Quality Gates
 
-- [ ] **QA-01**: A separate verifier sub-agent, which did not write the lesson, checks every factual claim against fetched source text (Opus for metrics, regulations, finance)
+- [x] **QA-01**: A separate verifier sub-agent, which did not write the lesson, checks every factual claim against fetched source text (Opus for metrics, regulations, finance)
 - [x] **QA-02**: Every lesson passes a taste-skill screenshot review at 3 widths and follows DESIGN.md
-- [ ] **QA-03**: Every lesson passes accessibility checks (axe, keyboard, reduced motion, contrast) and the performance budget
-- [ ] **QA-04**: Every lesson is tagged with the roles and competencies it serves; role coverage is reported at each milestone
-- [ ] **QA-05**: E2E tests for every shipped lesson pass before merging; shipped chapters never break
+- [x] **QA-03**: Every lesson passes accessibility checks (axe, keyboard, reduced motion, contrast) and the performance budget
+- [x] **QA-04**: Every lesson is tagged with the roles and competencies it serves; role coverage is reported at each milestone
+- [x] **QA-05**: E2E tests for every shipped lesson pass before merging; shipped chapters never break
 
 ## v2 Requirements
 
@@ -190,19 +190,19 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | DSGN-03 | Phase 4 | Complete |
 | DSGN-04 | Phase 4 | Complete |
 | QA-02 | Phase 4 | Complete |
-| CONT-01 | Phase 5 | Pending |
-| CONT-02 | Phase 5 | Pending |
-| CONT-03 | Phase 5 | Pending |
-| CONT-04 | Phase 5 | Pending |
-| CONT-05 | Phase 5 | Pending |
-| CONT-06 | Phase 5 | Pending |
-| PLAT-02 | Phase 5 | Pending |
-| PLAT-03 | Phase 5 | Pending |
-| PLAT-04 | Phase 5 | Pending |
-| QA-01 | Phase 5 | Pending |
-| QA-03 | Phase 5 | Pending |
-| QA-04 | Phase 5 | Pending |
-| QA-05 | Phase 5 | Pending |
+| CONT-01 | Phase 5 | Complete |
+| CONT-02 | Phase 5 | Complete |
+| CONT-03 | Phase 5 | Complete |
+| CONT-04 | Phase 5 | Complete |
+| CONT-05 | Phase 5 | Complete |
+| CONT-06 | Phase 5 | Complete |
+| PLAT-02 | Phase 5 | Complete |
+| PLAT-03 | Phase 5 | Complete |
+| PLAT-04 | Phase 5 | Complete |
+| QA-01 | Phase 5 | Complete |
+| QA-03 | Phase 5 | Complete |
+| QA-04 | Phase 5 | Complete |
+| QA-05 | Phase 5 | Complete |
 | LRN-01 | Phase 6 | Pending |
 | LRN-02 | Phase 6 | Pending |
 | LRN-03 | Phase 6 | Pending |

@@ -1,0 +1,85 @@
+// The interaction registry (CONT-03, 05-UI-SPEC "Registered interactions"): one entry per id with
+// its Zod props schema (from the pure schemas.ts), a lazy component, a fallback for the "Text
+// version" switch ("same" when the main component is already keyboard and screen-reader complete,
+// so no switch is shown) and the path of its walker oracle. registry.test.ts fails when an entry
+// lacks any of them. Lesson files name an interaction by id and never import it.
+import { type ComponentType, type LazyExoticComponent, lazy } from "react";
+import type { z } from "zod";
+import {
+  converterProbeProps,
+  dragPlayerProps,
+  orderSequenceProps,
+  predictThenRevealProps,
+  quizChoiceProps,
+  scenePlaybackProps,
+} from "./schemas.ts";
+import type { InteractionComponentProps } from "./types.ts";
+
+/** A lazily loaded interaction; its props are checked by the entry's schema before it renders. */
+export type LazyInteraction = LazyExoticComponent<ComponentType<InteractionComponentProps<never>>>;
+
+export interface InteractionEntry {
+  id: string;
+  props: z.ZodType;
+  component: LazyInteraction;
+  /** The text version, or "same" when the main component needs none. */
+  fallback: LazyInteraction | "same";
+  /** Repo-relative path of the oracle module, which exports `complete` and `assertDone`. */
+  oracle: string;
+}
+
+function lazyInteraction<P>(
+  load: () => Promise<{ default: ComponentType<InteractionComponentProps<P>> }>,
+): LazyInteraction {
+  return lazy(load) as unknown as LazyInteraction;
+}
+
+export const INTERACTIONS: readonly InteractionEntry[] = [
+  {
+    id: "quiz-choice",
+    props: quizChoiceProps,
+    component: lazyInteraction(() => import("./quiz-choice/QuizChoice.tsx")),
+    fallback: "same",
+    oracle: "tests/oracles/quiz-choice.ts",
+  },
+  {
+    id: "predict-then-reveal",
+    props: predictThenRevealProps,
+    component: lazyInteraction(() => import("./predict-then-reveal/PredictThenReveal.tsx")),
+    fallback: lazyInteraction(() => import("./predict-then-reveal/PredictFallback.tsx")),
+    oracle: "tests/oracles/predict-then-reveal.ts",
+  },
+  {
+    id: "order-sequence",
+    props: orderSequenceProps,
+    component: lazyInteraction(() => import("./order-sequence/OrderSequence.tsx")),
+    fallback: lazyInteraction(() => import("./order-sequence/OrderFallback.tsx")),
+    oracle: "tests/oracles/order-sequence.ts",
+  },
+  {
+    id: "scene-playback",
+    props: scenePlaybackProps,
+    component: lazyInteraction(() => import("./scene-playback/ScenePlayback.tsx")),
+    fallback: lazyInteraction(() => import("./scene-playback/SceneEventList.tsx")),
+    oracle: "tests/oracles/scene-playback.ts",
+  },
+  {
+    id: "drag-player",
+    props: dragPlayerProps,
+    component: lazyInteraction(() => import("./drag-player/DragPlayer.tsx")),
+    fallback: lazyInteraction(() => import("./drag-player/DragTable.tsx")),
+    oracle: "tests/oracles/drag-player.ts",
+  },
+  {
+    id: "converter-probe",
+    props: converterProbeProps,
+    component: lazyInteraction(() => import("./converter-probe/ConverterProbeInteraction.tsx")),
+    // Already inputs: the main component is its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/converter-probe.ts",
+  },
+];
+
+export function findInteraction(id: string): InteractionEntry | undefined {
+  return INTERACTIONS.find((entry) => entry.id === id);
+}

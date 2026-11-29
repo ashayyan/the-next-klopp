@@ -1,0 +1,1 @@
+content/_fixtures/invalid/heading-words/lesson.mdx:9 heading-words: Step “see-the-line” has a 9-word heading; the limit is 8. Shorten the heading.

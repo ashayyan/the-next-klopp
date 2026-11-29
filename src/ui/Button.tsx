@@ -45,7 +45,7 @@ export const CONTROL_BASE =
 const VARIANTS: Record<ButtonVariant, string> = {
   // Accent fill: reserved for the one primary action per screen (04-UI-SPEC "Accent reserved for").
   primary:
-    "rounded-md border-2 border-transparent bg-accent font-semibold px-6 text-accent-ink hov:opacity-90 act:translate-y-px",
+    "rounded-md border-2 border-transparent bg-accent font-semibold px-6 text-accent-ink hov:bg-accent-strong act:translate-y-px",
   quiet:
     "rounded-md border border-control-border bg-transparent px-4 font-semibold text-ink hov:bg-surface-panel act:translate-y-px",
   icon: "size-11 rounded-md border border-control-border bg-transparent text-ink hov:bg-surface-panel act:translate-y-px",

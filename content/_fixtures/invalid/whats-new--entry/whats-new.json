@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "date": "2026-11-28",
+      "title": "A new lesson",
+      "summary": "One lesson on what makes a goal count.",
+      "lessonIds": ["fx-invalid-not-a-lesson"]
+    }
+  ]
+}

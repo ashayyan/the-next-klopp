@@ -39,6 +39,13 @@ export const CONTRAST_ROWS = [
     bg: "accent",
     min: 4.5,
   },
+  {
+    id: "accent-ink-accent-strong",
+    label: "accent-ink / accent hover",
+    fg: "accent-ink",
+    bg: "accent-strong",
+    min: 4.5,
+  },
   { id: "focus-page", label: "focus ring / page", fg: "focus-ring", bg: "surface-page", min: 3 },
   {
     id: "border-page",

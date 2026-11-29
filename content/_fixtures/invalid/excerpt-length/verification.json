@@ -1,0 +1,21 @@
+{
+  "lessonId": "fx-invalid-excerpt-length",
+  "lessonVersion": 1,
+  "contentSha256": "629f331429c3f9694af5306ed5b53c261428c2e9b8ad1333c78e8d7182215f73",
+  "author": "gsd-executor/phase-05-fixture",
+  "verifier": "gsd-verifier/phase-05-fixture",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-28T12:00:00Z",
+  "claims": [
+    {
+      "claimId": "do-the-check/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-28T12:00:00Z",
+      "excerptSha256": "f413f12fdee3cf7bfa872dde7026c0efa9502a12d099c9fd267f26063b7b6ac3",
+      "excerpt": "A goal counts only when the whole of the ball has passed over the goal line, between the two goalposts and under the crossbar, and the team scoring it has committed no offence.",
+      "excerptId": "goal-scored",
+      "verdict": "supported"
+    }
+  ]
+}

@@ -9,6 +9,10 @@ import { join } from "node:path";
 import { loadTokens } from "../design/build-tokens.ts";
 import { composite, contrast, parseCssColor, toHex } from "../design/lib/color.ts";
 import { DIRECTION_DIR, SYSTEM_INPUT, type TokenDocument } from "../design/tokens.ts";
+import { countWords } from "../lib/words.ts";
+
+// One word counter for the review and the content validator (scripts/lib/words.ts).
+export { countWords };
 
 /** The review cannot run (no server, no browser, no taste skill): the CLI exits 2. */
 export class ReviewUnavailableError extends Error {}
@@ -37,10 +41,12 @@ export interface ReviewArgs {
   theme: Theme | "both";
   port: number | null;
   states: string[];
+  /** Review the fixtures build (`dist-walker`), the only build that holds the test lessons. */
+  fixtures: boolean;
 }
 
 const UNKNOWN_OPTION = (flag: string) =>
-  `Unknown option ${flag}. Use --widths, --theme, --port or --states.`;
+  `Unknown option ${flag}. Use --widths, --theme, --port, --states or --fixtures.`;
 export const ROUTE_ERROR =
   'Route must start with "/" and contain no "..", spaces, backslash or scheme.';
 
@@ -90,12 +96,17 @@ export function parseArgs(argv: readonly string[]): ReviewArgs | { error: string
     theme: "both",
     port: null,
     states: [],
+    fixtures: false,
   };
   const positional: string[] = [];
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i] as string;
     if (!a.startsWith("--")) {
       positional.push(a);
+      continue;
+    }
+    if (a === "--fixtures") {
+      out.fixtures = true;
       continue;
     }
     const [flag, inline] = a.includes("=")
@@ -510,10 +521,6 @@ export interface StepProbe {
   selector: string;
   text: string;
   box: Box;
-}
-
-export function countWords(text: string): number {
-  return text.split(/\s+/).filter((w) => w !== "").length;
 }
 
 export function evalStepWords(steps: readonly StepProbe[]): Outcome {

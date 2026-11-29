@@ -1,0 +1,2 @@
+content/_fixtures/invalid/shippable--claims/lesson.mdx:45 shippable: Lesson “fx-invalid-shippable-claims” is marked shippable but has an unverified claim “do-the-check/fact-1”. Run the verifier sub-agent, then validate again.
+content/_fixtures/invalid/shippable--claims/verification.json:11 shippable: Lesson “fx-invalid-shippable-claims” is marked shippable but has a stale claim “do-the-check/fact-2” in verification.json. Re-verify, then validate again.

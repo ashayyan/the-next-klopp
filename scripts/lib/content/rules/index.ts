@@ -1,0 +1,143 @@
+// The rule contract of the content validator (CONT-02). Every rule is a pure function from one
+// lesson plus the shared context to a list of issues; nothing throws, nothing reads files.
+// Later plans append rules to RULES only: the generic fixture test (rules.test.ts) picks up a new
+// `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
+import type { Root } from "mdast";
+import type { ZodType } from "zod";
+import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
+import type { DenyManifest } from "../../globs.ts";
+import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
+import type { StepInfo } from "../steps.ts";
+import { claimsRules } from "./claims.ts";
+import { dataRules } from "./data.ts";
+import { idsRules } from "./ids.ts";
+import { interactionsRules } from "./interactions.ts";
+import { loopRules } from "./loop.ts";
+import { numbersRules } from "./numbers.ts";
+import { prereqRules } from "./prereq.ts";
+import { safetyRules } from "./safety.ts";
+import { shippableRules } from "./shippable.ts";
+import { structureRules } from "./structure.ts";
+import { templateRules } from "./template.ts";
+import { whatsNewRules } from "./whats-new.ts";
+import { wordsRules } from "./words.ts";
+
+export interface Issue {
+  /** Repo-relative path with forward slashes. */
+  file: string;
+  line: number;
+  ruleId: string;
+  message: string;
+}
+
+export interface ParseError {
+  line: number;
+  reason: string;
+}
+
+export interface LessonInput {
+  /** Repo-relative lesson folder, forward slashes, e.g. `content/_fixtures/fx-a-goal-in-ten-actions`. */
+  dir: string;
+  specPath: string;
+  mdxPath: string;
+  specText: string;
+  mdxText: string;
+  /** The schema-valid spec, or `null` when lesson.json is not valid JSON or breaks spec v1. */
+  spec: LessonSpec | null;
+  tree: Root;
+  /** Set when lesson.mdx is missing or is not valid MDX; `tree` is then empty. */
+  parseError: ParseError | null;
+  steps: StepInfo[];
+  fixture: boolean;
+}
+
+/** A lesson's verification.json (QA-01): `record` is `null` when the file is not valid JSON or breaks the schema. */
+export interface VerificationFile {
+  /** Repo-relative path, forward slashes. */
+  file: string;
+  text: string;
+  record: VerificationRecord | null;
+}
+
+/** content/whats-new.json (PLAT-02): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface WhatsNewInput {
+  file: string;
+  text: string;
+  data: WhatsNew | null;
+}
+
+export interface RuleContext {
+  lessons: LessonInput[];
+  registry: RegistryEntryLike[];
+  aliases: AliasesLike;
+  /** public/data/catalog.json, or `null` when absent. */
+  catalog: unknown;
+  /** research/roles.json and research/competencies.json (arrays of `{ id, … }`). */
+  roles: unknown[];
+  competencies: unknown[];
+  conceptMap: ConceptMapLike;
+  denyManifest: DenyManifest | null;
+  /** Interaction registry props schemas, keyed by id (src/interactions/schemas.ts INTERACTION_PROPS). */
+  interactions: Readonly<Record<string, ZodType>>;
+  /**
+   * Parsed manifest.json of every published dataset version the catalog lists, keyed
+   * `<dataset>/<version>` (public/data/<dataset>/<version>/manifest.json; absent file, no key).
+   */
+  publishedManifests: Record<string, unknown>;
+  /**
+   * Parsed manifest.json of every local-only dataset version on disk (ADR 0008), keyed
+   * `<dataset>/<version>` (data/<dataset>/<version>/manifest.json, git-ignored, never shipped).
+   */
+  localManifests: Record<string, unknown>;
+  /** verification.json per lesson folder (`LessonInput.dir`); `null` or no key when the folder has none. */
+  verification: Map<string, VerificationFile | null>;
+  /** content/whats-new.json, or `null` when absent. */
+  whatsNew: WhatsNewInput | null;
+}
+
+export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
+
+export interface RuleEntry {
+  id: string;
+  run: Rule;
+  /** A check of the shared inputs, run once per validation whatever the lessons (IN-04). */
+  runOnce?: (ctx: RuleContext) => Issue[];
+}
+
+export const RULES: readonly RuleEntry[] = [
+  ...structureRules,
+  ...safetyRules,
+  ...wordsRules,
+  ...loopRules,
+  ...idsRules,
+  ...prereqRules,
+  ...templateRules,
+  ...shippableRules,
+  ...whatsNewRules,
+  ...claimsRules,
+  ...dataRules,
+  ...numbersRules,
+  ...interactionsRules,
+];
+
+export function compareIssues(a: Issue, b: Issue): number {
+  if (a.file !== b.file) return a.file < b.file ? -1 : 1;
+  if (a.line !== b.line) return a.line - b.line;
+  if (a.ruleId !== b.ruleId) return a.ruleId < b.ruleId ? -1 : 1;
+  return a.message < b.message ? -1 : a.message > b.message ? 1 : 0;
+}
+
+/** Every rule over every lesson, plus each rule's once-per-run check, sorted by file, line and rule id. */
+export function runRules(ctx: RuleContext, rules: readonly RuleEntry[] = RULES): Issue[] {
+  const issues: Issue[] = [];
+  for (const rule of rules) if (rule.runOnce) issues.push(...rule.runOnce(ctx));
+  for (const lesson of ctx.lessons) {
+    for (const rule of rules) issues.push(...rule.run(lesson, ctx));
+  }
+  return issues.sort(compareIssues);
+}
+
+/** One output line: `<file>:<line> <rule-id>: <message>`. */
+export function formatIssue(issue: Issue): string {
+  return `${issue.file}:${issue.line} ${issue.ruleId}: ${issue.message}`;
+}

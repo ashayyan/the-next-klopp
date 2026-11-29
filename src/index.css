@@ -51,6 +51,17 @@ body {
 @custom-variant fv (&:is(:focus-visible, [data-state~="focus-visible"]));
 @custom-variant act (&:is(:active, [data-state~="pressed"]));
 
+/* The reveal marker on the pitch draws in over --duration-draw (05-UI-SPEC "Motion"); used as
+   animate-[draw-in_var(--duration-draw)_var(--ease-ui)_both]. Instant under reduced motion below. */
+@keyframes draw-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Reduced motion: every UI transition and animation takes 0 ms (03-UI-SPEC Playback contract). */
 @media (prefers-reduced-motion: reduce) {
   *,

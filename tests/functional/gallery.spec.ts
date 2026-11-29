@@ -258,7 +258,7 @@ test.describe("pitch and interactions", () => {
     await expect(page.locator('[data-ready="1"]')).toBeAttached();
     await expect(
       page.locator('[data-gallery-state="converter-probe/idle"] [data-readout="probe"]'),
-    ).toHaveText("Enter provider coordinates to convert");
+    ).toHaveText("Type an x and a y to see the point in metres.");
     await expect(
       page.locator('[data-gallery-state="converter-probe/valid"] [data-readout="probe"]'),
     ).toContainText("Canonical x");

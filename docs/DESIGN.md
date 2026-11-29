@@ -90,6 +90,7 @@ This section covers brief section 9.3 (colour, typography, spacing, grid, radius
 | Raised: popover, dialog, table header | `--surface-raised` | `#243241` | `#FFFFFF` |
 | Accent (about 10 %, reserved list only) | `--accent` | `#6FD0AE` (chalk mint) | `#0A7558` |
 | Text on accent | `--accent-ink` | `#0E151D` | `#FFFFFF` |
+| Accent under the pointer (primary button hover) | `--accent-strong` | `#9BE0C7` (one step lighter) | `#075E47` (one step darker) |
 | Text | `--ink` | `#E8EDF1` | `#111922` |
 | Muted text | `--ink-muted` | `#9CA8B4` | `#4C5967` |
 | Control border | `--control-border` | `#6A7B8B` | `#6B7987` |
@@ -100,7 +101,7 @@ This section covers brief section 9.3 (colour, typography, spacing, grid, radius
 
 **Accent is reserved for these, and nothing else:**
 
-1. The one primary button per screen ("Continue to Predict"), as a fill.
+1. The one primary button per screen ("Continue to Predict"), as a fill. Under the pointer the fill becomes `--accent-strong`, a solid tone step, never an opacity blend with the page (a blend drops the button text below 4.5:1).
 2. The current step marker in the Lesson Loop step rail.
 3. The selected option of a segmented control and the checked state of a switch, checkbox or radio.
 4. Playback: the Play, Pause and Replay button fill, the scrubber's filled track and thumb.
@@ -158,10 +159,10 @@ The pitch is one flat fill: no grass stripes, no gradient, no texture and no sha
 | floodlit dark | 24.4 protan / 27.4 | 9.1 deutan / 18.6 | 12.7 | PASS |
 | floodlit light | 21.9 protan / 31.2 | 11.0 deutan / 18.7 | 13.5 | PASS |
 
-| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill |
-|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| floodlit dark | 15.6 | 12.7 | 7.6 | 6.2 | 9.9 | 9.9 | 4.2 | 3.4 | 7.4 | 1.23 | 4.1 | 4.6 | 5.0 | 4.8 | 5.8 | 11.1 | 15.6 |
-| floodlit light | 16.2 | 13.3 | 6.6 | 5.4 | 5.7 | 5.2 | 4.1 | 3.3 | 6.0 | 1.22 | 3.9 | 3.5 | 4.4 | 3.3 | 5.2 | 17.7 | 17.7 |
+| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | accent-ink / accent hover | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill |
+|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| floodlit dark | 15.6 | 12.7 | 7.6 | 6.2 | 9.9 | 12.1 | 9.9 | 4.2 | 3.4 | 7.4 | 1.23 | 4.1 | 4.6 | 5.0 | 4.8 | 5.8 | 11.1 | 15.6 |
+| floodlit light | 16.2 | 13.3 | 6.6 | 5.4 | 5.7 | 7.8 | 5.2 | 4.1 | 3.3 | 6.0 | 1.22 | 3.9 | 3.5 | 4.4 | 3.3 | 5.2 | 17.7 | 17.7 |
 <!-- palette:end -->
 
 Rules that follow from these numbers: accent is never text (the light accent on a panel is 4.3:1, under 4.5:1); text sits on page, panel or raised surfaces only; panel against page is at least 1.2:1 so the tone step is visible without a border.
@@ -287,6 +288,10 @@ The format is DTCG-style, not strict DTCG 2025.10, in two ways: a colour `$value
         "$type": "color",
         "$value": "#FFFFFF"
       },
+      "accent-strong": {
+        "$type": "color",
+        "$value": "#075E47"
+      },
       "ink": {
         "$type": "color",
         "$value": "#111922"
@@ -336,6 +341,10 @@ The format is DTCG-style, not strict DTCG 2025.10, in two ways: a colour `$value
       "accent-ink": {
         "$type": "color",
         "$value": "#0E151D"
+      },
+      "accent-strong": {
+        "$type": "color",
+        "$value": "#9BE0C7"
       },
       "ink": {
         "$type": "color",
@@ -947,6 +956,7 @@ The headless parts (dialog, popover, tooltip, tabs, switch, slider, toggle group
 
 These rules hold for every entry below:
 
+- From Phase 6 on, every moving visual follows the Inkworks method (ADR 0012): one driver value, step and scrub and slow motion, honest phases, one meaning per colour, numbered callouts that never pile up, show the inside, real behaviour with flagged rounding, 3D only where needed. The floodlit look and these tokens stay.
 - Each component is registered with a props schema, an accessibility fallback and a test oracle before a lesson may use it (Phase 5).
 - Anything drawn on a pitch uses the Pitch Standard (section 4) and its legend.
 - Anything that moves runs on the scene clock and never moves before the learner presses Play.
@@ -1522,7 +1532,7 @@ Shared rules for every template:
 
 ## 7. Data-viz standards
 
-This section covers brief section 9.7 (chart choice, axis and label rules, annotation style and uncertainty display). Charts follow the same rules as the pitch: one idea, labels next to the marks, nothing that relies on colour alone.
+This section covers brief section 9.7 (chart choice, axis and label rules, annotation style and uncertainty display). Charts follow the same rules as the pitch: one idea, labels next to the marks, nothing that relies on colour alone. A chart beside a moving visual shares its driver value and its phase colours, and scrubbing either one moves both (ADR 0012).
 
 ### Form choice
 
@@ -1589,9 +1599,10 @@ This section covers brief section 9.8 (how every screen is reviewed: screenshots
 
 ### The review command
 
-`npm run review:screens -- <route> [--widths 375,768,1440] [--theme light|dark|both] [--port <n>] [--states <query,query>]`
+`npm run review:screens -- <route> [--widths 375,768,1440] [--theme light|dark|both] [--port <n>] [--states <query,query>] [--fixtures]`
 
 - **Server.** Routes under `/dev/` are reviewed on the Vite dev server (they are compiled out of the study build); every other route on `vite preview`. If no server answers, the command starts one and stops it afterwards.
+- **`--fixtures`** reviews the fixtures build (`dist-walker`, port 4175), the only build that holds the test lessons. The step word count skips `[data-claim-meta]`, `pre` and `code`.
 - **Capture.** Chromium (installed Chrome, then Edge, then the bundled Chromium), full page, at each width (heights 812, 1024 and 900), each theme and each `--states` query. At 375 px it also captures deuteranopia and achromatopsia emulations.
 - **Output.** `test-results/review/<route-slug>/` holds `report.json`, `report.md` (its first line is `REVIEW: PASS …` or `REVIEW: FAIL …`) and the screenshots. Nothing in it is committed.
 - **Exit codes.** `0` pass (warnings allowed), `1` at least one FAIL, `2` the review could not run (no server, no browser, or the taste skill missing).
@@ -1667,7 +1678,13 @@ The machine verdict is necessary, not sufficient. For a lesson screen, QA-02 nee
 |--------|-------|------------|
 | Fonts | 200 KB of WOFF2 in total (floodlit: 121 KB) | `npm run fonts -- --check` |
 | Initial route JavaScript | 180 KB gzip, with lazy labs (DuckDB, Pyodide) excluded | the build report, and the walker from Phase 5 |
+| Lesson route JavaScript | 300 KB gzip: every `.js` file a `/learn/:id` cold load fetches until screen 1 is interactive | the walker (gzip of the loaded files in `dist-walker/`) |
+| Lesson MDX chunk | 20 KB gzip for one lesson | the walker (`dist-walker/.vite/manifest.json`) |
+| Interaction chunk | 60 KB gzip for one interaction, own code, shared vendor excluded | the walker (same manifest) |
+| Largest contentful paint | 2,500 ms on a `/learn/:id` cold load, median of 3 | the walker |
+| Long-task total | 200 ms: the sum of (duration minus 50 ms) over long tasks, median of 3 | the walker |
 | Layout shift | CLS below 0.1 (fonts preloaded, `font-display: swap`, pitch height fixed by its aspect ratio) | the walker from Phase 5 |
+| Interaction latency | 200 ms for the slowest input event in the pointer pass; warn only in Phase 5, fail from Phase 7 | the walker |
 | Pitch playback | 60 fps: mean frame work at most 6 ms, p95 frame interval at most 20 ms | `npm run check:pitch` |
 
 ### Visual baselines

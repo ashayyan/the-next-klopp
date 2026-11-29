@@ -6,6 +6,8 @@ Date: 2026-11-27
 
 Accepted
 
+Status note (2026-11-28): the repository is public since 2026-11-28 by the learner's choice; branch protection and this decision are unchanged.
+
 ## Context
 
 - The repo `ashayyan/the-next-klopp` is private. Making it public is out of the question (brief rule 3).

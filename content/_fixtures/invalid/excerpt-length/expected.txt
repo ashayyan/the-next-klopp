@@ -1,0 +1,1 @@
+content/_fixtures/invalid/excerpt-length/verification.json:11 excerpt-length: The excerpt for “do-the-check/fact-1” has 33 words; the limit is 25. Shorten the paraphrase in verification.json.

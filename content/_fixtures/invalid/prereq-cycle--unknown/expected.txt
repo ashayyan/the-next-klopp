@@ -1,0 +1,1 @@
+content/_fixtures/invalid/prereq-cycle--unknown/lesson.json:8 prereq-cycle: Prerequisite “no-such-lesson” is not a lesson. Fix the id or remove it.

@@ -6,10 +6,11 @@ import city from "../../routes/dev-directions/scenes/city-2022-23-shapes.json";
 import board from "../../scene/fixtures/board.json";
 import type { Scene } from "../../scene/schema.ts";
 import { parseScene } from "../../scene/validate.ts";
+import { fitLabel } from "../glyphs/glyphSize.ts";
 import { GLYPH_IDS, glyph } from "../glyphs/registry.ts";
 import { SceneLayer } from "../glyphs/SceneLayer.tsx";
 import { Pitch } from "../Pitch.tsx";
-import { describeDiscText, discTextKinds, glyphIdsForScene } from "./glyphIds.ts";
+import { describeDiscText, discTextKinds, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
 import { Legend } from "./Legend.tsx";
 
 function load(raw: unknown): Scene {
@@ -130,5 +131,81 @@ describe("the legend names what the discs show (DESIGN.md section 4)", () => {
       "Filled disc with shirt number.",
     );
     expect(legend(mixed)).not.toContain("{disc-text}");
+  });
+});
+
+describe("the legend swatch shows the disc text the scene draws (DESIGN.md section 4)", () => {
+  const swatchText = (markup: string, id: string) => {
+    const entry = new RegExp(`data-legend-entry="${id}".*?<text[^>]*>([^<]*)</text>`, "s").exec(
+      markup,
+    );
+    return entry?.[1];
+  };
+  const legend = (scene: Scene | null) =>
+    renderToStaticMarkup(<Legend scene={scene} density={false} />);
+
+  it("draws initials when the Wyscout goal labels discs with initials, never the default 7", () => {
+    const scene = load(wyscout);
+    const text = sampleDiscText(scene, "player-a");
+    expect(text).toMatch(/^[A-Z]{2}$/);
+    expect(swatchText(legend(scene), "player-a")).toBe(text);
+    expect(swatchText(legend(scene), "player-a")).not.toBe("7");
+  });
+
+  it("draws a position code for the City shapes", () => {
+    const scene = load(city);
+    expect(swatchText(legend(scene), "player-a")).toBe(sampleDiscText(scene, "player-a"));
+    expect(sampleDiscText(scene, "player-a")).not.toMatch(/^[0-9]+$/);
+  });
+
+  it("draws the shirt number when discs are numbered", () => {
+    expect(sampleDiscText(boardScene, "player-a")).toMatch(/^[0-9]+$/);
+    expect(swatchText(legend(boardScene), "player-a")).toBe(sampleDiscText(boardScene, "player-a"));
+  });
+
+  it("draws an empty disc when the scene discs carry no text, and keeps defaults with no scene", () => {
+    const bare = load({
+      ...structuredClone(board),
+      entities: [{ id: "home-2", type: "player", team: "home" }],
+      frames: [{ t: 0, positions: { "home-2": { x: 20, y: 30 } } }],
+      events: [],
+      annotations: [],
+    });
+    expect(sampleDiscText(bare, "player-a")).toBeNull();
+    const markup = legend(bare);
+    expect(markup).toContain(`data-legend-entry="player-a"`);
+    expect(markup).not.toContain("<text");
+    expect(sampleDiscText(null, "player-a")).toBeUndefined();
+    expect(sampleDiscText(boardScene, "pass")).toBeUndefined();
+  });
+});
+
+describe("team labels are never redundant", () => {
+  it("drops the team suffix when the team is only called Team A or Team B", () => {
+    const generic = load({
+      ...structuredClone(board),
+      teams: board.teams.map((t) => ({ ...t, name: t.side === "a" ? "Team A" : "Team B" })),
+    });
+    const markup = renderToStaticMarkup(<Legend scene={generic} density={false} />);
+    expect(markup).toContain(">Team A player<");
+    expect(markup).toContain(">Team B player<");
+    expect(markup).not.toContain("Team A player — Team A");
+    expect(markup).not.toContain("Team B player — Team B");
+    // The goalkeeper label still says whose keeper it is.
+    expect(markup).toContain("Goalkeeper — Team A");
+  });
+});
+
+describe("player swatches draw the pitch's smallest disc", () => {
+  it("is 22 px in a 32 x 26 frame, so a two-letter label is condensed, not squeezed", () => {
+    const scene = load(wyscout);
+    const markup = renderToStaticMarkup(<Legend scene={scene} density={false} />);
+    const entry =
+      /data-legend-entry="player-a".*?<svg([^>]*)>.*?<circle([^>]*)>.*?<text([^>]*)>/s.exec(markup);
+    expect(entry?.[1]).toContain('height="26"');
+    expect(entry?.[2]).toContain('r="11"');
+    // Condensed width only: no textLength squeeze, as on a 22 px pitch disc.
+    expect(entry?.[3]).not.toContain("textLength");
+    expect(fitLabel("CB", 22, 3)).toEqual({ stretch: "75%" });
   });
 });

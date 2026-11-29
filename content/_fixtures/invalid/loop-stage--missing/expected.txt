@@ -1,0 +1,1 @@
+content/_fixtures/invalid/loop-stage--missing/lesson.json:1 loop-stage: Stage “reveal” is missing. Add a step with stage “reveal”; stages run hook, see, touch, predict, reveal, do, lock-in, connect.

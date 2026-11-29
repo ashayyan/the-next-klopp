@@ -1,0 +1,1 @@
+content/_fixtures/invalid/source-unlisted/lesson.mdx:45 source-unlisted: Source “src-ifab-laws-2026-27” is cited in step “do-the-check” but missing from sources[] in lesson.json. Add it there.

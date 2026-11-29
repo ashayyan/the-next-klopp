@@ -1,0 +1,29 @@
+{
+  "lessonId": "fx-invalid-shippable-binding",
+  "lessonVersion": 1,
+  "contentSha256": "1ad8b62ebcb09f39ddf2f80f9b8ecd352b8dcb75832669d59bcfefb503e30d4c",
+  "author": "gsd-executor/phase-05-fixture",
+  "verifier": "gsd-verifier/phase-05-fixture",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-28T12:00:00Z",
+  "claims": [
+    {
+      "claimId": "do-the-check/fact-1",
+      "sourceId": "src-planetfootball-formations-whiteboard",
+      "url": "https://www.planetfootball.com/in-depth/formations-worth-whiteboard-theyre-written",
+      "fetchedAt": "2026-11-28T12:00:00Z",
+      "excerptSha256": "f413f12fdee3cf7bfa872dde7026c0efa9502a12d099c9fd267f26063b7b6ac3",
+      "excerpt": "A goal needs the whole ball over the goal line, between the posts and under the crossbar.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-the-check/fact-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://example.org/somewhere-else",
+      "fetchedAt": "2026-11-28T12:00:00Z",
+      "excerptSha256": "f413f12fdee3cf7bfa872dde7026c0efa9502a12d099c9fd267f26063b7b6ac3",
+      "excerpt": "The ball goes between the posts and under the crossbar.",
+      "verdict": "contested"
+    }
+  ]
+}

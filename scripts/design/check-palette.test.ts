@@ -446,7 +446,13 @@ const FIXTURES: Fixture[] = [
   },
 ];
 
-const asTheme = (f: Fixture): ResolvedTheme => ({ color: f.color, pitch: f.pitch, data: f.data });
+// The recorded sets predate the hover token (--accent-strong, 2026-11-29); measure their hover on
+// the accent itself, which is what those directions drew.
+const asTheme = (f: Fixture): ResolvedTheme => ({
+  color: { "accent-strong": f.color.accent as string, ...f.color },
+  pitch: f.pitch,
+  data: f.data,
+});
 
 describe("full gate against the recorded evidence, six sets", () => {
   for (const f of FIXTURES) {
@@ -508,9 +514,20 @@ describe("the gate fails unsafe palettes", () => {
   });
 
   it("fails a text pair below 4.5:1", () => {
-    const bad = { ...asTheme(light), color: { ...light.color, "ink-muted": "#8FA0B0" } };
+    const bad = { ...asTheme(light), color: { ...asTheme(light).color, "ink-muted": "#8FA0B0" } };
     const failed = checkTheme(bad, "light").checks.filter((c) => !c.pass);
     expect(failed.map((c) => c.id)).toContain("contrast:muted-page");
+  });
+
+  it("fails a primary hover fill that drops the button text below 4.5:1", () => {
+    // The old opacity-90 hover blended to #EBF4F1 on #218268 (4.2:1); a lighter fill than the
+    // accent fails the same way: white on #2E9A7C is 3.5:1.
+    const bad = {
+      ...asTheme(light),
+      color: { ...asTheme(light).color, "accent-strong": "#2E9A7C" },
+    };
+    const failed = checkTheme(bad, "light").checks.filter((c) => !c.pass);
+    expect(failed.map((c) => c.id)).toContain("contrast:accent-ink-accent-strong");
   });
 
   it("the CLI exits 1 for a token file with team B #00A000 and names the check", () => {

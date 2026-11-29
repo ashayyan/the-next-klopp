@@ -1,3 +1,10 @@
 node scripts/guard-files.ts --staged
 node scripts/check-immutable.ts --staged
+node scripts/check-frozen.ts --staged
 npx lint-staged
+# Known limit (IN-06): validate-content and freeze --check read the working tree, not the index,
+# so with a partly staged lesson they can pass on content that is not in the commit. CI runs both
+# on the committed tree and is the real gate. A stash-based staged-only run was not added: a hook
+# that stashes can lose work when it is interrupted.
+node scripts/validate-content.ts
+node scripts/content/freeze.ts --check

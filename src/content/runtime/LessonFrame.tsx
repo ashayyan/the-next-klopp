@@ -1,0 +1,391 @@
+// The lesson frame (DESIGN.md section 6, 05-UI-SPEC "Lesson runtime /learn/:lessonId"): top bar,
+// step rail, breadcrumb and title, the step region (the MDX `<Step>` of the current screen only),
+// the visual region `<Visual>` portals into, the source region and the step nav. Below 1280 px the
+// DOM order is the visual order (step, visual and interaction, legend, source, nav), so Tab follows
+// what the eye sees; from 1280 px the grid puts the visual in the centre columns. The current screen
+// comes from `?step=`; moving on rewrites it with `replace`, so browser Back leaves the lesson and
+// the in-app Back moves one screen. A screen change is instant: the window scrolls to the top,
+// focus moves to the new step heading and one polite region announces the screen.
+import { MDXProvider } from "@mdx-js/react";
+import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { Badge } from "../../ui/lesson/Badge.tsx";
+import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
+import { StepRail } from "../../ui/lesson/StepRail.tsx";
+import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Breadcrumb.tsx";
+import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
+import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
+import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
+import {
+  citationsFor,
+  firstRuleSource,
+  type LessonEntry,
+  type LessonStepSpec,
+} from "../lessons.ts";
+import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
+import { lessonComponents } from "../mdx/components.tsx";
+import { RuleDateLine } from "../mdx/Rule.tsx";
+import { devBadgeFor } from "./badges.ts";
+import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
+import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
+import { LessonComplete } from "./LessonComplete.tsx";
+import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
+import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
+import { SourceLine } from "./SourceLine.tsx";
+import { StepNav } from "./StepNav.tsx";
+import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
+
+/** The screen to show: the `?step=` id when the lesson has it, otherwise the first screen. */
+export function resolveStepIndex(
+  steps: readonly Pick<LessonStepSpec, "id">[],
+  requested: string | null,
+): number {
+  if (requested === null) return 0;
+  return Math.max(
+    0,
+    steps.findIndex((s) => s.id === requested),
+  );
+}
+
+const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
+// Headings take focus only from script (tabIndex -1) and are not controls, so they draw no ring.
+const HEADING_FOCUS = "focus:outline-none";
+
+/**
+ * The step region for one chunk state (05-UI-SPEC "Loading and errors in the lesson"). Loading is a
+ * plain status line, with no spinner or shimmer; a failed chunk is a danger panel with one way
+ * forward. The import error is never shown: the panel carries fixed copy only.
+ */
+export function LessonStepRegion({ state, className }: { state: LessonLoad; className?: string }) {
+  if (state.status === "ready") {
+    const { Content } = state;
+    return (
+      <MDXProvider components={lessonComponents}>
+        <Content />
+      </MDXProvider>
+    );
+  }
+  if (state.status === "loading") {
+    return (
+      <div data-lesson-step="loading" aria-busy="true" className={className}>
+        <p role="status" className="text-body">
+          Loading the lesson…
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div data-lesson-step="error" className={className}>
+      <StatusPanel
+        tone="danger"
+        heading="This lesson didn’t load"
+        body="The lesson file couldn’t be fetched. Reload the page; if the app was just updated, a reload picks up the new version."
+        primary={{ label: "Reload page", onClick: () => window.location.reload() }}
+      />
+    </div>
+  );
+}
+
+function LessonContent({
+  load,
+  className,
+  onSettled,
+}: {
+  load: Promise<LessonModule>;
+  className?: string;
+  /** Called once the chunk has settled, so the frame re-reads it (a failed chunk hides the step nav). */
+  onSettled: () => void;
+}) {
+  const state = useLessonContent(load);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per settled chunk
+  useEffect(onSettled, [state]);
+  return <LessonStepRegion state={state} className={className} />;
+}
+
+export interface LessonFrameProps {
+  lesson: LessonEntry;
+  /** The lesson's MDX module (one promise per lesson id, cached by the caller; a test can reject it). */
+  load: Promise<LessonModule>;
+  /** Context line under the title, "{Track title}, part {letter}". */
+  context: string;
+  breadcrumb: BreadcrumbItem[];
+  /** For the complete view. */
+  trackTitle: string;
+  letter: string;
+  chapterHref: string;
+  next: { id: string; title: string } | null;
+}
+
+export function LessonFrame({
+  lesson,
+  load,
+  context,
+  breadcrumb,
+  trackTitle,
+  letter,
+  chapterHref,
+  next,
+}: LessonFrameProps) {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [visualTarget, setVisualTarget] = useState<HTMLElement | null>(null);
+  const [legendTarget, setLegendTarget] = useState<HTMLElement | null>(null);
+  const [done, setDone] = useState<ReadonlySet<string>>(() => new Set());
+  const [visit] = useState(() => new Map<string, unknown>());
+  const [finished, setFinished] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const [, setSettledTick] = useState(0);
+  const onChunkSettled = useCallback(() => setSettledTick((n) => n + 1), []);
+  const [theme, setTheme] = useState<ThemeChoice>(() => readStoredTheme());
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  const steps = lesson.steps;
+  const requested = searchParams.get("step");
+  const index = resolveStepIndex(steps, requested);
+  const step = steps[index] ?? steps[0];
+  const fallback = searchParams.get("fallback") === "1";
+  // A `?step=` the lesson does not have opens screen 1; a polite line says so.
+  const unknownStep = requested !== null && !steps.some((s) => s.id === requested);
+
+  // A deep link to a real screen focuses that screen's heading; otherwise the page h1 takes focus.
+  const [deepLinked] = useState(() => requested !== null && steps.some((s) => s.id === requested));
+  const pending = useRef<{ focus: boolean; announce: boolean }>({
+    focus: deepLinked,
+    announce: false,
+  });
+  usePageTitle(lesson.title, { heading: titleRef, focusHeading: !deepLinked });
+
+  const markStepDone = useCallback((id: string) => {
+    setDone((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+  }, []);
+  const isStepDone = useCallback((id: string) => done.has(id), [done]);
+  // Mounted `<Visual>`s on the current screen: none (and no interaction) makes it text-only.
+  const [visuals, setVisuals] = useState(0);
+  const registerVisual = useCallback(() => {
+    setVisuals((n) => n + 1);
+    return () => setVisuals((n) => n - 1);
+  }, []);
+
+  const kind = finished ? "text-only" : screenKind(visuals > 0, step?.interaction?.id);
+  const classes = useMemo(() => screenClasses(lesson.template, kind), [lesson.template, kind]);
+
+  const stage = step?.stage;
+  const onHeadingMount = useCallback(
+    (el: HTMLElement) => {
+      const want = pending.current;
+      if (!want.focus && !want.announce) return;
+      pending.current = { focus: false, announce: false };
+      if (want.focus) el.focus({ preventScroll: true });
+      if (want.announce && stage) {
+        setAnnouncement(screenAnnouncement(stage, index, steps.length, el.textContent ?? ""));
+      }
+    },
+    [stage, index, steps.length],
+  );
+
+  const goTo = useCallback(
+    (target: number) => {
+      const id = steps[target]?.id;
+      if (id === undefined) return;
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set("step", id);
+      pending.current = { focus: true, announce: true };
+      window.scrollTo({ top: 0, behavior: "instant" });
+      // flushSync: the router would otherwise render the new screen in a transition, so the URL
+      // already names the next step while the old screen (and focus on its button) is still shown.
+      setSearchParams(nextParams, { replace: true, flushSync: true });
+    },
+    [searchParams, setSearchParams, steps],
+  );
+
+  const frame = useMemo<LessonFrameValue | null>(
+    () =>
+      step
+        ? {
+            lesson,
+            stepIndex: index,
+            step,
+            visualTarget,
+            legendTarget,
+            fallback,
+            markStepDone,
+            isStepDone,
+            visit,
+            headingId: stepHeadingId(step.id),
+            stepClassName: classes.step,
+            headingClassName: classes.heading,
+            bodyClassName: classes.body,
+            onHeadingMount,
+            registerVisual,
+          }
+        : null,
+    [
+      lesson,
+      index,
+      step,
+      visualTarget,
+      legendTarget,
+      fallback,
+      markStepDone,
+      isStepDone,
+      visit,
+      classes,
+      onHeadingMount,
+      registerVisual,
+    ],
+  );
+
+  // The current screen's citations number its chips and fill its source line (05-09).
+  const stepId = step?.id;
+  const claimScope = useMemo<ClaimScope>(
+    () => ({
+      ...DEFAULT_CLAIM_SCOPE,
+      citations: stepId === undefined ? [] : citationsFor(lesson.id, stepId),
+    }),
+    [lesson.id, stepId],
+  );
+
+  if (!step || !frame) return null;
+
+  const badge = devBadgeFor(lesson.status, {
+    dev: import.meta.env.DEV,
+    fixture: lesson.fixture,
+  });
+  // A failed chunk leaves one way forward, "Reload page"; the step nav's own primary would be a second.
+  const chunkFailed = peekLessonLoad(load).status === "error";
+  const last = index === steps.length - 1;
+  // Regulation template: the first rule's date line also sits under the title (05-UI-SPEC).
+  const regulationRule = lesson.template === "regulation" ? firstRuleSource(lesson.id) : undefined;
+  // An interaction that cannot render (unknown id, invalid props) never strands the learner.
+  const showCta =
+    !step.interaction || done.has(step.id) || interactionProblem(step.interaction) !== null;
+
+  function finish() {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setFinished(true);
+  }
+
+  let stepRegion: ReactNode;
+  if (finished) {
+    stepRegion = (
+      <LessonComplete
+        title={lesson.title}
+        next={next}
+        trackTitle={trackTitle}
+        letter={letter}
+        chapterHref={chapterHref}
+        className={classes.step}
+      />
+    );
+  } else {
+    stepRegion = (
+      <Suspense
+        fallback={<LessonStepRegion state={{ status: "loading" }} className={classes.loading} />}
+      >
+        <LessonContent load={load} className={classes.loading} onSettled={onChunkSettled} />
+      </Suspense>
+    );
+  }
+
+  return (
+    <LessonFrameContext.Provider value={frame}>
+      <ClaimScopeContext.Provider value={claimScope}>
+        <ShellBar
+          minutes={lesson.durationMin}
+          theme={theme}
+          onThemeChange={(choice) => {
+            setTheme(choice);
+            applyDocumentTheme(choice);
+          }}
+          wordmarkHref="/"
+          onWordmarkClick={inAppClick(navigate, "/")}
+          className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
+          wordmarkClassName={DISPLAY}
+          skipLink
+        />
+        <main id="content" tabIndex={-1} className="mx-auto w-full max-w-360 outline-none">
+          <p data-screen-announcer aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
+          <div data-template={lesson.template} data-screen-kind={kind} className={FRAME}>
+            <div data-region="rail" className={classes.rail}>
+              <div className="xl:sticky xl:top-6">
+                <StepRail
+                  current={railStepFor(step.stage)}
+                  allComplete={finished}
+                  form={{ base: "compact", md: "strip", xl: "vertical" }}
+                />
+              </div>
+            </div>
+            <div data-region="title" className={`flex flex-col gap-2 ${classes.header}`}>
+              <Breadcrumb items={breadcrumb} />
+              {unknownStep ? (
+                <p role="status" className="text-label text-ink-muted">
+                  {`No screen called “${requested}” in this lesson, so it opens at the start.`}
+                </p>
+              ) : null}
+              <div className="flex flex-col gap-1">
+                <h1
+                  ref={titleRef}
+                  tabIndex={-1}
+                  className={`${titleSizeClass(index)} ${DISPLAY} ${HEADING_FOCUS}`}
+                >
+                  {lesson.title}
+                </h1>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-label text-ink-muted">{context}</p>
+                  {badge ? <Badge kind="neutral">{badge}</Badge> : null}
+                </div>
+                {regulationRule ? <RuleDateLine cite={regulationRule} /> : null}
+                {import.meta.env.DEV && !isBuiltTemplate(lesson.template) ? (
+                  <p role="status" className="text-label text-ink-muted">
+                    {`Template “${lesson.template}” is not built yet; showing the concept layout.`}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            {/* DOM order is the order below 1280 px: step heading and body, then the visual and
+                interaction, then legend, source line and nav. From 1280 px the grid places them. */}
+            <div data-region="reading" className={classes.reading}>
+              {stepRegion}
+              <div data-region="visual" className={classes.centre}>
+                {/* <Visual> portals in here; the interaction slot comes after it. */}
+                <div data-visual-target ref={setVisualTarget} className="contents" />
+                {finished || chunkFailed || !step.interaction ? null : (
+                  <InteractionSlot
+                    key={step.id}
+                    interaction={step.interaction}
+                    stepId={step.id}
+                    headingId={frame.headingId}
+                    quiz={lesson.quiz}
+                    steps={lesson.steps}
+                    forceFallback={fallback}
+                    onDone={() => markStepDone(step.id)}
+                    visit={visit}
+                  />
+                )}
+              </div>
+              <div data-region="tail" className={classes.tail}>
+                <div data-region="legend" ref={setLegendTarget} className={classes.legend} />
+                <div data-region="source" className={classes.source}>
+                  {finished || chunkFailed ? null : <SourceLine citations={claimScope.citations} />}
+                </div>
+                {finished || chunkFailed ? null : (
+                  <StepNav
+                    index={index}
+                    total={steps.length}
+                    label={ctaLabel(steps, index)}
+                    showCta={showCta}
+                    onBack={() => goTo(index - 1)}
+                    onNext={() => (last ? finish() : goTo(index + 1))}
+                    className={classes.nav}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        </main>
+      </ClaimScopeContext.Provider>
+    </LessonFrameContext.Provider>
+  );
+}
