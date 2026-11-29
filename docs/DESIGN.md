@@ -90,6 +90,7 @@ This section covers brief section 9.3 (colour, typography, spacing, grid, radius
 | Raised: popover, dialog, table header | `--surface-raised` | `#243241` | `#FFFFFF` |
 | Accent (about 10 %, reserved list only) | `--accent` | `#6FD0AE` (chalk mint) | `#0A7558` |
 | Text on accent | `--accent-ink` | `#0E151D` | `#FFFFFF` |
+| Accent under the pointer (primary button hover) | `--accent-strong` | `#9BE0C7` (one step lighter) | `#075E47` (one step darker) |
 | Text | `--ink` | `#E8EDF1` | `#111922` |
 | Muted text | `--ink-muted` | `#9CA8B4` | `#4C5967` |
 | Control border | `--control-border` | `#6A7B8B` | `#6B7987` |
@@ -100,7 +101,7 @@ This section covers brief section 9.3 (colour, typography, spacing, grid, radius
 
 **Accent is reserved for these, and nothing else:**
 
-1. The one primary button per screen ("Continue to Predict"), as a fill.
+1. The one primary button per screen ("Continue to Predict"), as a fill. Under the pointer the fill becomes `--accent-strong`, a solid tone step, never an opacity blend with the page (a blend drops the button text below 4.5:1).
 2. The current step marker in the Lesson Loop step rail.
 3. The selected option of a segmented control and the checked state of a switch, checkbox or radio.
 4. Playback: the Play, Pause and Replay button fill, the scrubber's filled track and thumb.
@@ -158,10 +159,10 @@ The pitch is one flat fill: no grass stripes, no gradient, no texture and no sha
 | floodlit dark | 24.4 protan / 27.4 | 9.1 deutan / 18.6 | 12.7 | PASS |
 | floodlit light | 21.9 protan / 31.2 | 11.0 deutan / 18.7 | 13.5 | PASS |
 
-| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill |
-|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| floodlit dark | 15.6 | 12.7 | 7.6 | 6.2 | 9.9 | 9.9 | 4.2 | 3.4 | 7.4 | 1.23 | 4.1 | 4.6 | 5.0 | 4.8 | 5.8 | 11.1 | 15.6 |
-| floodlit light | 16.2 | 13.3 | 6.6 | 5.4 | 5.7 | 5.2 | 4.1 | 3.3 | 6.0 | 1.22 | 3.9 | 3.5 | 4.4 | 3.3 | 5.2 | 17.7 | 17.7 |
+| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | accent-ink / accent hover | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill |
+|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| floodlit dark | 15.6 | 12.7 | 7.6 | 6.2 | 9.9 | 12.1 | 9.9 | 4.2 | 3.4 | 7.4 | 1.23 | 4.1 | 4.6 | 5.0 | 4.8 | 5.8 | 11.1 | 15.6 |
+| floodlit light | 16.2 | 13.3 | 6.6 | 5.4 | 5.7 | 7.8 | 5.2 | 4.1 | 3.3 | 6.0 | 1.22 | 3.9 | 3.5 | 4.4 | 3.3 | 5.2 | 17.7 | 17.7 |
 <!-- palette:end -->
 
 Rules that follow from these numbers: accent is never text (the light accent on a panel is 4.3:1, under 4.5:1); text sits on page, panel or raised surfaces only; panel against page is at least 1.2:1 so the tone step is visible without a border.
@@ -287,6 +288,10 @@ The format is DTCG-style, not strict DTCG 2025.10, in two ways: a colour `$value
         "$type": "color",
         "$value": "#FFFFFF"
       },
+      "accent-strong": {
+        "$type": "color",
+        "$value": "#075E47"
+      },
       "ink": {
         "$type": "color",
         "$value": "#111922"
@@ -336,6 +341,10 @@ The format is DTCG-style, not strict DTCG 2025.10, in two ways: a colour `$value
       "accent-ink": {
         "$type": "color",
         "$value": "#0E151D"
+      },
+      "accent-strong": {
+        "$type": "color",
+        "$value": "#9BE0C7"
       },
       "ink": {
         "$type": "color",
