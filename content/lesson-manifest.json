@@ -853,7 +853,7 @@
           "stage": "touch",
           "heading": "Drag the corner",
           "line": 23,
-          "words": 22,
+          "words": 29,
           "visualWords": 0,
           "interaction": {
             "id": "pitch-size",

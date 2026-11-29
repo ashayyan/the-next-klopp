@@ -59,6 +59,82 @@ describe("makeView", () => {
   });
 });
 
+describe("makeView with a fixed frame (07-04)", () => {
+  const framed = {
+    length: 90,
+    width: 45,
+    runoff: 3,
+    cssWidth: 960,
+    frame: { length: 120, width: 90 },
+  };
+
+  it("horizontal: the viewBox covers the frame, the origin stays at the pitch's top-left corner", () => {
+    const v = makeView({ ...framed, orientation: "horizontal" });
+    const s = 960 / 126;
+    expect(v.viewBox).toBe("-3 -3 126 96");
+    expect(v.groupTransform).toBeUndefined();
+    expect(v.pxPerMetre).toBeCloseTo(s, 12);
+    const origin = canonicalToScreen(v, { x: 0, y: 0 });
+    const corner = canonicalToScreen(v, { x: 90, y: 45 });
+    expect(origin.x).toBeCloseTo(s * 3, 9);
+    expect(origin.y).toBeCloseTo(s * 3, 9);
+    expect(corner.x).toBeCloseTo(s * 93, 9);
+    expect(corner.y).toBeCloseTo(s * 48, 9);
+  });
+
+  it("vertical: the origin sits at the pitch's bottom-left, the corner moves up and right", () => {
+    const v = makeView({ ...framed, orientation: "vertical" });
+    const s = 960 / 96;
+    expect(v.viewBox).toBe("-3 -3 96 126");
+    expect(v.groupTransform).toBe("matrix(0 -1 1 0 0 120)");
+    const origin = canonicalToScreen(v, { x: 0, y: 0 });
+    const corner = canonicalToScreen(v, { x: 90, y: 45 });
+    expect(origin.x).toBeCloseTo(s * 3, 9);
+    expect(origin.y).toBeCloseTo(s * 123, 9);
+    expect(corner.x).toBeCloseTo(s * 48, 9);
+    expect(corner.y).toBeCloseTo(s * 33, 9);
+  });
+
+  it("does not rescale while the pitch grows inside the frame", () => {
+    for (const orientation of ["horizontal", "vertical"] as const) {
+      const small = makeView({ ...framed, orientation });
+      const big = makeView({ ...framed, length: 120, width: 90, orientation });
+      expect(big.viewBox).toBe(small.viewBox);
+      expect(big.pxPerMetre).toBe(small.pxPerMetre);
+      expect(big.cssMatrix).toEqual(small.cssMatrix);
+    }
+  });
+
+  it("screen and canonical round trip through the framed matrix", () => {
+    for (const orientation of ["horizontal", "vertical"] as const) {
+      const v = makeView({ ...framed, orientation });
+      const back = screenToCanonical(
+        v,
+        ...(Object.values(canonicalToScreen(v, { x: 100, y: 60 })) as [number, number]),
+      );
+      expect(back.x).toBeCloseTo(100, 9);
+      expect(back.y).toBeCloseTo(60, 9);
+    }
+  });
+
+  it("a frame smaller than the pitch is ignored (the pitch is the stage)", () => {
+    const v = makeView({
+      length: 105,
+      width: 68,
+      runoff: 3,
+      cssWidth: 960,
+      orientation: "horizontal",
+      frame: { length: 50, width: 30 },
+    });
+    expect(v.viewBox).toBe("-3 -3 111 74");
+  });
+
+  it("no frame keeps today's numbers", () => {
+    const v = makeView({ ...base, orientation: "horizontal" });
+    expect(v.viewBox).toBe("-3 -3 111 74");
+  });
+});
+
 describe("matrix helpers", () => {
   it("invertMatrix undoes applyMatrix", () => {
     const m = [2, 0.5, -1, 3, 7, -4] as const;

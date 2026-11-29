@@ -51,6 +51,13 @@ export interface UseDraggableEntityOptions {
    * never counts as a drop. Optional and additive (ADR 0014).
    */
   onTap?: (p: Pt) => void;
+  /**
+   * Maps every drag and nudge result, already clamped to the run-off and rounded, onto the legal
+   * positions: a polygon or a grid the run-off clamp cannot describe (`pitch-size`, 07-04). Applied
+   * before `onMove` and before the nudge tracker records the position, so a pending nudge never
+   * holds an illegal point. Optional and additive.
+   */
+  constrain?: (p: Pt) => Pt;
 }
 
 export interface DraggableBinding {
@@ -106,6 +113,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     onCancel,
     onDragChange,
     onTap,
+    constrain,
   } = options;
   const active = useRef<ActiveDrag | null>(null);
   const [start, setStart] = useState<Pt | null>(null);
@@ -121,8 +129,20 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     onCancel,
     onDragChange,
     onTap,
+    constrain,
   });
-  latest.current = { position, view, pitch, runoff, onMove, onEnd, onCancel, onDragChange, onTap };
+  latest.current = {
+    position,
+    view,
+    pitch,
+    runoff,
+    onMove,
+    onEnd,
+    onCancel,
+    onDragChange,
+    onTap,
+    constrain,
+  };
   // A run of arrow presses is announced once, 500 ms after the last one (rules in nudgeTracker.ts).
   const [tracker] = useState(createNudgeTracker);
   const clearNudge = tracker.clear;
@@ -196,7 +216,9 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     if (!a || a.pointerId !== e.pointerId) return;
     const pointer = rootClientToCanonical(a.root, e.clientX, e.clientY);
     if (!pointer) return;
-    const next = dragPosition(pointer, a.offset, latest.current.pitch, latest.current.runoff);
+    const { pitch, runoff, constrain } = latest.current;
+    const dragged = dragPosition(pointer, a.offset, pitch, runoff);
+    const next = constrain ? constrain(dragged) : dragged;
     a.last = next;
     latest.current.onMove(next);
   }
@@ -251,7 +273,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     // The player wins on arrows: playback keys on the stage must not also fire.
     e.preventDefault();
     const now = latest.current;
-    const next = nudgePosition(
+    const nudged = nudgePosition(
       tracker.from(now.position),
       now.view,
       e.key as NudgeKey,
@@ -261,6 +283,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
         runoff: now.runoff,
       },
     );
+    const next = now.constrain ? now.constrain(nudged) : nudged;
     now.onMove(next);
     tracker.push(next, (end) => latest.current.onEnd?.(end));
   }

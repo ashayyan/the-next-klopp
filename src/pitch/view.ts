@@ -19,6 +19,13 @@ export interface ViewInput {
   orientation: Orientation;
   /** Rendered width of the pitch container in CSS pixels. */
   cssWidth: number;
+  /**
+   * A fixed stage in metres (a frame) that is at least as big as the field. The viewBox is sized from
+   * the frame, so the stage never rescales while the field changes size inside it; the canonical
+   * origin stays at the field's own corner: top-left in horizontal, bottom-left in vertical
+   * orientation (07-04, ADR 0016). Omitted: the viewBox follows the field, as before.
+   */
+  frame?: { length: number; width: number };
 }
 
 export interface View extends ViewInput {
@@ -41,9 +48,12 @@ export interface Pt {
 
 export function makeView(input: ViewInput): View {
   const { length: L, width: W, runoff: r, orientation, cssWidth } = input;
+  // The stage the viewBox covers: the field, or the larger frame it sits in.
+  const FL = Math.max(L, input.frame?.length ?? L);
+  const FW = Math.max(W, input.frame?.width ?? W);
   if (orientation === "vertical") {
-    const vbWidth = W + 2 * r;
-    const vbHeight = L + 2 * r;
+    const vbWidth = FW + 2 * r;
+    const vbHeight = FL + 2 * r;
     const s = cssWidth / vbWidth;
     return {
       ...input,
@@ -52,13 +62,13 @@ export function makeView(input: ViewInput): View {
       vbHeight,
       cssHeight: s * vbHeight,
       pxPerMetre: s,
-      // Canonical (x, y) to view (y, L - x): canonical x runs bottom to top on screen.
-      groupTransform: `matrix(0 -1 1 0 0 ${L})`,
-      cssMatrix: [0, -s, s, 0, s * r, s * (L + r)],
+      // Canonical (x, y) to view (y, FL - x): canonical x runs bottom to top on screen.
+      groupTransform: `matrix(0 -1 1 0 0 ${FL})`,
+      cssMatrix: [0, -s, s, 0, s * r, s * (FL + r)],
     };
   }
-  const vbWidth = L + 2 * r;
-  const vbHeight = W + 2 * r;
+  const vbWidth = FL + 2 * r;
+  const vbHeight = FW + 2 * r;
   const s = cssWidth / vbWidth;
   return {
     ...input,
