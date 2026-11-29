@@ -16,7 +16,13 @@ import {
   SENIOR_ROLE_IDS,
 } from "../../../../src/schemas/roleCards.ts";
 import { countWords } from "../../words.ts";
-import { asLessonClaim, roleCardsClaims, roleTitles } from "../contentClaims.ts";
+import {
+  asLessonClaim,
+  ROLE_CARD_CLAIM_FIELD_IDS,
+  ROLE_CARD_CLAIM_FIELDS,
+  roleCardsClaims,
+  roleTitles,
+} from "../contentClaims.ts";
 import { contentFileSha256 } from "../contentHash.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, RoleCardsInput, RuleContext, RuleEntry } from "./index.ts";
@@ -287,10 +293,11 @@ function roleCardsVerified(ctx: RuleContext): Issue[] {
   const recorded = new Map(record.claims.map((c) => [c.claimId, c]));
   for (const claim of claims) {
     if (recorded.has(claim.claimId)) continue;
-    const [roleId, field] = claim.claimId.split("/");
+    const [roleId, fieldId] = claim.claimId.split("/");
+    const field = ROLE_CARD_CLAIM_FIELDS.find((f) => ROLE_CARD_CLAIM_FIELD_IDS[f] === fieldId);
     gate(
       input.file,
-      fieldLine(input.text, roleId as string, field as string),
+      fieldLine(input.text, roleId as string, field ?? "purpose"),
       `have an unverified claim “${claim.claimId}”`,
     );
   }

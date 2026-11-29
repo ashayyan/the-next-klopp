@@ -1,6 +1,6 @@
 // Verifier helper for a checked content file (D-25, 07-02), on the pattern of verify-lesson.ts: the
-// separate verifier reads the claims of content/placement/placement.json and writes its
-// verification.json. Role cards (07-06) join with one more entry in EXTRACTORS.
+// separate verifier reads the claims of a checked content file (content/placement/placement.json,
+// content/roles/role-cards.json) and writes its verification.json beside it.
 //   node scripts/content/verify-content.ts --worksheet <kind> [--root <dir>]
 //     Writes test-results/verify/<kind>.worksheet.json: every claim (id, text, sources with
 //     registry url, licence and excerpt ids), the current content hash and a verdicts template.
@@ -25,9 +25,15 @@ import {
   contentVerificationSchema,
 } from "../../src/schemas/contentVerification.ts";
 import { VERIFICATION_VERDICTS } from "../../src/schemas/lesson.ts";
-import { asLessonClaim, type ContentClaim, placementClaims } from "../lib/content/contentClaims.ts";
+import {
+  asLessonClaim,
+  type ContentClaim,
+  placementClaims,
+  roleCardsClaims,
+  roleTitles,
+} from "../lib/content/contentClaims.ts";
 import { type ContentKind, contentFileSha256 } from "../lib/content/contentHash.ts";
-import { loadPlacement, loadSharedInputs } from "../lib/content/context.ts";
+import { loadPlacement, loadRoleCards, loadSharedInputs } from "../lib/content/context.ts";
 import { resolveSource } from "../lib/content/rules/claims.ts";
 import type { RuleContext } from "../lib/content/rules/index.ts";
 import {
@@ -40,8 +46,8 @@ import {
 import { excerptSha256 } from "../research/lib/excerpt-hash.ts";
 
 const USAGE = [
-  "usage: node scripts/content/verify-content.ts --worksheet <placement> [--root <dir>]",
-  "       node scripts/content/verify-content.ts --record <placement> --verdicts <file> --verifier <id> --model <model> [--root <dir>]",
+  "usage: node scripts/content/verify-content.ts --worksheet <placement|role-cards> [--root <dir>]",
+  "       node scripts/content/verify-content.ts --record <placement|role-cards> --verdicts <file> --verifier <id> --model <model> [--root <dir>]",
 ].join("\n");
 
 export const WORKSHEET_DIR = "test-results/verify";
@@ -63,7 +69,7 @@ interface Extractor {
   load: (root: string) => Loaded | string;
 }
 
-/** One entry per checked content file; 07-06 adds `role-cards`. */
+/** One entry per checked content file. */
 export const EXTRACTORS: Partial<Record<ContentKind, Extractor>> = {
   placement: {
     file: "content/placement/placement.json",
@@ -80,6 +86,24 @@ export const EXTRACTORS: Partial<Record<ContentKind, Extractor>> = {
         status: data.status,
         contentSha256: contentFileSha256("placement", data),
         claims: placementClaims(data),
+      };
+    },
+  },
+  "role-cards": {
+    file: "content/roles/role-cards.json",
+    recordFile: "content/roles/verification.json",
+    load(root) {
+      const roleCards = loadRoleCards(root);
+      if (roleCards === null) return "content/roles/role-cards.json not found.";
+      if (roleCards.data === null) {
+        return "content/roles/role-cards.json breaks its schema; run npm run validate first.";
+      }
+      const data = roleCards.data;
+      return {
+        author: data.author,
+        status: data.status,
+        contentSha256: contentFileSha256("role-cards", data),
+        claims: roleCardsClaims(data, roleTitles(loadSharedInputs(root).roles)),
       };
     },
   },

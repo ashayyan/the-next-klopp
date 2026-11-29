@@ -77,6 +77,14 @@ export function roleTitles(roles: readonly unknown[]): Map<string, string> {
   return titles;
 }
 
+/** The field name inside a claim id: a claim id is kebab-case, so `reportsTo` reads `reports-to`. */
+export const ROLE_CARD_CLAIM_FIELD_IDS: Record<(typeof ROLE_CARD_CLAIM_FIELDS)[number], string> = {
+  purpose: "purpose",
+  reportsTo: "reports-to",
+  responsibilities: "responsibilities",
+  decisions: "decisions",
+};
+
 const FIELD_LABELS: Record<(typeof ROLE_CARD_CLAIM_FIELDS)[number], string> = {
   purpose: "purpose",
   reportsTo: "reports to",
@@ -104,7 +112,7 @@ export function roleCardsClaims(
         const target = "to" in line ? ` (to “${line.to}”)` : "";
         const flag = line.stated ? "stated by a source" : "typical, varies by club";
         claims.push({
-          claimId: `${card.id}/${field}/${i + 1}`,
+          claimId: `${card.id}/${ROLE_CARD_CLAIM_FIELD_IDS[field]}/${i + 1}`,
           text: `Role “${title}”, ${FIELD_LABELS[field]}${target}, ${flag}: ${line.text}`,
           sourceIds: line.sources,
         });

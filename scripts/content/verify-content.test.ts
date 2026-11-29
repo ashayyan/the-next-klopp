@@ -1,5 +1,6 @@
 // The content-file verifier helper CLI (D-25, 07-02), spawned on a temp tree: the worksheet lists
-// every claim of the placement file (24 items plus the PFSA course names) and the current hash;
+// every claim of the placement file (24 items plus the PFSA course names) or of the role cards (one
+// per stated or typical line, none for a notStated field) and the current hash;
 // --record writes a schema-valid record with hashed passages and no passage text; it refuses
 // self-verification, a non-Opus model, a different claim set, a source or URL that does not match
 // the claim, a contested verdict, an over-long excerpt, a verbatim quote the licence forbids and an
@@ -34,12 +35,17 @@ beforeEach(() => {
   tmp = mkdtempSync(join(tmpdir(), "tnk-verify-content-"));
   mkdirSync(join(tmp, "research"), { recursive: true });
   mkdirSync(join(tmp, "content", "placement"), { recursive: true });
-  for (const f of ["SOURCE_REGISTRY.json", "SOURCE_ALIASES.json"]) {
+  mkdirSync(join(tmp, "content", "roles"), { recursive: true });
+  for (const f of ["SOURCE_REGISTRY.json", "SOURCE_ALIASES.json", "roles.json"]) {
     cpSync(join(ROOT, "research", f), join(tmp, "research", f));
   }
   cpSync(
     join(ROOT, "content", "placement", "placement.json"),
     join(tmp, "content", "placement", "placement.json"),
+  );
+  cpSync(
+    join(ROOT, "content", "roles", "role-cards.json"),
+    join(tmp, "content", "roles", "role-cards.json"),
   );
 });
 
@@ -252,5 +258,155 @@ describe("verify-content --record", () => {
     );
     expect(r.code).toBe(1);
     expect(r.err).toContain("does not hash to registry excerpt “rule-k17-pitch-size”");
+  });
+});
+
+describe("verify-content role-cards", () => {
+  const cardsPath = () => join(tmp, "content", "roles", "role-cards.json");
+  const cardsRecordPath = () => join(tmp, "content", "roles", "verification.json");
+  const CARDS_AUTHOR = "gsd-executor/07-06";
+
+  interface RoleSheet {
+    contentSha256: string;
+    author: string;
+    claims: { claimId: string; text: string; sourceIds: string[]; sources: { url: string }[] }[];
+    verdictsTemplate: Template[];
+  }
+
+  function cardsSheet(): RoleSheet {
+    expect(cli("--worksheet", "role-cards").code).toBe(0);
+    return JSON.parse(
+      readFileSync(join(tmp, "test-results", "verify", "role-cards.worksheet.json"), "utf8"),
+    ) as RoleSheet;
+  }
+
+  function cardsVerdicts(drop: string[] = []): string {
+    const list = cardsSheet()
+      .verdictsTemplate.filter((t) => !drop.includes(t.claimId))
+      .map((t) => ({
+        claimId: t.claimId,
+        sourceId: t.sourceId,
+        url: t.url,
+        fetchedAt: "2026-11-29T10:00:00Z",
+        passage: PASSAGE,
+        excerpt: EXCERPT,
+        verdict: "supported",
+      }));
+    const file = join(tmp, "test-results", "verdicts.json");
+    writeFileSync(file, JSON.stringify(list), "utf8");
+    return file;
+  }
+
+  /** The lines of the file that a source states or shows as typical, counted from the data. */
+  function expectedClaimIds(): string[] {
+    const data = JSON.parse(readFileSync(cardsPath(), "utf8")) as {
+      roles: Record<string, unknown>[];
+    };
+    const ids: string[] = [];
+    for (const card of data.roles) {
+      for (const field of ["purpose", "reportsTo", "responsibilities", "decisions"]) {
+        const id = field === "reportsTo" ? "reports-to" : field;
+        const value = card[field];
+        const lines = value === undefined ? [] : Array.isArray(value) ? value : [value];
+        lines.forEach((line, i) => {
+          if (!("notStated" in (line as object))) ids.push(`${card.id}/${id}/${i + 1}`);
+        });
+      }
+    }
+    return ids;
+  }
+
+  it("lists one claim per stated or typical line and none for a notStated field", () => {
+    const s = cardsSheet();
+    const ids = expectedClaimIds();
+    expect(s.claims.map((c) => c.claimId)).toEqual(ids);
+    expect(s.verdictsTemplate).toHaveLength(ids.length);
+    expect(ids.length).toBeGreaterThan(40);
+    expect(ids[0]).toBe("sporting-director/purpose/1");
+    expect(ids).toContain("sporting-director/responsibilities/4");
+    // head-of-performance states no reporting line; the 6 notStated reporting lines make no claim.
+    expect(ids).not.toContain("head-of-performance/reports-to/1");
+    expect(ids).not.toContain("data-engineer/reports-to/1");
+    expect(s.author).toBe(CARDS_AUTHOR);
+    expect(s.contentSha256).toBe(
+      contentFileSha256("role-cards", JSON.parse(readFileSync(cardsPath(), "utf8"))),
+    );
+    const first = s.claims[0];
+    expect(first?.text).toContain("Sporting Director");
+    expect(first?.text).toContain("purpose");
+    expect(first?.sources[0]?.url).toMatch(/^https?:\/\//);
+    expect(s.claims.find((c) => c.claimId === "sporting-director/reports-to/1")?.text).toContain(
+      "(to “board”)",
+    );
+  });
+
+  it("writes a schema-valid record next to the file and refuses the author", () => {
+    const file = cardsVerdicts();
+    const refused = cli(
+      "--record",
+      "role-cards",
+      "--verdicts",
+      file,
+      "--verifier",
+      CARDS_AUTHOR,
+      "--model",
+      "claude-opus-5-5",
+    );
+    expect(refused.code).toBe(1);
+    expect(existsSync(cardsRecordPath())).toBe(false);
+    const ok = cli(
+      "--record",
+      "role-cards",
+      "--verdicts",
+      file,
+      "--verifier",
+      "gsd-verifier/07-10",
+      "--model",
+      "claude-opus-5-5",
+    );
+    expect(ok.code).toBe(0);
+    const rec = contentVerificationSchema.parse(
+      JSON.parse(readFileSync(cardsRecordPath(), "utf8")),
+    );
+    expect(rec.file).toBe("content/roles/role-cards.json");
+    expect(rec.claims.map((c) => c.claimId)).toEqual(expectedClaimIds());
+    expect(rec.contentSha256).toBe(
+      contentFileSha256("role-cards", JSON.parse(readFileSync(cardsPath(), "utf8"))),
+    );
+    expect(readFileSync(cardsRecordPath(), "utf8")).not.toContain("Test passage");
+  });
+
+  it("refuses a claim set that misses a line and a model other than Opus", () => {
+    const missing = cli(
+      "--record",
+      "role-cards",
+      "--verdicts",
+      cardsVerdicts(["head-coach/purpose/1"]),
+      "--verifier",
+      "gsd-verifier/07-10",
+      "--model",
+      "claude-opus-5-5",
+    );
+    expect(missing.code).toBe(1);
+    expect(missing.err).toContain("Claim “head-coach/purpose/1” has no verdict.");
+    const model = cli(
+      "--record",
+      "role-cards",
+      "--verdicts",
+      cardsVerdicts(),
+      "--verifier",
+      "gsd-verifier/07-10",
+      "--model",
+      "claude-sonnet-5-5",
+    );
+    expect(model.code).toBe(1);
+    expect(model.err).toContain("must be Opus");
+  });
+
+  it("exits 2 when the file is missing or breaks its schema", () => {
+    writeFileSync(cardsPath(), "{}", "utf8");
+    expect(cli("--worksheet", "role-cards").code).toBe(2);
+    rmSync(cardsPath());
+    expect(cli("--worksheet", "role-cards").code).toBe(2);
   });
 });
