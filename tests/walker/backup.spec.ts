@@ -8,6 +8,7 @@ import { walkedLessons } from "./manifest.ts";
 const lesson = walkedLessons().find((l) => l.id === "fx-pitch-tools");
 const hook = lesson?.steps.find((s) => s.id === "hook-the-grid");
 const see = lesson?.steps.find((s) => s.id === "see-the-pitch");
+const predict = lesson?.steps.find((s) => s.id === "predict-the-area");
 
 const route = "/learn/fx-pitch-tools";
 
@@ -42,10 +43,17 @@ function savedStep(page: Page): Promise<string | null> {
   );
 }
 
+/** Open `url` on the fixtures build and wait until the seed and clock hooks have finished. */
+async function openSeeded(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+}
+
 test.describe("backup", () => {
   test.beforeAll(() => {
     expect(hook?.heading, "manifest heading of hook-the-grid").toBeTruthy();
     expect(see?.heading, "manifest heading of see-the-pitch").toBeTruthy();
+    expect(predict?.heading, "manifest heading of predict-the-area").toBeTruthy();
   });
 
   test("export then import restores every table", async ({ browser, baseURL }, testInfo) => {
@@ -207,5 +215,48 @@ test.describe("backup", () => {
     await expect(
       page.getByRole("menuitem").filter({ hasText: /^(Home|Tracks|Progress|What.s new)$/ }),
     ).toHaveText(["Home", "Tracks", "Progress", "What’s new"]);
+  });
+
+  test("seed: ?tnk-profile=mid-lesson opens the saved screen", async ({ page }) => {
+    await openSeeded(page, "/?tnk-profile=mid-lesson");
+    await page.goto(route);
+    await expect(page.locator("[data-lesson-step] h2").first()).toHaveText(predict?.heading ?? "");
+    await expect(page.locator("[data-resume-note]")).toContainText("Picked up where you left off.");
+    await expect.poll(() => savedStep(page)).toBe("predict-the-area");
+  });
+
+  test("seed: the parameters are removed after seeding", async ({ page }) => {
+    await openSeeded(page, "/?tnk-profile=mid-lesson&tnk-now=2026-12-01T09:00:00.000Z");
+    await expect.poll(() => new URL(page.url()).search).toBe("");
+    expect(new URL(page.url()).pathname).toBe("/");
+    // The seeded screen is there, and a reload of the cleaned address does not seed it again.
+    await expect.poll(() => savedStep(page)).toBe("predict-the-area");
+    await page.goto(`${route}?step=hook-the-grid`);
+    await page.locator('main [data-variant="primary"]').click();
+    await expect.poll(() => savedStep(page)).toBe("see-the-pitch");
+    await page.goBack();
+    await page.reload();
+    await expect.poll(() => savedStep(page)).toBe("see-the-pitch");
+  });
+
+  test("hooks: an unknown profile name leaves storage empty", async ({ page }) => {
+    await openSeeded(page, "/?tnk-profile=no-such-profile");
+    expect(new URL(page.url()).search).toBe("");
+    await expect.poll(() => savedStep(page)).toBeNull();
+  });
+
+  test("hooks: tnk-now fixes the clock for the backup line and the file name", async ({ page }) => {
+    await openSeeded(page, "/progress?tnk-now=2026-12-01T11:00:00.000Z");
+    await expect(page.locator("[data-backup-last]")).toHaveText("No backup yet.");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Export progress" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("the-next-klopp-progress-2026-12-01.json");
+    await expect(page.locator("[data-backup-last]")).toHaveText("Last backup: 1 December 2026");
+    // The date is kept for the tab: a later page of the same tab still reads it.
+    await page.goto("/progress");
+    await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+    await expect(page.locator("[data-backup-last]")).toHaveText("Last backup: 1 December 2026");
   });
 });

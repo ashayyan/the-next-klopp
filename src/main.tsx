@@ -13,6 +13,13 @@ if (!rootElement) {
 const root = rootElement;
 
 async function start(): Promise<void> {
+  // The walker seed and clock hooks (D-07) exist only in the fixtures build: the condition is a
+  // build-time constant, so the study and Vercel builds drop this branch and the module with it.
+  if (import.meta.env.VITE_INCLUDE_FIXTURES === "1") {
+    const { applyWalkerHooks } = await import("./progress/walker-hooks.ts");
+    await applyWalkerHooks(window.location);
+  }
+
   const router = createBrowserRouter(buildRoutes({ includeDev: import.meta.env.DEV }));
 
   // One app-wide toast provider: short, polite confirmations that go away by themselves after 4 s.

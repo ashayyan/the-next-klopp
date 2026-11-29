@@ -12,6 +12,10 @@ const SRC = "src";
 const FSRS = "src/progress/fsrs.ts";
 const EXPORT = "src/progress/export.ts";
 const TESTING = "src/progress/testing.ts";
+// Test support for the walker's synthetic profiles (06-03): it writes real exports through the test
+// store, so it alone may import the lazy export module and the test helper. App code may not import it.
+const PROFILE_BUILDER = "src/progress/profiles/build.ts";
+const SHIM = "src/progress/filereader-shim.ts";
 
 /** Source with block and line comments removed (a `//` right after a colon stays: it is a URL). */
 function stripComments(text: string): string {
@@ -63,7 +67,7 @@ function violationsIn(file: string, source: string): string[] {
         `${file}: static import of "dexie-export-import" outside ${EXPORT}; load it with import() (ADR 0013)`,
       );
     }
-    if (local === FSRS || local === EXPORT) {
+    if ((local === FSRS || local === EXPORT) && file !== PROFILE_BUILDER) {
       out.push(
         `${file}: static import of ${local}; use import() so the chunk stays lazy (ADR 0013)`,
       );
@@ -71,8 +75,11 @@ function violationsIn(file: string, source: string): string[] {
     if (specifier === "fake-indexeddb" || specifier.startsWith("fake-indexeddb/")) {
       if (file !== TESTING) out.push(`${file}: app code imports "${specifier}", a test helper`);
     }
-    if (local === TESTING) {
+    if (local === TESTING && file !== PROFILE_BUILDER) {
       out.push(`${file}: app code imports ${TESTING}, a test helper`);
+    }
+    if ((local === PROFILE_BUILDER || local === SHIM) && file !== PROFILE_BUILDER) {
+      out.push(`${file}: app code imports ${local}, test support`);
     }
   }
   return out;
@@ -136,6 +143,26 @@ describe("lazy progress chunks (ADR 0013)", () => {
       expect(violationsIn("src/routes/home.tsx", '// import { Rating } from "ts-fsrs";')).toEqual(
         [],
       );
+    });
+
+    it("the profile builder may reach the test helper and the lazy export module, nobody may reach it", () => {
+      const builder = [
+        'import "../filereader-shim.ts";',
+        'import { exportProgress } from "../export.ts";',
+        'import { testStore } from "../testing.ts";',
+      ].join("\n");
+      expect(violationsIn(PROFILE_BUILDER, builder)).toEqual([]);
+      expect(
+        violationsIn(
+          "src/routes/home.tsx",
+          'import { buildProfile } from "../progress/profiles/build.ts";',
+        ),
+      ).toHaveLength(1);
+      expect(
+        violationsIn("src/routes/home.tsx", 'import "../progress/filereader-shim.ts";'),
+      ).toHaveLength(1);
+      // The exemption is for that one file only.
+      expect(violationsIn("src/progress/profiles/other.ts", builder)).toHaveLength(3);
     });
 
     it("an inline type specifier is still a value import and is refused", () => {

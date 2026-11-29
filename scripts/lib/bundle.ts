@@ -21,6 +21,7 @@ export interface BundleViolation {
     | "catalog"
     | "marker"
     | "dev-leak"
+    | "fixture-leak"
     | "content-leak"
     | "symlink";
   path: string;
@@ -69,6 +70,17 @@ export const DEV_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
   { marker: "## 1. Principles and anti-slop rules", source: "docs/DESIGN.md" },
 ];
 
+/**
+ * Text that exists only in code the fixtures build adds for the walker and the screen review (the
+ * seed and clock hooks, D-07). The fixtures build in dist-walker/ contains it on purpose; any other
+ * build (study, Vercel) must not, so the check fails on it unless `--allow-fixtures` is given
+ * (rule `fixture-leak`, T-06-12). Each marker is copied from its source; check-bundle.test.ts
+ * asserts it is still there.
+ */
+export const FIXTURES_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
+  { marker: "tnk walker hooks: fixtures build only", source: "src/progress/walker-hooks.ts" },
+];
+
 const CatalogSchema = z.object({
   datasets: z.array(
     z.object({
@@ -113,6 +125,11 @@ export interface BundleOptions {
    * MDX chunk never holds the spec title).
    */
   leakIds?: readonly string[];
+  /**
+   * True for the fixtures build (`--allow-fixtures`): the seed and clock hooks are expected there,
+   * so FIXTURES_ONLY_MARKERS are not checked. DEV_ONLY_MARKERS still are.
+   */
+  allowFixtures?: boolean;
 }
 
 const hex4 = (code: number) => code.toString(16).padStart(4, "0");
@@ -179,6 +196,17 @@ export function checkBundle(
         for (const { marker, source } of DEV_ONLY_MARKERS) {
           if (f.text.includes(marker)) {
             out.push({ rule: "dev-leak", path, detail: `contains dev-only text from ${source}` });
+          }
+        }
+        if (!options.allowFixtures) {
+          for (const { marker, source } of FIXTURES_ONLY_MARKERS) {
+            if (f.text.includes(marker)) {
+              out.push({
+                rule: "fixture-leak",
+                path,
+                detail: `contains fixtures-build-only text from ${source}`,
+              });
+            }
           }
         }
         for (const title of options.leakTitles) {
