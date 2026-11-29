@@ -2,7 +2,9 @@
 // muted meta line with optional badges. With `to` the whole row is one link (min 44 px, 8 px
 // vertical padding, panel background on hover, focus ring on the row); without `to` it is plain
 // text, not focusable and not a link. Rows sit in a `RowList` (an `<ol>`) with a 1 px
-// `--control-border` rule between them: no card, no box, never the accent.
+// `--control-border` rule between them: no card, no box, never the accent. Each row keeps 4 px
+// above and below its target, so two link targets sit 9 px apart (05-UI-SPEC "Touch targets": at
+// least 8 px from the next, the review tap-size check).
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { inAppClick } from "./Breadcrumb.tsx";
@@ -49,7 +51,7 @@ export function ListRow({ to, title, meta, badges, muted = false }: ListRowProps
     </>
   );
   return (
-    <li data-list-row={to ? "link" : "plain"}>
+    <li data-list-row={to ? "link" : "plain"} className="py-1">
       {to ? (
         <a
           href={to}
