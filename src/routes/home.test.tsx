@@ -35,6 +35,7 @@ const snapshot = (over: Partial<HomeSnapshot> = {}): HomeSnapshot => ({
   progress: [],
   due: 0,
   counts: { thisMonth: 0, total: 0 },
+  session: null,
   lastStudyDay: null,
   lastUnit: null,
   ...over,
@@ -197,6 +198,28 @@ describe("HomePage", () => {
       });
       expect(html).toContain("Last time: you reviewed 4 cards.");
       expect(html).toMatch(/data-variant="primary"[^>]*>Start with 3 review cards</);
+    });
+  });
+
+  describe("short session button (D-35)", () => {
+    it("is hidden, not disabled, when nothing qualifies", () => {
+      const html = render({ session: null });
+      expect(html).not.toContain("Short session");
+      expect(html).not.toMatch(/ disabled(=|>|s)/);
+    });
+
+    it("sits beside the one primary as a quiet button", () => {
+      for (const session of ["due", "lesson", "early"] as const) {
+        const html = render({ session });
+        expect(html).toMatch(/data-variant="quiet"[^>]*>Short session, about 4 min</);
+        expect(count(html, 'data-variant="primary"')).toBe(1);
+      }
+    });
+
+    it("stays beside the primary on the recap card", () => {
+      const html = render({ session: "due", lastStudyDay: "2026-12-01", progress: [row()] });
+      expect(html).toContain("Short session, about 4 min");
+      expect(count(html, 'data-variant="primary"')).toBe(1);
     });
   });
 

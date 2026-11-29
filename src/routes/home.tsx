@@ -31,8 +31,8 @@ const H1 =
   "break-words text-display font-display [font-stretch:var(--font-display-stretch)] focus:outline-none";
 const MAIN =
   "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:pt-12 lg:pb-16 xl:px-8";
-// The action row: one button now; the quiet short-session button joins it in 06-16, on the same row
-// from 480 px and stacked full width below.
+// The action row: the one primary and, when a short session has something to offer, the quiet
+// "Short session" button 8 px after it: one row from 480 px, stacked full width below.
 const ACTIONS =
   "mt-6 flex flex-col items-stretch gap-2 min-[480px]:flex-row min-[480px]:items-center";
 const CTA =
@@ -168,6 +168,17 @@ export function HomeView({ snapshot }: HomeViewProps) {
       >
         {primary.label}
       </Button>
+      {snapshot.session ? (
+        // One tap, no setup (D-35). Hidden, never disabled, when D-36 has nothing to offer.
+        <Button
+          variant="quiet"
+          data-session-button=""
+          className={CTA}
+          onClick={() => navigate("/session")}
+        >
+          Short session, about 4 min
+        </Button>
+      ) : null}
     </div>
   );
 

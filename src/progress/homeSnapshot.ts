@@ -9,12 +9,22 @@
 // Size (06-15): home is under the 220 KB shell budget, so this module imports no zod schema and no
 // queue code. The queue, the once-a-day start (`runDayStart`, D-39) and the settings load through
 // `homeReviews.ts` only when a card is due; the day's study unit is checked by hand.
+//
+// The short session (06-16, D-36) is decided here too, so home shows its button only when there is
+// something to offer: `sessionContent` runs over the same cards with no retrievability (home needs
+// the kind, not the order), and the scheduler is never loaded.
 
-import type { SavedLesson } from "../content/homeAction.ts";
-import { lessons as buildLessons } from "../content/lessons.ts";
+import { finishedIds, nextLesson, type SavedLesson } from "../content/homeAction.ts";
+import {
+  lessons as buildLessons,
+  order as buildOrder,
+  conceptSummaries,
+} from "../content/lessons.ts";
 import { now as clockNow } from "./clock.ts";
 import { dayKey } from "./days.ts";
 import { type BuildLesson, dueToday, inBuild } from "./dueCards.ts";
+import type { CardRow } from "./schema.ts";
+import { type SessionKind, sessionContent } from "./session.ts";
 import { getProgressStore, type ProgressStore, type StoreStatus } from "./store.ts";
 import { countStudyDays, type StudyDayCounts } from "./studyDays.ts";
 
@@ -36,6 +46,8 @@ export interface HomeSnapshot {
   /** Cards still to answer in today's queue (the daily cap already applied). */
   due: number;
   counts: StudyDayCounts;
+  /** What a short session would offer (D-36), or null when nothing qualifies: home then hides the button. */
+  session: SessionKind | null;
   /** The latest learner day with at least one unit, or null when there is none. */
   lastStudyDay: string | null;
   lastUnit: LastUnit | null;
@@ -49,6 +61,7 @@ export function emptySnapshot(status: StoreStatus = "ready", today?: string): Ho
     progress: [],
     due: 0,
     counts: { thisMonth: 0, total: 0 },
+    session: null,
     lastStudyDay: null,
     lastUnit: null,
   };
@@ -77,13 +90,35 @@ export function lastUnitOf(row: { key?: unknown; value?: unknown } | undefined):
 /** Cards still to answer today; the queue code loads only when a card is due. */
 async function dueCount(
   store: ProgressStore,
+  cards: readonly CardRow[],
   available: readonly BuildLesson[],
   today: string,
 ): Promise<number> {
-  const cards = await store.cards.toArray();
   if (!dueToday(cards, today).some((card) => inBuild(card, available))) return 0;
   const { remainingReviews } = await import("./homeReviews.ts");
   return remainingReviews(store, available);
+}
+
+/** The kind of short session the cards and lessons allow today, or null (D-36). */
+function sessionOffer(
+  cards: readonly CardRow[],
+  progress: readonly SavedLesson[],
+  available: readonly BuildLesson[],
+  today: string,
+): SessionKind | null {
+  const shown = cards.filter((card) => inBuild(card, available));
+  const next = nextLesson(
+    { lessons: buildLessons, order: buildOrder, conceptSummaries },
+    finishedIds(progress),
+  );
+  const content = sessionContent({
+    due: dueToday(shown, today).map((card) => ({ id: card.cardId, r: 0 })),
+    nextLesson: next
+      ? { id: next.lesson.id, effort: next.lesson.effort, durationMin: next.lesson.durationMin }
+      : null,
+    learned: shown.filter((card) => card.dueDay > today).map((card) => ({ id: card.cardId, r: 0 })),
+  });
+  return content?.kind ?? null;
 }
 
 export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeSnapshot> {
@@ -113,8 +148,11 @@ export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeS
     const lastUnit = lastUnitOf(unitRow);
 
     let due = 0;
+    let session: SessionKind | null = null;
     try {
-      due = await dueCount(store, available, today);
+      const cards = await store.cards.toArray();
+      session = sessionOffer(cards, progress, available, today);
+      due = await dueCount(store, cards, available, today);
     } catch {
       // A failed queue read is "nothing due": home still shows a lesson to open.
     }
@@ -124,6 +162,7 @@ export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeS
       progress,
       due,
       counts: countStudyDays(days, today),
+      session,
       lastStudyDay,
       lastUnit,
     };

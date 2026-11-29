@@ -11,7 +11,7 @@ export interface BuildRoutesOptions {
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
 // `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/progress` (06-03) holds
-// the learner's data and backup; `/review` (06-12) is today's capped review queue.
+// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session.
 // Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
 // error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
@@ -70,6 +70,14 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
       // The loader reads (or builds) the learner day's queue before the first render.
       lazy: async () => {
         const mod = await import("./routes/review/ReviewPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
+    },
+    {
+      path: "/session",
+      // The loader picks what the short session holds (D-36) before the first render; `?end=1` is the end view.
+      lazy: async () => {
+        const mod = await import("./routes/session/SessionPage.tsx");
         return { loader: mod.loader, Component: mod.default };
       },
     },

@@ -12,6 +12,7 @@ describe("buildRoutes", () => {
       "/tracks/:trackId/:chapterId",
       "/progress",
       "/review",
+      "/session",
       "/whats-new",
       "/dev",
       "/dev/pitch",
@@ -34,6 +35,7 @@ describe("buildRoutes", () => {
       "/tracks/:trackId/:chapterId",
       "/progress",
       "/review",
+      "/session",
       "/whats-new",
       "*",
     ]);
@@ -50,6 +52,12 @@ describe("buildRoutes", () => {
 
   it("gives the home route a loader that reads the progress snapshot", async () => {
     const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/");
+    const lazy = route?.lazy as () => Promise<{ loader?: unknown }>;
+    expect((await lazy()).loader).toBeTypeOf("function");
+  });
+
+  it("gives the session route a loader that picks the short session", async () => {
+    const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/session");
     const lazy = route?.lazy as () => Promise<{ loader?: unknown }>;
     expect((await lazy()).loader).toBeTypeOf("function");
   });
