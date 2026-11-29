@@ -6,6 +6,7 @@ import city from "../../routes/dev-directions/scenes/city-2022-23-shapes.json";
 import board from "../../scene/fixtures/board.json";
 import type { Scene } from "../../scene/schema.ts";
 import { parseScene } from "../../scene/validate.ts";
+import { fitLabel } from "../glyphs/glyphSize.ts";
 import { GLYPH_IDS, glyph } from "../glyphs/registry.ts";
 import { SceneLayer } from "../glyphs/SceneLayer.tsx";
 import { Pitch } from "../Pitch.tsx";
@@ -135,7 +136,7 @@ describe("the legend names what the discs show (DESIGN.md section 4)", () => {
 
 describe("the legend swatch shows the disc text the scene draws (DESIGN.md section 4)", () => {
   const swatchText = (markup: string, id: string) => {
-    const entry = new RegExp(`data-legend-entry="${id}"[^]*?<text[^>]*>([^<]*)</text>`).exec(
+    const entry = new RegExp(`data-legend-entry="${id}".*?<text[^>]*>([^<]*)</text>`, "s").exec(
       markup,
     );
     return entry?.[1];
@@ -192,5 +193,19 @@ describe("team labels are never redundant", () => {
     expect(markup).not.toContain("Team B player — Team B");
     // The goalkeeper label still says whose keeper it is.
     expect(markup).toContain("Goalkeeper — Team A");
+  });
+});
+
+describe("player swatches draw the pitch's smallest disc", () => {
+  it("is 22 px in a 32 x 26 frame, so a two-letter label is condensed, not squeezed", () => {
+    const scene = load(wyscout);
+    const markup = renderToStaticMarkup(<Legend scene={scene} density={false} />);
+    const entry =
+      /data-legend-entry="player-a".*?<svg([^>]*)>.*?<circle([^>]*)>.*?<text([^>]*)>/s.exec(markup);
+    expect(entry?.[1]).toContain('height="26"');
+    expect(entry?.[2]).toContain('r="11"');
+    // Condensed width only: no textLength squeeze, as on a 22 px pitch disc.
+    expect(entry?.[3]).not.toContain("textLength");
+    expect(fitLabel("CB", 22, 3)).toEqual({ stretch: "75%" });
   });
 });

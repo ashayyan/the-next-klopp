@@ -49,7 +49,8 @@ export interface GlyphEntry {
    */
   description: string;
   /**
-   * Draws the glyph in a 32 x 20 px legend swatch. Player and goalkeeper swatches take the disc text
+   * Draws the glyph in a 32 x 20 px legend swatch (players: 32 x 26 with the 22 px pitch disc).
+   * Player and goalkeeper swatches take the disc text
    * the scene shows (see `sampleDiscText`), so the swatch draws what the pitch draws; other
    * swatches ignore it.
    */

@@ -224,7 +224,7 @@ Rules:
 - **Always visible.** Two states only: **expanded** (swatch + label + description) and **collapsed** (a wrapping icon row: each entry keeps its swatch and its label, descriptions hidden — never swatches alone, so identity is never colour or shape without a word). The legend is never `display:none`, never off-screen, never behind a hover.
 - **Placement:** at a container width of 1024 px and up, right column (288 px) beside the pitch, top-aligned with the pitch, `position: sticky; top: 24px`. Below 1024 px, directly under the playback bar (or under the pitch when there is no playback bar), full width, entries in 2 columns at 600 px and up, 1 column below.
 - Heading: `h2` "Notation". Toggle: a 44 px button with `aria-expanded` and `aria-controls`, label "Collapse notation" / "Expand notation". Default: expanded at every width.
-- Each entry: 32 × 20 px swatch drawn by the registry `sample` (the real glyph component, not an image), 4 px gap, label 14/400 ink, description 14/400 muted.
+- Each entry: 32 × 20 px swatch (player and goalkeeper swatches 32 × 26 px with the 22 px pitch disc, so disc text fits as on the pitch; amended 2026-11-29, Phase 5 UI review fix 8) drawn by the registry `sample` (the real glyph component, not an image), 4 px gap, label 14/400 ink, description 14/400 muted.
 - The legend is a `<ul>` with one `<li>` per entry; swatches are `aria-hidden="true"` and the label text carries the meaning.
 - When no glyph is present, the legend shows "No marks to explain yet." (see Copywriting) instead of an empty list.
 
