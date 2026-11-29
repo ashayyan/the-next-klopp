@@ -1,0 +1,1 @@
+content/_fixtures/invalid/lock-in-count/lesson.json:59 lock-in-count: Lesson “fx-invalid-lock-in-count” has 1 lock-in questions; it needs 2 to 4. Add or remove quiz items.

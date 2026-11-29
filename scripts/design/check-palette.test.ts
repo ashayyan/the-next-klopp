@@ -448,9 +448,15 @@ const FIXTURES: Fixture[] = [
 
 // The recorded sets predate the hover token (--accent-strong, 2026-11-29); measure their hover on
 // the accent itself, which is what those directions drew.
+// They also predate the answer-key token (06-07): every recorded set is measured with the floodlit
+// answer green of its theme, which is what the app draws on the pitch. Notebook dark has other team
+// colours (team B #CF7A2E), under 8 CVD delta E from the floodlit green, so it uses its own cat-3.
+const ANSWER_KEY = { dark: "#3DAA6E", light: "#00936B" } as const;
+const answerKeyFor = (f: Fixture): string =>
+  f.name === "notebook dark" ? (f.data["cat-3"] as string) : ANSWER_KEY[f.theme];
 const asTheme = (f: Fixture): ResolvedTheme => ({
   color: { "accent-strong": f.color.accent as string, ...f.color },
-  pitch: f.pitch,
+  pitch: { "answer-key": answerKeyFor(f), ...f.pitch },
   data: f.data,
 });
 
@@ -494,11 +500,48 @@ describe("full gate against the recorded evidence, six sets", () => {
   });
 });
 
+describe("answer key (06-UI-SPEC D-46)", () => {
+  it("measures the UI-SPEC numbers on the shipped system set", () => {
+    const [dark, light] = checkPalette(loadTokens(root, listTokenInputs(root).system.input));
+    expect(dark?.metrics.contrast["answer-key-surface"]).toBeCloseTo(5.37, 1);
+    expect(light?.metrics.contrast["answer-key-surface"]).toBeCloseTo(3.34, 1);
+    expect(dark?.metrics.answerKey.cvd).toBeCloseTo(9.1, 1);
+    expect(light?.metrics.answerKey.cvd).toBeCloseTo(10.4, 1);
+    expect(dark?.metrics.answerKey.normal).toBeCloseTo(18.6, 1);
+    expect(light?.metrics.answerKey.normal).toBeCloseTo(17.0, 1);
+    for (const r of [dark, light]) {
+      expect(r?.checks.filter((c) => !c.pass).map((c) => c.id)).toEqual([]);
+      expect(r?.checks.some((c) => c.id === "contrast:answer-key-surface")).toBe(true);
+    }
+  });
+
+  it("fails an answer key that is too close to a team colour", () => {
+    const light = FIXTURES.find((x) => x.name === "floodlit light") as Fixture;
+    // Team A blue: zero distance to team A.
+    const bad = { ...asTheme(light), pitch: { ...asTheme(light).pitch, "answer-key": "#0072B2" } };
+    const failed = checkTheme(bad, "light")
+      .checks.filter((c) => !c.pass)
+      .map((c) => c.id);
+    expect(failed).toContain("answer-key-cvd");
+    expect(failed).toContain("answer-key-normal");
+  });
+
+  it("fails an answer key that is under 3:1 on the pitch surface", () => {
+    const light = FIXTURES.find((x) => x.name === "floodlit light") as Fixture;
+    // The light data-cat-3 is 2.93:1 on the light pitch surface: the reason the answer key is darker.
+    const bad = { ...asTheme(light), pitch: { ...asTheme(light).pitch, "answer-key": "#009E73" } };
+    const failed = checkTheme(bad, "light")
+      .checks.filter((c) => !c.pass)
+      .map((c) => c.id);
+    expect(failed).toContain("contrast:answer-key-surface");
+  });
+});
+
 describe("the gate fails unsafe palettes", () => {
   const light = FIXTURES.find((x) => x.name === "floodlit light") as Fixture;
 
   it("fails a floodlit light copy whose team B is #00A000", () => {
-    const bad = { ...asTheme(light), pitch: { ...light.pitch, "team-b": "#00A000" } };
+    const bad = { ...asTheme(light), pitch: { ...asTheme(light).pitch, "team-b": "#00A000" } };
     const failed = checkTheme(bad, "light")
       .checks.filter((c) => !c.pass)
       .map((c) => c.id);

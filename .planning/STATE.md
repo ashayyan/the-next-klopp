@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 6
-current_phase_name: Learner Experience & Progress
+current_phase: 7
+current_phase_name: Golden Lesson & Track 0
 status: planning
-stopped_at: Phase 5 complete, ready to plan Phase 6
-last_updated: "2026-11-29T00:38:54.619Z"
+stopped_at: Phase 6 complete, ready to plan Phase 7
+last_updated: "2026-11-29T16:29:24.692Z"
 last_activity: 2026-11-29
-last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 0063c8c6f7467cb8a819084b16bc1009b56c0e98
+last_activity_desc: Phase 6 complete, transitioned to Phase 7
+state_head: af4f55449d0f4d28f0db0a2fd9ae4922d4a13ffe
 progress:
   total_phases: 8
-  completed_phases: 5
-  total_plans: 78
-  completed_plans: 78
-  percent: 63
+  completed_phases: 6
+  total_plans: 95
+  completed_plans: 95
+  percent: 75
 ---
 
 # Project State
@@ -27,17 +27,17 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 6 — Learner Experience & Progress
+Phase: 7 — Golden Lesson & Track 0
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
+Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
 
-Progress: [██████░░░░] 63%
+Progress: [████████░░] 75%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 78
+- Total plans completed: 95
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -50,6 +50,7 @@ Progress: [██████░░░░] 63%
 | 3 | 11 | - | - |
 | 4 | 17 | - | - |
 | 5 | 20 | - | - |
+| 6 | 17 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -128,6 +129,23 @@ Progress: [██████░░░░] 63%
 | Phase 5 P18 | 10min | 2 tasks | 2 files |
 | Phase 5 P18 | 35min | 2 tasks | 3 files |
 | Phase 05 P20 | 6 min | 3 tasks | 3 files |
+| Phase 06 P01 | 18min | 3 tasks | 25 files |
+| Phase 06 P05 | 25min | 3 tasks | 39 files |
+| Phase 06 P02 | 35min | 3 tasks | 15 files |
+| Phase 6 P03 | 20 min | 3 tasks | 31 files |
+| Phase 06 P06 | 40min | 3 tasks | 60 files |
+| Phase 06 P07 | 62min | 3 tasks | 21 files |
+| Phase 06 P04 | 50min | 3 tasks | 27 files |
+| Phase 6 P08 | 70min | 3 tasks | 20 files |
+| Phase 06 P09 | 85min | 3 tasks | 22 files |
+| Phase 06 P10 | 70min | 3 tasks | 21 files |
+| Phase 6 P11 | 40 min | 3 tasks | 23 files |
+| Phase 6 P12 | 55min | 3 tasks | 20 files |
+| Phase 06 P13 | 75min | 3 tasks | 18 files |
+| Phase 6 P14 | 20min | 3 tasks | 22 files |
+| Phase 06 P15 | 35min | 3 tasks | 22 files |
+| Phase 06 P16 | 40min | 3 tasks | 17 files |
+| Phase 6 P17 | 3h 15min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -255,6 +273,44 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-20: Vercel project the-next-klopp protected with Vercel Authentication, All Deployments, set by vercel api PATCH and read back before the first deploy; production, production domain, all aliases and a preview proven PROTECTED (302 to Vercel login)
 - [Phase 05]: 05-20: vercel git connect succeeded (GitHub App already installed); production branch main, PR Git previews on; CLI deploys documented as fallback
 - [Phase 05]: 05-20: In Git Bash, vercel api needs MSYS_NO_PATHCONV=1; vercel link's .gitignore append is reverted because existing rules cover it
+- [Phase 06]: Local progress: Dexie database tnk v1 with eight tables behind one ProgressStore; memory fallback when IndexedDB fails (D-01, D-02)
+- [Phase 06]: Shell budget 220 KB gzip (ADR 0013); ts-fsrs and dexie-export-import load only via import(), guarded by lazy-imports test
+- [Phase 06]: Lesson route loader reads saved screen before first render; shouldRevalidate only on lesson change
+- [Phase 06]: 06-05: repeated Term id in one step counts against the glossary-term density message; glossary file schema failure is reported once by glossary-definition
+- [Phase 06]: 06-05: SceneStill gains t and compact props for glossary cards (horizontal 240 px pitch, collapsed legend)
+- [Phase 06]: 06-02: resolveSaved shows no resume note when the saved screen is screen 1; changed-lesson notes still show
+- [Phase 06]: 06-02: Focus mode empties the rail cell but keeps it in the 1440 grid (hidden below 1280 px) so the pitch never moves
+- [Phase 6]: 06-03: import writes our serialisation of the validated object with the table list rebuilt from TABLE_SCHEMA, never the file text or its tables entry
+- [Phase 6]: 06-03: walker seed and clock hooks set data-walker-ready on the root element and the app renders only after they finish; check-bundle rule fixture-leak guards study and Vercel builds
+- [Phase 6]: 06-03: exportProgress stampLastExport writes the export time into the file's own settings so a restored profile shows its backup date; default off keeps round trips exact
+- [Phase 06]: 06-06: pitch-item geometry rules JSON Schema cannot state live in the validator, not Zod refines, to keep ajv and Zod in agreement
+- [Phase 06]: 06-06: lockInQuestions counts only item ids present in quiz[]; do-stage items are practice, not lock-in
+- [Phase 06]: 06-07: answer notation lives in its own registry (answerRegistry.ts) beside the scene registry; --answer-key green #3DAA6E/#00936B, --answer-yours aliases highlight (ADR 0014)
+- [Phase 06]: 06-07: Pitch onPitchClick fires on click not pointerup; useDraggableEntity onTap on pointer-up with no move; one shared conversion returns null on a non-finite matrix
+- [Phase 06]: 06-04: feedback save loads lazily (feedbackLazy.ts) to keep the shell entry at 169 KB gzip; endpoint counts only a 204 as working
+- [Phase 6]: 06-08: item questions carry no direction word; the component writes 'Your team attacks towards ...' from the orientation on screen
+- [Phase 6]: 06-08: the tap-pitch context scene hides the decision event and later events (cut at atEvent) so the pass to predict is not drawn
+- [Phase 06]: arrange-shape: correctness is a perfect one-to-one matching within tolerance; the display uses the minimum-total assignment, limited to the tolerance when the shape is correct
+- [Phase 06]: arrange-shape start positions must be unsolved in the main and the text version (validator checks both)
+- [Phase 06]: arrange-shape tap then tap keeps the disc picked up after a placing tap; checking clears the pick
+- [Phase 06]: arrange-shape callout words sit in the feedback panel list, numbers only on the pitch
+- [Phase 06]: 06-10: dayKey reads wall-clock hours (before 04:00 local is the day before), so a daylight-saving change cannot move the learner-day boundary
+- [Phase 06]: 06-10: a lock-in answer makes a card only when none exists; replays record an attempt only. The complete-view line names the cards made this visit, else the reminder
+- [Phase 06]: 06-10: saveLessonProgress reads and writes in one transaction so a late checkpoint cannot erase finishedAt
+- [Phase 6]: 06-11: a context-scene caption names the latest visible event, never the hidden decision; the live region speaks only after step, a rested scrub or pause
+- [Phase 6]: 06-11: the validator reads scene files (RuleContext.scenes) to bound phase fromEvent and the 20-word caption limit
+- [Phase 6]: 06-12: the day's review queue is snapshotted once per learner day in the queue setting; an empty queue is not stored; no exported queue function returns a left-over count
+- [Phase 6]: 06-12: inside a Dexie transaction read the store with a synchronous helper; a nested async helper around a read ends the transaction early
+- [Phase 06]: 06-13: runDayStart keeps no marker of its own; the learner day's queue snapshot is the marker, so no field names the gap or a moved count
+- [Phase 06]: 06-13: overflow spreading rewrites only dueDay and fsrs.dueAt (noon UTC of the new day), skips cards of lessons outside the build, and skips a card reviewed since it was read
+- [Phase 6]: 06-14: ring centre number sits on the page tone so axe can decide contrast; ring strokes fixed in CSS px (secure 4, learning 2)
+- [Phase 6]: 06-14: badge new-lesson count excludes lessons the learner already finished; Test fixtures block earns badge:fixtures in the fixtures build
+- [Phase 06]: 06-15: nextAction skips finished lessons; homeAction adds a browse case; the home loader loads queue code only when a card is due (shell 207 KB of 220); the recap shows until one study unit exists that day and never returns the gap
+- [Phase 06]: 06-16: short session reuses ReviewCard; every end path (cards done, lesson done, That's enough) goes to /session?end=1, which records one short-session unit
+- [Phase 06]: 06-16: added no-session walker profile because the fixtures build always offers fx-pitch-answers as a low-effort lesson on a fresh profile
+- [Phase 6]: 06-17: row progress shows counts only for a started lesson with review cards; the visible words are aria-hidden and the compact ring's Meter name carries them
+- [Phase 6]: 06-17: copy lint scans string, template and JSX text of shell, ui, progress, runtime and interactions source (not dev routes, tests or no-streak.ts)
+- [Phase 6]: 06-17: review:screens --click is repeatable, applies to each --states capture, and the tool ignores controls under an open popover and fixed elements off screen
 
 ### Pending Todos
 
@@ -285,6 +341,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-28T22:17:53.336Z
-Stopped at: Phase 5 complete, ready to plan Phase 6
+Last session: 2026-11-29T15:18:50.753Z
+Stopped at: Phase 6 complete, ready to plan Phase 7
 Resume file: None

@@ -1,5 +1,12 @@
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { type ReactNode, type RefObject, useEffect, useRef } from "react";
+import {
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 import { Button } from "./Button.tsx";
 import { POPUP_MOTION } from "./Tooltip.tsx";
 
@@ -9,6 +16,16 @@ import { POPUP_MOTION } from "./Tooltip.tsx";
  * after the provider's timeout. `timeout={0}` keeps it (the gallery does, so a screenshot is stable).
  */
 
+const ProviderPresent = createContext(false);
+
+/**
+ * True under a ToastProvider. A control that only confirms with a toast checks this first, so it
+ * still renders (and saves) in a tree without one, such as a static-markup test.
+ */
+export function useHasToasts(): boolean {
+  return useContext(ProviderPresent);
+}
+
 export function ToastProvider({
   children,
   timeout,
@@ -17,7 +34,11 @@ export function ToastProvider({
   /** Milliseconds before a toast goes away; 0 keeps it until it is dismissed. */
   timeout?: number;
 }) {
-  return <BaseToast.Provider timeout={timeout}>{children}</BaseToast.Provider>;
+  return (
+    <ProviderPresent.Provider value={true}>
+      <BaseToast.Provider timeout={timeout}>{children}</BaseToast.Provider>
+    </ProviderPresent.Provider>
+  );
 }
 
 /** Shows a toast: `const toast = useToast(); toast.add({ title: "Note saved" })`. */

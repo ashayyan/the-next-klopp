@@ -1,0 +1,177 @@
+{
+  "formatName": "dexie",
+  "formatVersion": 1,
+  "meta": {
+    "format": "tnk-progress",
+    "exportSchemaVersion": 1,
+    "appVersion": "profile",
+    "exportedAt": "2026-11-29T08:00:00.000Z"
+  },
+  "data": {
+    "databaseName": "tnk",
+    "databaseVersion": 1,
+    "tables": [
+      {
+        "name": "settings",
+        "schema": "key",
+        "rowCount": 0
+      },
+      {
+        "name": "lessonProgress",
+        "schema": "lessonId",
+        "rowCount": 3
+      },
+      {
+        "name": "cards",
+        "schema": "cardId,dueDay,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "reviewLogs",
+        "schema": "++id,cardId,reviewedAt",
+        "rowCount": 0
+      },
+      {
+        "name": "attempts",
+        "schema": "++id,lessonId,kind,at,*skills",
+        "rowCount": 0
+      },
+      {
+        "name": "studyDays",
+        "schema": "day",
+        "rowCount": 1
+      },
+      {
+        "name": "notes",
+        "schema": "++id,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "feedback",
+        "schema": "++id,createdAt",
+        "rowCount": 0
+      }
+    ],
+    "data": [
+      {
+        "tableName": "settings",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "lessonProgress",
+        "inbound": true,
+        "rows": [
+          {
+            "lessonId": "fx-a-goal-in-ten-actions",
+            "lessonVersion": 1,
+            "stepId": "connect-shapes",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-ten-actions",
+              "see-the-chain",
+              "touch-the-order",
+              "predict-the-shooter",
+              "reveal-the-shooter",
+              "do-the-goal-rule",
+              "lock-in-quiz",
+              "lock-in-recall",
+              "connect-shapes"
+            ],
+            "startedAt": "2026-12-01T09:00:00.000Z",
+            "updatedAt": "2026-12-01T09:20:00.000Z",
+            "finishedAt": "2026-12-01T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "fx-pitch-answers",
+            "lessonVersion": 1,
+            "stepId": "connect-the-answers",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-the-answer",
+              "see-the-spots",
+              "touch-the-centre",
+              "touch-the-line",
+              "predict-the-pass",
+              "reveal-the-pass",
+              "do-the-box",
+              "lock-in-mark",
+              "lock-in-shape",
+              "lock-in-depth",
+              "connect-the-answers"
+            ],
+            "startedAt": "2026-12-03T09:00:00.000Z",
+            "updatedAt": "2026-12-03T09:20:00.000Z",
+            "finishedAt": "2026-12-03T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "fx-pitch-tools",
+            "lessonVersion": 1,
+            "stepId": "connect-the-grid",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-the-grid",
+              "see-the-pitch",
+              "touch-the-striker",
+              "predict-the-area",
+              "reveal-the-area",
+              "do-the-probe",
+              "lock-in-pitch",
+              "lock-in-width",
+              "connect-the-grid"
+            ],
+            "startedAt": "2026-12-02T09:00:00.000Z",
+            "updatedAt": "2026-12-02T09:20:00.000Z",
+            "finishedAt": "2026-12-02T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "cards",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "reviewLogs",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "attempts",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "studyDays",
+        "inbound": true,
+        "rows": [
+          {
+            "day": "2026-12-01",
+            "units": 3,
+            "minutes": 6,
+            "lowEnergy": false
+          }
+        ]
+      },
+      {
+        "tableName": "notes",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "feedback",
+        "inbound": true,
+        "rows": []
+      }
+    ]
+  }
+}

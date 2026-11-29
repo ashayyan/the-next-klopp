@@ -17,6 +17,8 @@ import {
   type ModuleData,
   readDataFiles,
   readLessonClaims,
+  readLessonStepHeadings,
+  readLessonTermIds,
   renderModule,
 } from "./vite-plugin.ts";
 
@@ -129,6 +131,8 @@ const data: ModuleData = {
   citations: {},
   ruleSources: {},
   datasets: {},
+  glossary: {},
+  stepHeadings: {},
 };
 
 describe("renderModule", () => {
@@ -156,6 +160,8 @@ describe("renderModule", () => {
         "export const citations = {};",
         "export const ruleSources = {};",
         "export const datasets = {};",
+        "export const glossary = {};",
+        "export const stepHeadings = {};",
         "",
       ].join("\n"),
     );
@@ -229,6 +235,100 @@ describe("readDataFiles", () => {
     for (const id of Object.values(steps).flat()) {
       if (!id.startsWith("data:")) expect(out.sources[id]?.id).toBe(id);
     }
+  });
+});
+
+describe("step headings slice", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  it("reads the heading text of every screen of an included lesson", () => {
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
+    const headings = readLessonStepHeadings(repo, included);
+    expect(Object.keys(headings)).toEqual(["fx-pitch-tools"]);
+    const steps = headings["fx-pitch-tools"] ?? {};
+    expect(steps["predict-the-area"]).toBe("Which zone is the penalty area?");
+    expect(steps["hook-the-grid"]).toBe("The pitch is a grid");
+    for (const step of included[0]?.spec.steps ?? []) {
+      expect(steps[step.id], `heading of ${step.id}`).toBeTruthy();
+    }
+  });
+
+  it("is part of the module data and the rendered module", () => {
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
+    const out = buildModuleData(
+      readDataFiles(repo),
+      included,
+      "2026-11-28",
+      {},
+      [],
+      readLessonStepHeadings(repo, included),
+    );
+    expect(out.stepHeadings["fx-pitch-tools"]?.["see-the-pitch"]).toBe("Read a spot on the pitch");
+    expect(renderModule(included, out)).toContain("export const stepHeadings = {");
+  });
+
+  it("leaves out a lesson with no MDX file and defaults to an empty record", () => {
+    const base = root();
+    const lesson = {
+      spec: spec({ id: "no-mdx", status: "shipped" }),
+      fixture: false,
+      dir: "/content/no-mdx",
+    };
+    expect(readLessonStepHeadings(base, [lesson])).toEqual({});
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
+    expect(out.stepHeadings).toEqual({});
+  });
+});
+
+describe("glossary slice", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  it("puts only the terms an included lesson marks in the slice, with their sources", () => {
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
+    const termIds = readLessonTermIds(repo, included);
+    expect(termIds).toContain("penalty-area");
+    const out = buildModuleData(
+      readDataFiles(repo),
+      included,
+      "2026-11-28",
+      readLessonClaims(repo, included),
+      termIds,
+    );
+    expect(Object.keys(out.glossary)).toContain("penalty-area");
+    expect(Object.keys(out.glossary)).not.toContain("back-four");
+    expect(out.glossary["penalty-area"]?.term).toBe("Penalty area");
+    // The card names the publisher and title, so the source is in the sources slice.
+    expect(out.sources["src-ifab-laws-2026-27"]?.publisher).toBe("The IFAB");
+  });
+
+  it("emits an empty record when no included lesson marks a term", () => {
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-a-goal-in-ten-actions");
+    const termIds = readLessonTermIds(repo, included);
+    expect(termIds).toEqual([]);
+    const out = buildModuleData(readDataFiles(repo), included, "2026-11-28", {}, termIds);
+    expect(out.glossary).toEqual({});
+  });
+
+  it("emits an empty record for a build that includes no lesson", () => {
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28", {}, []);
+    expect(out.glossary).toEqual({});
+  });
+
+  it("stops on a glossary that breaks its schema, naming the file", () => {
+    const base = root();
+    for (const rel of DATA_FILES) mkdirSync(join(base, rel, ".."), { recursive: true });
+    writeFileSync(join(base, "research", "concept-map.json"), '{"concepts":[]}');
+    writeFileSync(join(base, "research", "SOURCE_REGISTRY.json"), "[]");
+    writeFileSync(join(base, "research", "SOURCE_ALIASES.json"), '{"aliases":{}}');
+    writeFileSync(
+      join(base, "content", "whats-new.json"),
+      JSON.stringify({ schemaVersion: 1, entries: [] }),
+    );
+    writeFileSync(
+      join(base, "content", "glossary.json"),
+      JSON.stringify({ schemaVersion: 1, entries: [{ id: "x" }] }),
+    );
+    expect(() => readDataFiles(base)).toThrow(/^\/content\/glossary\.json: \/entries\/0\//);
   });
 });
 

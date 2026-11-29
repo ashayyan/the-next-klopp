@@ -6,12 +6,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Root } from "mdast";
 import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
+import { glossarySchema } from "../../../src/schemas/glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/schemas/lesson.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
 import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
 import { parseLesson } from "./parse.ts";
 import type {
+  GlossaryInput,
   LessonInput,
   ParseError,
   RuleContext,
@@ -26,6 +28,8 @@ export { discoverLessonDirs, INVALID_FIXTURES_DIR };
 export const VERIFICATION_FILE = "verification.json";
 /** The What’s new feed (PLAT-02). */
 export const WHATS_NEW_PATH = "content/whats-new.json";
+/** The glossary of terms a lesson may mark (LRN-02). */
+export const GLOSSARY_PATH = "content/glossary.json";
 
 function subdirs(abs: string): string[] {
   if (!existsSync(abs)) return [];
@@ -142,6 +146,20 @@ export function loadWhatsNew(root: string, rel: string = WHATS_NEW_PATH): WhatsN
   return { file: rel, text, data };
 }
 
+/** A glossary (default content/glossary.json), or `null` when the file is absent. */
+export function loadGlossary(root: string, rel: string = GLOSSARY_PATH): GlossaryInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  let data: GlossaryInput["data"] = null;
+  try {
+    const parsed = glossarySchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file: rel, text, data };
+}
+
 function arrayOrEmpty(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
@@ -172,6 +190,23 @@ function readLocalManifests(root: string, datasets: readonly string[]): Record<s
   return out;
 }
 
+/** The scene files (`scene-*.json`) of the data refs the lessons list, keyed by ref; unreadable ones are left out. */
+function readScenes(root: string, lessons: readonly LessonInput[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const lesson of lessons) {
+    const refs = [
+      ...(lesson.spec?.dataRefs ?? []),
+      ...(lesson.spec?.steps.flatMap((step) => step.dataRefs) ?? []),
+    ];
+    for (const ref of refs) {
+      if (Object.hasOwn(out, ref) || !/\/scene-[A-Za-z0-9._-]+\.json$/.test(ref)) continue;
+      const scene = readJson(root, `public/data/${ref}`);
+      if (scene !== null) out[ref] = scene;
+    }
+  }
+  return out;
+}
+
 /** The shared inputs, with `lessons` left empty (tests swap in their own lessons). */
 export function loadSharedInputs(root: string): RuleContext {
   const deny = DenyManifestSchema.safeParse(readJson(root, "deploy/deny-manifest.json"));
@@ -192,6 +227,7 @@ export function loadSharedInputs(root: string): RuleContext {
     localManifests: readLocalManifests(root, deny.success ? deny.data.localOnlyDatasets : []),
     verification: new Map(),
     whatsNew: loadWhatsNew(root),
+    glossary: loadGlossary(root),
   };
 }
 
@@ -201,6 +237,7 @@ export function loadContext(root: string): RuleContext {
   return {
     ...loadSharedInputs(root),
     lessons,
+    scenes: readScenes(root, lessons),
     verification: loadVerifications(
       root,
       lessons.map((l) => l.dir),

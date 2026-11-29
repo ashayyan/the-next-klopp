@@ -1,20 +1,25 @@
-// The shell app bar (05-UI-SPEC "App bar"): skip link, wordmark, from 768 px the nav links and the
-// Theme menu, below it one "Menu" button. 56 px tall on the page ground, no border and no shadow.
-// The current page's link is marked with `aria-current="page"`, weight 600 and a 2 px ink underline,
-// never the accent. The skip link is a plain `#content` anchor: the browser moves focus to the
-// pages’ `main#content` (`tabIndex={-1}`). Shell pages render it themselves, so the route list stays flat.
-import { useState } from "react";
-import { useNavigate } from "react-router";
+// The shell app bar (05-UI-SPEC "App bar"): skip link, wordmark, from 768 px the nav links, the
+// "I'm confused here" button and the Theme menu; below it the wordmark, the icon-only confusion button
+// and one "Menu" button. The button saves a note from every shell page (06-04, LRN-06). 56 px tall on
+// the page ground, no border and no shadow. The current page's link is marked with
+// `aria-current="page"`, weight 600 and a 2 px ink underline, never the accent. The skip link is a
+// plain `#content` anchor: the browser moves focus to the pages’ `main#content` (`tabIndex={-1}`).
+// Shell pages render it themselves, so the route list stays flat.
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
+import { saveFeedbackLazy } from "../../progress/feedbackLazy.ts";
 import { MoreIcon, ThemeIcon } from "../icons/index.tsx";
 import { Link } from "../Link.tsx";
 import { Badge } from "../lesson/Badge.tsx";
+import { ConfusionButton } from "../lesson/ConfusionButton.tsx";
 import { THEME_OPTIONS } from "../lesson/ShellBar.tsx";
 import { RadioMenu } from "../Menu.tsx";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../theme.ts";
 import { inAppClick } from "./Breadcrumb.tsx";
 import { SkipLink } from "./SkipLink.tsx";
 
-export type AppBarCurrent = "home" | "tracks" | "whats-new";
+export type AppBarCurrent = "home" | "tracks" | "progress" | "whats-new";
 
 export interface AppBarProps {
   /** The page the learner is on, so its nav link is marked current. */
@@ -23,6 +28,7 @@ export interface AppBarProps {
 
 const NAV: readonly { id: Exclude<AppBarCurrent, "home">; label: string; href: string }[] = [
   { id: "tracks", label: "Tracks", href: "/tracks" },
+  { id: "progress", label: "Progress", href: "/progress" },
   { id: "whats-new", label: "What\u2019s new", href: "/whats-new" },
 ];
 
@@ -30,6 +36,12 @@ const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
 
 export function AppBar({ current }: AppBarProps) {
   const navigate = useNavigate();
+  const route = useLocation().pathname;
+  // A note saved from a shell page names this route and no lesson screen.
+  useEffect(() => {
+    clearLessonContext();
+    setFeedbackContext({ route });
+  }, [route]);
   const [theme, setTheme] = useState<ThemeChoice>(() => readStoredTheme());
   const changeTheme = (choice: ThemeChoice) => {
     setTheme(choice);
@@ -62,8 +74,8 @@ export function AppBar({ current }: AppBarProps) {
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-4">
-          <nav aria-label="Main" className="flex items-center">
-            <ul className="m-0 hidden list-none items-center gap-4 p-0 md:flex">
+          <nav aria-label="Main" className="hidden items-center md:flex">
+            <ul className="m-0 flex list-none items-center gap-4 p-0">
               {NAV.map((item) => (
                 <li key={item.id}>
                   <Link
@@ -78,16 +90,17 @@ export function AppBar({ current }: AppBarProps) {
                 </li>
               ))}
             </ul>
-            <span className="inline-flex md:hidden">
-              <RadioMenu
-                label="Menu"
-                icon={<MoreIcon />}
-                value={theme}
-                onValueChange={changeTheme}
-                options={THEME_OPTIONS}
-                links={menuLinks}
-              />
-            </span>
+          </nav>
+          <ConfusionButton onSave={saveFeedbackLazy} />
+          <nav aria-label="Main" className="inline-flex items-center md:hidden">
+            <RadioMenu
+              label="Menu"
+              icon={<MoreIcon />}
+              value={theme}
+              onValueChange={changeTheme}
+              options={THEME_OPTIONS}
+              links={menuLinks}
+            />
           </nav>
           <span className="hidden md:inline-flex">
             <RadioMenu

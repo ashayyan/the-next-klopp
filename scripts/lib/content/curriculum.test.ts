@@ -196,6 +196,8 @@ describe("renderModule with curriculum data", () => {
       citations: {},
       ruleSources: {},
       datasets: {},
+      glossary: {},
+      stepHeadings: {},
     });
     for (const name of [
       "lessons",
@@ -209,6 +211,8 @@ describe("renderModule with curriculum data", () => {
       "citations",
       "ruleSources",
       "datasets",
+      "glossary",
+      "stepHeadings",
     ]) {
       expect(code).toContain(`export const ${name} = `);
     }

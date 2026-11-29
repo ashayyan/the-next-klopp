@@ -11,6 +11,7 @@ import {
   checkBundle,
   DEV_ONLY_MARKERS,
   type DistFile,
+  FIXTURES_ONLY_MARKERS,
 } from "./lib/bundle.ts";
 import { loadDenyManifest, matches } from "./lib/globs.ts";
 
@@ -191,6 +192,57 @@ describe("checkBundle", () => {
     }
   });
 
+  it("flags the fixtures-only walker hook marker as fixture-leak unless fixtures are allowed (T-06-12)", () => {
+    const { files, catalog } = cleanDist();
+    for (const { marker, source } of FIXTURES_ONLY_MARKERS) {
+      const leaky = file("assets/main-abc123.js", `warn(${JSON.stringify(marker)});`);
+      const strict = checkBundle([...files, leaky], MANIFEST, catalog);
+      expect(strict).toContainEqual({
+        rule: "fixture-leak",
+        path: "assets/main-abc123.js",
+        detail: `contains fixtures-build-only text from ${source}`,
+      });
+      const allowed = checkBundle([...files, leaky], MANIFEST, catalog, {
+        leakTitles: [],
+        allowFixtures: true,
+      });
+      expect(rules(allowed)).not.toContain("fixture-leak");
+    }
+  });
+
+  it("flags a walker-hooks chunk by its name even when the marker text is gone (WR-C02)", () => {
+    const { files, catalog } = cleanDist();
+    const renamed = file("assets/walker-hooks-abc123.js", "export const x = 1;");
+    const strict = checkBundle([...files, renamed], MANIFEST, catalog);
+    expect(strict).toContainEqual({
+      rule: "fixture-leak",
+      path: "assets/walker-hooks-abc123.js",
+      detail: "is the chunk of src/progress/walker-hooks.ts",
+    });
+    const allowed = checkBundle([...files, renamed], MANIFEST, catalog, {
+      leakTitles: [],
+      allowFixtures: true,
+    });
+    expect(rules(allowed)).not.toContain("fixture-leak");
+  });
+
+  it("a dev-only marker still fails when fixtures are allowed", () => {
+    const { files, catalog } = cleanDist();
+    const leaky = file("assets/dev-abc123.js", 'x="Drafts visible"');
+    const out = checkBundle([...files, leaky], MANIFEST, catalog, {
+      leakTitles: [],
+      allowFixtures: true,
+    });
+    expect(rules(out)).toContain("dev-leak");
+  });
+
+  it("keeps each fixtures-only marker present in its source file, so the check stays armed", () => {
+    expect(FIXTURES_ONLY_MARKERS.length).toBeGreaterThan(0);
+    for (const { marker, source } of FIXTURES_ONLY_MARKERS) {
+      expect(readFileSync(source, "utf8"), source).toContain(marker);
+    }
+  });
+
   it("flags the title of a non-shipped lesson inside a code chunk as content-leak", () => {
     const { files, catalog } = cleanDist();
     const leaky = file("assets/lesson-abc123.js", 'const t = "A goal in ten actions";');
@@ -342,6 +394,22 @@ describe("check-bundle CLI", () => {
     const strict = run(dist);
     expect(strict.status).toBe(1);
     expect(`${strict.stdout}${strict.stderr}`).toContain("content-leak");
+    const allowed = spawnSync(
+      process.execPath,
+      ["scripts/check-bundle.ts", "--dist", dist, "--allow-fixtures"],
+      { encoding: "utf8" },
+    );
+    expect(allowed.status).toBe(0);
+  });
+
+  it("exits 1 on the walker hook marker in a chunk, and 0 with --allow-fixtures", () => {
+    const dist = makeDist({
+      ...cleanEntries(),
+      "assets/index-abc123.js": 'warn("tnk walker hooks: fixtures build only")',
+    });
+    const strict = run(dist);
+    expect(strict.status).toBe(1);
+    expect(`${strict.stdout}${strict.stderr}`).toContain("fixture-leak");
     const allowed = spawnSync(
       process.execPath,
       ["scripts/check-bundle.ts", "--dist", dist, "--allow-fixtures"],

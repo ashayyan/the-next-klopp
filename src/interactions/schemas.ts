@@ -4,7 +4,7 @@
 // runtime check (05-RESEARCH Pitfall 4). Word limits are validator checks, not refinements here, so
 // this file stays free of the word counter. Erasable TypeScript only.
 import { z } from "zod";
-import { dataRef } from "../schemas/lesson.ts";
+import { dataRef, scenePhases } from "../schemas/lesson.ts";
 
 const kebabId = z
   .string()
@@ -13,6 +13,20 @@ const kebabId = z
 
 /** `quiz-choice`: one item of the lesson's `quiz[]`, by id (rule `quiz-ref` checks it exists). */
 export const quizChoiceProps = z.strictObject({ itemId: kebabId });
+
+/**
+ * `tap-pitch`: one `tap-pitch` item of the lesson's `quiz[]`, by id (rule `quiz-ref` checks that it
+ * exists and has that type). The item's question is the prompt and its explanation the reveal text,
+ * so one item serves a lesson step and a review card (D-19).
+ */
+export const tapPitchProps = z.strictObject({ itemId: kebabId });
+
+/**
+ * `arrange-shape`: one `arrange-shape` item of the lesson's `quiz[]`, by id (rule `quiz-ref` checks that
+ * it exists and has that type). The item's question is the prompt, its players and targets the task
+ * and its explanation the reveal text, so one item serves a lesson step and a review card (D-19).
+ */
+export const arrangeShapeProps = z.strictObject({ itemId: kebabId });
 
 const text = (max: number) => z.string().min(1).max(max);
 const metresX = z.number().min(0).max(105);
@@ -114,8 +128,13 @@ export const orderSequenceProps = z
 /**
  * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`. The pitch, the
  * playback bar and the legend come from the scene; the file must be listed in the lesson dataRefs.
+ * `phases` (optional, D-45) names the phases of play, each anchored on a scene event, for the
+ * caption under the bar; without it the caption is the latest event's sentence alone.
  */
-export const scenePlaybackProps = z.strictObject({ scene: dataRef });
+export const scenePlaybackProps = z.strictObject({
+  scene: dataRef,
+  phases: scenePhases.optional(),
+});
 
 const dragPlayerOne = z.strictObject({
   id: kebabId,
@@ -166,6 +185,8 @@ export const converterProbeProps = z.strictObject({
 });
 
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
+export type TapPitchProps = z.infer<typeof tapPitchProps>;
+export type ArrangeShapeProps = z.infer<typeof arrangeShapeProps>;
 export type OrderItem = z.infer<typeof orderItem>;
 export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
 export type ScenePlaybackProps = z.infer<typeof scenePlaybackProps>;
@@ -185,6 +206,8 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "scene-playback": scenePlaybackProps,
   "drag-player": dragPlayerProps,
   "converter-probe": converterProbeProps,
+  "tap-pitch": tapPitchProps,
+  "arrange-shape": arrangeShapeProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

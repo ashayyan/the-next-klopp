@@ -1,0 +1,217 @@
+{
+  "formatName": "dexie",
+  "formatVersion": 1,
+  "meta": {
+    "format": "tnk-progress",
+    "exportSchemaVersion": 1,
+    "appVersion": "profile",
+    "exportedAt": "2026-11-29T08:00:00.000Z"
+  },
+  "data": {
+    "databaseName": "tnk",
+    "databaseVersion": 1,
+    "tables": [
+      {
+        "name": "settings",
+        "schema": "key",
+        "rowCount": 0
+      },
+      {
+        "name": "lessonProgress",
+        "schema": "lessonId",
+        "rowCount": 2
+      },
+      {
+        "name": "cards",
+        "schema": "cardId,dueDay,lessonId",
+        "rowCount": 2
+      },
+      {
+        "name": "reviewLogs",
+        "schema": "++id,cardId,reviewedAt",
+        "rowCount": 0
+      },
+      {
+        "name": "attempts",
+        "schema": "++id,lessonId,kind,at,*skills",
+        "rowCount": 0
+      },
+      {
+        "name": "studyDays",
+        "schema": "day",
+        "rowCount": 2
+      },
+      {
+        "name": "notes",
+        "schema": "++id,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "feedback",
+        "schema": "++id,createdAt",
+        "rowCount": 0
+      }
+    ],
+    "data": [
+      {
+        "tableName": "settings",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "lessonProgress",
+        "inbound": true,
+        "rows": [
+          {
+            "lessonId": "fx-a-goal-in-ten-actions",
+            "lessonVersion": 1,
+            "stepId": "connect-shapes",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-ten-actions",
+              "see-the-chain",
+              "touch-the-order",
+              "predict-the-shooter",
+              "reveal-the-shooter",
+              "do-the-goal-rule",
+              "lock-in-quiz",
+              "lock-in-recall",
+              "connect-shapes"
+            ],
+            "startedAt": "2026-12-01T09:00:00.000Z",
+            "updatedAt": "2026-12-01T09:20:00.000Z",
+            "finishedAt": "2026-12-01T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "fx-pitch-tools",
+            "lessonVersion": 1,
+            "stepId": "connect-the-grid",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-the-grid",
+              "see-the-pitch",
+              "touch-the-striker",
+              "predict-the-area",
+              "reveal-the-area",
+              "do-the-probe",
+              "lock-in-pitch",
+              "lock-in-width",
+              "connect-the-grid"
+            ],
+            "startedAt": "2026-12-02T09:00:00.000Z",
+            "updatedAt": "2026-12-02T09:20:00.000Z",
+            "finishedAt": "2026-12-02T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "cards",
+        "inbound": true,
+        "rows": [
+          {
+            "cardId": "fx-a-goal-in-ten-actions/q-chain-length",
+            "lessonId": "fx-a-goal-in-ten-actions",
+            "itemId": "q-chain-length",
+            "itemType": "choice",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": [
+              "scoring-a-goal",
+              "formation-notation",
+              "formation-vs-structure",
+              "match-reading",
+              "opposition-analysis"
+            ],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-13",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-13T12:00:00.000Z",
+              "lastReviewAt": "2026-12-10T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "cardId": "fx-pitch-tools/q-pitch-length",
+            "lessonId": "fx-pitch-tools",
+            "itemId": "q-pitch-length",
+            "itemType": "choice",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": ["pitch-dimensions", "pitch-areas", "match-reading", "regulatory-compliance"],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-13",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-13T12:00:00.000Z",
+              "lastReviewAt": "2026-12-10T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "reviewLogs",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "attempts",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "studyDays",
+        "inbound": true,
+        "rows": [
+          {
+            "day": "2026-12-01",
+            "units": 3,
+            "minutes": 6,
+            "lowEnergy": false
+          },
+          {
+            "day": "2026-12-10",
+            "units": 2,
+            "minutes": 4,
+            "lowEnergy": false
+          }
+        ]
+      },
+      {
+        "tableName": "notes",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "feedback",
+        "inbound": true,
+        "rows": []
+      }
+    ]
+  }
+}

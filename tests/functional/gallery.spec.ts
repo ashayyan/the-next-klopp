@@ -169,7 +169,7 @@ test.describe("index, fallbacks and foundations", () => {
     await expect(row).toContainText("#");
     await expect(row).toContainText("1.0:1");
     await expect(page.locator('[data-gallery-state="colour/pitch"] tr[data-token]')).toHaveCount(
-      17,
+      19,
     );
     await expect(page.locator('[data-gallery-state="colour/data"] tr[data-token]')).toHaveCount(12);
   });

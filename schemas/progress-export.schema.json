@@ -1,0 +1,1278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-next-klopp.example/schemas/progress-export.schema.json",
+  "title": "Progress export",
+  "$comment": "Progress export file, format version 1 (PROG-01, D-04): the dexie-export-import layout of the tnk database (databaseVersion 1, eight tables) plus a top-level meta { format 'tnk-progress', exportSchemaVersion 1, appVersion, exportedAt }. Exported files stay importable: version 1 is never dropped, later versions add an upgrade step. Row shapes mirror the strict Zod row schemas in src/progress/schema.ts; the importer removes the $types annotation from rows before checking them. JSON Schema cannot say that a tableName appears only once; the importer refuses a repeated table.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatName", "formatVersion", "meta", "data"],
+  "properties": {
+    "formatName": {
+      "const": "dexie"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "data": {
+      "$ref": "#/$defs/data"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "stage": {
+      "enum": ["hook", "see", "touch", "predict", "reveal", "do", "lock-in", "connect"]
+    },
+    "skills": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      }
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "types": {
+      "$comment": "dexie-export-import writes a $types annotation on rows that hold arrays; it is not part of a row and the importer removes it before validation."
+    },
+    "itemType": {
+      "enum": ["choice", "tap-pitch", "arrange-shape"]
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "exportSchemaVersion", "appVersion", "exportedAt"],
+      "properties": {
+        "format": {
+          "const": "tnk-progress"
+        },
+        "exportSchemaVersion": {
+          "const": 1
+        },
+        "appVersion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "exportedAt": {
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["databaseName", "databaseVersion", "tables", "data"],
+      "properties": {
+        "databaseName": {
+          "const": "tnk"
+        },
+        "databaseVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tables": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/tableInfo"
+          }
+        },
+        "data": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/settingsTable"
+              },
+              {
+                "$ref": "#/$defs/lessonProgressTable"
+              },
+              {
+                "$ref": "#/$defs/cardsTable"
+              },
+              {
+                "$ref": "#/$defs/reviewLogsTable"
+              },
+              {
+                "$ref": "#/$defs/attemptsTable"
+              },
+              {
+                "$ref": "#/$defs/studyDaysTable"
+              },
+              {
+                "$ref": "#/$defs/notesTable"
+              },
+              {
+                "$ref": "#/$defs/feedbackTable"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tableInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "schema", "rowCount"],
+      "properties": {
+        "name": {
+          "enum": [
+            "settings",
+            "lessonProgress",
+            "cards",
+            "reviewLogs",
+            "attempts",
+            "studyDays",
+            "notes",
+            "feedback"
+          ]
+        },
+        "schema": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "rowCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "settingsTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "settings"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/settingsRow"
+          }
+        }
+      }
+    },
+    "lessonProgressTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "lessonProgress"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/lessonProgressRow"
+          }
+        }
+      }
+    },
+    "cardsTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "cards"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/cardsRow"
+          }
+        }
+      }
+    },
+    "reviewLogsTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "reviewLogs"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/reviewLogsRow"
+          }
+        }
+      }
+    },
+    "attemptsTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "attempts"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/attemptsRow"
+          }
+        }
+      }
+    },
+    "studyDaysTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "studyDays"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/studyDaysRow"
+          }
+        }
+      }
+    },
+    "notesTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "notes"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/notesRow"
+          }
+        }
+      }
+    },
+    "feedbackTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tableName", "inbound", "rows"],
+      "properties": {
+        "tableName": {
+          "const": "feedback"
+        },
+        "inbound": {
+          "const": true
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/feedbackRow"
+          }
+        }
+      }
+    },
+    "settingsRow": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "focus"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "captions"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "reviewCap"
+            },
+            "value": {
+              "enum": [5, 10, 15, 20, 25, 30]
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "lastExportAt"
+            },
+            "value": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "persist"
+            },
+            "value": {
+              "enum": ["granted", "refused"]
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "queue"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["day", "ids", "answered"],
+              "properties": {
+                "day": {
+                  "$ref": "common.schema.json#/$defs/isoDate"
+                },
+                "ids": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 240
+                  }
+                },
+                "answered": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 240
+                  }
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "lastUnit"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "day"],
+              "properties": {
+                "kind": {
+                  "enum": ["lesson-screen", "review", "short-session"]
+                },
+                "day": {
+                  "$ref": "common.schema.json#/$defs/isoDate"
+                },
+                "lessonId": {
+                  "$ref": "#/$defs/id"
+                },
+                "stepId": {
+                  "$ref": "#/$defs/id"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^badge:[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["earnedAt", "lessonIds"],
+              "properties": {
+                "earnedAt": {
+                  "$ref": "common.schema.json#/$defs/utcDateTime"
+                },
+                "lessonIds": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        }
+      ]
+    },
+    "lessonProgressRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lessonId",
+        "lessonVersion",
+        "stepId",
+        "stage",
+        "doneStepIds",
+        "startedAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "lessonId": {
+          "$ref": "#/$defs/id"
+        },
+        "lessonVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stepId": {
+          "$ref": "#/$defs/id"
+        },
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "doneStepIds": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "startedAt": {
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        },
+        "updatedAt": {
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        },
+        "finishedAt": {
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        },
+        "$types": {
+          "$ref": "#/$defs/types"
+        }
+      }
+    },
+    "cardsRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId",
+        "lessonId",
+        "itemId",
+        "itemType",
+        "track",
+        "chapter",
+        "skills",
+        "modelVersion",
+        "dueDay",
+        "fsrs"
+      ],
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "lessonId": {
+          "$ref": "#/$defs/id"
+        },
+        "itemId": {
+          "$ref": "#/$defs/id"
+        },
+        "itemType": {
+          "$ref": "#/$defs/itemType"
+        },
+        "track": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "chapter": {
+          "$ref": "#/$defs/id"
+        },
+        "skills": {
+          "$ref": "#/$defs/skills"
+        },
+        "modelVersion": {
+          "const": "FSRS-6"
+        },
+        "dueDay": {
+          "$ref": "common.schema.json#/$defs/isoDate"
+        },
+        "fsrs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stability",
+            "difficulty",
+            "state",
+            "scheduleStatus",
+            "dueAt",
+            "lastReviewAt",
+            "reps",
+            "lapses",
+            "scheduledDays",
+            "learningStep"
+          ],
+          "properties": {
+            "stability": {
+              "type": "number"
+            },
+            "difficulty": {
+              "type": "number"
+            },
+            "state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "scheduleStatus": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "dueAt": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "lastReviewAt": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/utcDateTime"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "lapses": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "scheduledDays": {
+              "type": "number",
+              "minimum": 0
+            },
+            "learningStep": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "$types": {
+          "$ref": "#/$defs/types"
+        }
+      }
+    },
+    "reviewLogsRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId",
+        "modelVersion",
+        "rating",
+        "reviewedAt",
+        "learnerDay",
+        "shown",
+        "revlog"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "cardId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "modelVersion": {
+          "const": "FSRS-6"
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "reviewedAt": {
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        },
+        "learnerDay": {
+          "$ref": "common.schema.json#/$defs/isoDate"
+        },
+        "shown": {
+          "type": "boolean"
+        },
+        "revlog": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stability",
+            "difficulty",
+            "dueAt",
+            "lastReviewAt",
+            "reviewTime",
+            "scheduleStatus",
+            "rating",
+            "state",
+            "scheduledDays",
+            "learningStep"
+          ],
+          "properties": {
+            "stability": {
+              "type": "number"
+            },
+            "difficulty": {
+              "type": "number"
+            },
+            "dueAt": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "lastReviewAt": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/utcDateTime"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reviewTime": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "scheduleStatus": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "rating": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "state": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "scheduledDays": {
+              "type": "number",
+              "minimum": 0
+            },
+            "learningStep": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "$types": {
+          "$ref": "#/$defs/types"
+        }
+      }
+    },
+    "attemptsRow": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "skills", "correct", "ms", "at", "lessonId"],
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "lessonVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "skills": {
+              "$ref": "#/$defs/skills"
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "errorM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "choiceId": {
+              "$ref": "#/$defs/id"
+            },
+            "predictionText": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "kind": {
+              "const": "predict"
+            },
+            "lessonId": {
+              "$ref": "#/$defs/id"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "skills", "correct", "ms", "at", "lessonId"],
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "lessonVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "skills": {
+              "$ref": "#/$defs/skills"
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "errorM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "choiceId": {
+              "$ref": "#/$defs/id"
+            },
+            "predictionText": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "kind": {
+              "const": "quiz"
+            },
+            "lessonId": {
+              "$ref": "#/$defs/id"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "skills", "correct", "ms", "at", "lessonId", "itemType"],
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "lessonVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "skills": {
+              "$ref": "#/$defs/skills"
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "errorM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "choiceId": {
+              "$ref": "#/$defs/id"
+            },
+            "predictionText": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "kind": {
+              "const": "review"
+            },
+            "lessonId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemType": {
+              "$ref": "#/$defs/itemType"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "skills", "correct", "ms", "at", "lessonId"],
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "lessonVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "skills": {
+              "$ref": "#/$defs/skills"
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "errorM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "choiceId": {
+              "$ref": "#/$defs/id"
+            },
+            "predictionText": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "kind": {
+              "const": "tap-pitch"
+            },
+            "lessonId": {
+              "$ref": "#/$defs/id"
+            },
+            "tap": {
+              "$ref": "#/$defs/point"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "skills", "correct", "ms", "at", "lessonId"],
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "lessonVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "skills": {
+              "$ref": "#/$defs/skills"
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "errorM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "choiceId": {
+              "$ref": "#/$defs/id"
+            },
+            "predictionText": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "kind": {
+              "const": "arrange-shape"
+            },
+            "lessonId": {
+              "$ref": "#/$defs/id"
+            },
+            "positions": {
+              "type": "array",
+              "maxItems": 11,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["x", "y", "id"],
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            },
+            "errorsM": {
+              "type": "array",
+              "maxItems": 11,
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "skills", "correct", "ms", "at", "payload"],
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "lessonVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "skills": {
+              "$ref": "#/$defs/skills"
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "errorM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "choiceId": {
+              "$ref": "#/$defs/id"
+            },
+            "predictionText": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "kind": {
+              "const": "watch-gym"
+            },
+            "lessonId": {
+              "$ref": "#/$defs/id"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["clipId"],
+              "properties": {
+                "clipId": {
+                  "$ref": "#/$defs/id"
+                },
+                "tap": {
+                  "$ref": "#/$defs/point"
+                },
+                "errorM": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        }
+      ]
+    },
+    "studyDaysRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "units", "minutes", "lowEnergy"],
+      "properties": {
+        "day": {
+          "$ref": "common.schema.json#/$defs/isoDate"
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lowEnergy": {
+          "type": "boolean"
+        },
+        "$types": {
+          "$ref": "#/$defs/types"
+        }
+      }
+    },
+    "notesRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["createdAt", "text"],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "lessonId": {
+          "$ref": "#/$defs/id"
+        },
+        "stepId": {
+          "$ref": "#/$defs/id"
+        },
+        "createdAt": {
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "$types": {
+          "$ref": "#/$defs/types"
+        }
+      }
+    },
+    "feedbackRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["createdAt", "route", "focus", "theme", "viewportWidth", "appVersion", "note"],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        },
+        "route": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "lessonId": {
+          "$ref": "#/$defs/id"
+        },
+        "lessonVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stepId": {
+          "$ref": "#/$defs/id"
+        },
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "interactionId": {
+          "$ref": "#/$defs/id"
+        },
+        "sceneT": {
+          "type": "number",
+          "minimum": 0
+        },
+        "focus": {
+          "type": "boolean"
+        },
+        "theme": {
+          "enum": ["system", "light", "dark"]
+        },
+        "viewportWidth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "appVersion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "$types": {
+          "$ref": "#/$defs/types"
+        }
+      }
+    }
+  }
+}

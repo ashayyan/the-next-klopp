@@ -41,6 +41,8 @@ export interface SceneLayerProps {
   onEntityMove?: (id: string, p: Pt) => void;
   /** A drag, or a settled run of nudges, finished at p. */
   onEntityEnd?: (id: string, p: Pt) => void;
+  /** A tap on a draggable entity (pointer-up with no movement). */
+  onEntityTap?: (id: string, p: Pt) => void;
 }
 
 /** Tab order for draggable players: team A by shirt number, then team B by shirt number. */
@@ -103,6 +105,7 @@ export function SceneLayer({
   draggable,
   onEntityMove,
   onEntityEnd,
+  onEntityTap,
 }: SceneLayerProps) {
   const { view } = usePitch();
   const [drag, setDrag] = useState<{ id: string; start: Pt } | null>(null);
@@ -301,6 +304,7 @@ export function SceneLayer({
                 y={p.y}
                 onMove={(id, to) => onEntityMove?.(id, to)}
                 onEnd={(id, to) => onEntityEnd?.(id, to)}
+                onTap={onEntityTap}
                 onDragChange={(id, start) => setDrag(start ? { id, start } : null)}
               />
             );

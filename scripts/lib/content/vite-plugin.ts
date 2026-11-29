@@ -8,6 +8,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 import {
+  type Glossary,
+  type GlossaryVisual,
+  glossarySchema,
+} from "../../../src/schemas/glossary.ts";
+import {
   type LessonSpec,
   lessonSchema,
   type WhatsNew,
@@ -26,8 +31,9 @@ import {
   studyOrder,
 } from "./curriculum.ts";
 import { discoverLessonDirs } from "./discover.ts";
-import { parseLesson } from "./parse.ts";
+import { asNode, isJsxElement, parseLesson, stringAttribute, walk } from "./parse.ts";
 import { type SelectMode, selectLessons } from "./select.ts";
+import { extractSteps } from "./steps.ts";
 
 export const VIRTUAL_ID = "virtual:tnk-lessons";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
@@ -88,6 +94,7 @@ export const DATA_FILES: readonly string[] = [
   "research/SOURCE_REGISTRY.json",
   "research/SOURCE_ALIASES.json",
   "content/whats-new.json",
+  "content/glossary.json",
   "public/data/catalog.json",
 ];
 
@@ -108,6 +115,24 @@ export interface ModuleData {
   ruleSources: Record<string, string>;
   /** The published datasets cited by data-bound stats, keyed `<dataset>/<version>` (data credits). */
   datasets: Record<string, DatasetSummary>;
+  /**
+   * The glossary entries an included lesson marks with `<Term id>`, keyed by id (D-13, ADR 0011
+   * selection): a term no included lesson uses never reaches the bundle.
+   */
+  glossary: Record<string, GlossarySlice>;
+  /**
+   * Per lesson and step, the heading text of that screen (06-15): the recap on home names the exact
+   * screen the learner left, with the heading it has today. A step without a heading has no entry.
+   */
+  stepHeadings: Record<string, Record<string, string>>;
+}
+
+/** What a glossary card needs: the term, its definition, its registry ids and its visual. */
+export interface GlossarySlice {
+  term: string;
+  definition: string;
+  sources: string[];
+  visual?: GlossaryVisual;
 }
 
 /** What a data credit shows: the source line's "Data: …" item and the data chip's popover. */
@@ -181,6 +206,7 @@ export interface DataFiles {
   aliases: AliasesLike;
   whatsNew: WhatsNew;
   catalog: CatalogLike;
+  glossary: Glossary;
 }
 
 function readJsonFile(root: string, rel: string): unknown {
@@ -197,7 +223,18 @@ export function readDataFiles(root: string): DataFiles {
   if (!whatsNew.success) {
     throw new Error(`/content/whats-new.json: ${firstIssue(whatsNew.error.issues)}`);
   }
+  // content/glossary.json must pass `glossarySchema` or the build stops, as an invalid lesson does.
+  // A tree with no glossary file (a temporary --root) has an empty glossary.
+  let glossary: Glossary = { schemaVersion: 1, entries: [] };
+  if (existsSync(join(root, "content", "glossary.json"))) {
+    const parsed = glossarySchema.safeParse(readJsonFile(root, "content/glossary.json"));
+    if (!parsed.success) {
+      throw new Error(`/content/glossary.json: ${firstIssue(parsed.error.issues)}`);
+    }
+    glossary = parsed.data;
+  }
   return {
+    glossary,
     conceptMap: readJsonFile(root, "research/concept-map.json") as ConceptMapLike,
     registry: readJsonFile(root, "research/SOURCE_REGISTRY.json") as RegistryEntryLike[],
     aliases: readJsonFile(root, "research/SOURCE_ALIASES.json") as AliasesLike,
@@ -232,6 +269,68 @@ export function readLessonClaims(
   return out;
 }
 
+/**
+ * The `<Term id>` ids each included lesson marks, in document order, read from its lesson.mdx with
+ * the validator's own parser. A lesson without an MDX file marks none.
+ */
+export function readLessonTermIds(root: string, included: readonly DiscoveredLesson[]): string[] {
+  const ids: string[] = [];
+  for (const lesson of included) {
+    const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
+    if (!existsSync(file)) continue;
+    walk(asNode(parseLesson(file, readFileSync(file, "utf8"))), (node) => {
+      if (!isJsxElement(node) || node.name !== "Term") return;
+      const id = stringAttribute(node, "id");
+      if (id !== undefined) ids.push(id);
+    });
+  }
+  return ids;
+}
+
+/**
+ * The heading of every screen of each included lesson, read from its lesson.mdx with the validator's
+ * own step extractor, so home's recap and the lesson frame show the same words. A lesson without an
+ * MDX file has none.
+ */
+export function readLessonStepHeadings(
+  root: string,
+  included: readonly DiscoveredLesson[],
+): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const lesson of included) {
+    const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
+    if (!existsSync(file)) continue;
+    const headings: Record<string, string> = {};
+    for (const step of extractSteps(parseLesson(file, readFileSync(file, "utf8")))) {
+      if (step.id !== "" && step.heading !== null && step.heading !== "") {
+        headings[step.id] = step.heading;
+      }
+    }
+    out[lesson.spec.id] = headings;
+  }
+  return out;
+}
+
+/** The glossary entries named by `termIds`, in glossary order; an unknown id is left out. */
+export function glossarySlice(
+  glossary: Glossary,
+  termIds: Iterable<string>,
+): Record<string, GlossarySlice> {
+  const wanted = new Set(termIds);
+  const out: Record<string, GlossarySlice> = {};
+  for (const entry of glossary.entries) {
+    if (!wanted.has(entry.id)) continue;
+    const slice: GlossarySlice = {
+      term: entry.term,
+      definition: entry.definition,
+      sources: entry.sources,
+    };
+    if (entry.visual) slice.visual = entry.visual;
+    out[entry.id] = slice;
+  }
+  return out;
+}
+
 /** The curriculum facts for the included lessons only (threat T-05-17). */
 /**
  * The What's new feed without entries about lessons this build leaves out (WR-09): an entry that
@@ -253,6 +352,8 @@ export function buildModuleData(
   included: readonly DiscoveredLesson[],
   buildDate: string,
   claims: Readonly<Record<string, readonly Claim[]>> = {},
+  termIds: readonly string[] = [],
+  stepHeadings: Readonly<Record<string, Record<string, string>>> = {},
 ): ModuleData {
   const specs = included.map((l) => l.spec);
   const citations: Record<string, Record<string, string[]>> = {};
@@ -265,7 +366,11 @@ export function buildModuleData(
   }
   // Chips and the source line look sources up by the resolved registry id as well as the cited id.
   const cited = Object.values(citations).flatMap((steps) => Object.values(steps).flat());
+  const glossary = glossarySlice(files.glossary, termIds);
+  // A card names the publisher and title of each of its sources, so they join the cited slice (D-14).
+  const termSources = Object.values(glossary).flatMap((entry) => entry.sources);
   return {
+    glossary,
     citations,
     ruleSources,
     datasets: buildDatasets(files.catalog, cited),
@@ -273,11 +378,13 @@ export function buildModuleData(
     sources: buildSourcesSlice(files.registry, files.aliases, [
       ...specs.flatMap((s) => s.sources),
       ...cited,
+      ...termSources,
     ]),
     conceptSummaries: buildConceptSummaries(files.conceptMap, specs),
     order: studyOrder(files.conceptMap, specs),
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
+    stepHeadings: { ...stepHeadings },
   };
 }
 
@@ -305,6 +412,8 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const citations = ${JSON.stringify(data.citations)};`,
     `export const ruleSources = ${JSON.stringify(data.ruleSources)};`,
     `export const datasets = ${JSON.stringify(data.datasets)};`,
+    `export const glossary = ${JSON.stringify(data.glossary)};`,
+    `export const stepHeadings = ${JSON.stringify(data.stepHeadings)};`,
     "",
   ].join("\n");
 }
@@ -360,7 +469,14 @@ export function lessonsPlugin(): Plugin {
       files ??= readDataFiles(root);
       return renderModule(
         included,
-        buildModuleData(files, included, localDate(), readLessonClaims(root, included)),
+        buildModuleData(
+          files,
+          included,
+          localDate(),
+          readLessonClaims(root, included),
+          readLessonTermIds(root, included),
+          readLessonStepHeadings(root, included),
+        ),
       );
     },
   };

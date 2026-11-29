@@ -14,6 +14,8 @@ export interface LessonFrameValue {
   legendTarget: HTMLElement | null;
   /** `?fallback=1`: every interaction opens in its text version. */
   fallback: boolean;
+  /** The Captions setting (D-43), read before the first render: off removes the caption lines. */
+  captions: boolean;
   /** An interaction calls this once its task is done, so the step CTA appears. */
   markStepDone: (stepId: string) => void;
   isStepDone: (stepId: string) => boolean;
@@ -46,3 +48,6 @@ export function useLessonFrame(): LessonFrameValue | null {
 export function stepHeadingId(stepId: string): string {
   return `step-heading-${stepId}`;
 }
+
+/** Key of a `tap-pitch` answer in the lesson-visit memory, so the reveal screen can draw it. */
+export const tapVisitKey = (itemId: string): string => `tap:${itemId}`;

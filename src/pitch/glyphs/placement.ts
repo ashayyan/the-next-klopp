@@ -143,3 +143,117 @@ export function placeChip({ anchor, width, height, view, offset }: PlaceChipInpu
     size >= max ? max / 2 : Math.min(max - size / 2, Math.max(size / 2, v));
   return { x: clamp(cx, width, view.cssWidth), y: clamp(cy, height, view.cssHeight) };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Numbered callouts (06-07, D-47, ADR 0012 rule 5): at most three balloons per screen, each placed
+// beside its target in the badge order and clear of everything already drawn.
+
+/** Callout balloon diameter in screen pixels (CalloutShape draws r = 10 u). */
+export const CALLOUT_SIZE_PX = 20;
+/** Gap between the disc edge and the balloon edge: the balloon centre sits disc radius + 12 px out. */
+export const CALLOUT_OFFSET_PX = 12;
+/** Clear space kept between a balloon and a disc, an answer glyph or an earlier balloon. */
+export const CALLOUT_GAP_PX = 2;
+/** The most callouts one screen carries. */
+export const CALLOUT_MAX = 3;
+/** Room an answer glyph takes around its centre, beyond the disc box: ring at radius + 4 px and halo. */
+const ANSWER_GLYPH_EXTRA_PX = 10;
+// A balloon whose edge sits exactly on the clear space is clear: this keeps floating-point noise
+// from pushing it to the next side.
+const EPSILON_PX = 1e-6;
+
+export interface CalloutTarget {
+  /** What the callout points at, canonical metres. */
+  at: Pt;
+  /** A point the target moves or faces toward, canonical metres. Default: up the screen. */
+  toward?: Pt;
+}
+
+export interface PlaceCalloutsInput {
+  targets: readonly CalloutTarget[];
+  /** Player disc centres, canonical metres. */
+  discs: readonly Pt[];
+  /** Centres of the answer glyphs drawn on the pitch (rings, diamonds), canonical metres. */
+  glyphs: readonly Pt[];
+  view: View;
+}
+
+export interface PlacedCallout {
+  /** 1, 2 or 3, the order of `targets`. */
+  n: number;
+  /** Balloon centre, canonical metres. */
+  at: Pt;
+  /** The target the leader points to, canonical metres. */
+  target: Pt;
+}
+
+function inflate(b: Box, by: number): Box {
+  return { x: b.x - by, y: b.y - by, w: b.w + 2 * by, h: b.h + 2 * by };
+}
+
+/**
+ * Places up to three callout balloons in screen space (so the rule holds in both orientations) and
+ * returns them in canonical metres. The balloon starts disc radius + 12 px from its target and tries
+ * the left of the direction of travel, the right, behind and ahead, then 1.42 and 2 times the
+ * distance, as `placeBadge` does. A spot is clear when the balloon stays inside the pitch and meets
+ * no disc, no answer glyph and no earlier balloon, each with a 2 px gap. When nothing clears all
+ * three, the first spot clear of discs and glyphs alone wins; failing that, the left of travel at
+ * the base distance. A fourth target is ignored.
+ */
+export function placeCallouts({
+  targets,
+  discs,
+  glyphs,
+  view,
+}: PlaceCalloutsInput): PlacedCallout[] {
+  const discPx = discDiameter(view.pxPerMetre) * view.pxPerMetre;
+  const base = discPx / 2 + CALLOUT_OFFSET_PX;
+  const fixed: Box[] = [
+    ...discs.map((d) =>
+      inflate(centredBox(canonicalToScreen(view, d), discPx, discPx), CALLOUT_GAP_PX),
+    ),
+    ...glyphs.map((g) => {
+      const size = discPx + ANSWER_GLYPH_EXTRA_PX;
+      return inflate(centredBox(canonicalToScreen(view, g), size, size), CALLOUT_GAP_PX);
+    }),
+  ];
+  const placed: PlacedCallout[] = [];
+  const earlier: Box[] = [];
+  for (const [i, target] of targets.slice(0, CALLOUT_MAX).entries()) {
+    const s = canonicalToScreen(view, target.at);
+    let dx = 0;
+    let dy = -1; // no direction given: up the screen
+    if (target.toward) {
+      const e = canonicalToScreen(view, target.toward);
+      const len = Math.hypot(e.x - s.x, e.y - s.y);
+      if (len >= 1e-6) {
+        dx = (e.x - s.x) / len;
+        dy = (e.y - s.y) / len;
+      }
+    }
+    const sides: Pt[] = [
+      { x: dy, y: -dx }, // left of travel (screen y runs down)
+      { x: -dy, y: dx }, // right of travel
+      { x: -dx, y: -dy }, // behind
+      { x: dx, y: dy }, // ahead
+    ];
+    let centre: Pt | null = null;
+    search: for (const obstacles of [[...fixed, ...earlier], fixed]) {
+      for (const scale of [1, Math.SQRT2, 2]) {
+        for (const side of sides) {
+          const c = { x: s.x + side.x * base * scale, y: s.y + side.y * base * scale };
+          const box = centredBox(c, CALLOUT_SIZE_PX - EPSILON_PX, CALLOUT_SIZE_PX - EPSILON_PX);
+          if (insideView(box, view) && obstacles.every((o) => !boxesIntersect(box, o))) {
+            centre = c;
+            break search;
+          }
+        }
+      }
+    }
+    const left = sides[0] as Pt;
+    const final = centre ?? { x: s.x + left.x * base, y: s.y + left.y * base };
+    earlier.push(inflate(centredBox(final, CALLOUT_SIZE_PX, CALLOUT_SIZE_PX), CALLOUT_GAP_PX));
+    placed.push({ n: i + 1, at: screenToCanonical(view, final.x, final.y), target: target.at });
+  }
+  return placed;
+}

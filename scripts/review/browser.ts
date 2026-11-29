@@ -16,6 +16,7 @@ import {
   type CheckResult,
   type ColourGroup,
   type ControlProbe,
+  clickMissMessage,
   type EyebrowProbe,
   evalArrowSuffix,
   evalBannedEmoji,
@@ -47,6 +48,7 @@ import {
   type StepProbe,
   type StripeProbe,
   screenshotName,
+  shouldClick,
   type TapTarget,
   type TextProbe,
   type Theme,
@@ -295,11 +297,37 @@ function collectPage(): PageData {
   // beside a switch or checkbox for form submission) is not a target anyone can reach or name.
   // The 1 px focus guards Base UI places around an open popup are aria-hidden and only catch focus
   // to move it back inside, so they are not targets either.
+  // A fixed element parked outside the viewport (the "Skip to content" link waits above the top edge
+  // until it is focused) is not on screen to tap; its page coordinates only look close to the header
+  // once the page has scrolled (06-17).
+  const offscreenFixed = (el: Element): boolean => {
+    if (getComputedStyle(el).position !== "fixed") return false;
+    const r = el.getBoundingClientRect();
+    return r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth;
+  };
   const unreachable = (el: Element): boolean =>
     el.hasAttribute("data-base-ui-focus-guard") ||
+    offscreenFixed(el) ||
     (el.closest('[aria-hidden="true"]') !== null && (el as HTMLElement).tabIndex < 0);
+  // An open popover or dialog lies over the page: a control it covers cannot be tapped while it is
+  // open (Escape or an outside tap closes it), so it is not a target of that state (06-17). Only
+  // controls the dialog's box overlaps are left out; everything else is measured as usual.
+  const openDialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')]
+    .filter(shown)
+    .map((d) => ({ d, r: d.getBoundingClientRect() }));
+  const covered = (el: Element): boolean => {
+    const r = el.getBoundingClientRect();
+    return openDialogs.some(
+      ({ d, r: o }) =>
+        !d.contains(el) &&
+        r.left < o.right &&
+        r.right > o.left &&
+        r.top < o.bottom &&
+        r.bottom > o.top,
+    );
+  };
   const controlEls = [...document.querySelectorAll(CONTROLS)].filter(
-    (el) => shown(el) && !unreachable(el),
+    (el) => shown(el) && !unreachable(el) && !covered(el),
   );
   // A checkbox or radio wrapped by its label is hit through the label, so the label's box counts.
   // Any other control (a select beside its "Speed" label) is measured by its own box.
@@ -654,6 +682,8 @@ export interface CaptureInput {
   widths: number[];
   themes: Theme[];
   states: string[];
+  /** CSS selectors clicked in order after each load, before anything is measured; empty for none. */
+  click?: readonly string[];
   outDir: string;
   /** The theme whose capture supplies the visible text for copy-lint. */
   primaryTheme: Theme;
@@ -755,6 +785,35 @@ async function collectFonts(names: string[]): Promise<FontLocalProbe["families"]
 
 const VISIONS = ["deuteranopia", "achromatopsia"] as const;
 
+/**
+ * Click the first element a CSS selector matches (06-17, `--click`), then let the page settle. The
+ * selector runs inside the page only (Playwright's `css=` engine, which also reads `:has-text()`);
+ * nothing reaches a shell. A selector that matches nothing is a run that cannot be reviewed: exit 2.
+ */
+async function clickOnce(page: Page, selector: string, url: string): Promise<void> {
+  const target = page.locator(`css=${selector}`).first();
+  try {
+    await target.waitFor({ state: "visible", timeout: 5_000 });
+  } catch {
+    throw new ReviewUnavailableError(clickMissMessage(selector, url));
+  }
+  await target.click();
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+  );
+  // A click can reflow the page after it (a popover locking the scroll, an answer panel opening).
+  // Wait until the glyph boxes hold still across two reads, up to 3 s, so the reduced-motion check
+  // that follows tells "still moving" apart from "just settled". A glyph that never stops moving
+  // never settles, and that check still fails.
+  let before = JSON.stringify((await page.evaluate(collectMotion)).glyphs);
+  for (let i = 0; i < 12; i += 1) {
+    await sleep(250);
+    const now = JSON.stringify((await page.evaluate(collectMotion)).glyphs);
+    if (now === before) return;
+    before = now;
+  }
+}
+
 export async function capture(browser: Browser, input: CaptureInput): Promise<CaptureOutput> {
   mkdirSync(input.outDir, { recursive: true });
   const screenshots: ScreenshotRecord[] = [];
@@ -813,6 +872,9 @@ export async function capture(browser: Browser, input: CaptureInput): Promise<Ca
           }
           await page.evaluate(() => document.fonts.ready);
           await sleep(100);
+          if (input.click && shouldClick(input.click, state, input.states)) {
+            for (const selector of input.click) await clickOnce(page, selector, page.url());
+          }
 
           // Reduced motion first, before any input: two reads of the glyph boxes 500 ms apart.
           const motion = await page.evaluate(collectMotion);

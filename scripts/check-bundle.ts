@@ -1,7 +1,8 @@
 // Dist bundle gate CLI.
 //   node scripts/check-bundle.ts [--dist dist] [--manifest deploy/deny-manifest.json] [--allow-fixtures]
 // --allow-fixtures skips the titles of fixture lessons in the content-leak rule (the fixtures build
-// in dist-walker/ contains them on purpose). Titles of other lessons that are not shipped still fail.
+// in dist-walker/ contains them on purpose) and the fixtures-only walker hooks (rule fixture-leak).
+// Titles of other lessons that are not shipped, and dev-only text, still fail.
 // Exit 0 clean, 1 violations, 2 bad arguments, missing dist or an unreadable lesson manifest.
 // Dependency-free apart from zod (via the shared libs). Erasable TypeScript only.
 
@@ -146,6 +147,7 @@ function main(argv: string[]): number {
   const violations = checkBundle(files, manifest, catalog, {
     leakTitles: leaks.titles,
     leakIds: leaks.ids,
+    allowFixtures: args.allowFixtures,
   });
   for (const link of walked.links) {
     violations.push({

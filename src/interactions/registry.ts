@@ -6,12 +6,14 @@
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 import type { z } from "zod";
 import {
+  arrangeShapeProps,
   converterProbeProps,
   dragPlayerProps,
   orderSequenceProps,
   predictThenRevealProps,
   quizChoiceProps,
   scenePlaybackProps,
+  tapPitchProps,
 } from "./schemas.ts";
 import type { InteractionComponentProps } from "./types.ts";
 
@@ -77,6 +79,20 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // Already inputs: the main component is its own text version.
     fallback: "same",
     oracle: "tests/oracles/converter-probe.ts",
+  },
+  {
+    id: "tap-pitch",
+    props: tapPitchProps,
+    component: lazyInteraction(() => import("./tap-pitch/TapPitch.tsx")),
+    fallback: lazyInteraction(() => import("./tap-pitch/TapPitchFallback.tsx")),
+    oracle: "tests/oracles/tap-pitch.ts",
+  },
+  {
+    id: "arrange-shape",
+    props: arrangeShapeProps,
+    component: lazyInteraction(() => import("./arrange-shape/ArrangeShape.tsx")),
+    fallback: lazyInteraction(() => import("./arrange-shape/ArrangeShapeFallback.tsx")),
+    oracle: "tests/oracles/arrange-shape.ts",
   },
 ];
 

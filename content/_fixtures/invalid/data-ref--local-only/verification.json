@@ -1,7 +1,7 @@
 {
   "lessonId": "fx-invalid-data-ref-local-only",
   "lessonVersion": 1,
-  "contentSha256": "e6cfed466847b757d0db68a2a32d0a861164b276306f0a7bd901ee3c1355bccc",
+  "contentSha256": "b1a7782b9f38fe0397e5b83f282c288348d24ca13d374088f79e5b5eb5ceb473",
   "author": "gsd-executor/phase-05-fixture",
   "verifier": "gsd-verifier/phase-05-fixture",
   "verifierModel": "claude-opus-5-5",

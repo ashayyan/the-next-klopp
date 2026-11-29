@@ -91,6 +91,31 @@ describe("guard: denied paths", () => {
   });
 });
 
+// The learner's confusion notes stay local; the source of the dev endpoint that writes them does not.
+describe("guard: feedback folder", () => {
+  it.each(["feedback/2026-12.jsonl", "sub/feedback/n.jsonl", "scripts/feedback/a.ts"])(
+    "rejects %s",
+    (p) => {
+      expect(rules(p)).toContain("denied-path");
+    },
+  );
+
+  it("allows the endpoint source scripts/lib/feedback/plugin.ts", () => {
+    expect(rules("scripts/lib/feedback/plugin.ts")).toEqual([]);
+  });
+});
+
+// The progress page's export file is the learner's study history, named by src/progress/backup.ts (WR-C03).
+describe("guard: progress export", () => {
+  it.each([
+    "the-next-klopp-progress-2026-11-29.json",
+    "sub/The-Next-Klopp-Progress-2026-11-29.json",
+  ])("rejects %s", (p) => {
+    expect(isDeniedPath(p)).toBe("learner progress export");
+    expect(rules(p)).toContain("denied-path");
+  });
+});
+
 describe("guard: local-only datasets (ADR 0008)", () => {
   it.each([
     "data/statsbomb/v1-abc/scene-x.json",

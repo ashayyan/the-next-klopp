@@ -85,6 +85,12 @@
       "interaction": { "id": "quiz-choice", "props": { "itemId": "q-pitch-length" } },
       "dataRefs": []
     },
+    {
+      "id": "lock-in-width",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-pitch-width" } },
+      "dataRefs": []
+    },
     { "id": "connect-the-grid", "stage": "connect", "dataRefs": [] }
   ],
   "quiz": [
@@ -99,6 +105,18 @@
       ],
       "answer": "one-oh-five",
       "explanation": "Premier League rules set a pitch of 105 by 68 metres, unless the stadium cannot fit it."
+    },
+    {
+      "id": "q-pitch-width",
+      "type": "choice",
+      "question": "How wide is a standard Premier League pitch?",
+      "options": [
+        { "id": "sixty-four", "label": "Sixty-four metres" },
+        { "id": "sixty-eight", "label": "Sixty-eight metres" },
+        { "id": "seventy-two", "label": "Seventy-two metres" }
+      ],
+      "answer": "sixty-eight",
+      "explanation": "The same rule that sets the length at 105 metres sets the width at 68 metres."
     }
   ],
   "sources": ["src-pl-handbook-2026-27", "src-nature-pappalardo-wyscout-events"],

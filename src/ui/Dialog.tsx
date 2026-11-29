@@ -70,7 +70,7 @@ export function Dialog({
     <BaseDialog.Root
       open={open}
       onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
-      modal={contained ? false : true}
+      modal={!contained}
     >
       {trigger ? <BaseDialog.Trigger render={trigger} /> : null}
       <BaseDialog.Portal container={portalContainer ?? undefined}>
@@ -101,6 +101,12 @@ export interface AlertDialogProps {
   /** The safe action; it has focus when the dialog opens. */
   cancelLabel: string;
   onConfirm?: () => void;
+  /**
+   * Where focus goes when the dialog closes. Return an element to send it there (for example the
+   * page heading after a replace); return `null` for the default (the trigger or the element that
+   * had focus before).
+   */
+  finalFocus?: () => HTMLElement | null;
   portalContainer?: Container;
   contained?: boolean;
 }
@@ -118,6 +124,7 @@ export function AlertDialog({
   confirmLabel,
   cancelLabel,
   onConfirm,
+  finalFocus,
   portalContainer,
   contained,
 }: AlertDialogProps) {
@@ -132,6 +139,7 @@ export function AlertDialog({
       {contained ? null : <P.Backdrop className={BACKDROP} />}
       <P.Popup
         initialFocus={contained ? false : keepRef}
+        {...(finalFocus && !contained ? { finalFocus: () => finalFocus() } : {})}
         {...(contained ? { role: "alertdialog" } : {})}
         className={`${POPUP_BOX} ${contained ? CONTAINED_POSITION : PAGE_POSITION} ${POPUP_MOTION}`}
       >

@@ -9,6 +9,19 @@ import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 const HEADING =
   "font-display text-heading [font-stretch:var(--font-display-stretch)] focus:outline-none";
 
+/**
+ * The one muted line about reviews (D-27): the new questions on a first finish, a reminder after a
+ * replay, nothing when the lesson has no lock-in question. No score and no count of right answers.
+ */
+export function reviewLineFor(created: number, cardsBefore: number): string | null {
+  if (created > 0) {
+    return created === 1
+      ? "1 question from this lesson joins your reviews, starting tomorrow."
+      : `${created} questions from this lesson join your reviews, starting tomorrow.`;
+  }
+  return cardsBefore > 0 ? "Its questions are already in your reviews." : null;
+}
+
 export interface LessonCompleteProps {
   title: string;
   /** The next lesson in the study order, or null (then "Browse the tracks"). */
@@ -17,6 +30,8 @@ export interface LessonCompleteProps {
   letter: string;
   /** The chapter page of the finished lesson's part. */
   chapterHref: string;
+  /** The review line, or null for none. */
+  reviewLine?: string | null;
   className?: string;
 }
 
@@ -26,6 +41,7 @@ export function LessonComplete({
   trackTitle,
   letter,
   chapterHref,
+  reviewLine = null,
   className,
 }: LessonCompleteProps) {
   const navigate = useNavigate();
@@ -43,6 +59,11 @@ export function LessonComplete({
         Lesson finished
       </h2>
       <p className="max-w-prose text-body">{`You finished “${title}”.`}</p>
+      {reviewLine ? (
+        <p data-review-line className="max-w-prose text-label text-ink-muted">
+          {reviewLine}
+        </p>
+      ) : null}
       <div className="flex flex-col items-start gap-2 pt-2">
         {next ? (
           <>

@@ -50,6 +50,8 @@ export const REQUIRED_PITCH_KEYS = [
   "zone-fill-opacity",
   "zone-line",
   "highlight",
+  "answer-yours",
+  "answer-key",
   "density-mark",
   "label-bg",
   "label-border",

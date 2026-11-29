@@ -75,3 +75,54 @@ export function nudgePosition(
     clampToRunoff({ x: p.x + dx, y: p.y + dy }, options.pitch, options.runoff ?? 3),
   );
 }
+
+/** The six numbers of an affine matrix, the shape of `DOMMatrix` (a to f). */
+export interface MatrixLike {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
+
+/**
+ * A client (viewport) point through the inverse of the canonical-root group's screen matrix, to
+ * canonical metres. Returns null when the inverse is missing or the result is not finite, so a
+ * broken matrix never reaches grading (T-06-17). The one conversion `Pitch` and
+ * `useDraggableEntity` share, right in both orientations because the group carries the
+ * orientation matrix.
+ */
+export function clientToCanonical(
+  inverse: MatrixLike | null | undefined,
+  clientX: number,
+  clientY: number,
+): Pt | null {
+  if (!inverse) return null;
+  const x = inverse.a * clientX + inverse.c * clientY + inverse.e;
+  const y = inverse.b * clientX + inverse.d * clientY + inverse.f;
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+}
+
+/** What a canonical-root `<g>` offers: its screen matrix, whose inverse maps client to canonical. */
+export interface CanonicalRoot {
+  getScreenCTM(): (MatrixLike & { inverse(): MatrixLike }) | null;
+}
+
+/** `clientToCanonical` for a live canonical-root group; null when it has no screen matrix. */
+export function rootClientToCanonical(
+  root: CanonicalRoot | null | undefined,
+  clientX: number,
+  clientY: number,
+): Pt | null {
+  return clientToCanonical(root?.getScreenCTM()?.inverse(), clientX, clientY);
+}
+
+/**
+ * How a pointer gesture on a draggable entity ended. A pointer-up with no change of position is a
+ * tap (`onTap`); one after a move is the end of a drag (`onEnd`). The moved test compares the
+ * rounded positions, so a jitter under 0.05 m is still a tap.
+ */
+export function dragOutcome(start: Pt, last: Pt): "tap" | "end" {
+  return last.x !== start.x || last.y !== start.y ? "end" : "tap";
+}

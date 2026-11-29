@@ -32,17 +32,22 @@ vi.mock("../../content/lessons.ts", () => ({
   },
 }));
 
-import ChapterPage from "./ChapterPage.tsx";
+import type { ListProgress } from "../../progress/listProgress.ts";
+import { ChapterPageView } from "./ChapterPage.tsx";
 import TrackPage from "./TrackPage.tsx";
-import TracksPage from "./TracksPage.tsx";
+import { TracksPageView } from "./TracksPage.tsx";
 
-const render = (path = "/tracks") =>
+// The default exports read the route loader; the views take the same data as a prop.
+const render = (path = "/tracks", progress?: ListProgress) =>
   renderToStaticMarkup(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/tracks" element={<TracksPage />} />
+        <Route path="/tracks" element={<TracksPageView progress={progress} />} />
         <Route path="/tracks/:trackId" element={<TrackPage />} />
-        <Route path="/tracks/:trackId/:chapterId" element={<ChapterPage />} />
+        <Route
+          path="/tracks/:trackId/:chapterId"
+          element={<ChapterPageView progress={progress} />}
+        />
       </Routes>
     </MemoryRouter>,
   );
@@ -60,6 +65,8 @@ const lesson = (id: string, track: string, chapter: string, extra: object = {}) 
   chapter,
   concepts: [],
   prerequisites: [],
+  steps: [],
+  quiz: [],
   durationMin: 7,
   status: "shipped",
   fixture: false,
@@ -328,5 +335,147 @@ describe("ChapterPage", () => {
     expect(part404).toMatch(/<h1[^>]*>No part called “part-z” in Start here<\/h1>/);
     expect(part404).toMatch(/data-variant="primary"[^>]*>Back to Start here</);
     expect(at("t99-none", "part-a")).toMatch(/<h1[^>]*>No track called “t99-none”<\/h1>/);
+  });
+});
+
+// PROG-03 list rows (06-17): the badge and the ring come from the loader data; nothing for a lesson
+// that was not started.
+describe("list progress", () => {
+  const savedRow = (lessonId: string, finished: boolean) => ({
+    lessonId,
+    lessonVersion: 1,
+    stepId: "hook",
+    stage: "hook" as const,
+    doneStepIds: [],
+    startedAt: "2026-12-01T09:00:00.000Z",
+    updatedAt: "2026-12-01T09:10:00.000Z",
+    ...(finished ? { finishedAt: "2026-12-02T09:00:00.000Z" } : {}),
+  });
+  const cardFor = (lessonId: string, itemId: string, stability: number) => ({
+    cardId: `${lessonId}/${itemId}`,
+    lessonId,
+    itemId,
+    itemType: "choice" as const,
+    track: "t00-start-here",
+    chapter: "part-a",
+    skills: [],
+    modelVersion: "FSRS-6" as const,
+    dueDay: "2026-12-20",
+    fsrs: {
+      stability,
+      difficulty: 5,
+      state: 2,
+      scheduleStatus: "review" as const,
+      dueAt: "2026-12-20T12:00:00.000Z",
+      lastReviewAt: "2026-12-10T12:00:00.000Z",
+      reps: 3,
+      lapses: 0,
+      scheduledDays: 10,
+      learningStep: 0,
+    },
+  });
+  const asked = {
+    steps: [
+      { id: "s1", stage: "lock-in", interaction: { id: "quiz-choice", props: { itemId: "q1" } } },
+      { id: "s2", stage: "lock-in", interaction: { id: "quiz-choice", props: { itemId: "q2" } } },
+    ],
+    quiz: [{ id: "q1" }, { id: "q2" }],
+  };
+  const progress = (over: Partial<ListProgress>): ListProgress => ({
+    lessonProgress: [],
+    cards: [],
+    badges: [],
+    ...over,
+  });
+
+  beforeEach(() => {
+    state.lessons = [
+      lesson("what-is-football", "t00-start-here", "part-a", {
+        title: "What is football?",
+        ...asked,
+      }),
+      lesson("the-pitch", "t00-start-here", "part-a", { title: "The pitch" }),
+    ];
+    state.order = ["what-is-football", "the-pitch"];
+  });
+
+  const chapter = "/tracks/t00-start-here/part-a";
+
+  it("shows nothing extra on rows when nothing was started", () => {
+    const html = render(chapter, progress({}));
+    expect(html).not.toContain("Finished");
+    expect(html).not.toContain("In progress");
+    expect(html).not.toContain("data-progress-ring");
+  });
+
+  it("shows Finished and the compact ring with the secure count for a lesson with cards", () => {
+    const html = render(
+      chapter,
+      progress({
+        lessonProgress: [savedRow("what-is-football", true)],
+        cards: [cardFor("what-is-football", "q1", 40), cardFor("what-is-football", "q2", 2)],
+      }),
+    );
+    expect(html).toContain('data-badge="done"');
+    expect(html).toContain("Finished</span>");
+    expect(html).toContain("1 of 2 cards secure");
+    expect(count(html, "data-progress-ring")).toBe(1);
+    expect(html).not.toContain("In progress");
+  });
+
+  it("shows In progress for a started lesson, and the badge without a ring when it has no cards", () => {
+    const html = render(chapter, progress({ lessonProgress: [savedRow("the-pitch", false)] }));
+    expect(html).toContain("In progress</span>");
+    expect(html).not.toContain("data-progress-ring");
+    expect(html).not.toContain("cards secure");
+  });
+
+  it("writes the Tracks ready row with the finished count and the Track finished badge when earned", () => {
+    const none = render("/tracks", progress({}));
+    expect(none).toContain("Track 0. 2 lessons ready. 0 finished.");
+    expect(none).not.toContain("Track finished");
+    const one = render("/tracks", progress({ lessonProgress: [savedRow("the-pitch", true)] }));
+    expect(one).toContain("Track 0. 2 lessons ready. 1 finished.");
+    expect(one).not.toContain("Track finished");
+    const both = render(
+      "/tracks",
+      progress({
+        lessonProgress: [savedRow("the-pitch", true), savedRow("what-is-football", true)],
+      }),
+    );
+    expect(both).toContain("Track 0. 2 lessons ready. 2 finished.");
+    expect(both).toContain("Track finished</span>");
+  });
+
+  it("keeps a stored Track finished badge when a lesson shipped later is not finished", () => {
+    const html = render(
+      "/tracks",
+      progress({
+        lessonProgress: [savedRow("the-pitch", true)],
+        badges: [
+          {
+            key: "badge:t00-start-here",
+            value: { earnedAt: "2026-12-02T09:00:00.000Z", lessonIds: ["the-pitch"] },
+          },
+        ],
+      }),
+    );
+    expect(html).toContain("Track finished</span>");
+  });
+
+  it("shows the fixture group rows with the same badge and ring", () => {
+    state.lessons = [
+      lesson("fx-one", "t01-the-game", "part-a", { fixture: true, title: "A fixture", ...asked }),
+    ];
+    const html = render(
+      "/tracks",
+      progress({
+        lessonProgress: [savedRow("fx-one", true)],
+        cards: [cardFor("fx-one", "q1", 40)],
+      }),
+    );
+    const group = html.slice(html.indexOf(">Test fixtures</h2>"));
+    expect(group).toContain("Finished</span>");
+    expect(group).toContain("1 of 2 cards secure");
   });
 });

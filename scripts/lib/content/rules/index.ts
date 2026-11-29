@@ -4,14 +4,17 @@
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
+import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
+import { glossaryRules } from "./glossary.ts";
 import { idsRules } from "./ids.ts";
 import { interactionsRules } from "./interactions.ts";
+import { lockInRules } from "./lock-in.ts";
 import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
 import { prereqRules } from "./prereq.ts";
@@ -66,6 +69,13 @@ export interface WhatsNewInput {
   data: WhatsNew | null;
 }
 
+/** content/glossary.json (LRN-02): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface GlossaryInput {
+  file: string;
+  text: string;
+  data: Glossary | null;
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -89,10 +99,17 @@ export interface RuleContext {
    * `<dataset>/<version>` (data/<dataset>/<version>/manifest.json, git-ignored, never shipped).
    */
   localManifests: Record<string, unknown>;
+  /**
+   * Parsed scene files of the data refs the lessons list (`scene-*.json`), keyed by ref, so a rule can
+   * check phases against the real events. Absent or missing key: nothing to check against.
+   */
+  scenes?: Record<string, unknown>;
   /** verification.json per lesson folder (`LessonInput.dir`); `null` or no key when the folder has none. */
   verification: Map<string, VerificationFile | null>;
   /** content/whats-new.json, or `null` when absent. */
   whatsNew: WhatsNewInput | null;
+  /** content/glossary.json, or `null` when absent. */
+  glossary: GlossaryInput | null;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -118,6 +135,8 @@ export const RULES: readonly RuleEntry[] = [
   ...dataRules,
   ...numbersRules,
   ...interactionsRules,
+  ...lockInRules,
+  ...glossaryRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

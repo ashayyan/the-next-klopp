@@ -78,7 +78,31 @@ export const lessonStepSchema = z.strictObject({
   dataRefs: dataRefList,
 });
 
-export const quizItemSchema = z.strictObject({
+/** Pitch geometry in canonical metres: x along the 105 m length, y across the 68 m width. */
+const pitchX = z.number().min(0).max(105);
+const pitchY = z.number().min(0).max(68);
+const pitchPoint = z.tuple([pitchX, pitchY]);
+const polygon = z.array(pitchPoint).min(3).max(12);
+/** Attack direction of the team a pitch question names; absent means "plus-x". */
+const attackDirection = z.enum(["plus-x", "minus-x"]);
+const toleranceMetres = z.number().min(1).max(20);
+
+/**
+ * One phase of a moving scene, anchored on a scene event (ADR 0012 rule 3). `fromEvent` must rise
+ * from one phase to the next; JSON Schema cannot say so, the content validator checks it.
+ */
+export const scenePhaseSchema = z.strictObject({
+  fromEvent: z.number().int().min(0),
+  name: text(30),
+  nickname: text(20),
+  text: text(300),
+});
+export const scenePhases = z.array(scenePhaseSchema).min(1).max(8);
+
+/** Skill tags (D-41): kebab ids, at most 10, feeding the per-skill progress view. */
+const skillIds = unique(kebabId).max(10);
+
+export const choiceItemSchema = z.strictObject({
   id: kebabId,
   type: z.literal("choice"),
   question: text(200),
@@ -88,7 +112,70 @@ export const quizItemSchema = z.strictObject({
     .max(4),
   answer: kebabId,
   explanation: text(400),
+  skills: skillIds.optional(),
 });
+
+/** tap-pitch (D-19): the answer is a spot with a tolerance, or a zone, in canonical metres. */
+export const tapPitchItemSchema = z.strictObject({
+  id: kebabId,
+  type: z.literal("tap-pitch"),
+  question: text(200),
+  attack: attackDirection.optional(),
+  answer: z.discriminatedUnion("kind", [
+    z.strictObject({
+      kind: z.literal("point"),
+      x: pitchX,
+      y: pitchY,
+      tolerance: toleranceMetres.optional(),
+    }),
+    z.strictObject({ kind: z.literal("zone"), polygon }),
+  ]),
+  zones: z
+    .array(z.strictObject({ id: kebabId, label: text(40), polygon }))
+    .min(2)
+    .max(6)
+    .optional(),
+  scene: dataRef.optional(),
+  atEvent: z.number().int().min(0).optional(),
+  phases: scenePhases.optional(),
+  explanation: text(400),
+  skills: skillIds.optional(),
+});
+
+/**
+ * arrange-shape (D-19): drag 3 to 11 players onto target spots. `targets` matches `players` in
+ * length and `shapeLines` names existing player ids; JSON Schema cannot say so, the validator does.
+ */
+export const arrangeShapeItemSchema = z.strictObject({
+  id: kebabId,
+  type: z.literal("arrange-shape"),
+  question: text(200),
+  attack: attackDirection.optional(),
+  players: z
+    .array(z.strictObject({ id: kebabId, label: text(20), x: pitchX, y: pitchY }))
+    .min(3)
+    .max(11),
+  targets: z
+    .array(z.strictObject({ x: pitchX, y: pitchY }))
+    .min(3)
+    .max(11),
+  tolerance: toleranceMetres.optional(),
+  shapeLines: z
+    .array(z.tuple([kebabId, kebabId]))
+    .max(30)
+    .optional(),
+  scene: dataRef.optional(),
+  atEvent: z.number().int().min(0).optional(),
+  phases: scenePhases.optional(),
+  explanation: text(400),
+  skills: skillIds.optional(),
+});
+
+export const quizItemSchema = z.discriminatedUnion("type", [
+  choiceItemSchema,
+  tapPitchItemSchema,
+  arrangeShapeItemSchema,
+]);
 
 export const lessonSchema = z.strictObject({
   id: kebabId,
@@ -114,6 +201,10 @@ export const lessonSchema = z.strictObject({
 
 export type LessonStep = z.infer<typeof lessonStepSchema>;
 export type QuizItem = z.infer<typeof quizItemSchema>;
+export type ChoiceItem = z.infer<typeof choiceItemSchema>;
+export type TapPitchItem = z.infer<typeof tapPitchItemSchema>;
+export type ArrangeShapeItem = z.infer<typeof arrangeShapeItemSchema>;
+export type ScenePhase = z.infer<typeof scenePhaseSchema>;
 export type LessonSpec = z.infer<typeof lessonSchema>;
 
 // Shared helpers for the verification record, mirroring schemas/common.schema.json $defs.

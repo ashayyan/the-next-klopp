@@ -2,7 +2,12 @@
 // MDX, which loads lazily as its own chunk. The title, rail, breadcrumb and nav come from the eager
 // lesson list. While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
 // unknown lesson id shows the not-found layout below.
-import { useParams } from "react-router";
+import {
+  type LoaderFunctionArgs,
+  type ShouldRevalidateFunctionArgs,
+  useLoaderData,
+  useParams,
+} from "react-router";
 import {
   findLesson,
   type LessonEntry,
@@ -14,6 +19,9 @@ import {
 import { nextInStudyOrder } from "../../content/order.ts";
 import { LessonFrame } from "../../content/runtime/LessonFrame.tsx";
 import type { LessonModule } from "../../content/runtime/load.ts";
+import { getSavedLesson, type LessonProgressRow } from "../../progress/lessonProgress.ts";
+import { getSetting } from "../../progress/settings.ts";
+import { getProgressStore } from "../../progress/store.ts";
 import type { BreadcrumbItem } from "../../ui/shell/Breadcrumb.tsx";
 import { NotFoundLayout } from "../tracks/layout.tsx";
 
@@ -72,12 +80,52 @@ function UnknownLesson({ id }: { id: string }) {
   );
 }
 
-export default function LessonPage() {
-  const { lessonId = "" } = useParams();
-  const lesson = findLesson(lessonId);
+/**
+ * The route loader: reads where the learner left this lesson, whether Focus mode is on and whether
+ * Captions are on before the first render, so the frame opens on the saved screen in the right mode with no flash
+ * (06-RESEARCH Pitfall 5). It never rejects: a failed read is "no saved screen" and "focus off".
+ */
+export async function loader({ params }: LoaderFunctionArgs): Promise<{
+  saved: LessonProgressRow | null;
+  focus: boolean;
+  captions: boolean;
+  cardsBefore: number;
+}> {
+  const lessonId = params.lessonId ?? "";
+  const [saved, focus, captions, cardsBefore] = await Promise.all([
+    getSavedLesson(lessonId),
+    getSetting("focus"),
+    getSetting("captions"),
+    countLessonCards(lessonId),
+  ]);
+  return { saved, focus, captions, cardsBefore };
+}
 
-  if (!lesson) return <UnknownLesson id={lessonId} />;
+/** How many review cards a lesson already has, so the complete view can say so (D-27). Never throws. */
+async function countLessonCards(lessonId: string): Promise<number> {
+  try {
+    const store = await getProgressStore();
+    return (await store.cards.toArray()).filter((card) => card.lessonId === lessonId).length;
+  } catch {
+    return 0;
+  }
+}
 
+/**
+ * Moving between screens only changes `?step=`; re-reading the saved row on each move would add a
+ * storage read to every screen change, so the loader runs again only for another lesson.
+ */
+export function shouldRevalidate({
+  currentParams,
+  nextParams,
+}: ShouldRevalidateFunctionArgs): boolean {
+  return currentParams.lessonId !== nextParams.lessonId;
+}
+
+function KnownLesson({ lesson }: { lesson: LessonEntry }) {
+  const { saved, focus, captions, cardsBefore } = useLoaderData() as Awaited<
+    ReturnType<typeof loader>
+  >;
   const { trackTitle, letter } = lessonPlace(lesson);
   const next = nextInStudyOrder(lesson.id, order, lessons);
   return (
@@ -86,6 +134,10 @@ export default function LessonPage() {
       key={lesson.id}
       lesson={lesson}
       load={loadLessonMdx(lesson.id)}
+      saved={saved}
+      focus={focus}
+      captions={captions}
+      cardsBefore={cardsBefore}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}
       trackTitle={trackTitle}
@@ -94,4 +146,12 @@ export default function LessonPage() {
       next={next ? { id: next.id, title: next.title } : null}
     />
   );
+}
+
+export default function LessonPage() {
+  const { lessonId = "" } = useParams();
+  const lesson = findLesson(lessonId);
+
+  if (!lesson) return <UnknownLesson id={lessonId} />;
+  return <KnownLesson lesson={lesson} />;
 }

@@ -17,6 +17,8 @@ export interface ListRowProps {
   meta?: string;
   /** Badges after the meta text, 8 px apart. */
   badges?: ReactNode;
+  /** Something at the row end, after the text (a compact progress ring); the text block shrinks and wraps beside it. */
+  trailing?: ReactNode;
   /** Muted ink for the title: the "coming next" look of a plain row. */
   muted?: boolean;
 }
@@ -34,12 +36,12 @@ export function RowList({ children, label }: { children: ReactNode; label?: stri
   );
 }
 
-export function ListRow({ to, title, meta, badges, muted = false }: ListRowProps) {
+export function ListRow({ to, title, meta, badges, trailing, muted = false }: ListRowProps) {
   const navigate = useNavigate();
   const titleClass = to
     ? "font-semibold text-body text-ink"
     : `text-body ${muted ? "text-ink-muted" : "text-ink"}`;
-  const lines = (
+  const text = (
     <>
       <span className={`block break-words ${titleClass}`}>{title}</span>
       {meta || badges ? (
@@ -49,6 +51,14 @@ export function ListRow({ to, title, meta, badges, muted = false }: ListRowProps
         </span>
       ) : null}
     </>
+  );
+  const lines = trailing ? (
+    <span className="flex items-center gap-3">
+      <span className="block min-w-0 flex-1">{text}</span>
+      <span className="shrink-0">{trailing}</span>
+    </span>
+  ) : (
+    text
   );
   return (
     <li data-list-row={to ? "link" : "plain"} className="py-1">

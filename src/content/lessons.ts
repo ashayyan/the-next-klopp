@@ -8,6 +8,7 @@ import {
   type CurriculumPart,
   type CurriculumTrack,
   type DatasetSummary,
+  type GlossarySummary,
   lessons as includedLessons,
   loaders as includedLoaders,
   type LessonEntry,
@@ -17,9 +18,11 @@ import {
   conceptSummaries as moduleConceptSummaries,
   curriculum as moduleCurriculum,
   datasets as moduleDatasets,
+  glossary as moduleGlossary,
   order as moduleOrder,
   ruleSources as moduleRuleSources,
   sources as moduleSources,
+  stepHeadings as moduleStepHeadings,
   whatsNew as moduleWhatsNew,
   type SourceSummary,
   type WhatsNew,
@@ -30,6 +33,7 @@ export type {
   CurriculumPart,
   CurriculumTrack,
   DatasetSummary,
+  GlossarySummary,
   LessonEntry,
   LessonStepSpec,
   SourceSummary,
@@ -43,6 +47,14 @@ export const conceptSummaries: Readonly<Record<string, string>> = moduleConceptS
 export const order: readonly string[] = moduleOrder;
 export const whatsNew: WhatsNew = moduleWhatsNew;
 export const buildDate: string = moduleBuildDate;
+
+/** The heading text of one screen as the lesson shows it, or undefined when the screen has none. */
+export function stepHeading(lessonId: string, stepId: string): string | undefined {
+  const steps = Object.hasOwn(moduleStepHeadings, lessonId)
+    ? moduleStepHeadings[lessonId]
+    : undefined;
+  return steps && Object.hasOwn(steps, stepId) ? steps[stepId] : undefined;
+}
 
 export function findLesson(id: string): LessonEntry | undefined {
   return lessons.find((lesson) => lesson.id === id);
@@ -62,6 +74,11 @@ export function citationsFor(lessonId: string, stepId: string): readonly string[
 export function datasetByKey(key: string): DatasetSummary | undefined {
   const id = key.startsWith("data:") ? key.slice("data:".length) : key;
   return Object.hasOwn(moduleDatasets, id) ? moduleDatasets[id] : undefined;
+}
+
+/** The glossary entry behind a `<Term id>`, if an included lesson marks it (D-13). */
+export function glossaryEntry(id: string): GlossarySummary | undefined {
+  return Object.hasOwn(moduleGlossary, id) ? moduleGlossary[id] : undefined;
 }
 
 /** The registry id of a lesson's first `<Rule>`, if it has one. */

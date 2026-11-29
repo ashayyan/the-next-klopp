@@ -153,6 +153,8 @@ export interface DraggableHandleProps {
   onMove: (id: string, p: Pt) => void;
   onEnd?: (id: string, p: Pt) => void;
   onDragChange?: (id: string, start: Pt | null) => void;
+  /** A pointer-up with no movement on the disc: a tap (the select half of tap-then-tap, WCAG 2.5.7). */
+  onTap?: (id: string, p: Pt) => void;
 }
 
 /**
@@ -169,6 +171,7 @@ export function DraggableHandle({
   onMove,
   onEnd,
   onDragChange,
+  onTap,
 }: DraggableHandleProps) {
   const { view, length, width, runoff } = usePitch();
   const instructionsId = useId();
@@ -181,6 +184,7 @@ export function DraggableHandle({
     onMove: (p) => onMove(entity.id, p),
     onEnd: (p) => onEnd?.(entity.id, p),
     onDragChange: (start) => onDragChange?.(entity.id, start),
+    onTap: onTap ? (p) => onTap(entity.id, p) : undefined,
   });
   const d = discDiameter(view.pxPerMetre);
   const ringInner = d / 2 + 2 * u;
@@ -210,6 +214,8 @@ export function DraggableHandle({
       aria-label={name}
       aria-describedby={instructionsId}
       onKeyDown={binding.onKeyDown}
+      // A click on a disc is the disc's own (a drop or a tap), never a tap on the pitch under it.
+      onClick={onTap ? (e) => e.stopPropagation() : undefined}
     >
       <desc id={instructionsId}>{DRAG_INSTRUCTIONS}</desc>
       <circle

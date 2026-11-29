@@ -10,12 +10,15 @@ import type { StoreApi } from "zustand/vanilla";
 import { useDataRef } from "../../content/data.ts";
 import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { SCENE_UNAVAILABLE } from "../../content/mdx/Visual.tsx";
+import { useLessonFrame } from "../../content/runtime/context.ts";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Pitch } from "../../pitch/Pitch.tsx";
 import { autoOrientation } from "../../pitch/view.ts";
+import { getFeedbackContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
 import { startPlaybackLoop } from "../../scene/playback/loop.ts";
 import { PlaybackBar } from "../../scene/playback/PlaybackBar.tsx";
+import { SceneCaption } from "../../scene/playback/SceneCaption.tsx";
 import type { MotionMode } from "../../scene/playback/sample.ts";
 import {
   createPlaybackStore,
@@ -24,6 +27,7 @@ import {
 } from "../../scene/playback/store.ts";
 import type { Scene } from "../../scene/schema.ts";
 import { parseScene } from "../../scene/validate.ts";
+import type { ScenePhase } from "../../schemas/lesson.ts";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { ScenePlaybackProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
@@ -134,9 +138,27 @@ export function useSceneClock(scene: Scene, motion?: MotionMode): StoreApi<Playb
   return store;
 }
 
-function PlaybackReady({ scene, onDone }: { scene: Scene; onDone: () => void }) {
+function PlaybackReady({
+  scene,
+  phases,
+  onDone,
+}: {
+  scene: Scene;
+  phases?: readonly ScenePhase[];
+  onDone: () => void;
+}) {
   const store = useSceneClock(scene);
+  // The Captions setting, read by the route loader before the first render; on outside a frame.
+  const captions = useLessonFrame()?.captions ?? true;
   const motion = useStore(store, (s) => s.motion);
+  // A confusion note saved while this scene is on screen records the clock time (D-22).
+  useEffect(() => {
+    const getSceneT = () => store.getState().t;
+    setFeedbackContext({ getSceneT });
+    return () => {
+      if (getFeedbackContext().getSceneT === getSceneT) setFeedbackContext({ getSceneT: null });
+    };
+  }, [store]);
   const [done, setDone] = useState(false);
   const called = useRef(false);
   useEffect(() => {
@@ -158,6 +180,7 @@ function PlaybackReady({ scene, onDone }: { scene: Scene; onDone: () => void }) 
     >
       <PlaybackStage scene={scene} store={store}>
         <PlaybackBar store={store} />
+        {captions ? <SceneCaption store={store} scene={scene} phases={phases} /> : null}
       </PlaybackStage>
     </div>
   );
@@ -169,7 +192,7 @@ export default function ScenePlayback({
 }: InteractionComponentProps<ScenePlaybackProps>) {
   return (
     <SceneLoader sceneRef={props.scene} onUnavailable={onDone}>
-      {(scene) => <PlaybackReady scene={scene} onDone={onDone} />}
+      {(scene) => <PlaybackReady scene={scene} phases={props.phases} onDone={onDone} />}
     </SceneLoader>
   );
 }

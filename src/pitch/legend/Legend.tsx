@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import type { Scene } from "../../scene/schema.ts";
+import { type AnswerGlyphId, answerGlyphsFor } from "../glyphs/answerRegistry.ts";
 import { GLYPHS, type GlyphEntry, type GlyphId } from "../glyphs/registry.ts";
 import { describeDiscText, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
 
@@ -10,12 +11,29 @@ export interface LegendProps {
   density: boolean;
   /** Glyph ids drawn outside the scene (dev overlays such as the probe point). */
   extraGlyphs?: readonly GlyphId[];
-  /** Legend state on first render. Default expanded at every width. */
+  /**
+   * Answer notation ids drawn on the pitch (ADR 0014), listed after the scene entries in the order
+   * of the answer registry. Only the ids given are listed.
+   */
+  answerGlyphs?: readonly AnswerGlyphId[];
+  /**
+   * Legend state on first render. Default: expanded from 768 px and collapsed under it, so a phone
+   * keeps the pitch and the task in view; the collapsed legend still names every swatch.
+   */
   initialExpanded?: boolean;
   /** Sticks to the top of its column from 1024 px. Default true (the /dev/pitch side column). */
   sticky?: boolean;
   /** Grid classes for the expanded list. Default: 1 column, 2 from 600 px, 1 again from 1024 px. */
   columnsClassName?: string;
+}
+
+/** Under this width (px) the legend starts collapsed (06-UI review fix 2). */
+export const LEGEND_COLLAPSE_BELOW_PX = 768;
+
+/** Expanded from 768 px; expanded too where the width cannot be asked (no matchMedia). */
+function defaultExpanded(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  return window.matchMedia(`(min-width: ${LEGEND_COLLAPSE_BELOW_PX}px)`).matches;
 }
 
 const DEFAULT_COLUMNS = "grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-1";
@@ -46,18 +64,37 @@ export function Legend({
   scene,
   density,
   extraGlyphs = [],
-  initialExpanded = true,
+  answerGlyphs = [],
+  initialExpanded,
   sticky = true,
   columnsClassName = DEFAULT_COLUMNS,
 }: LegendProps) {
   const headingId = useId();
   const listId = useId();
-  const [expanded, setExpanded] = useState(initialExpanded);
+  const [expanded, setExpanded] = useState(() => initialExpanded ?? defaultExpanded());
   const ids: readonly GlyphId[] = [
     ...(scene ? glyphIdsForScene(scene, { density }) : []),
     ...extraGlyphs,
   ];
-  const entries = GLYPHS.filter((g) => ids.includes(g.id));
+  const sceneEntries = GLYPHS.filter((g) => ids.includes(g.id));
+  const answerEntries = answerGlyphsFor(answerGlyphs);
+  const entries: readonly {
+    id: string;
+    label: string;
+    description: string;
+    sample: GlyphEntry["sample"];
+    /** The disc text a player swatch shows; answer entries have none. */
+    text: string | null | undefined;
+  }[] = [
+    ...sceneEntries.map((entry) => ({
+      id: entry.id,
+      label: labelFor(entry, scene),
+      description: descriptionFor(entry, scene),
+      sample: entry.sample,
+      text: sampleDiscText(scene, entry.id),
+    })),
+    ...answerEntries.map((entry) => ({ ...entry, text: null })),
+  ];
 
   return (
     <section
@@ -100,11 +137,11 @@ export function Legend({
                 data-legend-entry={entry.id}
                 className="flex min-w-0 items-center gap-1 text-sm leading-snug"
               >
-                <Sample text={sampleDiscText(scene, entry.id)} />
+                <Sample text={entry.text} />
                 <span className="min-w-0">
-                  <span className="text-ink">{labelFor(entry, scene)}</span>
+                  <span className="text-ink">{entry.label}</span>
                   {expanded ? (
-                    <span className="block text-ink-muted">{descriptionFor(entry, scene)}</span>
+                    <span className="block text-ink-muted">{entry.description}</span>
                   ) : null}
                 </span>
               </li>

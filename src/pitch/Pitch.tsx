@@ -1,5 +1,6 @@
 import {
   createContext,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   useContext,
@@ -9,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { rootClientToCanonical } from "./drag.ts";
 import { type PitchGeometry, pitchGeometry } from "./geometry.ts";
 import { makeView, type Orientation, type View } from "./view.ts";
 
@@ -29,6 +31,12 @@ export interface PitchProps {
   canvas?: ReactNode;
   /** Pointer position in canonical metres, or null when the pointer leaves the pitch. */
   onPointerCanonical?: (p: { x: number; y: number } | null) => void;
+  /**
+   * A click or tap on the pitch, in canonical metres, in either orientation (ADR 0014). It is a
+   * click, not a pointer-up, so a scroll that starts on the pitch never places an answer. A click
+   * on a draggable disc bubbles here too; an interaction that uses both stops it in its own handler.
+   */
+  onPitchClick?: (p: { x: number; y: number }) => void;
   /** CSS width used until the container is measured. Default 960. */
   initialCssWidth?: number;
   children?: ReactNode;
@@ -157,6 +165,7 @@ export function Pitch({
   interactive = false,
   canvas,
   onPointerCanonical,
+  onPitchClick,
   initialCssWidth = 960,
   children,
 }: PitchProps) {
@@ -198,13 +207,21 @@ export function Pitch({
 
   // Pointer to canonical metres through the canonical-root group's screen CTM, never the root
   // <svg> CTM: the group carries the orientation matrix, so the inverse is orientation-agnostic.
+  function pointToCanonical(clientX: number, clientY: number) {
+    const group = topRef.current?.querySelector<SVGGElement>("[data-canonical-root]");
+    return rootClientToCanonical(group, clientX, clientY);
+  }
+
   function handlePointerMove(e: PointerEvent<SVGSVGElement>) {
     if (!onPointerCanonical) return;
-    const group = topRef.current?.querySelector<SVGGElement>("[data-canonical-root]");
-    const inverse = group?.getScreenCTM()?.inverse();
-    if (!inverse) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(inverse);
-    onPointerCanonical({ x: p.x, y: p.y });
+    const p = pointToCanonical(e.clientX, e.clientY);
+    if (p) onPointerCanonical(p);
+  }
+
+  function handleClick(e: MouseEvent<SVGSVGElement>) {
+    if (!onPitchClick) return;
+    const p = pointToCanonical(e.clientX, e.clientY);
+    if (p) onPitchClick(p);
   }
 
   function handlePointerLeave() {
@@ -247,6 +264,7 @@ export function Pitch({
           </g>
         </svg>
         {canvas}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: the tap is a pointer shortcut; every interaction that uses onPitchClick offers the same placement from the keyboard (a focusable handle moved with the arrow keys, ADR 0014) */}
         <svg
           role={interactive ? "group" : "img"}
           aria-labelledby={titleId}
@@ -257,6 +275,7 @@ export function Pitch({
           preserveAspectRatio="xMidYMid meet"
           onPointerMove={onPointerCanonical ? handlePointerMove : undefined}
           onPointerLeave={onPointerCanonical ? handlePointerLeave : undefined}
+          onClick={onPitchClick ? handleClick : undefined}
         >
           <title id={titleId}>{`Pitch, ${length} by ${width} metres — ${title}`}</title>
           {desc ? <desc id={descId}>{desc}</desc> : null}

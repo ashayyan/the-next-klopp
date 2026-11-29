@@ -21,6 +21,7 @@ export interface BundleViolation {
     | "catalog"
     | "marker"
     | "dev-leak"
+    | "fixture-leak"
     | "content-leak"
     | "symlink";
   path: string;
@@ -63,9 +64,28 @@ export const DEV_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
     marker: "is registered. Add it to src/interactions/registry.ts",
     source: "src/content/runtime/InteractionSlot.tsx",
   },
+  // The dev-only chip beside words whose glossary id does not resolve (06-05).
+  { marker: "Glossary term missing", source: "src/content/mdx/Term.tsx" },
   // DirectionScope imports docs/DESIGN.md?raw; its first section heading marks the whole file.
   { marker: "## 1. Principles and anti-slop rules", source: "docs/DESIGN.md" },
 ];
+
+/**
+ * Text that exists only in code the fixtures build adds for the walker and the screen review (the
+ * seed and clock hooks, D-07). The fixtures build in dist-walker/ contains it on purpose; any other
+ * build (study, Vercel) must not, so the check fails on it unless `--allow-fixtures` is given
+ * (rule `fixture-leak`, T-06-12). Each marker is copied from its source; check-bundle.test.ts
+ * asserts it is still there.
+ */
+export const FIXTURES_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
+  { marker: "tnk walker hooks: fixtures build only", source: "src/progress/walker-hooks.ts" },
+];
+
+/**
+ * The built chunk of the walker hooks is named after its source module. Its name is a second signal,
+ * independent of the marker text, so a dropped `console.warn` cannot disarm `fixture-leak` (WR-C02).
+ */
+const FIXTURES_ONLY_CHUNK = /^assets\/(?:.*\/)?walker-hooks/i;
 
 const CatalogSchema = z.object({
   datasets: z.array(
@@ -111,6 +131,11 @@ export interface BundleOptions {
    * MDX chunk never holds the spec title).
    */
   leakIds?: readonly string[];
+  /**
+   * True for the fixtures build (`--allow-fixtures`): the seed and clock hooks are expected there,
+   * so FIXTURES_ONLY_MARKERS are not checked. DEV_ONLY_MARKERS still are.
+   */
+  allowFixtures?: boolean;
 }
 
 const hex4 = (code: number) => code.toString(16).padStart(4, "0");
@@ -166,6 +191,14 @@ export function checkBundle(
       });
     }
 
+    if (!options.allowFixtures && FIXTURES_ONLY_CHUNK.test(path)) {
+      out.push({
+        rule: "fixture-leak",
+        path,
+        detail: "is the chunk of src/progress/walker-hooks.ts",
+      });
+    }
+
     if (f.text !== null) {
       const lower = f.text.toLowerCase();
       for (const marker of manifest.contentMarkers) {
@@ -177,6 +210,17 @@ export function checkBundle(
         for (const { marker, source } of DEV_ONLY_MARKERS) {
           if (f.text.includes(marker)) {
             out.push({ rule: "dev-leak", path, detail: `contains dev-only text from ${source}` });
+          }
+        }
+        if (!options.allowFixtures) {
+          for (const { marker, source } of FIXTURES_ONLY_MARKERS) {
+            if (f.text.includes(marker)) {
+              out.push({
+                rule: "fixture-leak",
+                path,
+                detail: `contains fixtures-build-only text from ${source}`,
+              });
+            }
           }
         }
         for (const title of options.leakTitles) {

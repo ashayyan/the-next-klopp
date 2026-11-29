@@ -8,43 +8,54 @@
 // focus moves to the new step heading and one polite region announces the screen.
 import { MDXProvider } from "@mdx-js/react";
 import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import type { AnswerReport } from "../../interactions/types.ts";
+import { recordAnswer } from "../../progress/answers.ts";
+import { now } from "../../progress/clock.ts";
+import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
+import { saveFeedbackLazy } from "../../progress/feedbackLazy.ts";
+import { saveLessonProgress } from "../../progress/lessonProgress.ts";
+import { putSetting } from "../../progress/settings.ts";
+import { recordStudyUnitNow } from "../../progress/studyDays.ts";
+import type { LessonStage, LessonStep } from "../../schemas/lesson.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
+import { ConfusionButton } from "../../ui/lesson/ConfusionButton.tsx";
 import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
 import { StepRail } from "../../ui/lesson/StepRail.tsx";
 import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
-import {
-  citationsFor,
-  firstRuleSource,
-  type LessonEntry,
-  type LessonStepSpec,
-} from "../lessons.ts";
+import { citationsFor, firstRuleSource, type LessonEntry } from "../lessons.ts";
 import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
 import { lessonComponents } from "../mdx/components.tsx";
 import { RuleDateLine } from "../mdx/Rule.tsx";
 import { devBadgeFor } from "./badges.ts";
-import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
+import {
+  LessonFrameContext,
+  type LessonFrameValue,
+  stepHeadingId,
+  tapVisitKey,
+} from "./context.ts";
 import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
-import { LessonComplete } from "./LessonComplete.tsx";
+import { LessonComplete, reviewLineFor } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
+import { ResumeNote, SESSION_END_HREF, ShortSessionNote } from "./ResumeNote.tsx";
+import { resolveSaved } from "./resume.ts";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
+import { timeLeftLabel } from "./time.ts";
 
-/** The screen to show: the `?step=` id when the lesson has it, otherwise the first screen. */
-export function resolveStepIndex(
-  steps: readonly Pick<LessonStepSpec, "id">[],
-  requested: string | null,
-): number {
-  if (requested === null) return 0;
-  return Math.max(
-    0,
-    steps.findIndex((s) => s.id === requested),
-  );
+/** What the route loader read for this lesson: where the learner left it. */
+export interface SavedLessonView {
+  stepId: string;
+  /** The stage of `stepId`, for the changed-lesson fallback (D-10). */
+  stage?: LessonStage;
+  finishedAt?: string | undefined;
+  doneStepIds: readonly string[];
+  startedAt?: string;
 }
 
 const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
@@ -114,7 +125,18 @@ export interface LessonFrameProps {
   letter: string;
   chapterHref: string;
   next: { id: string; title: string } | null;
+  /** The saved screen and answered steps, read by the route loader before the first render. */
+  saved?: SavedLessonView | null;
+  /** Focus mode as stored on this device, read by the route loader before the first render. */
+  focus?: boolean;
+  /** The Captions setting as stored on this device (default on), read by the route loader (D-43). */
+  captions?: boolean;
+  /** How many cards this lesson already had when the page opened, read by the route loader (D-27). */
+  cardsBefore?: number;
 }
+
+export const FOCUS_ON_ANNOUNCEMENT = "Focus mode on. Only the current step is shown.";
+export const FOCUS_OFF_ANNOUNCEMENT = "Focus mode off.";
 
 export function LessonFrame({
   lesson,
@@ -125,39 +147,102 @@ export function LessonFrame({
   letter,
   chapterHref,
   next,
+  saved = null,
+  focus: initialFocus = false,
+  captions = true,
+  cardsBefore = 0,
 }: LessonFrameProps) {
   const navigate = useNavigate();
+  const route = useLocation().pathname;
   const [searchParams, setSearchParams] = useSearchParams();
   const [visualTarget, setVisualTarget] = useState<HTMLElement | null>(null);
   const [legendTarget, setLegendTarget] = useState<HTMLElement | null>(null);
-  const [done, setDone] = useState<ReadonlySet<string>>(() => new Set());
+  // Seeded from the saved row, keeping only ids this version of the lesson still has (T-06-01).
+  const [done, setDone] = useState<ReadonlySet<string>>(
+    () => new Set((saved?.doneStepIds ?? []).filter((id) => lesson.steps.some((s) => s.id === id))),
+  );
+  const doneRef = useRef(done);
   const [visit] = useState(() => new Map<string, unknown>());
   const [finished, setFinished] = useState(false);
+  // Answers being stored, the cards they made this visit and the screens already counted as a unit.
+  const pendingAnswers = useRef<Promise<void>[]>([]);
+  const cardsMade = useRef(0);
+  const [cardsCreated, setCardsCreated] = useState(0);
+  const countedScreens = useRef(new Set<string>());
+  const screenStartedAt = useRef(performance.now());
   const [announcement, setAnnouncement] = useState("");
   const [, setSettledTick] = useState(0);
   const onChunkSettled = useCallback(() => setSettledTick((n) => n + 1), []);
   const [theme, setTheme] = useState<ThemeChoice>(() => readStoredTheme());
+  // Seeded from the stored setting the route loader read, so the first paint is already in the right
+  // mode. Turning it on or off is instant and saved fire and forget (D-16, D-17).
+  const [focus, setFocus] = useState(initialFocus);
+  const onFocusChange = useCallback((next: boolean) => {
+    setFocus(next);
+    setAnnouncement(next ? FOCUS_ON_ANNOUNCEMENT : FOCUS_OFF_ANNOUNCEMENT);
+    void putSetting("focus", next);
+  }, []);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const steps = lesson.steps;
   const requested = searchParams.get("step");
-  const index = resolveStepIndex(steps, requested);
+  // Which screen opens: `?step=`, then the saved screen, then the first screen of its stage, then
+  // screen 1 (D-10). The note shows only until the learner leaves the opening screen: any screen
+  // change writes `?step=`, which wins from then on.
+  const resolved = useMemo(() => resolveSaved(steps, requested, saved), [steps, requested, saved]);
+  const index = resolved.index;
   const step = steps[index] ?? steps[0];
   const fallback = searchParams.get("fallback") === "1";
+  // `?session=short` (06-16, T-06-43): only the exact word turns the short-session line and the end
+  // navigation on; it never changes grading or what is stored.
+  const shortSession = searchParams.get("session") === "short";
   // A `?step=` the lesson does not have opens screen 1; a polite line says so.
   const unknownStep = requested !== null && !steps.some((s) => s.id === requested);
 
-  // A deep link to a real screen focuses that screen's heading; otherwise the page h1 takes focus.
-  const [deepLinked] = useState(() => requested !== null && steps.some((s) => s.id === requested));
+  // A deep link to a real screen, or a reopened lesson that lands past the first screen, focuses that
+  // screen's heading; otherwise the page h1 takes focus.
+  const [deepLinked] = useState(
+    () => (requested !== null && steps.some((s) => s.id === requested)) || index > 0,
+  );
   const pending = useRef<{ focus: boolean; announce: boolean }>({
     focus: deepLinked,
     announce: false,
   });
   usePageTitle(lesson.title, { heading: titleRef, focusHeading: !deepLinked });
 
-  const markStepDone = useCallback((id: string) => {
-    setDone((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
-  }, []);
+  const markStepDone = useCallback(
+    (id: string) => {
+      const prev = doneRef.current;
+      if (prev.has(id)) return;
+      const nextDone = new Set(prev).add(id);
+      doneRef.current = nextDone;
+      setDone(nextDone);
+      saveLessonProgress({
+        lessonId: lesson.id,
+        lessonVersion: lesson.version,
+        stepId: id,
+        stage: lesson.steps.find((s) => s.id === id)?.stage ?? "hook",
+        doneStepIds: [...nextDone],
+      });
+    },
+    [lesson],
+  );
+  // The interaction on this screen reports its first check: stored fire and forget, a failure is
+  // dropped (the lesson never stops for storage). An answer is also the unit of its screen (D-34).
+  const answerHandlerFor = useCallback(
+    (answered: LessonStep) => (report: AnswerReport) => {
+      countedScreens.current.add(answered.id);
+      // The reveal screen reads this visit's tap back without waiting for storage.
+      if (report.itemId && report.tap) visit.set(tapVisitKey(report.itemId), report.tap);
+      const stored = recordAnswer({ lesson, step: answered, report })
+        .then((result) => {
+          if (result.cardCreated) cardsMade.current += 1;
+        })
+        .catch(() => undefined);
+      pendingAnswers.current.push(stored);
+    },
+    [lesson, visit],
+  );
   const isStepDone = useCallback((id: string) => done.has(id), [done]);
   // Mounted `<Visual>`s on the current screen: none (and no interaction) makes it text-only.
   const [visuals, setVisuals] = useState(0);
@@ -208,6 +293,7 @@ export function LessonFrame({
             visualTarget,
             legendTarget,
             fallback,
+            captions,
             markStepDone,
             isStepDone,
             visit,
@@ -226,6 +312,7 @@ export function LessonFrame({
       visualTarget,
       legendTarget,
       fallback,
+      captions,
       markStepDone,
       isStepDone,
       visit,
@@ -245,6 +332,36 @@ export function LessonFrame({
     [lesson.id, stepId],
   );
 
+  // Every rendered screen is a checkpoint (D-09), including the first screen of a visit. The done set
+  // is read from a ref so answering does not write twice; markStepDone writes its own checkpoint.
+  useEffect(() => {
+    if (stepId === undefined || stage === undefined) return;
+    screenStartedAt.current = performance.now();
+    saveLessonProgress({
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+      stepId,
+      stage,
+      doneStepIds: [...doneRef.current],
+    });
+  }, [lesson.id, lesson.version, stepId, stage]);
+
+  // Where a confusion note is saved from (D-22): this screen, its interaction and the focus mode.
+  // The scene time is added by the playing scene itself. Gone again when the lesson is left.
+  const interactionId = finished ? undefined : step?.interaction?.id;
+  useEffect(() => {
+    setFeedbackContext({
+      route,
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+      stepId,
+      stage,
+      interactionId,
+      focus,
+    });
+  }, [route, lesson.id, lesson.version, stepId, stage, interactionId, focus]);
+  useEffect(() => clearLessonContext, []);
+
   if (!step || !frame) return null;
 
   const badge = devBadgeFor(lesson.status, {
@@ -260,7 +377,42 @@ export function LessonFrame({
   const showCta =
     !step.interaction || done.has(step.id) || interactionProblem(step.interaction) !== null;
 
-  function finish() {
+  // The resume line shows on the opening screen of the visit and goes with the first screen change
+  // (which writes `?step=`). "Start from the beginning" only moves to screen 1: the done set and every
+  // stored answer stay.
+  const resumeNote = requested === null && !finished ? resolved.note : null;
+  const startParams = new URLSearchParams(searchParams);
+  startParams.set("step", steps[0]?.id ?? "");
+
+  // Leaving a screen past the hook counts the day (D-34); a screen the learner answered on was
+  // counted by its answer, and a screen revisited in this visit counts once.
+  function leaveScreen() {
+    if (!step || step.stage === "hook" || countedScreens.current.has(step.id)) return;
+    countedScreens.current.add(step.id);
+    const ms = performance.now() - screenStartedAt.current;
+    void recordStudyUnitNow("lesson-screen", ms, { lessonId: lesson.id, stepId: step.id });
+  }
+
+  // Finishing stores `finishedAt` (so a finished lesson reopens at its start, D-10) and waits for
+  // the answers still being written, so the complete view names the cards they made at first paint.
+  async function finish() {
+    if (!step) return;
+    leaveScreen();
+    await Promise.allSettled(pendingAnswers.current);
+    saveLessonProgress({
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+      stepId: step.id,
+      stage: step.stage,
+      doneStepIds: [...doneRef.current],
+      finishedAt: now().toISOString(),
+    });
+    setCardsCreated(cardsMade.current);
+    if (shortSession) {
+      // A short session ends on its own view, which counts the day (D-37).
+      navigate(SESSION_END_HREF, { replace: true });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
     setFinished(true);
   }
@@ -274,6 +426,7 @@ export function LessonFrame({
         trackTitle={trackTitle}
         letter={letter}
         chapterHref={chapterHref}
+        reviewLine={reviewLineFor(cardsCreated, cardsBefore)}
         className={classes.step}
       />
     );
@@ -292,6 +445,9 @@ export function LessonFrame({
       <ClaimScopeContext.Provider value={claimScope}>
         <ShellBar
           minutes={lesson.durationMin}
+          timeLabel={timeLeftLabel(lesson.durationMin, steps.length, index)}
+          focus={focus}
+          onFocusChange={onFocusChange}
           theme={theme}
           onThemeChange={(choice) => {
             setTheme(choice);
@@ -301,21 +457,34 @@ export function LessonFrame({
           onWordmarkClick={inAppClick(navigate, "/")}
           className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
           wordmarkClassName={DISPLAY}
+          confusion={<ConfusionButton onSave={saveFeedbackLazy} />}
           skipLink
         />
         <main id="content" tabIndex={-1} className="mx-auto w-full max-w-360 outline-none">
           <p data-screen-announcer aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          <div data-template={lesson.template} data-screen-kind={kind} className={FRAME}>
-            <div data-region="rail" className={classes.rail}>
-              <div className="xl:sticky xl:top-6">
-                <StepRail
-                  current={railStepFor(step.stage)}
-                  allComplete={finished}
-                  form={{ base: "compact", md: "strip", xl: "vertical" }}
-                />
-              </div>
+          <div
+            data-template={lesson.template}
+            data-screen-kind={kind}
+            data-focus={focus ? "on" : "off"}
+            className={FRAME}
+          >
+            {/* Focus mode empties the rail but keeps its grid cell at 1440, so the pitch never moves;
+                below 1280 px the empty cell would only add a gap, so it goes. */}
+            <div
+              data-region="rail"
+              className={focus ? `${classes.rail} max-xl:hidden` : classes.rail}
+            >
+              {focus ? null : (
+                <div className="xl:sticky xl:top-6">
+                  <StepRail
+                    current={railStepFor(step.stage)}
+                    allComplete={finished}
+                    form={{ base: "compact", md: "strip", xl: "vertical" }}
+                  />
+                </div>
+              )}
             </div>
             <div data-region="title" className={`flex flex-col gap-2 ${classes.header}`}>
               <Breadcrumb items={breadcrumb} />
@@ -323,6 +492,17 @@ export function LessonFrame({
                 <p role="status" className="text-label text-ink-muted">
                   {`No screen called “${requested}” in this lesson, so it opens at the start.`}
                 </p>
+              ) : null}
+              {shortSession ? (
+                <ShortSessionNote onEnough={() => navigate(SESSION_END_HREF, { replace: true })} />
+              ) : null}
+              {resumeNote ? (
+                <ResumeNote
+                  kind={resumeNote}
+                  railLabel={resolved.railLabel}
+                  startHref={`?${startParams.toString()}`}
+                  onStart={() => goTo(0)}
+                />
               ) : null}
               <div className="flex flex-col gap-1">
                 <h1
@@ -361,6 +541,7 @@ export function LessonFrame({
                     steps={lesson.steps}
                     forceFallback={fallback}
                     onDone={() => markStepDone(step.id)}
+                    onAnswer={answerHandlerFor(step)}
                     visit={visit}
                   />
                 )}
@@ -368,7 +549,9 @@ export function LessonFrame({
               <div data-region="tail" className={classes.tail}>
                 <div data-region="legend" ref={setLegendTarget} className={classes.legend} />
                 <div data-region="source" className={classes.source}>
-                  {finished || chunkFailed ? null : <SourceLine citations={claimScope.citations} />}
+                  {finished || chunkFailed || focus ? null : (
+                    <SourceLine citations={claimScope.citations} />
+                  )}
                 </div>
                 {finished || chunkFailed ? null : (
                   <StepNav
@@ -377,7 +560,14 @@ export function LessonFrame({
                     label={ctaLabel(steps, index)}
                     showCta={showCta}
                     onBack={() => goTo(index - 1)}
-                    onNext={() => (last ? finish() : goTo(index + 1))}
+                    onNext={() => {
+                      if (last) {
+                        void finish();
+                        return;
+                      }
+                      leaveScreen();
+                      goTo(index + 1);
+                    }}
                     className={classes.nav}
                   />
                 )}

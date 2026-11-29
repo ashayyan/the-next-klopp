@@ -1,11 +1,15 @@
 // @vitest-environment node
 // Static checks of the lesson frame parts; the browser behaviour (focus, announcements, history
 // replace) is walked in tests/walker/walker.spec.ts.
+
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router";
+import { prerenderToNodeStream } from "react-dom/static";
+import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
+import LessonPage from "../../routes/learn/LessonPage.tsx";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { pageTitle } from "../../ui/shell/usePageTitle.ts";
+import { findLesson } from "../lessons.ts";
 import { Visual } from "../mdx/Visual.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
 import {
@@ -165,5 +169,143 @@ describe("lesson title size", () => {
     expect(titleSizeClass(0)).toBe("text-display");
     expect(titleSizeClass(1)).toBe("text-heading md:text-display");
     expect(titleSizeClass(7)).toContain("md:text-display");
+  });
+});
+
+describe("focus mode: the first render", () => {
+  const LESSON_ID = "fx-a-goal-in-ten-actions";
+
+  async function renderFocus(focus: boolean): Promise<string> {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/learn/:lessonId",
+          loader: () => ({ saved: null, focus }),
+          Component: LessonPage,
+        },
+      ],
+      { initialEntries: [`/learn/${LESSON_ID}`] },
+    );
+    const end = Date.now() + 10_000;
+    while (!router.state.initialized) {
+      if (Date.now() > end) throw new Error("router did not settle");
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    const { prelude } = await prerenderToNodeStream(<RouterProvider router={router} />);
+    let html = "";
+    for await (const chunk of prelude) html += chunk.toString();
+    return html;
+  }
+
+  it("paints the stored mode on the first render: no step rail, no lesson time, switch checked", async () => {
+    const on = await renderFocus(true);
+    expect(on).toContain('data-focus="on"');
+    expect(on).not.toContain("data-lesson-time");
+    expect(on).toMatch(/role="switch"[^>]*aria-checked="true"/);
+    // The rail cell stays in the grid (so the pitch does not move) but holds nothing.
+    expect(on).toMatch(/data-region="rail"[^>]*><\/div>/);
+  });
+
+  it("paints the full lesson when the mode is off", async () => {
+    const off = await renderFocus(false);
+    expect(off).toContain('data-focus="off"');
+    expect(off).toContain("data-lesson-time");
+    expect(off).toMatch(/role="switch"[^>]*aria-checked="false"/);
+    expect(off).not.toMatch(/data-region="rail"[^>]*><\/div>/);
+  });
+});
+
+describe("resume: the saved screen", () => {
+  const LESSON_ID = "fx-a-goal-in-ten-actions";
+  const lesson = findLesson(LESSON_ID);
+  const third = lesson?.steps[2]?.id ?? "";
+
+  async function renderSaved(
+    url: string,
+    savedStepId: string,
+    extra: { stage?: string; finishedAt?: string } = {},
+  ): Promise<string> {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/learn/:lessonId",
+          loader: () => ({
+            saved: { stepId: savedStepId, doneStepIds: ["gone-step"], ...extra },
+          }),
+          Component: LessonPage,
+        },
+      ],
+      { initialEntries: [url] },
+    );
+    const end = Date.now() + 10_000;
+    while (!router.state.initialized) {
+      if (Date.now() > end) throw new Error("router did not settle");
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    const { prelude } = await prerenderToNodeStream(<RouterProvider router={router} />);
+    let html = "";
+    for await (const chunk of prelude) html += chunk.toString();
+    return html;
+  }
+
+  it("opens the saved screen when the URL has no ?step=", async () => {
+    expect(third).not.toBe("");
+    const html = await renderSaved(`/learn/${LESSON_ID}`, third);
+    expect(html).toContain(`data-step-id="${third}"`);
+    expect(html).toContain(`id="step-heading-${third}"`);
+    expect(html).toContain("Screen 3 of");
+  });
+
+  it("lets an explicit ?step= win over the saved screen", async () => {
+    const first = lesson?.steps[0]?.id ?? "";
+    const html = await renderSaved(`/learn/${LESSON_ID}?step=${first}`, third);
+    expect(html).toContain(`data-step-id="${first}"`);
+    expect(html).not.toContain(`data-step-id="${third}"`);
+  });
+
+  it("opens screen 1 when the saved screen is not in the lesson", async () => {
+    const html = await renderSaved(`/learn/${LESSON_ID}`, "a-screen-this-lesson-lost");
+    expect(html).toContain("Screen 1 of");
+  });
+
+  it("shows the resume note and the start link on a reopened lesson, text only", async () => {
+    const html = await renderSaved(`/learn/${LESSON_ID}`, third, { stage: "touch" });
+    expect(html).toContain('data-resume-note="resumed"');
+    expect(text(html)).toContain("Picked up where you left off.");
+    expect(html).toMatch(/<a[^>]*data-variant="standalone"[^>]*>Start from the beginning<\/a>/);
+    expect(html).toContain(`href="?step=${lesson?.steps[0]?.id}"`);
+  });
+
+  it("shows no note with an explicit ?step=, with nothing saved on screen 1, or when finished", async () => {
+    const first = lesson?.steps[0]?.id ?? "";
+    const explicit = await renderSaved(`/learn/${LESSON_ID}?step=${first}`, third);
+    expect(explicit).not.toContain("data-resume-note");
+    const atStart = await renderSaved(`/learn/${LESSON_ID}`, first, { stage: "hook" });
+    expect(atStart).not.toContain("data-resume-note");
+    const done = await renderSaved(`/learn/${LESSON_ID}`, third, {
+      stage: "touch",
+      finishedAt: "2026-11-29T10:00:00.000Z",
+    });
+    expect(done).not.toContain("data-resume-note");
+    expect(done).toContain("Screen 1 of");
+  });
+
+  it("opens the first screen of the same stage with the changed-stage note", async () => {
+    const html = await renderSaved(`/learn/${LESSON_ID}`, "a-screen-this-lesson-lost", {
+      stage: "touch",
+    });
+    expect(text(html)).toContain(
+      "This lesson changed since your last visit, so it opens at the start of Touch it.",
+    );
+    expect(html).not.toContain("Start from the beginning");
+    expect(html).toContain(`data-step-id="${lesson?.steps[2]?.id}"`);
+  });
+
+  it("opens screen 1 with the changed note when the saved stage is unknown too", async () => {
+    const html = await renderSaved(`/learn/${LESSON_ID}`, "a-screen-this-lesson-lost");
+    expect(text(html)).toContain(
+      "This lesson changed since your last visit, so it opens at the start.",
+    );
+    expect(html).toContain("Screen 1 of");
   });
 });

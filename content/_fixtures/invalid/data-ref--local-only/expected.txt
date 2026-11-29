@@ -1,1 +1,1 @@
-content/_fixtures/invalid/data-ref--local-only/lesson.json:60 data-ref: Data ref “statsbomb/v1-000000000000/events.json” points at local-only data (ADR 0008), so this lesson can’t ship. Use a CC BY dataset or keep the lesson in draft.
+content/_fixtures/invalid/data-ref--local-only/lesson.json:92 data-ref: Data ref “statsbomb/v1-000000000000/events.json” points at local-only data (ADR 0008), so this lesson can’t ship. Use a CC BY dataset or keep the lesson in draft.

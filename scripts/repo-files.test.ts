@@ -19,6 +19,7 @@ describe("gitignore contract (git check-ignore)", () => {
     ".env",
     ".env.local",
     "feedback/n.jsonl",
+    "the-next-klopp-progress-2026-11-29.json",
     "public/pyodide/p.js",
     "x.parquet",
     ".claude/skills/a/SKILL.md",
@@ -27,12 +28,15 @@ describe("gitignore contract (git check-ignore)", () => {
     expect(isIgnored(p)).toBe(true);
   });
 
-  it.each([".env.example", "public/data/pl-2024/a.parquet", ".claude/CLAUDE.md", "src/main.tsx"])(
-    "does not ignore %s",
-    (p) => {
-      expect(isIgnored(p)).toBe(false);
-    },
-  );
+  it.each([
+    ".env.example",
+    "public/data/pl-2024/a.parquet",
+    ".claude/CLAUDE.md",
+    "src/main.tsx",
+    "scripts/lib/feedback/plugin.ts",
+  ])("does not ignore %s", (p) => {
+    expect(isIgnored(p)).toBe(false);
+  });
 });
 
 describe("repo file contents", () => {

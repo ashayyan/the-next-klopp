@@ -14,6 +14,7 @@ import {
   CHECKS,
   type CheckResult,
   type ControlProbe,
+  clickMissMessage,
   countWords,
   evalArrowSuffix,
   evalBannedEmoji,
@@ -45,6 +46,7 @@ import {
   resolveBackground,
   screenshotName,
   shadowRings,
+  shouldClick,
   slugRoute,
   type TextProbe,
   tasteCopyResult,
@@ -93,6 +95,7 @@ describe("parseArgs", () => {
       theme: "both",
       port: null,
       states: [],
+      click: [],
       fixtures: false,
     });
   });
@@ -104,6 +107,7 @@ describe("parseArgs", () => {
       theme: "both",
       port: null,
       states: [],
+      click: [],
       fixtures: true,
     });
     expect(parseArgs(["--fixtures", "/learn/fx-a"])).toMatchObject({
@@ -129,13 +133,15 @@ describe("parseArgs", () => {
       theme: "dark",
       port: 5184,
       states: ["state=with", "t=2"],
+      click: [],
       fixtures: false,
     });
   });
 
   it("names an unknown flag with the documented copy", () => {
     expect(parseArgs(["/x", "--nope"])).toEqual({
-      error: "Unknown option --nope. Use --widths, --theme, --port, --states or --fixtures.",
+      error:
+        "Unknown option --nope. Use --widths, --theme, --port, --states, --click or --fixtures.",
     });
   });
 
@@ -949,6 +955,31 @@ describe("capture names", () => {
     expect(screenshotName(1440, "light", "t=11.48")).toBe("1440-light-t-11-48.png");
     expect(screenshotName(375, "light", null, "deuteranopia")).toBe("375-light-deuteranopia.png");
     expect(screenshotName(375, "dark", null, "achromatopsia")).toBe("375-dark-achromatopsia.png");
+  });
+
+  it("reads --click as a CSS selector, with a space or an equals sign, and repeats it in order", () => {
+    const spaced = parseArgs(["/review", "--click", 'button:has-text("Show the answer")']);
+    expect("error" in spaced ? null : spaced.click).toEqual(['button:has-text("Show the answer")']);
+    const inline = parseArgs(["/review", "--click=[data-confusion-trigger]"]);
+    expect("error" in inline ? null : inline.click).toEqual(["[data-confusion-trigger]"]);
+    const twice = parseArgs(["/x", "--click", ".a", "--click=.b"]);
+    expect("error" in twice ? null : twice.click).toEqual([".a", ".b"]);
+    const none = parseArgs(["/review"]);
+    expect("error" in none ? "x" : none.click).toEqual([]);
+  });
+
+  it("clicks every given state, or the plain capture when there are no states", () => {
+    expect(shouldClick([], "a=1", ["a=1"])).toBe(false);
+    expect(shouldClick([".x"], null, [])).toBe(true);
+    expect(shouldClick([".x"], null, ["a=1"])).toBe(false);
+    expect(shouldClick([".x"], "a=1", ["a=1"])).toBe(true);
+  });
+
+  it("needs a value for --click and names an unmatched selector in plain words", () => {
+    expect(parseArgs(["/review", "--click"])).toEqual({ error: "--click needs a value." });
+    expect(clickMissMessage("#nope", "http://localhost:4175/review?theme=dark")).toBe(
+      '--click "#nope" matched no visible element on http://localhost:4175/review?theme=dark. Check the selector against the page.',
+    );
   });
 
   it("parses --states into one entry per query", () => {

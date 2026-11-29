@@ -3,6 +3,7 @@
 // `node scripts/content/build-fixtures.ts`). Port 4174 only: never 5173 (the learner's dev server)
 // or 4173 (the study preview). The main playwright.config.ts ignores tests/walker/**.
 import { defineConfig } from "@playwright/test";
+import { WALKER_FEEDBACK_DIR } from "./tests/walker/feedback-dir.ts";
 
 const ci = Boolean(process.env.CI);
 const baseURL = "http://localhost:4174";
@@ -23,6 +24,8 @@ export default defineConfig({
     command:
       "node node_modules/vite/bin/vite.js preview --outDir dist-walker --port 4174 --strictPort --bypass-lock",
     url: `${baseURL}/`,
+    // The preview writes confusion notes here, never into the learner's real feedback/ folder.
+    env: { TNK_FEEDBACK_DIR: WALKER_FEEDBACK_DIR },
     reuseExistingServer: !ci,
     timeout: 120_000,
   },

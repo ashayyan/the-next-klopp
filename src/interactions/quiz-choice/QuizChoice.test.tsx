@@ -9,13 +9,16 @@ import { QUIZ_CORRECT, QUIZ_INCORRECT } from "../../ui/lesson/QuizOption.tsx";
 import QuizChoice, {
   CHECK_ANSWER,
   checkAnswer,
+  HERE_IS_THE_ANSWER,
   INITIAL_QUIZ,
   optionState,
   PICK_FIRST,
   QuizChoiceView,
   type QuizState,
   quizAnnouncement,
+  SHOW_ANSWER,
   selectOption,
+  showAnswer,
 } from "./QuizChoice.tsx";
 
 const item: QuizItem = {
@@ -198,5 +201,83 @@ describe("QuizChoice", () => {
         />,
       ),
     ).toThrow("Quiz item “q-missing” is not in quiz[]");
+  });
+});
+
+describe("review mode (06-12)", () => {
+  const reviewView = (state: QuizState) =>
+    renderToStaticMarkup(
+      <QuizChoiceView
+        item={item}
+        state={state}
+        onSelect={noop}
+        onCheck={noop}
+        onShow={noop}
+        mode="review"
+        labelledBy="the-question"
+      />,
+    );
+
+  it("names the group by the page's question heading and draws no question of its own", () => {
+    const html = reviewView(INITIAL_QUIZ);
+    expect(html).toContain('aria-labelledby="the-question"');
+    expect(text(html)).not.toContain(item.question);
+    expect(count(html, 'role="radio"')).toBe(3);
+  });
+
+  it("shows Check answer (primary) and Show the answer (quiet) before the answer, one primary", () => {
+    const html = reviewView(INITIAL_QUIZ);
+    expect(count(html, 'data-variant="primary"')).toBe(1);
+    expect(count(html, 'data-variant="quiet"')).toBe(1);
+    expect(html).toMatch(new RegExp(`data-variant="quiet"[^>]*>${SHOW_ANSWER}<`));
+    // One row from 480 px, stacked and full width below it, 8 px apart.
+    expect(html).toContain("flex flex-col gap-2 min-[480px]:flex-row");
+  });
+
+  it("after a right check: a Correct line with its icon, then the explanation, and no buttons", () => {
+    const html = reviewView(checkAnswer(selectOption(INITIAL_QUIZ, "ten")).state);
+    expect(html).toContain('data-quiz-result="correct"');
+    expect(html).not.toContain("data-variant=");
+    expect(html).toMatch(/data-quiz-result="correct"[^>]*><svg/);
+  });
+
+  it("after a wrong check: the Not quite line with a cross", () => {
+    const html = reviewView(checkAnswer(selectOption(INITIAL_QUIZ, "six")).state);
+    expect(html).toContain('data-quiz-result="incorrect"');
+    expect(text(html)).toContain(QUIZ_INCORRECT);
+  });
+
+  it("Show the answer: Here is the answer. with no right-or-wrong icon, the answer marked, no buttons", () => {
+    const shown = showAnswer(INITIAL_QUIZ);
+    expect(shown.done).toBe(true);
+    const html = reviewView(shown.state);
+    expect(html).toContain('data-quiz-result="shown"');
+    expect(text(html)).toContain(HERE_IS_THE_ANSWER);
+    expect(html).not.toMatch(/data-quiz-result="shown"[^>]*><svg/);
+    expect(html).toContain('data-answer="shown"');
+    expect(html).not.toContain('data-answer="correct"');
+    expect(html).not.toContain('data-answer="incorrect"');
+    expect(text(html)).not.toContain(QUIZ_CORRECT);
+    expect(html).not.toContain("data-variant=");
+  });
+
+  it("Show the answer reports once, and a second press changes nothing", () => {
+    const first = showAnswer(INITIAL_QUIZ);
+    const second = showAnswer(first.state);
+    expect(second.done).toBe(false);
+    expect(second.state).toBe(first.state);
+    expect(showAnswer(checkAnswer(selectOption(INITIAL_QUIZ, "ten")).state).done).toBe(false);
+  });
+
+  it("reads the answer aloud after Show the answer", () => {
+    expect(quizAnnouncement(item, showAnswer(INITIAL_QUIZ).state)).toBe(
+      `${HERE_IS_THE_ANSWER} Ten actions. ${item.explanation}`,
+    );
+  });
+
+  it("the lesson look is unchanged: no result line, no Show the answer", () => {
+    const html = view(checkAnswer(selectOption(INITIAL_QUIZ, "ten")).state);
+    expect(html).not.toContain("data-quiz-result");
+    expect(text(view(INITIAL_QUIZ))).not.toContain(SHOW_ANSWER);
   });
 });

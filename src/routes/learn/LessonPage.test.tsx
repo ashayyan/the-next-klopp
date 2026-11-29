@@ -7,7 +7,7 @@ import { prerenderToNodeStream } from "react-dom/static";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { findLesson } from "../../content/lessons.ts";
-import { resolveStepIndex } from "../../content/runtime/LessonFrame.tsx";
+import { resolveSaved } from "../../content/runtime/resume.ts";
 import { buildRoutes } from "../../routes.ts";
 import { lessonBreadcrumb, lessonPlace } from "./LessonPage.tsx";
 
@@ -47,7 +47,9 @@ describe("LessonPage", () => {
     });
     const html = await render(router);
     expect(html).toMatch(/<h1[^>]*>A goal in ten actions<\/h1>/);
-    expect(count(html, "data-lesson-step")).toBe(1);
+    // The prerender may leave the Suspense fallback (data-lesson-step="loading") next to the swapped-in
+    // screen once the shell is large (Fizz outlines the boundary past 12.8 KB), so count real screens.
+    expect(count(html, 'data-lesson-step="true"')).toBe(1);
     expect(html).toContain(`data-step-id="${lesson?.steps[0]?.id}"`);
     expect(html).toContain(">Continue to See it<");
   });
@@ -151,12 +153,12 @@ describe("frame helpers", () => {
   const steps = [
     { id: "a", stage: "hook" },
     { id: "b", stage: "see" },
-  ];
+  ] as const;
 
   it("opens the requested step, or the first one when it is unknown or missing", () => {
-    expect(resolveStepIndex(steps, "b")).toBe(1);
-    expect(resolveStepIndex(steps, "zzz")).toBe(0);
-    expect(resolveStepIndex(steps, null)).toBe(0);
+    expect(resolveSaved(steps, "b", null).index).toBe(1);
+    expect(resolveSaved(steps, "zzz", null).index).toBe(0);
+    expect(resolveSaved(steps, null, null).index).toBe(0);
   });
 
   it("builds the breadcrumb: Tracks / track / Part letter, or Home / Test fixture", () => {

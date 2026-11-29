@@ -2,8 +2,18 @@
 // registry's Zod schema (src/interactions/schemas.ts, loaded without the UI) and the 05-UI-SPEC word
 // limits, and a quiz-choice step names an item that is in quiz[]. Issues point at the step's line
 // in lesson.json. Erasable TypeScript only.
+import { startsSolved } from "../../../../src/interactions/arrange-shape/grade.ts";
 import { firstIssue } from "../../../../src/interactions/schemas.ts";
-import type { LessonSpec, LessonStep, QuizItem } from "../../../../src/schemas/lesson.ts";
+import { allCells } from "../../../../src/interactions/tap-pitch/cells.ts";
+import { gradeCell, gradeZone } from "../../../../src/interactions/tap-pitch/grade.ts";
+import { CAPTION_MAX_WORDS, longestCaption } from "../../../../src/scene/playback/caption.ts";
+import { parseScene } from "../../../../src/scene/validate.ts";
+import type {
+  LessonSpec,
+  LessonStep,
+  QuizItem,
+  ScenePhase,
+} from "../../../../src/schemas/lesson.ts";
 import { countWords } from "../../words.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 import { stepLineInSpec } from "./structure.ts";
@@ -27,9 +37,11 @@ function over(what: string, text: string, limit: number): string | null {
 export function quizWordIssue(item: QuizItem): string | null {
   return (
     over(`the question of quiz item “${item.id}”`, item.question, LIMITS.question) ??
-    item.options
-      .map((o) => over(`option “${o.id}” of quiz item “${item.id}”`, o.label, LIMITS.option))
-      .find((m) => m !== null) ??
+    (item.type === "choice"
+      ? item.options
+          .map((o) => over(`option “${o.id}” of quiz item “${item.id}”`, o.label, LIMITS.option))
+          .find((m) => m !== null)
+      : null) ??
     over(`the explanation of quiz item “${item.id}”`, item.explanation, LIMITS.explanation)
   );
 }
@@ -78,17 +90,58 @@ function revealFromIssue(spec: LessonSpec, index: number, from: string): string 
   return `from is “${from}”, but it must name the predict step right before it (the step before is ${before})`;
 }
 
-/** Copy checks that need the lesson around the props: quiz items, reveal order. */
+/**
+ * The caption rules of a scene's phases (D-43, D-45): every phase starts at an event the scene has,
+ * and no caption the phases can make over the events shown is longer than 20 words. The scene is the
+ * published file the data ref names, read by the validator's loader; a scene that is not loaded
+ * leaves nothing to check here (the data rule reports a ref that does not resolve). `shown` limits
+ * a paused context scene to the events before the decision.
+ */
+export function captionIssue(
+  phases: readonly ScenePhase[] | undefined,
+  sceneRef: string | undefined,
+  ctx: RuleContext,
+  shown?: number,
+): string | null {
+  if (!phases || phases.length === 0 || sceneRef === undefined) return null;
+  const parsed = parseScene(ctx.scenes?.[sceneRef]);
+  if (!parsed.ok) return null;
+  const count = parsed.scene.events.length;
+  const outside = phases.find((ph) => ph.fromEvent >= count);
+  if (outside) {
+    return `phase “${outside.name}” starts at event ${outside.fromEvent}, but the scene has ${count} events (0 to ${count - 1}). Use an event the scene has`;
+  }
+  const events = shown === undefined ? parsed.scene.events : parsed.scene.events.slice(0, shown);
+  const longest = longestCaption({ ...parsed.scene, events }, phases);
+  if (longest.words > CAPTION_MAX_WORDS) {
+    return `the caption “${longest.text}” has ${longest.words} words; the limit is ${CAPTION_MAX_WORDS}. Shorten the phase name`;
+  }
+  return null;
+}
+
+/** Copy checks that need the lesson around the props: quiz items, reveal order, captions. */
 function contextIssue(
   spec: LessonSpec,
   index: number,
   step: LessonStep,
   props: unknown,
+  ctx: RuleContext,
 ): string | null {
   const id = step.interaction?.id;
-  if (id === "quiz-choice") {
+  if (id === "quiz-choice" || id === "tap-pitch" || id === "arrange-shape") {
     const item = spec.quiz.find((q) => q.id === (props as { itemId: string }).itemId);
-    return item ? quizWordIssue(item) : null;
+    if (!item) return null;
+    const words = quizWordIssue(item);
+    if (words !== null || item.type === "choice") return words;
+    return captionIssue(item.phases, item.scene, ctx, item.atEvent);
+  }
+  if (id === "scene-playback") {
+    const p = props as { scene: string; phases?: ScenePhase[] };
+    const phases = p.phases ?? [];
+    if (phases.some((ph, i) => i > 0 && ph.fromEvent <= (phases[i - 1]?.fromEvent ?? -1))) {
+      return "scene phases do not rise by fromEvent. Order them by the event each starts at";
+    }
+    return captionIssue(p.phases, p.scene, ctx);
   }
   if (id === "predict-then-reveal") {
     const p = props as PredictLike | { phase: "reveal"; from: string };
@@ -141,20 +194,46 @@ const props: Check = (_lesson, spec, index, step, ctx) => {
   if (!schema) return null;
   const parsed = schema.safeParse(step.interaction.props);
   const issue = parsed.success
-    ? contextIssue(spec, index, step, parsed.data)
+    ? contextIssue(spec, index, step, parsed.data, ctx)
     : firstIssue(parsed.error).replace(/\.$/, "");
   if (issue === null) return null;
   return `The settings for “${id}” in step “${step.id}” don’t match its schema: ${issue}. Fix the props in lesson.json.`;
 };
 
+/** The quiz item type each interaction that names an item by `itemId` needs. */
+const ITEM_TYPE_OF: Readonly<Record<string, QuizItem["type"]>> = {
+  "quiz-choice": "choice",
+  "tap-pitch": "tap-pitch",
+  "arrange-shape": "arrange-shape",
+};
+
+/**
+ * The quiz item a step names, or null when its interaction does not name one. A registered
+ * interaction is read through its props schema (a bad props object is the props rule's to report);
+ * one that is not registered is read raw.
+ */
+function namedItemId(step: LessonStep, ctx: RuleContext): string | null {
+  const id = step.interaction?.id;
+  if (id === undefined || !Object.hasOwn(ITEM_TYPE_OF, id)) return null;
+  const schema = ctx.interactions[id];
+  if (schema) {
+    const parsed = schema.safeParse(step.interaction?.props);
+    return parsed.success ? (parsed.data as { itemId: string }).itemId : null;
+  }
+  const raw = (step.interaction?.props as { itemId?: unknown } | undefined)?.itemId;
+  return typeof raw === "string" ? raw : null;
+}
+
 const quizRef: Check = (_lesson, spec, _index, step, ctx) => {
-  if (step.interaction.id !== "quiz-choice") return null;
-  const schema = ctx.interactions["quiz-choice"];
-  const parsed = schema?.safeParse(step.interaction.props);
-  if (!parsed?.success) return null;
-  const itemId = (parsed.data as { itemId: string }).itemId;
-  if (spec.quiz.some((q) => q.id === itemId)) return null;
-  return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
+  const itemId = namedItemId(step, ctx);
+  if (itemId === null) return null;
+  const item = spec.quiz.find((q) => q.id === itemId);
+  if (!item) {
+    return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
+  }
+  const needed = ITEM_TYPE_OF[step.interaction.id];
+  if (item.type === needed) return null;
+  return `Step “${step.id}” asks quiz item “${itemId}” of type “${item.type}”, but ${step.interaction.id} needs a ${needed} item. Fix the item type or the interaction.`;
 };
 
 /** 1-based line of the first `"value"` at or after the `"quiz"` key of lesson.json; 1 if absent. */
@@ -171,19 +250,100 @@ function quizLine(specText: string, value: string): number {
   return 1;
 }
 
+/** First repeated value of a list, or undefined. */
+const firstRepeat = (values: readonly string[]) => values.find((v, i) => values.indexOf(v) !== i);
+
+/**
+ * The rules JSON Schema cannot state for the pitch item types (D-19): one target per player,
+ * unique ids, shape lines that join existing players, scene phases that rise by `fromEvent`.
+ */
+function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>, ctx: RuleContext): string[] {
+  const out: string[] = [];
+  if (item.type === "arrange-shape") {
+    if (item.targets.length !== item.players.length) {
+      out.push(
+        `Quiz item “${item.id}” has ${item.players.length} players but ${item.targets.length} targets. Give every player one target.`,
+      );
+    }
+    const ids = item.players.map((q) => q.id);
+    const repeated = firstRepeat(ids);
+    if (repeated !== undefined) {
+      out.push(
+        `Quiz item “${item.id}” has player id “${repeated}” twice. Give every player its own id.`,
+      );
+    }
+    if (item.targets.length === item.players.length && startsSolved(item)) {
+      out.push(
+        `Quiz item “${item.id}” starts with every player already on a spot. Move the start positions so the shape has to be made.`,
+      );
+    }
+    for (const [from, to] of item.shapeLines ?? []) {
+      const unknown = [from, to].find((id) => !ids.includes(id));
+      if (unknown !== undefined) {
+        out.push(
+          `Quiz item “${item.id}” draws a shape line to “${unknown}”, who is not one of its players. Use player ids.`,
+        );
+        break;
+      }
+    }
+  } else {
+    if (item.zones) {
+      const repeated = firstRepeat(item.zones.map((z) => z.id));
+      if (repeated !== undefined) {
+        out.push(
+          `Quiz item “${item.id}” has zone id “${repeated}” twice. Give every zone its own id.`,
+        );
+      }
+    }
+    // The text version is the zone list when zones[] is named, else the 6 x 4 grid: it must hold a right answer (WR-B01).
+    const reachable = item.zones
+      ? item.zones.some((z) => gradeZone(item, z.id)?.correct === true)
+      : allCells().some((cell) => gradeCell(item, cell).correct);
+    if (!reachable) {
+      out.push(
+        `Quiz item “${item.id}”: no grid cell or zone of the text version can be correct. Enlarge the zone or add a zone that holds the spot.`,
+      );
+    }
+  }
+  // atEvent pauses the context scene before the decision: it needs a scene with that event (WR-B02).
+  if (item.atEvent !== undefined) {
+    if (item.scene === undefined) {
+      out.push(
+        `Quiz item “${item.id}” has atEvent but no scene. Name the scene it pauses, or remove atEvent.`,
+      );
+    } else {
+      const parsed = parseScene(ctx.scenes?.[item.scene]);
+      const count = parsed.ok ? parsed.scene.events.length : null;
+      if (count !== null && item.atEvent >= count) {
+        out.push(
+          `Quiz item “${item.id}” pauses at event ${item.atEvent}, but the scene has ${count} events (0 to ${count - 1}). Use an event the scene has.`,
+        );
+      }
+    }
+  }
+  const phases = item.phases ?? [];
+  if (phases.some((ph, i) => i > 0 && ph.fromEvent <= (phases[i - 1]?.fromEvent ?? -1))) {
+    out.push(
+      `Quiz item “${item.id}” has scene phases that do not rise by fromEvent. Order them by the event each starts at.`,
+    );
+  }
+  return out;
+}
+
 /**
  * Every quiz[] item, asked by a step or not (WR-05): option ids are unique, the answer is one of
- * them, and the copy keeps the word limits. The schema leaves these to the validator (its
- * `$comment`). Word limits of an item a quiz-choice step asks are interaction-props' to report.
+ * them, and the copy keeps the word limits (pitch items: pitchItemIssues). The schema leaves these to the validator (its
+ * `$comment`). Word limits of an item a quiz-choice or tap-pitch step asks are interaction-props' to report.
  */
 function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
   const spec = lesson.spec;
   if (!spec) return [];
-  const schema = ctx.interactions["quiz-choice"];
   const asked = new Set<string>();
   for (const step of spec.steps) {
-    if (step.interaction?.id !== "quiz-choice") continue;
-    const parsed = schema?.safeParse(step.interaction.props);
+    // The item words of these three are the props rule's to report (contextIssue).
+    const id = step.interaction?.id;
+    if (id !== "quiz-choice" && id !== "tap-pitch" && id !== "arrange-shape") continue;
+    const parsed = ctx.interactions[id]?.safeParse(step.interaction?.props);
     if (parsed?.success) asked.add((parsed.data as { itemId: string }).itemId);
   }
   const issues: Issue[] = [];
@@ -195,17 +355,21 @@ function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
         ruleId: "quiz-item",
         message,
       });
-    const ids = item.options.map((o) => o.id);
-    const repeated = ids.find((id, i) => ids.indexOf(id) !== i);
-    if (repeated !== undefined) {
-      add(
-        `Quiz item “${item.id}” has option id “${repeated}” twice. Give every option its own id.`,
-      );
-    }
-    if (!ids.includes(item.answer)) {
-      add(
-        `The answer “${item.answer}” of quiz item “${item.id}” is not one of its option ids (${ids.join(", ")}). Set answer to the id of the correct option.`,
-      );
+    if (item.type === "choice") {
+      const ids = item.options.map((o) => o.id);
+      const repeated = ids.find((id, i) => ids.indexOf(id) !== i);
+      if (repeated !== undefined) {
+        add(
+          `Quiz item “${item.id}” has option id “${repeated}” twice. Give every option its own id.`,
+        );
+      }
+      if (!ids.includes(item.answer)) {
+        add(
+          `The answer “${item.answer}” of quiz item “${item.id}” is not one of its option ids (${ids.join(", ")}). Set answer to the id of the correct option.`,
+        );
+      }
+    } else {
+      for (const message of pitchItemIssues(item, ctx)) add(message);
     }
     const words = asked.has(item.id) ? null : quizWordIssue(item);
     if (words !== null) add(`In lesson.json, ${words}. Shorten it.`);

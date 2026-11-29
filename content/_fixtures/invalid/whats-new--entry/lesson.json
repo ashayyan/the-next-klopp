@@ -47,6 +47,13 @@
     {
       "id": "lock-in-recall",
       "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-check-one" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-check",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-check-two" } },
       "dataRefs": []
     },
     {
@@ -55,7 +62,32 @@
       "dataRefs": []
     }
   ],
-  "quiz": [],
+  "quiz": [
+    {
+      "id": "q-check-one",
+      "type": "choice",
+      "question": "Which of these is a line of the pitch?",
+      "options": [
+        { "id": "goal-line", "label": "The goal line" },
+        { "id": "goal-wall", "label": "The goal wall" },
+        { "id": "goal-roof", "label": "The goal roof" }
+      ],
+      "answer": "goal-line",
+      "explanation": "The goal line runs between the posts."
+    },
+    {
+      "id": "q-check-two",
+      "type": "choice",
+      "question": "Which of these is a part of the goal?",
+      "options": [
+        { "id": "crossbar", "label": "The crossbar" },
+        { "id": "side-pole", "label": "The side pole" },
+        { "id": "halfway-post", "label": "The halfway post" }
+      ],
+      "answer": "crossbar",
+      "explanation": "The crossbar joins the two posts."
+    }
+  ],
   "sources": ["src-ifab-laws-2026-27"],
   "dataRefs": [],
   "shippedAt": "2026-11-28"

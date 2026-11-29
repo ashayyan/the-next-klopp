@@ -1,7 +1,16 @@
 // Pure drag helpers: run-off clamp, 0.1 m rounding and the pointer-to-position rule.
 import { describe, expect, it } from "vitest";
-import { clampToRunoff, dragPosition, nudge, nudgePosition, roundTenth } from "./drag.ts";
-import { makeView } from "./view.ts";
+import {
+  clampToRunoff,
+  clientToCanonical,
+  dragOutcome,
+  dragPosition,
+  nudge,
+  nudgePosition,
+  rootClientToCanonical,
+  roundTenth,
+} from "./drag.ts";
+import { canonicalToScreen, invertMatrix, type Matrix, makeView } from "./view.ts";
 
 const PITCH = { length: 105, width: 68 };
 
@@ -141,5 +150,98 @@ describe("nudgePosition", () => {
       x: 50,
       y: 71,
     });
+  });
+});
+
+describe("clientToCanonical (the one pointer conversion Pitch and useDraggableEntity share)", () => {
+  // The container sits at client (40, 90); the screen matrix of the canonical-root group is the
+  // view's CSS matrix shifted by that offset, and its inverse is what getScreenCTM().inverse() gives.
+  const OFFSET = { x: 40, y: 90 };
+  function inverseOf(view: ReturnType<typeof makeView>) {
+    const [a, b, c, d, e, f] = invertMatrix([...view.cssMatrix] as unknown as Matrix);
+    return { a, b, c, d, e: e - a * OFFSET.x - c * OFFSET.y, f: f - b * OFFSET.x - d * OFFSET.y };
+  }
+  function clientOf(view: ReturnType<typeof makeView>, p: { x: number; y: number }) {
+    const s = canonicalToScreen(view, p);
+    return { x: s.x + OFFSET.x, y: s.y + OFFSET.y };
+  }
+
+  for (const orientation of ["horizontal", "vertical"] as const) {
+    it(`maps a known client point to canonical metres, ${orientation}`, () => {
+      const view = makeView({
+        length: 105,
+        width: 68,
+        runoff: 3,
+        orientation,
+        cssWidth: orientation === "vertical" ? 343 : 840,
+      });
+      const inverse = inverseOf(view);
+      for (const p of [
+        { x: 0, y: 0 },
+        { x: 52.5, y: 34 },
+        { x: 105, y: 68 },
+        { x: 11.3, y: 60.1 },
+      ]) {
+        const c = clientOf(view, p);
+        const got = clientToCanonical(inverse, c.x, c.y);
+        expect(got?.x).toBeCloseTo(p.x, 6);
+        expect(got?.y).toBeCloseTo(p.y, 6);
+      }
+    });
+  }
+
+  it("vertical: the top of the screen is the attacking end (canonical x grows upward)", () => {
+    const view = makeView({
+      length: 105,
+      width: 68,
+      runoff: 3,
+      orientation: "vertical",
+      cssWidth: 343,
+    });
+    const inverse = inverseOf(view);
+    const top = clientToCanonical(inverse, OFFSET.x + view.cssWidth / 2, OFFSET.y + 10);
+    const bottom = clientToCanonical(
+      inverse,
+      OFFSET.x + view.cssWidth / 2,
+      OFFSET.y + view.cssHeight - 10,
+    );
+    expect((top?.x ?? 0) > (bottom?.x ?? 0)).toBe(true);
+  });
+
+  it("returns null without a matrix and for a non-finite result (T-06-17)", () => {
+    expect(clientToCanonical(null, 10, 10)).toBeNull();
+    expect(clientToCanonical(undefined, 10, 10)).toBeNull();
+    expect(clientToCanonical({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, Number.NaN, 4)).toBeNull();
+    expect(
+      clientToCanonical({ a: Number.POSITIVE_INFINITY, b: 0, c: 0, d: 1, e: 0, f: 0 }, 1, 1),
+    ).toBeNull();
+  });
+
+  it("rootClientToCanonical reads the inverse of the root's screen matrix and tolerates a missing one", () => {
+    const root = {
+      getScreenCTM: () => ({
+        a: 2,
+        b: 0,
+        c: 0,
+        d: 2,
+        e: 10,
+        f: 20,
+        inverse: () => ({ a: 0.5, b: 0, c: 0, d: 0.5, e: -5, f: -10 }),
+      }),
+    };
+    expect(rootClientToCanonical(root, 30, 60)).toEqual({ x: 10, y: 20 });
+    expect(rootClientToCanonical({ getScreenCTM: () => null }, 30, 60)).toBeNull();
+    expect(rootClientToCanonical(null, 30, 60)).toBeNull();
+  });
+});
+
+describe("dragOutcome", () => {
+  it("is a tap when pointer-up follows pointer-down with no move", () => {
+    expect(dragOutcome({ x: 20, y: 30 }, { x: 20, y: 30 })).toBe("tap");
+  });
+
+  it("is an end when a move happened, even a small one", () => {
+    expect(dragOutcome({ x: 20, y: 30 }, { x: 20.1, y: 30 })).toBe("end");
+    expect(dragOutcome({ x: 20, y: 30 }, { x: 20, y: 29.9 })).toBe("end");
   });
 });

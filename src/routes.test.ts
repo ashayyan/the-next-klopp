@@ -10,6 +10,9 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/progress",
+      "/review",
+      "/session",
       "/whats-new",
       "/dev",
       "/dev/pitch",
@@ -30,6 +33,9 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/progress",
+      "/review",
+      "/session",
       "/whats-new",
       "*",
     ]);
@@ -42,5 +48,45 @@ describe("buildRoutes", () => {
       const resolved = await lazy();
       expect(resolved.Component, `route ${route.path} Component`).toBeTypeOf("function");
     }
+  });
+
+  it("gives the home route a loader that reads the progress snapshot", async () => {
+    const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/");
+    const lazy = route?.lazy as () => Promise<{ loader?: unknown }>;
+    expect((await lazy()).loader).toBeTypeOf("function");
+  });
+
+  it("gives the session route a loader that picks the short session", async () => {
+    const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/session");
+    const lazy = route?.lazy as () => Promise<{ loader?: unknown }>;
+    expect((await lazy()).loader).toBeTypeOf("function");
+  });
+
+  it("gives the review route a loader that builds today's queue", async () => {
+    const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/review");
+    const lazy = route?.lazy as () => Promise<{ loader?: unknown }>;
+    expect((await lazy()).loader).toBeTypeOf("function");
+  });
+
+  it("gives the lesson route a loader that reads the saved screen, and revalidates per lesson only", async () => {
+    const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/learn/:lessonId");
+    const lazy = route?.lazy as () => Promise<{
+      loader?: unknown;
+      shouldRevalidate?: (args: { currentParams: object; nextParams: object }) => boolean;
+    }>;
+    const resolved = await lazy();
+    expect(resolved.loader).toBeTypeOf("function");
+    expect(
+      resolved.shouldRevalidate?.({
+        currentParams: { lessonId: "a" },
+        nextParams: { lessonId: "a" },
+      }),
+    ).toBe(false);
+    expect(
+      resolved.shouldRevalidate?.({
+        currentParams: { lessonId: "a" },
+        nextParams: { lessonId: "b" },
+      }),
+    ).toBe(true);
   });
 });

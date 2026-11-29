@@ -3,6 +3,7 @@
 // moves the clock to that event and pauses it. The pitch sits above the list and shows the chosen
 // moment; it has no playback bar and never moves by itself. Done when every event was shown.
 import { useLayoutEffect, useRef, useState } from "react";
+import { describeEvent, eventsInOrder } from "../../scene/playback/caption.ts";
 import type { Scene, SceneEvent } from "../../scene/schema.ts";
 import { Button } from "../../ui/Button.tsx";
 import type { ScenePlaybackProps } from "../schemas.ts";
@@ -11,42 +12,12 @@ import { PlaybackStage, SceneLoader, useSceneClock } from "./ScenePlayback.tsx";
 
 export const SHOW_ON_PITCH = "Show on the pitch";
 
-function nameOf(scene: Scene, id: string | undefined): string {
-  if (id === undefined) return "";
-  const entity = scene.entities.find((e) => e.id === id);
-  return entity?.name ?? entity?.label ?? id;
-}
-
-/** "Mangala passes to Danilo": who did what, in words. */
-export function describeEvent(scene: Scene, event: SceneEvent): string {
-  const team = scene.teams.find((t) => t.id === event.team)?.name ?? event.team;
-  const who = event.player !== undefined ? nameOf(scene, event.player) : team;
-  switch (event.type) {
-    case "pass":
-      return event.receiver !== undefined
-        ? `${who} passes to ${nameOf(scene, event.receiver)}`
-        : `${who} passes`;
-    case "carry":
-      return `${who} carries the ball`;
-    case "run":
-      return `${who} makes a run`;
-    case "shot":
-      return event.goal ? `${who} shoots and scores` : `${who} shoots`;
-    case "pressure":
-      return event.target !== undefined
-        ? `${who} presses ${nameOf(scene, event.target)}`
-        : `${who} presses`;
-  }
-}
+// The sentence and the order live in caption.ts, so the caption and this list use the same words.
+export { describeEvent, eventsInOrder };
 
 /** The list line of an event: "{description}, {t} s" with one decimal. */
 export function eventLine(scene: Scene, event: SceneEvent): string {
   return `${describeEvent(scene, event)}, ${event.t.toFixed(1)} s`;
-}
-
-/** The events in the order they happen (the sort is stable for equal times). */
-export function eventsInOrder(scene: Scene): SceneEvent[] {
-  return [...scene.events].sort((a, b) => a.t - b.t);
 }
 
 /** What the polite readout says after "Show on the pitch". */

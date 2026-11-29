@@ -1,5 +1,5 @@
 // The home next action (05-CONTEXT "Home next action before progress exists?"): the first shipped
-// lesson in study order whose prerequisites are all completed. Pure, so a unit test covers it and
+// lesson in study order that is not yet completed and whose prerequisites are all completed. Pure, so a unit test covers it and
 // Phase 6 swaps the `completed` set for real progress without touching the page.
 import { TRACKS } from "./tracks.ts";
 
@@ -55,6 +55,8 @@ export function nextAction<L extends NextActionLesson>(
   for (const id of order) {
     const lesson = byId.get(id);
     if (!lesson || lesson.fixture || lesson.status !== "shipped") continue;
+    // A finished lesson is never its own next step.
+    if (completed.has(id)) continue;
     if (!lesson.prerequisites.every((p) => completed.has(p))) continue;
     const firstConcept = lesson.concepts[0];
     const summary =

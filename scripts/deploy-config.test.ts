@@ -135,6 +135,8 @@ describe(".vercelignore", () => {
     ".env.*",
     "!.env.example",
     "feedback/",
+    "!scripts/lib/feedback/",
+    "the-next-klopp-progress-*.json",
     "test-results/",
     "playwright-report/",
     "dist/",

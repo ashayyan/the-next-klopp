@@ -1,0 +1,1 @@
+content/_fixtures/invalid/glossary-term/lesson.mdx:13 glossary-term: Term “goal-line-missing” in step “see-the-line” is not in content/glossary.json. Add it there first, or fix the id.

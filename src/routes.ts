@@ -6,32 +6,45 @@ export interface BuildRoutesOptions {
   includeDev: boolean;
 }
 
-// URL surface: `/` (home), `/learn/:lessonId` (both builds; the lessons each build includes are chosen
+// URL surface: `/` (home, 06-15: loader with the progress snapshot), `/learn/:lessonId` (both builds; the lessons each build includes are chosen
 // at build time in virtual:tnk-lessons), `/dev`, `/dev/pitch`, `/dev/review-fixture`,
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
-// `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/review` arrives with Phase 6.
+// `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/progress` (06-03) holds
+// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session.
 // Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
 // error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
   const routes: RouteObject[] = [
     {
       path: "/",
-      lazy: async () => ({
-        Component: (await import("./routes/home.tsx")).default,
-      }),
+      // The loader reads the progress snapshot (the one primary action and the recap) before the
+      // first render.
+      lazy: async () => {
+        const mod = await import("./routes/home.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/learn/:lessonId",
-      lazy: async () => ({
-        Component: (await import("./routes/learn/LessonPage.tsx")).default,
-      }),
+      // One import supplies the loader (the saved screen, read before the first render), the
+      // component and the revalidation rule.
+      lazy: async () => {
+        const mod = await import("./routes/learn/LessonPage.tsx");
+        return {
+          loader: mod.loader,
+          shouldRevalidate: mod.shouldRevalidate,
+          Component: mod.default,
+        };
+      },
     },
     {
       path: "/tracks",
-      lazy: async () => ({
-        Component: (await import("./routes/tracks/TracksPage.tsx")).default,
-      }),
+      // The loader reads finished lessons and cards for the row badges and rings (06-17).
+      lazy: async () => {
+        const mod = await import("./routes/tracks/TracksPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/tracks/:trackId",
@@ -41,9 +54,35 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
     },
     {
       path: "/tracks/:trackId/:chapterId",
-      lazy: async () => ({
-        Component: (await import("./routes/tracks/ChapterPage.tsx")).default,
-      }),
+      lazy: async () => {
+        const mod = await import("./routes/tracks/ChapterPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
+    },
+    {
+      path: "/progress",
+      // The loader reads the backup lines before the first render; the page revalidates it after an
+      // export or an import.
+      lazy: async () => {
+        const mod = await import("./routes/progress/ProgressPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
+    },
+    {
+      path: "/review",
+      // The loader reads (or builds) the learner day's queue before the first render.
+      lazy: async () => {
+        const mod = await import("./routes/review/ReviewPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
+    },
+    {
+      path: "/session",
+      // The loader picks what the short session holds (D-36) before the first render; `?end=1` is the end view.
+      lazy: async () => {
+        const mod = await import("./routes/session/SessionPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/whats-new",

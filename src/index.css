@@ -62,6 +62,17 @@ body {
   }
 }
 
+/* The gap line of a pitch answer draws from your answer to the key over --duration-draw (06-07);
+   the line sets --gap-length (its length in user units) and a matching stroke-dasharray. */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: var(--gap-length);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Reduced motion: every UI transition and animation takes 0 ms (03-UI-SPEC Playback contract). */
 @media (prefers-reduced-motion: reduce) {
   *,

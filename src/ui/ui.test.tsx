@@ -133,6 +133,14 @@ describe("ShellBar", () => {
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>The Next Klopp<\/a>/);
   });
 
+  it("shows timeLabel in place of the plain length, in the bar and in the More options menu", () => {
+    const html = renderToStaticMarkup(
+      <ShellBar minutes={6} timeLabel="About 4 min left" theme="system" onThemeChange={() => {}} />,
+    );
+    expect(html).toContain("About 4 min left");
+    expect(html).not.toContain("About 6 min");
+  });
+
   it("hides the lesson time in focus mode and keeps the switch", () => {
     const html = renderToStaticMarkup(<ShellBar minutes={6} focus onFocusChange={() => {}} />);
     expect(html).not.toContain("About 6 min");
@@ -484,6 +492,28 @@ describe("GlossaryCard", () => {
     );
     expect(html).toContain('data-glossary-card="Half-space"');
   });
+
+  it("shows one source line per source, linking the title in a new tab", () => {
+    const html = renderToStaticMarkup(
+      <GlossaryCard
+        term="Back four"
+        definition="Four defenders in a line."
+        sources={[
+          { publisher: "The IFAB", title: "Laws of the Game", url: "https://example.org/laws" },
+          { publisher: "Coaches' Voice", title: "Formations", url: "https://example.org/f" },
+        ]}
+      />,
+    );
+    expect(html.match(/data-glossary-source/g)).toHaveLength(2);
+    expect(html).toContain("Source: The IFAB, “");
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('aria-label="Laws of the Game (opens in a new tab)"');
+  });
+
+  it("draws no visual slot for an entry without a visual", () => {
+    const html = renderToStaticMarkup(<GlossaryCard term="Goal line" definition="The line." />);
+    expect(html).not.toContain("data-glossary-visual");
+  });
 });
 
 describe("QuizOption", () => {
@@ -551,6 +581,69 @@ describe("ProgressRing", () => {
       <ProgressRing value={14} max={10} label="10 of 10 concepts" />,
     );
     expect(html).toContain('aria-valuenow="10"');
+  });
+});
+
+describe("ProgressRing mastery form (06-14)", () => {
+  const ring = (props: Partial<Parameters<typeof ProgressRing>[0]> = {}) =>
+    renderToStaticMarkup(
+      <ProgressRing
+        value={2}
+        max={5}
+        learning={1}
+        label="Part A: 2 of 5 cards secure, 1 learning"
+        {...props}
+      />,
+    );
+
+  it("draws the secure arc in the accent and the learning arc thinner in muted ink after it", () => {
+    const html = ring();
+    expect(html).toContain('stroke-dasharray="40 60"');
+    // The learning share (20 of 100) starts where the secure share ends.
+    expect(html).toContain('stroke-dasharray="20 80"');
+    expect(html).toContain('stroke-dashoffset="-40"');
+    expect(html).toContain("stroke-ink-muted");
+    expect(html).toContain("stroke-accent");
+    // Secure 4 px and learning 2 px on a 64 px ring (viewBox 40: 2.5 and 1.25 units).
+    expect(html).toMatch(/data-ring-fill[^>]*stroke-width="2.5"/);
+    expect(html).toMatch(/data-ring-learning[^>]*stroke-width="1.25"/);
+    expect(html).toContain("40%");
+    expect(html).toContain('aria-valuenow="2"');
+    expect(html).toContain('aria-valuemax="5"');
+  });
+
+  it("draws no learning arc when none is learning, and no arc at all for a part with no cards", () => {
+    expect(ring({ learning: 0 })).not.toContain("data-ring-learning");
+    const empty = ring({ value: 0, learning: 0 });
+    expect(empty).not.toContain("data-ring-fill");
+    expect(empty).not.toContain("data-ring-learning");
+    expect(empty).toContain("0%");
+  });
+
+  it("rounds the centre number down, shows at least 1 percent for any secure card and 100 only when all are", () => {
+    expect(ring({ value: 1, max: 300, learning: 0 })).toContain("1%");
+    expect(ring({ value: 299, max: 300, learning: 0 })).toContain("99%");
+    expect(ring({ value: 299, max: 300, learning: 0 })).not.toContain("100%");
+    expect(ring({ value: 5, max: 5, learning: 0 })).toContain("100%");
+    expect(ring({ value: 0, max: 5, learning: 2 })).toContain("0%");
+  });
+
+  it("is 32 px with no centre text when compact", () => {
+    const html = ring({ compact: true });
+    expect(html).toContain('width="32"');
+    expect(html).not.toContain("40%");
+    expect(html).not.toContain("font-mono");
+  });
+
+  it("keeps the counts as the meter's name and can hide the visible label", () => {
+    const html = ring({ hideLabel: true });
+    expect(html).toContain("Part A: 2 of 5 cards secure, 1 learning");
+    expect(html).toContain("sr-only");
+  });
+
+  it("is static: no animation, transition or count-up on any arc", () => {
+    const html = ring();
+    expect(html).not.toMatch(/<animate|transition|animation|motion/);
   });
 });
 

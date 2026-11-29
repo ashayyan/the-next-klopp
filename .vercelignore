@@ -30,6 +30,10 @@ __pycache__/
 
 # Local-only runtime output and build folders
 feedback/
+# ...but the source of the dev feedback endpoint stays: vite.config.ts imports it, so the build needs it
+!scripts/lib/feedback/
+# A progress export holds every attempt and note of the learner: a CLI deploy must not upload it
+the-next-klopp-progress-*.json
 public/pyodide/
 coverage/
 *.tsbuildinfo

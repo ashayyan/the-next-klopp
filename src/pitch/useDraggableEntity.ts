@@ -12,7 +12,16 @@ import {
   useRef,
   useState,
 } from "react";
-import { dragPosition, type NudgeKey, nudgePosition, type PitchSize } from "./drag.ts";
+import {
+  clampToRunoff,
+  dragOutcome,
+  dragPosition,
+  type NudgeKey,
+  nudgePosition,
+  type PitchSize,
+  rootClientToCanonical,
+  roundTenth,
+} from "./drag.ts";
 import { createNudgeTracker } from "./nudgeTracker.ts";
 import type { Pt, View } from "./view.ts";
 
@@ -29,8 +38,19 @@ export interface UseDraggableEntityOptions {
    * Not called for Escape or a cancelled gesture.
    */
   onEnd?: (p: Pt) => void;
+  /**
+   * Escape or a cancelled gesture: called with the start position instead of `onMove(start)`, for an
+   * owner whose start was not a real position (an answer that was still empty). Optional and additive.
+   */
+  onCancel?: (start: Pt) => void;
   /** The start position when a drag begins, null when it ends for any reason. */
   onDragChange?: (start: Pt | null) => void;
+  /**
+   * A pointer-up with no movement: a tap on the entity, in canonical metres (the pointer position,
+   * clamped to the run-off and rounded to 0.1 m). `onEnd` still fires only after a move, so a tap
+   * never counts as a drop. Optional and additive (ADR 0014).
+   */
+  onTap?: (p: Pt) => void;
 }
 
 export interface DraggableBinding {
@@ -60,13 +80,6 @@ interface ActiveDrag {
   target: Element;
 }
 
-function pointerToCanonical(root: SVGGElement, clientX: number, clientY: number): Pt | null {
-  const ctm = root.getScreenCTM();
-  if (!ctm) return null;
-  const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
-  return { x: p.x, y: p.y };
-}
-
 function release(target: Element, pointerId: number): void {
   try {
     if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
@@ -83,13 +96,33 @@ const NUDGE_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 export function useDraggableEntity(options: UseDraggableEntityOptions): DraggableBinding {
-  const { position, view, pitch, runoff = 3, onMove, onEnd, onDragChange } = options;
+  const {
+    position,
+    view,
+    pitch,
+    runoff = 3,
+    onMove,
+    onEnd,
+    onCancel,
+    onDragChange,
+    onTap,
+  } = options;
   const active = useRef<ActiveDrag | null>(null);
   const [start, setStart] = useState<Pt | null>(null);
 
   // The handlers read the latest callbacks and position without being re-created per render.
-  const latest = useRef({ position, view, pitch, runoff, onMove, onEnd, onDragChange });
-  latest.current = { position, view, pitch, runoff, onMove, onEnd, onDragChange };
+  const latest = useRef({
+    position,
+    view,
+    pitch,
+    runoff,
+    onMove,
+    onEnd,
+    onCancel,
+    onDragChange,
+    onTap,
+  });
+  latest.current = { position, view, pitch, runoff, onMove, onEnd, onCancel, onDragChange, onTap };
   // A run of arrow presses is announced once, 500 ms after the last one (rules in nudgeTracker.ts).
   const [tracker] = useState(createNudgeTracker);
   const clearNudge = tracker.clear;
@@ -111,7 +144,8 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     if (!a) return;
     release(a.target, a.pointerId);
     clearNudge();
-    latest.current.onMove(a.start);
+    const restore = latest.current.onCancel ?? latest.current.onMove;
+    restore(a.start);
     finish();
   }, [finish, clearNudge]);
 
@@ -137,7 +171,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     if (active.current) return;
     const root = e.currentTarget.closest<SVGGElement>("[data-canonical-root]");
     if (!root) return;
-    const pointer = pointerToCanonical(root, e.clientX, e.clientY);
+    const pointer = rootClientToCanonical(root, e.clientX, e.clientY);
     if (!pointer) return;
     clearNudge();
     const at = latest.current.position;
@@ -160,7 +194,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
   function onPointerMove(e: ReactPointerEvent<SVGElement>): void {
     const a = active.current;
     if (!a || a.pointerId !== e.pointerId) return;
-    const pointer = pointerToCanonical(a.root, e.clientX, e.clientY);
+    const pointer = rootClientToCanonical(a.root, e.clientX, e.clientY);
     if (!pointer) return;
     const next = dragPosition(pointer, a.offset, latest.current.pitch, latest.current.runoff);
     a.last = next;
@@ -171,10 +205,18 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     const a = active.current;
     if (!a || a.pointerId !== e.pointerId) return;
     release(a.target, a.pointerId);
-    const moved = a.last.x !== a.start.x || a.last.y !== a.start.y;
+    const outcome = dragOutcome(a.start, a.last);
     const end = a.last;
+    const root = a.root;
     finish();
-    if (moved) latest.current.onEnd?.(end);
+    if (outcome === "end") {
+      latest.current.onEnd?.(end);
+      return;
+    }
+    // No movement: a tap. It reports where the pointer came up, or the entity when the matrix is gone.
+    const pointer = rootClientToCanonical(root, e.clientX, e.clientY);
+    const now = latest.current;
+    now.onTap?.(pointer ? roundTenth(clampToRunoff(pointer, now.pitch, now.runoff)) : a.start);
   }
 
   function onPointerCancel(e: ReactPointerEvent<SVGElement>): void {
@@ -185,7 +227,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     const a = active.current;
     if (!a || a.pointerId !== e.pointerId) return;
     // Capture was taken away without a pointerup: keep where the player is and end the drag.
-    const moved = a.last.x !== a.start.x || a.last.y !== a.start.y;
+    const moved = dragOutcome(a.start, a.last) === "end";
     const end = a.last;
     finish();
     if (moved) latest.current.onEnd?.(end);
