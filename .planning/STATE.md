@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: planning
-stopped_at: Phase 6 context gathered
-last_updated: "2026-11-29T08:05:57.419Z"
+stopped_at: Phase 6 UI-SPEC approved
+last_updated: "2026-11-29T08:24:08.641Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: e0f997d4aa1187cb7d78cf6569fa89311b606587
+state_head: f060d1f674c0d82348cb54d2f49cb5970ba3c892
 progress:
   total_phases: 8
   completed_phases: 5
@@ -285,6 +285,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T08:05:54.788Z
-Stopped at: Phase 6 context gathered
-Resume file: .planning/phases/06-learner-experience-progress/06-CONTEXT.md
+Last session: 2026-11-29T08:24:08.035Z
+Stopped at: Phase 6 UI-SPEC approved
+Resume file: .planning/phases/06-learner-experience-progress/06-UI-SPEC.md
