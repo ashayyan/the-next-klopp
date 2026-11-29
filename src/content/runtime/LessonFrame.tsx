@@ -124,6 +124,8 @@ export interface LessonFrameProps {
   saved?: SavedLessonView | null;
   /** Focus mode as stored on this device, read by the route loader before the first render. */
   focus?: boolean;
+  /** The Captions setting as stored on this device (default on), read by the route loader (D-43). */
+  captions?: boolean;
   /** How many cards this lesson already had when the page opened, read by the route loader (D-27). */
   cardsBefore?: number;
 }
@@ -142,6 +144,7 @@ export function LessonFrame({
   next,
   saved = null,
   focus: initialFocus = false,
+  captions = true,
   cardsBefore = 0,
 }: LessonFrameProps) {
   const navigate = useNavigate();
@@ -280,6 +283,7 @@ export function LessonFrame({
             visualTarget,
             legendTarget,
             fallback,
+            captions,
             markStepDone,
             isStepDone,
             visit,
@@ -298,6 +302,7 @@ export function LessonFrame({
       visualTarget,
       legendTarget,
       fallback,
+      captions,
       markStepDone,
       isStepDone,
       visit,

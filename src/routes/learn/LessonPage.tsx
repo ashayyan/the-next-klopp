@@ -81,22 +81,24 @@ function UnknownLesson({ id }: { id: string }) {
 }
 
 /**
- * The route loader: reads where the learner left this lesson and whether Focus mode is on before
- * the first render, so the frame opens on the saved screen in the right mode with no flash
+ * The route loader: reads where the learner left this lesson, whether Focus mode is on and whether
+ * Captions are on before the first render, so the frame opens on the saved screen in the right mode with no flash
  * (06-RESEARCH Pitfall 5). It never rejects: a failed read is "no saved screen" and "focus off".
  */
 export async function loader({ params }: LoaderFunctionArgs): Promise<{
   saved: LessonProgressRow | null;
   focus: boolean;
+  captions: boolean;
   cardsBefore: number;
 }> {
   const lessonId = params.lessonId ?? "";
-  const [saved, focus, cardsBefore] = await Promise.all([
+  const [saved, focus, captions, cardsBefore] = await Promise.all([
     getSavedLesson(lessonId),
     getSetting("focus"),
+    getSetting("captions"),
     countLessonCards(lessonId),
   ]);
-  return { saved, focus, cardsBefore };
+  return { saved, focus, captions, cardsBefore };
 }
 
 /** How many review cards a lesson already has, so the complete view can say so (D-27). Never throws. */
@@ -121,7 +123,9 @@ export function shouldRevalidate({
 }
 
 function KnownLesson({ lesson }: { lesson: LessonEntry }) {
-  const { saved, focus, cardsBefore } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const { saved, focus, captions, cardsBefore } = useLoaderData() as Awaited<
+    ReturnType<typeof loader>
+  >;
   const { trackTitle, letter } = lessonPlace(lesson);
   const next = nextInStudyOrder(lesson.id, order, lessons);
   return (
@@ -132,6 +136,7 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
       load={loadLessonMdx(lesson.id)}
       saved={saved}
       focus={focus}
+      captions={captions}
       cardsBefore={cardsBefore}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}

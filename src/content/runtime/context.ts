@@ -14,6 +14,8 @@ export interface LessonFrameValue {
   legendTarget: HTMLElement | null;
   /** `?fallback=1`: every interaction opens in its text version. */
   fallback: boolean;
+  /** The Captions setting (D-43), read before the first render: off removes the caption lines. */
+  captions: boolean;
   /** An interaction calls this once its task is done, so the step CTA appears. */
   markStepDone: (stepId: string) => void;
   isStepDone: (stepId: string) => boolean;

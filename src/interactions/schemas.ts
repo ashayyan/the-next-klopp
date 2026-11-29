@@ -4,7 +4,7 @@
 // runtime check (05-RESEARCH Pitfall 4). Word limits are validator checks, not refinements here, so
 // this file stays free of the word counter. Erasable TypeScript only.
 import { z } from "zod";
-import { dataRef } from "../schemas/lesson.ts";
+import { dataRef, scenePhases } from "../schemas/lesson.ts";
 
 const kebabId = z
   .string()
@@ -128,8 +128,13 @@ export const orderSequenceProps = z
 /**
  * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`. The pitch, the
  * playback bar and the legend come from the scene; the file must be listed in the lesson dataRefs.
+ * `phases` (optional, D-45) names the phases of play, each anchored on a scene event, for the
+ * caption under the bar; without it the caption is the latest event's sentence alone.
  */
-export const scenePlaybackProps = z.strictObject({ scene: dataRef });
+export const scenePlaybackProps = z.strictObject({
+  scene: dataRef,
+  phases: scenePhases.optional(),
+});
 
 const dragPlayerOne = z.strictObject({
   id: kebabId,
