@@ -1,0 +1,358 @@
+// Verifier helper for a checked content file (D-25, 07-02), on the pattern of verify-lesson.ts: the
+// separate verifier reads the claims of content/placement/placement.json and writes its
+// verification.json. Role cards (07-06) join with one more entry in EXTRACTORS.
+//   node scripts/content/verify-content.ts --worksheet <kind> [--root <dir>]
+//     Writes test-results/verify/<kind>.worksheet.json: every claim (id, text, sources with
+//     registry url, licence and excerpt ids), the current content hash and a verdicts template.
+//   node scripts/content/verify-content.ts --record <kind> --verdicts <file> --verifier <id>
+//       --model <model> [--root <dir>]
+//     Reads the verdicts file (kept under test-results/, never committed):
+//     [{ claimId, sourceId, url, fetchedAt, passage, excerpt, excerptId?, verdict }]
+//     and writes the record next to the file with computed hashes. The passage is hashed with
+//     excerptSha256 and never stored. Refuses (exit 1) when the verifier is the file author, the
+//     model is not Opus (a wrong fact in a placement item or a role card is a hard fact), the claim
+//     set differs, a source or URL does not match the claim, a verdict is `contested`, an excerpt is
+//     too long or quotes a source whose licence forbids it, or an excerptId hash differs from the
+//     registry.
+// Writes only test-results/verify/ and the record. Exit 0 ok, 1 refused, 2 bad arguments.
+// Erasable TypeScript only.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { z } from "zod";
+import {
+  type ContentVerification,
+  contentVerificationClaimSchema,
+  contentVerificationSchema,
+} from "../../src/schemas/contentVerification.ts";
+import { VERIFICATION_VERDICTS } from "../../src/schemas/lesson.ts";
+import type { Claim } from "../lib/content/claims.ts";
+import { type ContentClaim, placementClaims } from "../lib/content/contentClaims.ts";
+import { type ContentKind, contentFileSha256 } from "../lib/content/contentHash.ts";
+import { loadPlacement, loadSharedInputs } from "../lib/content/context.ts";
+import { resolveSource } from "../lib/content/rules/claims.ts";
+import type { RuleContext } from "../lib/content/rules/index.ts";
+import {
+  bindingProblems,
+  excerptProblems,
+  OPUS,
+  registryExcerptSha,
+  sameActor,
+} from "../lib/content/rules/shippable.ts";
+import { excerptSha256 } from "../research/lib/excerpt-hash.ts";
+
+const USAGE = [
+  "usage: node scripts/content/verify-content.ts --worksheet <placement> [--root <dir>]",
+  "       node scripts/content/verify-content.ts --record <placement> --verdicts <file> --verifier <id> --model <model> [--root <dir>]",
+].join("\n");
+
+export const WORKSHEET_DIR = "test-results/verify";
+
+/** What an extractor reads from a content file. */
+interface Loaded {
+  author: string;
+  status: string;
+  contentSha256: string;
+  claims: ContentClaim[];
+}
+
+interface Extractor {
+  /** Repo-relative path of the checked file, as the record names it. */
+  file: ContentVerification["file"];
+  /** Repo-relative path of the record, next to the file. */
+  recordFile: string;
+  /** The file's claims, or a plain-words problem. */
+  load: (root: string) => Loaded | string;
+}
+
+/** One entry per checked content file; 07-06 adds `role-cards`. */
+export const EXTRACTORS: Partial<Record<ContentKind, Extractor>> = {
+  placement: {
+    file: "content/placement/placement.json",
+    recordFile: "content/placement/verification.json",
+    load(root) {
+      const placement = loadPlacement(root);
+      if (placement === null) return "content/placement/placement.json not found.";
+      if (placement.data === null) {
+        return "content/placement/placement.json breaks its schema; run npm run validate first.";
+      }
+      const data = placement.data;
+      return {
+        author: data.author,
+        status: data.status,
+        contentSha256: contentFileSha256("placement", data),
+        claims: placementClaims(data),
+      };
+    },
+  },
+};
+
+/** One verdict as the verifier writes it; `passage` is the fetched source text, hashed only. */
+const verdictSchema = z.strictObject({
+  claimId: contentVerificationClaimSchema.shape.claimId,
+  sourceId: contentVerificationClaimSchema.shape.sourceId,
+  url: contentVerificationClaimSchema.shape.url,
+  fetchedAt: contentVerificationClaimSchema.shape.fetchedAt,
+  passage: z.string().min(1),
+  excerpt: contentVerificationClaimSchema.shape.excerpt,
+  excerptId: contentVerificationClaimSchema.shape.excerptId,
+  verdict: z.enum(VERIFICATION_VERDICTS),
+});
+const verdictsSchema = z.array(verdictSchema).max(400);
+type Verdict = z.infer<typeof verdictSchema>;
+
+interface Args {
+  mode: "worksheet" | "record";
+  kind: string;
+  root: string;
+  verdicts?: string;
+  verifier?: string;
+  model?: string;
+}
+
+const FLAGS = new Set(["--worksheet", "--record", "--verdicts", "--verifier", "--model", "--root"]);
+
+function parseArgs(argv: string[]): Args | null {
+  const values = new Map<string, string>();
+  for (let i = 0; i < argv.length; i += 2) {
+    const flag = argv[i] as string;
+    const value = argv[i + 1];
+    if (!FLAGS.has(flag) || values.has(flag) || value === undefined || value.startsWith("--")) {
+      return null;
+    }
+    values.set(flag, value);
+  }
+  const worksheet = values.get("--worksheet");
+  const recordKind = values.get("--record");
+  const root = values.get("--root") ?? ".";
+  if ((worksheet === undefined) === (recordKind === undefined)) return null;
+  if (worksheet !== undefined) {
+    if (values.size !== (values.has("--root") ? 2 : 1)) return null;
+    return { mode: "worksheet", kind: worksheet, root };
+  }
+  const verdicts = values.get("--verdicts");
+  const verifier = values.get("--verifier");
+  const model = values.get("--model");
+  if (verdicts === undefined || verifier === undefined || model === undefined) return null;
+  return { mode: "record", kind: recordKind as string, root, verdicts, verifier, model };
+}
+
+function sourceInfo(id: string, ctx: RuleContext) {
+  const entry = resolveSource(id, ctx);
+  if (!entry) return { id, url: null, derivative: null, excerptIds: [] as string[] };
+  const derivative = (entry.license as { derivative?: { value?: unknown } } | undefined)?.derivative
+    ?.value;
+  const excerpts = Array.isArray(entry.excerpts) ? entry.excerpts : [];
+  return {
+    id: entry.id,
+    url: entry.url,
+    derivative: typeof derivative === "string" ? derivative : null,
+    excerptIds: excerpts
+      .map((e) => (e as { id?: unknown } | null)?.id)
+      .filter((x): x is string => typeof x === "string"),
+  };
+}
+
+function worksheet(root: string, ctx: RuleContext, kind: string, loaded: Loaded, file: string) {
+  const claims = loaded.claims.map((c) => ({
+    claimId: c.claimId,
+    text: c.text,
+    sourceIds: c.sourceIds,
+    sources: c.sourceIds.map((id) => sourceInfo(id, ctx)),
+  }));
+  const sheet = {
+    kind,
+    file,
+    status: loaded.status,
+    author: loaded.author,
+    contentSha256: loaded.contentSha256,
+    opusRequired: true,
+    claims,
+    verdictsTemplate: claims.map((c) => ({
+      claimId: c.claimId,
+      sourceId: c.sources[0]?.id ?? "",
+      url: c.sources[0]?.url ?? "",
+      fetchedAt: "",
+      passage: "",
+      excerpt: "",
+      verdict: "",
+    })),
+  };
+  const dir = join(root, ...WORKSHEET_DIR.split("/"));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${kind}.worksheet.json`), `${JSON.stringify(sheet, null, 2)}\n`, "utf8");
+  console.log(
+    `verify-content: worksheet for “${kind}” (${claims.length} claims) written to ${WORKSHEET_DIR}/${kind}.worksheet.json.`,
+  );
+  return 0;
+}
+
+function readVerdicts(file: string): Verdict[] | string {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return `verify-content: cannot read the verdicts file ${file} as JSON.`;
+  }
+  const parsed = verdictsSchema.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    return `verify-content: the verdicts file breaks its shape at ${first?.path.join(".") || "(root)"}: ${first?.message ?? "invalid"}.`;
+  }
+  return parsed.data;
+}
+
+/** A content claim as the lesson binding check sees a plain fact: no data ref, never a `<Contested>` side. */
+function asLessonClaim(c: ContentClaim): Claim {
+  return {
+    claimId: c.claimId,
+    component: "Fact",
+    stepId: "",
+    line: 0,
+    sourceIds: c.sourceIds,
+    dataRef: null,
+    text: c.text,
+  };
+}
+
+/** Every reason the record must not be written; empty when it may. */
+function refusals(
+  ctx: RuleContext,
+  kind: string,
+  loaded: Loaded,
+  verdicts: readonly Verdict[],
+  verifier: string,
+  model: string,
+): string[] {
+  const out: string[] = [];
+  if (sameActor(verifier, loaded.author)) {
+    out.push(
+      `Verifier “${verifier}” is the author of the ${kind} file. A different agent must verify it.`,
+    );
+  }
+  if (!OPUS.test(model)) {
+    out.push(
+      `The ${kind} file holds hard facts, so the verifier model must be Opus, not “${model}”.`,
+    );
+  }
+  const ids = loaded.claims.map((c) => c.claimId);
+  const seen = new Set<string>();
+  for (const v of verdicts) {
+    if (seen.has(v.claimId)) out.push(`Claim “${v.claimId}” appears twice in the verdicts.`);
+    seen.add(v.claimId);
+  }
+  for (const id of ids) if (!seen.has(id)) out.push(`Claim “${id}” has no verdict.`);
+  for (const id of seen)
+    if (!ids.includes(id)) out.push(`Claim “${id}” is not in the ${kind} file.`);
+
+  const byId = new Map(loaded.claims.map((c) => [c.claimId, c]));
+  for (const v of verdicts) {
+    const claim = byId.get(v.claimId);
+    if (claim) {
+      for (const problem of bindingProblems(asLessonClaim(claim), v, ctx)) {
+        out.push(`The verdict ${problem}.`);
+      }
+    }
+    if (v.verdict === "contested") {
+      out.push(
+        `Claim “${v.claimId}” is marked contested; a ${kind} answer must be settled. Fix the item, then verify again.`,
+      );
+    }
+  }
+  for (const v of verdicts) {
+    if (!resolveSource(v.sourceId, ctx)) {
+      out.push(
+        `Source “${v.sourceId}” of claim “${v.claimId}” is not in research/SOURCE_REGISTRY.json.`,
+      );
+      continue;
+    }
+    const hash = excerptSha256(v.passage);
+    out.push(...excerptProblems({ ...v, excerptSha256: hash }, ctx));
+    if (v.excerptId !== undefined && registryExcerptSha(v.sourceId, v.excerptId, ctx) !== hash) {
+      out.push(
+        `The passage for “${v.claimId}” does not hash to registry excerpt “${v.excerptId}”. Fetch the same passage or drop excerptId.`,
+      );
+    }
+  }
+  return out;
+}
+
+function record(
+  ctx: RuleContext,
+  root: string,
+  extractor: Extractor,
+  loaded: Loaded,
+  args: Args,
+): number {
+  const verdicts = readVerdicts(resolve(args.verdicts as string));
+  if (typeof verdicts === "string") {
+    console.error(verdicts);
+    return 2;
+  }
+  const verifier = (args.verifier as string).trim();
+  const model = (args.model as string).trim();
+  const problems = refusals(ctx, args.kind, loaded, verdicts, verifier, model);
+  if (problems.length > 0) {
+    for (const p of problems) console.error(`verify-content: refused: ${p}`);
+    return 1;
+  }
+
+  const order = loaded.claims.map((c) => c.claimId);
+  const claims = [...verdicts]
+    .sort((a, b) => order.indexOf(a.claimId) - order.indexOf(b.claimId))
+    .map((v) => ({
+      claimId: v.claimId,
+      sourceId: v.sourceId,
+      url: v.url,
+      fetchedAt: v.fetchedAt,
+      excerptSha256: excerptSha256(v.passage),
+      excerpt: v.excerpt,
+      verdict: v.verdict,
+      ...(v.excerptId !== undefined ? { excerptId: v.excerptId } : {}),
+    }));
+  const rec = contentVerificationSchema.parse({
+    file: extractor.file,
+    contentSha256: loaded.contentSha256,
+    author: loaded.author,
+    verifier,
+    verifierModel: model,
+    verifiedAt: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+    claims,
+  });
+  writeFileSync(
+    join(root, ...extractor.recordFile.split("/")),
+    `${JSON.stringify(rec, null, 2)}\n`,
+    "utf8",
+  );
+  const unsupported = claims.filter((c) => c.verdict === "unsupported").length;
+  console.log(
+    `verify-content: ${extractor.recordFile} written (${claims.length} claims, ${unsupported} unsupported). Run npm run validate next.`,
+  );
+  return 0;
+}
+
+export function main(argv: string[]): number {
+  const args = parseArgs(argv);
+  if (args === null) {
+    console.error(USAGE);
+    return 2;
+  }
+  const extractor = Object.hasOwn(EXTRACTORS, args.kind)
+    ? EXTRACTORS[args.kind as ContentKind]
+    : undefined;
+  if (extractor === undefined) {
+    console.error(`verify-content: unknown content file “${args.kind}”.\n${USAGE}`);
+    return 2;
+  }
+  const root = resolve(args.root);
+  const loaded = extractor.load(root);
+  if (typeof loaded === "string") {
+    console.error(`verify-content: ${loaded}`);
+    return 2;
+  }
+  const ctx = loadSharedInputs(root);
+  return args.mode === "worksheet"
+    ? worksheet(root, ctx, args.kind, loaded, extractor.file)
+    : record(ctx, root, extractor, loaded, args);
+}
+
+if (import.meta.main) process.exit(main(process.argv.slice(2)));

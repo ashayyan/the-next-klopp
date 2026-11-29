@@ -1,0 +1,256 @@
+// The content-file verifier helper CLI (D-25, 07-02), spawned on a temp tree: the worksheet lists
+// every claim of the placement file (24 items plus the PFSA course names) and the current hash;
+// --record writes a schema-valid record with hashed passages and no passage text; it refuses
+// self-verification, a non-Opus model, a different claim set, a source or URL that does not match
+// the claim, a contested verdict, an over-long excerpt, a verbatim quote the licence forbids and an
+// excerptId whose hash differs. Exit 0 ok, 1 refused, 2 bad arguments.
+import { spawnSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { contentVerificationSchema } from "../../src/schemas/contentVerification.ts";
+import { contentFileSha256 } from "../lib/content/contentHash.ts";
+import { excerptSha256 } from "../research/lib/excerpt-hash.ts";
+
+const ROOT = join(import.meta.dirname, "..", "..");
+const CLI = join(ROOT, "scripts", "content", "verify-content.ts");
+const AUTHOR = "gsd-executor/07-02";
+// Test wording of our own, not source text.
+const PASSAGE = "Test passage: the  league pitch\nsize is a fixed rectangle.";
+const EXCERPT = "League matches use one standard pitch size.";
+
+let tmp = "";
+
+beforeEach(() => {
+  tmp = mkdtempSync(join(tmpdir(), "tnk-verify-content-"));
+  mkdirSync(join(tmp, "research"), { recursive: true });
+  mkdirSync(join(tmp, "content", "placement"), { recursive: true });
+  for (const f of ["SOURCE_REGISTRY.json", "SOURCE_ALIASES.json"]) {
+    cpSync(join(ROOT, "research", f), join(tmp, "research", f));
+  }
+  cpSync(
+    join(ROOT, "content", "placement", "placement.json"),
+    join(tmp, "content", "placement", "placement.json"),
+  );
+});
+
+afterEach(() => {
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+function cli(...args: string[]) {
+  const r = spawnSync(process.execPath, [CLI, ...args, "--root", tmp], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+const sheetPath = join("test-results", "verify", "placement.worksheet.json");
+const recordPath = () => join(tmp, "content", "placement", "verification.json");
+const placementPath = () => join(tmp, "content", "placement", "placement.json");
+
+interface Template {
+  claimId: string;
+  sourceId: string;
+  url: string;
+}
+
+function sheet() {
+  expect(cli("--worksheet", "placement").code).toBe(0);
+  return JSON.parse(readFileSync(join(tmp, sheetPath), "utf8")) as {
+    contentSha256: string;
+    author: string;
+    claims: { claimId: string; text: string; sourceIds: string[]; sources: { url: string }[] }[];
+    verdictsTemplate: Template[];
+  };
+}
+
+/** A verdicts file for every claim of the worksheet; `patch` edits one claim by id. */
+function verdicts(
+  patch: Record<string, Record<string, unknown>> = {},
+  drop: string[] = [],
+): string {
+  const list = sheet()
+    .verdictsTemplate.filter((t) => !drop.includes(t.claimId))
+    .map((t) => ({
+      claimId: t.claimId,
+      sourceId: t.sourceId,
+      url: t.url,
+      fetchedAt: "2026-11-29T10:00:00Z",
+      passage: PASSAGE,
+      excerpt: EXCERPT,
+      verdict: "supported",
+      ...patch[t.claimId],
+    }));
+  const file = join(tmp, "test-results", "verdicts.json");
+  writeFileSync(file, JSON.stringify(list), "utf8");
+  return file;
+}
+
+function record(file: string, verifier: string, model: string) {
+  return cli("--record", "placement", "--verdicts", file, "--verifier", verifier, "--model", model);
+}
+
+function setLicence(sourceId: string, derivative: string) {
+  const file = join(tmp, "research", "SOURCE_REGISTRY.json");
+  const registry = JSON.parse(readFileSync(file, "utf8"));
+  registry.find((e: { id: string }) => e.id === sourceId).license.derivative.value = derivative;
+  writeFileSync(file, JSON.stringify(registry), "utf8");
+}
+
+describe("verify-content --worksheet", () => {
+  it("lists 24 items and the PFSA course names with sources, registry urls and the hash", () => {
+    const s = sheet();
+    const placement = JSON.parse(readFileSync(placementPath(), "utf8"));
+    expect(s.contentSha256).toBe(contentFileSha256("placement", placement));
+    expect(s.author).toBe(AUTHOR);
+    expect(s.claims).toHaveLength(25);
+    expect(s.claims.at(-1)?.claimId).toBe("pfsa/courses");
+    expect(s.claims.at(-1)?.sourceIds).toEqual(["src-pfsa-course-list"]);
+    const first = s.claims[0];
+    expect(first?.claimId).toBe("pl-standard-pitch-size");
+    expect(first?.text).toContain("105 m by 68 m");
+    expect(first?.sources[0]?.url).toMatch(/^https?:\/\//);
+    const tap = s.claims.find((c) => c.claimId === "offside-zone-tap");
+    expect(tap?.text).toContain("x from 85 to 105 m");
+    expect(s.verdictsTemplate).toHaveLength(25);
+  });
+
+  it("exits 2 for an unknown content file, a bad flag or a missing file", () => {
+    expect(cli("--worksheet", "no-such-file").code).toBe(2);
+    expect(cli("--worksheet", "toString").code).toBe(2);
+    expect(cli("--nope").code).toBe(2);
+    rmSync(placementPath());
+    expect(cli("--worksheet", "placement").code).toBe(2);
+  });
+});
+
+describe("verify-content --record", () => {
+  it("exits 2 when the verdicts, verifier or model is missing", () => {
+    expect(cli("--record", "placement").code).toBe(2);
+    expect(cli("--record", "placement", "--verdicts", "x.json", "--verifier", "v").code).toBe(2);
+  });
+
+  it("writes a schema-valid record with hashed passages and no passage text", () => {
+    const r = record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5");
+    expect(r.err).toBe("");
+    expect(r.code).toBe(0);
+    const text = readFileSync(recordPath(), "utf8");
+    expect(text).not.toContain("passage");
+    expect(text).not.toContain("fixed rectangle");
+    const rec = contentVerificationSchema.parse(JSON.parse(text));
+    const placement = JSON.parse(readFileSync(placementPath(), "utf8"));
+    expect(rec).toMatchObject({
+      file: "content/placement/placement.json",
+      contentSha256: contentFileSha256("placement", placement),
+      author: AUTHOR,
+      verifier: "gsd-verifier/07-09",
+      verifierModel: "claude-opus-5-5",
+      verifiedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
+    });
+    expect(rec.claims).toHaveLength(25);
+    expect(rec.claims[0]?.claimId).toBe("pl-standard-pitch-size");
+    expect(rec.claims[0]?.excerptSha256).toBe(excerptSha256(PASSAGE));
+  });
+
+  it("refuses when the verifier is the file author or shares the author's role", () => {
+    for (const verifier of [AUTHOR, "gsd-executor/07-09"]) {
+      const r = record(verdicts(), verifier, "claude-opus-5-5");
+      expect(r.code).toBe(1);
+      expect(r.err).toContain("author");
+      expect(existsSync(recordPath())).toBe(false);
+    }
+  });
+
+  it("refuses a model other than Opus", () => {
+    const r = record(verdicts(), "gsd-verifier/07-09", "claude-sonnet-5-5");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("Opus");
+    expect(existsSync(recordPath())).toBe(false);
+  });
+
+  it("refuses when the claim set differs from the file's", () => {
+    const missing = record(verdicts({}, ["xg-measures"]), "gsd-verifier/07-09", "claude-opus-5-5");
+    expect(missing.code).toBe(1);
+    expect(missing.err).toContain("Claim “xg-measures” has no verdict");
+    const extra = record(
+      verdicts({ "xg-measures": { claimId: "not-an-item" } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(extra.code).toBe(1);
+    expect(extra.err).toContain("Claim “not-an-item” is not in the placement file");
+    expect(existsSync(recordPath())).toBe(false);
+  });
+
+  it("refuses a source or URL that does not match the claim", () => {
+    const wrongUrl = record(
+      verdicts({ "xg-measures": { url: "https://example.org/elsewhere" } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(wrongUrl.code).toBe(1);
+    expect(wrongUrl.err).toContain("not the registry URL");
+    const wrongSource = record(
+      verdicts({ "xg-measures": { sourceId: "src-ifab-offside" } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(wrongSource.code).toBe(1);
+    expect(wrongSource.err).toContain("which cites");
+    expect(existsSync(recordPath())).toBe(false);
+  });
+
+  it("refuses a contested verdict", () => {
+    const r = record(
+      verdicts({ "xg-measures": { verdict: "contested" } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("must be settled");
+  });
+
+  it("refuses an excerpt over 25 words", () => {
+    const long = Array.from({ length: 26 }, (_, i) => `w${i}`).join(" ");
+    const r = record(
+      verdicts({ "xg-measures": { excerpt: long } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("26 words");
+  });
+
+  it("refuses a verbatim quote of a source whose licence forbids it", () => {
+    setLicence("src-theanalyst-what-is-xg", "no");
+    const r = record(
+      verdicts({ "xg-measures": { passage: EXCERPT, excerpt: EXCERPT } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("word for word");
+    expect(existsSync(recordPath())).toBe(false);
+  });
+
+  it("refuses an excerptId whose registry hash differs from the passage", () => {
+    const r = record(
+      verdicts({ "pl-standard-pitch-size": { excerptId: "rule-k17-pitch-size" } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("does not hash to registry excerpt “rule-k17-pitch-size”");
+  });
+});
