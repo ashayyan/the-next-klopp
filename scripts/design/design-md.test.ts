@@ -510,7 +510,7 @@ describe("section 8: quality bar, locked to the review registry", () => {
     for (const code of ["`0` pass", "`1` at least one FAIL", "`2` the review could not run"]) {
       expect(s8).toContain(code);
     }
-    for (const budget of ["200 KB", "180 KB gzip", "CLS below 0.1", "60 fps"]) {
+    for (const budget of ["200 KB", "220 KB gzip", "CLS below 0.1", "60 fps"]) {
       expect(s8).toContain(budget);
     }
     expect(s8).toContain("`@visual`");

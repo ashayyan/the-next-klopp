@@ -56,7 +56,7 @@ const thousands = (n: number): string => n.toLocaleString("en-US");
 describe("performance budget parity", () => {
   it("keeps the strings the section 8 lock test requires", () => {
     const s8 = sectionEight();
-    for (const text of ["200 KB", "180 KB gzip", "CLS below 0.1", "60 fps"]) {
+    for (const text of ["200 KB", "220 KB gzip", "CLS below 0.1", "60 fps"]) {
       expect(s8).toContain(text);
     }
   });
