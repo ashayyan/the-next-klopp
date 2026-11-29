@@ -6,6 +6,7 @@ import { Link as RouterLink, useInRouterContext } from "react-router";
 import { LINK_CLASS, Link } from "../../ui/Link.tsx";
 import { useLessonFrame } from "../runtime/context.ts";
 import { isAllowedUrl, isAppPath } from "../url.ts";
+import { ConnectRow } from "./ConnectRow.tsx";
 import { Contested } from "./Contested.tsx";
 import { Fact } from "./Fact.tsx";
 import { Num } from "./Num.tsx";
@@ -107,6 +108,7 @@ export const lessonComponents: MDXComponents = {
   Step,
   Visual,
   SizeStill,
+  ConnectRow,
   Fact,
   Stat,
   Rule,

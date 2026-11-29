@@ -26,6 +26,20 @@
         "kind": "scene",
         "ref": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
       }
+    },
+    {
+      "id": "touchline",
+      "term": "Touchline",
+      "definition": "The line along each long side of the pitch. Law 1 says it must always be longer than the goal line.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-dimensions"
+    },
+    {
+      "id": "law-1",
+      "term": "Law 1",
+      "definition": "The Law of the Game that covers the field of play: the pitch size, the lines marked on it and the goals.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-dimensions"
     }
   ]
 }

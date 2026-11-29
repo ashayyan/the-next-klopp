@@ -17,7 +17,7 @@ import {
 import type { Issue, LessonInput, RuleEntry } from "./index.ts";
 
 /** Components that render a block: opening tag on its own line, then a blank line. */
-const FLOW_COMPONENTS = ["Step", "Visual", "SizeStill", "Rule", "Contested"] as const;
+const FLOW_COMPONENTS = ["Step", "Visual", "SizeStill", "ConnectRow", "Rule", "Contested"] as const;
 /** Components that sit inside a sentence. `<Stat variant="figure">` is the one flow use of Stat. */
 const TEXT_COMPONENTS = ["Fact", "Stat", "Num", "Term"] as const;
 const FLOW = new Set<string>(FLOW_COMPONENTS);
@@ -174,7 +174,7 @@ function unknownComponent(lesson: LessonInput): Issue[] {
       file: lesson.mdxPath,
       line: lineOf(node),
       ruleId: "unknown-component",
-      message: `<${displayName(node)}> is not a lesson component. Use one of Step, Visual, SizeStill, Fact, Stat, Rule, Contested, Num or Term.`,
+      message: `<${displayName(node)}> is not a lesson component. Use one of Step, Visual, SizeStill, ConnectRow, Fact, Stat, Rule, Contested, Num or Term.`,
     });
   });
   return issues;
