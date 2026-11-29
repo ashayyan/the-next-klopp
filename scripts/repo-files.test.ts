@@ -19,6 +19,7 @@ describe("gitignore contract (git check-ignore)", () => {
     ".env",
     ".env.local",
     "feedback/n.jsonl",
+    "the-next-klopp-progress-2026-11-29.json",
     "public/pyodide/p.js",
     "x.parquet",
     ".claude/skills/a/SKILL.md",

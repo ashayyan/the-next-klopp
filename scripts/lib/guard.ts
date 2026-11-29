@@ -130,6 +130,10 @@ export function isDeniedPath(path: string): string | null {
       return `under ${prefix}`;
     }
   }
+  // The export file of the progress page (src/progress/backup.ts) holds the learner's study history.
+  if (lower.startsWith("the-next-klopp-progress-") && lower.endsWith(".json")) {
+    return "learner progress export";
+  }
   if (lowerPath === ".claude/settings.local.json") return "local settings";
   if (lower.startsWith("the_next_klopp_master_prompt")) return "learner brief copy";
   // The brief holds the learner profile and the repo is public: never re-add it.
