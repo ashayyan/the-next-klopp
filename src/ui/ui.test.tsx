@@ -584,6 +584,69 @@ describe("ProgressRing", () => {
   });
 });
 
+describe("ProgressRing mastery form (06-14)", () => {
+  const ring = (props: Partial<Parameters<typeof ProgressRing>[0]> = {}) =>
+    renderToStaticMarkup(
+      <ProgressRing
+        value={2}
+        max={5}
+        learning={1}
+        label="Part A: 2 of 5 cards secure, 1 learning"
+        {...props}
+      />,
+    );
+
+  it("draws the secure arc in the accent and the learning arc thinner in muted ink after it", () => {
+    const html = ring();
+    expect(html).toContain('stroke-dasharray="40 60"');
+    // The learning share (20 of 100) starts where the secure share ends.
+    expect(html).toContain('stroke-dasharray="20 80"');
+    expect(html).toContain('stroke-dashoffset="-40"');
+    expect(html).toContain("stroke-ink-muted");
+    expect(html).toContain("stroke-accent");
+    // Secure 4 px and learning 2 px on a 64 px ring (viewBox 40: 2.5 and 1.25 units).
+    expect(html).toMatch(/data-ring-fill[^>]*stroke-width="2.5"/);
+    expect(html).toMatch(/data-ring-learning[^>]*stroke-width="1.25"/);
+    expect(html).toContain("40%");
+    expect(html).toContain('aria-valuenow="2"');
+    expect(html).toContain('aria-valuemax="5"');
+  });
+
+  it("draws no learning arc when none is learning, and no arc at all for a part with no cards", () => {
+    expect(ring({ learning: 0 })).not.toContain("data-ring-learning");
+    const empty = ring({ value: 0, learning: 0 });
+    expect(empty).not.toContain("data-ring-fill");
+    expect(empty).not.toContain("data-ring-learning");
+    expect(empty).toContain("0%");
+  });
+
+  it("rounds the centre number down, shows at least 1 percent for any secure card and 100 only when all are", () => {
+    expect(ring({ value: 1, max: 300, learning: 0 })).toContain("1%");
+    expect(ring({ value: 299, max: 300, learning: 0 })).toContain("99%");
+    expect(ring({ value: 299, max: 300, learning: 0 })).not.toContain("100%");
+    expect(ring({ value: 5, max: 5, learning: 0 })).toContain("100%");
+    expect(ring({ value: 0, max: 5, learning: 2 })).toContain("0%");
+  });
+
+  it("is 32 px with no centre text when compact", () => {
+    const html = ring({ compact: true });
+    expect(html).toContain('width="32"');
+    expect(html).not.toContain("40%");
+    expect(html).not.toContain("font-mono");
+  });
+
+  it("keeps the counts as the meter's name and can hide the visible label", () => {
+    const html = ring({ hideLabel: true });
+    expect(html).toContain("Part A: 2 of 5 cards secure, 1 learning");
+    expect(html).toContain("sr-only");
+  });
+
+  it("is static: no animation, transition or count-up on any arc", () => {
+    const html = ring();
+    expect(html).not.toMatch(/<animate|transition|animation|motion/);
+  });
+});
+
 describe("Badge", () => {
   it("renders the words for every kind and the check icon only for done", () => {
     const neutral = renderToStaticMarkup(<Badge kind="neutral">Chapter 2</Badge>);
