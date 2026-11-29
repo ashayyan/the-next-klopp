@@ -33,6 +33,13 @@ describe("nextAction", () => {
     expect(nextAction(only, ["b"], new Set(["a"]))?.lesson.id).toBe("b");
   });
 
+  it("skips a finished lesson and offers the next one", () => {
+    const list = [lesson({ id: "a" }), lesson({ id: "b", prerequisites: ["a"] })];
+    expect(nextAction(list, ["a", "b"], none)?.lesson.id).toBe("a");
+    expect(nextAction(list, ["a", "b"], new Set(["a"]))?.lesson.id).toBe("b");
+    expect(nextAction(list, ["a", "b"], new Set(["a", "b"]))).toBeNull();
+  });
+
   it("returns the first shipped lesson in study order, not list order", () => {
     const list = [lesson({ id: "late" }), lesson({ id: "early" })];
     const next = nextAction(list, ["early", "late"], none);

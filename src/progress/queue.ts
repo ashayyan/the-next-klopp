@@ -15,6 +15,7 @@ import { lessons as buildLessons } from "../content/lessons.ts";
 import { now as clockNow } from "./clock.ts";
 import { runDayStart } from "./dayStart.ts";
 import { dayKey, learnerDayDate } from "./days.ts";
+import { type BuildLesson, dueToday, inBuild } from "./dueCards.ts";
 import type { CardRow } from "./schema.ts";
 import { readQueue, SETTING_DEFAULTS } from "./settings.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
@@ -22,10 +23,7 @@ import { getProgressStore, type ProgressStore } from "./store.ts";
 /** Cards of one learner day never exceed the largest "Reviews a day" option. */
 export const MAX_QUEUE = 30;
 
-/** The cards due on `todayKey` or earlier: `dueDay` is a learner-day key, so this is a string compare. */
-export function dueToday(cards: readonly CardRow[], todayKey: string): CardRow[] {
-  return cards.filter((card) => card.dueDay <= todayKey);
-}
+export { type BuildLesson, dueToday, inBuild };
 
 /** Chance of recall today for one card, 0 to 1; NaN or a throw means the card cannot be read. */
 export type Retrievability = (card: CardRow) => number;
@@ -146,18 +144,6 @@ export function spreadOverflow(
     });
   }
   return moved;
-}
-
-/** The part of a lesson that tells whether a card can be shown in this build. */
-export type BuildLesson = {
-  id: string;
-  quiz: readonly { id: string }[];
-};
-
-/** True when the card's lesson and its quiz item are both in this build. */
-export function inBuild(card: CardRow, available: readonly BuildLesson[] = buildLessons): boolean {
-  const lesson = available.find((l) => l.id === card.lessonId);
-  return lesson?.quiz.some((q) => q.id === card.itemId) === true;
 }
 
 /** The stored snapshot of a learner day, or null when none exists for `today` or it is unreadable. */

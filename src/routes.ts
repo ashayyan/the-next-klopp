@@ -6,7 +6,7 @@ export interface BuildRoutesOptions {
   includeDev: boolean;
 }
 
-// URL surface: `/` (home), `/learn/:lessonId` (both builds; the lessons each build includes are chosen
+// URL surface: `/` (home, 06-15: loader with the progress snapshot), `/learn/:lessonId` (both builds; the lessons each build includes are chosen
 // at build time in virtual:tnk-lessons), `/dev`, `/dev/pitch`, `/dev/review-fixture`,
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
@@ -18,9 +18,12 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
   const routes: RouteObject[] = [
     {
       path: "/",
-      lazy: async () => ({
-        Component: (await import("./routes/home.tsx")).default,
-      }),
+      // The loader reads the progress snapshot (the one primary action and the recap) before the
+      // first render.
+      lazy: async () => {
+        const mod = await import("./routes/home.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/learn/:lessonId",

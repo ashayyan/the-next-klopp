@@ -1,9 +1,11 @@
 // @vitest-environment node
-// Home (05-UI-SPEC "Home /"): one primary action in both states, no pitch. The lesson list is mocked
-// so the populated and empty builds are both covered.
+// Home (05-UI-SPEC "Home /", 06-UI-SPEC "Home /"): exactly one primary action in every case, no pitch.
+// The lesson list is mocked so every case of the build is covered; the snapshot is passed in, as the
+// route loader would hand it.
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { HomeSnapshot } from "../progress/homeSnapshot.ts";
 
 const state = vi.hoisted(() => ({
   lessons: [] as unknown[],
@@ -23,12 +25,23 @@ vi.mock("../content/lessons.ts", () => ({
   },
 }));
 
-import HomePage from "./home.tsx";
+import { HomeView } from "./home.tsx";
 
-const render = () =>
+const snapshot = (over: Partial<HomeSnapshot> = {}): HomeSnapshot => ({
+  status: "ready",
+  today: "2026-12-10",
+  progress: [],
+  due: 0,
+  counts: { thisMonth: 0, total: 0 },
+  lastStudyDay: null,
+  lastUnit: null,
+  ...over,
+});
+
+const render = (over: Partial<HomeSnapshot> = {}) =>
   renderToStaticMarkup(
     <MemoryRouter>
-      <HomePage />
+      <HomeView snapshot={snapshot(over)} />
     </MemoryRouter>,
   );
 const count = (html: string, needle: string) => html.split(needle).length - 1;
@@ -43,7 +56,21 @@ const first = {
   durationMin: 7,
   status: "shipped",
   fixture: false,
+  steps: [
+    { id: "hook", stage: "hook" },
+    { id: "see", stage: "see" },
+    { id: "touch", stage: "touch" },
+    { id: "predict", stage: "predict" },
+  ],
 };
+
+const row = (over: Record<string, unknown> = {}) => ({
+  lessonId: first.id,
+  stepId: "predict",
+  stage: "predict" as const,
+  updatedAt: "2026-12-01T09:00:00.000Z",
+  ...over,
+});
 
 describe("HomePage", () => {
   beforeEach(() => {
@@ -58,6 +85,7 @@ describe("HomePage", () => {
     const html = render();
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>What is football\?<\/h1>/);
     expect(count(html, 'data-variant="primary"')).toBe(1);
+    expect(count(html, "data-primary")).toBe(1);
     expect(html).toMatch(/data-variant="primary"[^>]*>Start: What is football\?</);
   });
 
@@ -76,6 +104,33 @@ describe("HomePage", () => {
     expect(html).not.toContain("data-pitch");
   });
 
+  it("offers Resume for an unfinished lesson, with its rail label, screen and time left", () => {
+    const html = render({ progress: [row()] });
+    expect(html).toMatch(/<h1[^>]*>What is football\?<\/h1>/);
+    expect(html).toContain("Predict, screen 4 of 4. About 2 min left.");
+    expect(count(html, 'data-variant="primary"')).toBe(1);
+    expect(html).toMatch(/data-variant="primary"[^>]*>Resume: What is football\?</);
+    expect(html).not.toContain("Start:");
+  });
+
+  it("offers today's reviews when a card is due and no lesson is unfinished", () => {
+    const html = render({ due: 4 });
+    expect(html).toMatch(/<h1[^>]*>Today’s reviews<\/h1>/);
+    expect(html).toContain("4 cards, about 2 min. One card at a time.");
+    expect(html).toMatch(/data-variant="primary"[^>]*>Start today’s reviews</);
+    expect(count(html, 'data-variant="primary"')).toBe(1);
+  });
+
+  it("says Nothing due today when every lesson is finished and no card is due", () => {
+    const html = render({ progress: [row({ finishedAt: "2026-12-01T09:20:00.000Z" })] });
+    expect(html).toMatch(/<h1[^>]*>Nothing due today<\/h1>/);
+    expect(html).toContain(
+      "Every lesson in this build is finished and no card is due. New lessons appear in What’s new.",
+    );
+    expect(html).toMatch(/data-variant="primary"[^>]*>Browse the tracks</);
+    expect(count(html, 'data-variant="primary"')).toBe(1);
+  });
+
   it("shows the empty state when no lesson has shipped", () => {
     state.lessons = [{ ...first, status: "draft" }];
     const html = render();
@@ -89,8 +144,19 @@ describe("HomePage", () => {
     expect(html).toMatch(/<a[^>]*href="\/whats-new"[^>]*>What’s new<\/a>/);
   });
 
-  it("skips fixtures, so a fixtures-only build shows the empty state", () => {
-    state.lessons = [{ ...first, fixture: true }];
-    expect(render()).toContain("The first lesson is on its way");
+  it("starts the first unfinished fixture lesson in a fixtures build", () => {
+    state.lessons = [{ ...first, fixture: true, status: "shippable" }];
+    const html = render();
+    expect(html).toMatch(/data-variant="primary"[^>]*>Start: What is football\?</);
+  });
+
+  it("wraps a 40-character title in the heading and the button", () => {
+    const title = "A very long lesson title of forty chars!";
+    expect(title).toHaveLength(40);
+    state.lessons = [{ ...first, title }];
+    const html = render({ progress: [row()] });
+    expect(html).toContain(`>${title}</h1>`);
+    expect(html).toContain(`Resume: ${title}`);
+    expect(html).toContain("break-words");
   });
 });
