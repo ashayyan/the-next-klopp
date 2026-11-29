@@ -9,11 +9,15 @@
 import { MDXProvider } from "@mdx-js/react";
 import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
+import type { AnswerReport } from "../../interactions/types.ts";
+import { recordAnswer } from "../../progress/answers.ts";
+import { now } from "../../progress/clock.ts";
 import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
 import { saveFeedbackLazy } from "../../progress/feedbackLazy.ts";
 import { saveLessonProgress } from "../../progress/lessonProgress.ts";
 import { putSetting } from "../../progress/settings.ts";
-import type { LessonStage } from "../../schemas/lesson.ts";
+import { recordStudyUnitNow } from "../../progress/studyDays.ts";
+import type { LessonStage, LessonStep } from "../../schemas/lesson.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { ConfusionButton } from "../../ui/lesson/ConfusionButton.tsx";
 import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
@@ -29,7 +33,7 @@ import { RuleDateLine } from "../mdx/Rule.tsx";
 import { devBadgeFor } from "./badges.ts";
 import { LessonFrameContext, type LessonFrameValue, stepHeadingId } from "./context.ts";
 import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
-import { LessonComplete } from "./LessonComplete.tsx";
+import { LessonComplete, reviewLineFor } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
 import { ResumeNote } from "./ResumeNote.tsx";
@@ -120,6 +124,8 @@ export interface LessonFrameProps {
   saved?: SavedLessonView | null;
   /** Focus mode as stored on this device, read by the route loader before the first render. */
   focus?: boolean;
+  /** How many cards this lesson already had when the page opened, read by the route loader (D-27). */
+  cardsBefore?: number;
 }
 
 export const FOCUS_ON_ANNOUNCEMENT = "Focus mode on. Only the current step is shown.";
@@ -136,6 +142,7 @@ export function LessonFrame({
   next,
   saved = null,
   focus: initialFocus = false,
+  cardsBefore = 0,
 }: LessonFrameProps) {
   const navigate = useNavigate();
   const route = useLocation().pathname;
@@ -149,6 +156,12 @@ export function LessonFrame({
   const doneRef = useRef(done);
   const [visit] = useState(() => new Map<string, unknown>());
   const [finished, setFinished] = useState(false);
+  // Answers being stored, the cards they made this visit and the screens already counted as a unit.
+  const pendingAnswers = useRef<Promise<void>[]>([]);
+  const cardsMade = useRef(0);
+  const [cardsCreated, setCardsCreated] = useState(0);
+  const countedScreens = useRef(new Set<string>());
+  const screenStartedAt = useRef(performance.now());
   const [announcement, setAnnouncement] = useState("");
   const [, setSettledTick] = useState(0);
   const onChunkSettled = useCallback(() => setSettledTick((n) => n + 1), []);
@@ -200,6 +213,20 @@ export function LessonFrame({
         stage: lesson.steps.find((s) => s.id === id)?.stage ?? "hook",
         doneStepIds: [...nextDone],
       });
+    },
+    [lesson],
+  );
+  // The interaction on this screen reports its first check: stored fire and forget, a failure is
+  // dropped (the lesson never stops for storage). An answer is also the unit of its screen (D-34).
+  const answerHandlerFor = useCallback(
+    (answered: LessonStep) => (report: AnswerReport) => {
+      countedScreens.current.add(answered.id);
+      const stored = recordAnswer({ lesson, step: answered, report })
+        .then((result) => {
+          if (result.cardCreated) cardsMade.current += 1;
+        })
+        .catch(() => undefined);
+      pendingAnswers.current.push(stored);
     },
     [lesson],
   );
@@ -294,6 +321,7 @@ export function LessonFrame({
   // is read from a ref so answering does not write twice; markStepDone writes its own checkpoint.
   useEffect(() => {
     if (stepId === undefined || stage === undefined) return;
+    screenStartedAt.current = performance.now();
     saveLessonProgress({
       lessonId: lesson.id,
       lessonVersion: lesson.version,
@@ -341,7 +369,30 @@ export function LessonFrame({
   const startParams = new URLSearchParams(searchParams);
   startParams.set("step", steps[0]?.id ?? "");
 
-  function finish() {
+  // Leaving a screen past the hook counts the day (D-34); a screen the learner answered on was
+  // counted by its answer, and a screen revisited in this visit counts once.
+  function leaveScreen() {
+    if (!step || step.stage === "hook" || countedScreens.current.has(step.id)) return;
+    countedScreens.current.add(step.id);
+    const ms = performance.now() - screenStartedAt.current;
+    void recordStudyUnitNow("lesson-screen", ms, { lessonId: lesson.id, stepId: step.id });
+  }
+
+  // Finishing stores `finishedAt` (so a finished lesson reopens at its start, D-10) and waits for
+  // the answers still being written, so the complete view names the cards they made at first paint.
+  async function finish() {
+    if (!step) return;
+    leaveScreen();
+    await Promise.allSettled(pendingAnswers.current);
+    saveLessonProgress({
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+      stepId: step.id,
+      stage: step.stage,
+      doneStepIds: [...doneRef.current],
+      finishedAt: now().toISOString(),
+    });
+    setCardsCreated(cardsMade.current);
     window.scrollTo({ top: 0, behavior: "instant" });
     setFinished(true);
   }
@@ -355,6 +406,7 @@ export function LessonFrame({
         trackTitle={trackTitle}
         letter={letter}
         chapterHref={chapterHref}
+        reviewLine={reviewLineFor(cardsCreated, cardsBefore)}
         className={classes.step}
       />
     );
@@ -466,6 +518,7 @@ export function LessonFrame({
                     steps={lesson.steps}
                     forceFallback={fallback}
                     onDone={() => markStepDone(step.id)}
+                    onAnswer={answerHandlerFor(step)}
                     visit={visit}
                   />
                 )}
@@ -484,7 +537,14 @@ export function LessonFrame({
                     label={ctaLabel(steps, index)}
                     showCta={showCta}
                     onBack={() => goTo(index - 1)}
-                    onNext={() => (last ? finish() : goTo(index + 1))}
+                    onNext={() => {
+                      if (last) {
+                        void finish();
+                        return;
+                      }
+                      leaveScreen();
+                      goTo(index + 1);
+                    }}
                     className={classes.nav}
                   />
                 )}

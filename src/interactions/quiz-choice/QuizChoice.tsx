@@ -16,6 +16,7 @@ import {
   quizOptionClassName,
 } from "../../ui/lesson/QuizOption.tsx";
 import { Surface } from "../../ui/Surface.tsx";
+import { useAnswerTimer } from "../answerTimer.ts";
 import type { QuizChoiceProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
 
@@ -132,8 +133,10 @@ export default function QuizChoice({
   props,
   quiz,
   onDone,
+  onAnswer,
 }: InteractionComponentProps<QuizChoiceProps>) {
   const [state, setState] = useState<QuizState>(INITIAL_QUIZ);
+  const elapsed = useAnswerTimer();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -158,7 +161,19 @@ export default function QuizChoice({
       onCheck={() => {
         const next = checkAnswer(state);
         setState(next.state);
-        if (next.done) onDone();
+        if (next.done) {
+          // The first real check: report it once, then the CTA appears.
+          const chosen = next.state.selected;
+          if (chosen !== null) {
+            onAnswer?.({
+              itemId: item.id,
+              correct: chosen === item.answer,
+              choiceId: chosen,
+              ms: elapsed(),
+            });
+          }
+          onDone();
+        }
       }}
     />
   );

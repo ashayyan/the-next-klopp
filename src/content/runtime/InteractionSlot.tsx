@@ -8,6 +8,7 @@
 import { Component, type ReactNode, Suspense, useState } from "react";
 import { INTERACTIONS, type InteractionEntry } from "../../interactions/registry.ts";
 import { firstIssue } from "../../interactions/schemas.ts";
+import type { AnswerReport } from "../../interactions/types.ts";
 import type { LessonStep, QuizItem } from "../../schemas/lesson.ts";
 import { Switch } from "../../ui/Switch.tsx";
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
@@ -77,6 +78,8 @@ export interface InteractionSlotProps {
   /** `?fallback=1`: open the text version. */
   forceFallback: boolean;
   onDone: () => void;
+  /** An answering interaction reports its first check here (the frame stores it). */
+  onAnswer?: (report: AnswerReport) => void;
   visit: Map<string, unknown>;
   /** The registry to look the id up in; tests pass their own. */
   entries?: readonly InteractionEntry[];
@@ -91,6 +94,7 @@ export function InteractionSlot({
   steps,
   forceFallback,
   onDone,
+  onAnswer,
   visit,
   entries = INTERACTIONS,
   className,
@@ -141,6 +145,7 @@ export function InteractionSlot({
             quiz={quiz}
             steps={steps}
             onDone={onDone}
+            onAnswer={onAnswer}
             headingId={headingId}
             visit={visit}
           />

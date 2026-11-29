@@ -31,20 +31,24 @@ export function saveLessonProgress(input: SaveLessonProgressInput): void {
   void (async () => {
     try {
       const store = await getProgressStore();
-      const existing = await store.lessonProgress.get(input.lessonId);
-      const at = now().toISOString();
-      const row: LessonProgressRow = {
-        lessonId: input.lessonId,
-        lessonVersion: input.lessonVersion,
-        stepId: input.stepId,
-        stage: input.stage,
-        doneStepIds: [...input.doneStepIds],
-        startedAt: existing?.startedAt ?? at,
-        updatedAt: at,
-      };
-      const finishedAt = input.finishedAt ?? existing?.finishedAt;
-      if (finishedAt !== undefined) row.finishedAt = finishedAt;
-      await store.lessonProgress.put(row);
+      // One transaction, so a checkpoint that started earlier cannot overwrite `finishedAt` with a
+      // row read before it was written.
+      await store.transaction(async (tx) => {
+        const existing = await tx.lessonProgress.get(input.lessonId);
+        const at = now().toISOString();
+        const row: LessonProgressRow = {
+          lessonId: input.lessonId,
+          lessonVersion: input.lessonVersion,
+          stepId: input.stepId,
+          stage: input.stage,
+          doneStepIds: [...input.doneStepIds],
+          startedAt: existing?.startedAt ?? at,
+          updatedAt: at,
+        };
+        const finishedAt = input.finishedAt ?? existing?.finishedAt;
+        if (finishedAt !== undefined) row.finishedAt = finishedAt;
+        await tx.lessonProgress.put(row);
+      });
     } catch {
       // No toast and no flash: the lesson goes on.
     }

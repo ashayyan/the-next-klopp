@@ -2,6 +2,27 @@
 // so components and the registry share it without importing each other.
 import type { LessonStep, QuizItem } from "../schemas/lesson.ts";
 
+/**
+ * What an answering interaction reports once, on its first real check (D-41). The lesson frame adds
+ * the lesson, the step and the stage, and stores it; nothing in a report is shown back to the learner.
+ */
+export interface AnswerReport {
+  /** The quiz item answered; absent for a prediction. */
+  itemId?: string;
+  correct: boolean;
+  /** The option chosen (a quiz or a prediction). */
+  choiceId?: string;
+  predictionText?: string;
+  /** Metres from the answer: a tap, or the largest gap of a shape. */
+  errorM?: number;
+  /** One gap in metres per player, in the item's player order. */
+  errorsM?: number[];
+  tap?: { x: number; y: number };
+  positions?: { id: string; x: number; y: number }[];
+  /** Time to answer in milliseconds, from the first render of the step to the check (a duration). */
+  ms: number;
+}
+
 export interface InteractionComponentProps<P> {
   /** The step's `interaction.props`, already checked against the registry schema. */
   props: P;
@@ -19,4 +40,6 @@ export interface InteractionComponentProps<P> {
    * writes its guess under its step id and the reveal step reads it.
    */
   visit: Map<string, unknown>;
+  /** Call once on the first real check with what the learner answered (the frame stores it). */
+  onAnswer?: (report: AnswerReport) => void;
 }

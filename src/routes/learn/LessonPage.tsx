@@ -21,6 +21,7 @@ import { LessonFrame } from "../../content/runtime/LessonFrame.tsx";
 import type { LessonModule } from "../../content/runtime/load.ts";
 import { getSavedLesson, type LessonProgressRow } from "../../progress/lessonProgress.ts";
 import { getSetting } from "../../progress/settings.ts";
+import { getProgressStore } from "../../progress/store.ts";
 import type { BreadcrumbItem } from "../../ui/shell/Breadcrumb.tsx";
 import { NotFoundLayout } from "../tracks/layout.tsx";
 
@@ -84,14 +85,28 @@ function UnknownLesson({ id }: { id: string }) {
  * the first render, so the frame opens on the saved screen in the right mode with no flash
  * (06-RESEARCH Pitfall 5). It never rejects: a failed read is "no saved screen" and "focus off".
  */
-export async function loader({
-  params,
-}: LoaderFunctionArgs): Promise<{ saved: LessonProgressRow | null; focus: boolean }> {
-  const [saved, focus] = await Promise.all([
-    getSavedLesson(params.lessonId ?? ""),
+export async function loader({ params }: LoaderFunctionArgs): Promise<{
+  saved: LessonProgressRow | null;
+  focus: boolean;
+  cardsBefore: number;
+}> {
+  const lessonId = params.lessonId ?? "";
+  const [saved, focus, cardsBefore] = await Promise.all([
+    getSavedLesson(lessonId),
     getSetting("focus"),
+    countLessonCards(lessonId),
   ]);
-  return { saved, focus };
+  return { saved, focus, cardsBefore };
+}
+
+/** How many review cards a lesson already has, so the complete view can say so (D-27). Never throws. */
+async function countLessonCards(lessonId: string): Promise<number> {
+  try {
+    const store = await getProgressStore();
+    return (await store.cards.toArray()).filter((card) => card.lessonId === lessonId).length;
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -106,7 +121,7 @@ export function shouldRevalidate({
 }
 
 function KnownLesson({ lesson }: { lesson: LessonEntry }) {
-  const { saved, focus } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const { saved, focus, cardsBefore } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
   const { trackTitle, letter } = lessonPlace(lesson);
   const next = nextInStudyOrder(lesson.id, order, lessons);
   return (
@@ -117,6 +132,7 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
       load={loadLessonMdx(lesson.id)}
       saved={saved}
       focus={focus}
+      cardsBefore={cardsBefore}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}
       trackTitle={trackTitle}
