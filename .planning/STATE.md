@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 7
+current_plan: 8
 status: executing
-stopped_at: Completed 07-06-PLAN.md
-last_updated: "2026-11-29T20:56:52.603Z"
+stopped_at: Completed 07-07-PLAN.md
+last_updated: "2026-11-29T21:25:24.631Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: a3ea446caf7c6e146603883dcd9aadcfaa4469e0
+state_head: 204f2374aa1059351db133b88ef443591e8c8185
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 101
+  completed_plans: 102
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 7
+Current Plan: 8
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -154,6 +154,7 @@ Progress: [████████░░] 75%
 | Phase 07 P04 | 26min | 3 tasks | 30 files |
 | Phase 7 P05 | 70min | 3 tasks | 33 files |
 | Phase 07 P06 | 40min | 2 tasks | 24 files |
+| Phase 7 P07 | 70min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -328,6 +329,8 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-05: placement questions live in a second virtual module, virtual:tnk-start, read only by lazy /start chunks; draft placement.json stays out of study and Vercel builds until it ships
 - [Phase 7]: 07-05: the starting-point map is read-only here and derived on every read from the latest cell per item plus overrides; popover, overrides and PFSA card are 07-06
 - [Phase 07]: 07-06: role-card reporting lines are 2 stated, 7 typical (dashed), 6 notStated; claim ids use reports-to (kebab); sporting-director points at the board
+- [Phase 7]: 07-07: golden see screens use SizeStill, not the pitch-size interaction, because a Rule card plus an interaction on one screen fails the walker axe pass (chip popover re-opens on focus and covers the Rule link); the reveal restates the Law 1 ranges in a Fact
+- [Phase 7]: 07-07: ConnectRow is a block flow component linking only to shipped included lessons, else Coming next (badge is data-claim-meta); unknown concept ids are an unknown-ids problem
 
 ### Pending Todos
 
@@ -358,6 +361,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T20:56:51.754Z
-Stopped at: Completed 07-06-PLAN.md
+Last session: 2026-11-29T21:25:23.777Z
+Stopped at: Completed 07-07-PLAN.md
 Resume file: None
