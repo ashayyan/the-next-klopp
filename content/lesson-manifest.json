@@ -193,16 +193,19 @@
       "quiz": [
         {
           "id": "q-chain-length",
+          "type": "choice",
           "answer": "ten",
           "answerLabel": "Ten actions"
         },
         {
           "id": "q-goal-line",
+          "type": "choice",
           "answer": "whole",
           "answerLabel": "When the whole ball crosses the line between the posts"
         },
         {
           "id": "q-first-pass",
+          "type": "choice",
           "answer": "mangala",
           "answerLabel": "Eliaquim Mangala"
         }
@@ -386,6 +389,7 @@
       "quiz": [
         {
           "id": "q-pitch-length",
+          "type": "choice",
           "answer": "one-oh-five",
           "answerLabel": "One hundred and five metres"
         }

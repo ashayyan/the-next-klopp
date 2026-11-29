@@ -3,7 +3,12 @@
 // item limits (3-6 items, 10 words each), plus a clean pass for the real fixture lesson.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { LessonSpec, QuizItem } from "../../../../src/schemas/lesson.ts";
+import type {
+  ArrangeShapeItem,
+  ChoiceItem,
+  LessonSpec,
+  TapPitchItem,
+} from "../../../../src/schemas/lesson.ts";
 import { loadLesson, loadSharedInputs } from "../context.ts";
 import { formatIssue, runRules } from "./index.ts";
 import { interactionsRules, orderSequenceWordIssue, quizWordIssue } from "./interactions.ts";
@@ -11,7 +16,7 @@ import { interactionsRules, orderSequenceWordIssue, quizWordIssue } from "./inte
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 const words = (n: number) => Array.from({ length: n }, () => "word").join(" ");
 
-const item = (over: Partial<QuizItem> = {}): QuizItem => ({
+const item = (over: Partial<ChoiceItem> = {}): ChoiceItem => ({
   id: "q-one",
   type: "choice",
   question: "Does the whole ball have to cross the line?",
@@ -89,5 +94,86 @@ describe("the real fixture lesson", () => {
     const ctx = { ...loadSharedInputs(ROOT), lessons: [lesson] };
     expect(runRules(ctx, interactionsRules).map(formatIssue)).toEqual([]);
     expect((lesson.spec as LessonSpec).steps.some((s) => s.interaction)).toBe(true);
+  });
+});
+
+const arrange: ArrangeShapeItem = {
+  id: "q-line",
+  type: "arrange-shape",
+  question: "Drag the back four into a flat line.",
+  players: [
+    { id: "rb", label: "2", x: 40, y: 10 },
+    { id: "cb", label: "5", x: 38, y: 26 },
+    { id: "lb", label: "3", x: 40, y: 58 },
+  ],
+  targets: [
+    { x: 35, y: 10 },
+    { x: 35, y: 26 },
+    { x: 35, y: 58 },
+  ],
+  explanation: "A flat line keeps every defender level.",
+};
+
+const tap: TapPitchItem = {
+  id: "q-spot",
+  type: "tap-pitch",
+  question: "Tap the spot.",
+  answer: { kind: "point", x: 94, y: 34 },
+  explanation: "The cut-back lands there.",
+};
+
+/** The real fixture lesson with its first quiz item replaced, run through the interaction rules. */
+function issuesWith(quiz: LessonSpec["quiz"]): string[] {
+  const lesson = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true);
+  const spec = lesson.spec as LessonSpec;
+  const next = { ...lesson, spec: { ...spec, quiz } };
+  const ctx = { ...loadSharedInputs(ROOT), lessons: [next] };
+  return runRules(ctx, interactionsRules).map((i) => `${i.ruleId}: ${i.message}`);
+}
+
+describe("quiz item types", () => {
+  const spec = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true)
+    .spec as LessonSpec;
+  const choices = spec.quiz.filter((q) => q.type === "choice");
+
+  it("quiz-ref names an item of the wrong type for quiz-choice", () => {
+    const rest = choices.filter((q) => q.id !== "q-chain-length");
+    const lines = issuesWith([{ ...arrange, id: "q-chain-length" }, ...rest]);
+    expect(lines).toContain(
+      "quiz-ref: Step “lock-in-quiz” asks quiz item “q-chain-length” of type “arrange-shape”, but quiz-choice needs a choice item. Fix the item type or the interaction.",
+    );
+  });
+
+  it("word limits apply to pitch items", () => {
+    expect(quizWordIssue({ ...tap, question: words(26) })).toBe(
+      "the question of quiz item “q-spot” has 26 words; the limit is 25",
+    );
+    expect(quizWordIssue({ ...arrange, explanation: words(31) })).toBe(
+      "the explanation of quiz item “q-line” has 31 words; the limit is 30",
+    );
+    expect(quizWordIssue(tap)).toBeNull();
+  });
+
+  it("quiz-item checks what JSON Schema cannot say about a pitch item", () => {
+    const own = (item: ArrangeShapeItem | TapPitchItem) =>
+      issuesWith([...choices, item]).filter((l) => l.startsWith("quiz-item:"));
+    expect(own(arrange)).toEqual([]);
+    expect(own({ ...arrange, targets: arrange.targets.slice(0, 2) })).toEqual([
+      "quiz-item: Quiz item “q-line” has 3 players but 2 targets. Give every player one target.",
+    ]);
+    expect(own({ ...arrange, shapeLines: [["rb", "ghost"]] })).toEqual([
+      "quiz-item: Quiz item “q-line” draws a shape line to “ghost”, who is not one of its players. Use player ids.",
+    ]);
+    expect(
+      own({
+        ...tap,
+        phases: [
+          { fromEvent: 4, name: "Late", nickname: "Late", text: "Later." },
+          { fromEvent: 2, name: "Early", nickname: "Early", text: "Earlier." },
+        ],
+      }),
+    ).toEqual([
+      "quiz-item: Quiz item “q-spot” has scene phases that do not rise by fromEvent. Order them by the event each starts at.",
+    ]);
   });
 });

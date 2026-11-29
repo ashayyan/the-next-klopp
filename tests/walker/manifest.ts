@@ -13,6 +13,11 @@ export interface WalkerStep {
   interaction: { id: string; props: Record<string, unknown> } | null;
 }
 
+/** One quiz entry of the manifest: a choice key, or a pitch item with its full answer key. */
+export type WalkerQuiz =
+  | { id: string; type: "choice"; answer: string; answerLabel?: string }
+  | { id: string; type: "tap-pitch" | "arrange-shape"; answer: string; item: unknown };
+
 export interface WalkerLesson {
   id: string;
   title: string;
@@ -20,7 +25,7 @@ export interface WalkerLesson {
   fixture: boolean;
   route: string;
   steps: WalkerStep[];
-  quiz: { id: string; answer: string; answerLabel?: string }[];
+  quiz: WalkerQuiz[];
 }
 
 export interface WalkerManifest {

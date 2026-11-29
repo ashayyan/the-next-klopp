@@ -2,6 +2,7 @@
 // (05-19) and the role report (05-16) read instead of parsing lessons themselves. Written by
 // `npm run validate -- --write`; a plain `npm run validate` fails when the committed file differs.
 // Lessons sorted by id, fixed key order, LF endings. Erasable TypeScript only.
+import type { ArrangeShapeItem, TapPitchItem } from "../../../src/schemas/lesson.ts";
 import type { RuleContext } from "./rules/index.ts";
 
 export const MANIFEST_PATH = "content/lesson-manifest.json";
@@ -21,6 +22,16 @@ export interface ManifestStep {
   dataRefs: string[];
 }
 
+/**
+ * The answer key of one quiz item, for the walker's oracle. A choice item carries the option id and
+ * its label; a pitch item carries its kind of answer (`point`, `zone` or `shape`) and the full
+ * parsed item, whose answer is in canonical metres.
+ */
+export type ManifestQuiz =
+  | { id: string; type: "choice"; answer: string; answerLabel: string }
+  | { id: string; type: "tap-pitch"; answer: "point" | "zone"; item: TapPitchItem }
+  | { id: string; type: "arrange-shape"; answer: "shape"; item: ArrangeShapeItem };
+
 export interface ManifestLesson {
   id: string;
   title: string;
@@ -34,8 +45,7 @@ export interface ManifestLesson {
   chapter: string;
   durationMin: number;
   steps: ManifestStep[];
-  /** The answer key of each quiz item, for the walker's oracle: the option id and its label. */
-  quiz: { id: string; answer: string; answerLabel: string }[];
+  quiz: ManifestQuiz[];
 }
 
 export interface LessonManifest {
@@ -77,11 +87,18 @@ export function buildManifest(ctx: RuleContext): LessonManifest {
           dataRefs: [...step.dataRefs],
         };
       }),
-      quiz: spec.quiz.map((q) => ({
-        id: q.id,
-        answer: q.answer,
-        answerLabel: q.options.find((o) => o.id === q.answer)?.label ?? q.answer,
-      })),
+      quiz: spec.quiz.map((q): ManifestQuiz => {
+        if (q.type === "tap-pitch") {
+          return { id: q.id, type: q.type, answer: q.answer.kind, item: q };
+        }
+        if (q.type === "arrange-shape") return { id: q.id, type: q.type, answer: "shape", item: q };
+        return {
+          id: q.id,
+          type: q.type,
+          answer: q.answer,
+          answerLabel: q.options.find((o) => o.id === q.answer)?.label ?? q.answer,
+        };
+      }),
     });
   }
   lessons.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

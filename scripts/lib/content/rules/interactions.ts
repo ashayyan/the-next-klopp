@@ -27,9 +27,11 @@ function over(what: string, text: string, limit: number): string | null {
 export function quizWordIssue(item: QuizItem): string | null {
   return (
     over(`the question of quiz item “${item.id}”`, item.question, LIMITS.question) ??
-    item.options
-      .map((o) => over(`option “${o.id}” of quiz item “${item.id}”`, o.label, LIMITS.option))
-      .find((m) => m !== null) ??
+    (item.type === "choice"
+      ? item.options
+          .map((o) => over(`option “${o.id}” of quiz item “${item.id}”`, o.label, LIMITS.option))
+          .find((m) => m !== null)
+      : null) ??
     over(`the explanation of quiz item “${item.id}”`, item.explanation, LIMITS.explanation)
   );
 }
@@ -147,14 +149,40 @@ const props: Check = (_lesson, spec, index, step, ctx) => {
   return `The settings for “${id}” in step “${step.id}” don’t match its schema: ${issue}. Fix the props in lesson.json.`;
 };
 
+/** The quiz item type each interaction that names an item by `itemId` needs. */
+const ITEM_TYPE_OF: Readonly<Record<string, QuizItem["type"]>> = {
+  "quiz-choice": "choice",
+  "tap-pitch": "tap-pitch",
+  "arrange-shape": "arrange-shape",
+};
+
+/**
+ * The quiz item a step names, or null when its interaction does not name one. A registered
+ * interaction is read through its props schema (a bad props object is the props rule's to report);
+ * one that is not registered yet (tap-pitch and arrange-shape, until 06-08 and 06-09) is read raw.
+ */
+function namedItemId(step: LessonStep, ctx: RuleContext): string | null {
+  const id = step.interaction?.id;
+  if (id === undefined || !Object.hasOwn(ITEM_TYPE_OF, id)) return null;
+  const schema = ctx.interactions[id];
+  if (schema) {
+    const parsed = schema.safeParse(step.interaction?.props);
+    return parsed.success ? (parsed.data as { itemId: string }).itemId : null;
+  }
+  const raw = (step.interaction?.props as { itemId?: unknown } | undefined)?.itemId;
+  return typeof raw === "string" ? raw : null;
+}
+
 const quizRef: Check = (_lesson, spec, _index, step, ctx) => {
-  if (step.interaction.id !== "quiz-choice") return null;
-  const schema = ctx.interactions["quiz-choice"];
-  const parsed = schema?.safeParse(step.interaction.props);
-  if (!parsed?.success) return null;
-  const itemId = (parsed.data as { itemId: string }).itemId;
-  if (spec.quiz.some((q) => q.id === itemId)) return null;
-  return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
+  const itemId = namedItemId(step, ctx);
+  if (itemId === null) return null;
+  const item = spec.quiz.find((q) => q.id === itemId);
+  if (!item) {
+    return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
+  }
+  const needed = ITEM_TYPE_OF[step.interaction.id];
+  if (item.type === needed) return null;
+  return `Step “${step.id}” asks quiz item “${itemId}” of type “${item.type}”, but ${step.interaction.id} needs a ${needed} item. Fix the item type or the interaction.`;
 };
 
 /** 1-based line of the first `"value"` at or after the `"quiz"` key of lesson.json; 1 if absent. */
@@ -171,9 +199,57 @@ function quizLine(specText: string, value: string): number {
   return 1;
 }
 
+/** First repeated value of a list, or undefined. */
+const firstRepeat = (values: readonly string[]) => values.find((v, i) => values.indexOf(v) !== i);
+
+/**
+ * The rules JSON Schema cannot state for the pitch item types (D-19): one target per player,
+ * unique ids, shape lines that join existing players, scene phases that rise by `fromEvent`.
+ */
+function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>): string[] {
+  const out: string[] = [];
+  if (item.type === "arrange-shape") {
+    if (item.targets.length !== item.players.length) {
+      out.push(
+        `Quiz item “${item.id}” has ${item.players.length} players but ${item.targets.length} targets. Give every player one target.`,
+      );
+    }
+    const ids = item.players.map((q) => q.id);
+    const repeated = firstRepeat(ids);
+    if (repeated !== undefined) {
+      out.push(
+        `Quiz item “${item.id}” has player id “${repeated}” twice. Give every player its own id.`,
+      );
+    }
+    for (const [from, to] of item.shapeLines ?? []) {
+      const unknown = [from, to].find((id) => !ids.includes(id));
+      if (unknown !== undefined) {
+        out.push(
+          `Quiz item “${item.id}” draws a shape line to “${unknown}”, who is not one of its players. Use player ids.`,
+        );
+        break;
+      }
+    }
+  } else if (item.zones) {
+    const repeated = firstRepeat(item.zones.map((z) => z.id));
+    if (repeated !== undefined) {
+      out.push(
+        `Quiz item “${item.id}” has zone id “${repeated}” twice. Give every zone its own id.`,
+      );
+    }
+  }
+  const phases = item.phases ?? [];
+  if (phases.some((ph, i) => i > 0 && ph.fromEvent <= (phases[i - 1]?.fromEvent ?? -1))) {
+    out.push(
+      `Quiz item “${item.id}” has scene phases that do not rise by fromEvent. Order them by the event each starts at.`,
+    );
+  }
+  return out;
+}
+
 /**
  * Every quiz[] item, asked by a step or not (WR-05): option ids are unique, the answer is one of
- * them, and the copy keeps the word limits. The schema leaves these to the validator (its
+ * them, and the copy keeps the word limits (pitch items: pitchItemIssues). The schema leaves these to the validator (its
  * `$comment`). Word limits of an item a quiz-choice step asks are interaction-props' to report.
  */
 function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
@@ -195,17 +271,21 @@ function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
         ruleId: "quiz-item",
         message,
       });
-    const ids = item.options.map((o) => o.id);
-    const repeated = ids.find((id, i) => ids.indexOf(id) !== i);
-    if (repeated !== undefined) {
-      add(
-        `Quiz item “${item.id}” has option id “${repeated}” twice. Give every option its own id.`,
-      );
-    }
-    if (!ids.includes(item.answer)) {
-      add(
-        `The answer “${item.answer}” of quiz item “${item.id}” is not one of its option ids (${ids.join(", ")}). Set answer to the id of the correct option.`,
-      );
+    if (item.type === "choice") {
+      const ids = item.options.map((o) => o.id);
+      const repeated = ids.find((id, i) => ids.indexOf(id) !== i);
+      if (repeated !== undefined) {
+        add(
+          `Quiz item “${item.id}” has option id “${repeated}” twice. Give every option its own id.`,
+        );
+      }
+      if (!ids.includes(item.answer)) {
+        add(
+          `The answer “${item.answer}” of quiz item “${item.id}” is not one of its option ids (${ids.join(", ")}). Set answer to the id of the correct option.`,
+        );
+      }
+    } else {
+      for (const message of pitchItemIssues(item)) add(message);
     }
     const words = asked.has(item.id) ? null : quizWordIssue(item);
     if (words !== null) add(`In lesson.json, ${words}. Shorten it.`);

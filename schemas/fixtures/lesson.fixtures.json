@@ -110,6 +110,145 @@
         "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"],
         "shippedAt": "2026-12-01"
       }
+    },
+    {
+      "name": "quiz-tap-pitch-point",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [
+          {
+            "id": "q-tap-spot",
+            "type": "tap-pitch",
+            "question": "Where does the striker need to be to receive the cut-back?",
+            "attack": "plus-x",
+            "answer": { "kind": "point", "x": 94, "y": 34, "tolerance": 6 },
+            "explanation": "The cut-back lands near the penalty spot, so the striker arrives there.",
+            "skills": ["reading-space"]
+          }
+        ],
+        "sources": [],
+        "dataRefs": []
+      }
+    },
+    {
+      "name": "quiz-tap-pitch-zone",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [
+          {
+            "id": "q-tap-zone",
+            "type": "tap-pitch",
+            "question": "Tap the half-space on the left of the penalty area.",
+            "answer": {
+              "kind": "zone",
+              "polygon": [[88.5, 13.84], [105, 13.84], [105, 24], [88.5, 24]]
+            },
+            "zones": [
+              {
+                "id": "left-half-space",
+                "label": "Left half-space",
+                "polygon": [[88.5, 13.84], [105, 13.84], [105, 24], [88.5, 24]]
+              },
+              {
+                "id": "right-half-space",
+                "label": "Right half-space",
+                "polygon": [[88.5, 44], [105, 44], [105, 54.16], [88.5, 54.16]]
+              }
+            ],
+            "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+            "atEvent": 3,
+            "phases": [
+              {
+                "fromEvent": 0,
+                "name": "Build-up",
+                "nickname": "Build",
+                "text": "The team plays out from the back."
+              },
+              {
+                "fromEvent": 3,
+                "name": "Final pass",
+                "nickname": "Pass",
+                "text": "The pass splits the defence."
+              }
+            ],
+            "explanation": "The half-space sits between the wing and the centre of the box."
+          }
+        ],
+        "sources": [],
+        "dataRefs": []
+      }
+    },
+    {
+      "name": "quiz-arrange-shape",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [
+          {
+            "id": "q-arrange-line",
+            "type": "arrange-shape",
+            "question": "Drag the back four into a flat line.",
+            "players": [
+              { "id": "rb", "label": "2", "x": 40, "y": 10 },
+              { "id": "cb1", "label": "5", "x": 38, "y": 26 },
+              { "id": "cb2", "label": "6", "x": 38, "y": 42 },
+              { "id": "lb", "label": "3", "x": 40, "y": 58 }
+            ],
+            "targets": [
+              { "x": 35, "y": 10 },
+              { "x": 35, "y": 26 },
+              { "x": 35, "y": 42 },
+              { "x": 35, "y": 58 }
+            ],
+            "tolerance": 4,
+            "shapeLines": [["rb", "cb1"], ["cb1", "cb2"], ["cb2", "lb"]],
+            "explanation": "A flat line keeps every defender level so nobody plays the attacker onside."
+          }
+        ],
+        "sources": [],
+        "dataRefs": []
+      }
     }
   ],
   "invalid": [
@@ -382,6 +521,117 @@
         "template": "concept",
         "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
         "quiz": [],
+        "sources": [],
+        "dataRefs": []
+      }
+    },
+    {
+      "name": "quiz-tap-pitch-tolerance-zero",
+      "reason": "tap-pitch tolerance is 1 to 20 metres",
+      "expect_path": "/quiz/0/answer/tolerance",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [
+          {
+            "id": "q-tap-spot",
+            "type": "tap-pitch",
+            "question": "Where does the striker need to be to receive the cut-back?",
+            "attack": "plus-x",
+            "answer": { "kind": "point", "x": 94, "y": 34, "tolerance": 0 },
+            "explanation": "The cut-back lands near the penalty spot, so the striker arrives there.",
+            "skills": ["reading-space"]
+          }
+        ],
+        "sources": [],
+        "dataRefs": []
+      }
+    },
+    {
+      "name": "quiz-arrange-shape-too-few-targets",
+      "reason": "arrange-shape takes 3 to 11 targets",
+      "expect_path": "/quiz/0/targets",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [
+          {
+            "id": "q-arrange-line",
+            "type": "arrange-shape",
+            "question": "Drag the back four into a flat line.",
+            "players": [
+              { "id": "rb", "label": "2", "x": 40, "y": 10 },
+              { "id": "cb1", "label": "5", "x": 38, "y": 26 },
+              { "id": "cb2", "label": "6", "x": 38, "y": 42 },
+              { "id": "lb", "label": "3", "x": 40, "y": 58 }
+            ],
+            "targets": [{ "x": 35, "y": 10 }, { "x": 35, "y": 26 }],
+            "tolerance": 4,
+            "shapeLines": [["rb", "cb1"], ["cb1", "cb2"], ["cb2", "lb"]],
+            "explanation": "A flat line keeps every defender level so nobody plays the attacker onside."
+          }
+        ],
+        "sources": [],
+        "dataRefs": []
+      }
+    },
+    {
+      "name": "quiz-unknown-type",
+      "reason": "quiz item type is choice, tap-pitch or arrange-shape",
+      "expect_path": "/quiz/0/type",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [
+          {
+            "id": "q-tap-spot",
+            "type": "drag-everything",
+            "question": "Where does the striker need to be to receive the cut-back?",
+            "attack": "plus-x",
+            "answer": { "kind": "point", "x": 94, "y": 34, "tolerance": 6 },
+            "explanation": "The cut-back lands near the penalty spot, so the striker arrives there.",
+            "skills": ["reading-space"]
+          }
+        ],
         "sources": [],
         "dataRefs": []
       }

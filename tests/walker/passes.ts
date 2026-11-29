@@ -32,13 +32,13 @@ export const KEYBOARD_VIEWPORTS = [
   { width: 1440, height: 900 },
 ] as const;
 
-/** The answer keys of a lesson's quiz, from the manifest. */
+/** The answer keys of a lesson's choice items, from the manifest; pitch items are read by their own oracles. */
 export function quizKeys(lesson: WalkerLesson): QuizKey[] {
-  return lesson.quiz.map((q) => ({
-    id: q.id,
-    answer: q.answer,
-    answerLabel: q.answerLabel ?? q.answer,
-  }));
+  return lesson.quiz.flatMap((q) =>
+    q.type === "choice"
+      ? [{ id: q.id, answer: q.answer, answerLabel: q.answerLabel ?? q.answer }]
+      : [],
+  );
 }
 
 /**

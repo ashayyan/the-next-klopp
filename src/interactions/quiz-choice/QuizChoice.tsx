@@ -6,7 +6,7 @@
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { type Ref, useEffect, useId, useRef, useState } from "react";
-import type { QuizItem } from "../../schemas/lesson.ts";
+import type { ChoiceItem } from "../../schemas/lesson.ts";
 import { Button } from "../../ui/Button.tsx";
 import {
   QUIZ_CORRECT,
@@ -45,7 +45,7 @@ export function checkAnswer(state: QuizState): { state: QuizState; done: boolean
 }
 
 /** The look of one option: choosing looks before the check, the revealed answer after it. */
-export function optionState(item: QuizItem, state: QuizState, optionId: string): QuizOptionState {
+export function optionState(item: ChoiceItem, state: QuizState, optionId: string): QuizOptionState {
   if (!state.checked) return state.selected === optionId ? "selected" : "idle";
   if (optionId === item.answer) return "correct";
   if (optionId === state.selected) return "incorrect";
@@ -53,7 +53,7 @@ export function optionState(item: QuizItem, state: QuizState, optionId: string):
 }
 
 /** The readout after checking: "Correct. {explanation}" or "Not quite — … {right option}. {explanation}". */
-export function quizAnnouncement(item: QuizItem, state: QuizState): string {
+export function quizAnnouncement(item: ChoiceItem, state: QuizState): string {
   if (!state.checked) return "";
   if (state.selected === item.answer) return `${QUIZ_CORRECT}. ${item.explanation}`;
   const right = item.options.find((o) => o.id === item.answer)?.label ?? "";
@@ -61,7 +61,7 @@ export function quizAnnouncement(item: QuizItem, state: QuizState): string {
 }
 
 export interface QuizChoiceViewProps {
-  item: QuizItem;
+  item: ChoiceItem;
   state: QuizState;
   onSelect: (id: string) => void;
   onCheck: () => void;
@@ -144,6 +144,10 @@ export default function QuizChoice({
   // An item missing from quiz[] is a content bug the validator blocks (`quiz-ref`); the slot's
   // error boundary turns this into "This activity didn’t load" with the step CTA.
   if (!item) throw new Error(`Quiz item “${props.itemId}” is not in quiz[]`);
+  // A pitch item here is the same content bug, caught by `quiz-ref` before it ships.
+  if (item.type !== "choice") {
+    throw new Error(`Quiz item “${props.itemId}” is of type “${item.type}”, not “choice”`);
+  }
 
   return (
     <QuizChoiceView
