@@ -40,9 +40,11 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
     },
     {
       path: "/tracks",
-      lazy: async () => ({
-        Component: (await import("./routes/tracks/TracksPage.tsx")).default,
-      }),
+      // The loader reads finished lessons and cards for the row badges and rings (06-17).
+      lazy: async () => {
+        const mod = await import("./routes/tracks/TracksPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/tracks/:trackId",
@@ -52,9 +54,10 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
     },
     {
       path: "/tracks/:trackId/:chapterId",
-      lazy: async () => ({
-        Component: (await import("./routes/tracks/ChapterPage.tsx")).default,
-      }),
+      lazy: async () => {
+        const mod = await import("./routes/tracks/ChapterPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/progress",
