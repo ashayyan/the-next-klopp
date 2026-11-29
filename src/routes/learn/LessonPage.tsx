@@ -20,6 +20,7 @@ import { nextInStudyOrder } from "../../content/order.ts";
 import { LessonFrame } from "../../content/runtime/LessonFrame.tsx";
 import type { LessonModule } from "../../content/runtime/load.ts";
 import { getSavedLesson, type LessonProgressRow } from "../../progress/lessonProgress.ts";
+import { getSetting } from "../../progress/settings.ts";
 import type { BreadcrumbItem } from "../../ui/shell/Breadcrumb.tsx";
 import { NotFoundLayout } from "../tracks/layout.tsx";
 
@@ -79,13 +80,18 @@ function UnknownLesson({ id }: { id: string }) {
 }
 
 /**
- * The route loader: reads where the learner left this lesson before the first render, so the frame
- * opens on the saved screen with no flash of screen 1 (06-RESEARCH Pitfall 5). It never rejects.
+ * The route loader: reads where the learner left this lesson and whether Focus mode is on before
+ * the first render, so the frame opens on the saved screen in the right mode with no flash
+ * (06-RESEARCH Pitfall 5). It never rejects: a failed read is "no saved screen" and "focus off".
  */
 export async function loader({
   params,
-}: LoaderFunctionArgs): Promise<{ saved: LessonProgressRow | null }> {
-  return { saved: await getSavedLesson(params.lessonId ?? "") };
+}: LoaderFunctionArgs): Promise<{ saved: LessonProgressRow | null; focus: boolean }> {
+  const [saved, focus] = await Promise.all([
+    getSavedLesson(params.lessonId ?? ""),
+    getSetting("focus"),
+  ]);
+  return { saved, focus };
 }
 
 /**
@@ -100,7 +106,7 @@ export function shouldRevalidate({
 }
 
 function KnownLesson({ lesson }: { lesson: LessonEntry }) {
-  const { saved } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  const { saved, focus } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
   const { trackTitle, letter } = lessonPlace(lesson);
   const next = nextInStudyOrder(lesson.id, order, lessons);
   return (
@@ -110,6 +116,7 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
       lesson={lesson}
       load={loadLessonMdx(lesson.id)}
       saved={saved}
+      focus={focus}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}
       trackTitle={trackTitle}

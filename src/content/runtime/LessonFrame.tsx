@@ -10,6 +10,7 @@ import { MDXProvider } from "@mdx-js/react";
 import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { saveLessonProgress } from "../../progress/lessonProgress.ts";
+import { putSetting } from "../../progress/settings.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
 import { StepRail } from "../../ui/lesson/StepRail.tsx";
@@ -130,7 +131,12 @@ export interface LessonFrameProps {
   next: { id: string; title: string } | null;
   /** The saved screen and answered steps, read by the route loader before the first render. */
   saved?: SavedLessonView | null;
+  /** Focus mode as stored on this device, read by the route loader before the first render. */
+  focus?: boolean;
 }
+
+export const FOCUS_ON_ANNOUNCEMENT = "Focus mode on. Only the current step is shown.";
+export const FOCUS_OFF_ANNOUNCEMENT = "Focus mode off.";
 
 export function LessonFrame({
   lesson,
@@ -142,6 +148,7 @@ export function LessonFrame({
   chapterHref,
   next,
   saved = null,
+  focus: initialFocus = false,
 }: LessonFrameProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -158,6 +165,14 @@ export function LessonFrame({
   const [, setSettledTick] = useState(0);
   const onChunkSettled = useCallback(() => setSettledTick((n) => n + 1), []);
   const [theme, setTheme] = useState<ThemeChoice>(() => readStoredTheme());
+  // Seeded from the stored setting the route loader read, so the first paint is already in the right
+  // mode. Turning it on or off is instant and saved fire and forget (D-16, D-17).
+  const [focus, setFocus] = useState(initialFocus);
+  const onFocusChange = useCallback((next: boolean) => {
+    setFocus(next);
+    setAnnouncement(next ? FOCUS_ON_ANNOUNCEMENT : FOCUS_OFF_ANNOUNCEMENT);
+    void putSetting("focus", next);
+  }, []);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const steps = lesson.steps;
@@ -343,6 +358,8 @@ export function LessonFrame({
       <ClaimScopeContext.Provider value={claimScope}>
         <ShellBar
           minutes={lesson.durationMin}
+          focus={focus}
+          onFocusChange={onFocusChange}
           theme={theme}
           onThemeChange={(choice) => {
             setTheme(choice);
@@ -358,15 +375,27 @@ export function LessonFrame({
           <p data-screen-announcer aria-live="polite" className="sr-only">
             {announcement}
           </p>
-          <div data-template={lesson.template} data-screen-kind={kind} className={FRAME}>
-            <div data-region="rail" className={classes.rail}>
-              <div className="xl:sticky xl:top-6">
-                <StepRail
-                  current={railStepFor(step.stage)}
-                  allComplete={finished}
-                  form={{ base: "compact", md: "strip", xl: "vertical" }}
-                />
-              </div>
+          <div
+            data-template={lesson.template}
+            data-screen-kind={kind}
+            data-focus={focus ? "on" : "off"}
+            className={FRAME}
+          >
+            {/* Focus mode empties the rail but keeps its grid cell at 1440, so the pitch never moves;
+                below 1280 px the empty cell would only add a gap, so it goes. */}
+            <div
+              data-region="rail"
+              className={focus ? `${classes.rail} max-xl:hidden` : classes.rail}
+            >
+              {focus ? null : (
+                <div className="xl:sticky xl:top-6">
+                  <StepRail
+                    current={railStepFor(step.stage)}
+                    allComplete={finished}
+                    form={{ base: "compact", md: "strip", xl: "vertical" }}
+                  />
+                </div>
+              )}
             </div>
             <div data-region="title" className={`flex flex-col gap-2 ${classes.header}`}>
               <Breadcrumb items={breadcrumb} />
@@ -419,7 +448,9 @@ export function LessonFrame({
               <div data-region="tail" className={classes.tail}>
                 <div data-region="legend" ref={setLegendTarget} className={classes.legend} />
                 <div data-region="source" className={classes.source}>
-                  {finished || chunkFailed ? null : <SourceLine citations={claimScope.citations} />}
+                  {finished || chunkFailed || focus ? null : (
+                    <SourceLine citations={claimScope.citations} />
+                  )}
                 </div>
                 {finished || chunkFailed ? null : (
                   <StepNav

@@ -1,0 +1,57 @@
+// Learner settings in the `settings` table (D-04): a closed set of keys, each with its own value
+// schema in src/progress/schema.ts. A read parses the stored row with that schema and falls back to
+// the default on anything missing, invalid or unreadable (T-06-07); a write validates first and
+// refuses a value the schema rejects. Neither call throws: a failed store means the default, and the
+// lesson still runs.
+import { settingRowSchema } from "./schema.ts";
+import { getProgressStore, type ProgressStore } from "./store.ts";
+
+/** The keys with a default; the other keys of the table (queue, lastUnit, badges) have their own owners. */
+export interface SettingValues {
+  focus: boolean;
+  captions: boolean;
+  reviewCap: 5 | 10 | 15 | 20 | 25 | 30;
+}
+
+export type SettingKey = keyof SettingValues;
+
+export const SETTING_DEFAULTS: Readonly<SettingValues> = {
+  focus: false,
+  captions: true,
+  reviewCap: 15,
+};
+
+/** The stored value of `key`, or its default. `store` is for tests; the app uses the page store. */
+export async function getSetting<K extends SettingKey>(
+  key: K,
+  store?: ProgressStore,
+): Promise<SettingValues[K]> {
+  try {
+    const target = store ?? (await getProgressStore());
+    const row = await target.settings.get(key);
+    const parsed = settingRowSchema.safeParse(row);
+    if (parsed.success && parsed.data.key === key) {
+      return parsed.data.value as SettingValues[K];
+    }
+  } catch {
+    // An unreadable store is the default, never an error in a lesson.
+  }
+  return SETTING_DEFAULTS[key];
+}
+
+/** Validate then write. Resolves true when the value was stored; false when refused or the write failed. */
+export async function putSetting<K extends SettingKey>(
+  key: K,
+  value: SettingValues[K],
+  store?: ProgressStore,
+): Promise<boolean> {
+  const parsed = settingRowSchema.safeParse({ key, value });
+  if (!parsed.success) return false;
+  try {
+    const target = store ?? (await getProgressStore());
+    await target.settings.put(parsed.data);
+    return true;
+  } catch {
+    return false;
+  }
+}

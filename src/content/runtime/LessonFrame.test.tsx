@@ -173,6 +173,49 @@ describe("lesson title size", () => {
   });
 });
 
+describe("focus mode: the first render", () => {
+  const LESSON_ID = "fx-a-goal-in-ten-actions";
+
+  async function renderFocus(focus: boolean): Promise<string> {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/learn/:lessonId",
+          loader: () => ({ saved: null, focus }),
+          Component: LessonPage,
+        },
+      ],
+      { initialEntries: [`/learn/${LESSON_ID}`] },
+    );
+    const end = Date.now() + 10_000;
+    while (!router.state.initialized) {
+      if (Date.now() > end) throw new Error("router did not settle");
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    const { prelude } = await prerenderToNodeStream(<RouterProvider router={router} />);
+    let html = "";
+    for await (const chunk of prelude) html += chunk.toString();
+    return html;
+  }
+
+  it("paints the stored mode on the first render: no step rail, no lesson time, switch checked", async () => {
+    const on = await renderFocus(true);
+    expect(on).toContain('data-focus="on"');
+    expect(on).not.toContain("data-lesson-time");
+    expect(on).toMatch(/role="switch"[^>]*aria-checked="true"/);
+    // The rail cell stays in the grid (so the pitch does not move) but holds nothing.
+    expect(on).toMatch(/data-region="rail"[^>]*><\/div>/);
+  });
+
+  it("paints the full lesson when the mode is off", async () => {
+    const off = await renderFocus(false);
+    expect(off).toContain('data-focus="off"');
+    expect(off).toContain("data-lesson-time");
+    expect(off).toMatch(/role="switch"[^>]*aria-checked="false"/);
+    expect(off).not.toMatch(/data-region="rail"[^>]*><\/div>/);
+  });
+});
+
 describe("resume: the saved screen", () => {
   const LESSON_ID = "fx-a-goal-in-ten-actions";
   const lesson = findLesson(LESSON_ID);
