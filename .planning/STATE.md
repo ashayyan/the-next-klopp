@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-09-PLAN.md
-last_updated: "2026-11-29T12:04:50.879Z"
+stopped_at: Completed 06-10-PLAN.md
+last_updated: "2026-11-29T12:31:57.087Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: ab4340bfcfbf0f05f24b0312f37df36ba5c33f62
+state_head: 94af2230fb53b7643184cfdf270f638102b5199e
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 87
+  completed_plans: 88
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 10 of 17
+Plan: 11 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -137,6 +137,7 @@ Progress: [██████░░░░] 63%
 | Phase 06 P04 | 50min | 3 tasks | 27 files |
 | Phase 6 P08 | 70min | 3 tasks | 20 files |
 | Phase 06 P09 | 85min | 3 tasks | 22 files |
+| Phase 06 P10 | 70min | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -285,6 +286,9 @@ Recent decisions affecting current work:
 - [Phase 06]: arrange-shape start positions must be unsolved in the main and the text version (validator checks both)
 - [Phase 06]: arrange-shape tap then tap keeps the disc picked up after a placing tap; checking clears the pick
 - [Phase 06]: arrange-shape callout words sit in the feedback panel list, numbers only on the pitch
+- [Phase 06]: 06-10: dayKey reads wall-clock hours (before 04:00 local is the day before), so a daylight-saving change cannot move the learner-day boundary
+- [Phase 06]: 06-10: a lock-in answer makes a card only when none exists; replays record an attempt only. The complete-view line names the cards made this visit, else the reminder
+- [Phase 06]: 06-10: saveLessonProgress reads and writes in one transaction so a late checkpoint cannot erase finishedAt
 
 ### Pending Todos
 
@@ -315,6 +319,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T12:04:50.216Z
-Stopped at: Completed 06-09-PLAN.md
+Last session: 2026-11-29T12:31:56.406Z
+Stopped at: Completed 06-10-PLAN.md
 Resume file: None
