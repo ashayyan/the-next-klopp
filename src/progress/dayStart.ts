@@ -11,7 +11,8 @@
 import { lessons as buildLessons } from "../content/lessons.ts";
 import { now as clockNow } from "./clock.ts";
 import { dayKey } from "./days.ts";
-import { type BuildLesson, dueToday, inBuild, MAX_QUEUE, spreadOverflow } from "./queue.ts";
+import { type BuildLesson, dueToday, inBuild } from "./dueCards.ts";
+import { MAX_QUEUE, spreadOverflow } from "./overflow.ts";
 import { readQueue, SETTING_DEFAULTS } from "./settings.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
 
