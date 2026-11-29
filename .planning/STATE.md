@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-11-PLAN.md
-last_updated: "2026-11-29T12:46:44.595Z"
+stopped_at: Completed 06-12-PLAN.md
+last_updated: "2026-11-29T13:02:11.293Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 69a1dd47bf62b6deb3827eae614599e5e3292a07
+state_head: 4e26b7a17fd8b81b4ae560e9d834836845d2a81a
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 89
+  completed_plans: 90
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 12 of 17
+Plan: 13 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -139,6 +139,7 @@ Progress: [██████░░░░] 63%
 | Phase 06 P09 | 85min | 3 tasks | 22 files |
 | Phase 06 P10 | 70min | 3 tasks | 21 files |
 | Phase 6 P11 | 40 min | 3 tasks | 23 files |
+| Phase 6 P12 | 55min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -292,6 +293,8 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-10: saveLessonProgress reads and writes in one transaction so a late checkpoint cannot erase finishedAt
 - [Phase 6]: 06-11: a context-scene caption names the latest visible event, never the hidden decision; the live region speaks only after step, a rested scrub or pause
 - [Phase 6]: 06-11: the validator reads scene files (RuleContext.scenes) to bound phase fromEvent and the 20-word caption limit
+- [Phase 6]: 06-12: the day's review queue is snapshotted once per learner day in the queue setting; an empty queue is not stored; no exported queue function returns a left-over count
+- [Phase 6]: 06-12: inside a Dexie transaction read the store with a synchronous helper; a nested async helper around a read ends the transaction early
 
 ### Pending Todos
 
@@ -322,6 +325,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T12:46:43.914Z
-Stopped at: Completed 06-11-PLAN.md
+Last session: 2026-11-29T13:02:10.612Z
+Stopped at: Completed 06-12-PLAN.md
 Resume file: None
