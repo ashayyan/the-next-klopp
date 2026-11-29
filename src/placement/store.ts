@@ -14,6 +14,7 @@ import {
 import { getProgressStore, type ProgressStore } from "../progress/store.ts";
 import { recordStudyUnit, wholeMs } from "../progress/studyDays.ts";
 import { type Cell, cellOf } from "./classify.ts";
+import { type PfsaSelection, SKIPPED_ANSWER, toAnswer } from "./pfsa.ts";
 import {
   applyAnswer,
   emptyPlacement,
@@ -255,4 +256,26 @@ export function setOverride(
 /** "Use my answers instead": the derived state shows again. Clearing a concept with no override changes nothing. */
 export function clearOverride(concept: string, store?: ProgressStore): Promise<{ ok: boolean }> {
   return changeValue((value) => withoutOverride(value, concept), store);
+}
+
+/** The result of saving the PFSA answer: stored, refused for an empty selection, or the write failed. */
+export type SavePfsaResult = { ok: true } | { ok: false; reason: "empty" | "write" };
+
+/**
+ * Store the PFSA answer (D-26) in `placement.pfsa`, its one home. A selection with nothing ticked is
+ * refused (`reason: "empty"`) and nothing is written; a refused write keeps the old row. Never throws.
+ */
+export async function savePfsa(
+  selection: PfsaSelection,
+  store?: ProgressStore,
+): Promise<SavePfsaResult> {
+  const answer = toAnswer(selection);
+  if (answer === null) return { ok: false, reason: "empty" };
+  const { ok } = await changeValue((value) => ({ ...value, pfsa: answer }), store);
+  return ok ? { ok: true } : { ok: false, reason: "write" };
+}
+
+/** "Skip this question": stored as asked and skipped, so the card never shows again. Never throws. */
+export function skipPfsa(store?: ProgressStore): Promise<{ ok: boolean }> {
+  return changeValue((value) => ({ ...value, pfsa: SKIPPED_ANSWER }), store);
 }

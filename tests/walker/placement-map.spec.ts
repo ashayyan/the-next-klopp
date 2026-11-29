@@ -147,6 +147,11 @@ test.describe("placement: pitch items, finishing and the map", () => {
       "Part 1 done. Your map now includes it.",
     );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your starting-point map");
+    // 07-08: the first time the map appears the PFSA card is showing, so "Save answer" is the one
+    // primary and "Start part 2" is a quiet button; skipping the card makes it the primary (07-08 spec).
+    await expect(page.locator(PRIMARY)).toHaveCount(1);
+    await expect(page.locator(PRIMARY)).toHaveText("Save answer");
+    await page.getByRole("button", { name: "Skip this question" }).click();
     await expect(page.locator(PRIMARY)).toHaveCount(1);
     await expect(page.locator(PRIMARY)).toHaveText("Start part 2: Space and phases");
     await expect(page.locator('[data-concept="pitch-dimensions"]')).toHaveAttribute(
@@ -336,5 +341,222 @@ test.describe("placement map: concept popover and overrides", () => {
     await d.press("Enter");
     await expect(row).toHaveText("Formation notationNew");
     await expect(row).toBeFocused();
+  });
+});
+
+const CARD = "[data-pfsa-card]";
+const PFSA_LINE = "[data-pfsa-answer]";
+const QUESTION = "Have you started any PFSA course beyond Level 1?";
+
+/** The stored PFSA answer of the placement row, or undefined. */
+async function storedPfsa(page: Page): Promise<unknown> {
+  const row = (await rows<{ key: string; value: { pfsa?: unknown } }>(page, "settings")).find(
+    (r) => r.key === "placement",
+  );
+  return row?.value.pfsa;
+}
+
+const box = (page: Page, name: string) => page.getByRole("checkbox", { name, exact: true });
+
+const TWO_LINES = [
+  "PFSA: Level 2 Opposition Analysis. Performance Analysis starts with a quick check.",
+  "PFSA: Level 2 Data Analysis. Football data starts with a quick check.",
+];
+
+test.describe("placement map: the once-only PFSA card", () => {
+  test("placement map: the card shows after a finished part with Save answer as the one primary and Start part quiet", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, MAP, "placement-one-part");
+    const card = page.locator(CARD);
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("group", { name: QUESTION })).toBeVisible();
+    await expect(card.locator("legend")).toHaveText(QUESTION);
+    await expect(card).toContainText("Course names come from the PFSA public course list.");
+    await expect(card.getByRole("checkbox")).toHaveCount(10);
+    await expect(box(page, "Level 2 Talent Identification")).toBeVisible();
+    await expect(box(page, "None")).toBeVisible();
+    await expect(box(page, "Not sure")).toBeVisible();
+    await expect(page.locator(PRIMARY)).toHaveCount(1);
+    await expect(page.locator(PRIMARY)).toHaveText("Save answer");
+    await expect(
+      page.getByRole("button", { name: "Start part 2: Space and phases" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Skip this question" })).toBeVisible();
+  });
+
+  test("placement map: Save answer with nothing ticked shows the plain line and stores nothing", async ({
+    page,
+  }) => {
+    await open(page, MAP, "placement-one-part");
+    await page.getByRole("button", { name: "Save answer" }).click();
+    await expect(page.locator("[data-pfsa-line]")).toHaveText(
+      "Tick at least one box, or press Skip this question.",
+    );
+    await expect(page.locator(CARD)).toBeVisible();
+    expect(await storedPfsa(page)).toBeUndefined();
+    await box(page, "Level 2 Data Analysis").click();
+    await expect(page.locator("[data-pfsa-line]")).toHaveText("");
+  });
+
+  test("placement map: None and Not sure clear the courses, and a course clears them", async ({
+    page,
+  }) => {
+    await open(page, MAP, "placement-one-part");
+    await box(page, "Level 2 Data Analysis").click();
+    await box(page, "Level 3 Performance Analysis").click();
+    await expect(box(page, "Level 2 Data Analysis")).toBeChecked();
+    await expect(box(page, "Level 3 Performance Analysis")).toBeChecked();
+    await box(page, "None").click();
+    await expect(box(page, "None")).toBeChecked();
+    await expect(box(page, "Level 2 Data Analysis")).not.toBeChecked();
+    await expect(box(page, "Level 3 Performance Analysis")).not.toBeChecked();
+    await box(page, "Not sure").click();
+    await expect(box(page, "Not sure")).toBeChecked();
+    await expect(box(page, "None")).not.toBeChecked();
+    await box(page, "Level 2 Data Analysis").click();
+    await expect(box(page, "Level 2 Data Analysis")).toBeChecked();
+    await expect(box(page, "Not sure")).not.toBeChecked();
+    await expect(box(page, "None")).not.toBeChecked();
+  });
+
+  test("placement map: Save answer stores one answer, shows the toast, removes the card for good and shows one line per matched track", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, MAP, "placement-one-part");
+    await box(page, "Level 2 Opposition Analysis").click();
+    await box(page, "Level 2 Data Analysis").click();
+    await page.getByRole("button", { name: "Save answer" }).click();
+    await expect(page.getByText("Answer saved.")).toBeVisible();
+    await expect(page.locator(CARD)).toHaveCount(0);
+    await expect(page.locator(PFSA_LINE)).toHaveText(TWO_LINES);
+    await expect(page.locator(PRIMARY)).toHaveCount(1);
+    await expect(page.locator(PRIMARY)).toHaveText("Start part 2: Space and phases");
+    expect(await storedPfsa(page)).toEqual({
+      asked: true,
+      courses: ["level-2-opposition-analysis", "level-2-data-analysis"],
+    });
+    await page.reload();
+    await expect(page.locator("[data-lane]").first()).toBeVisible();
+    await expect(page.locator(CARD)).toHaveCount(0);
+    await expect(page.locator(PFSA_LINE)).toHaveCount(2);
+  });
+
+  test("placement map: Skip this question stores a skip, shows no toast and no line, and the card never returns", async ({
+    page,
+  }) => {
+    await open(page, MAP, "placement-one-part");
+    await page.getByRole("button", { name: "Skip this question" }).click();
+    await expect(page.locator(CARD)).toHaveCount(0);
+    await expect(page.getByText("Answer saved.")).toHaveCount(0);
+    await expect(page.locator(PFSA_LINE)).toHaveCount(0);
+    await expect(page.locator(PRIMARY)).toHaveText("Start part 2: Space and phases");
+    expect(await storedPfsa(page)).toEqual({ asked: true, courses: [], skipped: true });
+    await page.reload();
+    await expect(page.locator("[data-lane]").first()).toBeVisible();
+    await expect(page.locator(CARD)).toHaveCount(0);
+  });
+
+  test("placement map: None saves with no line", async ({ page }) => {
+    await open(page, MAP, "placement-one-part");
+    await box(page, "None").click();
+    await page.getByRole("button", { name: "Save answer" }).click();
+    await expect(page.locator(CARD)).toHaveCount(0);
+    await expect(page.locator(PFSA_LINE)).toHaveCount(0);
+    expect(await storedPfsa(page)).toEqual({ asked: true, courses: [], none: true });
+  });
+
+  test("placement map: with every part taken and the question answered, Back to home is the only primary and two concepts say you set this", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, MAP, "placement-all");
+    await expect(page.locator("[data-lane]").first()).toBeVisible();
+    await expect(page.locator(CARD)).toHaveCount(0);
+    await expect(page.locator(PRIMARY)).toHaveCount(1);
+    await expect(page.locator(PRIMARY)).toHaveText("Back to home");
+    await expect(page.locator(PFSA_LINE)).toHaveText(TWO_LINES);
+    await expect(page.locator("[data-concept-row]", { hasText: "(you set this)" })).toHaveCount(2);
+    await expect(page.getByRole("link", { name: "Take part 1 again" })).toBeVisible();
+    for (const row of await page.locator("[data-concept]").allInnerTexts()) {
+      expect(row).not.toMatch(/\d/);
+    }
+    await page.locator('[data-concept="expected-goals"] [data-concept-row]').click();
+    await expect(page.getByRole("button", { name: "Use my answers instead" })).toBeVisible();
+  });
+
+  test("placement map: a retake link from a finished lane starts a new attempt at question 1", async ({
+    page,
+  }) => {
+    await open(page, MAP, "placement-all");
+    await page.getByRole("link", { name: "Take part 1 again" }).click();
+    await expect(page).toHaveURL(/\/start\/placement\/the-game$/);
+    await expect(page.locator("[data-placement-position]")).toHaveText(
+      "Part 1: The game. Question 1 of 6.",
+    );
+  });
+
+  test("placement map: a lane whose part is not taken ends with the Take part link", async ({
+    page,
+  }) => {
+    await open(page, MAP, "placement-one-part");
+    // Every lane whose concepts come from part 2 ends with the link; all of them name part 2.
+    const links = page.getByRole("link", { name: "Take part 2: Space and phases, about 3 min" });
+    await expect(links.first()).toBeVisible();
+    expect(await links.count()).toBeGreaterThanOrEqual(1);
+    await expect(page.getByRole("link", { name: "Take part 1 again" })).toBeVisible();
+  });
+
+  test("placement map: axe passes with the PFSA card open, with a popover open and on the answered map, at 375 and 1440", async ({
+    browser,
+    baseURL,
+  }) => {
+    for (const width of [375, 1440]) {
+      const context = await browser.newContext({
+        baseURL,
+        timezoneId: "Asia/Riyadh",
+        viewport: { width, height: 900 },
+      });
+      const page = await context.newPage();
+      try {
+        await open(page, MAP, "placement-one-part");
+        await expect(page.locator(CARD)).toBeVisible();
+        await expect(page.locator(PRIMARY)).toHaveCount(1);
+        await expectNoAxeViolations(page, `placement map with the PFSA card at ${width}`);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+
+        await page.getByRole("button", { name: "Skip this question" }).click();
+        await expect(page.locator(CARD)).toHaveCount(0);
+        await page.locator(ROW).click();
+        await expect(page.locator(POPOVER)).toBeVisible();
+        await expectNoAxeViolations(page, `placement map with a popover at ${width}`, {
+          overlay: true,
+        });
+        const popoverBox = await page.locator(POPOVER).boundingBox();
+        const rowBox = await page.locator(ROW).boundingBox();
+        expect(popoverBox).toBeTruthy();
+        expect(rowBox).toBeTruthy();
+        if (popoverBox && rowBox) {
+          expect(popoverBox.x).toBeGreaterThanOrEqual(0);
+          expect(popoverBox.x + popoverBox.width).toBeLessThanOrEqual(width);
+          const overlaps =
+            popoverBox.y < rowBox.y + rowBox.height && popoverBox.y + popoverBox.height > rowBox.y;
+          expect(overlaps, "the popover never covers its own row").toBe(false);
+        }
+        await page.keyboard.press("Escape");
+
+        await open(page, MAP, "placement-all");
+        await expect(page.locator(PFSA_LINE)).toHaveCount(2);
+        await expect(page.locator(PRIMARY)).toHaveCount(1);
+        await expectNoAxeViolations(page, `placement map answered at ${width}`);
+      } finally {
+        await context.close();
+      }
+    }
   });
 });

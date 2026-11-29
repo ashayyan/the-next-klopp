@@ -16,7 +16,9 @@ import {
   readPlacement,
   rebuildPlacement,
   recordPlacementAnswer,
+  savePfsa,
   setOverride,
+  skipPfsa,
   writePlacement,
 } from "./store.ts";
 
@@ -293,5 +295,49 @@ describe("setOverride and clearOverride (D-21)", () => {
     const broken = { ...store, transaction: () => Promise.reject(new Error("x")) };
     expect(await setOverride("half-spaces", "known", broken as never)).toEqual({ ok: false });
     expect(await clearOverride("half-spaces", broken as never)).toEqual({ ok: false });
+  });
+});
+
+describe("savePfsa and skipPfsa (D-26)", () => {
+  const ticked = { courses: ["level-2-data-analysis"], none: false, unsure: false };
+
+  it("stores the answer in placement.pfsa and nowhere else", async () => {
+    const store = await testStore();
+    await recordPlacementAnswer(answer(1), store);
+    expect(await savePfsa(ticked, store)).toEqual({ ok: true });
+    const value = await readPlacement(store);
+    expect(value.pfsa).toEqual({ asked: true, courses: ["level-2-data-analysis"] });
+    expect(value.latest.q1).toBeDefined();
+    expect(await store.settings.count()).toBe(2);
+  });
+
+  it("None and Not sure are stored as such, with no course", async () => {
+    const store = await testStore();
+    await savePfsa({ courses: [], none: true, unsure: false }, store);
+    expect((await readPlacement(store)).pfsa).toEqual({ asked: true, courses: [], none: true });
+    await savePfsa({ courses: [], none: false, unsure: true }, store);
+    expect((await readPlacement(store)).pfsa).toEqual({ asked: true, courses: [], unsure: true });
+  });
+
+  it("an empty selection stores nothing", async () => {
+    const store = await testStore();
+    expect(await savePfsa({ courses: [], none: false, unsure: false }, store)).toEqual({
+      ok: false,
+      reason: "empty",
+    });
+    expect(await store.settings.get("placement")).toBeUndefined();
+  });
+
+  it("skip stores asked and skipped", async () => {
+    const store = await testStore();
+    expect(await skipPfsa(store)).toEqual({ ok: true });
+    expect((await readPlacement(store)).pfsa).toEqual({ asked: true, courses: [], skipped: true });
+  });
+
+  it("a refused write reports reason write and never throws", async () => {
+    const store = await testStore();
+    const broken = { ...store, transaction: () => Promise.reject(new Error("x")) };
+    expect(await savePfsa(ticked, broken as never)).toEqual({ ok: false, reason: "write" });
+    expect(await skipPfsa(broken as never)).toEqual({ ok: false });
   });
 });

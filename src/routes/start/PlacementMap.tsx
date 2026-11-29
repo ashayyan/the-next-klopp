@@ -5,8 +5,9 @@
 // no count per state (D-21). A map reached with no finished part says so and offers part 1.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { TRACKS } from "../../content/tracks.ts";
 import { answerLines } from "../../placement/answers.ts";
-import { conceptOf, ITEMS, PARTS, type StartConcept } from "../../placement/content.ts";
+import { conceptOf, ITEMS, PARTS, PFSA, type StartConcept } from "../../placement/content.ts";
 import {
   BACK_TO_HOME,
   conceptAnnouncement,
@@ -24,6 +25,7 @@ import {
   takePart,
   takePartAgain,
 } from "../../placement/copy.ts";
+import { lines as pfsaLines } from "../../placement/pfsa.ts";
 import { conceptStates, finishedOnce, type PartId } from "../../placement/state.ts";
 import { clearOverride, readPlacement, setOverride } from "../../placement/store.ts";
 import type { PlacementValue } from "../../progress/schema.ts";
@@ -34,6 +36,7 @@ import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_MAIN } from "../tracks/layout.tsx";
 import { ConceptRow } from "./ConceptRow.tsx";
+import { PfsaCard } from "./PfsaCard.tsx";
 import { StateMark } from "./StateMark.tsx";
 
 const INTRO_PATH = "/start/placement";
@@ -105,6 +108,18 @@ export default function PlacementMap() {
       ? partDone(doneNumber)
       : "";
 
+  // The PFSA card shows once, after a part is finished and until it is answered or skipped (D-26).
+  const showCard = value !== null && anyDone && PFSA !== null && value.pfsa === undefined;
+  const matched =
+    value === null || PFSA === null
+      ? []
+      : pfsaLines(value.pfsa, PFSA.courses, (id) => TRACKS.find((track) => track.id === id)?.title);
+  const afterCard = async () => {
+    setValue(await readPlacement());
+    h1.current?.focus({ preventScroll: true });
+  };
+  const next = showCard ? "quiet" : "primary";
+
   const goPart = (id: string) => navigate(`${INTRO_PATH}/${id}`);
 
   /** Save the learner's override at once, then read the row back so the map shows what is stored. */
@@ -139,6 +154,15 @@ export default function PlacementMap() {
               {OVERRIDE_ERROR}
             </p>
           ) : null}
+
+          {showCard && PFSA ? (
+            <PfsaCard courses={PFSA.courses} source={PFSA.source} onDone={afterCard} />
+          ) : null}
+          {matched.map((line) => (
+            <p key={line} data-pfsa-answer="" className="mt-2 text-ink-muted text-label">
+              {line}
+            </p>
+          ))}
 
           {value === null ? (
             <p role="status" className="mt-6 text-body">
@@ -221,8 +245,8 @@ export default function PlacementMap() {
               <div className="mt-6">
                 {nextIndex >= 0 ? (
                   <Button
-                    variant="primary"
-                    data-primary=""
+                    variant={next}
+                    data-primary={showCard ? undefined : ""}
                     onClick={() => PARTS[nextIndex] && goPart(PARTS[nextIndex].id)}
                     className="w-full min-[480px]:w-auto"
                   >
@@ -230,8 +254,8 @@ export default function PlacementMap() {
                   </Button>
                 ) : (
                   <Button
-                    variant="primary"
-                    data-primary=""
+                    variant={next}
+                    data-primary={showCard ? undefined : ""}
                     onClick={() => navigate("/")}
                     className="w-full min-[480px]:w-auto"
                   >

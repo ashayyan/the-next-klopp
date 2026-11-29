@@ -99,6 +99,18 @@ export const youMarkedPitch = (sure: boolean): string =>
 export const conceptAnnouncement = (concept: string, word: string): string =>
   `${concept}: ${word}.`;
 
+// ---- PFSA card (07-08, D-26) ------------------------------------------------------------------------
+export const PFSA_QUESTION = "Have you started any PFSA course beyond Level 1?";
+export const PFSA_HELPER = "Course names come from the PFSA public course list.";
+export const PFSA_NONE = "None";
+export const PFSA_NOT_SURE = "Not sure";
+export const PFSA_SAVE = "Save answer";
+export const PFSA_SKIP = "Skip this question";
+export const PFSA_SAVED = "Answer saved.";
+export const PFSA_EMPTY = "Tick at least one box, or press Skip this question.";
+export const PFSA_SAVE_ERROR =
+  "This answer couldn’t be saved. Your ticks are still on screen; try again.";
+
 /** The words of a state, as the legend and every row show them. */
 export const STATE_WORD: Readonly<Record<ConceptState, string>> = {
   known: "Known",
