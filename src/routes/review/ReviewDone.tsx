@@ -5,6 +5,8 @@
 import type { RefObject } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "../../ui/Button.tsx";
+import { Link } from "../../ui/Link.tsx";
+import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 import { SHELL_H1 } from "../tracks/layout.tsx";
 
 export type ReviewEnd = "done" | "stopped" | "empty";
@@ -19,6 +21,9 @@ export const DONE_HEADING = "Done for today";
 export const EMPTY_HEADING = "No reviews today";
 export const EMPTY_BODY = "Cards come back on the day they help most, and none is due today.";
 export const BACK_TO_HOME = "Back to home";
+/** The quiet next step under an empty queue: somewhere to go when no card is due (06-UI review fix 3). */
+export const BROWSE_TRACKS = "Browse the tracks";
+export const TRACKS_HREF = "/tracks";
 
 const cards = (count: number): string => (count === 1 ? "1 card" : `${count} cards`);
 
@@ -62,6 +67,17 @@ export function ReviewDone({ end, count, next, headingRef }: ReviewDoneProps) {
           {next ? `Start: ${next.title}` : BACK_TO_HOME}
         </Button>
       </div>
+      {end === "empty" ? (
+        <Link
+          variant="standalone"
+          href={TRACKS_HREF}
+          onClick={inAppClick(navigate, TRACKS_HREF)}
+          data-review-tracks=""
+          className="self-start"
+        >
+          {BROWSE_TRACKS}
+        </Link>
+      ) : null}
     </div>
   );
 }

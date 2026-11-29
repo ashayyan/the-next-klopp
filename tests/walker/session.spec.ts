@@ -147,7 +147,27 @@ test.describe("short session", () => {
       `One short lesson: “${title}”, about 5 min.`,
     );
     await expect(page.locator('main [data-variant="primary"]')).toHaveCount(1);
-    await page.getByRole("button", { name: `Start: ${title}`, exact: true }).click();
+    // The exit comes after the one thing to do, in reading order and on screen (06-UI review fix 3).
+    const start = page.getByRole("button", { name: `Start: ${title}`, exact: true });
+    const exit = page
+      .locator("[data-session-intro]")
+      .getByRole("link", { name: ENOUGH, exact: true });
+    await expect(exit).toBeVisible();
+    const [startBox, exitBox] = await Promise.all([start.boundingBox(), exit.boundingBox()]);
+    if (!startBox || !exitBox) throw new Error("no boxes");
+    expect(exitBox.y, "That’s enough sits below Start").toBeGreaterThanOrEqual(
+      startBox.y + startBox.height,
+    );
+    expect(
+      await page.evaluate(() => {
+        const intro = document.querySelector("[data-session-intro]");
+        const primary = intro?.querySelector("[data-variant=primary]");
+        const link = intro?.querySelector("[data-enough]");
+        if (!primary || !link) return false;
+        return Boolean(primary.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }),
+    ).toBe(true);
+    await start.click();
     await expect(page).toHaveURL(/\/learn\/fx-pitch-answers\?session=short/);
 
     // The status line under the breadcrumb, with the standalone link, in focus mode too.

@@ -195,10 +195,7 @@ export default function SessionPage() {
         <h1 ref={heading} tabIndex={-1} className={SHELL_H1}>
           Short session
         </h1>
-        <div className="mt-6 flex items-center justify-end gap-4">
-          <EnoughLink />
-        </div>
-        <div data-session-intro="" className="mt-2 flex flex-col gap-4">
+        <div data-session-intro="" className="mt-6 flex flex-col gap-4">
           <p className="max-w-[65ch] break-words text-body">
             {`One short lesson: “${data.title}”, about ${data.minutes} min.`}
           </p>
@@ -210,6 +207,10 @@ export default function SessionPage() {
             >
               {`Start: ${data.title}`}
             </Button>
+          </div>
+          {/* Below the one thing to do, so the exit is not read before the task (06-UI review fix 3). */}
+          <div data-session-exit="" className="self-start">
+            <EnoughLink />
           </div>
         </div>
       </>

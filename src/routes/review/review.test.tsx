@@ -4,7 +4,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
-import { BACK_TO_HOME, EMPTY_BODY, endCopy, ReviewDone } from "./ReviewDone.tsx";
+import {
+  BACK_TO_HOME,
+  BROWSE_TRACKS,
+  EMPTY_BODY,
+  endCopy,
+  ReviewDone,
+  TRACKS_HREF,
+} from "./ReviewDone.tsx";
 import { limitOf } from "./ReviewPage.tsx";
 
 describe("endCopy", () => {
@@ -55,6 +62,42 @@ describe("ReviewDone", () => {
     expect(home).toContain(BACK_TO_HOME);
     expect(render({ id: "what-is-football", title: "What is football?" })).toContain(
       "Start: What is football?",
+    );
+  });
+});
+
+describe("ReviewDone, nothing due", () => {
+  const render = (end: "empty" | "done", next: { id: string; title: string } | null) =>
+    renderToStaticMarkup(
+      <MemoryRouter>
+        <ReviewDone end={end} count={0} next={next} headingRef={{ current: null }} />
+      </MemoryRouter>,
+    );
+
+  it("gives an empty queue a next step beyond Back to home: a link to the tracks", () => {
+    const html = render("empty", null);
+    expect(html).toContain(BACK_TO_HOME);
+    expect(html).toContain("data-review-tracks");
+    expect(html).toContain(BROWSE_TRACKS);
+    expect(html).toContain(`href="${TRACKS_HREF}"`);
+    // Still one h1 and one primary.
+    expect(html.split("<h1").length - 1).toBe(1);
+    expect(html.split('data-variant="primary"').length - 1).toBe(1);
+  });
+
+  it("keeps the next lesson as the one primary, with the tracks link beside it", () => {
+    const html = render("empty", { id: "what-is-football", title: "What is football?" });
+    expect(html).toContain("Start: What is football?");
+    expect(html).toContain(BROWSE_TRACKS);
+  });
+
+  it("adds no link to a finished or stopped session", () => {
+    expect(render("done", null)).not.toContain("data-review-tracks");
+  });
+
+  it("uses no streak, overdue or left-over wording (D-40)", () => {
+    expect(`${BROWSE_TRACKS} ${EMPTY_BODY}`).not.toMatch(
+      /streak|overdue|missed|behind|backlog|catch up|in a row|left|haven/i,
     );
   });
 });

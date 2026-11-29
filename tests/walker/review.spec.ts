@@ -217,6 +217,9 @@ test.describe("review", () => {
     );
     await expect(page.locator('main [data-variant="primary"]')).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Back to home" })).toBeVisible();
+    // A next step beyond home: the tracks (06-UI review fix 3).
+    const tracks = page.getByRole("link", { name: "Browse the tracks", exact: true });
+    await expect(tracks).toHaveAttribute("href", "/tracks");
     expect(await pageNumbers(page)).toEqual([]);
     await page.getByRole("button", { name: "Back to home" }).click();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/");
