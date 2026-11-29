@@ -178,3 +178,19 @@ describe("the legend swatch shows the disc text the scene draws (DESIGN.md secti
     expect(sampleDiscText(boardScene, "pass")).toBeUndefined();
   });
 });
+
+describe("team labels are never redundant", () => {
+  it("drops the team suffix when the team is only called Team A or Team B", () => {
+    const generic = load({
+      ...structuredClone(board),
+      teams: board.teams.map((t) => ({ ...t, name: t.side === "a" ? "Team A" : "Team B" })),
+    });
+    const markup = renderToStaticMarkup(<Legend scene={generic} density={false} />);
+    expect(markup).toContain(">Team A player<");
+    expect(markup).toContain(">Team B player<");
+    expect(markup).not.toContain("Team A player — Team A");
+    expect(markup).not.toContain("Team B player — Team B");
+    // The goalkeeper label still says whose keeper it is.
+    expect(markup).toContain("Goalkeeper — Team A");
+  });
+});

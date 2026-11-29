@@ -24,8 +24,12 @@ function labelFor(entry: GlyphEntry, scene: Scene | null): string {
   if (!entry.label.includes("{team}")) return entry.label;
   const side = entry.id.endsWith("-b") ? "b" : "a";
   const team = scene?.teams.find((t) => t.side === side);
-  // Without a team name the dash and the placeholder go, so no brace ever reaches the screen.
-  return team ? entry.label.replace("{team}", team.name) : entry.label.replace(" — {team}", "");
+  // Without a team name the dash and the placeholder go, so no brace ever reaches the screen. A team
+  // with only the generic name ("Team A") drops the suffix too: "Team A player", not
+  // "Team A player — Team A".
+  const bare = entry.label.replace(" — {team}", "");
+  if (!team || bare.includes(team.name)) return bare;
+  return entry.label.replace("{team}", team.name);
 }
 
 /** The registry description with the disc text the scene actually shows (DESIGN.md section 4). */
