@@ -7,20 +7,26 @@
 
 /** Hours after midnight at which a new learner day starts. */
 export const DAY_ROLLOVER_HOURS = 4;
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The learner day of an instant: its local date, taken `DAY_ROLLOVER_HOURS` earlier. */
+/**
+ * The learner day of an instant: its local date, or the day before while the local clock reads
+ * before 04:00. Wall-clock hours are read, not subtracted from the instant, so a daylight-saving
+ * change cannot move the boundary.
+ */
 export function dayKey(at: Date, timeZone?: string): string {
-  const shifted = new Date(at.getTime() - DAY_ROLLOVER_HOURS * HOUR_MS);
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(shifted);
-  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(at);
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? "0");
+  const local = Date.UTC(part("year"), part("month") - 1, part("day"));
+  const date = new Date(part("hour") < DAY_ROLLOVER_HOURS ? local - DAY_MS : local);
+  return date.toISOString().slice(0, 10);
 }
 
 /** Noon UTC of a learner-day key: the only kind of date the scheduler is given. */
