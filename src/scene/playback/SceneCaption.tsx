@@ -58,6 +58,22 @@ function CaptionLive({ store, scene, phases }: SceneCaptionProps) {
   );
 }
 
+const CAPTION_CLASS = "m-0 max-w-[65ch] text-ink text-label";
+
+/**
+ * A caption line that is not tied to a playing clock: a paused context scene or the gap line of a
+ * checked pitch answer. It has no live region of its own, because the feedback panel already speaks
+ * those words. Renders nothing for `null`.
+ */
+export function CaptionLine({ text }: { text: string | null }) {
+  if (text === null) return null;
+  return (
+    <p data-caption="" className={CAPTION_CLASS}>
+      {text}
+    </p>
+  );
+}
+
 export function SceneCaption({ store, scene, phases }: SceneCaptionProps) {
   // An integer: React re-renders this only when an event passes.
   const index = useStore(store, (s) => eventIndexAt(scene, s.t));
@@ -67,7 +83,7 @@ export function SceneCaption({ store, scene, phases }: SceneCaptionProps) {
         data-caption=""
         data-caption-index={index}
         // Room for the two lines of 375 px, one line from 768 px up, so the legend does not jump.
-        className="m-0 min-h-[2lh] max-w-[65ch] text-ink text-label md:min-h-[1lh]"
+        className={`${CAPTION_CLASS} min-h-[2lh] md:min-h-[1lh]`}
       >
         {captionText(scene, index, phases)}
       </p>

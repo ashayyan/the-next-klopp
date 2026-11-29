@@ -190,6 +190,23 @@ function readLocalManifests(root: string, datasets: readonly string[]): Record<s
   return out;
 }
 
+/** The scene files (`scene-*.json`) of the data refs the lessons list, keyed by ref; unreadable ones are left out. */
+function readScenes(root: string, lessons: readonly LessonInput[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const lesson of lessons) {
+    const refs = [
+      ...(lesson.spec?.dataRefs ?? []),
+      ...(lesson.spec?.steps.flatMap((step) => step.dataRefs) ?? []),
+    ];
+    for (const ref of refs) {
+      if (Object.hasOwn(out, ref) || !/\/scene-[A-Za-z0-9._-]+\.json$/.test(ref)) continue;
+      const scene = readJson(root, `public/data/${ref}`);
+      if (scene !== null) out[ref] = scene;
+    }
+  }
+  return out;
+}
+
 /** The shared inputs, with `lessons` left empty (tests swap in their own lessons). */
 export function loadSharedInputs(root: string): RuleContext {
   const deny = DenyManifestSchema.safeParse(readJson(root, "deploy/deny-manifest.json"));
@@ -220,6 +237,7 @@ export function loadContext(root: string): RuleContext {
   return {
     ...loadSharedInputs(root),
     lessons,
+    scenes: readScenes(root, lessons),
     verification: loadVerifications(
       root,
       lessons.map((l) => l.dir),

@@ -99,6 +99,11 @@ export interface RuleContext {
    * `<dataset>/<version>` (data/<dataset>/<version>/manifest.json, git-ignored, never shipped).
    */
   localManifests: Record<string, unknown>;
+  /**
+   * Parsed scene files of the data refs the lessons list (`scene-*.json`), keyed by ref, so a rule can
+   * check phases against the real events. Absent or missing key: nothing to check against.
+   */
+  scenes?: Record<string, unknown>;
   /** verification.json per lesson folder (`LessonInput.dir`); `null` or no key when the folder has none. */
   verification: Map<string, VerificationFile | null>;
   /** content/whats-new.json, or `null` when absent. */

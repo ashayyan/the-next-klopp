@@ -11,6 +11,7 @@ import { gradeTap } from "./grade.ts";
 import TapPitch, {
   answerGlyphsOnScreen,
   attackLine,
+  boardCaption,
   CENTRE_SPOT,
   driverOf,
   feedbackLines,
@@ -163,6 +164,33 @@ describe("the board once checked", () => {
 
   it("never draws a highlight glyph beside the learner's ring", () => {
     expect(board(wrong, item)).not.toContain('data-glyph="highlight"');
+  });
+});
+
+describe("the caption under the board (06-11)", () => {
+  const wrong = checkedState({ x: 86, y: 34 }, item);
+  const right = checkedState({ x: 94, y: 34.5 }, item);
+  const empty = { answerState: "empty" as const, tap: null, result: null, error: false };
+
+  it("is the gap line once checked, which is the line the feedback panel holds", () => {
+    expect(boardCaption(item, right, null)).toBe("Within 3 m of the spot.");
+    expect(boardCaption(item, wrong, null)).toBe(
+      feedbackLines(item, gradeTap(item, { x: 86, y: 34 })).gap,
+    );
+  });
+
+  it("is nothing for a plain pitch before checking, since nothing moves", () => {
+    expect(boardCaption(item, empty, null)).toBeNull();
+  });
+
+  it("renders as one data-caption line under the board, and not at all when there is nothing to say", () => {
+    const html = renderToStaticMarkup(<TapBoard item={item} state={right} handle={undefined} />);
+    expect(html).toContain('data-caption=""');
+    expect(html).toContain("Within 3 m of the spot.");
+    // Before checking, a plain pitch has no caption line.
+    expect(renderToStaticMarkup(<TapBoard item={item} state={empty} />)).not.toContain(
+      "data-caption",
+    );
   });
 });
 

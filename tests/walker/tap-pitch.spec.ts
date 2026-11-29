@@ -168,3 +168,22 @@ test.describe("tap-pitch on a vertical pitch", () => {
     await expectNoAxeViolations(page, "tap-pitch on a vertical pitch");
   });
 });
+
+test.describe("fx-pitch-answers caption (06-11)", () => {
+  test("the paused predict scene names its phase, the checked answer the gap", async ({ page }) => {
+    await page.goto(PREDICT);
+    const root = page.locator(ROOT);
+    await root.waitFor();
+    const caption = root.locator("[data-tap-board] [data-caption]");
+    // Event 5 is the last the learner can see: "{phase name}: {sentence}", never the hidden pass.
+    await expect(caption).toHaveText(/^Progression: Eliaquim Mangala passes to Kevin De Bruyne$/);
+    await expect(caption).not.toContainText("Sané");
+    await page.locator("[data-answer-handle]").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.getByRole("button", { name: "Check answer", exact: true }).click();
+    await expect(root).toHaveAttribute("data-answer-state", "checked");
+    // The caption now is the gap line, the same words as the feedback panel's.
+    const gap = (await root.locator("[data-tap-gap]").textContent()) ?? "";
+    await expect(caption).toHaveText(gap);
+  });
+});

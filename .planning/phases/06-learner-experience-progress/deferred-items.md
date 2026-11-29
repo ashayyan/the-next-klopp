@@ -14,3 +14,7 @@
 - The optional `scene`, `atEvent` and `phases` fields of an `arrange-shape` item parse (item schema) but `ArrangeShape` does not draw a context scene (opponents, ball) or a phase caption yet; `fx-pitch-answers` uses none. The caption line under the checked pitch is 06-11's; a context scene for `arrange-shape` can reuse `useContextFrame` and `contextFrame` from tap-pitch when an item needs it.
 - The 06-05 glossary flake (`aria-hidden-focus`, Base UI focus guards) showed again in 2 of 4 isolated runs of `tests/walker/glossary.spec.ts` and 0 of 1 full `npm run e2e` run. Still not touched.
   **RESOLVED** with the 06-08 entry above (same flake, same fix).
+
+## From 06-11
+
+- **RESOLVED** (the caption half of the 06-09 entry on `scene`, `atEvent` and `phases`): `tap-pitch` now draws a caption under the pitch from `phases` and `atEvent` (the phase and the latest visible event of the paused context scene; the gap line once checked), `scene-playback` takes `phases`, and `arrange-shape` shows its count line as the caption once checked. Still open: `ArrangeShape` does not draw a context scene for an item with `scene` and `atEvent` (opponents, ball), so it has no phase caption before checking. `fx-pitch-answers` uses none. A later plan can reuse `useContextFrame`, `contextFrame` and `boardCaption`.

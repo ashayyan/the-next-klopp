@@ -9,6 +9,7 @@
 // The text version is ArrangeShapeFallback.tsx, which shares the board, the panel and the task hook.
 import { type Ref, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
+import { useLessonFrame } from "../../content/runtime/context.ts";
 import {
   AnswerKeyGlyph,
   AnswerYoursGlyph,
@@ -23,6 +24,7 @@ import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Pitch, usePitch } from "../../pitch/Pitch.tsx";
 import { autoOrientation, type Orientation, type Pt } from "../../pitch/view.ts";
+import { CaptionLine } from "../../scene/playback/SceneCaption.tsx";
 import type { Scene, SceneEntity } from "../../scene/schema.ts";
 import type { ArrangeShapeItem } from "../../schemas/lesson.ts";
 import { Button } from "../../ui/Button.tsx";
@@ -331,6 +333,9 @@ export function ShapeBoard({
   const orientation = autoOrientation(width);
   useEffect(() => onOrientation?.(orientation), [orientation, onOrientation]);
   const live = Boolean(draggable) && result === null;
+  // The Captions setting (D-43); on outside a lesson frame. The board moves nothing by itself, so
+  // its caption is the count line once checked (the panel below speaks it, this line does not).
+  const captions = useLessonFrame()?.captions ?? true;
   return (
     <div ref={stageRef} data-shape-board="" className="flex min-w-0 flex-col gap-2">
       <Pitch
@@ -357,6 +362,7 @@ export function ShapeBoard({
         ) : null}
         {result ? <RevealLayer result={result} /> : null}
       </Pitch>
+      {captions ? <CaptionLine text={result ? countLine(result) : null} /> : null}
     </div>
   );
 }

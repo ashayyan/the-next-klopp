@@ -8,6 +8,7 @@
 import { type Ref, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDataRef } from "../../content/data.ts";
 import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
+import { useLessonFrame } from "../../content/runtime/context.ts";
 import {
   AnswerKeyGlyph,
   AnswerKeyZone,
@@ -21,6 +22,8 @@ import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Pitch, usePitch } from "../../pitch/Pitch.tsx";
 import { useDraggableEntity } from "../../pitch/useDraggableEntity.ts";
 import { autoOrientation, type Orientation, type Pt } from "../../pitch/view.ts";
+import { contextCaption } from "../../scene/playback/caption.ts";
+import { CaptionLine } from "../../scene/playback/SceneCaption.tsx";
 import { parseScene } from "../../scene/validate.ts";
 import type { TapPitchItem } from "../../schemas/lesson.ts";
 import { Button } from "../../ui/Button.tsx";
@@ -315,6 +318,8 @@ export function TapBoard({
   const checked = state.answerState === "checked";
   const spot = POINT_ANSWER(item);
   const scene = context?.scene ?? null;
+  // The Captions setting (D-43); on outside a lesson frame.
+  const captions = useLessonFrame()?.captions ?? true;
   return (
     <div
       ref={stageRef}
@@ -347,8 +352,23 @@ export function TapBoard({
         {handle && !checked ? <AnswerHandle tap={state.tap} {...handle} /> : null}
       </Pitch>
       {scene ? <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p> : null}
+      {captions ? <CaptionLine text={boardCaption(item, state, context)} /> : null}
     </div>
   );
+}
+
+/**
+ * The caption under the pitch (D-45), a function of the same driver value as the screen: before
+ * checking, the phase and the latest event of a paused context scene (none for a plain pitch, since
+ * nothing moves); after checking, the gap line.
+ */
+export function boardCaption(
+  item: TapPitchItem,
+  state: TaskState,
+  context: ContextFrame | null,
+): string | null {
+  if (state.answerState === "checked" && state.result) return describeGap(state.result, item);
+  return context ? contextCaption(context.scene, context.t, item.phases) : null;
 }
 
 /** The feedback panel (Surface panel): the verdict with icon and words, the gap, the explanation. */

@@ -1,6 +1,7 @@
 // The interaction rules beyond the fixture folders: every quiz word limit of 05-UI-SPEC
 // "Typography" (question 25, option 12, explanation 30 words; 2-4 options) and the order-sequence
 // item limits (3-6 items, 10 words each), plus a clean pass for the real fixture lesson.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type {
@@ -231,5 +232,57 @@ describe("tap-pitch steps (06-08)", () => {
     const lines = tapIssues("q-spot", [...choices, long]).filter((l) => l.includes("26 words"));
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("interaction-props");
+  });
+});
+
+describe("scene phases and captions (06-11)", () => {
+  const SCENE_REF = "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json";
+  const sceneFile = JSON.parse(readFileSync(join(ROOT, "public", "data", SCENE_REF), "utf8"));
+  const phase = (fromEvent: number, name: string) => ({
+    fromEvent,
+    name,
+    nickname: "Phase",
+    text: "A phase of play.",
+  });
+
+  /** The real goal fixture with its see step given `phases`, and the scene file loaded. */
+  function playbackIssues(phases: ReturnType<typeof phase>[]): string[] {
+    const lesson = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true);
+    const spec = lesson.spec as LessonSpec;
+    const steps = spec.steps.map((s) =>
+      s.interaction?.id === "scene-playback"
+        ? { ...s, interaction: { id: "scene-playback", props: { scene: SCENE_REF, phases } } }
+        : s,
+    );
+    const ctx = {
+      ...loadSharedInputs(ROOT),
+      lessons: [{ ...lesson, spec: { ...spec, steps } }],
+      scenes: { [SCENE_REF]: sceneFile },
+    };
+    return runRules(ctx, interactionsRules).map((i) => `${i.ruleId}: ${i.message}`);
+  }
+
+  it("accepts phases anchored on events the scene has", () => {
+    expect(playbackIssues([phase(0, "Build-up"), phase(6, "Final third")])).toEqual([]);
+  });
+
+  it("reports a phase that starts at an event the scene does not have", () => {
+    const lines = playbackIssues([phase(0, "Build-up"), phase(40, "Final third")]);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("interaction-props");
+    expect(lines[0]).toContain("phase “Final third” starts at event 40");
+  });
+
+  it("reports phases that do not rise by fromEvent", () => {
+    const lines = playbackIssues([phase(4, "Late"), phase(2, "Early")]);
+    expect(lines.join("\n")).toContain("do not rise by fromEvent");
+  });
+
+  it("reports a caption over 20 words, naming it", () => {
+    // 15 one-letter words fit the 30-character name limit; with the 8-word event sentence: 23.
+    const long = "a b c d e f g h i j k l m n o";
+    const lines = playbackIssues([phase(0, long)]);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("the limit is 20");
   });
 });

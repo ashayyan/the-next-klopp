@@ -4,7 +4,14 @@
 // in lesson.json. Erasable TypeScript only.
 import { startsSolved } from "../../../../src/interactions/arrange-shape/grade.ts";
 import { firstIssue } from "../../../../src/interactions/schemas.ts";
-import type { LessonSpec, LessonStep, QuizItem } from "../../../../src/schemas/lesson.ts";
+import { CAPTION_MAX_WORDS, longestCaption } from "../../../../src/scene/playback/caption.ts";
+import { parseScene } from "../../../../src/scene/validate.ts";
+import type {
+  LessonSpec,
+  LessonStep,
+  QuizItem,
+  ScenePhase,
+} from "../../../../src/schemas/lesson.ts";
 import { countWords } from "../../words.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 import { stepLineInSpec } from "./structure.ts";
@@ -81,17 +88,58 @@ function revealFromIssue(spec: LessonSpec, index: number, from: string): string 
   return `from is “${from}”, but it must name the predict step right before it (the step before is ${before})`;
 }
 
-/** Copy checks that need the lesson around the props: quiz items, reveal order. */
+/**
+ * The caption rules of a scene's phases (D-43, D-45): every phase starts at an event the scene has,
+ * and no caption the phases can make over the events shown is longer than 20 words. The scene is the
+ * published file the data ref names, read by the validator's loader; a scene that is not loaded
+ * leaves nothing to check here (the data rule reports a ref that does not resolve). `shown` limits
+ * a paused context scene to the events before the decision.
+ */
+export function captionIssue(
+  phases: readonly ScenePhase[] | undefined,
+  sceneRef: string | undefined,
+  ctx: RuleContext,
+  shown?: number,
+): string | null {
+  if (!phases || phases.length === 0 || sceneRef === undefined) return null;
+  const parsed = parseScene(ctx.scenes?.[sceneRef]);
+  if (!parsed.ok) return null;
+  const count = parsed.scene.events.length;
+  const outside = phases.find((ph) => ph.fromEvent >= count);
+  if (outside) {
+    return `phase “${outside.name}” starts at event ${outside.fromEvent}, but the scene has ${count} events (0 to ${count - 1}). Use an event the scene has`;
+  }
+  const events = shown === undefined ? parsed.scene.events : parsed.scene.events.slice(0, shown);
+  const longest = longestCaption({ ...parsed.scene, events }, phases);
+  if (longest.words > CAPTION_MAX_WORDS) {
+    return `the caption “${longest.text}” has ${longest.words} words; the limit is ${CAPTION_MAX_WORDS}. Shorten the phase name`;
+  }
+  return null;
+}
+
+/** Copy checks that need the lesson around the props: quiz items, reveal order, captions. */
 function contextIssue(
   spec: LessonSpec,
   index: number,
   step: LessonStep,
   props: unknown,
+  ctx: RuleContext,
 ): string | null {
   const id = step.interaction?.id;
   if (id === "quiz-choice" || id === "tap-pitch" || id === "arrange-shape") {
     const item = spec.quiz.find((q) => q.id === (props as { itemId: string }).itemId);
-    return item ? quizWordIssue(item) : null;
+    if (!item) return null;
+    const words = quizWordIssue(item);
+    if (words !== null || item.type === "choice") return words;
+    return captionIssue(item.phases, item.scene, ctx, item.atEvent);
+  }
+  if (id === "scene-playback") {
+    const p = props as { scene: string; phases?: ScenePhase[] };
+    const phases = p.phases ?? [];
+    if (phases.some((ph, i) => i > 0 && ph.fromEvent <= (phases[i - 1]?.fromEvent ?? -1))) {
+      return "scene phases do not rise by fromEvent. Order them by the event each starts at";
+    }
+    return captionIssue(p.phases, p.scene, ctx);
   }
   if (id === "predict-then-reveal") {
     const p = props as PredictLike | { phase: "reveal"; from: string };
@@ -144,7 +192,7 @@ const props: Check = (_lesson, spec, index, step, ctx) => {
   if (!schema) return null;
   const parsed = schema.safeParse(step.interaction.props);
   const issue = parsed.success
-    ? contextIssue(spec, index, step, parsed.data)
+    ? contextIssue(spec, index, step, parsed.data, ctx)
     : firstIssue(parsed.error).replace(/\.$/, "");
   if (issue === null) return null;
   return `The settings for “${id}” in step “${step.id}” don’t match its schema: ${issue}. Fix the props in lesson.json.`;

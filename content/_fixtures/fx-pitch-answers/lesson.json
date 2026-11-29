@@ -137,6 +137,26 @@
       },
       "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
       "atEvent": 6,
+      "phases": [
+        {
+          "fromEvent": 0,
+          "name": "Build-up",
+          "nickname": "Build-up",
+          "text": "City keep the ball deep, passing back and across to draw the press out."
+        },
+        {
+          "fromEvent": 5,
+          "name": "Progression",
+          "nickname": "Progress",
+          "text": "Mangala finds De Bruyne between the lines and City move up the pitch."
+        },
+        {
+          "fromEvent": 6,
+          "name": "Final third",
+          "nickname": "Final third",
+          "text": "De Bruyne plays the ball into the final third, towards the left."
+        }
+      ],
       "explanation": "De Bruyne played the ball to Sané, who received it in the final third, left of centre."
     },
     {
