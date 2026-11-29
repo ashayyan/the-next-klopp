@@ -1,10 +1,11 @@
 ---
 phase: "6"
 slug: "learner-experience-progress"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-11-29"
+reviewed_at: 2026-11-29
 ---
 
 # Phase 6 — UI Design Contract
@@ -147,7 +148,7 @@ Grid: 4 columns / 16 px gutter at 375, 8 / 24 px at 768, 12 / 32 px at 1440 (DES
 Exceptions:
 - **Touch targets:** every control outside running text is at least 44 × 44 px and at least 8 px from the next (`tap-size`): the confusion button, the focus switch, the captions switch, "Stop for today", "That’s enough", "Start from the beginning", both review buttons, fallback selects, the import and export buttons.
 - **Inline targets** (WCAG 2.5.8 inline exception, already implemented by `tap-size`): glossary terms inside a sentence, at least 24 px tall.
-- **Pitch geometry** stays in screen pixels and metres (DESIGN.md section 4), clamped like the Phase 3 glyphs: the your-answer ring is the player disc diameter `clamp(22px, 2.0 m, 28px)`; the answer diamond is 14 px across; a callout is a 20 px circle; a draggable disc's hit target is at least 22 px on the pitch (DESIGN.md 4, "Sizing").
+- **Pitch geometry** stays in screen pixels and metres (DESIGN.md section 4), clamped like the Phase 3 glyphs: the your-answer ring is the player disc diameter `clamp(22px, 2.0 m, 28px)`; the answer diamond is 14 px across; a callout is a 20 px circle; a draggable disc's hit target is at least 22 px on the pitch (DESIGN.md 4, "Sizing"). These 14 / 20 / 22 px values are SVG pitch geometry, not Tailwind spacing, so they stay outside the scope of any arbitrary-value lint (they live in the glyph components and `glyphSize.ts`, never in class names).
 - **Ring sizes are geometry:** the full mastery ring is 64 px (stroke 4 px in a 40-unit viewBox), the compact ring 32 px. Neither is a spacing value.
 - **Borders and rules are not spacing:** 1 px rules, the 2 px current nav underline, the 4 px danger left border, focus ring at least 2 px.
 
@@ -166,7 +167,7 @@ Exactly the DESIGN.md section 3.2 scale: four sizes, two weights. Nothing new.
 
 - **Families:** Display and Heading in `--font-display` (Mona Sans at 125 %); Body and Label in `--font-sans`; numbers that change or align in `--font-mono` (Geist Mono) with `tabular-nums`.
 - **Mono only for:** the two day figures, the ring centre percentage, and time readouts inside interactions. Never for "Card 4 of 12 today", metres inside a feedback sentence, dates, badges, callout numbers on the pitch (they are pitch glyph text) or headings.
-- **Pitch glyph text** (12 px, weight 600, line height 1, `--pitch-glyph-text`) for callout numbers on the pitch; it is glyph geometry, not a fifth role.
+- **Pitch glyph text** (12 px, weight 600, line height 1, `--pitch-glyph-text`) for callout numbers on the pitch. It is the only size outside the four-size scale, and it is pitch geometry, not a fifth role. DESIGN.md covers it in section 3.2 ("Pitch glyph text is the one exception to the four sizes") and section 4 "Sizing" (Glyph text row); it never appears outside the pitch SVG.
 - **Measure:** body text at most 65ch on every page.
 - **Lengths that keep the scale honest** (schema or validator rules):
   - Glossary definition at most 30 words (validator rule `glossary-definition`), term at most 40 characters.
@@ -203,7 +204,7 @@ Accent reserved for (DESIGN.md 3.1, nothing else):
 
 **One accent fill at a time** (05-UI-SPEC rule, extended): on a review card, "Check answer" (primary) and "Show the answer" (quiet) are on screen before the answer; after it both are removed and "Next card" appears. Home shows one primary and the quiet "Short session" button. `/progress` has **no** primary button (it is a page to look at; Export and Import are quiet), so the ring arcs are the only accent there. The existing test "at most one `[data-primary]` visible per screen state" covers home, `/review`, `/session` and every lesson screen.
 
-**Never accent:** glossary terms (ink, 1 px underline), the confusion button, badges, the recap card, captions, callouts, the learning arc, links, nav links, chart marks and anything on the pitch. Team colours never appear on controls.
+**Never accent:** glossary terms (ink, 1 px underline), the confusion button, badges, the recap card, captions, callouts, the learning arc, links, nav links, chart marks and anything on the pitch. Team colours never appear on controls. The progress ring arcs are the one explicit exception to "never accent: chart marks": the secure arc of a mastery ring is reserved accent item 5, and no other chart mark uses accent.
 
 ### Pitch answer notation (D-46, "one meaning per colour")
 
@@ -569,60 +570,139 @@ In this table " · " separates distinct strings and is not part of the copy, exc
 
 ## UI Considerations
 
-Applicable state considerations resolved: 44 covered, 6 backstop, 0 unresolved. Copy for every empty and error state is in the Copywriting Contract above; these rows cover state coverage only.
+Generated by the UI-consideration probe (ui-phase step 9.5, `--auto`) over 16 hand-authored surface descriptions, with kind overrides authored at kind-confirmation. Applicable: 102. Resolved: 102 (59 explicit, 43 backstop). Unresolved: 0. Unclassified: 0.
 
-| Category | Element(s) | Status | Resolution / Reason |
-|----------|------------|--------|---------------------|
-| populated | Home, unfinished lesson | ✅ covered | With an unfinished lesson saved, home's only primary is "Resume: {title}" and the context line names the stage, screen and minutes left |
-| populated | Home, reviews due | ✅ covered | With due cards and no unfinished lesson, home's primary is "Start today’s reviews" with "{n} cards, about {m} min", n never above the cap |
-| populated | Home, next lesson | ✅ covered | With nothing unfinished and nothing due, home shows the Phase 5 "Start: {title}" view with real finished lessons removed from the order |
-| empty | Home, all done | ✅ covered | When every shipped lesson is finished and nothing is due, home shows "Nothing due today" and "Browse the tracks" |
-| partial | Home, recap | ✅ covered | On the first visit of a new day after a study day, home shows the recap card with the exact last screen and one easy first step; "Welcome back" only from 7 days; no day count anywhere |
-| zero-one-many | Short session button | ✅ covered | The button is hidden when D-36 has nothing to offer and shown as the only quiet action otherwise; it is never rendered disabled |
-| populated | Home summary | ✅ covered | "Days learned this month: {N}. In total: {M}." shows when M is at least 1 and is hidden at 0 |
-| error | Storage unavailable | ✅ covered | With IndexedDB blocked (`no-indexeddb` profile), home and `/progress` show the "can’t be saved in this window" line and lessons still run |
-| error | Database upgrade blocked | ✅ covered | A blocked upgrade shows "The app was updated in another tab" with "Reload page" |
-| populated | Lesson top bar | ✅ covered | The bar shows "About {n} min left" (ceil of the remaining share, at least 1), the focus switch, the confusion button and the theme menu |
-| partial | Resume | ✅ covered | Reopening an unfinished lesson lands on the saved screen with "Picked up where you left off." and "Start from the beginning"; the note goes after the first screen change |
-| error | Resume after a lesson change | ✅ covered | A saved step id the lesson no longer has opens the first screen of the same stage, else screen 1, with the "This lesson changed" line |
-| populated | Focus mode | ✅ covered | On, the rail, time, source line and theme menu are hidden and everything in D-16's keep list stays; the 1440 columns do not move; the setting survives a reload |
-| populated | Confusion note | ✅ covered | "Save note" writes a Dexie row with every D-22 field, closes the popover, returns focus and shows "Note saved on this computer."; on the dev and preview servers a line lands in feedback/{YYYY-MM}.jsonl |
-| error | Confusion note | ✅ covered | A failed Dexie write keeps the popover open with the text and the danger line; a failed or absent POST shows nothing |
-| long-text | Confusion note | ✅ covered | The field stops at 1,000 characters and shows "{n} characters left" from 900 |
-| populated | Glossary card | ✅ covered | Tapping a `<Term>` opens the card with term, definition, optional visual with its collapsed legend, and the source line; it opens in focus mode too |
-| long-text | Glossary card | ✅ covered | A 30-word definition with a pitch visual fits a 288 px card; past 60vh the card scrolls inside itself at 375 |
-| error | Glossary term unknown | ✅ covered | The validator fails an unknown id; the dev build shows the words with the "Glossary term missing" chip |
-| populated | Captions | ✅ covered | Every moving visual has a caption naming the phase and event; the live region speaks only after step, scrub release or pause |
-| partial | Captions off | ✅ covered | With Captions off, no caption line or caption live region renders and the text version still lists every event |
-| populated | tap-pitch | ✅ covered | Tap or arrow keys place the your-answer ring; "Check answer" draws the answer glyph, keeps the learner's ring, names the gap in metres and shows the step CTA |
-| error | tap-pitch | ✅ covered | "Check answer" with nothing placed shows "Pick a spot first."; the fallback with an empty list shows "Pick an area and a side first." |
-| populated | tap-pitch fallback | ✅ covered | With Text version on, two lists (or the named-zone radios) answer the same item and the grading rule for cells is applied as written |
-| populated | arrange-shape | ✅ covered | Drag, tap-then-tap and arrow keys move discs; "Check shape" draws spots, rings, gap lines, the "{k} of {n}" line and at most 3 numbered callouts |
-| zero-one-many | arrange-shape callouts | ✅ covered | With 0 misses no callout is drawn; with 1 to 3 misses each gets one; with more than 3 only the 3 largest are numbered |
-| populated | arrange-shape fallback | ✅ covered | The table of players with grid-cell lists answers the item and states the wider grid tolerance |
-| populated | Review card | ✅ covered | `/review` shows "Card {i} of {n} today", "From “{lesson}”", one question, "Check answer" and "Show the answer", then feedback and "Next card" |
-| partial | Review, show the answer | ✅ covered | "Show the answer" reveals the answer with "Here is the answer." and grades Again without saying so |
-| empty | Review, nothing due | ✅ covered | With no due card, `/review` shows "No reviews today" and one next step |
-| populated | Review, done | ✅ covered | After the capped queue, "Done for today" and one next step; no card past the cap is offered |
-| partial | Review, stopped | ✅ covered | "Stop for today" ends the queue and the day still counts |
-| populated | Review overflow | ✅ covered | After an `away-8-days` seed with more cards due than the cap, today's queue holds exactly the cap and no screen, name or export UI shows the remainder |
-| populated | Short session | ✅ covered | One tap from home opens `/session` with up to 6 due cards, or a low-effort lesson intro, or up to 4 early reviews; finishing or "That’s enough" sets `lowEnergy` and shows "That counts as a full day." |
-| empty | Short session | ✅ covered | `/session` with nothing to offer shows "Nothing for a short session yet" |
-| populated | Progress days | ✅ covered | `/progress` shows the two day figures and the day rule line, with no calendar, run or gap |
-| empty | Progress, fresh | ✅ covered | With no study day, the days panel shows "Nothing recorded yet…" and track blocks show "Not started." |
-| populated | Mastery rings | ✅ covered | Each part ring shows the secure arc (accent, 4 px), learning arc (muted ink, 2 px) and centre percent rounded down, with exact counts beside it; rings are static and do not shrink when the clock moves forward 60 days |
-| populated | Track badges | ✅ covered | Finishing every shipped lesson of a track shows "Track finished"; a later lesson adds "1 new lesson" and the badge stays |
-| populated | Export | ✅ covered | "Export progress" downloads the dated JSON with the meta row and updates "Last backup" |
-| populated | Import | ✅ covered | A valid file opens the confirmation with counts; "Replace with this file" restores every table into a fresh profile |
-| error | Import | ✅ covered | A non-export, a newer-version file or a damaged table shows its named panel and writes nothing |
-| partial | Backup reminder | ✅ covered | After 14 days without export the one calm line appears on `/progress` only |
-| populated | Settings | ✅ covered | "Reviews a day" (5-30, default 15), "Captions" (on) and "Focus mode" persist in Dexie and take effect without a reload |
-| long-text | Recap and titles | 🧪 backstop | A 40-character lesson title with an 8-word step heading in the recap line, and "Resume: {title}", wrap without overflow at 320 and 375 — `no-overflow` and the reviewer |
-| overflow | App bar at 320 | 🧪 backstop | The shell bar with wordmark, confusion button and Menu, and the lesson bar with the focus switch, confusion button and More options, fit at 320 with 44 px targets — `no-overflow`, `tap-size` |
-| overflow | Callouts at 375 | 🧪 backstop | No callout balloon overlaps a disc, an answer glyph or another balloon at 375, 768 and 1440 in either orientation — walker geometry assertion |
-| reduced-motion | Answer reveal, popovers, toasts | 🧪 backstop | With `reduce` emulated, the answer glyphs, gap lines, popovers and toasts appear in 0 ms and nothing moves before input — walker reduced-motion pass and `reduced-motion` |
-| keyboard | tap-pitch, arrange-shape, review | 🧪 backstop | The walker completes `fx-pitch-answers`, a review queue and a short session with the keyboard only (`?fallback=1` for the pitch items), focus order following visual order — walker keyboard pass |
-| taste | Home, progress, review | 🧪 backstop | `taste-layout` and `taste-copy` pass, the copy-lint progress phrases never appear, and the independent reviewer finds no card grid, no second accent fill and nothing competing with the one action |
+Copy for every empty and error state lives in the Copywriting Contract above; these rows cover shape-rooted state coverage only and reference that copy rather than restate it. Explicit rows lift into `must_haves.truths` as strings; backstop rows lift as `{ statement, verification: backstop }` and, with no wired evidence at verify time, route to `human_needed`.
+
+**Element kinds (detected plus authored overrides):**
+
+- E1 Lesson top bar: nav, interactive-control, static-content
+- E2 Resume note: nav, static-content
+- E3 Focus mode: nav, interactive-control, static-content
+- E4 Glossary term and card: list-collection, media, interactive-control, static-content
+- E5 Captions: static-content, media
+- E6 tap-pitch: form, list-collection, interactive-control, static-content, media
+- E7 arrange-shape: list-collection, interactive-control, static-content, media
+- E8 Confusion note: form, list-collection, interactive-control, static-content
+- E9 Review `/review`: list-collection, interactive-control, static-content, media
+- E10 Short session `/session`: list-collection, interactive-control, static-content
+- E11 Progress `/progress` (days, tracks, import/export, settings): list-collection, interactive-control, form, static-content
+- E12 Home recap card: list-collection, interactive-control, static-content
+- E13 Home: interactive-control, static-content
+- E14 Chapter and tracks list rows: list-collection, static-content
+- E15 App bar: nav, media, interactive-control
+- E16 Lesson complete line: static-content
+
+| ID | Element | Category | Status | Verification | Truth / statement |
+|----|---------|----------|--------|--------------|-------------------|
+| E1 | Lesson top bar | loading | resolved | backstop | { statement: "Lesson top bar: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E1 | Lesson top bar | error | resolved | backstop | { statement: "Lesson top bar: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E1 | Lesson top bar | overflow | resolved | explicit | Below 768 px the lesson time moves into the More options menu, so the lesson bar fits at 320 px with 44 px targets |
+| E1 | Lesson top bar | long-text | resolved | explicit | The focus switch label shortens to “Focus” below 768 px and to the track only below 375 px, keeping “Focus mode” as its accessible name |
+| E2 | Resume note | loading | resolved | backstop | { statement: "Resume note: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E2 | Resume note | error | resolved | explicit | A saved screen the lesson no longer has opens the first screen of the same stage with the “This lesson changed” note, or screen 1 when the stage is gone too |
+| E2 | Resume note | overflow | resolved | explicit | “Start from the beginning” sits 8 px after the note on the same line and wraps below it under 480 px |
+| E2 | Resume note | long-text | resolved | backstop | { statement: "Resume note: What happens with unusually long text — truncation, wrapping, ellipsis, or reflow?", verification: backstop } |
+| E3 | Focus mode | loading | resolved | backstop | { statement: "Focus mode: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E3 | Focus mode | error | resolved | backstop | { statement: "Focus mode: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E3 | Focus mode | overflow | resolved | explicit | At 1440 the grid keeps its columns when focus mode turns on (columns 1-2 stay empty), so the pitch never moves |
+| E3 | Focus mode | long-text | resolved | explicit | The switch reads “Focus mode”, “Focus” below 768 px and track only below 375 px; the accessible name is always “Focus mode” |
+| E4 | Glossary term and card | empty | resolved | explicit | An entry with no visual shows only title, definition and source line; nothing is drawn in the visual slot |
+| E4 | Glossary term and card | loading | resolved | backstop | { statement: "Glossary term and card: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E4 | Glossary term and card | error | resolved | explicit | An unknown term id fails the validator; the dev build shows the words with the “Glossary term missing” chip and production never does |
+| E4 | Glossary term and card | populated | resolved | explicit | The card shows, in order, the term heading, the definition, the optional visual with its collapsed legend, and the source line with an inline link |
+| E4 | Glossary term and card | partial | resolved | explicit | A glyph-id visual renders the swatch beside its legend label instead of a pitch; a scene-ref visual renders a static 240 px pitch with its legend |
+| E4 | Glossary term and card | overflow | resolved | explicit | The card is 288 px wide, at most calc(100vw − 32px), and at most 60vh tall with internal scroll |
+| E4 | Glossary term and card | zero-one-many | resolved | explicit | At most 3 <Term> per step and only the first use of a term is marked; one source is one line, two sources are two lines |
+| E4 | Glossary term and card | long-text | resolved | explicit | Definitions are at most 30 words and terms at most 40 characters, enforced by the glossary-definition validator rule |
+| E5 | Captions | empty | resolved | explicit | Before the first event the caption reads “Before the first action: press Play or step forward.”; with no phases[] it is the event sentence alone |
+| E5 | Captions | loading | resolved | backstop | { statement: "Captions: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E5 | Captions | error | resolved | backstop | { statement: "Captions: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E5 | Captions | populated | resolved | explicit | The caption reads “{phase name}: {sentence}” and changes only at event boundaries, never per frame |
+| E5 | Captions | overflow | resolved | explicit | A caption is at most 20 words and 65ch: one line at 1440, at most two lines at 375 |
+| E5 | Captions | long-text | resolved | explicit | Captions over 20 words fail content validation |
+| E6 | tap-pitch | empty | resolved | explicit | Before any answer the handle sits on the centre spot as a dashed outline named “Your answer, not placed yet. Use the arrow keys to move it.”; no zones or grid are drawn |
+| E6 | tap-pitch | loading | resolved | backstop | { statement: "tap-pitch: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E6 | tap-pitch | error | resolved | explicit | “Check answer” with nothing placed shows “Pick a spot first.” (fallback: “Pick an area and a side first.”) linked by aria-describedby, and focus stays put |
+| E6 | tap-pitch | populated | resolved | explicit | After checking, the answer glyph draws in, the learner’s ring stays, the gap line shows when outside tolerance, the feedback panel names the gap in metres and the step CTA appears |
+| E6 | tap-pitch | partial | resolved | explicit | In the fallback, choosing only one of the two lists and pressing “Check answer” shows “Pick an area and a side first.” |
+| E6 | tap-pitch | overflow | resolved | backstop | { statement: "the pitch, readout, legend and 'Check answer' fit at 320 with no sideways scroll (`no-overflow`)", verification: backstop } |
+| E6 | tap-pitch | zero-one-many | resolved | explicit | With named zones[] the fallback is one radio list; without them it is two Selects (side by side from 480 px, stacked below) |
+| E6 | tap-pitch | long-text | resolved | explicit | Prompts are at most 25 words and reveal text at most 30 words (props schema) |
+| E7 | arrange-shape | empty | resolved | explicit | “Check shape” before any move is allowed; seeded start positions are never already correct |
+| E7 | arrange-shape | loading | resolved | backstop | { statement: "arrange-shape: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E7 | arrange-shape | error | resolved | backstop | { statement: "arrange-shape: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E7 | arrange-shape | populated | resolved | explicit | After checking, discs lock, each gets the solid your-answer ring, target diamonds draw in, gap lines join over-tolerance discs and the panel shows “{k} of {n} players within {tolerance} m of a spot.” |
+| E7 | arrange-shape | partial | resolved | explicit | Only players over tolerance get gap lines; players within tolerance show ring and diamond only |
+| E7 | arrange-shape | overflow | resolved | backstop | { statement: "no callout balloon overlaps a disc, an answer glyph or another balloon at 375, 768 and 1440 in either orientation (walker geometry assertion)", verification: backstop } |
+| E7 | arrange-shape | zero-one-many | resolved | explicit | 0 misses draws no callout; 1 to 3 misses get one each; more than 3 numbers only the 3 largest gaps; players[] holds 3 to 11 |
+| E7 | arrange-shape | long-text | resolved | explicit | Callout text is at most 8 words after its number and the words live in the list under the pitch, never on the pitch |
+| E8 | Confusion note | empty | resolved | explicit | “Save note” with an empty field still saves the location row |
+| E8 | Confusion note | loading | resolved | backstop | { statement: "Confusion note: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E8 | Confusion note | error | resolved | explicit | A failed Dexie write keeps the popover open with the text and shows the danger line; a failed or absent POST shows nothing |
+| E8 | Confusion note | populated | resolved | explicit | “Save note” writes the Dexie row, closes the popover, returns focus to the trigger and shows “Note saved on this computer.” for 4 s |
+| E8 | Confusion note | partial | resolved | explicit | Escape or an outside click keeps the typed text for this screen; it is cleared only after a successful save |
+| E8 | Confusion note | overflow | resolved | backstop | { statement: "the popover stays inside the viewport at 320 (`no-overflow`)", verification: backstop } |
+| E8 | Confusion note | zero-one-many | resolved | backstop | { statement: "Confusion note: How does the layout read at zero, one, and many items (singular vs plural copy, spacing)?", verification: backstop } |
+| E8 | Confusion note | long-text | resolved | explicit | The textarea stops at 1,000 characters and shows “{n} characters left” from 900 |
+| E9 | Review `/review` | empty | resolved | explicit | With no due card, /review shows “No reviews today” with one next step |
+| E9 | Review `/review` | loading | resolved | backstop | { statement: "Review `/review`: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E9 | Review `/review` | error | resolved | backstop | { statement: "Review `/review`: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E9 | Review `/review` | populated | resolved | explicit | Each card shows “Card {i} of {n} today”, “From “{lesson}””, the question h2, its visual and controls, then feedback and “Next card” |
+| E9 | Review `/review` | partial | resolved | explicit | “Stop for today” after at least one answered card shows “You stopped after {k} cards…”; before any answered card it returns home with no message |
+| E9 | Review `/review` | overflow | resolved | explicit | The queue is capped at “Reviews a day”; no screen, accessible name or export UI shows cards past the cap |
+| E9 | Review `/review` | zero-one-many | resolved | explicit | n is the capped queue; the last card’s button reads “Finish for today”; /review?limit=3 caps at 3 |
+| E9 | Review `/review` | long-text | resolved | backstop | { statement: "Review `/review`: What happens with unusually long text — truncation, wrapping, ellipsis, or reflow?", verification: backstop } |
+| E10 | Short session `/session` | empty | resolved | explicit | With nothing to offer, /session shows “Nothing for a short session yet” and home hides the button |
+| E10 | Short session `/session` | loading | resolved | backstop | { statement: "Short session `/session`: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E10 | Short session `/session` | error | resolved | backstop | { statement: "Short session `/session`: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E10 | Short session `/session` | populated | resolved | explicit | /session offers up to 6 due cards, else a low-effort lesson intro, else up to 4 early reviews |
+| E10 | Short session `/session` | partial | resolved | explicit | “That’s enough” ends the session from any screen with the same “Short session done” copy |
+| E10 | Short session `/session` | overflow | resolved | explicit | A short session never holds more than 6 due cards or 4 early reviews |
+| E10 | Short session `/session` | zero-one-many | resolved | explicit | The D-36 order picks exactly one content type per session |
+| E10 | Short session `/session` | long-text | resolved | backstop | { statement: "Short session `/session`: What happens with unusually long text — truncation, wrapping, ellipsis, or reflow?", verification: backstop } |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | empty | resolved | explicit | With M = 0 the days panel shows only “Nothing recorded yet…” and part rows show “Not started.” |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | loading | resolved | backstop | { statement: "Progress `/progress` (days, tracks, import/export, settings): What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | error | resolved | explicit | An invalid import shows its named StatusPanel and writes nothing; a failed export shows the inline danger line |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | populated | resolved | explicit | The page shows two day figures, track blocks with static mastery rings and exact counts, the backup section and settings, with no primary button |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | partial | resolved | explicit | A part with no cards reads “Not started.”; the backup reminder appears only after 14 days without export; the persist-refused line appears only when persist() was refused |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | overflow | resolved | backstop | { statement: "track blocks and part rows wrap without overflow at 320 (`no-overflow`)", verification: backstop } |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | zero-one-many | resolved | explicit | The new-lesson badge reads “{k} new lesson” for 1 and “{k} new lessons” for more; only tracks with at least one lesson in the build get a block |
+| E11 | Progress `/progress` (days, tracks, import/export, settings) | long-text | resolved | backstop | { statement: "Progress `/progress` (days, tracks, import/export, settings): What happens with unusually long text — truncation, wrapping, ellipsis, or reflow?", verification: backstop } |
+| E12 | Home recap card | empty | resolved | explicit | No recap shows without a previous study day; it shows only on the first visit of a new day after one |
+| E12 | Home recap card | loading | resolved | backstop | { statement: "Home recap card: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E12 | Home recap card | error | resolved | backstop | { statement: "Home recap card: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E12 | Home recap card | populated | resolved | explicit | The recap shows the heading, one memory-cue line naming the last lesson, stage, screen and step heading, and one primary |
+| E12 | Home recap card | partial | resolved | explicit | The cue line has three variants (unfinished lesson, finished lesson, reviews or short session); “Welcome back” only from 7 days and the day count is never shown |
+| E12 | Home recap card | overflow | resolved | backstop | { statement: "the recap panel never scrolls sideways at 320 (`no-overflow`)", verification: backstop } |
+| E12 | Home recap card | zero-one-many | resolved | backstop | { statement: "Home recap card: How does the layout read at zero, one, and many items (singular vs plural copy, spacing)?", verification: backstop } |
+| E12 | Home recap card | long-text | resolved | backstop | { statement: "a 40-character lesson title with an 8-word step heading in the cue line wraps without overflow at 320 and 375 (`no-overflow`, reviewer)", verification: backstop } |
+| E13 | Home | loading | resolved | backstop | { statement: "Home: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E13 | Home | error | resolved | explicit | With IndexedDB blocked, a Label status line says progress lasts until the window closes and lessons still run; a blocked upgrade shows “The app was updated in another tab” with “Reload page” |
+| E13 | Home | overflow | resolved | explicit | The primary and “Short session, about 4 min” share one row from 480 px and stack full width below |
+| E13 | Home | long-text | resolved | backstop | { statement: "a 40-character lesson title in 'Resume: {title}' and the context line wraps without overflow at 320 and 375 (`no-overflow`, reviewer)", verification: backstop } |
+| E14 | Chapter and tracks list rows | empty | resolved | explicit | Unstarted lessons add nothing to their row |
+| E14 | Chapter and tracks list rows | loading | resolved | backstop | { statement: "Chapter and tracks list rows: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E14 | Chapter and tracks list rows | error | resolved | backstop | { statement: "Chapter and tracks list rows: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E14 | Chapter and tracks list rows | populated | resolved | explicit | Lesson rows show the Finished or In progress badge and, with review cards, the compact ring with “{s} of {c} cards secure” |
+| E14 | Chapter and tracks list rows | partial | resolved | explicit | A lesson without review cards shows the badge but no ring |
+| E14 | Chapter and tracks list rows | overflow | resolved | backstop | { statement: "rows with badge and compact ring wrap without overflow at 320 (`no-overflow`)", verification: backstop } |
+| E14 | Chapter and tracks list rows | zero-one-many | resolved | backstop | { statement: "Chapter and tracks list rows: How does the layout read at zero, one, and many items (singular vs plural copy, spacing)?", verification: backstop } |
+| E14 | Chapter and tracks list rows | long-text | resolved | backstop | { statement: "Chapter and tracks list rows: What happens with unusually long text — truncation, wrapping, ellipsis, or reflow?", verification: backstop } |
+| E15 | App bar | empty | resolved | backstop | { statement: "App bar: What is shown when there is no data — zero items, an unfilled form, or absent media?", verification: backstop } |
+| E15 | App bar | loading | resolved | backstop | { statement: "App bar: What is shown while data or content is still loading (skeleton, spinner, progressive reveal)?", verification: backstop } |
+| E15 | App bar | error | resolved | backstop | { statement: "App bar: What is shown when the load or submit fails (message, retry affordance, partial fallback)?", verification: backstop } |
+| E15 | App bar | populated | resolved | explicit | From 768 px the bar shows Tracks, Progress, What’s new, then the confusion button and the Theme menu, in that order |
+| E15 | App bar | overflow | resolved | explicit | Below 768 px the bar holds the wordmark, the icon-only confusion button (44 × 44 px) and Menu with Home, Tracks, Progress, What’s new, fitting at 320 px |
+| E15 | App bar | long-text | resolved | explicit | Below 768 px the confusion button is icon only with “I'm confused here” in aria-label and tooltip |
+| E16 | Lesson complete line | overflow | resolved | backstop | { statement: "the line wraps without overflow at 320 (`no-overflow`)", verification: backstop } |
+| E16 | Lesson complete line | long-text | resolved | backstop | { statement: "Lesson complete line: What happens with unusually long text — truncation, wrapping, ellipsis, or reflow?", verification: backstop } |
+
+**Open-axis checks** (prose-owned, outside the compiled taxonomy; kept from the authoring pass):
+
+- Reduced motion: with `reduce` emulated, answer glyphs, gap lines, popovers and toasts appear in 0 ms and nothing moves before input (walker reduced-motion pass, `reduced-motion`).
+- Keyboard: the walker completes `fx-pitch-answers`, a review queue and a short session with the keyboard only (`?fallback=1` for the pitch items), focus order following visual order.
+- Taste: `taste-layout` and `taste-copy` pass, the copy-lint progress phrases never appear, and the independent reviewer finds no card grid, no second accent fill and nothing competing with the one action.
 
 ---
 
@@ -638,12 +718,12 @@ No third-party UI registry, block or kit. The new runtime packages (`dexie` 4.4.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved by gsd-ui-checker (7/7, 1 FLAG resolved) — picked by Claude under learner delegation
