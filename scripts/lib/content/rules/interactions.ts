@@ -305,6 +305,22 @@ function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>, ctx: RuleC
       );
     }
   }
+  // atEvent pauses the context scene before the decision: it needs a scene with that event (WR-B02).
+  if (item.atEvent !== undefined) {
+    if (item.scene === undefined) {
+      out.push(
+        `Quiz item “${item.id}” has atEvent but no scene. Name the scene it pauses, or remove atEvent.`,
+      );
+    } else {
+      const parsed = parseScene(ctx.scenes?.[item.scene]);
+      const count = parsed.ok ? parsed.scene.events.length : null;
+      if (count !== null && item.atEvent >= count) {
+        out.push(
+          `Quiz item “${item.id}” pauses at event ${item.atEvent}, but the scene has ${count} events (0 to ${count - 1}). Use an event the scene has.`,
+        );
+      }
+    }
+  }
   const phases = item.phases ?? [];
   if (phases.some((ph, i) => i > 0 && ph.fromEvent <= (phases[i - 1]?.fromEvent ?? -1))) {
     out.push(
@@ -353,7 +369,7 @@ function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
         );
       }
     } else {
-      for (const message of pitchItemIssues(item)) add(message);
+      for (const message of pitchItemIssues(item, ctx)) add(message);
     }
     const words = asked.has(item.id) ? null : quizWordIssue(item);
     if (words !== null) add(`In lesson.json, ${words}. Shorten it.`);

@@ -14,13 +14,13 @@ export interface ContextFrame {
 /**
  * The scene paused at `events[atEvent].t` with `events[atEvent]` and later events hidden. Without
  * `atEvent` it is the first frame with no events. An `atEvent` past the last event holds the last
- * frame with every event shown, so a mistaken index never throws and never hides the question.
+ * frame with every event hidden, like no `atEvent` at all, so a mistaken index never throws and never
+ * draws the decision pass before the learner answers. The content validator reports such an index.
  */
 export function contextFrame(scene: Scene, atEvent: number | undefined): ContextFrame {
   const first = scene.frames[0]?.t ?? 0;
   if (atEvent === undefined) return { scene: { ...scene, events: [] }, t: first };
-  const last = scene.frames[scene.frames.length - 1]?.t ?? first;
   const decision = scene.events[atEvent];
-  if (!decision) return { scene, t: last };
+  if (!decision) return { scene: { ...scene, events: [] }, t: first };
   return { scene: { ...scene, events: scene.events.slice(0, atEvent) }, t: decision.t };
 }

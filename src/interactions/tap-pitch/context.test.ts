@@ -56,9 +56,9 @@ describe("contextFrame", () => {
     expect(frame.scene.events).toEqual([]);
   });
 
-  it("an atEvent past the end holds the last frame with every event shown", () => {
+  it("an atEvent past the end hides every event, so the answer is never drawn (WR-B02)", () => {
     const frame = contextFrame(scene, 99);
-    expect(frame.scene.events).toHaveLength(scene.events.length);
-    expect(frame.t).toBe(scene.frames[scene.frames.length - 1]?.t);
+    expect(frame.scene.events).toEqual([]);
+    expect(frame.t).toBe(scene.frames[0]?.t ?? 0);
   });
 });

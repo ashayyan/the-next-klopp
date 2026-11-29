@@ -242,6 +242,39 @@ describe("tap-pitch answerability (WR-B01)", () => {
   });
 });
 
+describe("atEvent needs a scene event (WR-B02)", () => {
+  const SCENE_REF = "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json";
+  const sceneFile = JSON.parse(readFileSync(join(ROOT, "public", "data", SCENE_REF), "utf8"));
+  const count = (sceneFile as { events: unknown[] }).events.length;
+  const lesson = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true);
+  const spec = lesson.spec as LessonSpec;
+  const choices = spec.quiz.filter((q) => q.type === "choice");
+
+  function own(item: TapPitchItem): string[] {
+    const ctx = {
+      ...loadSharedInputs(ROOT),
+      lessons: [{ ...lesson, spec: { ...spec, quiz: [...choices, item] } }],
+      scenes: { [SCENE_REF]: sceneFile },
+    };
+    return runRules(ctx, interactionsRules)
+      .filter((i) => i.ruleId === "quiz-item")
+      .map((i) => i.message);
+  }
+
+  it("accepts the last event and reports the first one past it", () => {
+    expect(own({ ...tap, scene: SCENE_REF, atEvent: count - 1 })).toEqual([]);
+    expect(own({ ...tap, scene: SCENE_REF, atEvent: count })).toEqual([
+      `Quiz item “q-spot” pauses at event ${count}, but the scene has ${count} events (0 to ${count - 1}). Use an event the scene has.`,
+    ]);
+  });
+
+  it("reports atEvent with no scene", () => {
+    expect(own({ ...tap, atEvent: 2 })).toEqual([
+      "Quiz item “q-spot” has atEvent but no scene. Name the scene it pauses, or remove atEvent.",
+    ]);
+  });
+});
+
 describe("tap-pitch steps (06-08)", () => {
   /** The real fixture lesson with its lock-in-quiz step asking a tap-pitch item by `itemId`. */
   function tapIssues(itemId: string, quiz: LessonSpec["quiz"]): string[] {
