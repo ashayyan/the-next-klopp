@@ -1,6 +1,6 @@
 // `/progress` (06-UI-SPEC "Progress /progress"): a page to look at, with no primary button. One
-// left-aligned column at most 720 px, like home. Sections in order: Days learned (06-14), Your data
-// (06-03). Tracks and Settings join them in the same plan. Sections are 32 px apart with a 1 px rule.
+// left-aligned column at most 720 px, like home. Sections in order: Days learned, Tracks, Your data
+// (06-03), Settings (06-14), 32 px apart with a 1 px rule.
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useLoaderData, useRevalidator } from "react-router";
 import { curriculum, lessons, order } from "../../content/lessons.ts";
@@ -13,6 +13,7 @@ import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 import { BackupSection } from "./BackupSection.tsx";
 import { blocksOf, withEarnedBadges } from "./blocks.ts";
 import { DaysPanel } from "./DaysPanel.tsx";
+import { SettingsSection } from "./SettingsSection.tsx";
 import { TrackProgressRow } from "./TrackProgressRow.tsx";
 import { useProgressView } from "./useProgressView.ts";
 
@@ -77,6 +78,7 @@ export default function ProgressPage() {
               headingElement={() => heading.current}
             />
           </section>
+          <SettingsSection settings={view.settings} />
         </div>
       </main>
     </>

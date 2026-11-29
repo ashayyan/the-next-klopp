@@ -174,7 +174,7 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
         />
       ) : null}
       {info.persist === "refused" ? (
-        <p className={MUTED}>
+        <p className={MUTED} data-backup-persist>
           This browser may clear stored data when space runs low. Export keeps a copy.
         </p>
       ) : null}

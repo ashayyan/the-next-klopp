@@ -3,6 +3,8 @@
 // the default on anything missing, invalid or unreadable (T-06-07); a write validates first and
 // refuses a value the schema rejects. Neither call throws: a failed store means the default, and the
 // lesson still runs.
+import { now } from "./clock.ts";
+import { dayKey } from "./days.ts";
 import { type QueueValue, queueValueSchema, type SettingRow, settingRowSchema } from "./schema.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
 
@@ -66,4 +68,23 @@ export function queueOf(row: SettingRow | undefined): QueueValue | null {
 /** The stored review queue of a learner day (`queue` setting), or null when none is stored or it is unreadable. */
 export async function readQueue(store: ProgressStore): Promise<QueueValue | null> {
   return queueOf(await store.settings.get("queue"));
+}
+
+/**
+ * Called after "Reviews a day" changes. When today's queue snapshot exists and no card of it was
+ * answered, the snapshot is deleted, so the next visit to /review builds today's queue again with the
+ * new number. When a card was already answered the snapshot stays (the learner is mid-session, and
+ * "Card 4 of 12 today" must not change), and the new number applies from the next learner day.
+ * Resolves true when a snapshot was deleted. Never throws.
+ */
+export async function dropTodayQueueIfUnanswered(store?: ProgressStore): Promise<boolean> {
+  try {
+    const target = store ?? (await getProgressStore());
+    const queue = await readQueue(target);
+    if (queue === null || queue.day !== dayKey(now()) || queue.answered.length > 0) return false;
+    await target.settings.delete("queue");
+    return true;
+  } catch {
+    return false;
+  }
 }

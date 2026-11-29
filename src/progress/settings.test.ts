@@ -1,6 +1,12 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
-import { getSetting, putSetting, SETTING_DEFAULTS } from "./settings.ts";
+import { afterEach, describe, expect, it } from "vitest";
+import { setNowForWalker } from "./clock.ts";
+import {
+  dropTodayQueueIfUnanswered,
+  getSetting,
+  putSetting,
+  SETTING_DEFAULTS,
+} from "./settings.ts";
 import { testStore } from "./testing.ts";
 
 describe("settings", () => {
@@ -49,5 +55,49 @@ describe("settings", () => {
     });
     expect(await getSetting("focus", broken)).toBe(false);
     expect(await putSetting("focus", true, broken)).toBe(false);
+  });
+});
+
+describe("dropTodayQueueIfUnanswered", () => {
+  const AT = new Date("2026-12-10T06:00:00.000Z");
+  afterEach(() => setNowForWalker(null));
+
+  it("deletes today's queue when no card of it was answered, so the new cap applies at once", async () => {
+    setNowForWalker(AT);
+    const store = await testStore();
+    await store.settings.put({
+      key: "queue",
+      value: { day: "2026-12-10", ids: ["a/q1", "b/q1"], answered: [] },
+    });
+    expect(await dropTodayQueueIfUnanswered(store)).toBe(true);
+    expect(await store.settings.get("queue")).toBeUndefined();
+  });
+
+  it("keeps today's queue once a card was answered: the new cap applies from the next learner day", async () => {
+    setNowForWalker(AT);
+    const store = await testStore();
+    const value = { day: "2026-12-10", ids: ["a/q1", "b/q1"], answered: ["a/q1"] };
+    await store.settings.put({ key: "queue", value });
+    expect(await dropTodayQueueIfUnanswered(store)).toBe(false);
+    expect((await store.settings.get("queue"))?.value).toEqual(value);
+  });
+
+  it("leaves a queue of another day and a missing queue alone", async () => {
+    setNowForWalker(AT);
+    const store = await testStore();
+    expect(await dropTodayQueueIfUnanswered(store)).toBe(false);
+    const value = { day: "2026-12-09", ids: ["a/q1"], answered: [] };
+    await store.settings.put({ key: "queue", value });
+    expect(await dropTodayQueueIfUnanswered(store)).toBe(false);
+    expect((await store.settings.get("queue"))?.value).toEqual(value);
+  });
+
+  it("never throws when the store does", async () => {
+    const broken = new Proxy({} as never, {
+      get() {
+        throw new Error("store gone");
+      },
+    });
+    expect(await dropTodayQueueIfUnanswered(broken)).toBe(false);
   });
 });

@@ -113,11 +113,11 @@ export function ProgressRing({
           ) : null}
         </svg>
         {compact ? null : (
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center font-mono text-label tabular-nums"
-          >
-            {`${percent}%`}
+          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+            {/* The number sits in the hole of the ring on the page tone, so a contrast check reads a plain background and not the arcs beneath. */}
+            <span className="rounded-sm bg-surface-page px-0.5 font-mono text-label tabular-nums">
+              {`${percent}%`}
+            </span>
           </span>
         )}
       </span>
