@@ -1,0 +1,137 @@
+// Grading and wording of `arrange-shape` (06-UI-SPEC "arrange-shape" items 5 and 6, D-18, D-47).
+// Pure canonical-metre maths, no DOM. The component, the text version, the content validator and the
+// walker oracle all import it, so what the learner reads and what the oracle expects cannot drift
+// apart (T-06-26).
+import type { Pt } from "../../pitch/view.ts";
+import type { ArrangeShapeItem } from "../../schemas/lesson.ts";
+import {
+  type Attack,
+  CELL_LENGTH_M,
+  CELL_WIDTH_M,
+  type Cell,
+  cellCentre,
+  cellName,
+  cellOf,
+} from "../tap-pitch/cells.ts";
+import { feasibleWithin, minSumAssignment } from "./match.ts";
+
+/** Tolerance when the item names none, in metres (06-UI-SPEC: default 4). */
+export const DEFAULT_TOLERANCE_M = 4;
+/** The most numbered callouts one screen carries (D-47). */
+export const MAX_CALLOUTS = 3;
+/** The text version's tolerance: half a grid-cell diagonal, so a cell holding the spot counts. */
+export const TEXT_TOLERANCE_M = Math.round((Math.hypot(CELL_LENGTH_M, CELL_WIDTH_M) / 2) * 10) / 10;
+/** What the text version adds under its count line (06-UI-SPEC item 6). */
+export const TEXT_VERSION_NOTE =
+  "In the text version, a grid cell counts if the spot is inside it.";
+
+export function toleranceOf(item: Pick<ArrangeShapeItem, "tolerance">): number {
+  return item.tolerance ?? DEFAULT_TOLERANCE_M;
+}
+
+export function attackOf(item: Pick<ArrangeShapeItem, "attack">): Attack {
+  return item.attack ?? "plus-x";
+}
+
+/** One disc and the spot the display pairs it with. */
+export interface ShapePair {
+  playerId: string;
+  label: string;
+  /** Where the disc stands (a cell centre in the text version). */
+  at: Pt;
+  /** The spot it is joined to by the display assignment. */
+  target: Pt;
+  /** Metres between the disc and that spot. */
+  distance: number;
+  within: boolean;
+}
+
+export interface ShapeResult {
+  /** A perfect one-to-one matching within the tolerance exists. */
+  correct: boolean;
+  /** The tolerance that counted, in metres. */
+  tolerance: number;
+  /** One entry per player, in the item's player order. */
+  pairs: ShapePair[];
+  /** Pairs of the display assignment within the tolerance. */
+  withinCount: number;
+  /** True for the text version: cell centres, widened tolerance. */
+  text: boolean;
+}
+
+/** The positions of an item's players, in player order (a missing id keeps its start). */
+export function positionsOf(item: ArrangeShapeItem, by: Readonly<Record<string, Pt>>): Pt[] {
+  return item.players.map((p) => by[p.id] ?? { x: p.x, y: p.y });
+}
+
+export function startPositions(item: ArrangeShapeItem): Record<string, Pt> {
+  return Object.fromEntries(item.players.map((p) => [p.id, { x: p.x, y: p.y }]));
+}
+
+function grade(
+  item: ArrangeShapeItem,
+  positions: readonly Pt[],
+  tolerance: number,
+  text: boolean,
+): ShapeResult {
+  const targets = item.targets.map((t) => ({ x: t.x, y: t.y }));
+  const correct = feasibleWithin(positions, targets, tolerance);
+  // A correct shape is drawn with an assignment that keeps every pair inside the tolerance.
+  const assigned = minSumAssignment(positions, targets, correct ? tolerance : undefined);
+  const pairs: ShapePair[] = item.players.map((player, i) => {
+    const at = positions[i] as Pt;
+    const target = targets[assigned[i] ?? i] as Pt;
+    const distance = Math.hypot(at.x - target.x, at.y - target.y);
+    return {
+      playerId: player.id,
+      label: player.label,
+      at,
+      target,
+      distance,
+      within: distance <= tolerance,
+    };
+  });
+  return {
+    correct,
+    tolerance,
+    pairs,
+    withinCount: pairs.filter((p) => p.within).length,
+    text,
+  };
+}
+
+/** Grades the discs where the learner left them (canonical metres, by player id). */
+export function gradeShape(item: ArrangeShapeItem, by: Readonly<Record<string, Pt>>): ShapeResult {
+  return grade(item, positionsOf(item, by), toleranceOf(item), false);
+}
+
+/**
+ * Grades the text version: each player's grid cell stands for its centre, and the tolerance is half
+ * a cell diagonal, so a cell that holds the spot always counts.
+ */
+export function gradeShapeCells(
+  item: ArrangeShapeItem,
+  cells: Readonly<Record<string, Cell>>,
+): ShapeResult {
+  const attack = attackOf(item);
+  const centres = item.players.map((p) => {
+    const cell = cells[p.id] ?? cellOf({ x: p.x, y: p.y }, attack);
+    return cellCentre(cell, attack);
+  });
+  return grade(item, centres, TEXT_TOLERANCE_M, true);
+}
+
+/** Metres without a trailing zero: 4, 12.2. */
+export function metresText(m: number): string {
+  return String(Math.round(m * 10) / 10);
+}
+
+/** Line 2 of the feedback panel (06-UI-SPEC item 5). */
+export function countLine(result: ShapeResult): string {
+  return `${result.withinCount} of ${result.pairs.length} players within ${metresText(result.tolerance)} m of a spot.`;
+}
+
+/** The cell a disc stands in, named for the attacking team: "Final third, left of centre". */
+export function cellNameOf(p: Pt, attack: Attack): string {
+  return cellName(cellOf(p, attack));
+}

@@ -262,11 +262,27 @@
           "dataRefs": []
         },
         {
+          "id": "touch-the-line",
+          "screen": "touch-the-line",
+          "stage": "touch",
+          "heading": "Make a line",
+          "line": 25,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": {
+            "id": "arrange-shape",
+            "props": {
+              "itemId": "q-arrange-line"
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "predict-the-pass",
           "screen": "predict-the-pass",
           "stage": "predict",
           "heading": "Where does the pass go?",
-          "line": 25,
+          "line": 33,
           "words": 27,
           "visualWords": 0,
           "interaction": {
@@ -282,7 +298,7 @@
           "screen": "reveal-the-pass",
           "stage": "reveal",
           "heading": "The pass to Sané",
-          "line": 33,
+          "line": 41,
           "words": 28,
           "visualWords": 0,
           "interaction": null,
@@ -293,7 +309,7 @@
           "screen": "do-the-box",
           "stage": "do",
           "heading": "Show the penalty area",
-          "line": 41,
+          "line": 49,
           "words": 20,
           "visualWords": 0,
           "interaction": {
@@ -309,7 +325,7 @@
           "screen": "lock-in-mark",
           "stage": "lock-in",
           "heading": "Tap the penalty mark",
-          "line": 49,
+          "line": 57,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -321,11 +337,27 @@
           "dataRefs": []
         },
         {
+          "id": "lock-in-shape",
+          "screen": "lock-in-shape",
+          "stage": "lock-in",
+          "heading": "Make the back four",
+          "line": 65,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "arrange-shape",
+            "props": {
+              "itemId": "q-back-four"
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "lock-in-depth",
           "screen": "lock-in-depth",
           "stage": "lock-in",
           "heading": "How deep is the penalty area?",
-          "line": 57,
+          "line": 73,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -341,7 +373,7 @@
           "screen": "connect-the-answers",
           "stage": "connect",
           "heading": "Answers on the pitch",
-          "line": 65,
+          "line": 81,
           "words": 29,
           "visualWords": 0,
           "interaction": null,
@@ -383,6 +415,62 @@
             "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
             "atEvent": 6,
             "explanation": "De Bruyne played the ball to Sané, who received it in the final third, left of centre."
+          }
+        },
+        {
+          "id": "q-arrange-line",
+          "type": "arrange-shape",
+          "answer": "shape",
+          "item": {
+            "id": "q-arrange-line",
+            "type": "arrange-shape",
+            "question": "Drag the four defenders into a flat line across the pitch.",
+            "players": [
+              {
+                "id": "lb",
+                "label": "3",
+                "x": 44,
+                "y": 15
+              },
+              {
+                "id": "lcb",
+                "label": "5",
+                "x": 27,
+                "y": 21
+              },
+              {
+                "id": "rcb",
+                "label": "4",
+                "x": 47,
+                "y": 45
+              },
+              {
+                "id": "rb",
+                "label": "2",
+                "x": 38,
+                "y": 63
+              }
+            ],
+            "targets": [
+              {
+                "x": 33,
+                "y": 11
+              },
+              {
+                "x": 33,
+                "y": 27
+              },
+              {
+                "x": 33,
+                "y": 41
+              },
+              {
+                "x": 33,
+                "y": 57
+              }
+            ],
+            "shapeLines": [["lb", "lcb"], ["lcb", "rcb"], ["rcb", "rb"]],
+            "explanation": "A flat line puts the defenders level with each other. The green diamonds mark where each one stands."
           }
         },
         {
@@ -432,6 +520,62 @@
               "tolerance": 3
             },
             "explanation": "The penalty mark is 11 metres from the goal line, level with the middle of the goal."
+          }
+        },
+        {
+          "id": "q-back-four",
+          "type": "arrange-shape",
+          "answer": "shape",
+          "item": {
+            "id": "q-back-four",
+            "type": "arrange-shape",
+            "question": "Drag the four defenders into a flat back four.",
+            "players": [
+              {
+                "id": "lb",
+                "label": "3",
+                "x": 58,
+                "y": 12
+              },
+              {
+                "id": "lcb",
+                "label": "5",
+                "x": 52,
+                "y": 31
+              },
+              {
+                "id": "rcb",
+                "label": "4",
+                "x": 24,
+                "y": 47
+              },
+              {
+                "id": "rb",
+                "label": "2",
+                "x": 41,
+                "y": 60
+              }
+            ],
+            "targets": [
+              {
+                "x": 33,
+                "y": 11
+              },
+              {
+                "x": 33,
+                "y": 27
+              },
+              {
+                "x": 33,
+                "y": 41
+              },
+              {
+                "x": 33,
+                "y": 57
+              }
+            ],
+            "shapeLines": [["lb", "lcb"], ["lcb", "rcb"], ["rcb", "rb"]],
+            "explanation": "Four defenders stand side by side in a flat line across the pitch. That line is a back four."
           }
         },
         {

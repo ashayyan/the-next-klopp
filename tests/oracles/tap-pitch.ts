@@ -68,7 +68,12 @@ function correctCell(item: TapPitchItem): Cell {
  * down until the highlighted option is that one (read from the popup, so no arrow count to drift),
  * press Enter and check the trigger shows it.
  */
-async function pickWithKeyboard(d: KeyboardDriver, trigger: Locator, label: string, max: number) {
+export async function pickWithKeyboard(
+  d: KeyboardDriver,
+  trigger: Locator,
+  label: string,
+  max: number,
+) {
   await d.tabTo(trigger);
   await d.press("Enter");
   await d.read.getByRole("option").first().waitFor();

@@ -6,6 +6,7 @@
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 import type { z } from "zod";
 import {
+  arrangeShapeProps,
   converterProbeProps,
   dragPlayerProps,
   orderSequenceProps,
@@ -85,6 +86,13 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     component: lazyInteraction(() => import("./tap-pitch/TapPitch.tsx")),
     fallback: lazyInteraction(() => import("./tap-pitch/TapPitchFallback.tsx")),
     oracle: "tests/oracles/tap-pitch.ts",
+  },
+  {
+    id: "arrange-shape",
+    props: arrangeShapeProps,
+    component: lazyInteraction(() => import("./arrange-shape/ArrangeShape.tsx")),
+    fallback: lazyInteraction(() => import("./arrange-shape/ArrangeShapeFallback.tsx")),
+    oracle: "tests/oracles/arrange-shape.ts",
   },
 ];
 

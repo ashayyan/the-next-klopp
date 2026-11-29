@@ -88,7 +88,7 @@ function contextIssue(
   props: unknown,
 ): string | null {
   const id = step.interaction?.id;
-  if (id === "quiz-choice" || id === "tap-pitch") {
+  if (id === "quiz-choice" || id === "tap-pitch" || id === "arrange-shape") {
     const item = spec.quiz.find((q) => q.id === (props as { itemId: string }).itemId);
     return item ? quizWordIssue(item) : null;
   }
@@ -159,7 +159,7 @@ const ITEM_TYPE_OF: Readonly<Record<string, QuizItem["type"]>> = {
 /**
  * The quiz item a step names, or null when its interaction does not name one. A registered
  * interaction is read through its props schema (a bad props object is the props rule's to report);
- * one that is not registered yet (arrange-shape, until 06-09) is read raw.
+ * one that is not registered is read raw.
  */
 function namedItemId(step: LessonStep, ctx: RuleContext): string | null {
   const id = step.interaction?.id;
@@ -257,9 +257,9 @@ function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
   if (!spec) return [];
   const asked = new Set<string>();
   for (const step of spec.steps) {
-    // The item words of these two are the props rule's to report (contextIssue).
+    // The item words of these three are the props rule's to report (contextIssue).
     const id = step.interaction?.id;
-    if (id !== "quiz-choice" && id !== "tap-pitch") continue;
+    if (id !== "quiz-choice" && id !== "tap-pitch" && id !== "arrange-shape") continue;
     const parsed = ctx.interactions[id]?.safeParse(step.interaction?.props);
     if (parsed?.success) asked.add((parsed.data as { itemId: string }).itemId);
   }

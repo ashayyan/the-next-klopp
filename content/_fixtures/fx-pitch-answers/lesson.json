@@ -36,6 +36,17 @@
       "dataRefs": []
     },
     {
+      "id": "touch-the-line",
+      "stage": "touch",
+      "interaction": {
+        "id": "arrange-shape",
+        "props": {
+          "itemId": "q-arrange-line"
+        }
+      },
+      "dataRefs": []
+    },
+    {
       "id": "predict-the-pass",
       "stage": "predict",
       "interaction": {
@@ -69,6 +80,17 @@
         "id": "tap-pitch",
         "props": {
           "itemId": "q-tap-penalty-mark"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-shape",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "arrange-shape",
+        "props": {
+          "itemId": "q-back-four"
         }
       },
       "dataRefs": []
@@ -118,6 +140,57 @@
       "explanation": "De Bruyne played the ball to Sané, who received it in the final third, left of centre."
     },
     {
+      "id": "q-arrange-line",
+      "type": "arrange-shape",
+      "question": "Drag the four defenders into a flat line across the pitch.",
+      "players": [
+        {
+          "id": "lb",
+          "label": "3",
+          "x": 44,
+          "y": 15
+        },
+        {
+          "id": "lcb",
+          "label": "5",
+          "x": 27,
+          "y": 21
+        },
+        {
+          "id": "rcb",
+          "label": "4",
+          "x": 47,
+          "y": 45
+        },
+        {
+          "id": "rb",
+          "label": "2",
+          "x": 38,
+          "y": 63
+        }
+      ],
+      "targets": [
+        {
+          "x": 33,
+          "y": 11
+        },
+        {
+          "x": 33,
+          "y": 27
+        },
+        {
+          "x": 33,
+          "y": 41
+        },
+        {
+          "x": 33,
+          "y": 57
+        }
+      ],
+      "shapeLines": [["lb", "lcb"], ["lcb", "rcb"], ["rcb", "rb"]],
+      "explanation": "A flat line puts the defenders level with each other. The green diamonds mark where each one stands."
+    },
+    {
       "id": "q-tap-penalty-area",
       "type": "tap-pitch",
       "question": "Tap anywhere inside the penalty area at the end your team attacks.",
@@ -155,6 +228,57 @@
         "tolerance": 3
       },
       "explanation": "The penalty mark is 11 metres from the goal line, level with the middle of the goal."
+    },
+    {
+      "id": "q-back-four",
+      "type": "arrange-shape",
+      "question": "Drag the four defenders into a flat back four.",
+      "players": [
+        {
+          "id": "lb",
+          "label": "3",
+          "x": 58,
+          "y": 12
+        },
+        {
+          "id": "lcb",
+          "label": "5",
+          "x": 52,
+          "y": 31
+        },
+        {
+          "id": "rcb",
+          "label": "4",
+          "x": 24,
+          "y": 47
+        },
+        {
+          "id": "rb",
+          "label": "2",
+          "x": 41,
+          "y": 60
+        }
+      ],
+      "targets": [
+        {
+          "x": 33,
+          "y": 11
+        },
+        {
+          "x": 33,
+          "y": 27
+        },
+        {
+          "x": 33,
+          "y": 41
+        },
+        {
+          "x": 33,
+          "y": 57
+        }
+      ],
+      "shapeLines": [["lb", "lcb"], ["lcb", "rcb"], ["rcb", "rb"]],
+      "explanation": "Four defenders stand side by side in a flat line across the pitch. That line is a back four."
     },
     {
       "id": "q-penalty-depth",

@@ -21,6 +21,13 @@ export const quizChoiceProps = z.strictObject({ itemId: kebabId });
  */
 export const tapPitchProps = z.strictObject({ itemId: kebabId });
 
+/**
+ * `arrange-shape`: one `arrange-shape` item of the lesson's `quiz[]`, by id (rule `quiz-ref` checks that
+ * it exists and has that type). The item's question is the prompt, its players and targets the task
+ * and its explanation the reveal text, so one item serves a lesson step and a review card (D-19).
+ */
+export const arrangeShapeProps = z.strictObject({ itemId: kebabId });
+
 const text = (max: number) => z.string().min(1).max(max);
 const metresX = z.number().min(0).max(105);
 const metresY = z.number().min(0).max(68);
@@ -174,6 +181,7 @@ export const converterProbeProps = z.strictObject({
 
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
 export type TapPitchProps = z.infer<typeof tapPitchProps>;
+export type ArrangeShapeProps = z.infer<typeof arrangeShapeProps>;
 export type OrderItem = z.infer<typeof orderItem>;
 export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
 export type ScenePlaybackProps = z.infer<typeof scenePlaybackProps>;
@@ -194,6 +202,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "drag-player": dragPlayerProps,
   "converter-probe": converterProbeProps,
   "tap-pitch": tapPitchProps,
+  "arrange-shape": arrangeShapeProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

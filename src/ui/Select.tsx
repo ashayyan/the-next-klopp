@@ -8,10 +8,20 @@ export interface SelectOption {
   label: string;
 }
 
+/** A titled run of options (a column of the pitch grid): the popup shows the title above them. */
+export interface SelectGroup {
+  label: string;
+  options: readonly SelectOption[];
+}
+
 export interface SelectProps {
   /** Visible label; also the trigger's accessible name. */
   label: string;
+  /** Keeps the label for assistive technology only (a select in a table row names its row). */
+  hideLabel?: boolean;
   options: readonly SelectOption[];
+  /** Titled groups of options. When given they replace `options` in the popup; `options` stays the flat list. */
+  groups?: readonly SelectGroup[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -27,6 +37,20 @@ export interface SelectProps {
   className?: string;
 }
 
+function SelectItem({ option }: { option: SelectOption }) {
+  return (
+    <BaseSelect.Item
+      value={option.value}
+      className="grid min-h-11 cursor-pointer grid-cols-[1.25rem_1fr] items-center gap-2 px-3 rounded-sm outline-0 select-none data-highlighted:bg-surface-panel focus:outline-2 focus:-outline-offset-2 focus:outline-focus-ring data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-focus-ring data-selected:font-semibold"
+    >
+      <BaseSelect.ItemIndicator className="col-start-1 inline-flex">
+        <CheckIcon />
+      </BaseSelect.ItemIndicator>
+      <BaseSelect.ItemText className="col-start-2 min-w-0">{option.label}</BaseSelect.ItemText>
+    </BaseSelect.Item>
+  );
+}
+
 /**
  * A learner-facing select on Base UI: a 44 px trigger, a popup with 44 px options and a check icon
  * on the selected one. The popup opens below the trigger and never overlaps it. Dev routes keep
@@ -34,7 +58,9 @@ export interface SelectProps {
  */
 export function Select({
   label,
+  hideLabel,
   options,
+  groups,
   value,
   defaultValue,
   onValueChange,
@@ -59,7 +85,9 @@ export function Select({
       modal={false}
     >
       <div className={`flex w-full flex-col items-start gap-1${className ? ` ${className}` : ""}`}>
-        <BaseSelect.Label className="text-label font-semibold text-ink">{label}</BaseSelect.Label>
+        <BaseSelect.Label className={hideLabel ? "sr-only" : "text-label font-semibold text-ink"}>
+          {label}
+        </BaseSelect.Label>
         <BaseSelect.Trigger
           data-state={state}
           className="inline-flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-control-border bg-surface-page px-3 text-body text-ink outline-offset-2 hov:bg-surface-panel fv:outline-2 fv:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
@@ -84,20 +112,18 @@ export function Select({
             className={`max-h-[60vh] min-w-(--anchor-width) max-w-[calc(100vw-32px)] overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface-raised py-1 font-sans text-body text-ink outline-none ${POPUP_MOTION}`}
           >
             <BaseSelect.List className="flex flex-col gap-2 px-1">
-              {options.map((o) => (
-                <BaseSelect.Item
-                  key={o.value}
-                  value={o.value}
-                  className="grid min-h-11 cursor-pointer grid-cols-[1.25rem_1fr] items-center gap-2 px-3 rounded-sm outline-0 select-none data-highlighted:bg-surface-panel focus:outline-2 focus:-outline-offset-2 focus:outline-focus-ring data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-focus-ring data-selected:font-semibold"
-                >
-                  <BaseSelect.ItemIndicator className="col-start-1 inline-flex">
-                    <CheckIcon />
-                  </BaseSelect.ItemIndicator>
-                  <BaseSelect.ItemText className="col-start-2 min-w-0">
-                    {o.label}
-                  </BaseSelect.ItemText>
-                </BaseSelect.Item>
-              ))}
+              {groups
+                ? groups.map((g) => (
+                    <BaseSelect.Group key={g.label} className="flex flex-col gap-2">
+                      <BaseSelect.GroupLabel className="px-3 pt-1 text-label font-semibold text-ink-muted">
+                        {g.label}
+                      </BaseSelect.GroupLabel>
+                      {g.options.map((o) => (
+                        <SelectItem key={o.value} option={o} />
+                      ))}
+                    </BaseSelect.Group>
+                  ))
+                : options.map((o) => <SelectItem key={o.value} option={o} />)}
             </BaseSelect.List>
           </BaseSelect.Popup>
         </BaseSelect.Positioner>
