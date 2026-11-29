@@ -10,15 +10,16 @@ requires:
     provides: pitch-dimensions lesson (07-01, 07-07), verify-lesson helper and shippable gate
 provides:
   - content/tracks/t01-the-game/part-a/pitch-dimensions/verification.json by gsd-verifier/07-11 (claude-opus-5-5), 9 claims, 9 supported
-  - one Pitfall 3 issue in step props that keeps the lesson at draft
+  - "first run: one Pitfall 3 issue in step props kept the lesson at draft (fixed in 85f3fa7)"
+  - "re-run: verification.json re-recorded for content hash c265f825 (9 of 9 supported); pitch-dimensions status shippable"
 affects: [07-13]
 
 actuals:
-  tokens: 4500
+  tokens: 2100
   tasks: 2
   commits: 1
-plan_head_before: 002f27f80cf19e828836a2e928fb82d64cbd7485
-plan_head_after: 41036af6c156fcd2f5b92afc944658fbdaacb55d
+plan_head_before: 85f3fa7e7d24b4887e03b58fdcda4ffc7be12f56
+plan_head_after: 1c84aeed8875f1f7fb912c40f288649d6a96f3ff
 
 tech-stack:
   added: []
@@ -29,13 +30,16 @@ key-files:
   created:
     - content/tracks/t01-the-game/part-a/pitch-dimensions/verification.json
   modified:
+    - content/tracks/t01-the-game/part-a/pitch-dimensions/lesson.json
+    - content/lesson-manifest.json
     - .planning/phases/07-golden-lesson-track-0/deferred-items.md
 
 key-decisions:
   - "07-11: pitch-dimensions stays draft; every MDX claim is supported, but the Build-up phase text ('to draw the press out') states an intent no cited source or scene field shows"
+  - "07-11 re-run: pitch-dimensions is shippable; a fresh Opus verifier judged all 9 claims supported, and the edited Build-up text matches the scene events"
   - "07-11: Stat verdicts cite src-nature-pappalardo-wyscout-events as sourceId with url /data/<scene>, as the fx-a-goal-in-ten-actions record does"
 
-requirements-completed: []
+requirements-completed: [GOLD-02]
 
 coverage:
   - id: D1
@@ -57,8 +61,8 @@ coverage:
     requirement: "GOLD-02"
     verification:
       - kind: other
-        ref: "grep -c '\"status\": \"shippable\"' lesson.json"
-        status: fail
+        ref: "grep -c '\"status\": \"shippable\"' lesson.json (re-run)"
+        status: pass
 ---
 
 # Phase 7 Plan 11: Golden-lesson verification Summary
@@ -159,3 +163,84 @@ The scene's `teams[0].attack` is `{"2":"ltr"}` (period 2), and the shot ends at 
 
 - FOUND: content/tracks/t01-the-game/part-a/pitch-dimensions/verification.json
 - FOUND: 41036af (ancestor of HEAD)
+
+## Re-run (fresh Opus verifier, after the authoring fix)
+
+The first run's findings above stay as written. Commit `85f3fa7` changed the Build-up phase text to "City start in their own half, passing back and across." That changed the content hash, so the first record was stale. A second fresh Opus verifier ran plan 07-11 again. It did not read the 07-01, 07-04 or 07-07 plans and summaries, and it did not edit content.
+
+**Result: 9 of 9 claims supported, no Pitfall 3 issue. `pitch-dimensions` is now `shippable`.**
+
+### Fetch
+
+- Licence check first. No cited source has `automated_access: no`.
+- Each source was fetched once on 2026-11-29 between 22:41:46 and 22:41:50 UTC, with no login and no bypass. All four answered HTTP 200:
+  - IFAB Laws 2026/27 PDF
+  - PL Handbook 2026/27 PDF
+  - Pappalardo et al., Scientific Data (cookie jar)
+  - kloppy `common.py`
+- Law 1 (pp.45-50) and Rule K.17 (p.93) were read with pdftotext. The downloads stayed in the session scratchpad, outside the repository.
+- The Law 1 s.3 and s.4 limits are a two-column table in the PDF. Each passage joins the table lines of one section in reading order. The passages are hashed and live only in the git-ignored verdicts file.
+
+### Claim verdicts
+
+| Claim | Decided by | Verdict |
+|-------|------------|---------|
+| see-law-one-range/rule-1 | Law 1 s.3: touchline 90-120 m, goal line 45-90 m, touchline longer than goal line | supported |
+| see-law-one-range/fact-1 | Law 1 s.3: competitions may determine both lengths within the above dimensions | supported |
+| see-international-range/rule-1 | Law 1 s.4: touchline 100-110 m, goal line 64-75 m | supported |
+| predict-where-105-sits/fact-1 | Handbook K.17: 105 m length, 68 m breadth, unless otherwise permitted by the Board | supported |
+| reveal-where-105-sits/fact-1 | Law 1 s.3 | supported |
+| do-real-goal/stat-1 | scene `#/events/0/start/x` = 40.22, shown 40.2 m | supported |
+| do-real-goal/stat-2 | scene `#/events/9/start/x` = 99.5, shown 99.5 m | supported |
+| do-real-goal/fact-1 | Data Records: x and y always in [0, 100], percent of the field from the attacking team's view | supported |
+| do-real-goal/fact-2 | Handbook K.17: 105 m by 68 m | supported |
+
+- Record: `verification.json` by gsd-verifier/07-11, model claude-opus-5-5, content hash `c265f825…`, verifiedAt 2026-11-29T22:43:30Z. It stores hashes and paraphrases of 25 words or fewer, and no passage.
+- Direction check: the scene clock is period 2 and `teams[0].attack` is `{"2":"ltr"}`. So x = 0 is City's goal line, and "from the goal City defend" reads correctly.
+- Handbook prohibition: every PL figure the lesson shows (105, 68, Rule K.17, "unless the Board permits otherwise") is in the fetched K.17 text.
+
+### Props, explanations and glossary (re-run)
+
+**No issue found.**
+
+- **Edited Build-up text** (phase 0 covers events 0 to 4): "City start in their own half, passing back and across."
+  - The move starts at x = 40.22 m. That is in City's half, because halfway is 52.5 m.
+  - Events 1 and 2 go back (54.6 to 39.2 m, then 39.2 to 34.3 m).
+  - Events 3 and 4 go across (y 32.2 to 45.0 m, then 45.0 to 20.6 m).
+  - The phase ends at x = 38.2 m, behind its start. Supported.
+  - Non-blocking note: event 0 is a forward pass. It puts the ball 2.1 m past halfway (54.6 m), and the next pass brings it straight back. The text does not claim that every pass stays in City's half.
+- **Other phase texts:**
+  - Phase 1: Mangala passes to De Bruyne (38.2 to 69.7 m), then De Bruyne to Sané (82.6 m). This matches "Mangala finds De Bruyne and City move up the pitch".
+  - Phase 2: Mendy's pass to Sané ends at (99.5, 24.84), inside the box. The shot is marked `goal: true`. Supported.
+- **Quiz explanations:** q-touchline-range and q-goal-line-range match Law 1 s.3 and s.4. q-premier-league-size matches K.17.
+- **Predict and reveal:**
+  - (90 + 120) / 2 = 105.
+  - (45 + 90) / 2 = 67.5, and 68 − 67.5 = 0.5.
+  - revealText and the MDX "halfway ... just above halfway" both match.
+- **Pitch-size bounds and readout** (`src/interactions/pitch-size/model.ts`):
+  - LAW1 is 90-120 by 45-90. INTERNATIONAL is 100-110 by 64-75. PREMIER_LEAGUE is 105 by 68.
+  - The `length > width` test, the limit sentences, the international line, the K.17 line and the SizeStill labels state only sourced figures.
+- **Glossary:**
+  - `touchline` matches Law 1 s.2 (the longer boundary lines) and s.3 (longer than the goal line).
+  - `law-1` matches the Law 1 section list: field of play, markings, dimensions and goals (s.10).
+- The first run's non-blocking note on "from the goal City defend" still applies. The figure is the distance from the goal line.
+
+### Re-run commits
+
+- **Task 1:** no commit. The worksheet and the verdicts file are git-ignored.
+- **Task 2:** `1c84aee` (feat). The record was re-written, and status changed from `draft` to `shippable` in `lesson.json` and the manifest.
+
+### Re-run verification
+
+- Task 1 verdict-coverage check: exit 0 (9 of 9).
+- `node scripts/validate-content.ts`: 4 lessons checked, no problems. The shippable gate passes with the new record.
+- `npm run e2e -- tests/walker/layers.spec.ts tests/walker/walker.spec.ts` (REVIEW_PORT=4174): 36 passed, 0 "missing:" lines, exit 0. No server is left on 4174.
+- `! git grep -q '"passage"' -- content/tracks`: exit 0.
+- `grep -c "gsd-verifier/07-11" verification.json` = 1. `grep -c '"status": "shippable"' lesson.json` = 1.
+- The STATE blocker for 07-11 is cleared. The deferred-items 07-11 entry is marked resolved. GOLD-02 is marked complete.
+- Deviation: `node scripts/validate-content.ts --write` re-wrote the whole manifest without Biome formatting. Biome then formatted it, so the committed manifest diff is the one `status` line.
+
+## Re-run Self-Check: PASSED
+
+- FOUND: content/tracks/t01-the-game/part-a/pitch-dimensions/verification.json
+- FOUND: 1c84aee (ancestor of HEAD)

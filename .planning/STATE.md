@@ -4,11 +4,11 @@ current_phase: 7
 current_phase_name: Golden Lesson & Track 0
 current_plan: 12
 status: executing
-stopped_at: Completed 07-11-PLAN.md (lesson stays draft, authoring fix needed)
-last_updated: "2026-11-29T22:39:55.444Z"
+stopped_at: Completed 07-11-PLAN.md re-run (pitch-dimensions shippable)
+last_updated: "2026-11-29T22:49:39.861Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: 41036af6c156fcd2f5b92afc944658fbdaacb55d
+state_head: 1c84aeed8875f1f7fb912c40f288649d6a96f3ff
 progress:
   total_phases: 8
   completed_phases: 6
@@ -343,6 +343,7 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-10: no shipped role-card line cites jobsinfootball (HTTP 403) or UEFA (connection reset); logged for a manual browser check
 - [Phase 07]: 07-10: stated flags are false where the cited ad is for a different post (lead data scientist, academy medical head); recruitment analyst sits in the data-roles column
 - [Phase 07]: 07-11: pitch-dimensions stays draft; 9/9 MDX claims supported (record by gsd-verifier/07-11, Opus) but the do-real-goal Build-up phase text says City pass to draw the press out, an intent no source or scene field states
+- [Phase 7]: 07-11 re-run: pitch-dimensions is shippable; a fresh Opus verifier judged all 9 claims supported and the edited Build-up text matches the scene events
 
 ### Pending Todos
 
@@ -356,7 +357,6 @@ Recent decisions affecting current work:
 - [Later]: Local big-5 and Wyscout data paths not given; ask at the data-pipeline checkpoint before Track 15/18 work
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
 - fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
-- 07-11: golden lesson held at draft; fix do-real-goal phase 0 text in lesson.json (drop 'deep' and 'to draw the press out'), then re-run 07-11 with a fresh Opus verifier
 
 ## Deferred Verification
 
@@ -374,6 +374,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T22:39:54.567Z
-Stopped at: Completed 07-11-PLAN.md (lesson stays draft, authoring fix needed)
+Last session: 2026-11-29T22:49:38.951Z
+Stopped at: Completed 07-11-PLAN.md re-run (pitch-dimensions shippable)
 Resume file: None

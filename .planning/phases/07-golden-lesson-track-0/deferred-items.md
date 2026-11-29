@@ -22,9 +22,10 @@
 - **Effect:** the Opus verifier could not judge any line against these three pages, so no shipped role-card line cites them now. Lines that also had a readable source were re-cited to it; head-coach responsibilities that rested only on UEFA were replaced by lines the PL assistant-manager interview and the ESPN piece state; the CEO decision that rested only on the structure blog now cites Football365.
 - **Next step:** a person can open the three pages in a browser. If they state a line the cards need, a later authoring pass can cite them again, followed by a fresh verifier run. Their registry `automated_access` stays `unknown`; it was not changed because the site terms were not read.
 
-## 07-11 golden lesson held at draft (one prop wording issue) — OPEN
+## 07-11 golden lesson held at draft (one prop wording issue) — RESOLVED
 
 - **Seen:** 2026-11-29 22:34 UTC, gsd-verifier/07-11 (claude-opus-5-5). All 9 MDX claims of `pitch-dimensions` are supported by the fetched IFAB Law 1, PL Handbook K.17, Pappalardo descriptor and the published scene; `verification.json` is written (commit 41036af).
 - **Issue (blocks shippable, plan 07-11 decision):** step `do-real-goal`, `scene-playback` phase 0 text in `lesson.json`: "City start deep in their own half, passing back and across to draw the press out." No cited source and no scene field states an intent or a press (the scene holds City events only). "Deep" is also loose: the five build-up passes start 34.3 m to 54.6 m from City's goal line, and one starts past halfway.
 - **Suggested authoring fix:** "City start in their own half, passing back and across." The same phrase sits in `content/_fixtures/fx-pitch-answers/lesson.json` (fixture only, not learner-facing).
 - **Next step:** an authoring executor edits the phase text (this changes the content hash), then plan 07-11 is re-run by a fresh Opus verifier, which re-records and marks the lesson shippable.
+- **Resolved:** 2026-11-29. The text was fixed in 85f3fa7. A fresh Opus verifier re-ran 07-11 and judged 9 of 9 claims supported, with no prop issue. The lesson is shippable (commit 1c84aee).
