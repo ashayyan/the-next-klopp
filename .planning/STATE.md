@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-06-PLAN.md
-last_updated: "2026-11-29T10:48:44.914Z"
+stopped_at: Completed 06-07-PLAN.md
+last_updated: "2026-11-29T11:02:00.697Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 80d22ccf8d14b140f93a3865c5e9ac1066dc9409
+state_head: ed213632e37bc5626d64d55b73bb946db0534055
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 83
+  completed_plans: 84
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 6 of 17
+Plan: 7 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -133,6 +133,7 @@ Progress: [██████░░░░] 63%
 | Phase 06 P02 | 35min | 3 tasks | 15 files |
 | Phase 6 P03 | 20 min | 3 tasks | 31 files |
 | Phase 06 P06 | 40min | 3 tasks | 60 files |
+| Phase 06 P07 | 62min | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -272,6 +273,8 @@ Recent decisions affecting current work:
 - [Phase 6]: 06-03: exportProgress stampLastExport writes the export time into the file's own settings so a restored profile shows its backup date; default off keeps round trips exact
 - [Phase 06]: 06-06: pitch-item geometry rules JSON Schema cannot state live in the validator, not Zod refines, to keep ajv and Zod in agreement
 - [Phase 06]: 06-06: lockInQuestions counts only item ids present in quiz[]; do-stage items are practice, not lock-in
+- [Phase 06]: 06-07: answer notation lives in its own registry (answerRegistry.ts) beside the scene registry; --answer-key green #3DAA6E/#00936B, --answer-yours aliases highlight (ADR 0014)
+- [Phase 06]: 06-07: Pitch onPitchClick fires on click not pointerup; useDraggableEntity onTap on pointer-up with no move; one shared conversion returns null on a non-finite matrix
 
 ### Pending Todos
 
@@ -302,6 +305,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T10:48:44.219Z
-Stopped at: Completed 06-06-PLAN.md
+Last session: 2026-11-29T11:01:59.979Z
+Stopped at: Completed 06-07-PLAN.md
 Resume file: None
