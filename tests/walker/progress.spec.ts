@@ -212,4 +212,18 @@ test.describe("progress", () => {
     await expect(page.locator('[data-interaction="scene-playback"] [data-caption]')).toHaveCount(0);
     await settle(page);
   });
+
+  test("progress: private window says progress lasts until the window closes", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true });
+    });
+    await page.goto("/progress");
+    await expect(page.getByRole("heading", { level: 1, name: "Your progress" })).toBeVisible();
+    await expect(page.locator("[data-storage-status]")).toHaveText(
+      "Progress can’t be saved in this window, so it lasts until you close it. Open the app in a normal window to keep it.",
+    );
+    await expect(page.locator('[data-tone="danger"]')).toHaveCount(0);
+    await expect(page.locator("[data-primary]")).toHaveCount(0);
+    await expectNoAxeViolations(page, "progress in a private window");
+  });
 });

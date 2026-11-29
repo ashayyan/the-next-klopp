@@ -6,7 +6,7 @@
 // snapshot before the first render, so the page opens on the right action with no flash of another one.
 // Storage errors: no IndexedDB gives one status line (lessons still run); a database upgrade held up
 // by another tab gives the one panel with "Reload page".
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef } from "react";
 import { useLoaderData, useNavigate } from "react-router";
 import { type HomeAction, homeAction } from "../content/homeAction.ts";
 import {
@@ -18,14 +18,13 @@ import {
 } from "../content/lessons.ts";
 import { type HomeSnapshot, homeSnapshot } from "../progress/homeSnapshot.ts";
 import { recap as recapOf } from "../progress/recap.ts";
-import { onStoreStatus, type StoreStatus } from "../progress/store.ts";
 import { Button } from "../ui/Button.tsx";
 import { Link } from "../ui/Link.tsx";
 import { AppBar } from "../ui/shell/AppBar.tsx";
 import { inAppClick } from "../ui/shell/Breadcrumb.tsx";
-import { StatusPanel } from "../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../ui/shell/usePageTitle.ts";
 import { RecapCard } from "./home/RecapCard.tsx";
+import { BlockedPanel, UnavailableLine, useStoreStatus } from "./storageStatus.tsx";
 
 const H1 =
   "break-words text-display font-display [font-stretch:var(--font-display-stretch)] focus:outline-none";
@@ -113,26 +112,6 @@ function plainCase(action: HomeAction<LessonEntry>): PlainCase {
 /** The cases whose primary already is "Browse the tracks", so the quiet link would repeat it. */
 const PRIMARY_IS_BROWSE: ReadonlySet<HomeAction["kind"]> = new Set(["all-done", "browse", "empty"]);
 
-/** The store status as it changes: another tab upgrading the database makes it "blocked". */
-function useStoreStatus(initial: StoreStatus): StoreStatus {
-  const [status, setStatus] = useState(initial);
-  useEffect(() => {
-    setStatus(initial);
-    return onStoreStatus(setStatus);
-  }, [initial]);
-  return status;
-}
-
-/** No IndexedDB (a private window): one muted status line; lessons still run on the memory store. */
-function UnavailableLine() {
-  return (
-    <p data-storage-status="unavailable" role="status" className={STATUS_LINE}>
-      Progress can’t be saved in this window, so it lasts until you close it. Open the app in a
-      normal window to keep it.
-    </p>
-  );
-}
-
 export function HomeView({ snapshot }: HomeViewProps) {
   const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -185,23 +164,14 @@ export function HomeView({ snapshot }: HomeViewProps) {
   let content: ReactNode;
   if (status === "blocked") {
     // The one panel replaces the action: one primary on screen.
-    content = (
-      <StatusPanel
-        headingLevel={1}
-        headingRef={heading}
-        tone="danger"
-        heading="The app was updated in another tab"
-        body="Close the other tabs of The Next Klopp, then reload this page."
-        primary={{ label: "Reload page", onClick: () => window.location.reload() }}
-      />
-    );
+    content = <BlockedPanel headingLevel={1} headingRef={heading} />;
   } else if (recap) {
     content = (
       <>
         <RecapCard recap={recap} headingRef={heading} headingClassName={H1}>
           {button}
         </RecapCard>
-        {status === "unavailable" ? <UnavailableLine /> : null}
+        {status === "unavailable" ? <UnavailableLine className={STATUS_LINE} /> : null}
       </>
     );
   } else {
@@ -211,7 +181,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
         <h1 ref={heading} tabIndex={-1} className={H1}>
           {plain.heading}
         </h1>
-        {status === "unavailable" ? <UnavailableLine /> : null}
+        {status === "unavailable" ? <UnavailableLine className={STATUS_LINE} /> : null}
         {plain.context ? <p className={STATUS_LINE}>{plain.context}</p> : null}
         {plain.body ? <p className="mt-4 text-body">{plain.body}</p> : null}
         {button}

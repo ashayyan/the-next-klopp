@@ -152,8 +152,10 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
           accept=".json,application/json"
           data-import-input
           aria-label="Choose a progress file to import"
+          // Not a target of its own: "Import progress…" opens it. `hidden` keeps a 1 px box out of the
+          // review's tap-size check and out of the tab order; a script can still set its files.
+          hidden
           tabIndex={-1}
-          className="sr-only"
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = "";

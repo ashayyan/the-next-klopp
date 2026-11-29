@@ -9,6 +9,7 @@ import { type ProgressView, readProgressView } from "../../progress/progressView
 import { countStudyDays } from "../../progress/studyDays.ts";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
+import { BlockedPanel, UnavailableLine, useStoreStatus } from "../storageStatus.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 import { BackupSection } from "./BackupSection.tsx";
 import { blocksOf, withEarnedBadges } from "./blocks.ts";
@@ -28,7 +29,9 @@ export async function loader(): Promise<ProgressView> {
 }
 
 export default function ProgressPage() {
-  const view = useProgressView(useLoaderData() as ProgressView);
+  const loaded = useLoaderData() as ProgressView;
+  const view = useProgressView(loaded);
+  const status = useStoreStatus(loaded.status);
   const revalidator = useRevalidator();
   const heading = useRef<HTMLHeadingElement>(null);
   usePageTitle("Your progress", { heading });
@@ -51,6 +54,10 @@ export default function ProgressPage() {
           <h1 ref={heading} tabIndex={-1} className={SHELL_H1}>
             Your progress
           </h1>
+          {status === "unavailable" ? (
+            <UnavailableLine className="-mt-4 break-words text-ink-muted text-label" />
+          ) : null}
+          {status === "blocked" ? <BlockedPanel headingLevel={2} /> : null}
           <DaysPanel counts={countStudyDays(view.studyDays, view.today)} />
           <section aria-labelledby="tracks" className={`flex flex-col gap-4 ${RULE}`}>
             <h2 id="tracks" className={H2}>

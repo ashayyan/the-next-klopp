@@ -13,7 +13,7 @@ import {
   settingRowSchema,
 } from "./schema.ts";
 import { SETTING_DEFAULTS, type SettingValues } from "./settings.ts";
-import { getProgressStore, type ProgressStore } from "./store.ts";
+import { getProgressStore, type ProgressStore, type StoreStatus } from "./store.ts";
 
 /** A stored `badge:<trackId>` row: the facts of an earned badge (D-32). */
 export interface BadgeRow {
@@ -22,6 +22,8 @@ export interface BadgeRow {
 }
 
 export interface ProgressView {
+  /** The store status when the view was read: `unavailable` without IndexedDB, `blocked` by another tab. */
+  status: StoreStatus;
   /** The learner day the view was read on. */
   today: string;
   backup: BackupInfo;
@@ -33,8 +35,9 @@ export interface ProgressView {
 }
 
 /** The view of an empty store. */
-export function emptyProgressView(): ProgressView {
+export function emptyProgressView(status: StoreStatus = "ready"): ProgressView {
   return {
+    status,
     today: dayKey(now()),
     backup: { lastExportAt: null, persist: null, studyDays: 0 },
     studyDays: [],
@@ -82,6 +85,7 @@ export async function readProgressView(store?: ProgressStore): Promise<ProgressV
       return parsed.success && isBadgeRow(parsed.data) ? [parsed.data] : [];
     });
     return {
+      status: target.status,
       today: dayKey(now()),
       backup,
       studyDays,
