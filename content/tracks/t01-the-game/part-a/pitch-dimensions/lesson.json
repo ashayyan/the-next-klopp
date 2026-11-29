@@ -8,7 +8,7 @@
   "prerequisites": [],
   "durationMin": 7,
   "effort": "normal",
-  "status": "draft",
+  "status": "shippable",
   "author": "gsd-executor/07-01",
   "roles": ["academy-director", "first-team-analyst", "head-coach", "head-of-performance-analysis"],
   "competencies": ["match-reading", "regulatory-compliance"],
