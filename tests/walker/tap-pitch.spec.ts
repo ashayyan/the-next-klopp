@@ -187,3 +187,39 @@ test.describe("fx-pitch-answers caption (06-11)", () => {
     await expect(caption).toHaveText(gap);
   });
 });
+
+/** Click a canonical-metre point of the tap-pitch board, whatever the orientation. */
+async function clickAt(page: Page, x: number, y: number): Promise<void> {
+  await page.locator("[data-tap-board]").scrollIntoViewIfNeeded();
+  const client = await page.evaluate(
+    ([px, py]) => {
+      const g = document.querySelector<SVGGElement>(
+        '[data-interaction="tap-pitch"] [data-canonical-root]',
+      );
+      const m = g?.getScreenCTM();
+      if (!g || !m) return null;
+      const p = new DOMPoint(px, py).matrixTransform(m);
+      return { x: p.x, y: p.y };
+    },
+    [x, y],
+  );
+  if (!client) throw new Error("no canonical root");
+  await page.mouse.click(client.x, client.y);
+}
+
+test.describe("tap-pitch review fixes (06 review)", () => {
+  test("a click after Check answer leaves the readout and the answer alone (WR-B03)", async ({
+    page,
+  }) => {
+    await page.goto(CENTRE);
+    await page.locator("[data-answer-handle]").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.getByRole("button", { name: "Check answer", exact: true }).click();
+    await expect(page.locator(ROOT)).toHaveAttribute("data-answer-state", "checked");
+    const readout = (await page.locator("[data-tap-readout]").textContent()) ?? "";
+    const before = await driver(page);
+    await clickAt(page, 20, 10);
+    await expect(page.locator("[data-tap-readout]")).toHaveText(readout);
+    expect(await driver(page)).toEqual(before);
+  });
+});

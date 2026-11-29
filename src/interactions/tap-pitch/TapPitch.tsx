@@ -489,6 +489,8 @@ export default function TapPitch({
   const attack = attackOf(item);
   const driver = driverOf(task.state, context?.t ?? 0);
   const settle = (p: Pt) => {
+    // After "Check answer" the answer is fixed: a click must not rewrite the readout (WR-B03).
+    if (task.checked) return;
     task.place(p);
     setSaid(`Your answer: ${cellName(cellOf(p, attack))}.`);
   };
@@ -510,7 +512,7 @@ export default function TapPitch({
         item={item}
         state={task.state}
         context={context}
-        onPick={settle}
+        onPick={task.checked ? undefined : settle}
         handle={{
           onMove: task.place,
           onSettle: settle,
