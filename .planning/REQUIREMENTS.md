@@ -79,7 +79,7 @@
 - [x] **PROG-02**: Retrieval answers feed a spaced-repetition queue (FSRS) whose daily reviews are capped; overflow is quietly rescheduled with no visible backlog
 - [x] **PROG-03**: Learner sees mastery rings, track badges and "days learned this month" alongside an all-time total; no streak exists anywhere in the data model
 - [ ] **PROG-04**: Learner can start a 3–5 minute low-energy session with one tap; finishing it counts as a full day
-- [ ] **PROG-05**: After any gap, learner sees a warm recap of where they were and one easy first step, never "you missed X days"
+- [x] **PROG-05**: After any gap, learner sees a warm recap of where they were and one easy first step, never "you missed X days"
 - [x] **PROG-06**: Every prediction and Watch Gym answer is recorded per skill so an "eye improving" history can be shown later
 
 ### Golden Lesson
@@ -214,7 +214,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | PROG-02 | Phase 6 | Complete |
 | PROG-03 | Phase 6 | Complete |
 | PROG-04 | Phase 6 | Pending |
-| PROG-05 | Phase 6 | Pending |
+| PROG-05 | Phase 6 | Complete |
 | PROG-06 | Phase 6 | Complete |
 | GOLD-01 | Phase 7 | Pending |
 | GOLD-02 | Phase 7 | Pending |

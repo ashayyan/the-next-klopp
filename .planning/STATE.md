@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-14-PLAN.md
-last_updated: "2026-11-29T13:40:13.881Z"
+stopped_at: Completed 06-15-PLAN.md
+last_updated: "2026-11-29T13:59:18.292Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 02e43ab89ec00d8fc96715323a30dd33cc3d1d2d
+state_head: 747a5aee9cb10faa8b0086f70570d9109dc1f505
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 92
+  completed_plans: 93
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 15 of 17
+Plan: 16 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -142,6 +142,7 @@ Progress: [██████░░░░] 63%
 | Phase 6 P12 | 55min | 3 tasks | 20 files |
 | Phase 06 P13 | 75min | 3 tasks | 18 files |
 | Phase 6 P14 | 20min | 3 tasks | 22 files |
+| Phase 06 P15 | 35min | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -301,6 +302,7 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-13: overflow spreading rewrites only dueDay and fsrs.dueAt (noon UTC of the new day), skips cards of lessons outside the build, and skips a card reviewed since it was read
 - [Phase 6]: 06-14: ring centre number sits on the page tone so axe can decide contrast; ring strokes fixed in CSS px (secure 4, learning 2)
 - [Phase 6]: 06-14: badge new-lesson count excludes lessons the learner already finished; Test fixtures block earns badge:fixtures in the fixtures build
+- [Phase 06]: 06-15: nextAction skips finished lessons; homeAction adds a browse case; the home loader loads queue code only when a card is due (shell 207 KB of 220); the recap shows until one study unit exists that day and never returns the gap
 
 ### Pending Todos
 
@@ -331,6 +333,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T13:40:13.166Z
-Stopped at: Completed 06-14-PLAN.md
+Last session: 2026-11-29T13:59:17.498Z
+Stopped at: Completed 06-15-PLAN.md
 Resume file: None

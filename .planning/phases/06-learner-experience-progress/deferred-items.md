@@ -22,3 +22,8 @@
 ## From 06-14
 
 - `npm run review:screens -- /progress --fixtures --theme both` reports 12 `tap-size` FAILs (all other checks pass, dark and light, plus deuteranopia and achromatopsia captures of the rings and Tracks block). The only offender is the visually hidden file input in `src/routes/progress/BackupSection.tsx` (`input.sr-only`, 1 x 1 px, 0 px from "Export progress"), added in 06-03. It is the click target of "Import progress..." and the target of `setInputFiles` in `tests/walker/backup.spec.ts`, so hiding it differently needs its own plan and a re-run of that spec. None of the 06-14 controls (Select, two Switches, rings) are offenders. The review tool's tap-size rule should probably skip `.sr-only` inputs that are `tabIndex={-1}`.
+
+## From 06-15
+
+- The storage-error states of the UI-SPEC ("Storage errors on home and `/progress`": the unavailable status line and the blocked-upgrade panel) are built on home only, because `src/routes/progress/ProgressPage.tsx` is not in 06-15's file list. `/progress` still renders from the memory store without a message. A later plan (06-16 or 06-17) can lift `UnavailableLine` and the blocked `StatusPanel` out of `src/routes/home.tsx` into a shared component and use it on `/progress`.
+- The "40-character title wraps at 320 and 375" backstop items are covered by a rendered unit test (class names `break-words`, `min-w-0`) and the walker's 320 px overflow check on the fixture titles, not by a 40-character lesson in the fixtures build. A reviewer should look at a long title once with `review:screens`.
