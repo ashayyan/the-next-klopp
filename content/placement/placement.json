@@ -173,7 +173,7 @@
             "kind": "zone",
             "polygon": [[0, 13.84], [105, 13.84], [105, 24.84], [0, 24.84]]
           },
-          "explanation": "Here half-spaces sit between the penalty-area and goal-area edges, 13.84 to 24.84 m from the top touchline.",
+          "explanation": "Half-spaces have no fixed lines; this lesson uses the penalty-area and goal-area edges, 13.84–24.84 m from the touchline.",
           "concept": "half-spaces",
           "sources": ["src-spielverlagerung-half-space", "src-ifab-laws-2026-27"]
         },
@@ -484,7 +484,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Event data logs each on-ball action; tracking data logs where every player stands, many times a second.",
+          "explanation": "Event data logs on-ball actions such as passes and shots, with where each happened.",
           "concept": "event-vs-tracking-data",
           "sources": ["src-statsbomb-open-events-spec-v4"]
         },
@@ -507,7 +507,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Tracking data follows every player, so it shows off-ball positions that event data does not.",
+          "explanation": "Tracking data logs the players' positions in every frame, so it shows where a defender stood off the ball.",
           "concept": "event-vs-tracking-data",
           "sources": ["src-skillcorner-opendata"]
         },

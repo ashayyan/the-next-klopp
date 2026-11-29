@@ -5313,16 +5313,16 @@
         "note": "public course page, read on 2026-11-29"
       },
       "automated_access": {
-        "value": "unknown",
-        "note": "names only; checked by the placement verifier"
+        "value": "no",
+        "note": "Terms of use (read 2026-11-30) forbid robots, scrapers and text or data mining; re-check by hand in a browser"
       },
       "redistribute": {
         "value": "no",
         "note": "course names and the page link only; no course text or descriptions are copied"
       },
       "derivative": {
-        "value": "unknown",
-        "note": "names only; checked by the placement verifier"
+        "value": "no",
+        "note": "Terms of use (read 2026-11-30) forbid copying or reproducing site content; the app keeps course names and the page link only"
       }
     },
     "quality": 3,
@@ -7311,20 +7311,20 @@
     "free": true,
     "license": {
       "read": {
-        "value": "unknown",
-        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+        "value": "yes",
+        "note": "Public page, read on 2026-11-30"
       },
       "automated_access": {
-        "value": "unknown",
-        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+        "value": "yes",
+        "note": "robots.txt (read 2026-11-30) disallows only /wp-admin/; the site AGB covers the shop only and sets no access rule"
       },
       "redistribute": {
-        "value": "unknown",
-        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+        "value": "no",
+        "note": "Footer states Copyright 2026 Spielverlagerung.com; no reuse licence is stated"
       },
       "derivative": {
-        "value": "unknown",
-        "note": "not yet checked; just-in-time research for the 07-09 placement verification"
+        "value": "conditional",
+        "note": "Paraphrase with attribution; no reuse terms are stated"
       }
     },
     "quality": 3,
