@@ -1,9 +1,11 @@
 // The claims of a checked content file (D-25, 07-02): what a separate verifier must read against
 // a source. One claim per placement item (id = the item id) and one for the PFSA course names
-// (`pfsa/courses`). Shared by the validator (placement-verified: the record must cover exactly
+// (`pfsa/courses`); for role cards, one claim per stated or typical line (`<roleId>/<field>/<n>`,
+// 07-06). Shared by the validator (placement-verified: the record must cover exactly
 // these ids) and by the verifier helper (scripts/content/verify-content.ts: the worksheet).
 // Pure. Erasable TypeScript only.
 import type { Placement, PlacementItem } from "../../../src/schemas/placement.ts";
+import type { RoleCards, RoleLine } from "../../../src/schemas/roleCards.ts";
 import type { Claim } from "./claims.ts";
 
 /** The claim id of the PFSA course names. */
@@ -55,6 +57,61 @@ export function placementClaims(data: Placement): ContentClaim[] {
       sourceIds: [data.pfsa.source],
     },
   ];
+}
+
+/** The fields of a role card whose lines are claims, in card order. */
+export const ROLE_CARD_CLAIM_FIELDS = [
+  "purpose",
+  "reportsTo",
+  "responsibilities",
+  "decisions",
+] as const;
+
+/** Role titles by id from research/roles.json; an id with no title reads as itself. */
+export function roleTitles(roles: readonly unknown[]): Map<string, string> {
+  const titles = new Map<string, string>();
+  for (const role of roles) {
+    const r = role as { id?: unknown; title?: unknown } | null;
+    if (typeof r?.id === "string" && typeof r.title === "string") titles.set(r.id, r.title);
+  }
+  return titles;
+}
+
+const FIELD_LABELS: Record<(typeof ROLE_CARD_CLAIM_FIELDS)[number], string> = {
+  purpose: "purpose",
+  reportsTo: "reports to",
+  responsibilities: "responsibility",
+  decisions: "decision they own",
+};
+
+/**
+ * Every claim of a role-cards file: one per line that a source states or shows as typical, never for
+ * a `notStated` field. The claim id is `<roleId>/<field>/<n>`, n counting from 1 within the field.
+ */
+export function roleCardsClaims(
+  data: RoleCards,
+  titles: ReadonlyMap<string, string>,
+): ContentClaim[] {
+  const claims: ContentClaim[] = [];
+  for (const card of data.roles) {
+    const title = titles.get(card.id) ?? card.id;
+    for (const field of ROLE_CARD_CLAIM_FIELDS) {
+      const value = card[field];
+      const lines: readonly (RoleLine | typeof card.reportsTo)[] =
+        value === undefined ? [] : Array.isArray(value) ? value : [value];
+      lines.forEach((line, i) => {
+        if ("notStated" in line) return;
+        const target = "to" in line ? ` (to “${line.to}”)` : "";
+        const flag = line.stated ? "stated by a source" : "typical, varies by club";
+        claims.push({
+          claimId: `${card.id}/${field}/${i + 1}`,
+          text: `Role “${title}”, ${FIELD_LABELS[field]}${target}, ${flag}: ${line.text}`,
+          sourceIds: line.sources,
+        });
+      });
+    }
+  }
+  return claims;
 }
 
 /** A content claim as the lesson binding check sees a plain fact: no data ref, never a `<Contested>` side. */

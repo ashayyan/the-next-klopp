@@ -13,6 +13,7 @@ import {
 import { glossarySchema } from "../../../src/schemas/glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/schemas/lesson.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
+import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
 import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
@@ -22,6 +23,7 @@ import type {
   LessonInput,
   ParseError,
   PlacementInput,
+  RoleCardsInput,
   RuleContext,
   VerificationFile,
   WhatsNewInput,
@@ -214,6 +216,54 @@ export function loadPlacement(root: string, rel: string = PLACEMENT_PATH): Place
   );
 }
 
+/** The role cards of the Role Map (T0-04, D-33). */
+export const ROLE_CARDS_PATH = "content/roles/role-cards.json";
+
+/** The record text of a content file's verification.json as a validated input; `record` is `null` when invalid. */
+function parseRecord(verification: { file: string; text: string } | null) {
+  if (verification === null) return null;
+  let record: ContentVerification | null = null;
+  try {
+    const parsed = contentVerificationSchema.safeParse(JSON.parse(verification.text));
+    if (parsed.success) record = parsed.data;
+  } catch {
+    record = null;
+  }
+  return { file: verification.file, text: verification.text, record };
+}
+
+/** A role-cards input from its texts, on the pattern of parsePlacement. */
+export function parseRoleCards(
+  file: string,
+  text: string,
+  verification: { file: string; text: string } | null = null,
+): RoleCardsInput {
+  let data: RoleCardsInput["data"] = null;
+  try {
+    const parsed = roleCardsSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file, text, data, verification: parseRecord(verification) };
+}
+
+/**
+ * The role cards (default content/roles/role-cards.json) with the verification.json beside them,
+ * or `null` when the file is absent.
+ */
+export function loadRoleCards(root: string, rel: string = ROLE_CARDS_PATH): RoleCardsInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  const recordFile = rel.replace(/[^/]+$/, VERIFICATION_FILE);
+  const recordText = readText(root, recordFile);
+  return parseRoleCards(
+    rel,
+    text,
+    recordText === null ? null : { file: recordFile, text: recordText },
+  );
+}
+
 function arrayOrEmpty(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
@@ -283,6 +333,7 @@ export function loadSharedInputs(root: string): RuleContext {
     whatsNew: loadWhatsNew(root),
     glossary: loadGlossary(root),
     placement: loadPlacement(root),
+    roleCards: loadRoleCards(root),
   };
 }
 

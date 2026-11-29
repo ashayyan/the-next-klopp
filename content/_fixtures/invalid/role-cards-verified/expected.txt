@@ -1,0 +1,1 @@
+content/_fixtures/invalid/role-cards-verified/role-cards.json:3 role-cards-verified: Role cards are marked shipped but have no verification.json. Run the role-cards verifier, then validate again.

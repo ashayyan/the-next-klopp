@@ -8,6 +8,7 @@ import type { ContentVerification } from "../../../../src/schemas/contentVerific
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
 import type { Placement } from "../../../../src/schemas/placement.ts";
+import type { RoleCards } from "../../../../src/schemas/roleCards.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
@@ -21,6 +22,7 @@ import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
 import { placementRules } from "./placement.ts";
 import { prereqRules } from "./prereq.ts";
+import { roleCardsRules } from "./role-cards.ts";
 import { safetyRules } from "./safety.ts";
 import { shippableRules } from "./shippable.ts";
 import { structureRules } from "./structure.ts";
@@ -95,6 +97,15 @@ export interface PlacementVerificationFile {
   record: ContentVerification | null;
 }
 
+/** content/roles/role-cards.json (T0-04): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface RoleCardsInput {
+  file: string;
+  text: string;
+  data: RoleCards | null;
+  /** The verification.json beside the file (D-33), or `null` when there is none. */
+  verification: PlacementVerificationFile | null;
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -131,6 +142,8 @@ export interface RuleContext {
   glossary: GlossaryInput | null;
   /** content/placement/placement.json, or `null` when absent. */
   placement: PlacementInput | null;
+  /** content/roles/role-cards.json, or `null` when absent. */
+  roleCards: RoleCardsInput | null;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -159,6 +172,7 @@ export const RULES: readonly RuleEntry[] = [
   ...lockInRules,
   ...glossaryRules,
   ...placementRules,
+  ...roleCardsRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {
