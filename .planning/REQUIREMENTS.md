@@ -69,7 +69,7 @@
 - [x] **LRN-02**: Learner can tap any term to open a visual glossary card
 - [x] **LRN-03**: Learner can turn on focus mode to hide everything except the current step
 - [x] **LRN-04**: Learner sees a time estimate per lesson and can resume from the last checkpoint
-- [ ] **LRN-05**: Learner can answer by tapping on a pitch or arranging a shape, not only by multiple choice
+- [x] **LRN-05**: Learner can answer by tapping on a pitch or arranging a shape, not only by multiple choice
 - [ ] **LRN-06**: Learner can press "I'm confused here" on any screen; the location and note are saved to a local feedback file the build agents read
 - [ ] **LRN-07**: Learner can use keyboard navigation, reduced-motion mode, colour-blind-safe palettes and captions throughout
 
@@ -80,7 +80,7 @@
 - [ ] **PROG-03**: Learner sees mastery rings, track badges and "days learned this month" alongside an all-time total; no streak exists anywhere in the data model
 - [ ] **PROG-04**: Learner can start a 3–5 minute low-energy session with one tap; finishing it counts as a full day
 - [ ] **PROG-05**: After any gap, learner sees a warm recap of where they were and one easy first step, never "you missed X days"
-- [ ] **PROG-06**: Every prediction and Watch Gym answer is recorded per skill so an "eye improving" history can be shown later
+- [x] **PROG-06**: Every prediction and Watch Gym answer is recorded per skill so an "eye improving" history can be shown later
 
 ### Golden Lesson
 
@@ -207,7 +207,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | LRN-02 | Phase 6 | Complete |
 | LRN-03 | Phase 6 | Complete |
 | LRN-04 | Phase 6 | Complete |
-| LRN-05 | Phase 6 | Pending |
+| LRN-05 | Phase 6 | Complete |
 | LRN-06 | Phase 6 | Pending |
 | LRN-07 | Phase 6 | Pending |
 | PROG-01 | Phase 6 | Complete |
@@ -215,7 +215,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | PROG-03 | Phase 6 | Pending |
 | PROG-04 | Phase 6 | Pending |
 | PROG-05 | Phase 6 | Pending |
-| PROG-06 | Phase 6 | Pending |
+| PROG-06 | Phase 6 | Complete |
 | GOLD-01 | Phase 7 | Pending |
 | GOLD-02 | Phase 7 | Pending |
 | T0-01 | Phase 7 | Pending |

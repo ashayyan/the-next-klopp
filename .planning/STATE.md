@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-03-PLAN.md
-last_updated: "2026-11-29T10:37:31.204Z"
+stopped_at: Completed 06-06-PLAN.md
+last_updated: "2026-11-29T10:48:44.914Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: e988a349d4663ea055d132bc12233a609be54df6
+state_head: 80d22ccf8d14b140f93a3865c5e9ac1066dc9409
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 82
+  completed_plans: 83
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 5 of 17
+Plan: 6 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -132,6 +132,7 @@ Progress: [██████░░░░] 63%
 | Phase 06 P05 | 25min | 3 tasks | 39 files |
 | Phase 06 P02 | 35min | 3 tasks | 15 files |
 | Phase 6 P03 | 20 min | 3 tasks | 31 files |
+| Phase 06 P06 | 40min | 3 tasks | 60 files |
 
 ## Accumulated Context
 
@@ -269,6 +270,8 @@ Recent decisions affecting current work:
 - [Phase 6]: 06-03: import writes our serialisation of the validated object with the table list rebuilt from TABLE_SCHEMA, never the file text or its tables entry
 - [Phase 6]: 06-03: walker seed and clock hooks set data-walker-ready on the root element and the app renders only after they finish; check-bundle rule fixture-leak guards study and Vercel builds
 - [Phase 6]: 06-03: exportProgress stampLastExport writes the export time into the file's own settings so a restored profile shows its backup date; default off keeps round trips exact
+- [Phase 06]: 06-06: pitch-item geometry rules JSON Schema cannot state live in the validator, not Zod refines, to keep ajv and Zod in agreement
+- [Phase 06]: 06-06: lockInQuestions counts only item ids present in quiz[]; do-stage items are practice, not lock-in
 
 ### Pending Todos
 
@@ -299,6 +302,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T10:37:30.589Z
-Stopped at: Completed 06-03-PLAN.md
+Last session: 2026-11-29T10:48:44.219Z
+Stopped at: Completed 06-06-PLAN.md
 Resume file: None

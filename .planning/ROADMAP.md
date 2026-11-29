@@ -295,7 +295,7 @@ Plans:
   3. Progress, review queue, notes and feedback survive a restart (IndexedDB); exporting to JSON and importing into a fresh profile restores everything; the learner sees mastery rings, track badges and "days learned this month" beside an all-time total, and a schema test proves no streak field exists anywhere.
   4. Retrieval answers feed an FSRS review queue with a daily cap; after a long break the overflow is quietly rescheduled and no backlog count is shown; every prediction and Watch Gym answer is recorded per skill.
   5. Learner starts a 3-5 minute low-energy session with one tap and finishing it counts as a full day; after any gap the learner sees a warm recap of where they were and one easy first step, never "you missed X days".
-**Plans**: 4/17 plans executed in 11 waves
+**Plans**: 5/17 plans executed in 11 waves
 
 Plans:
 **Wave 1**
@@ -305,7 +305,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 06-02-PLAN.md — Focus mode, resume note and "Start from the beginning", "About {n} min left" (wave 2)
 - [x] 06-03-PLAN.md — /progress backup: export and import with validation and confirm, Progress nav link, walker seed and clock hooks (wave 2)
-- [ ] 06-06-PLAN.md — Lesson spec: tap-pitch and arrange-shape quiz items, skills, lock-in-count rule (wave 2)
+- [x] 06-06-PLAN.md — Lesson spec: tap-pitch and arrange-shape quiz items, skills, lock-in-count rule (wave 2)
 - [ ] 06-07-PLAN.md — Answer notation tokens and glyphs, callout placer, ADR 0014, onPitchClick and onTap (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
@@ -381,6 +381,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 
 | 3. Pitch Standard & Data Pipeline | 11/11 | Complete    | 2026-11-28 |
 | 4. Design Direction & System | 17/17 | Complete    | 2026-11-28 |
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
-| 6. Learner Experience & Progress | 4/17 | In Progress | - |
+| 6. Learner Experience & Progress | 5/17 | In Progress | - |
 | 7. Golden Lesson & Track 0 | 0/TBD | Not started | - |
 | 8. Track 1 & Watch Gym Level 1 | 0/TBD | Not started | - |
