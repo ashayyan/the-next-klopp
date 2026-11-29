@@ -210,6 +210,22 @@ describe("checkBundle", () => {
     }
   });
 
+  it("flags a walker-hooks chunk by its name even when the marker text is gone (WR-C02)", () => {
+    const { files, catalog } = cleanDist();
+    const renamed = file("assets/walker-hooks-abc123.js", "export const x = 1;");
+    const strict = checkBundle([...files, renamed], MANIFEST, catalog);
+    expect(strict).toContainEqual({
+      rule: "fixture-leak",
+      path: "assets/walker-hooks-abc123.js",
+      detail: "is the chunk of src/progress/walker-hooks.ts",
+    });
+    const allowed = checkBundle([...files, renamed], MANIFEST, catalog, {
+      leakTitles: [],
+      allowFixtures: true,
+    });
+    expect(rules(allowed)).not.toContain("fixture-leak");
+  });
+
   it("a dev-only marker still fails when fixtures are allowed", () => {
     const { files, catalog } = cleanDist();
     const leaky = file("assets/dev-abc123.js", 'x="Drafts visible"');

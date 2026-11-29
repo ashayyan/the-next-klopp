@@ -81,6 +81,12 @@ export const FIXTURES_ONLY_MARKERS: readonly { marker: string; source: string }[
   { marker: "tnk walker hooks: fixtures build only", source: "src/progress/walker-hooks.ts" },
 ];
 
+/**
+ * The built chunk of the walker hooks is named after its source module. Its name is a second signal,
+ * independent of the marker text, so a dropped `console.warn` cannot disarm `fixture-leak` (WR-C02).
+ */
+const FIXTURES_ONLY_CHUNK = /^assets\/(?:.*\/)?walker-hooks/i;
+
 const CatalogSchema = z.object({
   datasets: z.array(
     z.object({
@@ -182,6 +188,14 @@ export function checkBundle(
         rule: "oversize",
         path,
         detail: `${f.bytes} bytes > ${manifest.limits.assetFileBytes}`,
+      });
+    }
+
+    if (!options.allowFixtures && FIXTURES_ONLY_CHUNK.test(path)) {
+      out.push({
+        rule: "fixture-leak",
+        path,
+        detail: "is the chunk of src/progress/walker-hooks.ts",
       });
     }
 
