@@ -228,6 +228,7 @@ export function answerCentre(item: TapPitchItem): Pt {
 }
 
 const metres = (n: number): string => `${Math.round(n)} m`;
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * The gap in words (UI-SPEC item 6), rounded to whole metres with "About". Directions are for the
@@ -235,21 +236,29 @@ const metres = (n: number): string => `${Math.round(n)} m`;
  */
 export function describeGap(result: TapResult, item: TapPitchItem): string {
   if (item.answer.kind === "zone") {
-    return result.correct ? "Inside the zone." : `About ${metres(result.errorM)} outside the zone.`;
+    if (result.correct) return "Inside the zone.";
+    // A cell whose centre is in the zone but under half of it is wrong with a gap of 0 (WR-B06).
+    if (result.errorM === 0) return "Only part of that area is in the zone.";
+    if (Math.round(result.errorM) === 0) return "Just outside the zone.";
+    return `About ${metres(result.errorM)} outside the zone.`;
   }
   if (result.correct) {
     if (result.via === "cell") return "That area holds the spot.";
     if (result.via === "zone") return "That zone holds the spot.";
     return `Within ${toleranceOf(item)} m of the spot.`;
   }
-  const d = metres(result.errorM);
+  // Distances read in whole metres but are graded exactly: a miss that rounds to the tolerance or less
+  // must not read as a distance inside it (WR-B06).
+  const tol = toleranceOf(item);
+  const d =
+    Math.round(result.errorM) <= tol ? `just over ${tol} m` : `about ${metres(result.errorM)}`;
   const along = Math.abs(result.along);
   const across = Math.abs(result.across);
   if (along >= 2 * across) {
-    return `About ${d} ${result.along < 0 ? "short of" : "beyond"} the spot.`;
+    return `${cap(d)} ${result.along < 0 ? "short of" : "beyond"} the spot.`;
   }
   if (across >= 2 * along) {
-    return `About ${d} towards the ${result.across < 0 ? "left" : "right"} touchline.`;
+    return `${cap(d)} towards the ${result.across < 0 ? "left" : "right"} touchline.`;
   }
-  return `About ${d} from the spot.`;
+  return `${cap(d)} from the spot.`;
 }

@@ -160,7 +160,11 @@ export function calloutsOf(result: ShapeResult): ShapeCallout[] {
       label: pair.label,
       at: pair.at,
       target: pair.target,
-      text: `Number ${pair.label}: about ${Math.round(pair.distance)} m from the spot.`,
+      // Whole metres are read, but the grade is exact: a miss that rounds to the tolerance says so (WR-B06).
+      text:
+        Math.round(pair.distance) <= result.tolerance
+          ? `Number ${pair.label}: just over ${metresText(result.tolerance)} m from the spot.`
+          : `Number ${pair.label}: about ${Math.round(pair.distance)} m from the spot.`,
     }));
 }
 

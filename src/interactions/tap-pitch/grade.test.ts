@@ -141,6 +141,38 @@ describe("the polygon helpers", () => {
   });
 });
 
+describe("gap wording near the tolerance edge (WR-B06)", () => {
+  it("does not read a miss as a distance inside the tolerance", () => {
+    // 3 m tolerance, tap 3.3 m short of the spot: rounds to 3 m but is graded as a miss.
+    const it3 = item();
+    const r = gradeTap(it3, { x: 90.7, y: 34 });
+    expect(r.correct).toBe(false);
+    expect(describeGap(r, it3)).toBe("Just over 3 m short of the spot.");
+  });
+
+  it("says a part-filled cell is only part of the zone, not 0 m outside", () => {
+    const zone = item({
+      answer: {
+        kind: "zone",
+        polygon: [
+          [88.5, 13.84],
+          [105, 13.84],
+          [105, 54.16],
+          [88.5, 54.16],
+        ],
+      },
+    });
+    const r = gradeCell(zone, { col: 4, row: 1 });
+    expect(describeGap({ ...r, correct: false, errorM: 0 }, zone)).toBe(
+      "Only part of that area is in the zone.",
+    );
+    expect(describeGap({ ...r, correct: false, errorM: 0.3 }, zone)).toBe("Just outside the zone.");
+    expect(describeGap({ ...r, correct: false, errorM: 6.2 }, zone)).toBe(
+      "About 6 m outside the zone.",
+    );
+  });
+});
+
 describe("gradeCell (text version)", () => {
   it("is correct for the cell that holds the spot, even when its centre is far away", () => {
     const home = cellOf({ x: 94, y: 34 }, "plus-x");

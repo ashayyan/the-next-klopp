@@ -130,6 +130,12 @@ describe("calloutsOf", () => {
     expect(one.map((c) => c.text)).toEqual(["Number 5: about 12 m from the spot."]);
   });
 
+  it("says just over the tolerance when the whole-metre gap would read as inside it (WR-B06)", () => {
+    // Tolerance 4 m, disc 4.2 m from its spot: a miss, and 4.2 rounds to 4.
+    const one = calloutsOf(gradeShape(base, placed(base, [ON, ON, ON, [0, 4.2]])));
+    expect(one.map((c) => c.text)).toEqual(["Number 5: just over 4 m from the spot."]);
+  });
+
   it("gives one callout to each of three misses, the largest gap first", () => {
     const three = calloutsOf(gradeShape(base, placed(base, [[0, 5], [0, 7], ON, [0, 9]])));
     expect(three.map((c) => c.n)).toEqual([1, 2, 3]);
