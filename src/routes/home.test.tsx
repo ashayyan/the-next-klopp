@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   lessons: [] as unknown[],
   order: [] as string[],
   conceptSummaries: {} as Record<string, string>,
+  headings: {} as Record<string, string>,
 }));
 
 vi.mock("../content/lessons.ts", () => ({
@@ -23,6 +24,7 @@ vi.mock("../content/lessons.ts", () => ({
   get conceptSummaries() {
     return state.conceptSummaries;
   },
+  stepHeading: (_lessonId: string, stepId: string) => state.headings[stepId],
 }));
 
 import { HomeView } from "./home.tsx";
@@ -76,6 +78,7 @@ describe("HomePage", () => {
   beforeEach(() => {
     state.lessons = [first];
     state.order = [first.id];
+    state.headings = { predict: "Which zone is the penalty area?" };
     state.conceptSummaries = {
       "c-football": "Two teams try to score. The goal counts when the ball crosses.",
     };
@@ -158,5 +161,75 @@ describe("HomePage", () => {
     expect(html).toContain(`>${title}</h1>`);
     expect(html).toContain(`Resume: ${title}`);
     expect(html).toContain("break-words");
+  });
+
+  describe("recap", () => {
+    const gap = (over: Partial<HomeSnapshot> = {}) =>
+      render({ progress: [row()], lastStudyDay: "2026-12-08", ...over });
+
+    it("replaces the plain case with the recap, its cue and the one primary", () => {
+      const html = gap();
+      expect(html).toMatch(/<h1[^>]*>Picking up from last time<\/h1>/);
+      expect(html).toContain(
+        "Last time: “What is football?”, Predict screen 4: “Which zone is the penalty area?”.",
+      );
+      expect(html).toMatch(/data-variant="primary"[^>]*>Resume: What is football\?</);
+      expect(count(html, 'data-variant="primary"')).toBe(1);
+      expect(html).not.toContain("About 2 min left");
+    });
+
+    it("says Welcome back from a week and never shows a number of days", () => {
+      const html = gap({ lastStudyDay: "2026-12-01" });
+      expect(html).toMatch(/<h1[^>]*>Welcome back<\/h1>/);
+      expect(html).not.toMatch(/\b9 days|days away|missed|behind|catch up|overdue|streak/i);
+    });
+
+    it("shows no recap without a previous study day or with a study unit today", () => {
+      expect(render({ progress: [row()], lastStudyDay: null })).not.toContain("data-recap");
+      expect(gap({ lastStudyDay: "2026-12-10" })).not.toContain("data-recap");
+    });
+
+    it("offers 3 review cards when cards are due and nothing is unfinished", () => {
+      const html = render({
+        lastStudyDay: "2026-12-01",
+        due: 5,
+        lastUnit: { kind: "review", day: "2026-12-01", count: 4 },
+      });
+      expect(html).toContain("Last time: you reviewed 4 cards.");
+      expect(html).toMatch(/data-variant="primary"[^>]*>Start with 3 review cards</);
+    });
+  });
+
+  describe("days summary", () => {
+    it("is hidden while no day is learned", () => {
+      expect(render()).not.toContain("Days learned");
+    });
+
+    it("shows the two figures and the Your progress link", () => {
+      const html = render({ counts: { thisMonth: 3, total: 12 } });
+      expect(html).toContain("Days learned this month: 3. In total: 12.");
+      expect(html).toMatch(/<a[^>]*href="\/progress"[^>]*>Your progress<\/a>/);
+    });
+  });
+
+  describe("storage errors", () => {
+    it("says progress lasts until the window closes, and lessons still start", () => {
+      const html = render({ status: "unavailable" });
+      expect(html).toContain(
+        "Progress can’t be saved in this window, so it lasts until you close it.",
+      );
+      expect(html).toMatch(/data-variant="primary"[^>]*>Start: What is football\?</);
+      expect(html).not.toContain('data-tone="danger"');
+    });
+
+    it("shows the one danger panel with Reload page when another tab updated the app", () => {
+      const html = render({ status: "blocked", progress: [row()] });
+      expect(html).toMatch(/<h1[^>]*>The app was updated in another tab<\/h1>/);
+      expect(html).toContain("Close the other tabs of The Next Klopp, then reload this page.");
+      expect(html).toContain('data-tone="danger"');
+      expect(html).toMatch(/data-variant="primary"[^>]*>Reload page</);
+      expect(count(html, 'data-variant="primary"')).toBe(1);
+      expect(html).not.toContain("Resume:");
+    });
   });
 });

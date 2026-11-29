@@ -6,8 +6,8 @@
 //
 // The gap in learner days is computed here only to choose the heading and is never returned, stored
 // or rendered: the result has no field that holds the number of days away (D-40). Nothing here counts
-// what was not done, and the copy has no "missed", "behind" or "catch up" framing. Pure, so a unit
-// test covers it. Titles and headings come from the build (T-06-40), never from stored text.
+// what was not done, and the copy carries no guilt or catch-up framing (the banned phrases of D-40).
+// Pure, so a unit test covers it. Titles and headings come from the build (T-06-40), never from stored text.
 import {
   finishedIds,
   type HomeLesson,
