@@ -113,6 +113,14 @@ export const CONTRAST_ROWS = [
     bg: "pitch-surface",
     min: 3,
   },
+  // The corner handle of `pitch-size` (ADR 0016) draws its 2 px edge in the highlight colour.
+  {
+    id: "corner-handle-surface",
+    label: "corner-handle edge (highlight) / pitch surface",
+    fg: "highlight",
+    bg: "pitch-surface",
+    min: 3,
+  },
 ] as const;
 export type ContrastRowId = (typeof CONTRAST_ROWS)[number]["id"];
 

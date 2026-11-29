@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ANSWER_GLYPH_IDS } from "../../src/pitch/glyphs/answerRegistry.ts";
 import { GLYPH_IDS } from "../../src/pitch/glyphs/registry.ts";
+import { SIZE_GLYPH_IDS } from "../../src/pitch/glyphs/sizeRegistry.ts";
 import { CHECKS } from "../review/lib.ts";
 import { TASTE_IGNORE_REASON, TASTE_IGNORED } from "../review/taste.ts";
 import { loadTokens } from "./build-tokens.ts";
@@ -401,6 +402,7 @@ describe("section 4: Pitch Standard", () => {
       .map((l) => /^\| `([a-z-]+)` \|/.exec(l)?.[1])
       .filter((id): id is string => id !== undefined);
   const answerAt = s4.indexOf("### Answer notation");
+  const sizeNotationAt = s4.indexOf("### Size notation");
   const sizingAt = s4.indexOf("### Sizing");
 
   it("has one registry table row per glyph id, in registry order", () => {
@@ -410,9 +412,14 @@ describe("section 4: Pitch Standard", () => {
   });
 
   it("has one answer notation row per answer glyph id, in registry order (ADR 0014)", () => {
-    expect(sizingAt).toBeGreaterThan(answerAt);
-    expect(idsIn(s4.slice(answerAt, sizingAt))).toEqual([...ANSWER_GLYPH_IDS]);
+    expect(sizeNotationAt).toBeGreaterThan(answerAt);
+    expect(idsIn(s4.slice(answerAt, sizeNotationAt))).toEqual([...ANSWER_GLYPH_IDS]);
     expect(idsIn(s4.slice(sizingAt))).toEqual([]);
+  });
+
+  it("has one size notation row per size glyph id, in registry order (ADR 0016)", () => {
+    expect(sizingAt).toBeGreaterThan(sizeNotationAt);
+    expect(idsIn(s4.slice(sizeNotationAt, sizingAt))).toEqual([...SIZE_GLYPH_IDS]);
   });
 
   it("states the disc sizing, legend and placement rules and links ADR 0009", () => {
