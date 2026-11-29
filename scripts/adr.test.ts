@@ -77,6 +77,7 @@ const required: Array<[string, string[]]> = [
   ["0012", ["Inkworks", "One driver value", "floodlit"]],
   ["0013", ["shellEntryKbGzip", "220", "Dexie"]],
   ["0014", ["answer-key", "answer-yours", "callout"]],
+  ["0015", ["pitch-dimensions", "reference", "playbook"]],
   ["0016", ["corner-handle", "size-bound", "frame"]],
 ];
 
