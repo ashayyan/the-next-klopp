@@ -77,7 +77,7 @@
 
 - [x] **PROG-01**: Progress, review queue, notes and feedback are stored locally (IndexedDB) and survive restarts; learner can export and import everything as JSON
 - [x] **PROG-02**: Retrieval answers feed a spaced-repetition queue (FSRS) whose daily reviews are capped; overflow is quietly rescheduled with no visible backlog
-- [ ] **PROG-03**: Learner sees mastery rings, track badges and "days learned this month" alongside an all-time total; no streak exists anywhere in the data model
+- [x] **PROG-03**: Learner sees mastery rings, track badges and "days learned this month" alongside an all-time total; no streak exists anywhere in the data model
 - [ ] **PROG-04**: Learner can start a 3–5 minute low-energy session with one tap; finishing it counts as a full day
 - [ ] **PROG-05**: After any gap, learner sees a warm recap of where they were and one easy first step, never "you missed X days"
 - [x] **PROG-06**: Every prediction and Watch Gym answer is recorded per skill so an "eye improving" history can be shown later
@@ -212,7 +212,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | LRN-07 | Phase 6 | Complete |
 | PROG-01 | Phase 6 | Complete |
 | PROG-02 | Phase 6 | Complete |
-| PROG-03 | Phase 6 | Pending |
+| PROG-03 | Phase 6 | Complete |
 | PROG-04 | Phase 6 | Pending |
 | PROG-05 | Phase 6 | Pending |
 | PROG-06 | Phase 6 | Complete |

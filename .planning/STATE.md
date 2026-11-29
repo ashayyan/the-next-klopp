@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-13-PLAN.md
-last_updated: "2026-11-29T13:22:03.339Z"
+stopped_at: Completed 06-14-PLAN.md
+last_updated: "2026-11-29T13:40:13.881Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: f31241ca2e3652849fc46a141ce26e81b9dfb4cf
+state_head: 02e43ab89ec00d8fc96715323a30dd33cc3d1d2d
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 91
+  completed_plans: 92
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 14 of 17
+Plan: 15 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -141,6 +141,7 @@ Progress: [██████░░░░] 63%
 | Phase 6 P11 | 40 min | 3 tasks | 23 files |
 | Phase 6 P12 | 55min | 3 tasks | 20 files |
 | Phase 06 P13 | 75min | 3 tasks | 18 files |
+| Phase 6 P14 | 20min | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -298,6 +299,8 @@ Recent decisions affecting current work:
 - [Phase 6]: 06-12: inside a Dexie transaction read the store with a synchronous helper; a nested async helper around a read ends the transaction early
 - [Phase 06]: 06-13: runDayStart keeps no marker of its own; the learner day's queue snapshot is the marker, so no field names the gap or a moved count
 - [Phase 06]: 06-13: overflow spreading rewrites only dueDay and fsrs.dueAt (noon UTC of the new day), skips cards of lessons outside the build, and skips a card reviewed since it was read
+- [Phase 6]: 06-14: ring centre number sits on the page tone so axe can decide contrast; ring strokes fixed in CSS px (secure 4, learning 2)
+- [Phase 6]: 06-14: badge new-lesson count excludes lessons the learner already finished; Test fixtures block earns badge:fixtures in the fixtures build
 
 ### Pending Todos
 
@@ -328,6 +331,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T13:22:02.612Z
-Stopped at: Completed 06-13-PLAN.md
+Last session: 2026-11-29T13:40:13.166Z
+Stopped at: Completed 06-14-PLAN.md
 Resume file: None
