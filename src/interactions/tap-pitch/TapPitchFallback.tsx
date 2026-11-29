@@ -28,6 +28,7 @@ import {
   spokenFeedback,
   TapBoard,
   TapFeedback,
+  useContextFrame,
   useTapTask,
 } from "./TapPitch.tsx";
 
@@ -44,6 +45,7 @@ export default function TapPitchFallback({
 }: InteractionComponentProps<TapPitchProps>) {
   const item = findTapItem(props.itemId, quiz);
   const task = useTapTask(item, onDone);
+  const context = useContextFrame(item);
   const attack = attackOf(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   const [col, setCol] = useState<string | null>(null);
@@ -61,9 +63,10 @@ export default function TapPitchFallback({
     : cell
       ? cellName(cell)
       : null;
+  const t = context?.t ?? 0;
   const driver = task.checked
-    ? driverOf(task.state, 0)
-    : { answerState: complete ? ("placed" as const) : ("empty" as const), tap: pendingTap, t: 0 };
+    ? driverOf(task.state, t)
+    : { answerState: complete ? ("placed" as const) : ("empty" as const), tap: pendingTap, t };
 
   function check() {
     if (task.checked) return;
@@ -92,8 +95,8 @@ export default function TapPitchFallback({
           {attackLine(attack, orientation)}
         </p>
       </div>
-      <TapBoard item={item} state={task.state} onOrientation={setOrientation} />
-      <SceneLegend scene={null} answerGlyphs={answerGlyphsOnScreen(task.state)} />
+      <TapBoard item={item} state={task.state} context={context} onOrientation={setOrientation} />
+      <SceneLegend scene={context?.scene ?? null} answerGlyphs={answerGlyphsOnScreen(task.state)} />
       {zones ? (
         <BaseRadioGroup
           aria-label="Zone"

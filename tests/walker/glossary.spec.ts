@@ -17,6 +17,8 @@ const glossary = JSON.parse(readFileSync("content/glossary.json", "utf8")) as { 
 const penaltyArea = glossary.entries.find((e) => e.id === "penalty-area");
 const goalLine = glossary.entries.find((e) => e.id === "goal-line");
 
+const backFour = glossary.entries.find((e) => e.id === "back-four");
+
 const predictRoute = "/learn/fx-pitch-tools?step=predict-the-area";
 const revealRoute = "/learn/fx-pitch-tools?step=reveal-the-area";
 
@@ -79,6 +81,27 @@ test.describe("glossary", () => {
       ),
     );
     expect(order).toEqual(["definition", "visual", "source"]);
+  });
+
+  // 06-05 left the scene-visual state without a host; fx-pitch-answers (06-08) marks "back four".
+  test("glossary: a scene visual draws a still pitch with its legend, and axe passes", async ({
+    page,
+  }) => {
+    expect(backFour?.id, "seed entry back-four").toBeTruthy();
+    await page.goto("/learn/fx-pitch-answers?step=connect-the-answers");
+    await page.locator("[data-glossary-term]").first().click();
+    const card = page.locator("[data-glossary-card]");
+    await expect(card).toContainText(backFour?.definition ?? "");
+    const visual = card.locator("[data-glossary-visual]");
+    await expect(visual.locator("[data-scene-still]")).toHaveCount(1);
+    await expect(visual.locator("[data-pitch] svg").first()).toBeVisible();
+    // Nothing moves and no playback bar is drawn (D-14), but the legend key is there.
+    await expect(visual.locator("[data-legend]")).toHaveCount(1);
+    await expect(visual.getByRole("slider")).toHaveCount(0);
+    const result = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(
+      result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+    ).toEqual([]);
   });
 
   test("glossary: an entry with no visual draws nothing in the visual slot", async ({ page }) => {

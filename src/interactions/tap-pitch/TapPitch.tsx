@@ -5,17 +5,9 @@
 // of one driver value { answerState, tap, t } (ADR 0012 rule 1), written to the root as
 // `data-tap-pitch` and `data-answer-state` for the walker oracle. No shake, no confetti, no score.
 // The text version is TapPitchFallback.tsx, which shares the board, the panel and the task hook.
-import {
-  type ReactNode,
-  type Ref,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
+import { type Ref, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useDataRef } from "../../content/data.ts";
+import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import {
   AnswerKeyGlyph,
   AnswerKeyZone,
@@ -23,8 +15,13 @@ import {
   GapLine,
 } from "../../pitch/glyphs/AnswerGlyphs.tsx";
 import type { AnswerGlyphId } from "../../pitch/glyphs/answerRegistry.ts";
-import { Pitch } from "../../pitch/Pitch.tsx";
+import { discDiameter, unitsPerPx } from "../../pitch/glyphs/glyphSize.ts";
+import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
+import { describeScene } from "../../pitch/legend/glyphIds.ts";
+import { Pitch, usePitch } from "../../pitch/Pitch.tsx";
+import { useDraggableEntity } from "../../pitch/useDraggableEntity.ts";
 import { autoOrientation, type Orientation, type Pt } from "../../pitch/view.ts";
+import { parseScene } from "../../scene/validate.ts";
 import type { TapPitchItem } from "../../schemas/lesson.ts";
 import { Button } from "../../ui/Button.tsx";
 import { CheckIcon, CrossIcon } from "../../ui/icons/index.tsx";
@@ -34,12 +31,20 @@ import { SceneLegend } from "../SceneLegend.tsx";
 import type { TapPitchProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
 import { cellName, cellOf } from "./cells.ts";
+import { type ContextFrame, contextFrame } from "./context.ts";
 import { attackOf, describeGap, gradeTap, type TapResult, toleranceOf } from "./grade.ts";
 
 export const CHECK_ANSWER = "Check answer";
+const PITCH_LENGTH_M = 105;
+const PITCH_WIDTH_M = 68;
 export const PICK_A_SPOT = "Pick a spot first.";
-const PITCH_LENGTH = 105;
-const PITCH_WIDTH = 68;
+/** The accessible name of the keyboard handle before any answer exists (06-UI-SPEC item 3). */
+export const UNPLACED_NAME = "Your answer, not placed yet. Use the arrow keys to move it.";
+/** Read after the handle's name: the keyboard contract, announced and not guessed. */
+export const HANDLE_INSTRUCTIONS =
+  "Arrow keys move your answer 1 metre, or 5 metres with Shift. You can also tap or drag on the pitch.";
+/** Where the unplaced handle sits: the centre spot. */
+export const CENTRE_SPOT: Pt = { x: PITCH_LENGTH_M / 2, y: PITCH_WIDTH_M / 2 };
 
 export type AnswerState = "empty" | "placed" | "checked";
 
@@ -155,14 +160,120 @@ export function useTapTask(item: TapPitchItem, onDone: () => void) {
 const POINT_ANSWER = (item: TapPitchItem): Pt | null =>
   item.answer.kind === "point" ? { x: item.answer.x, y: item.answer.y } : null;
 
+/**
+ * The context scene of an item, loaded by data ref and cut at `atEvent` (D-45). Null while it loads
+ * and when it cannot be read: the plain pitch stays and the question still works.
+ */
+export function useContextFrame(item: TapPitchItem): ContextFrame | null {
+  const state = useDataRef(item.scene);
+  return useMemo(() => {
+    if (state?.status !== "ready") return null;
+    const parsed = parseScene(state.value);
+    return parsed.ok ? contextFrame(parsed.scene, item.atEvent) : null;
+  }, [state, item.atEvent]);
+}
+
+/**
+ * The keyboard handle "Your answer": one focusable group on the pitch, named while unplaced as the
+ * UI-SPEC says. Arrows move 1 m and Shift+arrow 5 m (the Phase 3 nudge); no other key acts, so there
+ * is no single-character shortcut (WCAG 2.1.4). A pointer drag or tap on it places the answer too,
+ * and its click does not bubble to the pitch, so one tap places once.
+ */
+function AnswerHandle({
+  tap,
+  onMove,
+  onSettle,
+  describedBy,
+}: {
+  tap: Pt | null;
+  onMove: (p: Pt) => void;
+  onSettle: (p: Pt) => void;
+  describedBy?: string;
+}) {
+  const { view, length, width } = usePitch();
+  const instructionsId = useId();
+  const at = tap ?? CENTRE_SPOT;
+  const u = unitsPerPx(view.pxPerMetre);
+  const binding = useDraggableEntity({
+    position: at,
+    view,
+    pitch: { length, width },
+    // The answer stays on the field: the pitch edge is as far as it goes.
+    runoff: 0,
+    onMove,
+    onEnd: onSettle,
+    onTap: onSettle,
+  });
+  const d = discDiameter(view.pxPerMetre);
+  const name = tap
+    ? `Your answer, x ${tap.x.toFixed(1)} metres, y ${tap.y.toFixed(1)} metres`
+    : UNPLACED_NAME;
+  return (
+    // A group, not a button: Enter and Space do nothing here, only arrows and Escape do.
+    // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: a focus target that names itself and carries instructions, in an SVG
+    // biome-ignore lint/a11y/useSemanticElements: SVG has no fieldset; the group is the focus target
+    <g
+      data-draggable=""
+      data-answer-handle=""
+      tabIndex={0}
+      role="group"
+      aria-roledescription="movable answer"
+      aria-label={name}
+      aria-describedby={describedBy ? `${instructionsId} ${describedBy}` : instructionsId}
+      onKeyDown={binding.onKeyDown}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <desc id={instructionsId}>{HANDLE_INSTRUCTIONS}</desc>
+      <circle
+        data-focus-ring="inner"
+        cx={at.x}
+        cy={at.y}
+        r={d / 2 + 2 * u}
+        fill="none"
+        stroke="var(--label-bg)"
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+        pointerEvents="none"
+      />
+      <circle
+        data-focus-ring="outer"
+        cx={at.x}
+        cy={at.y}
+        r={d / 2 + 4 * u}
+        fill="none"
+        stroke="var(--ink)"
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+        pointerEvents="none"
+      />
+      <circle
+        data-hit=""
+        cx={at.x}
+        cy={at.y}
+        r={22 * u}
+        fill="none"
+        pointerEvents="all"
+        style={{ cursor: binding.dragging ? "grabbing" : "grab", touchAction: "none" }}
+        {...binding.hit}
+      />
+    </g>
+  );
+}
+
 export interface TapBoardProps {
   item: TapPitchItem;
   state: TaskState;
+  /** The context scene, paused, drawn under the answer notation; null for a plain pitch. */
+  context?: ContextFrame | null;
   /** Tapping the pitch places the answer; absent on the text version's still board. */
   onPick?: (p: Pt) => void;
+  /**
+   * The keyboard handle (main version, before checking): `onMove` follows a drag or an arrow key,
+   * `onSettle` is a drop, a settled run of arrows or a tap.
+   */
+  handle?: { onMove: (p: Pt) => void; onSettle: (p: Pt) => void; describedBy?: string };
   /** The board has moved to this orientation; the parent needs it for the attack line. */
   onOrientation?: (o: Orientation) => void;
-  children?: ReactNode;
 }
 
 /** The legend entries on screen: before checking "Your answer", after it the rest that are drawn. */
@@ -174,12 +285,20 @@ export function answerGlyphsOnScreen(state: TaskState): AnswerGlyphId[] {
 }
 
 /** The pitch with the answer notation on it. Nothing hints at the answer before checking. */
-export function TapBoard({ item, state, onPick, onOrientation, children }: TapBoardProps) {
+export function TapBoard({
+  item,
+  state,
+  context = null,
+  onPick,
+  handle,
+  onOrientation,
+}: TapBoardProps) {
   const [stageRef, width] = useStageWidth(720);
   const orientation = autoOrientation(width);
   useEffect(() => onOrientation?.(orientation), [orientation, onOrientation]);
   const checked = state.answerState === "checked";
   const spot = POINT_ANSWER(item);
+  const scene = context?.scene ?? null;
   return (
     <div
       ref={stageRef}
@@ -187,12 +306,15 @@ export function TapBoard({ item, state, onPick, onOrientation, children }: TapBo
       className={`flex min-w-0 flex-col gap-2${onPick ? " [&_svg]:cursor-crosshair" : ""}`}
     >
       <Pitch
-        title="Tap a spot to answer"
+        title={scene ? scene.label : "Tap a spot to answer"}
+        desc={scene ? describeScene(scene) : undefined}
         orientation={orientation}
-        length={PITCH_LENGTH}
-        width={PITCH_WIDTH}
+        length={PITCH_LENGTH_M}
+        width={PITCH_WIDTH_M}
+        interactive={Boolean(handle) && !checked}
         onPitchClick={onPick}
       >
+        {context ? <SceneLayer scene={context.scene} t={context.t} mode="stepped" /> : null}
         {checked && item.answer.kind === "zone" ? (
           <AnswerKeyZone polygon={item.answer.polygon.map(([x, y]) => ({ x, y }))} />
         ) : null}
@@ -203,8 +325,12 @@ export function TapBoard({ item, state, onPick, onOrientation, children }: TapBo
           <AnswerKeyGlyph at={spot} kind="reveal" toleranceM={toleranceOf(item)} />
         ) : null}
         {state.tap ? <AnswerYoursGlyph at={state.tap} variant="tap" /> : null}
-        {children}
+        {handle && !checked && !state.tap ? (
+          <AnswerYoursGlyph at={CENTRE_SPOT} variant="unplaced" />
+        ) : null}
+        {handle && !checked ? <AnswerHandle tap={state.tap} {...handle} /> : null}
       </Pitch>
+      {scene ? <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p> : null}
     </div>
   );
 }
@@ -259,16 +385,19 @@ export default function TapPitch({
 }: InteractionComponentProps<TapPitchProps>) {
   const item = findTapItem(props.itemId, quiz);
   const task = useTapTask(item, onDone);
+  const context = useContextFrame(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
+  // What the polite readout says: set when an answer settles (a tap, a drop, a run of arrows ends),
+  // not on every arrow press, so a screen reader is not read each metre.
+  const [said, setSaid] = useState("");
   const id = useId();
-  const promptId = `${id}-prompt`;
   const errorId = `${id}-error`;
   const attack = attackOf(item);
-  const driver = driverOf(task.state, 0);
-  const readout = useMemo(
-    () => (task.state.tap ? `Your answer: ${cellName(cellOf(task.state.tap, attack))}.` : ""),
-    [task.state.tap, attack],
-  );
+  const driver = driverOf(task.state, context?.t ?? 0);
+  const settle = (p: Pt) => {
+    task.place(p);
+    setSaid(`Your answer: ${cellName(cellOf(p, attack))}.`);
+  };
 
   return (
     <div
@@ -278,18 +407,27 @@ export default function TapPitch({
       className="flex w-full min-w-0 max-w-180 flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        <p id={promptId} className="font-semibold text-body text-ink">
-          {item.question}
-        </p>
+        <p className="font-semibold text-body text-ink">{item.question}</p>
         <p data-attack-line="" className="text-label text-ink-muted">
           {attackLine(attack, orientation)}
         </p>
       </div>
-      <TapBoard item={item} state={task.state} onPick={task.place} onOrientation={setOrientation} />
+      <TapBoard
+        item={item}
+        state={task.state}
+        context={context}
+        onPick={settle}
+        handle={{
+          onMove: task.place,
+          onSettle: settle,
+          describedBy: task.state.error ? errorId : undefined,
+        }}
+        onOrientation={setOrientation}
+      />
       <p data-tap-readout="" role="status" aria-live="polite" className="min-h-6 text-label">
-        {readout}
+        {said}
       </p>
-      <SceneLegend scene={null} answerGlyphs={answerGlyphsOnScreen(task.state)} />
+      <SceneLegend scene={context?.scene ?? null} answerGlyphs={answerGlyphsOnScreen(task.state)} />
       {task.state.error ? (
         <p id={errorId} data-tap-error="" className="text-danger text-label">
           {PICK_A_SPOT}
