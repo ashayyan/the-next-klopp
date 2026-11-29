@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-15-PLAN.md
-last_updated: "2026-11-29T13:59:18.292Z"
+stopped_at: Completed 06-16-PLAN.md
+last_updated: "2026-11-29T14:13:17.508Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 747a5aee9cb10faa8b0086f70570d9109dc1f505
+state_head: 40ce938f8cf8270052768e564b4ba22fe16524e1
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 93
+  completed_plans: 94
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 16 of 17
+Plan: 17 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -143,6 +143,7 @@ Progress: [██████░░░░] 63%
 | Phase 06 P13 | 75min | 3 tasks | 18 files |
 | Phase 6 P14 | 20min | 3 tasks | 22 files |
 | Phase 06 P15 | 35min | 3 tasks | 22 files |
+| Phase 06 P16 | 40min | 3 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -303,6 +304,8 @@ Recent decisions affecting current work:
 - [Phase 6]: 06-14: ring centre number sits on the page tone so axe can decide contrast; ring strokes fixed in CSS px (secure 4, learning 2)
 - [Phase 6]: 06-14: badge new-lesson count excludes lessons the learner already finished; Test fixtures block earns badge:fixtures in the fixtures build
 - [Phase 06]: 06-15: nextAction skips finished lessons; homeAction adds a browse case; the home loader loads queue code only when a card is due (shell 207 KB of 220); the recap shows until one study unit exists that day and never returns the gap
+- [Phase 06]: 06-16: short session reuses ReviewCard; every end path (cards done, lesson done, That's enough) goes to /session?end=1, which records one short-session unit
+- [Phase 06]: 06-16: added no-session walker profile because the fixtures build always offers fx-pitch-answers as a low-effort lesson on a fresh profile
 
 ### Pending Todos
 
@@ -333,6 +336,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T13:59:17.498Z
-Stopped at: Completed 06-15-PLAN.md
+Last session: 2026-11-29T14:13:16.776Z
+Stopped at: Completed 06-16-PLAN.md
 Resume file: None
