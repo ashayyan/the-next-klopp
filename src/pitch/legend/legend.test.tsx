@@ -9,7 +9,7 @@ import { parseScene } from "../../scene/validate.ts";
 import { GLYPH_IDS, glyph } from "../glyphs/registry.ts";
 import { SceneLayer } from "../glyphs/SceneLayer.tsx";
 import { Pitch } from "../Pitch.tsx";
-import { describeDiscText, discTextKinds, glyphIdsForScene } from "./glyphIds.ts";
+import { describeDiscText, discTextKinds, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
 import { Legend } from "./Legend.tsx";
 
 function load(raw: unknown): Scene {
@@ -130,5 +130,51 @@ describe("the legend names what the discs show (DESIGN.md section 4)", () => {
       "Filled disc with shirt number.",
     );
     expect(legend(mixed)).not.toContain("{disc-text}");
+  });
+});
+
+describe("the legend swatch shows the disc text the scene draws (DESIGN.md section 4)", () => {
+  const swatchText = (markup: string, id: string) => {
+    const entry = new RegExp(`data-legend-entry="${id}"[^]*?<text[^>]*>([^<]*)</text>`).exec(
+      markup,
+    );
+    return entry?.[1];
+  };
+  const legend = (scene: Scene | null) =>
+    renderToStaticMarkup(<Legend scene={scene} density={false} />);
+
+  it("draws initials when the Wyscout goal labels discs with initials, never the default 7", () => {
+    const scene = load(wyscout);
+    const text = sampleDiscText(scene, "player-a");
+    expect(text).toMatch(/^[A-Z]{2}$/);
+    expect(swatchText(legend(scene), "player-a")).toBe(text);
+    expect(swatchText(legend(scene), "player-a")).not.toBe("7");
+  });
+
+  it("draws a position code for the City shapes", () => {
+    const scene = load(city);
+    expect(swatchText(legend(scene), "player-a")).toBe(sampleDiscText(scene, "player-a"));
+    expect(sampleDiscText(scene, "player-a")).not.toMatch(/^[0-9]+$/);
+  });
+
+  it("draws the shirt number when discs are numbered", () => {
+    expect(sampleDiscText(boardScene, "player-a")).toMatch(/^[0-9]+$/);
+    expect(swatchText(legend(boardScene), "player-a")).toBe(sampleDiscText(boardScene, "player-a"));
+  });
+
+  it("draws an empty disc when the scene discs carry no text, and keeps defaults with no scene", () => {
+    const bare = load({
+      ...structuredClone(board),
+      entities: [{ id: "home-2", type: "player", team: "home" }],
+      frames: [{ t: 0, positions: { "home-2": { x: 20, y: 30 } } }],
+      events: [],
+      annotations: [],
+    });
+    expect(sampleDiscText(bare, "player-a")).toBeNull();
+    const markup = legend(bare);
+    expect(markup).toContain(`data-legend-entry="player-a"`);
+    expect(markup).not.toContain("<text");
+    expect(sampleDiscText(null, "player-a")).toBeUndefined();
+    expect(sampleDiscText(boardScene, "pass")).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { Scene } from "../../scene/schema.ts";
 import { GLYPHS, type GlyphEntry, type GlyphId } from "../glyphs/registry.ts";
-import { describeDiscText, glyphIdsForScene } from "./glyphIds.ts";
+import { describeDiscText, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
 
 export interface LegendProps {
   /** The scene on the pitch, or null for a pitch with no scene. */
@@ -96,7 +96,7 @@ export function Legend({
                 data-legend-entry={entry.id}
                 className="flex min-w-0 items-center gap-1 text-sm leading-snug"
               >
-                <Sample />
+                <Sample text={sampleDiscText(scene, entry.id)} />
                 <span className="min-w-0">
                   <span className="text-ink">{labelFor(entry, scene)}</span>
                   {expanded ? (

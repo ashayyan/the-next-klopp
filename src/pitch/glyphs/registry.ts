@@ -48,8 +48,12 @@ export interface GlyphEntry {
    * position code, player initials), so the legend names what is shown (DESIGN.md section 4).
    */
   description: string;
-  /** Draws the glyph in a 32 x 20 px legend swatch. */
-  sample: ComponentType;
+  /**
+   * Draws the glyph in a 32 x 20 px legend swatch. Player and goalkeeper swatches take the disc text
+   * the scene shows (see `sampleDiscText`), so the swatch draws what the pitch draws; other
+   * swatches ignore it.
+   */
+  sample: ComponentType<{ text?: string | null }>;
 }
 
 export const GLYPHS: readonly GlyphEntry[] = [
