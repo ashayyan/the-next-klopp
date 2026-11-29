@@ -65,9 +65,9 @@
 
 ### Lesson Experience
 
-- [ ] **LRN-01**: Every micro-lesson runs the Lesson Loop: hook, see it, touch it, predict then reveal, do it, lock it in (2–4 retrieval questions), connect it
+- [x] **LRN-01**: Every micro-lesson runs the Lesson Loop: hook, see it, touch it, predict then reveal, do it, lock it in (2–4 retrieval questions), connect it
 - [x] **LRN-02**: Learner can tap any term to open a visual glossary card
-- [ ] **LRN-03**: Learner can turn on focus mode to hide everything except the current step
+- [x] **LRN-03**: Learner can turn on focus mode to hide everything except the current step
 - [x] **LRN-04**: Learner sees a time estimate per lesson and can resume from the last checkpoint
 - [ ] **LRN-05**: Learner can answer by tapping on a pitch or arranging a shape, not only by multiple choice
 - [ ] **LRN-06**: Learner can press "I'm confused here" on any screen; the location and note are saved to a local feedback file the build agents read
@@ -203,9 +203,9 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | QA-03 | Phase 5 | Complete |
 | QA-04 | Phase 5 | Complete |
 | QA-05 | Phase 5 | Complete |
-| LRN-01 | Phase 6 | Pending |
+| LRN-01 | Phase 6 | Complete |
 | LRN-02 | Phase 6 | Complete |
-| LRN-03 | Phase 6 | Pending |
+| LRN-03 | Phase 6 | Complete |
 | LRN-04 | Phase 6 | Complete |
 | LRN-05 | Phase 6 | Pending |
 | LRN-06 | Phase 6 | Pending |

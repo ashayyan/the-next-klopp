@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-05-PLAN.md
-last_updated: "2026-11-29T10:03:39.076Z"
+stopped_at: Completed 06-02-PLAN.md
+last_updated: "2026-11-29T10:17:03.849Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 62cc069a8867a6cda847cbf94399d07125e3d483
+state_head: 94e2996e1771488af6fd8196c76607c6f08f8b40
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 80
+  completed_plans: 81
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 3 of 17
+Plan: 4 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -130,6 +130,7 @@ Progress: [██████░░░░] 63%
 | Phase 05 P20 | 6 min | 3 tasks | 3 files |
 | Phase 06 P01 | 18min | 3 tasks | 25 files |
 | Phase 06 P05 | 25min | 3 tasks | 39 files |
+| Phase 06 P02 | 35min | 3 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -262,6 +263,8 @@ Recent decisions affecting current work:
 - [Phase 06]: Lesson route loader reads saved screen before first render; shouldRevalidate only on lesson change
 - [Phase 06]: 06-05: repeated Term id in one step counts against the glossary-term density message; glossary file schema failure is reported once by glossary-definition
 - [Phase 06]: 06-05: SceneStill gains t and compact props for glossary cards (horizontal 240 px pitch, collapsed legend)
+- [Phase 06]: 06-02: resolveSaved shows no resume note when the saved screen is screen 1; changed-lesson notes still show
+- [Phase 06]: 06-02: Focus mode empties the rail cell but keeps it in the 1440 grid (hidden below 1280 px) so the pitch never moves
 
 ### Pending Todos
 
@@ -292,6 +295,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T10:03:38.376Z
-Stopped at: Completed 06-05-PLAN.md
+Last session: 2026-11-29T10:17:03.242Z
+Stopped at: Completed 06-02-PLAN.md
 Resume file: None
