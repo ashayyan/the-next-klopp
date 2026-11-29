@@ -314,3 +314,142 @@ describe("copy-lint", () => {
     expect(scanRepo().map(copyLintLine).join("\n")).toBe("");
   });
 });
+
+// ---- Start Here placement (07-05, D-21) -------------------------------------------------------------
+// A second banned list for the placement screens and their questions: the intro, the parts and the map
+// say what the learner knows, never how many answers were right. The one allowed phrase is "no score"
+// (the intro promises it). Import paths are not copy, so module specifiers are left out of the scan.
+
+const PLACEMENT_BANNED: readonly { phrase: string; pattern: RegExp }[] = [
+  { phrase: "score", pattern: /\bscores?\b/i },
+  { phrase: "%", pattern: /%/ },
+  { phrase: "grade", pattern: /\bgrad(?:e|es|ed|ing)\b/i },
+  { phrase: "passed", pattern: /\bpassed\b/i },
+  { phrase: "failed", pattern: /\bfailed\b/i },
+  { phrase: "wrong answers", pattern: /\bwrong\s+answers?\b/i },
+];
+
+/** The folders of the placement scan, and the content file whose strings are read too. */
+const PLACEMENT_SCANNED = ["src/placement", "src/routes/start"] as const;
+const PLACEMENT_CONTENT = "content/placement/placement.json";
+
+/** The terminal line of one placement hit (UI-SPEC "Terminal copy"). */
+const placementLintLine = (hit: CopyHit): string =>
+  `copy-lint: “${hit.phrase}” in ${hit.file}:${hit.line} is a banned placement phrase. Describe what the learner knows, never a score.`;
+
+/** Replaces module specifiers with spaces, so a path such as `grade.ts` is not read as copy. */
+function withoutSpecifiers(source: string): string {
+  return source.replace(
+    /((?:\bfrom|\bimport)\s*\(?\s*)(["'])[^"'\n]*\2/g,
+    (_, head: string, quote: string) => `${head}${quote}${quote}`,
+  );
+}
+
+/** Banned placement phrases in one piece of text; "no score" and "No score." are allowed. */
+function placementHits(file: string, tokens: readonly TextToken[]): CopyHit[] {
+  const hits: CopyHit[] = [];
+  for (const token of tokens) {
+    const text = token.text.replace(/\bno score\b/gi, (m) => " ".repeat(m.length));
+    for (const { phrase, pattern } of PLACEMENT_BANNED) {
+      const match = pattern.exec(text);
+      if (!match) continue;
+      hits.push({ phrase, file, line: token.line + newlines(text.slice(0, match.index)) });
+    }
+  }
+  return hits.sort((a, b) => a.line - b.line);
+}
+
+/** Banned placement phrases in a TypeScript or TSX source. */
+function scanPlacementSource(file: string, source: string): CopyHit[] {
+  return placementHits(file, textTokens(withoutSpecifiers(source)));
+}
+
+/** Every string of a JSON text that is words, not a kebab-case id or key, with the line it starts on. */
+function jsonStringTokens(text: string): TextToken[] {
+  const tokens: TextToken[] = [];
+  const strings = /"((?:[^"\\\n]|\\.)*)"/g;
+  for (let m = strings.exec(text); m !== null; m = strings.exec(text)) {
+    const value = JSON.parse(`"${m[1]}"`) as string;
+    // Ids such as a concept id (`grading-and-scouting-reports`) are keys, not copy the learner reads.
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) continue;
+    tokens.push({ text: value, line: 1 + newlines(text.slice(0, m.index)) });
+  }
+  return tokens;
+}
+
+function scanPlacementRepo(root = process.cwd()): CopyHit[] {
+  const code = PLACEMENT_SCANNED.flatMap((dir) => walk(join(root, dir)))
+    .map((path) => relative(root, path).split(sep).join("/"))
+    .filter(isScanned)
+    .flatMap((file) => scanPlacementSource(file, readFileSync(join(root, file), "utf8")));
+  const content = placementHits(
+    PLACEMENT_CONTENT,
+    jsonStringTokens(readFileSync(join(root, PLACEMENT_CONTENT), "utf8")),
+  );
+  return [...code, ...content];
+}
+
+describe("placement copy-lint scanner", () => {
+  it("allows no score and No score. and reports your score", () => {
+    expect(
+      scanPlacementSource("a.ts", 'const a = "4 short parts, no score. Take them any day.";'),
+    ).toEqual([]);
+    expect(scanPlacementSource("a.ts", 'const a = "No score.";')).toEqual([]);
+    const hits = scanPlacementSource(
+      "src/placement/planted.ts",
+      'export const a = "Your score is high";\n',
+    );
+    expect(hits).toEqual([{ phrase: "score", file: "src/placement/planted.ts", line: 1 }]);
+    expect(hits.map(placementLintLine)).toEqual([
+      "copy-lint: “score” in src/placement/planted.ts:1 is a banned placement phrase. Describe what the learner knows, never a score.",
+    ]);
+  });
+
+  it("reports each banned placement phrase", () => {
+    const samples: [string, string][] = [
+      ["score", "You got a good score"],
+      ["%", "80% known"],
+      ["grade", "Your grade"],
+      ["passed", "You passed"],
+      ["failed", "You failed"],
+      ["wrong answers", "3 wrong answers"],
+    ];
+    for (const [phrase, text] of samples) {
+      expect(
+        scanPlacementSource("a.ts", `const a = "${text}";`).map((h) => h.phrase),
+        phrase,
+      ).toEqual([phrase]);
+    }
+  });
+
+  it("does not read import paths, and reads JSX text and JSON strings", () => {
+    expect(
+      scanPlacementSource(
+        "a.tsx",
+        'import { x } from "../tap-pitch/grade.ts";\nconst y = import("./score.ts");\n',
+      ),
+    ).toEqual([]);
+    expect(scanPlacementSource("a.tsx", "<p>\n  Your grade\n</p>").map((h) => h.line)).toEqual([2]);
+    expect(
+      placementHits("a.json", jsonStringTokens('{\n  "a": "fine",\n  "b": "a 90% result"\n}')).map(
+        (h) => h.line,
+      ),
+    ).toEqual([3]);
+  });
+});
+
+describe("placement copy-lint", () => {
+  it("finds no score, percentage, grade, pass or fail wording in the placement screens and questions", () => {
+    const files = PLACEMENT_SCANNED.flatMap((dir) => walk(join(process.cwd(), dir)));
+    expect(files.length, "the scan found placement source files").toBeGreaterThan(5);
+    expect(scanPlacementRepo().map(placementLintLine).join("\n")).toBe("");
+  });
+
+  it("also holds the D-40 guilt list for the placement folders", () => {
+    const hits = PLACEMENT_SCANNED.flatMap((dir) => walk(join(process.cwd(), dir)))
+      .map((path) => relative(process.cwd(), path).split(sep).join("/"))
+      .filter(isScanned)
+      .flatMap((file) => scanSource(file, readFileSync(join(process.cwd(), file), "utf8")));
+    expect(hits.map(copyLintLine).join("\n")).toBe("");
+  });
+});

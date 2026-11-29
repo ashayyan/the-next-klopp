@@ -85,6 +85,13 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
       },
     },
     {
+      path: "/start/placement",
+      // The Start here intro (07-05): the four parts and one primary. It reads the placement row after the first render.
+      lazy: async () => ({
+        Component: (await import("./routes/start/PlacementIntro.tsx")).default,
+      }),
+    },
+    {
       path: "/start/placement/:partId",
       // One placement part (07-05). The loader reads the placement row before the first render, and the
       // route imports the lazy virtual:tnk-start module, so no placement string reaches the shell chunk.

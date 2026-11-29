@@ -239,3 +239,79 @@ test.describe("placement: one question", () => {
     }
   });
 });
+
+const INTRO = "/start/placement";
+
+/** Answer `count` questions with "Not sure yet", which works for a choice and a pitch item, and move on. */
+async function answerFirst(page: Page, count: number): Promise<void> {
+  for (let n = 0; n < count; n += 1) {
+    await page.locator("[data-not-sure]").click();
+    await expect(page.locator(FEEDBACK)).toBeVisible();
+    await page.locator(PRIMARY).click();
+  }
+}
+
+test.describe("placement: intro and resume", () => {
+  test("placement: the intro lists four parts, says no score, and the one primary starts part 1", async ({
+    page,
+  }) => {
+    await page.goto(`/?tnk-now=${NOW}`);
+    await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+    await page.goto(INTRO);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Find your starting point" }),
+    ).toBeVisible();
+    await expect(page.getByText("4 short parts, about 3 minutes each, no score.")).toBeVisible();
+    await expect(page.locator("[data-list-row=link]")).toHaveCount(4);
+    await expect(page.locator("[data-primary]")).toHaveText("Start part 1: The game");
+    await expect(page.getByRole("link", { name: "See your map" })).toHaveCount(0);
+    // The guess line has a source chip that opens a registry entry.
+    await expect(
+      page
+        .locator("[data-guess-source], main button, main a")
+        .filter({ hasText: /^\[?\d+\]?$/ })
+        .first(),
+    ).toBeVisible();
+    await page.locator("[data-primary]").click();
+    await expect(page).toHaveURL(/\/start\/placement\/the-game$/);
+  });
+
+  test("placement: leave after question 3, reopen: question 4 and the status line; the intro shows In progress and Resume", async ({
+    page,
+  }) => {
+    await open(page);
+    await answerFirst(page, 3);
+    await expect(page.locator("[data-placement-position]")).toHaveText(
+      "Part 1: The game. Question 4 of 6.",
+    );
+    await page.getByRole("link", { name: "Stop for now" }).click();
+    await expect(page).toHaveURL(/\/start\/placement$/);
+    await expect(page.locator("[data-list-row=link]").first()).toContainText("In progress");
+    await expect(page.locator("[data-primary]")).toHaveText("Resume part 1: The game");
+
+    await page.goto(PART);
+    await expect(page.locator("[data-placement-position]")).toHaveText(
+      "Part 1: The game. Question 4 of 6.",
+    );
+    await expect(page.getByText("Picked up where you left off.")).toBeVisible();
+  });
+
+  test("placement: an unknown part id returns to the intro with a plain line", async ({ page }) => {
+    await page.goto(`/?tnk-now=${NOW}`);
+    await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+    await page.goto("/start/placement/not-a-part");
+    await expect(page).toHaveURL(/\/start\/placement$/);
+    await expect(page.getByText("This part doesn’t exist. Pick one from the list.")).toBeVisible();
+  });
+
+  test("placement: axe passes on the intro at 375 and 1440", async ({ page }) => {
+    for (const width of [375, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/?tnk-now=${NOW}`);
+      await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+      await page.goto(INTRO);
+      await expect(page.locator("[data-primary]")).toBeVisible();
+      await expectNoAxeViolations(page, `placement intro at ${width}`);
+    }
+  });
+});
