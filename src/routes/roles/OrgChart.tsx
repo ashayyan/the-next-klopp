@@ -157,7 +157,7 @@ export function OrgChart({ cards, selectedId, targetId, onSelect }: OrgChartProp
                 {card.shortTitle}
               </span>
               {node.id === targetId ? (
-                <span className="absolute -top-3 right-1">
+                <span className="absolute -top-5 right-1">
                   <Badge kind="neutral">{YOUR_TARGET}</Badge>
                 </span>
               ) : null}

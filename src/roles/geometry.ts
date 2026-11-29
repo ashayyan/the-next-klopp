@@ -20,6 +20,9 @@ export const GEO = {
   exitStep: 8,
 } as const;
 
+/** How far in from a node's left edge a line meets it. */
+const ENTRY_INSET = 20;
+
 export interface Rect {
   x: number;
   y: number;
@@ -80,6 +83,8 @@ export function chartGeometry(layout: RoleLayout, width: number): ChartGeometry 
 
   const edges: DrawnEdge[] = [];
   const centre = (rect: Rect): number => rect.x + rect.w / 2;
+  // A line meets its role 20 px in from the left, clear of the "Your target" badge in the top-right corner.
+  const entryX = (rect: Rect): number => rect.x + Math.min(ENTRY_INSET, rect.w / 2);
 
   // Lines to the board: straight up from the top edge, or up the gap beside the column.
   for (const edge of layout.edges.filter((e) => e.to === "board")) {
@@ -87,7 +92,7 @@ export function chartGeometry(layout: RoleLayout, width: number): ChartGeometry 
     if (!rect) continue;
     const d =
       edge.entry === "top"
-        ? `M${r(centre(rect))} ${rect.y}V${barBottom}`
+        ? `M${r(entryX(rect))} ${rect.y}V${barBottom}`
         : `M${r(rect.x + rect.w)} ${r(rect.y + rect.h / 2)}H${r(rect.x + rect.w + GEO.colGap / 2)}V${barBottom}`;
     edges.push({ from: edge.from, to: edge.to, stated: edge.stated, d });
   }
@@ -106,6 +111,7 @@ export function chartGeometry(layout: RoleLayout, width: number): ChartGeometry 
     const row = nodeRow.get(parentId) ?? 0;
     const px = centre(parent);
     const childX = (edge: LayoutEdge): number => centre(rects[edge.from] ?? parent);
+    const sameColumn = (edge: LayoutEdge): boolean => Math.abs(childX(edge) - px) <= 0.5;
     const sorted = [...children].sort((a, b) => childX(a) - childX(b));
     const step = Math.min(GEO.exitStep, (nodeW - 16) / Math.max(1, sorted.length));
     // The farthest line on each side runs in the shallowest lane, so no line crosses another.
@@ -120,7 +126,9 @@ export function chartGeometry(layout: RoleLayout, width: number): ChartGeometry 
     lanesInGap.set(row, lane);
     sorted.forEach((edge, index) => {
       const offset = (index - (sorted.length - 1) / 2) * step;
-      plan.push({ edge, exitX: px + offset, lane: laneOf.get(edge) ?? -1, row });
+      // A role in the parent's own column hangs straight down, from the point where its line enters it.
+      const exitX = sameColumn(edge) ? entryX(rects[edge.from] ?? parent) : px + offset;
+      plan.push({ edge, exitX, lane: laneOf.get(edge) ?? -1, row });
     });
   }
   for (const { edge, exitX, lane, row } of plan) {
@@ -131,7 +139,7 @@ export function chartGeometry(layout: RoleLayout, width: number): ChartGeometry 
     const count = Math.max(1, lanesInGap.get(row) ?? 1);
     const laneStep = Math.min(8, (GEO.gap - 12) / Math.max(1, count - 1));
     const laneY = (tierBottom[row] ?? startY) + 6 + Math.max(0, lane) * laneStep;
-    const cx = centre(child);
+    const cx = entryX(child);
     let d: string;
     if (lane < 0) {
       // Straight down: the child is in the parent's column.

@@ -33,7 +33,7 @@ export function RoleList({ cards, titleOf, openId, targetId, onPress, renderCard
         <Collapsible.Root open={openId === node.id} onOpenChange={() => onPress(node.id)}>
           <Collapsible.Trigger
             data-role-trigger={node.id}
-            className="flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-sm px-3 py-2 text-left outline-offset-2 hov:bg-surface-panel fv:outline-2 fv:outline-focus-ring"
+            className="my-2.5 flex min-h-11 w-full cursor-pointer flex-col items-start justify-center rounded-sm px-3 py-2 text-left outline-offset-2 hov:bg-surface-panel fv:outline-2 fv:outline-focus-ring"
           >
             <span className="break-words font-semibold text-body text-ink">{titleOf(node.id)}</span>
             <span className="flex flex-wrap items-center gap-2 text-ink-muted text-label">

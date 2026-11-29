@@ -101,7 +101,9 @@ function LineList({ lines }: { lines: readonly RoleLine[] | undefined }) {
       {shown.map((line, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed, ordered list that never reorders
         <li key={index} className="break-words">
-          <Line line={line} />
+          <p className="m-0">
+            <Line line={line} />
+          </p>
         </li>
       ))}
     </ul>
@@ -162,17 +164,19 @@ export function RoleCard({
                 <ul className="m-0 list-disc space-y-1 pl-5">
                   {reporters.map((other) => (
                     <li key={other.id} className="break-words">
-                      {titleOf(other.id)}
-                      {"notStated" in other.reportsTo ? null : (
-                        <Fragment>
-                          {other.reportsTo.stated ? null : (
-                            <span className={`${MUTED} ml-1`}>{TYPICAL_NOTE}</span>
-                          )}
-                          {other.reportsTo.sources.map((id) => (
-                            <SourceChip key={id} cite={id} />
-                          ))}
-                        </Fragment>
-                      )}
+                      <p className="m-0">
+                        {titleOf(other.id)}
+                        {"notStated" in other.reportsTo ? null : (
+                          <Fragment>
+                            {other.reportsTo.stated ? null : (
+                              <span className={`${MUTED} ml-1`}>{TYPICAL_NOTE}</span>
+                            )}
+                            {other.reportsTo.sources.map((id) => (
+                              <SourceChip key={id} cite={id} />
+                            ))}
+                          </Fragment>
+                        )}
+                      </p>
                     </li>
                   ))}
                 </ul>
