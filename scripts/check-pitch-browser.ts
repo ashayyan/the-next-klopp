@@ -331,6 +331,11 @@ async function checkWidths(page: Page): Promise<void> {
     await page.goto("/dev/pitch?scene=glyph-sheet", { width, height: 900 });
     await page.until("the glyph sheet", SCENE_DRAWN);
     await page.frames();
+    if (width < 768) {
+      // 20c2f3d: under 768 px the Notation panel starts collapsed. Open it, then run the same checks.
+      await page.click('[data-legend] button[aria-expanded="false"]');
+      await page.frames();
+    }
     const a = await page.eval<LayoutProbe>(LAYOUT_PROBE);
     report(
       a.scrollWidth <= a.clientWidth,
