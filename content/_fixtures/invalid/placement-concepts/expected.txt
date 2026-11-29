@@ -1,0 +1,1 @@
+content/_fixtures/invalid/placement-concepts/placement.json:419 placement-concepts: Placement part “scouting-and-data” tags grading-and-scouting-reports (2), event-vs-tracking-data (4); it needs 3 concepts with 2 questions each. Retag items in content/placement/placement.json.

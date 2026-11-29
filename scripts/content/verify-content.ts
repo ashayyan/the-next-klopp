@@ -25,8 +25,7 @@ import {
   contentVerificationSchema,
 } from "../../src/schemas/contentVerification.ts";
 import { VERIFICATION_VERDICTS } from "../../src/schemas/lesson.ts";
-import type { Claim } from "../lib/content/claims.ts";
-import { type ContentClaim, placementClaims } from "../lib/content/contentClaims.ts";
+import { asLessonClaim, type ContentClaim, placementClaims } from "../lib/content/contentClaims.ts";
 import { type ContentKind, contentFileSha256 } from "../lib/content/contentHash.ts";
 import { loadPlacement, loadSharedInputs } from "../lib/content/context.ts";
 import { resolveSource } from "../lib/content/rules/claims.ts";
@@ -199,19 +198,6 @@ function readVerdicts(file: string): Verdict[] | string {
     return `verify-content: the verdicts file breaks its shape at ${first?.path.join(".") || "(root)"}: ${first?.message ?? "invalid"}.`;
   }
   return parsed.data;
-}
-
-/** A content claim as the lesson binding check sees a plain fact: no data ref, never a `<Contested>` side. */
-function asLessonClaim(c: ContentClaim): Claim {
-  return {
-    claimId: c.claimId,
-    component: "Fact",
-    stepId: "",
-    line: 0,
-    sourceIds: c.sourceIds,
-    dataRef: null,
-    text: c.text,
-  };
 }
 
 /** Every reason the record must not be written; empty when it may. */

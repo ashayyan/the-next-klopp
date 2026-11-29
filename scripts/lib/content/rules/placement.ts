@@ -3,14 +3,24 @@
 // lessons. `placement-items` holds the item cases (part and item counts, 3 options, concept in the
 // concept map, a registry source, the word limits, the pitch-item and answer-position limits);
 // messages are the 07-UI-SPEC terminal copy. A file that breaks its schema is reported once, here.
+// `placement-concepts` holds the shape of the slate (3 concepts with 2 questions in each part, 12
+// distinct concepts in all) and skips a part whose question count is wrong, so each case prints
+// only its own rule. `placement-verified` gates status `shipped`: a verification.json from a
+// verifier who is not the author, for the content as it is now, covering every item and the PFSA
+// course names, every claim supported, Opus as verifier (QA-01 pattern, T-07-04).
 // Erasable TypeScript only.
 import { PART_IDS, type Placement, placementSchema } from "../../../../src/schemas/placement.ts";
 import { countWords } from "../../words.ts";
+import { asLessonClaim, PFSA_CLAIM_ID, placementClaims } from "../contentClaims.ts";
+import { contentFileSha256 } from "../contentHash.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, PlacementInput, RuleContext, RuleEntry } from "./index.ts";
+import { bindingProblems, OPUS, registryExcerptSha, sameActor } from "./shippable.ts";
 
 /** Questions per part (D-16). */
 export const ITEMS_PER_PART = 6;
+/** Concepts per part (D-20, 07-RESEARCH decision 1): 3 concepts with 2 questions each. */
+export const CONCEPTS_PER_PART = 3;
 /** Options in the data; the UI adds “Not sure yet” as a fourth row (D-25). */
 export const OPTIONS_PER_ITEM = 3;
 /** 07-UI-SPEC "Lengths that keep the scale honest", in words. */
@@ -88,7 +98,7 @@ function placementItems(ctx: RuleContext): Issue[] {
     if (taps > 1 || (taps > 0 && !TAP_PITCH_PARTS.includes(part.id))) {
       add(
         at(part.id),
-        `Placement part “${part.id}” has ${taps} pitch questions; allow at most 1, and only in ${TAP_PITCH_PARTS.join(" and ")}.`,
+        `Placement part “${part.id}” has ${taps === 1 ? "a pitch question" : `${taps} pitch questions`}; pitch questions are allowed only in ${TAP_PITCH_PARTS.join(" and ")}, at most one each.`,
       );
     }
     for (const item of part.items) {
@@ -147,8 +157,134 @@ function placementItems(ctx: RuleContext): Issue[] {
   return issues;
 }
 
+/** Concepts a part tags, with how many questions tag each, in first-use order. */
+function conceptCounts(part: Placement["parts"][number]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const item of part.items) counts.set(item.concept, (counts.get(item.concept) ?? 0) + 1);
+  return counts;
+}
+
+function placementConcepts(ctx: RuleContext): Issue[] {
+  const data = ctx.placement?.data;
+  if (ctx.placement == null || data == null) return [];
+  const { file, text } = ctx.placement;
+  const issues: Issue[] = [];
+  const add = (line: number, message: string) =>
+    issues.push({ file, line, ruleId: "placement-concepts", message });
+
+  const firstPart = new Map<string, string>();
+  for (const part of data.parts) {
+    // A part with the wrong question count is reported by placement-items, once.
+    if (part.items.length === ITEMS_PER_PART) {
+      const counts = conceptCounts(part);
+      const ok = counts.size === CONCEPTS_PER_PART && [...counts.values()].every((n) => n === 2);
+      if (!ok) {
+        const list = [...counts].map(([concept, n]) => `${concept} (${n})`).join(", ");
+        add(
+          lineIn(text, part.id),
+          `Placement part “${part.id}” tags ${list}; it needs ${CONCEPTS_PER_PART} concepts with 2 questions each. Retag items in ${FILE}.`,
+        );
+      }
+    }
+    for (const concept of conceptCounts(part).keys()) {
+      const before = firstPart.get(concept);
+      if (before === undefined) {
+        firstPart.set(concept, part.id);
+      } else if (before !== part.id) {
+        add(
+          lineIn(text, part.id),
+          `Placement tags “${concept}” in parts “${before}” and “${part.id}”; each of the 12 concepts belongs to one part. Retag items in ${FILE}.`,
+        );
+      }
+    }
+  }
+  return issues;
+}
+
+function placementVerified(ctx: RuleContext): Issue[] {
+  const placement = ctx.placement;
+  const data = placement?.data;
+  if (placement == null || data == null || data.status !== "shipped") return [];
+  const issues: Issue[] = [];
+  const gate = (file: string, line: number, problem: string) =>
+    issues.push({
+      file,
+      line,
+      ruleId: "placement-verified",
+      message: `Placement is marked shipped but ${problem}. Run the placement verifier, then validate again.`,
+    });
+  const statusLine = lineIn(placement.text, "status");
+
+  const found = placement.verification;
+  if (found === null) {
+    gate(placement.file, statusLine, "has no verification.json");
+    return issues;
+  }
+  const record = found.record;
+  if (record === null) {
+    gate(found.file, 1, "its verification.json is not a valid record");
+    return issues;
+  }
+  const at = (needle: string) => lineIn(found.text, needle);
+
+  if (record.file !== FILE) {
+    gate(found.file, at("file"), `its verification.json is for “${record.file}”`);
+  }
+  if (sameActor(record.verifier, data.author) || sameActor(record.verifier, record.author)) {
+    gate(found.file, at("verifier"), "was verified by its own author");
+  }
+  if (record.contentSha256 !== contentFileSha256("placement", data)) {
+    gate(placement.file, statusLine, "changed after it was verified");
+  }
+  if (!OPUS.test(record.verifierModel)) {
+    gate(found.file, at("verifierModel"), "was not verified by Opus");
+  }
+
+  const claims = placementClaims(data);
+  const recorded = new Map(record.claims.map((c) => [c.claimId, c]));
+  for (const claim of claims) {
+    if (recorded.has(claim.claimId)) continue;
+    gate(
+      placement.file,
+      lineIn(placement.text, claim.claimId === PFSA_CLAIM_ID ? "pfsa" : claim.claimId),
+      `has an unverified claim “${claim.claimId}”`,
+    );
+  }
+  const byId = new Map(claims.map((c) => [c.claimId, c]));
+  for (const rec of record.claims) {
+    const claim = byId.get(rec.claimId);
+    if (claim === undefined) {
+      gate(found.file, at(rec.claimId), `has a stale claim “${rec.claimId}” in verification.json`);
+      continue;
+    }
+    if (rec.verdict !== "supported") {
+      gate(
+        found.file,
+        at(rec.claimId),
+        `has ${rec.verdict === "unsupported" ? "an unsupported" : "a contested"} claim “${rec.claimId}”`,
+      );
+    }
+    for (const problem of bindingProblems(asLessonClaim(claim), rec, ctx)) {
+      gate(found.file, at(rec.claimId), problem);
+    }
+    if (
+      rec.excerptId !== undefined &&
+      registryExcerptSha(rec.sourceId, rec.excerptId, ctx) !== rec.excerptSha256
+    ) {
+      gate(
+        found.file,
+        at(rec.claimId),
+        `has an excerpt for “${rec.claimId}” that does not match registry excerpt “${rec.excerptId}”`,
+      );
+    }
+  }
+  return issues;
+}
+
 const none = (): Issue[] => [];
 
 export const placementRules: readonly RuleEntry[] = [
   { id: "placement-items", run: none, runOnce: placementItems },
+  { id: "placement-concepts", run: none, runOnce: placementConcepts },
+  { id: "placement-verified", run: none, runOnce: placementVerified },
 ];

@@ -6,6 +6,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Root } from "mdast";
 import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
+import {
+  type ContentVerification,
+  contentVerificationSchema,
+} from "../../../src/schemas/contentVerification.ts";
 import { glossarySchema } from "../../../src/schemas/glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/schemas/lesson.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
@@ -164,10 +168,15 @@ export function loadGlossary(root: string, rel: string = GLOSSARY_PATH): Glossar
   return { file: rel, text, data };
 }
 
-/** The placement questions (default content/placement/placement.json), or `null` when the file is absent. */
-export function loadPlacement(root: string, rel: string = PLACEMENT_PATH): PlacementInput | null {
-  const text = readText(root, rel);
-  if (text === null) return null;
+/**
+ * A placement input from its texts: `data` and `record` are `null` when a file is not valid JSON
+ * or breaks its schema. The one place both loaders and the rule tests build the input.
+ */
+export function parsePlacement(
+  file: string,
+  text: string,
+  verification: { file: string; text: string } | null = null,
+): PlacementInput {
   let data: PlacementInput["data"] = null;
   try {
     const parsed = placementSchema.safeParse(JSON.parse(text));
@@ -175,7 +184,34 @@ export function loadPlacement(root: string, rel: string = PLACEMENT_PATH): Place
   } catch {
     data = null;
   }
-  return { file: rel, text, data };
+  let found: PlacementInput["verification"] = null;
+  if (verification !== null) {
+    let record: ContentVerification | null = null;
+    try {
+      const parsed = contentVerificationSchema.safeParse(JSON.parse(verification.text));
+      if (parsed.success) record = parsed.data;
+    } catch {
+      record = null;
+    }
+    found = { file: verification.file, text: verification.text, record };
+  }
+  return { file, text, data, verification: found };
+}
+
+/**
+ * The placement questions (default content/placement/placement.json) with the verification.json
+ * beside them, or `null` when the file is absent.
+ */
+export function loadPlacement(root: string, rel: string = PLACEMENT_PATH): PlacementInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  const recordFile = rel.replace(/[^/]+$/, VERIFICATION_FILE);
+  const recordText = readText(root, recordFile);
+  return parsePlacement(
+    rel,
+    text,
+    recordText === null ? null : { file: recordFile, text: recordText },
+  );
 }
 
 function arrayOrEmpty(value: unknown): unknown[] {

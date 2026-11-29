@@ -4,6 +4,7 @@
 // these ids) and by the verifier helper (scripts/content/verify-content.ts: the worksheet).
 // Pure. Erasable TypeScript only.
 import type { Placement, PlacementItem } from "../../../src/schemas/placement.ts";
+import type { Claim } from "./claims.ts";
 
 /** The claim id of the PFSA course names. */
 export const PFSA_CLAIM_ID = "pfsa/courses";
@@ -54,4 +55,17 @@ export function placementClaims(data: Placement): ContentClaim[] {
       sourceIds: [data.pfsa.source],
     },
   ];
+}
+
+/** A content claim as the lesson binding check sees a plain fact: no data ref, never a `<Contested>` side. */
+export function asLessonClaim(c: ContentClaim): Claim {
+  return {
+    claimId: c.claimId,
+    component: "Fact",
+    stepId: "",
+    line: 0,
+    sourceIds: c.sourceIds,
+    dataRef: null,
+    text: c.text,
+  };
 }

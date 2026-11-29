@@ -4,6 +4,7 @@
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
+import type { ContentVerification } from "../../../../src/schemas/contentVerification.ts";
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
 import type { Placement } from "../../../../src/schemas/placement.ts";
@@ -83,6 +84,15 @@ export interface PlacementInput {
   file: string;
   text: string;
   data: Placement | null;
+  /** The verification.json beside the file (D-25), or `null` when there is none. */
+  verification: PlacementVerificationFile | null;
+}
+
+/** content/placement/verification.json: `record` is `null` when the file is not valid JSON or breaks the schema. */
+export interface PlacementVerificationFile {
+  file: string;
+  text: string;
+  record: ContentVerification | null;
 }
 
 export interface RuleContext {
