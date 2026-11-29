@@ -4,6 +4,7 @@
 // exist, prerequisite graph is acyclic) is checked by the Phase 2 and Phase 5 validators.
 import { z } from "zod";
 import { sceneSchema } from "../scene/schema.ts";
+import { glossarySchema } from "./glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
 
 // Shared helpers, mirroring schemas/common.schema.json $defs.
@@ -163,4 +164,5 @@ export const contractSchemas = {
   lesson: lessonSchema,
   verification: verificationSchema,
   "whats-new": whatsNewSchema,
+  glossary: glossarySchema,
 };

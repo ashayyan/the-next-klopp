@@ -1,0 +1,1 @@
+content/_fixtures/invalid/glossary-definition/glossary.json:5 glossary-definition: Glossary term “goal-line” has a 31-word definition; the limit is 30. Cut 1 words.

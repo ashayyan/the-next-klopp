@@ -1,0 +1,1 @@
+content/_fixtures/invalid/glossary-term--density/lesson.mdx:13 glossary-term: Step “see-the-line” marks 4 terms; the limit is 3, and only the first use of a term. Unmark the rest.

@@ -4,12 +4,14 @@
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
+import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
+import { glossaryRules } from "./glossary.ts";
 import { idsRules } from "./ids.ts";
 import { interactionsRules } from "./interactions.ts";
 import { loopRules } from "./loop.ts";
@@ -66,6 +68,13 @@ export interface WhatsNewInput {
   data: WhatsNew | null;
 }
 
+/** content/glossary.json (LRN-02): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface GlossaryInput {
+  file: string;
+  text: string;
+  data: Glossary | null;
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -93,6 +102,8 @@ export interface RuleContext {
   verification: Map<string, VerificationFile | null>;
   /** content/whats-new.json, or `null` when absent. */
   whatsNew: WhatsNewInput | null;
+  /** content/glossary.json, or `null` when absent. */
+  glossary: GlossaryInput | null;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -118,6 +129,7 @@ export const RULES: readonly RuleEntry[] = [
   ...dataRules,
   ...numbersRules,
   ...interactionsRules,
+  ...glossaryRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

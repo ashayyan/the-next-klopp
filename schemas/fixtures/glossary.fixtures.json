@@ -1,0 +1,144 @@
+{
+  "valid": [
+    {
+      "name": "empty-glossary",
+      "doc": { "schemaVersion": 1, "entries": [] }
+    },
+    {
+      "name": "glyph-and-scene-visuals",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "id": "penalty-area",
+            "term": "Penalty area",
+            "definition": "The marked box in front of each goal.",
+            "sources": ["src-ifab-laws-2026-27"],
+            "concept": "pitch-areas",
+            "visual": { "kind": "glyph", "id": "zone" }
+          },
+          {
+            "id": "back-four",
+            "term": "Back four",
+            "definition": "A defence of four players in a line.",
+            "sources": ["src-coachesvoice-formations-explained", "src-other"],
+            "visual": {
+              "kind": "scene",
+              "ref": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "t": 0
+            },
+            "aliases": ["flat back four"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-visual",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "id": "goal-line",
+            "term": "Goal line",
+            "definition": "The line at each end of the pitch.",
+            "sources": ["src-ifab-laws-2026-27"]
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing-sources",
+      "reason": "every entry needs sources",
+      "expect_path": "/entries/0/sources",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [{ "id": "goal-line", "term": "Goal line", "definition": "The line." }]
+      }
+    },
+    {
+      "name": "empty-sources",
+      "reason": "sources needs at least one registry id",
+      "expect_path": "/entries/0/sources",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          { "id": "goal-line", "term": "Goal line", "definition": "The line.", "sources": [] }
+        ]
+      }
+    },
+    {
+      "name": "term-too-long",
+      "reason": "a term is at most 40 characters",
+      "expect_path": "/entries/0/term",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "id": "long",
+            "term": "A term that is much longer than forty characters",
+            "definition": "Too long.",
+            "sources": ["src-a"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-ids",
+      "reason": "entry ids are unique",
+      "expect_path": "/entries",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "id": "goal-line",
+            "term": "Goal line",
+            "definition": "The line.",
+            "sources": ["src-a"]
+          },
+          {
+            "id": "goal-line",
+            "term": "Goal line",
+            "definition": "The line.",
+            "sources": ["src-a"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-visual-kind",
+      "reason": "a visual is a glyph or a scene",
+      "expect_path": "/entries/0/visual/kind",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "id": "goal-line",
+            "term": "Goal line",
+            "definition": "The line.",
+            "sources": ["src-a"],
+            "visual": { "kind": "video", "id": "zone" }
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-entry-key",
+      "reason": "additionalProperties is false",
+      "expect_path": "/entries/0/link",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "id": "goal-line",
+            "term": "Goal line",
+            "definition": "The line.",
+            "sources": ["src-a"],
+            "link": "/learn/other"
+          }
+        ]
+      }
+    }
+  ]
+}

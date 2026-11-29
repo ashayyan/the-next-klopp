@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "goal-line",
+      "term": "Goal line",
+      "definition": "The line at each end of the pitch.",
+      "sources": ["src-ifab-laws-2026-27"]
+    },
+    {
+      "id": "touchline",
+      "term": "Touchline",
+      "definition": "The line along each long side of the pitch.",
+      "sources": ["src-ifab-laws-2026-27"]
+    },
+    {
+      "id": "corner-flag",
+      "term": "Corner flag",
+      "definition": "The flag in each corner of the pitch.",
+      "sources": ["src-ifab-laws-2026-27"]
+    },
+    {
+      "id": "penalty-area",
+      "term": "Penalty area",
+      "definition": "The marked box in front of each goal.",
+      "sources": ["src-ifab-laws-2026-27"]
+    }
+  ]
+}

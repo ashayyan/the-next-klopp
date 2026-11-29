@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "goal-line",
+      "term": "Goal line",
+      "definition": "The line at each end of the pitch.",
+      "sources": ["src-not-in-the-registry"]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/glossary-sources/glossary.json:5 glossary-sources: Glossary term “goal-line” has no source. Add a registry id to its sources.
