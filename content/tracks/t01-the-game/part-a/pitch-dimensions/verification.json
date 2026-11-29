@@ -1,0 +1,94 @@
+{
+  "lessonId": "pitch-dimensions",
+  "lessonVersion": 1,
+  "contentSha256": "c4f3d901c02a4dfece89bf99d29890ae1a8d2fc7b794ef00ed70661ce2eefba8",
+  "author": "gsd-executor/07-01",
+  "verifier": "gsd-verifier/07-11",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-29T22:34:53Z",
+  "claims": [
+    {
+      "claimId": "see-law-one-range/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-29T22:31:09Z",
+      "excerptSha256": "062a3fb0c1f3b28f51a4e3cceb1fe61367988da829643380a752c76a093fadd7",
+      "excerpt": "Law 1 s.3, p.47: touchline 90 to 120 m, goal line 45 to 90 m; the touchline is always the longer line.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-law-one-range/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-29T22:31:09Z",
+      "excerptSha256": "0a3049e4f5c341bc9deb7c0eef1bbfa90a7785a2054aafd1080fb4a4c64a8c3d",
+      "excerpt": "Law 1 s.3, p.47: a competition may set its own goal-line and touchline lengths inside the stated limits.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-international-range/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-29T22:31:09Z",
+      "excerptSha256": "7367757e4989716ca0c6d443911e15429d945d1c08302bf6f5eb04fad7e9e194",
+      "excerpt": "Law 1 s.4, p.47: for international matches the touchline is 100 to 110 m and the goal line 64 to 75 m.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "predict-where-105-sits/fact-1",
+      "sourceId": "src-pl-handbook-2026-27",
+      "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/10/22/24902579-d9e8-44b3-a9e4-777c7b3d7134/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_21.10.pdf",
+      "fetchedAt": "2026-11-29T22:31:09Z",
+      "excerptSha256": "49a9d9e8336ddb42f0b36a27f221cadc8e339f4594709737f165444ed44c4950",
+      "excerpt": "Handbook 2026/27 p.93, Rule K.17: League Matches use a 105 m long, 68 m wide pitch unless the Board allows otherwise.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-where-105-sits/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-29T22:31:09Z",
+      "excerptSha256": "062a3fb0c1f3b28f51a4e3cceb1fe61367988da829643380a752c76a093fadd7",
+      "excerpt": "Law 1 s.3, p.47: the touchline may run from 90 m to 120 m and the goal line from 45 m to 90 m.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-real-goal/stat-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-29T22:33:30Z",
+      "excerptSha256": "33246eb43892a76002bee4c5303a96b49ecb97aaa5fdb6eb714c64eb78c798bf",
+      "excerpt": "Scene events/0/start/x is 40.22 m from City's goal line (City attack left to right); one decimal gives 40.2.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-real-goal/stat-2",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-29T22:33:30Z",
+      "excerptSha256": "b725d20650649a5221675144bab5946e013616d1ba7a25afc394f43e05e82052",
+      "excerpt": "Scene events/9/start/x, the start of the goal shot, is 99.5 m from City's goal line; one decimal gives 99.5.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-real-goal/fact-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-29T22:31:12Z",
+      "excerptSha256": "bcfe56ca25a8774b44668be6e58562bca83cc3e337d016c3b0d7b1108fb766f3",
+      "excerpt": "Data Records, events: every event position is an x, y pair within 0 to 100, a percentage of the field.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-real-goal/fact-2",
+      "sourceId": "src-pl-handbook-2026-27",
+      "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/10/22/24902579-d9e8-44b3-a9e4-777c7b3d7134/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_21.10.pdf",
+      "fetchedAt": "2026-11-29T22:31:09Z",
+      "excerptSha256": "49a9d9e8336ddb42f0b36a27f221cadc8e339f4594709737f165444ed44c4950",
+      "excerpt": "Handbook 2026/27 p.93, Rule K.17: the standard League Match pitch measures 105 m by 68 m.",
+      "verdict": "supported"
+    }
+  ]
+}
