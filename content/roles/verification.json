@@ -1,0 +1,559 @@
+{
+  "file": "content/roles/role-cards.json",
+  "contentSha256": "057877e69ffd25958115a77126488e46a84d77cebc968405812ae198bab143dd",
+  "author": "gsd-executor/07-06",
+  "verifier": "gsd-verifier/07-10",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-29T22:27:35Z",
+  "claims": [
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "6d6427f0087fb20e8deeb067e9b2d3d0a97b48892ecc112a32ccf7b8787c811d",
+      "excerpt": "One executive holds overall responsibility for the football side, with a strategy aligned from academy to first team so graduates fit the playing style.",
+      "verdict": "supported",
+      "claimId": "sporting-director/purpose/1"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "dda8442d1cbe3bf75a85dd83b0b10fce8436474897bd3c58ac9265fdb1aa0a1b",
+      "excerpt": "The sporting director reports directly to the owner, chairperson or CEO, with the head coach usually placed below them.",
+      "verdict": "supported",
+      "claimId": "sporting-director/reports-to/1"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "5f9d0f537f19e50c0f022ee395d98f8244206b0d4a985ed6f79d6553dcf89342",
+      "excerpt": "Ideally the sporting director lays out a full strategy for the club, aligned from academy to first team.",
+      "verdict": "supported",
+      "claimId": "sporting-director/responsibilities/1"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "3dad492df91b92007a20cbf641f6e8e6407e353118dfdf92f28499ede2dacbad",
+      "excerpt": "The sporting director appoints the coaches and backroom staff best able to deliver the club's playing style.",
+      "verdict": "supported",
+      "claimId": "sporting-director/responsibilities/2"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "107941d5963404853294fd2ec8bf13dd7628f54bb13322c690fddd3dc772ed66",
+      "excerpt": "Every sporting director has a scouting department of traditional scouts and an analytics team; signings are a team effort they head.",
+      "verdict": "supported",
+      "claimId": "sporting-director/responsibilities/3"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "b622e4dbd483f430aca22574ff5f783987bd654de8eefcb62cc1a25fc8fd7dff",
+      "excerpt": "The sporting director is put in charge of player recruitment and needs strong negotiation skills with agents and other clubs.",
+      "verdict": "supported",
+      "claimId": "sporting-director/responsibilities/4"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "da7101f13844abd120e9ead595c7003e2e4b9d64a4d74de6a23182945bf5b20c",
+      "excerpt": "Most signings are compromises, but as a general rule the sporting director makes the final decision.",
+      "verdict": "supported",
+      "claimId": "sporting-director/decisions/1"
+    },
+    {
+      "sourceId": "src-slemen-effective-sporting-director",
+      "url": "https://archive.trainingground.guru/articles/what-makes-an-effective-sporting-director",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "d238f7f40f7d409ec1b67ca5465d571f7124d604214b754a46bba962d07a5da5",
+      "excerpt": "A new sporting director's first task is often to bring in the head coach who will deliver on the pitch.",
+      "verdict": "supported",
+      "claimId": "sporting-director/decisions/2"
+    },
+    {
+      "sourceId": "src-slemen-effective-sporting-director",
+      "url": "https://archive.trainingground.guru/articles/what-makes-an-effective-sporting-director",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "0fdff12ba4d364a0c108a070f45e4dcf2e757a6238a5d16353aa36505a4c00b4",
+      "excerpt": "The sporting director develops and protects the long-term vision and strategy, avoiding knee-jerk reactions to dips in form.",
+      "verdict": "supported",
+      "claimId": "sporting-director/decisions/3"
+    },
+    {
+      "sourceId": "src-espn-head-coach-vs-manager",
+      "url": "https://www.espn.com/soccer/story/_/id/47617709/head-coach-managers-chelsea-enzo-maresca-blueco-manchester-united-ruben-amorim",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "14ab27f3de48d6b856e19dbd311579bf4285845189fcf92cf65eb73eb4586c09",
+      "excerpt": "Head coaches work inside a structure that splits scouting, recruitment, medical decisions and data analysis among other staff.",
+      "verdict": "supported",
+      "claimId": "head-coach/purpose/1"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "dda8442d1cbe3bf75a85dd83b0b10fce8436474897bd3c58ac9265fdb1aa0a1b",
+      "excerpt": "The head coach is, in most cases, placed below the sporting director on the organisation chart.",
+      "verdict": "supported",
+      "claimId": "head-coach/reports-to/1"
+    },
+    {
+      "sourceId": "src-pl-assistant-manager-insights",
+      "url": "https://premierleague.com/news/2573082",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "ecd5e38937f5f5f573f4507294f5af671448abcd848e6c16948a598b0886d9b0",
+      "excerpt": "The assistant says all the coaches are guided by the game model the manager puts in place.",
+      "verdict": "supported",
+      "claimId": "head-coach/responsibilities/1"
+    },
+    {
+      "sourceId": "src-espn-head-coach-vs-manager",
+      "url": "https://www.espn.com/soccer/story/_/id/47617709/head-coach-managers-chelsea-enzo-maresca-blueco-manchester-united-ruben-amorim",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "e27293fcf9c1da73939a99038f89e1f65ff6a28907141c7e90836d48a1cabb73",
+      "excerpt": "A new head coach says tactics are a small part; the job is creating spirit, energy and a culture.",
+      "verdict": "supported",
+      "claimId": "head-coach/responsibilities/2"
+    },
+    {
+      "sourceId": "src-pl-assistant-manager-insights",
+      "url": "https://premierleague.com/news/2573082",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "a15add355ba3a5547f8c53fa6c7d18ca338eac99e9c39c6cf7abf8b8bf042a4a",
+      "excerpt": "The manager oversees training, steps in when needed, and leads the session the day before a match.",
+      "verdict": "supported",
+      "claimId": "head-coach/responsibilities/3"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "9a5456ff8473ef2090b8193618d1bc24e3628fdc530cfa6c6dd06c56f45d8df3",
+      "excerpt": "The head coach is the one picking the team.",
+      "verdict": "supported",
+      "claimId": "head-coach/decisions/1"
+    },
+    {
+      "sourceId": "src-pl-assistant-manager-insights",
+      "url": "https://premierleague.com/news/2573082",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "94b23655f7cd5ae073fd4854fa399695696cc0c3db05c42e1d50e12042d6cb37",
+      "excerpt": "The assistant plans sessions and presents them to the manager each morning, who usually approves them.",
+      "verdict": "supported",
+      "claimId": "head-coach/decisions/2"
+    },
+    {
+      "sourceId": "src-espn-head-coach-vs-manager",
+      "url": "https://www.espn.com/soccer/story/_/id/47617709/head-coach-managers-chelsea-enzo-maresca-blueco-manchester-united-ruben-amorim",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "e472addf094668b9d28126fc36a7c1204b1f080d3f6a8a5e3a6ae89268516ca9",
+      "excerpt": "Even as power shifts away from coaches, players are almost never signed without the head coach's involvement.",
+      "verdict": "supported",
+      "claimId": "head-coach/decisions/3"
+    },
+    {
+      "sourceId": "src-brentford-head-of-analysis-2021",
+      "url": "https://www.brentfordfc.com/en/news/brentford-fc-recruiting-head-of-analysis-576528",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "1ad126c17932bb6fb3937c746c4fb7f92759b53b61237dfe34a13e2d113e5327",
+      "excerpt": "The analysis role makes sure coaches get top opposition analysis and gives live input to assistant coaches during games.",
+      "verdict": "supported",
+      "claimId": "head-of-performance-analysis/purpose/1"
+    },
+    {
+      "sourceId": "src-brentford-head-of-analysis-2021",
+      "url": "https://www.brentfordfc.com/en/news/brentford-fc-recruiting-head-of-analysis-576528",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4a242b2f9f0620907233f34da354f539b37cf49544d4624ee69fafd433b703d9",
+      "excerpt": "The job involves managing the processes and the people of the analysis department.",
+      "verdict": "supported",
+      "claimId": "head-of-performance-analysis/responsibilities/1"
+    },
+    {
+      "sourceId": "src-brentford-head-of-analysis-2021",
+      "url": "https://www.brentfordfc.com/en/news/brentford-fc-recruiting-head-of-analysis-576528",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4a242b2f9f0620907233f34da354f539b37cf49544d4624ee69fafd433b703d9",
+      "excerpt": "The job includes preparing and presenting opposition analysis for the coaching team.",
+      "verdict": "supported",
+      "claimId": "head-of-performance-analysis/responsibilities/2"
+    },
+    {
+      "sourceId": "src-brentford-head-of-analysis-2021",
+      "url": "https://www.brentfordfc.com/en/news/brentford-fc-recruiting-head-of-analysis-576528",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4a242b2f9f0620907233f34da354f539b37cf49544d4624ee69fafd433b703d9",
+      "excerpt": "The post analyses team and individual performances through the club's own style of play.",
+      "verdict": "supported",
+      "claimId": "head-of-performance-analysis/responsibilities/3"
+    },
+    {
+      "sourceId": "src-brentford-head-of-analysis-2021",
+      "url": "https://www.brentfordfc.com/en/news/brentford-fc-recruiting-head-of-analysis-576528",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4a242b2f9f0620907233f34da354f539b37cf49544d4624ee69fafd433b703d9",
+      "excerpt": "The head runs the department's processes and prepares opposition analysis, which shows the typical scope of their decisions.",
+      "verdict": "supported",
+      "claimId": "head-of-performance-analysis/decisions/1"
+    },
+    {
+      "sourceId": "src-liverpool-lead-data-scientist",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/Lead-Data-Scientist/826",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "6c03b6b992908ea29179da7ff3b4b9709e95d217314a805b2dfc78e5960bd01c",
+      "excerpt": "A lead data scientist expands the club's understanding through modelling, for match analysis, player performance, youth development and talent identification.",
+      "verdict": "supported",
+      "claimId": "head-of-data-science/purpose/1"
+    },
+    {
+      "sourceId": "src-liverpool-lead-data-scientist",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/Lead-Data-Scientist/826",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "7b5fff46ff5347f5baf81c3db774d9c4ca2e38ff40ebbd1b5838187d5be32709",
+      "excerpt": "Designs statistical models on event, tracking and performance data, then tests and validates their accuracy.",
+      "verdict": "supported",
+      "claimId": "head-of-data-science/responsibilities/1"
+    },
+    {
+      "sourceId": "src-liverpool-lead-data-scientist",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/Lead-Data-Scientist/826",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "78de211a49d49cf82609523b070b44bdc91980a29d9e083718c34caca08a17ee",
+      "excerpt": "Puts models into production and monitors how they perform over time.",
+      "verdict": "supported",
+      "claimId": "head-of-data-science/responsibilities/2"
+    },
+    {
+      "sourceId": "src-liverpool-lead-data-scientist",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/Lead-Data-Scientist/826",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "2de8dd54a836a51c8b6b7a47b557e1e98811c54bf0fe6b71d80d609789c6421f",
+      "excerpt": "Builds and maintains self-service platforms that show models and visuals to departments across the club.",
+      "verdict": "supported",
+      "claimId": "head-of-data-science/responsibilities/3"
+    },
+    {
+      "sourceId": "src-liverpool-lead-data-scientist",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/Lead-Data-Scientist/826",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4bf5829169b4cc8b2cb1fec9983e07b6e628bd858d3ccfd55082c65edb4887c9",
+      "excerpt": "The data scientist tests model accuracy and puts models into production, the typical ground for these decisions.",
+      "verdict": "supported",
+      "claimId": "head-of-data-science/decisions/1"
+    },
+    {
+      "sourceId": "src-liverpool-women-head-of-recruitment",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/LFCW-Head-of-Recruitment/1167",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "c7609b1c29e99e560f00538b8b3a814e5a09fcd7fdad8f9bbbfed2a35f3e4d52",
+      "excerpt": "The head of recruitment leads finding and signing talent, mixing scouting insight with performance analytics in line with the playing philosophy.",
+      "verdict": "supported",
+      "claimId": "head-of-recruitment/purpose/1"
+    },
+    {
+      "sourceId": "src-pl-sporting-directors-explained",
+      "url": "https://www.premierleague.com/en/news/3991780",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "b622e4dbd483f430aca22574ff5f783987bd654de8eefcb62cc1a25fc8fd7dff",
+      "excerpt": "Clubs put the sporting director in charge of player recruitment, and recruitment staff sit in a structure the sporting director heads.",
+      "verdict": "supported",
+      "claimId": "head-of-recruitment/reports-to/1"
+    },
+    {
+      "sourceId": "src-liverpool-women-head-of-recruitment",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/LFCW-Head-of-Recruitment/1167",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "6afad9aeb5d39874484ac650824761e78007e1801d9311ddf640541c77bb2d26",
+      "excerpt": "Develops and leads the recruitment strategy and plans long-term squad composition.",
+      "verdict": "supported",
+      "claimId": "head-of-recruitment/responsibilities/1"
+    },
+    {
+      "sourceId": "src-liverpool-women-head-of-recruitment",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/LFCW-Head-of-Recruitment/1167",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "f42c668039d642cdea055a67afadf809ec40fe74d4a200abaff6c9e1ad6db66c",
+      "excerpt": "Takes primary responsibility for the approach to player identification, including contract structures and negotiation.",
+      "verdict": "supported",
+      "claimId": "head-of-recruitment/responsibilities/2"
+    },
+    {
+      "sourceId": "src-liverpool-women-head-of-recruitment",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/LFCW-Head-of-Recruitment/1167",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "f0a4527ec8187b5f44c5413d55b202f25844160057c62a4ca6a4267066b36d67",
+      "excerpt": "Plays a key role in managing relationships with agents, intermediaries and other clubs.",
+      "verdict": "supported",
+      "claimId": "head-of-recruitment/responsibilities/3"
+    },
+    {
+      "sourceId": "src-liverpool-women-head-of-recruitment",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/LFCW-Head-of-Recruitment/1167",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "74dcadd2e55667370358ef3b0a947372dc6ea3334d36cec2e193e567525f1e36",
+      "excerpt": "Helps build and keep a network of partner clubs for loans at home and abroad.",
+      "verdict": "supported",
+      "claimId": "head-of-recruitment/responsibilities/4"
+    },
+    {
+      "sourceId": "src-hudl-marshall-head-of-recruitment",
+      "url": "https://www.hudl.com/blog/john-marshall-interview-the-head-of-recruitment-role",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "c42e9e894040da3092a23229e527b7933e1ded6545db52dbbc7c07ee8f50cf42",
+      "excerpt": "A head of recruitment says his team presents the manager with the best three options per position, with data and reports.",
+      "verdict": "supported",
+      "claimId": "head-of-recruitment/decisions/1"
+    },
+    {
+      "sourceId": "src-newcastle-women-academy-manager",
+      "url": "https://careers.newcastleunited.com/job/academy-manager",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "199946207a20133619bb87944602c79536023d2ce0fe9c5e3d7c1bae7c86a736",
+      "excerpt": "The club wants a leader to develop and manage an academy that is successful, sustainable and develops young talent.",
+      "verdict": "supported",
+      "claimId": "academy-director/purpose/1"
+    },
+    {
+      "sourceId": "src-slemen-effective-sporting-director",
+      "url": "https://archive.trainingground.guru/articles/what-makes-an-effective-sporting-director",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "cedc8aa6cbd4eb9bebb107c53fd04ea0d71eb1bf78b2e31ee3ab2c85158d52c2",
+      "excerpt": "A technical director named four pillars of his role: first-team performance, the academy, recruitment, and sports science and medicine.",
+      "verdict": "supported",
+      "claimId": "academy-director/reports-to/1"
+    },
+    {
+      "sourceId": "src-newcastle-women-academy-manager",
+      "url": "https://careers.newcastleunited.com/job/academy-manager",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4dfc4ef29ecab85ac7683e6c318cf5dd921d279deb7f6d7ba618344694c13481",
+      "excerpt": "The academy manager leads staff and oversees all logistics, compliance and education programmes.",
+      "verdict": "supported",
+      "claimId": "academy-director/responsibilities/1"
+    },
+    {
+      "sourceId": "src-newcastle-women-academy-manager",
+      "url": "https://careers.newcastleunited.com/job/academy-manager",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "ebf253beebc04ef0d3d8f2a27c323e0322255397ee82df9b602ead020467d5ee",
+      "excerpt": "The academy must comply with all FA regulations and stay FA-approved.",
+      "verdict": "supported",
+      "claimId": "academy-director/responsibilities/2"
+    },
+    {
+      "sourceId": "src-newcastle-women-academy-manager",
+      "url": "https://careers.newcastleunited.com/job/academy-manager",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "d85cf76c193847ce6f59096538d4ee01dd48df7b8a0359e4546e42984b42586e",
+      "excerpt": "The role shapes player pathways and oversees education programmes.",
+      "verdict": "supported",
+      "claimId": "academy-director/responsibilities/3"
+    },
+    {
+      "sourceId": "src-newcastle-women-academy-manager",
+      "url": "https://careers.newcastleunited.com/job/academy-manager",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "d85cf76c193847ce6f59096538d4ee01dd48df7b8a0359e4546e42984b42586e",
+      "excerpt": "The academy manager guides young talent and manages recruitment together with the club.",
+      "verdict": "supported",
+      "claimId": "academy-director/responsibilities/4"
+    },
+    {
+      "sourceId": "src-newcastle-women-academy-manager",
+      "url": "https://careers.newcastleunited.com/job/academy-manager",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "ebf253beebc04ef0d3d8f2a27c323e0322255397ee82df9b602ead020467d5ee",
+      "excerpt": "The academy manager ensures a safe and supportive environment for staff and players.",
+      "verdict": "supported",
+      "claimId": "academy-director/responsibilities/5"
+    },
+    {
+      "sourceId": "src-newcastle-women-academy-manager",
+      "url": "https://careers.newcastleunited.com/job/academy-manager",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "d85cf76c193847ce6f59096538d4ee01dd48df7b8a0359e4546e42984b42586e",
+      "excerpt": "The post shapes player pathways and keeps the academy compliant, which shows the typical areas it decides.",
+      "verdict": "supported",
+      "claimId": "academy-director/decisions/1"
+    },
+    {
+      "sourceId": "src-footballbenchmark-ceo-profiles",
+      "url": "https://footballbenchmark.com/w/who-leads-europe-s-clubs-ceo-profiles-and-pathways-across-the-big-five-leagues",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "6fbb31b2ebe6b4d89760e8a99761282db23ce2e3f6639e301edf04ef58beb66e",
+      "excerpt": "The CEO steers the club through finance, commercial growth and sporting ambition, turning the owners' vision into daily action.",
+      "verdict": "supported",
+      "claimId": "club-ceo/purpose/1"
+    },
+    {
+      "sourceId": "src-footballbenchmark-ceo-profiles",
+      "url": "https://footballbenchmark.com/w/who-leads-europe-s-clubs-ceo-profiles-and-pathways-across-the-big-five-leagues",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "6fbb31b2ebe6b4d89760e8a99761282db23ce2e3f6639e301edf04ef58beb66e",
+      "excerpt": "The CEO role is central to turning the owners' vision into day-to-day action and long-term strategy.",
+      "verdict": "supported",
+      "claimId": "club-ceo/reports-to/1"
+    },
+    {
+      "sourceId": "src-footballbenchmark-ceo-profiles",
+      "url": "https://footballbenchmark.com/w/who-leads-europe-s-clubs-ceo-profiles-and-pathways-across-the-big-five-leagues",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "6fbb31b2ebe6b4d89760e8a99761282db23ce2e3f6639e301edf04ef58beb66e",
+      "excerpt": "The CEO steers finance, commercial growth and sporting ambition and turns the owners' vision into long-term strategy.",
+      "verdict": "supported",
+      "claimId": "club-ceo/responsibilities/1"
+    },
+    {
+      "sourceId": "src-football365-who-controls-transfers",
+      "url": "https://www.football365.com/news/feature-who-is-in-charge-of-transfers-premier-league",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "c0feabe30de89c187f500507071d8e38f6f6da02028e3bcdc0e08096a789feec",
+      "excerpt": "At Manchester City the manager, director of football and chief executive decide which scouting targets to pursue; Villa used a similar trio.",
+      "verdict": "supported",
+      "claimId": "club-ceo/decisions/1"
+    },
+    {
+      "sourceId": "src-slemen-director-high-performance",
+      "url": "https://archive.trainingground.guru/articles/why-top-clubs-need-a-director-of-high-performance",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4e919e67c1398438d11557fb235f9e966e6a852bf4ab5d0bec820522d9de38a7",
+      "excerpt": "The role oversees sports science, medical, conditioning, nutrition and analytics so as many players as possible are fit.",
+      "verdict": "supported",
+      "claimId": "head-of-performance/purpose/1"
+    },
+    {
+      "sourceId": "src-slemen-director-high-performance",
+      "url": "https://archive.trainingground.guru/articles/why-top-clubs-need-a-director-of-high-performance",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "4e919e67c1398438d11557fb235f9e966e6a852bf4ab5d0bec820522d9de38a7",
+      "excerpt": "The director of high performance oversees and leads the club's different performance departments.",
+      "verdict": "supported",
+      "claimId": "head-of-performance/responsibilities/1"
+    },
+    {
+      "sourceId": "src-slemen-director-high-performance",
+      "url": "https://archive.trainingground.guru/articles/why-top-clubs-need-a-director-of-high-performance",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "1ee45497c1971a165f28781e26f74fa29167dc197e133a89a2e6e966de097112",
+      "excerpt": "The role interprets what the head coach wants and translates it for the performance staff, and back.",
+      "verdict": "supported",
+      "claimId": "head-of-performance/responsibilities/2"
+    },
+    {
+      "sourceId": "src-liverpool-head-academy-medical-performance",
+      "url": "https://careers.liverpoolfc.com/members/modules/job/detail.php?record=1484&jobboard=TGG",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "f61bf2207f2329385a71940119d2af619d3be12d008c4dd59b733bbdfa5a30fd",
+      "excerpt": "An academy medical and performance head oversees injury prevention, rehabilitation, return-to-play decisions and workload.",
+      "verdict": "supported",
+      "claimId": "head-of-performance/decisions/1"
+    },
+    {
+      "sourceId": "src-liverpool-head-academy-medical-performance",
+      "url": "https://careers.liverpoolfc.com/members/modules/job/detail.php?record=1484&jobboard=TGG",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "f61bf2207f2329385a71940119d2af619d3be12d008c4dd59b733bbdfa5a30fd",
+      "excerpt": "The academy medical and performance head has strategic oversight of workload management.",
+      "verdict": "supported",
+      "claimId": "head-of-performance/decisions/2"
+    },
+    {
+      "sourceId": "src-liverpool-head-academy-medical-performance",
+      "url": "https://careers.liverpoolfc.com/members/modules/job/detail.php?record=1484&jobboard=TGG",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "f75efe12aadd48c97bfda63b1b10d0038eb0a4dad35dc898df553b14bd67fbc3",
+      "excerpt": "The academy medical and performance head advises on medical and performance points that affect player selection.",
+      "verdict": "supported",
+      "claimId": "head-of-performance/decisions/3"
+    },
+    {
+      "sourceId": "src-pl-assistant-manager-insights",
+      "url": "https://premierleague.com/news/2573082",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "94b23655f7cd5ae073fd4854fa399695696cc0c3db05c42e1d50e12042d6cb37",
+      "excerpt": "The assistant leads training daily, manages the other coaches, shields the manager from issues and reinforces his message before games.",
+      "verdict": "supported",
+      "claimId": "assistant-coach/purpose/1"
+    },
+    {
+      "sourceId": "src-pl-assistant-manager-insights",
+      "url": "https://premierleague.com/news/2573082",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "939ecd12ff31cf63df76d17fd9a70e9b940701f65dff1536909c4d2fd1eea654",
+      "excerpt": "The assistant presents plans to the manager, filters what reaches him and reinforces the manager's message on matchday.",
+      "verdict": "supported",
+      "claimId": "assistant-coach/reports-to/1"
+    },
+    {
+      "sourceId": "src-liverpool-set-piece-coach",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/First-Team-Set-Piece-Coach/758",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "8fd038480e7f61a93794c21ab3da1d67547a8f2466ce1c60e5c94c8c5810c01c",
+      "excerpt": "The set-piece coach analyses opponents' set pieces, designs plans, coaches routines and agrees practice time with the head coach.",
+      "verdict": "supported",
+      "claimId": "set-piece-coach/purpose/1"
+    },
+    {
+      "sourceId": "src-sky-hammond-loans-manager",
+      "url": "https://www.skysports.com/football/news/11095/11991509/loans-manager-role-explained-dean-hammond-on-why-it-is-so-important",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "6f2f3bbfe0ea49f69dab22ab299ca2bbbdd604fb3326bed53b6a4ba71ac9be2b",
+      "excerpt": "A loans manager watches loanees' games, clips footage, checks host clubs' style and culture, and helps with life off the pitch.",
+      "verdict": "supported",
+      "claimId": "loan-manager/purpose/1"
+    },
+    {
+      "sourceId": "src-hudl-marshall-head-of-recruitment",
+      "url": "https://www.hudl.com/blog/john-marshall-interview-the-head-of-recruitment-role",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "b99230c90282fcbcc3312caf6a4ece229cac39c2d6e8fdfa33e5c757f76d0daa",
+      "excerpt": "A head of recruitment oversees a team of about 20 scouts and video scouts, the network a chief scout works in.",
+      "verdict": "supported",
+      "claimId": "chief-scout/purpose/1"
+    },
+    {
+      "sourceId": "src-hudl-marshall-head-of-recruitment",
+      "url": "https://www.hudl.com/blog/john-marshall-interview-the-head-of-recruitment-role",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "b99230c90282fcbcc3312caf6a4ece229cac39c2d6e8fdfa33e5c757f76d0daa",
+      "excerpt": "The head of recruitment oversees the scouts and video scouts, the typical place of scouting staff under recruitment.",
+      "verdict": "supported",
+      "claimId": "chief-scout/reports-to/1"
+    },
+    {
+      "sourceId": "src-liverpool-first-team-performance-analyst",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/First-Team-Performance-Analyst/429",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "5cedf508f8b071288a1ea339f3b185b3631401a89693dc6eaf7f756a146df08a",
+      "excerpt": "The analyst supports coaches with pre-match, live, post-match and training analysis, and builds development programmes for selected players.",
+      "verdict": "supported",
+      "claimId": "first-team-analyst/purpose/1"
+    },
+    {
+      "sourceId": "src-newcastle-lead-recruitment-data-analyst",
+      "url": "https://careers.newcastleunited.com/job/lead-recruitment-data-analyst-5932188",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "32212d76353ee4dc4e98c07525100e74618e0b19a8b0ed406de5d97e2c781042",
+      "excerpt": "Ranks player targets with data models, builds recruitment dashboards and gives evidence-based recommendations to stakeholders.",
+      "verdict": "supported",
+      "claimId": "recruitment-analyst/purpose/1"
+    },
+    {
+      "sourceId": "src-liverpool-data-engineer",
+      "url": "https://jobsearch.liverpoolfc.com/jobs/job/Data-Engineer/1416",
+      "fetchedAt": "2026-11-29T22:15:33Z",
+      "excerptSha256": "a74682ceea258b63dd4aafb62f5477408fbb05599b0256cd439dbc73e83dd94c",
+      "excerpt": "Builds data pipelines and the warehouse, supports model deployment and large tracking data, with strong Python and SQL.",
+      "verdict": "supported",
+      "claimId": "data-engineer/purpose/1"
+    }
+  ]
+}
