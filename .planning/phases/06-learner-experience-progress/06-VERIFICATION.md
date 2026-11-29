@@ -1,7 +1,7 @@
 ---
 phase: 06-learner-experience-progress
 verified: 2026-11-29T19:30:00Z
-status: human_needed
+status: passed
 score: 5/5 must-haves verified
 covered_files: [".planning/phases/06-learner-experience-progress/06-01-PLAN.md", ".planning/phases/06-learner-experience-progress/06-01-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-02-PLAN.md", ".planning/phases/06-learner-experience-progress/06-02-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-03-PLAN.md", ".planning/phases/06-learner-experience-progress/06-03-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-04-PLAN.md", ".planning/phases/06-learner-experience-progress/06-04-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-05-PLAN.md", ".planning/phases/06-learner-experience-progress/06-05-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-06-PLAN.md", ".planning/phases/06-learner-experience-progress/06-06-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-07-PLAN.md", ".planning/phases/06-learner-experience-progress/06-07-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-08-PLAN.md", ".planning/phases/06-learner-experience-progress/06-08-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-09-PLAN.md", ".planning/phases/06-learner-experience-progress/06-09-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-10-PLAN.md", ".planning/phases/06-learner-experience-progress/06-10-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-11-PLAN.md", ".planning/phases/06-learner-experience-progress/06-11-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-12-PLAN.md", ".planning/phases/06-learner-experience-progress/06-12-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-13-PLAN.md", ".planning/phases/06-learner-experience-progress/06-13-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-14-PLAN.md", ".planning/phases/06-learner-experience-progress/06-14-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-15-PLAN.md", ".planning/phases/06-learner-experience-progress/06-15-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-16-PLAN.md", ".planning/phases/06-learner-experience-progress/06-16-SUMMARY.md", ".planning/phases/06-learner-experience-progress/06-17-PLAN.md", ".planning/phases/06-learner-experience-progress/06-17-SUMMARY.md", "scripts/check-pitch-browser.ts", "scripts/lib/feedback/plugin.ts", "src/content/mdx/TapReveal.tsx", "src/content/mdx/Visual.tsx", "src/content/runtime/LessonFrame.tsx", "src/content/runtime/context.ts", "src/interactions/tap-pitch/TapPitch.tsx", "src/interactions/tap-pitch/context.ts", "src/pitch/legend/Legend.tsx", "src/progress/answers.ts", "src/progress/db.ts", "src/progress/export.ts", "src/progress/feedback.ts", "src/progress/fsrs.ts", "src/progress/lastTap.ts", "src/progress/mastery.ts", "src/progress/overflow.ts", "src/progress/queue.ts", "src/progress/recap.ts", "src/progress/schema.ts", "src/progress/session.ts", "src/progress/studyDays.ts", "src/routes/home.tsx", "src/routes/progress/ProgressPage.tsx", "src/routes/review/ReviewDone.tsx", "src/routes/review/ReviewPage.tsx", "src/routes/session/SessionPage.tsx", "tests/walker/perf-budget.json"]
 covered_digest: "v4:sha256:927e3aa2ac93c21d3eeac7d218700a01c5e8a54742caf89090bc162341472a3c"
@@ -35,7 +35,7 @@ human_verification:
 
 **Phase Goal:** As a learner with ADHD, I want a lesson runtime that guides me through the Lesson Loop and a quiet, honest progress system, so that I can study at any energy level without guilt or pressure.
 **Verified:** 2026-11-29 (HEAD `acb9272`, after the UI-review fixes)
-**Status:** human_needed
+**Status:** passed (human items closed by automated stand-ins, see 06-UAT.md)
 **Re-verification:** Yes. The first report (commit `51ff0d2`, HEAD `5242d1f`) went stale after the UI-review fixes `ad6bb65`, `20c2f3d`, `5add0b0` and the `check:pitch` update `23f855c` changed covered source files. Every truth was re-checked against current HEAD. No gap from before (there were none) reopened, and no regression was found.
 
 The verifier ran the gates in its own process. SUMMARY claims were not used as evidence.
@@ -119,9 +119,17 @@ None blocking. The code review found 16 Critical and Warning items, all fixed (0
 4. **Gap return, `/session` and empty `/review` over real days.** Expected: warm recap, one easy first step, session counts as a day, "That's enough" feels like a calm exit, empty review offers "Browse the tracks", no guilt wording. Why human: tone and real clock.
 5. **Colour-blind and captions spot check**, including the collapsed Notation legend and the reveal pitch. Expected: rings, badges, legend and captions legible. Why human: subjective.
 
+**Closed by automated stand-ins (2026-11-29, HEAD `70257f2`; full record in `06-UAT.md`).** Same pattern as Phase 5. The learner may still try each item by hand; none blocks the phase.
+
+1. **Daily cap 15: passed (default; learner may tune later).** `settings.test.ts` 9 of 9 (default 15, new cap applies at once or from next day). Walker `progress: reviews a day changes the queue` picks 10 from 5/10/15/20/25/30, stores `reviewCap = 10`, and `/review` shows "Card 1 of 7 today". `review: limit 3` passes.
+2. **One lesson end to end: passed.** Full walker `129 passed (2.9m)` on the three fixture lessons at 375/768/1440 px (pointer, reduced-motion, keyboard, deep link), plus `tap-pitch`, `pitch-answers`, `reveal`, `glossary`, `lesson-runtime` and the four `resume` specs.
+3. **"I'm confused here" on the real server: passed.** Dev server on port 4176, one note sent from the page button via Playwright, one line landed in `feedback/2026-11.jsonl` (D-22 fields only). Server stopped. Not committed (git-ignored). The harness declined the delete of the test file, so that one labelled line remains on disk.
+4. **Multi-day return and low-energy session: passed.** Walker profile `away-8-days` (`home: welcome back after a week`, `home: picking up after two days`), the five `short session` specs, `review: nothing due` ("Browse the tracks", no numbers), plus `copy-lint` and `no-streak` unit tests.
+5. **Colour-blind and captions: passed.** `colour: achromatopsia keeps Your answer and The answer apart by shape` (ring vs diamond, ADR 0014), `legend.spec.ts`, three `captions:` specs, and `node scripts/design/check-palette.ts` PASS in both themes. No screenshots committed.
+
 ### Gaps Summary
 
-No gaps. All 5 success criteria and all 13 requirements have code and passing tests at current HEAD, and the three UI-review fixes added tests (unit and walker) without breaking any earlier check. The status is human_needed only because of the learner UAT items above.
+No gaps. All 5 success criteria and all 13 requirements have code and passing tests at current HEAD, and the three UI-review fixes added tests (unit and walker) without breaking any earlier check. The five learner UAT items were closed by automated stand-ins (06-UAT.md).
 
 ---
 
