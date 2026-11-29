@@ -350,7 +350,7 @@ Plans:
   3. Learner takes an app tour that explains how lessons, reviews and low-energy mode work, and sees the learning loop explained visually.
   4. Learner takes a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), ends with a provisional known / shaky / new map and no score, asks once whether any specialist PFSA course was started, and sets personal goals on a goals page.
   5. Learner explores a Role Map overview with one role card for each senior role in brief section 7.1.
-**Plans**: 13/21 plans executed in 10 waves
+**Plans**: 14/21 plans executed in 10 waves
 
 Plans:
 **Wave 1**
@@ -372,7 +372,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 07-11-PLAN.md — Fresh verifier: golden lesson (wave 4)
-- [ ] 07-14-PLAN.md — Goals page /goals: target role, why, if-then plan, PFSA answer (wave 4)
+- [x] 07-14-PLAN.md — Goals page /goals: target role, why, if-then plan, PFSA answer (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 07-13-PLAN.md — Ship the golden lesson; ADR 0015 reference template; lesson playbook (wave 5)
@@ -429,5 +429,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 
 | 4. Design Direction & System | 17/17 | Complete    | 2026-11-28 |
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
 | 6. Learner Experience & Progress | 17/17 | Complete    | 2026-11-29 |
-| 7. Golden Lesson & Track 0 | 13/21 | In Progress | - |
+| 7. Golden Lesson & Track 0 | 14/21 | In Progress | - |
 | 8. Track 1 & Watch Gym Level 1 | 0/TBD | Not started | - |

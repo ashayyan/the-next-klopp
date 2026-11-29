@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 14
+current_plan: 15
 status: executing
-stopped_at: Completed 07-13-PLAN.md
-last_updated: "2026-11-29T23:35:37.118Z"
+stopped_at: Completed 07-14-PLAN.md
+last_updated: "2026-11-29T23:55:47.111Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: e85de8900aa8ba303e6d35265d03ee99ae08fac0
+state_head: 020bfad50def0b0a754fcb47d80658eca98b0b5a
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 108
+  completed_plans: 109
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 14
+Current Plan: 15
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -161,6 +161,7 @@ Progress: [████████░░] 75%
 | Phase 07 P11 | 15 min | 2 tasks | 2 files |
 | Phase 07 P12 | 2h | 3 tasks | 20 files |
 | Phase 7 P13 | 60min | 2 tasks | 17 files |
+| Phase 7 P14 | 100min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -351,6 +352,7 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-13: pitch-dimensions shipped 2026-11-30; only status and shippedAt changed (outside the content hash), so the 07-11 Opus record stays valid; study build passes the bundle leak gate
 - [Phase 7]: 07-13: walker fixtures fixed by profile: all-done, low-lesson and no-session finish the golden lesson; review ends and fresh/mid-lesson home expect the shipped golden lesson
 - [Phase 7]: 07-13: ADR 0015 records pitch-dimensions as the reference template and the placement evidence limits; docs/lesson-playbook.md is the checklist every later lesson plan cites
+- [Phase 7]: 07-14: goals page reads goals and PFSA in an effect (fields disabled until read); a study plan is stored once its action is chosen
 
 ### Pending Todos
 
@@ -381,6 +383,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T23:35:36.247Z
-Stopped at: Completed 07-13-PLAN.md
+Last session: 2026-11-29T23:55:46.225Z
+Stopped at: Completed 07-14-PLAN.md
 Resume file: None
