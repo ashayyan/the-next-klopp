@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-01-PLAN.md
-last_updated: "2026-11-29T09:49:50.810Z"
+stopped_at: Completed 06-05-PLAN.md
+last_updated: "2026-11-29T10:03:39.076Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: d9c8b07b250b51e63b53aef5949a40a08fe9a3ea
+state_head: 62cc069a8867a6cda847cbf94399d07125e3d483
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 79
+  completed_plans: 80
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 2 of 17
+Plan: 3 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -129,6 +129,7 @@ Progress: [██████░░░░] 63%
 | Phase 5 P18 | 35min | 2 tasks | 3 files |
 | Phase 05 P20 | 6 min | 3 tasks | 3 files |
 | Phase 06 P01 | 18min | 3 tasks | 25 files |
+| Phase 06 P05 | 25min | 3 tasks | 39 files |
 
 ## Accumulated Context
 
@@ -259,6 +260,8 @@ Recent decisions affecting current work:
 - [Phase 06]: Local progress: Dexie database tnk v1 with eight tables behind one ProgressStore; memory fallback when IndexedDB fails (D-01, D-02)
 - [Phase 06]: Shell budget 220 KB gzip (ADR 0013); ts-fsrs and dexie-export-import load only via import(), guarded by lazy-imports test
 - [Phase 06]: Lesson route loader reads saved screen before first render; shouldRevalidate only on lesson change
+- [Phase 06]: 06-05: repeated Term id in one step counts against the glossary-term density message; glossary file schema failure is reported once by glossary-definition
+- [Phase 06]: 06-05: SceneStill gains t and compact props for glossary cards (horizontal 240 px pitch, collapsed legend)
 
 ### Pending Todos
 
@@ -289,6 +292,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T09:49:50.141Z
-Stopped at: Completed 06-01-PLAN.md
+Last session: 2026-11-29T10:03:38.376Z
+Stopped at: Completed 06-05-PLAN.md
 Resume file: None
