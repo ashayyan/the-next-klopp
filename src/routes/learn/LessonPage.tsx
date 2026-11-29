@@ -2,7 +2,12 @@
 // MDX, which loads lazily as its own chunk. The title, rail, breadcrumb and nav come from the eager
 // lesson list. While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
 // unknown lesson id shows the not-found layout below.
-import { useParams } from "react-router";
+import {
+  type LoaderFunctionArgs,
+  type ShouldRevalidateFunctionArgs,
+  useLoaderData,
+  useParams,
+} from "react-router";
 import {
   findLesson,
   type LessonEntry,
@@ -14,6 +19,7 @@ import {
 import { nextInStudyOrder } from "../../content/order.ts";
 import { LessonFrame } from "../../content/runtime/LessonFrame.tsx";
 import type { LessonModule } from "../../content/runtime/load.ts";
+import { getSavedLesson, type LessonProgressRow } from "../../progress/lessonProgress.ts";
 import type { BreadcrumbItem } from "../../ui/shell/Breadcrumb.tsx";
 import { NotFoundLayout } from "../tracks/layout.tsx";
 
@@ -72,12 +78,29 @@ function UnknownLesson({ id }: { id: string }) {
   );
 }
 
-export default function LessonPage() {
-  const { lessonId = "" } = useParams();
-  const lesson = findLesson(lessonId);
+/**
+ * The route loader: reads where the learner left this lesson before the first render, so the frame
+ * opens on the saved screen with no flash of screen 1 (06-RESEARCH Pitfall 5). It never rejects.
+ */
+export async function loader({
+  params,
+}: LoaderFunctionArgs): Promise<{ saved: LessonProgressRow | null }> {
+  return { saved: await getSavedLesson(params.lessonId ?? "") };
+}
 
-  if (!lesson) return <UnknownLesson id={lessonId} />;
+/**
+ * Moving between screens only changes `?step=`; re-reading the saved row on each move would add a
+ * storage read to every screen change, so the loader runs again only for another lesson.
+ */
+export function shouldRevalidate({
+  currentParams,
+  nextParams,
+}: ShouldRevalidateFunctionArgs): boolean {
+  return currentParams.lessonId !== nextParams.lessonId;
+}
 
+function KnownLesson({ lesson }: { lesson: LessonEntry }) {
+  const { saved } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
   const { trackTitle, letter } = lessonPlace(lesson);
   const next = nextInStudyOrder(lesson.id, order, lessons);
   return (
@@ -86,6 +109,7 @@ export default function LessonPage() {
       key={lesson.id}
       lesson={lesson}
       load={loadLessonMdx(lesson.id)}
+      saved={saved}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}
       trackTitle={trackTitle}
@@ -94,4 +118,12 @@ export default function LessonPage() {
       next={next ? { id: next.id, title: next.title } : null}
     />
   );
+}
+
+export default function LessonPage() {
+  const { lessonId = "" } = useParams();
+  const lesson = findLesson(lessonId);
+
+  if (!lesson) return <UnknownLesson id={lessonId} />;
+  return <KnownLesson lesson={lesson} />;
 }

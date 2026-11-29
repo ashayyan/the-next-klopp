@@ -9,6 +9,7 @@
 import { MDXProvider } from "@mdx-js/react";
 import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import { saveLessonProgress } from "../../progress/lessonProgress.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
 import { StepRail } from "../../ui/lesson/StepRail.tsx";
@@ -35,16 +36,29 @@ import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
 
-/** The screen to show: the `?step=` id when the lesson has it, otherwise the first screen. */
+/**
+ * The screen to show. An explicit `?step=` the lesson has wins; then the saved screen when the lesson
+ * still has it (LRN-04); otherwise the first screen. The same-stage fallback for a changed lesson
+ * arrives with plan 06-02.
+ */
 export function resolveStepIndex(
   steps: readonly Pick<LessonStepSpec, "id">[],
   requested: string | null,
+  savedStepId?: string | null,
 ): number {
-  if (requested === null) return 0;
-  return Math.max(
-    0,
-    steps.findIndex((s) => s.id === requested),
-  );
+  const find = (id: string) => steps.findIndex((s) => s.id === id);
+  if (requested !== null && find(requested) >= 0) return find(requested);
+  if (requested === null && savedStepId != null && find(savedStepId) >= 0) {
+    return find(savedStepId);
+  }
+  return 0;
+}
+
+/** What the route loader read for this lesson: where the learner left it. */
+export interface SavedLessonView {
+  stepId: string;
+  doneStepIds: readonly string[];
+  startedAt?: string;
 }
 
 const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
@@ -114,6 +128,8 @@ export interface LessonFrameProps {
   letter: string;
   chapterHref: string;
   next: { id: string; title: string } | null;
+  /** The saved screen and answered steps, read by the route loader before the first render. */
+  saved?: SavedLessonView | null;
 }
 
 export function LessonFrame({
@@ -125,12 +141,17 @@ export function LessonFrame({
   letter,
   chapterHref,
   next,
+  saved = null,
 }: LessonFrameProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [visualTarget, setVisualTarget] = useState<HTMLElement | null>(null);
   const [legendTarget, setLegendTarget] = useState<HTMLElement | null>(null);
-  const [done, setDone] = useState<ReadonlySet<string>>(() => new Set());
+  // Seeded from the saved row, keeping only ids this version of the lesson still has (T-06-01).
+  const [done, setDone] = useState<ReadonlySet<string>>(
+    () => new Set((saved?.doneStepIds ?? []).filter((id) => lesson.steps.some((s) => s.id === id))),
+  );
+  const doneRef = useRef(done);
   const [visit] = useState(() => new Map<string, unknown>());
   const [finished, setFinished] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -141,23 +162,40 @@ export function LessonFrame({
 
   const steps = lesson.steps;
   const requested = searchParams.get("step");
-  const index = resolveStepIndex(steps, requested);
+  const index = resolveStepIndex(steps, requested, saved?.stepId);
   const step = steps[index] ?? steps[0];
   const fallback = searchParams.get("fallback") === "1";
   // A `?step=` the lesson does not have opens screen 1; a polite line says so.
   const unknownStep = requested !== null && !steps.some((s) => s.id === requested);
 
-  // A deep link to a real screen focuses that screen's heading; otherwise the page h1 takes focus.
-  const [deepLinked] = useState(() => requested !== null && steps.some((s) => s.id === requested));
+  // A deep link to a real screen, or a reopened lesson that lands past the first screen, focuses that
+  // screen's heading; otherwise the page h1 takes focus.
+  const [deepLinked] = useState(
+    () => (requested !== null && steps.some((s) => s.id === requested)) || index > 0,
+  );
   const pending = useRef<{ focus: boolean; announce: boolean }>({
     focus: deepLinked,
     announce: false,
   });
   usePageTitle(lesson.title, { heading: titleRef, focusHeading: !deepLinked });
 
-  const markStepDone = useCallback((id: string) => {
-    setDone((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
-  }, []);
+  const markStepDone = useCallback(
+    (id: string) => {
+      const prev = doneRef.current;
+      if (prev.has(id)) return;
+      const nextDone = new Set(prev).add(id);
+      doneRef.current = nextDone;
+      setDone(nextDone);
+      saveLessonProgress({
+        lessonId: lesson.id,
+        lessonVersion: lesson.version,
+        stepId: id,
+        stage: lesson.steps.find((s) => s.id === id)?.stage ?? "hook",
+        doneStepIds: [...nextDone],
+      });
+    },
+    [lesson],
+  );
   const isStepDone = useCallback((id: string) => done.has(id), [done]);
   // Mounted `<Visual>`s on the current screen: none (and no interaction) makes it text-only.
   const [visuals, setVisuals] = useState(0);
@@ -244,6 +282,19 @@ export function LessonFrame({
     }),
     [lesson.id, stepId],
   );
+
+  // Every rendered screen is a checkpoint (D-09), including the first screen of a visit. The done set
+  // is read from a ref so answering does not write twice; markStepDone writes its own checkpoint.
+  useEffect(() => {
+    if (stepId === undefined || stage === undefined) return;
+    saveLessonProgress({
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+      stepId,
+      stage,
+      doneStepIds: [...doneRef.current],
+    });
+  }, [lesson.id, lesson.version, stepId, stage]);
 
   if (!step || !frame) return null;
 

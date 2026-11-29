@@ -23,9 +23,16 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
     },
     {
       path: "/learn/:lessonId",
-      lazy: async () => ({
-        Component: (await import("./routes/learn/LessonPage.tsx")).default,
-      }),
+      // One import supplies the loader (the saved screen, read before the first render), the
+      // component and the revalidation rule.
+      lazy: async () => {
+        const mod = await import("./routes/learn/LessonPage.tsx");
+        return {
+          loader: mod.loader,
+          shouldRevalidate: mod.shouldRevalidate,
+          Component: mod.default,
+        };
+      },
     },
     {
       path: "/tracks",
