@@ -9,6 +9,7 @@ import {
   daysThisMonth,
   daysTotal,
   readStudyDayCounts,
+  recordStudyUnit,
   unitMinutes,
   wholeMs,
 } from "./studyDays.ts";
@@ -69,6 +70,17 @@ describe("readStudyDayCounts", () => {
     const store = await testStore();
     store.studyDays.toArray = () => Promise.reject(new Error("closed"));
     expect(await readStudyDayCounts(store)).toEqual({ thisMonth: 0, total: 0 });
+  });
+});
+
+describe("a placement unit", () => {
+  it("counts the day as one unit and is remembered as the last unit", async () => {
+    const store = await testStore();
+    await recordStudyUnit("placement", 4000, store);
+    const days = await store.studyDays.toArray();
+    expect(days).toHaveLength(1);
+    expect(days[0]).toMatchObject({ units: 1, lowEnergy: false });
+    expect((await store.settings.get("lastUnit"))?.value).toMatchObject({ kind: "placement" });
   });
 });
 

@@ -485,6 +485,305 @@
           ]
         }
       }
+    },
+    {
+      "name": "placement-attempts-and-placement-goals-settings",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 3
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 2
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "placement",
+                  "value": {
+                    "version": 1,
+                    "parts": {
+                      "the-game": {
+                        "status": "finished",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z",
+                        "finishedAt": "2026-03-02T10:00:00.000Z"
+                      },
+                      "space-and-phases": {
+                        "status": "in-progress",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z"
+                      }
+                    },
+                    "latest": {
+                      "pitch-dimensions-1": {
+                        "cell": "S",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1,
+                        "choiceId": "b"
+                      },
+                      "offside-position-1": {
+                        "cell": "N",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      }
+                    },
+                    "overrides": {
+                      "half-spaces": "new",
+                      "pitch-dimensions": "known"
+                    },
+                    "pfsa": {
+                      "asked": true,
+                      "courses": ["intro-to-football-analytics"],
+                      "unsure": true
+                    }
+                  }
+                },
+                {
+                  "key": "goals",
+                  "value": {
+                    "version": 1,
+                    "primaryRole": "sporting-director",
+                    "secondRole": "head-of-recruitment",
+                    "why": "I want to build a squad with a clear plan.",
+                    "plan": {
+                      "when": "after dinner",
+                      "action": "open-short-session"
+                    }
+                  }
+                },
+                {
+                  "key": "lastUnit",
+                  "value": {
+                    "kind": "placement",
+                    "day": "2026-03-02"
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "kind": "placement",
+                  "skills": ["pitch-dimensions"],
+                  "correct": true,
+                  "ms": 5200,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "itemId": "pitch-dimensions-1",
+                  "chunkId": "the-game",
+                  "concept": "pitch-dimensions",
+                  "choiceId": "b",
+                  "confidence": "sure",
+                  "notSureYet": false
+                },
+                {
+                  "id": 2,
+                  "kind": "placement",
+                  "skills": ["offside-position"],
+                  "correct": false,
+                  "ms": 900,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "itemId": "offside-position-1",
+                  "chunkId": "the-game",
+                  "concept": "offside-position",
+                  "confidence": null,
+                  "notSureYet": true
+                }
+              ]
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "goals-with-no-fields-but-version",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "goals",
+                  "value": {
+                    "version": 1
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
     }
   ],
   "invalid": [
@@ -1315,6 +1614,1903 @@
               "tableName": "attempts",
               "inbound": true,
               "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-latest-has-65-entries",
+      "reason": "a placement map holds at most 64 entries",
+      "expect_path": "/data/data/0/rows/0/value/latest",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "placement",
+                  "value": {
+                    "version": 1,
+                    "parts": {
+                      "the-game": {
+                        "status": "finished",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z",
+                        "finishedAt": "2026-03-02T10:00:00.000Z"
+                      },
+                      "space-and-phases": {
+                        "status": "in-progress",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z"
+                      }
+                    },
+                    "latest": {
+                      "pitch-dimensions-1": {
+                        "cell": "S",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1,
+                        "choiceId": "b"
+                      },
+                      "offside-position-1": {
+                        "cell": "N",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-0": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-1": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-2": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-3": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-4": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-5": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-6": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-7": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-8": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-9": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-10": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-11": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-12": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-13": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-14": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-15": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-16": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-17": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-18": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-19": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-20": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-21": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-22": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-23": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-24": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-25": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-26": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-27": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-28": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-29": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-30": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-31": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-32": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-33": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-34": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-35": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-36": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-37": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-38": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-39": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-40": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-41": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-42": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-43": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-44": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-45": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-46": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-47": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-48": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-49": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-50": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-51": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-52": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-53": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-54": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-55": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-56": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-57": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-58": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-59": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-60": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-61": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-62": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-63": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "item-64": {
+                        "cell": "G",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      }
+                    },
+                    "overrides": {
+                      "half-spaces": "new",
+                      "pitch-dimensions": "known"
+                    },
+                    "pfsa": {
+                      "asked": true,
+                      "courses": ["intro-to-football-analytics"],
+                      "unsure": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-latest-key-is-not-kebab",
+      "reason": "map keys match the kebab regex",
+      "expect_path": "/data/data/0/rows/0",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "placement",
+                  "value": {
+                    "version": 1,
+                    "parts": {
+                      "the-game": {
+                        "status": "finished",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z",
+                        "finishedAt": "2026-03-02T10:00:00.000Z"
+                      },
+                      "space-and-phases": {
+                        "status": "in-progress",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z"
+                      }
+                    },
+                    "latest": {
+                      "pitch-dimensions-1": {
+                        "cell": "S",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1,
+                        "choiceId": "b"
+                      },
+                      "offside-position-1": {
+                        "cell": "N",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      },
+                      "Not Kebab": {
+                        "cell": "S",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      }
+                    },
+                    "overrides": {
+                      "half-spaces": "new",
+                      "pitch-dimensions": "known"
+                    },
+                    "pfsa": {
+                      "asked": true,
+                      "courses": ["intro-to-football-analytics"],
+                      "unsure": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-pfsa-has-13-courses",
+      "reason": "the PFSA answer holds at most 12 courses",
+      "expect_path": "/data/data/0/rows/0",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "placement",
+                  "value": {
+                    "version": 1,
+                    "parts": {
+                      "the-game": {
+                        "status": "finished",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z",
+                        "finishedAt": "2026-03-02T10:00:00.000Z"
+                      },
+                      "space-and-phases": {
+                        "status": "in-progress",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z"
+                      }
+                    },
+                    "latest": {
+                      "pitch-dimensions-1": {
+                        "cell": "S",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1,
+                        "choiceId": "b"
+                      },
+                      "offside-position-1": {
+                        "cell": "N",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      }
+                    },
+                    "overrides": {
+                      "half-spaces": "new",
+                      "pitch-dimensions": "known"
+                    },
+                    "pfsa": {
+                      "asked": true,
+                      "courses": [
+                        "course-0",
+                        "course-1",
+                        "course-2",
+                        "course-3",
+                        "course-4",
+                        "course-5",
+                        "course-6",
+                        "course-7",
+                        "course-8",
+                        "course-9",
+                        "course-10",
+                        "course-11",
+                        "course-12"
+                      ],
+                      "unsure": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-cell-outside-s-g-m-w-n",
+      "reason": "a cell is one of S, G, M, W, N",
+      "expect_path": "/data/data/0/rows/0",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "placement",
+                  "value": {
+                    "version": 1,
+                    "parts": {
+                      "the-game": {
+                        "status": "finished",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z",
+                        "finishedAt": "2026-03-02T10:00:00.000Z"
+                      },
+                      "space-and-phases": {
+                        "status": "in-progress",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z"
+                      }
+                    },
+                    "latest": {
+                      "pitch-dimensions-1": {
+                        "cell": "S",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1,
+                        "choiceId": "b"
+                      },
+                      "offside-position-1": {
+                        "cell": "X",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      }
+                    },
+                    "overrides": {
+                      "half-spaces": "new",
+                      "pitch-dimensions": "known"
+                    },
+                    "pfsa": {
+                      "asked": true,
+                      "courses": ["intro-to-football-analytics"],
+                      "unsure": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-part-id-unknown",
+      "reason": "a part id is one of the four parts",
+      "expect_path": "/data/data/0/rows/0/value/parts/coaching",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "placement",
+                  "value": {
+                    "version": 1,
+                    "parts": {
+                      "the-game": {
+                        "status": "finished",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z",
+                        "finishedAt": "2026-03-02T10:00:00.000Z"
+                      },
+                      "space-and-phases": {
+                        "status": "in-progress",
+                        "attemptNo": 1,
+                        "startedAt": "2026-03-02T10:00:00.000Z"
+                      },
+                      "coaching": {
+                        "status": "finished",
+                        "attemptNo": 1
+                      }
+                    },
+                    "latest": {
+                      "pitch-dimensions-1": {
+                        "cell": "S",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1,
+                        "choiceId": "b"
+                      },
+                      "offside-position-1": {
+                        "cell": "N",
+                        "answeredAt": "2026-03-02T10:00:00.000Z",
+                        "attemptNo": 1
+                      }
+                    },
+                    "overrides": {
+                      "half-spaces": "new",
+                      "pitch-dimensions": "known"
+                    },
+                    "pfsa": {
+                      "asked": true,
+                      "courses": ["intro-to-football-analytics"],
+                      "unsure": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "goals-why-has-281-characters",
+      "reason": "why holds at most 280 characters",
+      "expect_path": "/data/data/0/rows/0/value/why",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "goals",
+                  "value": {
+                    "version": 1,
+                    "primaryRole": "sporting-director",
+                    "secondRole": "head-of-recruitment",
+                    "why": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                    "plan": {
+                      "when": "after dinner",
+                      "action": "open-short-session"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "goals-plan-when-has-61-characters",
+      "reason": "when holds at most 60 characters",
+      "expect_path": "/data/data/0/rows/0/value/plan/when",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "goals",
+                  "value": {
+                    "version": 1,
+                    "primaryRole": "sporting-director",
+                    "secondRole": "head-of-recruitment",
+                    "why": "I want to build a squad with a clear plan.",
+                    "plan": {
+                      "when": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                      "action": "open-short-session"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "goals-plan-action-unknown",
+      "reason": "the plan action is a closed list",
+      "expect_path": "/data/data/0/rows/0",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "goals",
+                  "value": {
+                    "version": 1,
+                    "primaryRole": "sporting-director",
+                    "secondRole": "head-of-recruitment",
+                    "why": "I want to build a squad with a clear plan.",
+                    "plan": {
+                      "when": "after dinner",
+                      "action": "read-a-book"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "goals-has-a-deadline-key",
+      "reason": "goals holds no date or deadline (D-29)",
+      "expect_path": "/data/data/0/rows/0/value/deadline",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "goals",
+                  "value": {
+                    "version": 1,
+                    "primaryRole": "sporting-director",
+                    "secondRole": "head-of-recruitment",
+                    "why": "I want to build a squad with a clear plan.",
+                    "plan": {
+                      "when": "after dinner",
+                      "action": "open-short-session"
+                    },
+                    "deadline": "2026-12-31"
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-attempt-unknown-part-id",
+      "reason": "chunkId is one of the four parts",
+      "expect_path": "/data/data/4/rows/0/chunkId",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 1
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "kind": "placement",
+                  "skills": ["pitch-dimensions"],
+                  "correct": true,
+                  "ms": 5200,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "itemId": "pitch-dimensions-1",
+                  "chunkId": "coaching",
+                  "concept": "pitch-dimensions",
+                  "choiceId": "b",
+                  "confidence": "sure",
+                  "notSureYet": false
+                }
+              ]
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-attempt-carries-a-lesson-id",
+      "reason": "a placement answer has no lesson",
+      "expect_path": "/data/data/4/rows/0/lessonId",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 1
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "kind": "placement",
+                  "skills": ["pitch-dimensions"],
+                  "correct": true,
+                  "ms": 5200,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "itemId": "pitch-dimensions-1",
+                  "chunkId": "the-game",
+                  "concept": "pitch-dimensions",
+                  "choiceId": "b",
+                  "confidence": "sure",
+                  "notSureYet": false,
+                  "lessonId": "fx-pitch-tools"
+                }
+              ]
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "placement-attempt-confidence-unknown",
+      "reason": "confidence is sure, guess or null",
+      "expect_path": "/data/data/4/rows/0/confidence",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 0
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 1
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": [
+                {
+                  "id": 1,
+                  "kind": "placement",
+                  "skills": ["pitch-dimensions"],
+                  "correct": true,
+                  "ms": 5200,
+                  "at": "2026-03-02T10:00:00.000Z",
+                  "itemId": "pitch-dimensions-1",
+                  "chunkId": "the-game",
+                  "concept": "pitch-dimensions",
+                  "choiceId": "b",
+                  "confidence": "maybe",
+                  "notSureYet": false
+                }
+              ]
             },
             {
               "tableName": "studyDays",

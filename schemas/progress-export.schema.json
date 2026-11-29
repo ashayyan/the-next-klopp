@@ -454,7 +454,7 @@
               "required": ["kind", "day"],
               "properties": {
                 "kind": {
-                  "enum": ["lesson-screen", "review", "short-session"]
+                  "enum": ["lesson-screen", "review", "short-session", "placement"]
                 },
                 "day": {
                   "$ref": "common.schema.json#/$defs/isoDate"
@@ -468,6 +468,226 @@
                 "count": {
                   "type": "integer",
                   "minimum": 0
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "placement"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "parts", "latest", "overrides"],
+              "properties": {
+                "version": {
+                  "const": 1
+                },
+                "parts": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "the-game": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["status", "attemptNo"],
+                      "properties": {
+                        "status": {
+                          "enum": ["not-started", "in-progress", "finished"]
+                        },
+                        "attemptNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "startedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        },
+                        "finishedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        }
+                      }
+                    },
+                    "space-and-phases": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["status", "attemptNo"],
+                      "properties": {
+                        "status": {
+                          "enum": ["not-started", "in-progress", "finished"]
+                        },
+                        "attemptNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "startedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        },
+                        "finishedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        }
+                      }
+                    },
+                    "watching-and-analysis": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["status", "attemptNo"],
+                      "properties": {
+                        "status": {
+                          "enum": ["not-started", "in-progress", "finished"]
+                        },
+                        "attemptNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "startedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        },
+                        "finishedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        }
+                      }
+                    },
+                    "scouting-and-data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["status", "attemptNo"],
+                      "properties": {
+                        "status": {
+                          "enum": ["not-started", "in-progress", "finished"]
+                        },
+                        "attemptNo": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "startedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        },
+                        "finishedAt": {
+                          "$ref": "common.schema.json#/$defs/utcDateTime"
+                        }
+                      }
+                    }
+                  }
+                },
+                "latest": {
+                  "type": "object",
+                  "maxProperties": 64,
+                  "propertyNames": {
+                    "$ref": "#/$defs/kebab"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["cell", "answeredAt", "attemptNo"],
+                    "properties": {
+                      "cell": {
+                        "enum": ["S", "G", "M", "W", "N"]
+                      },
+                      "choiceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "answeredAt": {
+                        "$ref": "common.schema.json#/$defs/utcDateTime"
+                      },
+                      "attemptNo": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  }
+                },
+                "overrides": {
+                  "type": "object",
+                  "maxProperties": 64,
+                  "propertyNames": {
+                    "$ref": "#/$defs/kebab"
+                  },
+                  "additionalProperties": {
+                    "enum": ["known", "new"]
+                  }
+                },
+                "pfsa": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["asked", "courses"],
+                  "properties": {
+                    "asked": {
+                      "const": true
+                    },
+                    "courses": {
+                      "type": "array",
+                      "maxItems": 12,
+                      "items": {
+                        "$ref": "#/$defs/kebab"
+                      }
+                    },
+                    "none": {
+                      "const": true
+                    },
+                    "unsure": {
+                      "const": true
+                    },
+                    "skipped": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "goals"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version"],
+              "$comment": "The second role must differ from the first; JSON Schema cannot compare two properties, so the Zod mirror (goalsValueSchema) alone refuses equal roles. The value holds no date, deadline or target that could be missed (D-29).",
+              "properties": {
+                "version": {
+                  "const": 1
+                },
+                "primaryRole": {
+                  "$ref": "#/$defs/kebab"
+                },
+                "secondRole": {
+                  "$ref": "#/$defs/kebab"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 280
+                },
+                "plan": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["when", "action"],
+                  "properties": {
+                    "when": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "action": {
+                      "enum": ["open-short-session", "do-reviews", "start-next-lesson"]
+                    }
+                  }
                 }
               }
             },
@@ -1094,6 +1314,89 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": [
+            "kind",
+            "skills",
+            "correct",
+            "ms",
+            "at",
+            "itemId",
+            "chunkId",
+            "concept",
+            "confidence",
+            "notSureYet"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "lessonVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "stepId": {
+              "$ref": "#/$defs/id"
+            },
+            "itemId": {
+              "$ref": "#/$defs/id"
+            },
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "skills": {
+              "$ref": "#/$defs/skills"
+            },
+            "correct": {
+              "type": "boolean"
+            },
+            "errorM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "choiceId": {
+              "$ref": "#/$defs/id"
+            },
+            "predictionText": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/utcDateTime"
+            },
+            "kind": {
+              "const": "placement"
+            },
+            "chunkId": {
+              "enum": ["the-game", "space-and-phases", "watching-and-analysis", "scouting-and-data"]
+            },
+            "concept": {
+              "$ref": "#/$defs/kebab"
+            },
+            "confidence": {
+              "anyOf": [
+                {
+                  "enum": ["sure", "guess"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "notSureYet": {
+              "type": "boolean"
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["kind", "skills", "correct", "ms", "at", "payload"],
           "properties": {
             "id": {
@@ -1273,6 +1576,11 @@
           "$ref": "#/$defs/types"
         }
       }
+    },
+    "kebab": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     }
   }
 }
