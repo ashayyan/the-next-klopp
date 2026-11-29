@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 10
+current_plan: 11
 status: executing
-stopped_at: Completed 07-09-PLAN.md
-last_updated: "2026-11-29T22:13:49.524Z"
+stopped_at: Completed 07-10-PLAN.md
+last_updated: "2026-11-29T22:29:15.813Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: 646756e99b05af68a2efe35019b77b7fa650509b
+state_head: e81acc625f610d7e9db906f4af60a780d579c7ee
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 104
+  completed_plans: 105
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 10
+Current Plan: 11
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -157,6 +157,7 @@ Progress: [████████░░] 75%
 | Phase 7 P07 | 70min | 3 tasks | 15 files |
 | Phase 07 P08 | 25 min | 3 tasks | 23 files |
 | Phase 07 P09 | 25 min | 2 tasks | 5 files |
+| Phase 07 P10 | 25 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -337,6 +338,9 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-09: Opus verifier re-fetched every cited page and judged each placement claim itself; 25 of 25 supported, placement shipped
 - [Phase 07]: 07-09: half-space tap answer line says half-spaces have no fixed lines and names the lesson's edges from Law 1
 - [Phase 07]: 07-09: PFSA terms forbid robots and copying (automated_access and derivative no); future re-checks by hand in a browser
+- [Phase 07]: 07-10: head of analysis and head of data science reporting lines are not stated; no fetched page shows either under the sporting director
+- [Phase 07]: 07-10: no shipped role-card line cites jobsinfootball (HTTP 403) or UEFA (connection reset); logged for a manual browser check
+- [Phase 07]: 07-10: stated flags are false where the cited ad is for a different post (lead data scientist, academy medical head); recruitment analyst sits in the data-roles column
 
 ### Pending Todos
 
@@ -367,6 +371,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T22:13:48.426Z
-Stopped at: Completed 07-09-PLAN.md
+Last session: 2026-11-29T22:29:14.948Z
+Stopped at: Completed 07-10-PLAN.md
 Resume file: None
