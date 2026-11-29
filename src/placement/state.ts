@@ -159,3 +159,19 @@ export function finishedValue(value: PlacementValue, partId: PartId, at: string)
   };
   return { ...value, parts: { ...value.parts, [partId]: entry } };
 }
+
+/** `value` with the concept set by the learner. Only ids of the closed enum are written (T-07-18). */
+export function withOverride(
+  value: PlacementValue,
+  concept: string,
+  override: Override,
+): PlacementValue {
+  return { ...value, overrides: { ...value.overrides, [concept]: override } };
+}
+
+/** `value` with the concept's override removed, so the answers decide again. */
+export function withoutOverride(value: PlacementValue, concept: string): PlacementValue {
+  const overrides = { ...value.overrides };
+  delete overrides[concept];
+  return { ...value, overrides };
+}

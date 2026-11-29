@@ -8,13 +8,15 @@ import { PLACEMENT_PART_IDS } from "../progress/schema.ts";
 import type { ProgressStore } from "../progress/store.ts";
 import { testStore } from "../progress/testing.ts";
 import { PART_IDS } from "../schemas/placement.ts";
-import { nextUnanswered } from "./state.ts";
+import { conceptStates, nextUnanswered } from "./state.ts";
 import {
+  clearOverride,
   finishPlacementPart,
   type PlacementAnswer,
   readPlacement,
   rebuildPlacement,
   recordPlacementAnswer,
+  setOverride,
   writePlacement,
 } from "./store.ts";
 
@@ -239,5 +241,57 @@ describe("writePlacement", () => {
     expect(await writePlacement({ version: 1, parts: {}, latest: {}, overrides: {} }, store)).toBe(
       true,
     );
+  });
+});
+
+describe("setOverride and clearOverride (D-21)", () => {
+  const ITEMS = [
+    { id: "q1", concept: "pitch-dimensions" },
+    { id: "q2", concept: "pitch-dimensions" },
+  ];
+
+  it("the derived state follows the override and returns after clearing, keeping every answer", async () => {
+    const store = await testStore();
+    await recordPlacementAnswer(answer(1, { correct: false, confidence: "guess" }), store);
+    await recordPlacementAnswer(answer(2, { correct: false, confidence: "guess" }), store);
+    const before = await readPlacement(store);
+    expect(conceptStates(before, ITEMS)["pitch-dimensions"]).toMatchObject({
+      state: "new",
+      overridden: false,
+    });
+
+    expect(await setOverride("pitch-dimensions", "known", store)).toEqual({ ok: true });
+    const set = await readPlacement(store);
+    expect(set.overrides).toEqual({ "pitch-dimensions": "known" });
+    expect(conceptStates(set, ITEMS)["pitch-dimensions"]).toMatchObject({
+      state: "known",
+      derived: "new",
+      overridden: true,
+    });
+    expect(set.latest).toEqual(before.latest);
+
+    expect(await clearOverride("pitch-dimensions", store)).toEqual({ ok: true });
+    const cleared = await readPlacement(store);
+    expect(cleared.overrides).toEqual({});
+    expect(conceptStates(cleared, ITEMS)["pitch-dimensions"]).toMatchObject({
+      state: "new",
+      overridden: false,
+    });
+  });
+
+  it("a second override of the same concept replaces the first; clearing an unset one is harmless", async () => {
+    const store = await testStore();
+    expect(await clearOverride("half-spaces", store)).toEqual({ ok: true });
+    await setOverride("half-spaces", "known", store);
+    await setOverride("half-spaces", "new", store);
+    expect((await readPlacement(store)).overrides).toEqual({ "half-spaces": "new" });
+  });
+
+  it("resolves { ok: false } and never throws when the store or the schema refuses", async () => {
+    const store = await testStore();
+    expect(await setOverride("Not Kebab", "known", store)).toEqual({ ok: false });
+    const broken = { ...store, transaction: () => Promise.reject(new Error("x")) };
+    expect(await setOverride("half-spaces", "known", broken as never)).toEqual({ ok: false });
+    expect(await clearOverride("half-spaces", broken as never)).toEqual({ ok: false });
   });
 });

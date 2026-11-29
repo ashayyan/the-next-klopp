@@ -84,6 +84,21 @@ export const takePart = (n: number, title: string): string =>
   `Take part ${n}: ${title}, about 3 min`;
 export const takePartAgain = (n: number): string => `Take part ${n} again`;
 
+// ---- concept popover (07-08) ------------------------------------------------------------------------
+export const I_KNOW_THIS = "I know this";
+export const TEACH_ME = "Teach me";
+export const USE_MY_ANSWERS = "Use my answers instead";
+export const MISCONCEPTION_LINE = "You were sure about this one. Check it in the lesson.";
+export const OVERRIDE_ERROR = "That change couldn’t be saved. Reload the page and try again.";
+
+export const youChose = (option: string, sure: boolean): string =>
+  `You chose “${option}” (${sure ? IM_SURE : HALF_GUESSING}).`;
+export const youChoseNotSureYet = (): string => `You chose “${NOT_SURE_YET}”.`;
+export const youMarkedPitch = (sure: boolean): string =>
+  `You marked a spot on the pitch (${sure ? IM_SURE : HALF_GUESSING}).`;
+export const conceptAnnouncement = (concept: string, word: string): string =>
+  `${concept}: ${word}.`;
+
 /** The words of a state, as the legend and every row show them. */
 export const STATE_WORD: Readonly<Record<ConceptState, string>> = {
   known: "Known",

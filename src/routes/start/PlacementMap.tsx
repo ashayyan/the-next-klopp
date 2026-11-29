@@ -5,9 +5,11 @@
 // no count per state (D-21). A map reached with no finished part says so and offers part 1.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { answerLines } from "../../placement/answers.ts";
 import { conceptOf, ITEMS, PARTS, type StartConcept } from "../../placement/content.ts";
 import {
   BACK_TO_HOME,
+  conceptAnnouncement,
   LEGEND_ORDER,
   LOADING,
   laneTitle,
@@ -15,7 +17,7 @@ import {
   MAP_EMPTY_BODY,
   MAP_PROVISIONAL,
   MAP_TITLE,
-  OVERRIDE_NOTE,
+  OVERRIDE_ERROR,
   partDone,
   STATE_WORD,
   startLabel,
@@ -23,7 +25,7 @@ import {
   takePartAgain,
 } from "../../placement/copy.ts";
 import { conceptStates, finishedOnce, type PartId } from "../../placement/state.ts";
-import { readPlacement } from "../../placement/store.ts";
+import { clearOverride, readPlacement, setOverride } from "../../placement/store.ts";
 import type { PlacementValue } from "../../progress/schema.ts";
 import { Button } from "../../ui/Button.tsx";
 import { Link } from "../../ui/Link.tsx";
@@ -31,6 +33,7 @@ import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_MAIN } from "../tracks/layout.tsx";
+import { ConceptRow } from "./ConceptRow.tsx";
 import { StateMark } from "./StateMark.tsx";
 
 const INTRO_PATH = "/start/placement";
@@ -76,6 +79,8 @@ export default function PlacementMap() {
   const location = useLocation();
   const h1 = useRef<HTMLHeadingElement>(null);
   const [value, setValue] = useState<PlacementValue | null>(null);
+  const [announce, setAnnounce] = useState("");
+  const [changeError, setChangeError] = useState(false);
   usePageTitle(MAP_TITLE, { heading: h1 });
 
   useEffect(() => {
@@ -102,6 +107,18 @@ export default function PlacementMap() {
 
   const goPart = (id: string) => navigate(`${INTRO_PATH}/${id}`);
 
+  /** Save the learner's override at once, then read the row back so the map shows what is stored. */
+  const change = async (concept: StartConcept, next: "known" | "new" | null) => {
+    const { ok } =
+      next === null ? await clearOverride(concept.id) : await setOverride(concept.id, next);
+    setChangeError(!ok);
+    const read = await readPlacement();
+    setValue(read);
+    if (!ok) return;
+    const view = conceptStates(read, ITEMS)[concept.id];
+    setAnnounce(conceptAnnouncement(concept.title, STATE_WORD[view?.state ?? "not-checked"]));
+  };
+
   return (
     <>
       <AppBar />
@@ -114,6 +131,14 @@ export default function PlacementMap() {
           <div role="status" data-map-status="" className="text-ink-muted text-label">
             {status ? <p className="mt-2">{status}</p> : null}
           </div>
+          <p role="status" aria-live="polite" data-map-announce="" className="sr-only">
+            {announce}
+          </p>
+          {changeError ? (
+            <p role="alert" data-map-error="" className="mt-2 text-body">
+              {OVERRIDE_ERROR}
+            </p>
+          ) : null}
 
           {value === null ? (
             <p role="status" className="mt-6 text-body">
@@ -161,28 +186,16 @@ export default function PlacementMap() {
                       <ul className="m-0 mt-4 flex list-none flex-col gap-2 p-0">
                         {lane.concepts.map((concept) => {
                           const view = views?.[concept.id];
-                          const state = view?.state ?? "not-checked";
                           return (
-                            <li
+                            <ConceptRow
                               key={concept.id}
-                              data-concept={concept.id}
-                              data-state={state}
-                              className="flex min-h-11 items-center gap-3"
-                            >
-                              <StateMark state={state} />
-                              <span className="min-w-0 flex-1 break-words text-body">
-                                {concept.title}
-                              </span>
-                              <span className="shrink-0 font-semibold text-label">
-                                {STATE_WORD[state]}
-                                {view?.overridden ? (
-                                  <span className="font-normal text-ink-muted">
-                                    {" "}
-                                    {OVERRIDE_NOTE}
-                                  </span>
-                                ) : null}
-                              </span>
-                            </li>
+                              concept={concept}
+                              state={view?.state ?? "not-checked"}
+                              overridden={view?.overridden ?? false}
+                              misconception={view?.misconception ?? false}
+                              lines={value === null ? [] : answerLines(concept.id, value, ITEMS)}
+                              onChange={change}
+                            />
                           );
                         })}
                       </ul>

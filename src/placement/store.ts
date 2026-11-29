@@ -14,7 +14,15 @@ import {
 import { getProgressStore, type ProgressStore } from "../progress/store.ts";
 import { recordStudyUnit, wholeMs } from "../progress/studyDays.ts";
 import { type Cell, cellOf } from "./classify.ts";
-import { applyAnswer, emptyPlacement, finishedValue, type PartId } from "./state.ts";
+import {
+  applyAnswer,
+  emptyPlacement,
+  finishedValue,
+  type Override,
+  type PartId,
+  withOverride,
+  withoutOverride,
+} from "./state.ts";
 
 /** One answered question, as the page reports it. */
 export interface PlacementAnswer {
@@ -214,4 +222,37 @@ export async function finishPlacementPart(
   } catch {
     return { ok: false };
   }
+}
+
+/** Run one read-modify-write of the placement row in a transaction. Resolves false on a refusal; never throws. */
+async function changeValue(
+  change: (value: PlacementValue) => PlacementValue,
+  store?: ProgressStore,
+): Promise<{ ok: boolean }> {
+  try {
+    const target = store ?? (await getProgressStore());
+    await target.transaction(async (tx) => {
+      const next = change(await valueIn(tx));
+      const row = settingRowSchema.safeParse({ key: "placement", value: next });
+      if (!row.success) throw new Error("the placement row was refused");
+      await tx.settings.put(row.data);
+    });
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** "I know this" or "Teach me": the learner sets a concept to known or new (D-21). */
+export function setOverride(
+  concept: string,
+  override: Override,
+  store?: ProgressStore,
+): Promise<{ ok: boolean }> {
+  return changeValue((value) => withOverride(value, concept, override), store);
+}
+
+/** "Use my answers instead": the derived state shows again. Clearing a concept with no override changes nothing. */
+export function clearOverride(concept: string, store?: ProgressStore): Promise<{ ok: boolean }> {
+  return changeValue((value) => withoutOverride(value, concept), store);
 }

@@ -249,3 +249,92 @@ test.describe("placement: pitch items, finishing and the map", () => {
     }
   });
 });
+
+const ROW = '[data-concept="formation-notation"] [data-concept-row]';
+const POPOVER = '[data-concept-popover="formation-notation"]';
+
+/** The stored `overrides` of the placement row. */
+async function storedOverrides(page: Page): Promise<Record<string, string>> {
+  const row = (
+    await rows<{ key: string; value: { overrides?: Record<string, string> } }>(page, "settings")
+  ).find((r) => r.key === "placement");
+  return row?.value.overrides ?? {};
+}
+
+test.describe("placement map: concept popover and overrides", () => {
+  test("placement map: a row opens its popover with the answers given; I know this saves, closes and keeps focus on the row; Use my answers instead undoes it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, MAP, "placement-one-part");
+    const row = page.locator(ROW);
+    await expect(row).toHaveText(/New/);
+    await row.click();
+    const popover = page.locator(POPOVER);
+    await expect(popover).toBeVisible();
+    await expect(popover).toContainText("You chose “Forwards in the front line” (Half guessing).");
+    await expect(popover).toContainText("You chose “Not sure yet”.");
+    await expect(page.getByRole("button", { name: "I know this" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Teach me" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Use my answers instead" })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "I know this" }).click();
+    await expect(popover).toHaveCount(0);
+    await expect(row).toHaveText("Formation notationKnown (you set this)");
+    await expect(row).toBeFocused();
+    await expect(page.locator("[data-map-announce]")).toHaveText("Formation notation: Known.");
+    expect(await storedOverrides(page)).toEqual({ "formation-notation": "known" });
+
+    await row.click();
+    await page.getByRole("button", { name: "Use my answers instead" }).click();
+    await expect(row).toHaveText("Formation notationNew");
+    await expect(row).toBeFocused();
+    expect(await storedOverrides(page)).toEqual({});
+
+    await row.click();
+    await page.getByRole("button", { name: "Teach me" }).click();
+    await expect(row).toHaveText("Formation notationNew (you set this)");
+    expect(await storedOverrides(page)).toEqual({ "formation-notation": "new" });
+  });
+
+  test("placement map: a sure mistake adds the calm line, and no other row does", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, MAP, "placement-one-part");
+    await page.locator('[data-concept="offside-position"] [data-concept-row]').click();
+    await expect(page.locator('[data-concept-popover="offside-position"]')).toContainText(
+      "You were sure about this one. Check it in the lesson.",
+    );
+    await page.keyboard.press("Escape");
+    await page.locator(ROW).click();
+    await expect(page.locator(POPOVER)).not.toContainText("You were sure about this one");
+  });
+
+  test("placement map: keyboard only (Tab, Enter, Escape) opens, sets, undoes and closes", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page, MAP, "placement-one-part");
+    const d = keyboardDriver(page);
+    const row = page.locator(ROW);
+    await d.tabTo(row);
+    await d.press("Enter");
+    await expect(page.locator(POPOVER)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(POPOVER)).toHaveCount(0);
+    await expect(row).toBeFocused();
+
+    await d.press("Enter");
+    await d.tabTo(page.getByRole("button", { name: "I know this" }));
+    await d.press("Enter");
+    await expect(row).toHaveText("Formation notationKnown (you set this)");
+    await expect(row).toBeFocused();
+
+    await d.press("Enter");
+    await d.tabTo(page.getByRole("button", { name: "Use my answers instead" }));
+    await d.press("Enter");
+    await expect(row).toHaveText("Formation notationNew");
+    await expect(row).toBeFocused();
+  });
+});
