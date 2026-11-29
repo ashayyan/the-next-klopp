@@ -93,8 +93,10 @@ export default function ConverterProbeInteraction({
           {WORKED_EXAMPLE_NOTE}
         </p>
       )}
-      {/* No empty "Notation" box: the legend is there whenever the pitch draws a mark. */}
-      {result.ok ? <SceneLegend scene={null} extraGlyphs={["point"]} /> : null}
+      {/* Every pitch keeps its legend (DESIGN.md section 4 "Always visible"); with the worked
+          example it lists the point, and only a rejected input shows the empty state. */}
+      <SceneLegend scene={null} extraGlyphs={result.ok ? ["point"] : []} />
+
       <ConverterProbe value={value} onChange={onChange} result={result} />
     </div>
   );
