@@ -95,7 +95,7 @@ describe("parseArgs", () => {
       theme: "both",
       port: null,
       states: [],
-      click: null,
+      click: [],
       fixtures: false,
     });
   });
@@ -107,7 +107,7 @@ describe("parseArgs", () => {
       theme: "both",
       port: null,
       states: [],
-      click: null,
+      click: [],
       fixtures: true,
     });
     expect(parseArgs(["--fixtures", "/learn/fx-a"])).toMatchObject({
@@ -133,7 +133,7 @@ describe("parseArgs", () => {
       theme: "dark",
       port: 5184,
       states: ["state=with", "t=2"],
-      click: null,
+      click: [],
       fixtures: false,
     });
   });
@@ -957,20 +957,22 @@ describe("capture names", () => {
     expect(screenshotName(375, "dark", null, "achromatopsia")).toBe("375-dark-achromatopsia.png");
   });
 
-  it("reads --click as one CSS selector, with a space or an equals sign", () => {
+  it("reads --click as a CSS selector, with a space or an equals sign, and repeats it in order", () => {
     const spaced = parseArgs(["/review", "--click", 'button:has-text("Show the answer")']);
-    expect("error" in spaced ? null : spaced.click).toBe('button:has-text("Show the answer")');
+    expect("error" in spaced ? null : spaced.click).toEqual(['button:has-text("Show the answer")']);
     const inline = parseArgs(["/review", "--click=[data-confusion-trigger]"]);
-    expect("error" in inline ? null : inline.click).toBe("[data-confusion-trigger]");
+    expect("error" in inline ? null : inline.click).toEqual(["[data-confusion-trigger]"]);
+    const twice = parseArgs(["/x", "--click", ".a", "--click=.b"]);
+    expect("error" in twice ? null : twice.click).toEqual([".a", ".b"]);
     const none = parseArgs(["/review"]);
-    expect("error" in none ? "x" : none.click).toBeNull();
+    expect("error" in none ? "x" : none.click).toEqual([]);
   });
 
   it("clicks every given state, or the plain capture when there are no states", () => {
-    expect(shouldClick(null, "a=1", ["a=1"])).toBe(false);
-    expect(shouldClick(".x", null, [])).toBe(true);
-    expect(shouldClick(".x", null, ["a=1"])).toBe(false);
-    expect(shouldClick(".x", "a=1", ["a=1"])).toBe(true);
+    expect(shouldClick([], "a=1", ["a=1"])).toBe(false);
+    expect(shouldClick([".x"], null, [])).toBe(true);
+    expect(shouldClick([".x"], null, ["a=1"])).toBe(false);
+    expect(shouldClick([".x"], "a=1", ["a=1"])).toBe(true);
   });
 
   it("needs a value for --click and names an unmatched selector in plain words", () => {

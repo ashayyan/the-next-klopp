@@ -656,8 +656,8 @@ export interface CaptureInput {
   widths: number[];
   themes: Theme[];
   states: string[];
-  /** A CSS selector clicked once after each load, before anything is measured; null for none. */
-  click?: string | null;
+  /** CSS selectors clicked in order after each load, before anything is measured; empty for none. */
+  click?: readonly string[];
   outDir: string;
   /** The theme whose capture supplies the visible text for copy-lint. */
   primaryTheme: Theme;
@@ -837,7 +837,7 @@ export async function capture(browser: Browser, input: CaptureInput): Promise<Ca
           await page.evaluate(() => document.fonts.ready);
           await sleep(100);
           if (input.click && shouldClick(input.click, state, input.states)) {
-            await clickOnce(page, input.click, page.url());
+            for (const selector of input.click) await clickOnce(page, selector, page.url());
           }
 
           // Reduced motion first, before any input: two reads of the glyph boxes 500 ms apart.

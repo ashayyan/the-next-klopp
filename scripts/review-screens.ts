@@ -1,5 +1,5 @@
-// CLI: npm run review:screens -- <route> [--widths 375,768,1440] [--theme light|dark|both] [--port <n>] [--states <query,query>] [--click <css selector>] [--fixtures]
-// --click clicks the first visible match once after page load and before measuring, so an open popover,
+// CLI: npm run review:screens -- <route> [--widths 375,768,1440] [--theme light|dark|both] [--port <n>] [--states <query,query>] [--click <css selector>]... [--fixtures]
+// --click (repeatable, applied in order) clicks the first visible match of each selector once after page load and before measuring, so an open popover,
 // dialog or checked state is reviewed with the real tool; no match exits 2. With --states the plain capture
 // stays the unclicked baseline and each state is clicked; without --states the plain capture is clicked.
 // Captures a route at each width and theme in Chrome, runs the DOM rule checks and the taste-skill

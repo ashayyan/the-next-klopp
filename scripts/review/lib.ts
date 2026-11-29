@@ -41,8 +41,8 @@ export interface ReviewArgs {
   theme: Theme | "both";
   port: number | null;
   states: string[];
-  /** A CSS selector clicked once after each page load and before anything is measured (06-17), or null. */
-  click: string | null;
+  /** CSS selectors clicked in order, once each, after page load and before anything is measured (06-17); `--click` repeats. */
+  click: string[];
   /** Review the fixtures build (`dist-walker`), the only build that holds the test lessons. */
   fixtures: boolean;
 }
@@ -92,16 +92,16 @@ export function undoMsysPathConversion(arg: string, exepath: string | undefined)
 }
 
 /**
- * Whether a capture clicks the `--click` selector. With `--states`, the plain capture stays the
+ * Whether a capture clicks the `--click` selectors. With `--states`, the plain capture stays the
  * unclicked baseline and every given state is clicked (a profile state is where the control exists);
  * without `--states`, the one plain capture is clicked.
  */
 export function shouldClick(
-  click: string | null,
+  click: readonly string[],
   state: string | null,
   states: readonly string[],
 ): boolean {
-  return click !== null && (state !== null || states.length === 0);
+  return click.length > 0 && (state !== null || states.length === 0);
 }
 
 /** The plain message of a `--click` selector that matched nothing (the run exits 2). */
@@ -116,7 +116,7 @@ export function parseArgs(argv: readonly string[]): ReviewArgs | { error: string
     theme: "both",
     port: null,
     states: [],
-    click: null,
+    click: [],
     fixtures: false,
   };
   const positional: string[] = [];
@@ -163,7 +163,7 @@ export function parseArgs(argv: readonly string[]): ReviewArgs | { error: string
       }
       out.port = port;
     } else if (flag === "--click") {
-      out.click = value;
+      out.click.push(value);
     } else {
       out.states = value.split(",").filter((s) => s !== "");
     }
