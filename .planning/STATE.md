@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 6
 current_phase_name: Learner Experience & Progress
 status: executing
-stopped_at: Completed 06-04-PLAN.md
-last_updated: "2026-11-29T11:21:25.230Z"
+stopped_at: Completed 06-08-PLAN.md
+last_updated: "2026-11-29T11:45:22.681Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 5 complete, transitioned to Phase 6
-state_head: 7b1b5f4613e6abb1709946fd98484be8a3210e75
+state_head: 6299b9fdaf5891609a6f562c4970685213cedd9b
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 95
-  completed_plans: 85
+  completed_plans: 86
   percent: 63
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 6 (Learner Experience & Progress) — READY TO EXECUTE
-Plan: 8 of 17
+Plan: 9 of 17
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 5 complete, transitioned to Phase 6
 
@@ -135,6 +135,7 @@ Progress: [██████░░░░] 63%
 | Phase 06 P06 | 40min | 3 tasks | 60 files |
 | Phase 06 P07 | 62min | 3 tasks | 21 files |
 | Phase 06 P04 | 50min | 3 tasks | 27 files |
+| Phase 6 P08 | 70min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -277,6 +278,8 @@ Recent decisions affecting current work:
 - [Phase 06]: 06-07: answer notation lives in its own registry (answerRegistry.ts) beside the scene registry; --answer-key green #3DAA6E/#00936B, --answer-yours aliases highlight (ADR 0014)
 - [Phase 06]: 06-07: Pitch onPitchClick fires on click not pointerup; useDraggableEntity onTap on pointer-up with no move; one shared conversion returns null on a non-finite matrix
 - [Phase 06]: 06-04: feedback save loads lazily (feedbackLazy.ts) to keep the shell entry at 169 KB gzip; endpoint counts only a 204 as working
+- [Phase 6]: 06-08: item questions carry no direction word; the component writes 'Your team attacks towards ...' from the orientation on screen
+- [Phase 6]: 06-08: the tap-pitch context scene hides the decision event and later events (cut at atEvent) so the pass to predict is not drawn
 
 ### Pending Todos
 
@@ -307,6 +310,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T11:21:24.570Z
-Stopped at: Completed 06-04-PLAN.md
+Last session: 2026-11-29T11:45:21.984Z
+Stopped at: Completed 06-08-PLAN.md
 Resume file: None
