@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 5
+current_plan: 6
 status: executing
-stopped_at: Completed 07-04-PLAN.md
-last_updated: "2026-11-29T20:15:58.722Z"
+stopped_at: Completed 07-05-PLAN.md
+last_updated: "2026-11-29T20:45:45.717Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: 4a45aa11403219dd8474b21d69b665140e8dd819
+state_head: e42d2656bf245181db9fb0858ad0299d6ef18e6c
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 99
+  completed_plans: 100
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 5
+Current Plan: 6
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -152,6 +152,7 @@ Progress: [████████░░] 75%
 | Phase 7 P02 | 25 min | 3 tasks | 32 files |
 | Phase 7 P03 | 14 min | 2 tasks | 9 files |
 | Phase 07 P04 | 26min | 3 tasks | 30 files |
+| Phase 7 P05 | 70min | 3 tasks | 33 files |
 
 ## Accumulated Context
 
@@ -323,6 +324,8 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-02: half-space tap zone is y 13.84 to 24.84 m (overlap of the two lane conventions); half-space and rugby/job-ad sources flagged for the 07-09 verifier
 - [Phase 7]: 07-03: goals rule primaryRole differs from secondRole is Zod-only (JSON Schema cannot compare two properties); placement attempt requires itemId; parts is a partial record over the four part ids
 - [Phase 07]: 07-04: arrow keys on the pitch-size corner follow the screen; useDraggableEntity gained an optional constrain so the Law 1 polygon applies before the nudge tracker records a position (ADR 0016)
+- [Phase 7]: 07-05: placement questions live in a second virtual module, virtual:tnk-start, read only by lazy /start chunks; draft placement.json stays out of study and Vercel builds until it ships
+- [Phase 7]: 07-05: the starting-point map is read-only here and derived on every read from the latest cell per item plus overrides; popover, overrides and PFSA card are 07-06
 
 ### Pending Todos
 
@@ -353,6 +356,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T20:15:57.940Z
-Stopped at: Completed 07-04-PLAN.md
+Last session: 2026-11-29T20:45:44.892Z
+Stopped at: Completed 07-05-PLAN.md
 Resume file: None
