@@ -1,0 +1,466 @@
+{
+  "formatName": "dexie",
+  "formatVersion": 1,
+  "meta": {
+    "format": "tnk-progress",
+    "exportSchemaVersion": 1,
+    "appVersion": "profile",
+    "exportedAt": "2026-11-29T08:00:00.000Z"
+  },
+  "data": {
+    "databaseName": "tnk",
+    "databaseVersion": 1,
+    "tables": [
+      {
+        "name": "settings",
+        "schema": "key",
+        "rowCount": 1
+      },
+      {
+        "name": "lessonProgress",
+        "schema": "lessonId",
+        "rowCount": 1
+      },
+      {
+        "name": "cards",
+        "schema": "cardId,dueDay,lessonId",
+        "rowCount": 7
+      },
+      {
+        "name": "reviewLogs",
+        "schema": "++id,cardId,reviewedAt",
+        "rowCount": 7
+      },
+      {
+        "name": "attempts",
+        "schema": "++id,lessonId,kind,at,*skills",
+        "rowCount": 0
+      },
+      {
+        "name": "studyDays",
+        "schema": "day",
+        "rowCount": 1
+      },
+      {
+        "name": "notes",
+        "schema": "++id,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "feedback",
+        "schema": "++id,createdAt",
+        "rowCount": 0
+      }
+    ],
+    "data": [
+      {
+        "tableName": "settings",
+        "inbound": true,
+        "rows": [
+          {
+            "key": "reviewCap",
+            "value": 5
+          }
+        ]
+      },
+      {
+        "tableName": "lessonProgress",
+        "inbound": true,
+        "rows": [
+          {
+            "lessonId": "fx-pitch-tools",
+            "lessonVersion": 1,
+            "stepId": "predict-the-area",
+            "stage": "predict",
+            "doneStepIds": ["hook-the-grid", "see-the-pitch", "touch-the-striker"],
+            "startedAt": "2026-12-02T09:00:00.000Z",
+            "updatedAt": "2026-12-02T09:10:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "cards",
+        "inbound": true,
+        "rows": [
+          {
+            "cardId": "fx-a-goal-in-ten-actions/q-chain-length",
+            "lessonId": "fx-a-goal-in-ten-actions",
+            "itemId": "q-chain-length",
+            "itemType": "choice",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": [
+              "scoring-a-goal",
+              "formation-notation",
+              "formation-vs-structure",
+              "match-reading",
+              "opposition-analysis"
+            ],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-05",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-05T12:00:00.000Z",
+              "lastReviewAt": "2026-12-02T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "cardId": "fx-a-goal-in-ten-actions/q-first-pass",
+            "lessonId": "fx-a-goal-in-ten-actions",
+            "itemId": "q-first-pass",
+            "itemType": "choice",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": [
+              "scoring-a-goal",
+              "formation-notation",
+              "formation-vs-structure",
+              "match-reading",
+              "opposition-analysis"
+            ],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-05",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-05T12:00:00.000Z",
+              "lastReviewAt": "2026-12-02T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "cardId": "fx-pitch-answers/q-back-four",
+            "lessonId": "fx-pitch-answers",
+            "itemId": "q-back-four",
+            "itemType": "arrange-shape",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": ["pitch-areas", "match-reading", "regulatory-compliance"],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-05",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-05T12:00:00.000Z",
+              "lastReviewAt": "2026-12-02T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "cardId": "fx-pitch-answers/q-penalty-depth",
+            "lessonId": "fx-pitch-answers",
+            "itemId": "q-penalty-depth",
+            "itemType": "choice",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": ["pitch-areas", "match-reading", "regulatory-compliance"],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-05",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-05T12:00:00.000Z",
+              "lastReviewAt": "2026-12-02T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "cardId": "fx-pitch-answers/q-tap-penalty-mark",
+            "lessonId": "fx-pitch-answers",
+            "itemId": "q-tap-penalty-mark",
+            "itemType": "tap-pitch",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": ["pitch-areas", "match-reading", "regulatory-compliance"],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-05",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-05T12:00:00.000Z",
+              "lastReviewAt": "2026-12-02T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "cardId": "fx-pitch-tools/q-pitch-length",
+            "lessonId": "fx-pitch-tools",
+            "itemId": "q-pitch-length",
+            "itemType": "choice",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": ["pitch-dimensions", "pitch-areas", "match-reading", "regulatory-compliance"],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-05",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-05T12:00:00.000Z",
+              "lastReviewAt": "2026-12-02T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "cardId": "fx-pitch-tools/q-pitch-width",
+            "lessonId": "fx-pitch-tools",
+            "itemId": "q-pitch-width",
+            "itemType": "choice",
+            "track": "t01-the-game",
+            "chapter": "part-a",
+            "skills": ["pitch-dimensions", "pitch-areas", "match-reading", "regulatory-compliance"],
+            "modelVersion": "FSRS-6",
+            "dueDay": "2026-12-05",
+            "fsrs": {
+              "stability": 2.3065,
+              "difficulty": 2.11810397,
+              "state": 2,
+              "scheduleStatus": "review",
+              "dueAt": "2026-12-05T12:00:00.000Z",
+              "lastReviewAt": "2026-12-02T12:00:00.000Z",
+              "reps": 1,
+              "lapses": 0,
+              "scheduledDays": 3,
+              "learningStep": 0
+            },
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "reviewLogs",
+        "inbound": true,
+        "rows": [
+          {
+            "cardId": "fx-a-goal-in-ten-actions/q-chain-length",
+            "modelVersion": "FSRS-6",
+            "rating": 3,
+            "reviewedAt": "2026-12-02T09:00:00.000Z",
+            "learnerDay": "2026-12-02",
+            "shown": false,
+            "revlog": {
+              "stability": 0,
+              "difficulty": 0,
+              "dueAt": "2026-12-02T12:00:00.000Z",
+              "lastReviewAt": null,
+              "reviewTime": "2026-12-02T12:00:00.000Z",
+              "scheduleStatus": "new",
+              "rating": 3,
+              "state": 0,
+              "scheduledDays": 0,
+              "learningStep": 0
+            },
+            "id": 1
+          },
+          {
+            "cardId": "fx-a-goal-in-ten-actions/q-first-pass",
+            "modelVersion": "FSRS-6",
+            "rating": 3,
+            "reviewedAt": "2026-12-02T09:00:00.000Z",
+            "learnerDay": "2026-12-02",
+            "shown": false,
+            "revlog": {
+              "stability": 0,
+              "difficulty": 0,
+              "dueAt": "2026-12-02T12:00:00.000Z",
+              "lastReviewAt": null,
+              "reviewTime": "2026-12-02T12:00:00.000Z",
+              "scheduleStatus": "new",
+              "rating": 3,
+              "state": 0,
+              "scheduledDays": 0,
+              "learningStep": 0
+            },
+            "id": 2
+          },
+          {
+            "cardId": "fx-pitch-tools/q-pitch-length",
+            "modelVersion": "FSRS-6",
+            "rating": 3,
+            "reviewedAt": "2026-12-02T09:00:00.000Z",
+            "learnerDay": "2026-12-02",
+            "shown": false,
+            "revlog": {
+              "stability": 0,
+              "difficulty": 0,
+              "dueAt": "2026-12-02T12:00:00.000Z",
+              "lastReviewAt": null,
+              "reviewTime": "2026-12-02T12:00:00.000Z",
+              "scheduleStatus": "new",
+              "rating": 3,
+              "state": 0,
+              "scheduledDays": 0,
+              "learningStep": 0
+            },
+            "id": 3
+          },
+          {
+            "cardId": "fx-pitch-tools/q-pitch-width",
+            "modelVersion": "FSRS-6",
+            "rating": 3,
+            "reviewedAt": "2026-12-02T09:00:00.000Z",
+            "learnerDay": "2026-12-02",
+            "shown": false,
+            "revlog": {
+              "stability": 0,
+              "difficulty": 0,
+              "dueAt": "2026-12-02T12:00:00.000Z",
+              "lastReviewAt": null,
+              "reviewTime": "2026-12-02T12:00:00.000Z",
+              "scheduleStatus": "new",
+              "rating": 3,
+              "state": 0,
+              "scheduledDays": 0,
+              "learningStep": 0
+            },
+            "id": 4
+          },
+          {
+            "cardId": "fx-pitch-answers/q-tap-penalty-mark",
+            "modelVersion": "FSRS-6",
+            "rating": 3,
+            "reviewedAt": "2026-12-02T09:00:00.000Z",
+            "learnerDay": "2026-12-02",
+            "shown": false,
+            "revlog": {
+              "stability": 0,
+              "difficulty": 0,
+              "dueAt": "2026-12-02T12:00:00.000Z",
+              "lastReviewAt": null,
+              "reviewTime": "2026-12-02T12:00:00.000Z",
+              "scheduleStatus": "new",
+              "rating": 3,
+              "state": 0,
+              "scheduledDays": 0,
+              "learningStep": 0
+            },
+            "id": 5
+          },
+          {
+            "cardId": "fx-pitch-answers/q-back-four",
+            "modelVersion": "FSRS-6",
+            "rating": 3,
+            "reviewedAt": "2026-12-02T09:00:00.000Z",
+            "learnerDay": "2026-12-02",
+            "shown": false,
+            "revlog": {
+              "stability": 0,
+              "difficulty": 0,
+              "dueAt": "2026-12-02T12:00:00.000Z",
+              "lastReviewAt": null,
+              "reviewTime": "2026-12-02T12:00:00.000Z",
+              "scheduleStatus": "new",
+              "rating": 3,
+              "state": 0,
+              "scheduledDays": 0,
+              "learningStep": 0
+            },
+            "id": 6
+          },
+          {
+            "cardId": "fx-pitch-answers/q-penalty-depth",
+            "modelVersion": "FSRS-6",
+            "rating": 3,
+            "reviewedAt": "2026-12-02T09:00:00.000Z",
+            "learnerDay": "2026-12-02",
+            "shown": false,
+            "revlog": {
+              "stability": 0,
+              "difficulty": 0,
+              "dueAt": "2026-12-02T12:00:00.000Z",
+              "lastReviewAt": null,
+              "reviewTime": "2026-12-02T12:00:00.000Z",
+              "scheduleStatus": "new",
+              "rating": 3,
+              "state": 0,
+              "scheduledDays": 0,
+              "learningStep": 0
+            },
+            "id": 7
+          }
+        ]
+      },
+      {
+        "tableName": "attempts",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "studyDays",
+        "inbound": true,
+        "rows": [
+          {
+            "day": "2026-12-02",
+            "units": 4,
+            "minutes": 12,
+            "lowEnergy": false
+          }
+        ]
+      },
+      {
+        "tableName": "notes",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "feedback",
+        "inbound": true,
+        "rows": []
+      }
+    ]
+  }
+}

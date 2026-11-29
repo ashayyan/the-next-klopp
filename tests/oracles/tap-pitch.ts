@@ -78,12 +78,19 @@ export async function pickWithKeyboard(
   await d.press("Enter");
   await d.read.getByRole("option").first().waitFor();
   const highlighted = d.read.locator('[role="option"][data-highlighted]').first();
-  for (let i = 0; i <= max; i += 1) {
-    const current = (
-      (await highlighted.textContent({ timeout: 500 }).catch(() => null)) ?? ""
-    ).trim();
-    if (current === label) break;
+  // The popup marks its first option a moment after it opens, and moves the mark a moment after an
+  // arrow key. Stepping on a stale or missing mark would skip an option, so the mark is read again
+  // until it exists and, after a step, until it has moved (06-13).
+  const read = async () =>
+    ((await highlighted.textContent({ timeout: 500 }).catch(() => null)) ?? "").trim();
+  let current = "";
+  for (let i = 0; i < 40 && current === ""; i += 1) current = await read();
+  for (let step = 0; step <= max && current !== label; step += 1) {
+    const before = current;
     await d.press("ArrowDown");
+    for (let i = 0; i < 40 && (current === before || current === ""); i += 1) {
+      current = await read();
+    }
   }
   await d.press("Enter");
   await expect(trigger, `tap-pitch: the list shows “${label}”`).toHaveText(label);
