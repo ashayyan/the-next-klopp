@@ -48,6 +48,7 @@ import {
   type StepProbe,
   type StripeProbe,
   screenshotName,
+  shouldClick,
   type TapTarget,
   type TextProbe,
   type Theme,
@@ -835,7 +836,9 @@ export async function capture(browser: Browser, input: CaptureInput): Promise<Ca
           }
           await page.evaluate(() => document.fonts.ready);
           await sleep(100);
-          if (input.click) await clickOnce(page, input.click, page.url());
+          if (input.click && shouldClick(input.click, state, input.states)) {
+            await clickOnce(page, input.click, page.url());
+          }
 
           // Reduced motion first, before any input: two reads of the glyph boxes 500 ms apart.
           const motion = await page.evaluate(collectMotion);

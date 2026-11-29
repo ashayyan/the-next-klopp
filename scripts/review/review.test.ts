@@ -46,6 +46,7 @@ import {
   resolveBackground,
   screenshotName,
   shadowRings,
+  shouldClick,
   slugRoute,
   type TextProbe,
   tasteCopyResult,
@@ -963,6 +964,13 @@ describe("capture names", () => {
     expect("error" in inline ? null : inline.click).toBe("[data-confusion-trigger]");
     const none = parseArgs(["/review"]);
     expect("error" in none ? "x" : none.click).toBeNull();
+  });
+
+  it("clicks every given state, or the plain capture when there are no states", () => {
+    expect(shouldClick(null, "a=1", ["a=1"])).toBe(false);
+    expect(shouldClick(".x", null, [])).toBe(true);
+    expect(shouldClick(".x", null, ["a=1"])).toBe(false);
+    expect(shouldClick(".x", "a=1", ["a=1"])).toBe(true);
   });
 
   it("needs a value for --click and names an unmatched selector in plain words", () => {

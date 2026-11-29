@@ -91,6 +91,19 @@ export function undoMsysPathConversion(arg: string, exepath: string | undefined)
   return arg;
 }
 
+/**
+ * Whether a capture clicks the `--click` selector. With `--states`, the plain capture stays the
+ * unclicked baseline and every given state is clicked (a profile state is where the control exists);
+ * without `--states`, the one plain capture is clicked.
+ */
+export function shouldClick(
+  click: string | null,
+  state: string | null,
+  states: readonly string[],
+): boolean {
+  return click !== null && (state !== null || states.length === 0);
+}
+
 /** The plain message of a `--click` selector that matched nothing (the run exits 2). */
 export function clickMissMessage(selector: string, url: string): string {
   return `--click "${selector}" matched no visible element on ${url}. Check the selector against the page.`;
