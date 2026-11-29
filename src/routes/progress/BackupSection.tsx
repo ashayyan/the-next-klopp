@@ -35,6 +35,9 @@ export function failureBody(failure: ImportFailure): string {
   if (failure.reason === "newer") {
     return "It comes from a newer version of the app. Update the app, then import again.";
   }
+  if (failure.reason === "read-failed") {
+    return "This file could not be read, so nothing was changed. Reload the page, then pick it again.";
+  }
   if (failure.reason === "damaged") {
     return `Part of it is damaged (${failure.table}: ${failure.issue}). Nothing was changed. Export again from the app that made it.`;
   }
@@ -90,14 +93,19 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
     if (!file) return;
     setExportFailed(false);
     setFailure(null);
-    const { parseImport } = await import("../../progress/export.ts");
-    const result = await parseImport(file);
-    if (result.ok) {
-      replaced.current = false;
-      setAccepted(result);
-      setOpen(true);
-    } else {
-      setFailure(result);
+    try {
+      const { parseImport } = await import("../../progress/export.ts");
+      const result = await parseImport(file);
+      if (result.ok) {
+        replaced.current = false;
+        setAccepted(result);
+        setOpen(true);
+      } else {
+        setFailure(result);
+      }
+    } catch {
+      // The lazy chunk did not load or the read failed: say so instead of doing nothing.
+      setFailure({ ok: false, reason: "read-failed" });
     }
   }
 

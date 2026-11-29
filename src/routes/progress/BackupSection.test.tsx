@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { BackupInfo } from "../../progress/backup.ts";
 import { setNowForWalker } from "../../progress/clock.ts";
 import { ToastProvider } from "../../ui/Toast.tsx";
-import { BackupSection } from "./BackupSection.tsx";
+import { BackupSection, failureBody } from "./BackupSection.tsx";
 
 const NOW = new Date("2026-12-10T06:00:00.000Z");
 const daysBefore = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
@@ -50,5 +50,13 @@ describe("BackupSection lines", () => {
     expect(render({ ...base, persist: "refused" })).toContain(line);
     expect(render({ ...base, persist: "granted" })).not.toContain("data-backup-persist");
     expect(render(base)).not.toContain("data-backup-persist");
+  });
+});
+
+describe("failureBody (WR-A04)", () => {
+  it("does not call a file damaged when the browser could not read it", () => {
+    const read = failureBody({ ok: false, reason: "read-failed" });
+    expect(read).toContain("could not be read");
+    expect(read).not.toMatch(/damaged|isn.t a/i);
   });
 });

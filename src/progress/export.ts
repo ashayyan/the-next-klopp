@@ -36,6 +36,8 @@ export interface ExportCounts {
 export type ImportFailure =
   | { ok: false; reason: "not-export" }
   | { ok: false; reason: "newer" }
+  /** The picked file could not be read or checked (the lazy chunk or the read failed), WR-A04. */
+  | { ok: false; reason: "read-failed" }
   | { ok: false; reason: "damaged"; table: string; issue: string };
 
 export type ParsedImport =
