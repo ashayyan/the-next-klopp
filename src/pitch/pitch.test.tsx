@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CanvasLayer } from "./CanvasLayer.tsx";
 import { Pitch } from "./Pitch.tsx";
+import { type DraggableBinding, useDraggableEntity } from "./useDraggableEntity.ts";
+import { canonicalToScreen, invertMatrix, type Matrix, makeView } from "./view.ts";
 
 const root = process.cwd();
 
@@ -153,5 +155,109 @@ describe("palette lives only in generated token CSS", () => {
     ];
     const missing = tokens.filter((t) => !new RegExp(`^\\s*${t}:`, "m").test(css));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("onPitchClick (ADR 0014)", () => {
+  it("adds no markup: the handler is an event listener, not an attribute", () => {
+    const plain = renderToStaticMarkup(<Pitch title="Same" />);
+    const clickable = renderToStaticMarkup(<Pitch title="Same" onPitchClick={() => {}} />);
+    expect(clickable).toBe(plain);
+    expect(clickable).not.toContain("onclick");
+  });
+});
+
+const TAP_VIEW = makeView({
+  length: 105,
+  width: 68,
+  runoff: 3,
+  orientation: "horizontal",
+  cssWidth: 840,
+});
+
+/** Calls the hook under server render and hands its binding out; the handlers are then driven by hand. */
+function Probe({
+  calls,
+  onBinding,
+}: {
+  calls: string[];
+  onBinding: (b: DraggableBinding) => void;
+}) {
+  onBinding(
+    useDraggableEntity({
+      position: { x: 50, y: 30 },
+      view: TAP_VIEW,
+      pitch: { length: 105, width: 68 },
+      onMove: (p) => calls.push(`move ${p.x},${p.y}`),
+      onEnd: (p) => calls.push(`end ${p.x},${p.y}`),
+      onTap: (p) => calls.push(`tap ${p.x},${p.y}`),
+    }),
+  );
+  return null;
+}
+
+describe("useDraggableEntity onTap (ADR 0014)", () => {
+  const view = TAP_VIEW;
+  // A canonical-root group whose screen matrix is the view's CSS matrix (the container at 0, 0).
+  const inverse = (() => {
+    const [a, b, c, d, e, f] = invertMatrix([...view.cssMatrix] as unknown as Matrix);
+    return { a, b, c, d, e, f };
+  })();
+  const root = {
+    getScreenCTM: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, inverse: () => inverse }),
+  };
+  const target = {
+    closest: (selector: string) => (selector === "[data-canonical-root]" ? root : null),
+    setPointerCapture: () => {},
+    hasPointerCapture: () => false,
+    releasePointerCapture: () => {},
+  };
+
+  function setup() {
+    const calls: string[] = [];
+    let binding: DraggableBinding | undefined;
+    renderToStaticMarkup(
+      <Probe
+        calls={calls}
+        onBinding={(b) => {
+          binding = b;
+        }}
+      />,
+    );
+    const hit = (binding as DraggableBinding).hit;
+    const px = (p: { x: number; y: number }) => canonicalToScreen(view, p);
+    const event = (p: { x: number; y: number }) =>
+      ({
+        pointerId: 1,
+        pointerType: "mouse",
+        button: 0,
+        clientX: px(p).x,
+        clientY: px(p).y,
+        currentTarget: target,
+        preventDefault: () => {},
+      }) as never;
+    return { calls, hit, event };
+  }
+
+  it("a pointer-up with no movement fires onTap with the pointer position, and never onEnd", () => {
+    const { calls, hit, event } = setup();
+    hit.onPointerDown(event({ x: 50, y: 30 }));
+    hit.onPointerUp(event({ x: 50, y: 30 }));
+    expect(calls).toEqual(["tap 50,30"]);
+  });
+
+  it("a tap reports the canonical point under the pointer, clamped and rounded to 0.1 m", () => {
+    const { calls, hit, event } = setup();
+    hit.onPointerDown(event({ x: 50, y: 30 }));
+    hit.onPointerUp(event({ x: 50.04, y: 30.03 }));
+    expect(calls).toEqual(["tap 50,30"]);
+  });
+
+  it("a drag that moved fires onMove then onEnd, and never onTap", () => {
+    const { calls, hit, event } = setup();
+    hit.onPointerDown(event({ x: 50, y: 30 }));
+    hit.onPointerMove(event({ x: 60, y: 35 }));
+    hit.onPointerUp(event({ x: 60, y: 35 }));
+    expect(calls).toEqual(["move 60,35", "end 60,35"]);
   });
 });
