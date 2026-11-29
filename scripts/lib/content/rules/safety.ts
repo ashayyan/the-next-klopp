@@ -4,6 +4,7 @@
 // the places they render correctly (05-RESEARCH Pitfall 2). Erasable TypeScript only.
 
 import { isAllowedUrl, printableUrl } from "../../../../src/content/url.ts";
+import { SIZE_STILL_SHOWS } from "../../../../src/interactions/pitch-size/model.ts";
 import {
   asNode,
   isJsxElement,
@@ -16,7 +17,7 @@ import {
 import type { Issue, LessonInput, RuleEntry } from "./index.ts";
 
 /** Components that render a block: opening tag on its own line, then a blank line. */
-const FLOW_COMPONENTS = ["Step", "Visual", "Rule", "Contested"] as const;
+const FLOW_COMPONENTS = ["Step", "Visual", "SizeStill", "Rule", "Contested"] as const;
 /** Components that sit inside a sentence. `<Stat variant="figure">` is the one flow use of Stat. */
 const TEXT_COMPONENTS = ["Fact", "Stat", "Num", "Term"] as const;
 const FLOW = new Set<string>(FLOW_COMPONENTS);
@@ -152,12 +153,28 @@ function blockComponent(lesson: LessonInput): Issue[] {
 function unknownComponent(lesson: LessonInput): Issue[] {
   const issues: Issue[] = [];
   walk(asNode(lesson.tree), (node) => {
-    if (!isJsxElement(node) || (typeof node.name === "string" && KNOWN.has(node.name))) return;
+    if (!isJsxElement(node)) return;
+    if (typeof node.name === "string" && KNOWN.has(node.name)) {
+      // `<SizeStill show>` takes one value of a closed list (threat T-07-08, ADR 0016).
+      const show = node.name === "SizeStill" ? stringAttribute(node, "show") : undefined;
+      if (
+        node.name === "SizeStill" &&
+        !(SIZE_STILL_SHOWS as readonly string[]).includes(show ?? "")
+      ) {
+        issues.push({
+          file: lesson.mdxPath,
+          line: lineOf(node),
+          ruleId: "unknown-component",
+          message: `<SizeStill show=${show === undefined ? "missing" : `"${show}"`}> is not a size still. Use show="${SIZE_STILL_SHOWS.join('", "')}".`,
+        });
+      }
+      return;
+    }
     issues.push({
       file: lesson.mdxPath,
       line: lineOf(node),
       ruleId: "unknown-component",
-      message: `<${displayName(node)}> is not a lesson component. Use one of Step, Visual, Fact, Stat, Rule, Contested, Num or Term.`,
+      message: `<${displayName(node)}> is not a lesson component. Use one of Step, Visual, SizeStill, Fact, Stat, Rule, Contested, Num or Term.`,
     });
   });
   return issues;

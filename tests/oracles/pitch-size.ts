@@ -77,6 +77,8 @@ export async function complete(
   const reader = d.kind === "pointer" ? d.page : d.read;
   const root = reader.locator(`${SLOT} [data-pitch-size]`);
   await root.waitFor();
+  // Display mode (see steps) has nothing to do: it reports done on mount.
+  if (props.mode === "display") return;
   const start = props.start ?? DEFAULT_START;
   if (d.kind === "pointer") {
     await dragCornerTo(d.page, root, { x: TARGET.length, y: TARGET.width });
@@ -116,9 +118,18 @@ export async function completeWithSteppers(
   await d.press("Enter");
 }
 
-export async function assertDone(page: Page, _props: PitchSizeProps): Promise<void> {
+export async function assertDone(page: Page, props: PitchSizeProps): Promise<void> {
   const root = page.locator(`${SLOT} [data-pitch-size]`);
   await expect(root, "pitch-size: the size was changed").toHaveAttribute("data-done", "true");
+  if (props.mode === "display") {
+    await expect(root.locator("[data-glyph='corner-handle']"), "pitch-size: no handle").toHaveCount(
+      0,
+    );
+    await expect(root.locator("[data-interaction-readout]"), "pitch-size: no readout").toHaveCount(
+      0,
+    );
+    return;
+  }
   const readout = root.locator("[data-interaction-readout]");
   await expect(readout, "pitch-size: the readout names the size").toContainText(sizeLabel(TARGET));
   await expect(readout, "pitch-size: the Premier League line").toContainText(k17Line(TARGET));

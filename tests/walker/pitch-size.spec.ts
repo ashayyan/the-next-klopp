@@ -98,6 +98,29 @@ test.describe("pitch-size start and steppers", () => {
   });
 });
 
+test.describe("pitch-size zones and legend", () => {
+  test("pitch-size: the two zones carry their chips and the legend names the handle and the zone", async ({
+    page,
+  }) => {
+    const root = await open(page);
+    await expect(root.locator('[data-glyph="zone"]')).toHaveCount(2);
+    await expect(root.locator('[data-part="zone-label"]')).toHaveText([
+      "Law 1: the corner can sit here",
+      "International matches",
+    ]);
+    const legend = page.locator("[data-legend]");
+    await expect(legend.locator('[data-legend-entry="corner-handle"]')).toContainText(
+      "Pitch corner (drag it)",
+    );
+    await expect(legend.locator('[data-legend-entry="zone"]')).toContainText("Zone");
+    // No answer or highlight glyph on a pitch-size screen (ADR 0016).
+    await expect(page.locator('[data-glyph="answer-yours"], [data-glyph="highlight"]')).toHaveCount(
+      0,
+    );
+    await expectNoAxeViolations(page, "pitch-size at start");
+  });
+});
+
 test.describe("pitch-size corner handle by pointer", () => {
   test("pitch-size: dragging the corner to 105 by 68 updates the readout and the handle name", async ({
     page,
@@ -235,6 +258,21 @@ test.describe("pitch-size at the review widths", () => {
         );
       };
       await check("start");
+      // Both zone chips (and nothing else with text on the pitch) stay inside the pitch SVG.
+      const chips = root.locator('[data-part="zone-label"]');
+      await expect(chips).toHaveCount(2);
+      for (let i = 0; i < 2; i++) {
+        const chip = await chips.nth(i).boundingBox();
+        if (!chip) throw new Error("no chip box");
+        expect(chip.x, `chip ${i}: left`).toBeGreaterThanOrEqual(frame.x - 1);
+        expect(chip.y, `chip ${i}: top`).toBeGreaterThanOrEqual(frame.y - 1);
+        expect(chip.x + chip.width, `chip ${i}: right`).toBeLessThanOrEqual(
+          frame.x + frame.width + 1,
+        );
+        expect(chip.y + chip.height, `chip ${i}: bottom`).toBeLessThanOrEqual(
+          frame.y + frame.height + 1,
+        );
+      }
       await dragCornerTo(page, root, { x: 105, y: 68 });
       await check("105 by 68");
       await expect(root).toHaveAttribute(

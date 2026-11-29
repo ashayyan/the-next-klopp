@@ -10,6 +10,7 @@ import { Contested } from "./Contested.tsx";
 import { Fact } from "./Fact.tsx";
 import { Num } from "./Num.tsx";
 import { Rule } from "./Rule.tsx";
+import { SizeStill } from "./SizeStill.tsx";
 import { Stat } from "./Stat.tsx";
 import { Term } from "./Term.tsx";
 import { Visual } from "./Visual.tsx";
@@ -105,6 +106,7 @@ export function LessonLink({ href, children }: ComponentProps<"a">) {
 export const lessonComponents: MDXComponents = {
   Step,
   Visual,
+  SizeStill,
   Fact,
   Stat,
   Rule,
