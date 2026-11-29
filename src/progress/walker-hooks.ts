@@ -18,6 +18,13 @@ import { setNowForWalker } from "./clock.ts";
 /** The text `scripts/lib/bundle.ts` looks for in a built chunk; the warnings below keep it in the bundle. */
 export const WALKER_HOOKS_MARKER = "tnk walker hooks: fixtures build only";
 
+/**
+ * The ports a fixtures build is served on for tests: the walker (4174) and the screen review (4175, or
+ * 4176 when it is moved). The learner's own databases live on 5173 and 4173 (ADR 0005); a fixtures build
+ * opened there must never seed them or freeze their clock (WR-C01).
+ */
+export const WALKER_PORTS: ReadonlySet<string> = new Set(["4174", "4175", "4176"]);
+
 const NOW_KEY = "tnk:walker-now";
 const PROFILE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -69,6 +76,12 @@ async function seed(name: string): Promise<void> {
 
 /** Apply `?tnk-now=` and `?tnk-profile=`, then take both out of the address. */
 export async function applyWalkerHooks(location: Location): Promise<void> {
+  // Before the clock and the seed: on any other origin the hooks are off and the page opens as it is.
+  if (!WALKER_PORTS.has(location.port)) {
+    console.warn(`${WALKER_HOOKS_MARKER}: hooks are off on this origin`);
+    document.documentElement.dataset.walkerReady = "true";
+    return;
+  }
   const url = new URL(location.href);
   const requestedNow = url.searchParams.get("tnk-now");
   const profile = url.searchParams.get("tnk-profile");
