@@ -21,6 +21,8 @@ export const LOOP_STAGES = [
 ] as const;
 
 const id = z.string().min(1).max(120);
+/** `<lessonId>/<itemId>`: two ids of up to 80 characters each can reach 161, so it has its own bound (WR-A02). */
+const cardId = z.string().min(3).max(240);
 const instant = z.iso.datetime();
 const day = z.iso.date();
 const skills = z.array(z.string().min(1).max(80)).max(20);
@@ -33,8 +35,8 @@ export const REVIEW_CAPS = [5, 10, 15, 20, 25, 30] as const;
 
 export const queueValueSchema = z.strictObject({
   day,
-  ids: z.array(id).max(30),
-  answered: z.array(id).max(30),
+  ids: z.array(cardId).max(30),
+  answered: z.array(cardId).max(30),
 });
 const lastUnitValue = z.strictObject({
   kind: z.enum(["lesson-screen", "review", "short-session"]),
@@ -99,11 +101,12 @@ const itemType = z.enum(["choice", "tap-pitch", "arrange-shape"]);
 
 export const cardRowSchema = z.strictObject({
   /** `<lessonId>/<itemId>`; frozen quiz item ids keep it stable. */
-  cardId: z.string().min(3).max(240),
+  cardId,
   lessonId: id,
   itemId: id,
   itemType,
-  track: id,
+  /** Tracks are `tNN-name` and not bounded by the lesson spec, so this is as wide as a card id. */
+  track: z.string().min(1).max(240),
   chapter: id,
   skills,
   modelVersion: z.literal("FSRS-6"),
@@ -114,7 +117,7 @@ export const cardRowSchema = z.strictObject({
 
 export const reviewLogRowSchema = z.strictObject({
   id: z.number().int().optional(),
-  cardId: z.string().min(3).max(240),
+  cardId,
   modelVersion: z.literal("FSRS-6"),
   rating: z.number().int().min(1).max(4),
   /** The real instant of the review. */

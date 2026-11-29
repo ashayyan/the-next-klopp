@@ -419,14 +419,18 @@
                   "type": "array",
                   "maxItems": 30,
                   "items": {
-                    "$ref": "#/$defs/id"
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 240
                   }
                 },
                 "answered": {
                   "type": "array",
                   "maxItems": 30,
                   "items": {
-                    "$ref": "#/$defs/id"
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 240
                   }
                 }
               }
@@ -583,7 +587,9 @@
           "$ref": "#/$defs/itemType"
         },
         "track": {
-          "$ref": "#/$defs/id"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
         },
         "chapter": {
           "$ref": "#/$defs/id"

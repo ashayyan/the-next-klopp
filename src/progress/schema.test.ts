@@ -155,6 +155,17 @@ describe("settings", () => {
     expect(settingRowSchema.safeParse({ key: "focus", value: "yes" }).success).toBe(false);
   });
 
+  it("accepts a queue of the longest card ids two 80-character ids can make (WR-A02)", () => {
+    const longId = `${"a".repeat(80)}/${"b".repeat(80)}`;
+    expect(longId).toHaveLength(161);
+    expect(
+      settingRowSchema.safeParse({
+        key: "queue",
+        value: { day: "2026-12-01", ids: [longId], answered: [longId] },
+      }).success,
+    ).toBe(true);
+  });
+
   it("caps the queue and the badge lesson list", () => {
     const many = Array.from({ length: 31 }, (_, i) => `c/${i}`);
     expect(
