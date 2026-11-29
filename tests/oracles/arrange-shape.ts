@@ -13,6 +13,7 @@ import {
   gradeShape,
   gradeShapeCells,
   positionsOf,
+  TEXT_VERSION_NOTE,
 } from "../../src/interactions/arrange-shape/grade.ts";
 import { minSumAssignment } from "../../src/interactions/arrange-shape/match.ts";
 import type { ArrangeShapeProps } from "../../src/interactions/schemas.ts";
@@ -192,4 +193,13 @@ export async function assertDone(page: Page, props: ArrangeShapeProps): Promise<
     root.locator("[data-shape-count]"),
     "arrange-shape: the count words are the shared ones",
   ).toHaveText(countLine(result));
+  // Only the text version says that a grid cell counts if the spot is inside it.
+  const note = root.locator("[data-shape-note]");
+  if (text) {
+    await expect(note, "arrange-shape: the text version says how it counts").toHaveText(
+      TEXT_VERSION_NOTE,
+    );
+  } else {
+    await expect(note, "arrange-shape: the main version has no text-version note").toHaveCount(0);
+  }
 }

@@ -88,7 +88,7 @@ test.describe("glossary", () => {
     page,
   }) => {
     expect(backFour?.id, "seed entry back-four").toBeTruthy();
-    await page.goto("/learn/fx-pitch-answers?step=connect-the-answers");
+    await page.goto("/learn/fx-pitch-answers?step=touch-the-line");
     await page.locator("[data-glossary-term]").first().click();
     const card = page.locator("[data-glossary-card]");
     await expect(card).toContainText(backFour?.definition ?? "");

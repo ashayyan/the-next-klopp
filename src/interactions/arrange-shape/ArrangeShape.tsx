@@ -9,11 +9,19 @@
 // The text version is ArrangeShapeFallback.tsx, which shares the board, the panel and the task hook.
 import { type Ref, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
-import { AnswerKeyGlyph, AnswerYoursGlyph, GapLine } from "../../pitch/glyphs/AnswerGlyphs.tsx";
+import {
+  AnswerKeyGlyph,
+  AnswerYoursGlyph,
+  CalloutGlyph,
+  CalloutList,
+  GapLine,
+} from "../../pitch/glyphs/AnswerGlyphs.tsx";
 import type { AnswerGlyphId } from "../../pitch/glyphs/answerRegistry.ts";
+import { HighlightGlyph } from "../../pitch/glyphs/MarkGlyphs.tsx";
+import { placeCallouts } from "../../pitch/glyphs/placement.ts";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
-import { Pitch } from "../../pitch/Pitch.tsx";
+import { Pitch, usePitch } from "../../pitch/Pitch.tsx";
 import { autoOrientation, type Orientation, type Pt } from "../../pitch/view.ts";
 import type { Scene, SceneEntity } from "../../scene/schema.ts";
 import type { ArrangeShapeItem } from "../../schemas/lesson.ts";
@@ -27,6 +35,8 @@ import { attackLine } from "../tap-pitch/TapPitch.tsx";
 import type { InteractionComponentProps } from "../types.ts";
 import {
   attackOf,
+  calloutsOf,
+  cellNameOf,
   countLine,
   gradeShape,
   type ShapeResult,
@@ -38,6 +48,13 @@ export const CHECK_SHAPE = "Check shape";
 const PITCH_LENGTH_M = 105;
 const PITCH_WIDTH_M = 68;
 const TEAM = { id: "team-a", name: "Team A" } as const;
+
+/** The polite readout when a disc is picked up for tap then tap (WCAG 2.5.7, 06-UI-SPEC item 2). */
+export const selectedLine = (label: string) =>
+  `Number ${label} selected. Tap the pitch to place it.`;
+const deselectedLine = (label: string) => `Number ${label} deselected.`;
+/** The polite readout when a disc settles: after a drop, a settled run of arrows or a placing tap. */
+export const placedLine = (label: string, cell: string) => `Number ${label}: ${cell}.`;
 
 export type ShapeAnswerState = "start" | "moved" | "checked";
 
@@ -144,6 +161,7 @@ export function answerGlyphsOnScreen(result: ShapeResult | null): AnswerGlyphId[
   if (!result) return [];
   const ids: AnswerGlyphId[] = ["answer-yours", "answer-key"];
   if (result.pairs.some((p) => !p.within)) ids.push("gap");
+  if (calloutsOf(result).length > 0) ids.push("callout");
   return ids;
 }
 
@@ -151,6 +169,8 @@ interface TaskState {
   answerState: ShapeAnswerState;
   positions: Record<string, Pt>;
   result: ShapeResult | null;
+  /** The disc picked up for tap then tap; null when none, and always null once checked. */
+  selected: string | null;
 }
 
 /** What both versions hold: the positions, the graded result, the panel focus and `onDone`. */
@@ -159,6 +179,7 @@ export function useShapeTask(item: ArrangeShapeItem, onDone: () => void) {
     answerState: "start",
     positions: startPositions(item),
     result: null,
+    selected: null,
   }));
   const panelRef = useRef<HTMLDivElement>(null);
   const called = useRef(false);
@@ -187,10 +208,10 @@ export function useShapeTask(item: ArrangeShapeItem, onDone: () => void) {
           : { ...s, answerState: "moved", positions: { ...s.positions, [id]: clampToPitch(p) } },
       );
     },
-    /** The text version: every player's chosen spot at once. */
-    setPositions(positions: Record<string, Pt>) {
+    /** Tap on a disc: pick it up, or put it down again when it is the one already picked up. */
+    toggleSelect(id: string) {
       setState((s) =>
-        s.answerState === "checked" ? s : { ...s, answerState: "moved", positions },
+        s.answerState === "checked" ? s : { ...s, selected: s.selected === id ? null : id },
       );
     },
     /** "Check shape" on the main version; allowed before any move (the start is never solved). */
@@ -198,13 +219,20 @@ export function useShapeTask(item: ArrangeShapeItem, onDone: () => void) {
       setState((s) =>
         s.answerState === "checked"
           ? s
-          : { ...s, answerState: "checked", result: gradeShape(item, s.positions) },
+          : {
+              answerState: "checked",
+              positions: s.positions,
+              result: gradeShape(item, s.positions),
+              selected: null,
+            },
       );
     },
     /** A graded shape from the text version. */
     submit(result: ShapeResult, positions: Record<string, Pt>) {
       setState((s) =>
-        s.answerState === "checked" ? s : { answerState: "checked", positions, result },
+        s.answerState === "checked"
+          ? s
+          : { answerState: "checked", positions, result, selected: null },
       );
     },
   };
@@ -212,6 +240,15 @@ export function useShapeTask(item: ArrangeShapeItem, onDone: () => void) {
 
 /** After checking: gap lines, target diamonds and your-answer rings, drawn in over --duration-draw. */
 function RevealLayer({ result }: { result: ShapeResult }) {
+  const { view } = usePitch();
+  // At most three balloons, each beside its disc and clear of every disc, ring, diamond and balloon
+  // (placed in screen space, so the rule holds in both orientations).
+  const balloons = placeCallouts({
+    targets: calloutsOf(result).map((c) => ({ at: c.at, toward: c.target })),
+    discs: result.pairs.map((p) => p.at),
+    glyphs: [...result.pairs.map((p) => p.at), ...result.pairs.map((p) => p.target)],
+    view,
+  });
   return (
     <g data-layer="answer">
       <g data-layer="gaps">
@@ -229,6 +266,11 @@ function RevealLayer({ result }: { result: ShapeResult }) {
           <AnswerYoursGlyph key={pair.playerId} at={pair.at} variant="placed" />
         ))}
       </g>
+      <g data-layer="callouts">
+        {balloons.map((b) => (
+          <CalloutGlyph key={b.n} n={b.n} at={b.at} target={b.target} />
+        ))}
+      </g>
     </g>
   );
 }
@@ -238,8 +280,18 @@ export interface ShapeBoardProps {
   scene: Scene;
   positions: Readonly<Record<string, Pt>>;
   result: ShapeResult | null;
-  /** Drag and arrow keys on the discs (main version); absent on the text version's still board. */
-  draggable?: { onMove: (id: string, p: Pt) => void; onSettle: (id: string, p: Pt) => void };
+  /**
+   * Drag, arrow keys and tap then tap on the discs (main version); absent on the text version's
+   * still board. `onPick` is a tap on the pitch itself: it moves the disc picked up, if any.
+   */
+  draggable?: {
+    onMove: (id: string, p: Pt) => void;
+    onSettle: (id: string, p: Pt) => void;
+    onTap: (id: string) => void;
+    onPick: (p: Pt) => void;
+  };
+  /** The disc picked up for tap then tap, drawn with the dashed highlight ring before checking. */
+  selected?: string | null;
   /** The board has moved to this orientation; the parent needs it for the attack line. */
   onOrientation?: (o: Orientation) => void;
 }
@@ -250,6 +302,7 @@ export function ShapeBoard({
   positions,
   result,
   draggable,
+  selected = null,
   onOrientation,
 }: ShapeBoardProps) {
   const [stageRef, width] = useStageWidth(720);
@@ -265,6 +318,7 @@ export function ShapeBoard({
         length={PITCH_LENGTH_M}
         width={PITCH_WIDTH_M}
         interactive={live}
+        onPitchClick={live ? draggable?.onPick : undefined}
       >
         <SceneLayer
           scene={scene}
@@ -274,7 +328,11 @@ export function ShapeBoard({
           draggable={live ? isPlayer : undefined}
           onEntityMove={draggable?.onMove}
           onEntityEnd={draggable?.onSettle}
+          onEntityTap={draggable ? (id) => draggable.onTap(id) : undefined}
         />
+        {live && selected && positions[selected] ? (
+          <HighlightGlyph x={positions[selected].x} y={positions[selected].y} />
+        ) : null}
         {result ? <RevealLayer result={result} /> : null}
       </Pitch>
     </div>
@@ -292,6 +350,7 @@ export function ShapeFeedback({
   panelRef: Ref<HTMLDivElement>;
 }) {
   const lines = feedbackLines(item, result);
+  const callouts = calloutsOf(result);
   return (
     <div ref={panelRef} tabIndex={-1} data-shape-feedback="" className="focus:outline-none">
       <Surface level="panel" className="flex flex-col gap-2 rounded-md px-6 py-4">
@@ -306,6 +365,9 @@ export function ShapeFeedback({
         <p data-shape-count="" className="text-body">
           {lines.count}
         </p>
+        {callouts.length > 0 ? (
+          <CalloutList items={callouts.map((c) => ({ n: c.n, text: c.text }))} />
+        ) : null}
         {lines.note ? (
           <p data-shape-note="" className="text-label text-ink-muted">
             {lines.note}
@@ -333,6 +395,23 @@ export default function ArrangeShape({
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   const driver = driverOf(task.state);
   const attack = attackOf(item);
+  // What the polite readout says: set when a disc is picked up, put down or settles (a drop, a
+  // settled run of arrows, a placing tap), not on every arrow press, so a screen reader is not
+  // read each metre.
+  const [said, setSaid] = useState("");
+  const labelOf = (id: string) => item.players.find((p) => p.id === id)?.label ?? id;
+  const settle = (id: string, p: Pt) => {
+    task.move(id, p);
+    setSaid(placedLine(labelOf(id), cellNameOf(clampToPitch(p), attack)));
+  };
+  const tap = (id: string) => {
+    setSaid(task.state.selected === id ? deselectedLine(labelOf(id)) : selectedLine(labelOf(id)));
+    task.toggleSelect(id);
+  };
+  const pick = (p: Pt) => {
+    const id = task.state.selected;
+    if (id) settle(id, p);
+  };
 
   return (
     <div
@@ -352,10 +431,19 @@ export default function ArrangeShape({
         scene={scene}
         positions={task.state.positions}
         result={task.state.result}
-        draggable={{ onMove: task.move, onSettle: task.move }}
+        draggable={{ onMove: task.move, onSettle: settle, onTap: tap, onPick: pick }}
+        selected={task.state.selected}
         onOrientation={setOrientation}
       />
-      <SceneLegend scene={scene} answerGlyphs={answerGlyphsOnScreen(task.state.result)} />
+      <p data-shape-readout="" role="status" aria-live="polite" className="min-h-6 text-label">
+        {said}
+      </p>
+      <SceneLegend
+        scene={scene}
+        // The dashed ring of tap then tap is on the pitch until the shape is checked.
+        extraGlyphs={task.checked ? undefined : ["highlight"]}
+        answerGlyphs={answerGlyphsOnScreen(task.state.result)}
+      />
       {task.checked ? null : (
         <Button variant="primary" onClick={task.check} className="self-start">
           {CHECK_SHAPE}
