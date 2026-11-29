@@ -92,6 +92,13 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
       }),
     },
     {
+      path: "/start/placement/map",
+      // The starting-point map (07-05): read-only, derived from the stored cells on every read.
+      lazy: async () => ({
+        Component: (await import("./routes/start/PlacementMap.tsx")).default,
+      }),
+    },
+    {
       path: "/start/placement/:partId",
       // One placement part (07-05). The loader reads the placement row before the first render, and the
       // route imports the lazy virtual:tnk-start module, so no placement string reaches the shell chunk.
