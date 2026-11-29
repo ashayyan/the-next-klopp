@@ -350,7 +350,54 @@ Plans:
   3. Learner takes an app tour that explains how lessons, reviews and low-energy mode work, and sees the learning loop explained visually.
   4. Learner takes a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), ends with a provisional known / shaky / new map and no score, asks once whether any specialist PFSA course was started, and sets personal goals on a goals page.
   5. Learner explores a Role Map overview with one role card for each senior role in brief section 7.1.
-**Plans**: TBD
+**Plans**: 21 plans in 10 waves
+
+Plans:
+**Wave 1**
+- [ ] 07-01-PLAN.md — Tracer: draft golden lesson pitch-dimensions walked through ten layers (reference clause, pitch-size steppers, layers spec) (wave 1)
+- [ ] 07-02-PLAN.md — Placement items as content: 24 items in 4 parts, schema trio, rules, PFSA source, verify-content helper (wave 1)
+- [ ] 07-03-PLAN.md — Placement and goals storage rows: additive attempt kind and settings rows, export round trip, readGoals/writeGoals (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 07-04-PLAN.md — pitch-size drag in a fixed frame, zones, size glyphs, SizeStill, ADR 0016 (wave 2)
+- [ ] 07-05-PLAN.md — Take a placement part: classify, resume, feedback, read-only map, lazy virtual:tnk-start (wave 2)
+- [ ] 07-06-PLAN.md — Role cards as content: 15 roles, 8 full senior cards, schema trio, rules (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 07-07-PLAN.md — Golden lesson polish: full D-03 step plan, glossary, ConnectRow, 3-width review (wave 3)
+- [ ] 07-08-PLAN.md — Placement map overrides, retake links and the once-only PFSA card (wave 3)
+- [ ] 07-09-PLAN.md — Fresh verifier: placement items (wave 3)
+- [ ] 07-10-PLAN.md — Fresh verifier: role cards (wave 3)
+- [ ] 07-12-PLAN.md — Role Map /roles: org chart, list form, full and short cards, target role (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 07-11-PLAN.md — Fresh verifier: golden lesson (wave 4)
+- [ ] 07-14-PLAN.md — Goals page /goals: target role, why, if-then plan, PFSA answer (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 07-13-PLAN.md — Ship the golden lesson; ADR 0015 reference template; lesson playbook (wave 5)
+- [ ] 07-16-PLAN.md — Track 0 page with activities.json; shell footer on every shell page (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 07-15-PLAN.md — App tour lesson on practice copies; review: false; app-meta shippable exemption (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 07-17-PLAN.md — Lesson Loop lesson with the loop-steps diagram (wave 7)
+- [ ] 07-18-PLAN.md — Skip to the quick check; first-visit home; once-only Find your starting point (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 07-19-PLAN.md — Fresh verifier: tour and loop lessons (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 07-20-PLAN.md — Ship Track 0; home walker proofs; frozen placement and role-card ids (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 07-21-PLAN.md — Phase gate: all checks, review sweep, deferred findings, axe matrix, validation map (wave 10)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- No fetched passage is stored anywhere in the repository; the verdicts file stays under git-ignored test-results/
+- No fetched passage is stored anywhere in the repository
+
 **UI hint**: yes
 **Research flag**: needs deeper research on placement pedagogy (3-4 chunks, confidence plus correctness, no score). The golden lesson topic is chosen at plan time; the first Track 1 lesson is a good candidate.
 
