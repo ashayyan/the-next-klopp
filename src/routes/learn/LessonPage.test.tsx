@@ -47,7 +47,9 @@ describe("LessonPage", () => {
     });
     const html = await render(router);
     expect(html).toMatch(/<h1[^>]*>A goal in ten actions<\/h1>/);
-    expect(count(html, "data-lesson-step")).toBe(1);
+    // The prerender may leave the Suspense fallback (data-lesson-step="loading") next to the swapped-in
+    // screen once the shell is large (Fizz outlines the boundary past 12.8 KB), so count real screens.
+    expect(count(html, 'data-lesson-step="true"')).toBe(1);
     expect(html).toContain(`data-step-id="${lesson?.steps[0]?.id}"`);
     expect(html).toContain(">Continue to See it<");
   });

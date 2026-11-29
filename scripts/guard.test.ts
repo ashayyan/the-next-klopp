@@ -91,6 +91,20 @@ describe("guard: denied paths", () => {
   });
 });
 
+// The learner's confusion notes stay local; the source of the dev endpoint that writes them does not.
+describe("guard: feedback folder", () => {
+  it.each(["feedback/2026-12.jsonl", "sub/feedback/n.jsonl", "scripts/feedback/a.ts"])(
+    "rejects %s",
+    (p) => {
+      expect(rules(p)).toContain("denied-path");
+    },
+  );
+
+  it("allows the endpoint source scripts/lib/feedback/plugin.ts", () => {
+    expect(rules("scripts/lib/feedback/plugin.ts")).toEqual([]);
+  });
+});
+
 describe("guard: local-only datasets (ADR 0008)", () => {
   it.each([
     "data/statsbomb/v1-abc/scene-x.json",

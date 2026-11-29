@@ -8,11 +8,14 @@
 // focus moves to the new step heading and one polite region announces the screen.
 import { MDXProvider } from "@mdx-js/react";
 import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { saveFeedback } from "../../progress/feedback.ts";
+import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
 import { saveLessonProgress } from "../../progress/lessonProgress.ts";
 import { putSetting } from "../../progress/settings.ts";
 import type { LessonStage } from "../../schemas/lesson.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
+import { ConfusionButton } from "../../ui/lesson/ConfusionButton.tsx";
 import { ShellBar } from "../../ui/lesson/ShellBar.tsx";
 import { StepRail } from "../../ui/lesson/StepRail.tsx";
 import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Breadcrumb.tsx";
@@ -135,6 +138,7 @@ export function LessonFrame({
   focus: initialFocus = false,
 }: LessonFrameProps) {
   const navigate = useNavigate();
+  const route = useLocation().pathname;
   const [searchParams, setSearchParams] = useSearchParams();
   const [visualTarget, setVisualTarget] = useState<HTMLElement | null>(null);
   const [legendTarget, setLegendTarget] = useState<HTMLElement | null>(null);
@@ -299,6 +303,22 @@ export function LessonFrame({
     });
   }, [lesson.id, lesson.version, stepId, stage]);
 
+  // Where a confusion note is saved from (D-22): this screen, its interaction and the focus mode.
+  // The scene time is added by the playing scene itself. Gone again when the lesson is left.
+  const interactionId = finished ? undefined : step?.interaction?.id;
+  useEffect(() => {
+    setFeedbackContext({
+      route,
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+      stepId,
+      stage,
+      interactionId,
+      focus,
+    });
+  }, [route, lesson.id, lesson.version, stepId, stage, interactionId, focus]);
+  useEffect(() => clearLessonContext, []);
+
   if (!step || !frame) return null;
 
   const badge = devBadgeFor(lesson.status, {
@@ -365,6 +385,7 @@ export function LessonFrame({
           onWordmarkClick={inAppClick(navigate, "/")}
           className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
           wordmarkClassName={DISPLAY}
+          confusion={<ConfusionButton onSave={saveFeedback} />}
           skipLink
         />
         <main id="content" tabIndex={-1} className="mx-auto w-full max-w-360 outline-none">

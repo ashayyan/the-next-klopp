@@ -64,6 +64,8 @@ test.describe("focus mode", () => {
       await expect(locator, `${name} is shown with focus mode off`).toBeVisible();
     }
     const confusionBefore = await confusionTriggers(page).count();
+    // Not vacuous: the lesson bar carries the button (06-04), so the unchanged-count check below counts a real one.
+    expect(confusionBefore, "the lesson bar shows the confusion button").toBeGreaterThan(0);
     const ctaBefore = await page.locator('[data-step-nav] [data-variant="primary"]').count();
     await expect(focusSwitch(page)).toHaveAttribute("aria-checked", "false");
 

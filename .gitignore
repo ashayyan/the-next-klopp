@@ -39,6 +39,8 @@ public/data/skillcorner/
 
 # Local-only runtime output
 feedback/
+# ...but not the source of the dev feedback endpoint (06-04), which lives in a folder of that name
+!scripts/lib/feedback/
 public/pyodide/
 test-results/
 playwright-report/

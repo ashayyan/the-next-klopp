@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import remarkFrontmatter from "remark-frontmatter";
 import { defineConfig } from "vite";
 import { lessonsPlugin } from "./scripts/lib/content/vite-plugin.ts";
+import { feedbackPlugin } from "./scripts/lib/feedback/plugin.ts";
 
 /** The headers vercel.json sets on every path, as a `{ key: value }` map. */
 function deployHeaders(): Record<string, string> {
@@ -41,6 +42,9 @@ export default defineConfig({
     tailwindcss(),
     // virtual:tnk-lessons: the lessons and lazy MDX loaders this build includes.
     lessonsPlugin(),
+    // POST /__tnk/feedback on the dev server and `vite preview` only; never in a build (D-21).
+    // TNK_FEEDBACK_DIR moves the folder (the walker uses a temp one, so it never writes feedback/).
+    feedbackPlugin({ dir: process.env.TNK_FEEDBACK_DIR }),
   ],
   // Pre-bundle the phase 4 UI dependencies so the dev server does not re-optimise and reload the
   // page in the middle of a screenshot or review run.

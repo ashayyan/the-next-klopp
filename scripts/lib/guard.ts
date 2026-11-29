@@ -18,6 +18,8 @@ export interface Violation {
   detail?: string;
 }
 
+const FEEDBACK_SOURCE_DIR = "scripts/lib/feedback/";
+
 const DENIED_PREFIXES: readonly string[] = [
   "feedback/",
   "public/pyodide/",
@@ -121,6 +123,9 @@ export function isDeniedPath(path: string): string | null {
     return "parquet outside public/data/";
   }
   for (const prefix of DENIED_PREFIXES) {
+    // The source of the dev feedback endpoint lives in a folder named feedback (06-04); the learner's
+    // notes are only ever at the repo root.
+    if (prefix === "feedback/" && lowerPath.startsWith(FEEDBACK_SOURCE_DIR)) continue;
     if (lowerPath.startsWith(prefix) || lowerPath.includes(`/${prefix}`)) {
       return `under ${prefix}`;
     }

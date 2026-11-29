@@ -27,12 +27,15 @@ describe("gitignore contract (git check-ignore)", () => {
     expect(isIgnored(p)).toBe(true);
   });
 
-  it.each([".env.example", "public/data/pl-2024/a.parquet", ".claude/CLAUDE.md", "src/main.tsx"])(
-    "does not ignore %s",
-    (p) => {
-      expect(isIgnored(p)).toBe(false);
-    },
-  );
+  it.each([
+    ".env.example",
+    "public/data/pl-2024/a.parquet",
+    ".claude/CLAUDE.md",
+    "src/main.tsx",
+    "scripts/lib/feedback/plugin.ts",
+  ])("does not ignore %s", (p) => {
+    expect(isIgnored(p)).toBe(false);
+  });
 });
 
 describe("repo file contents", () => {
