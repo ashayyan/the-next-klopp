@@ -162,6 +162,16 @@ function wrap<Row, Key>(table: Table<Row, Key>): ProgressTable<Row, Key> {
   };
 }
 
+const databases = new WeakMap<ProgressStore, TnkDb>();
+
+/**
+ * The Dexie database behind a store, or undefined for the memory store. Only the lazy export module
+ * needs it (dexie-export-import works on a Dexie instance).
+ */
+export function dexieDbOf(store: ProgressStore): TnkDb | undefined {
+  return databases.get(store);
+}
+
 export function dexieStore(db: TnkDb): ProgressStore {
   const raw: Tables = {
     settings: wrap(db.settings),
@@ -182,6 +192,7 @@ export function dexieStore(db: TnkDb): ProgressStore {
   // (blocked) both mean the learner has to reload; Dexie closes the connection itself on versionchange.
   db.on("blocked", () => setStatus(store, "blocked"));
   db.on("versionchange", () => setStatus(store, "blocked"));
+  databases.set(store, db);
   return store;
 }
 

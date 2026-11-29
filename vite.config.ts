@@ -15,7 +15,16 @@ function deployHeaders(): Record<string, string> {
   return Object.fromEntries(all.map((h) => [h.key, h.value]));
 }
 
+/** The version in package.json, injected as __APP_VERSION__ (src/app-version.ts). */
+function appVersion(): string {
+  const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as {
+    version?: string;
+  };
+  return pkg.version ?? "0.0.0";
+}
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   plugins: [
     // MDX first (enforce pre) so lesson.mdx is JavaScript before the React transform sees it.
     // remark-frontmatter only makes a stray YAML block parse instead of render; lessons carry none.

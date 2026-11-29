@@ -4,16 +4,26 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import { buildRoutes } from "./routes.ts";
+import { ToastProvider, ToastViewport } from "./ui/Toast.tsx";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
   throw new Error("Missing #root element in index.html");
 }
+const root = rootElement;
 
-const router = createBrowserRouter(buildRoutes({ includeDev: import.meta.env.DEV }));
+async function start(): Promise<void> {
+  const router = createBrowserRouter(buildRoutes({ includeDev: import.meta.env.DEV }));
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+  // One app-wide toast provider: short, polite confirmations that go away by themselves after 4 s.
+  createRoot(root).render(
+    <StrictMode>
+      <ToastProvider timeout={4000}>
+        <RouterProvider router={router} />
+        <ToastViewport />
+      </ToastProvider>
+    </StrictMode>,
+  );
+}
+
+void start();

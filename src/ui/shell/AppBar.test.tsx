@@ -25,9 +25,12 @@ describe("AppBar", () => {
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>The Next Klopp<\/a>/);
   });
 
-  it("lists Tracks and What\u2019s new links", () => {
+  it("lists Tracks, Progress and What\u2019s new links, in that order", () => {
     const html = render(<AppBar />);
     expect(html).toMatch(/<a[^>]*href="\/tracks"[^>]*>Tracks<\/a>/);
+    expect(html).toMatch(/<a[^>]*href="\/progress"[^>]*>Progress<\/a>/);
+    expect(html.indexOf('href="/tracks"')).toBeLessThan(html.indexOf('href="/progress"'));
+    expect(html.indexOf('href="/progress"')).toBeLessThan(html.indexOf('href="/whats-new"'));
     expect(html).toMatch(/<a[^>]*href="\/whats-new"[^>]*>What\u2019s new<\/a>/);
   });
 

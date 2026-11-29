@@ -14,7 +14,7 @@ import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../theme.
 import { inAppClick } from "./Breadcrumb.tsx";
 import { SkipLink } from "./SkipLink.tsx";
 
-export type AppBarCurrent = "home" | "tracks" | "whats-new";
+export type AppBarCurrent = "home" | "tracks" | "progress" | "whats-new";
 
 export interface AppBarProps {
   /** The page the learner is on, so its nav link is marked current. */
@@ -23,6 +23,7 @@ export interface AppBarProps {
 
 const NAV: readonly { id: Exclude<AppBarCurrent, "home">; label: string; href: string }[] = [
   { id: "tracks", label: "Tracks", href: "/tracks" },
+  { id: "progress", label: "Progress", href: "/progress" },
   { id: "whats-new", label: "What\u2019s new", href: "/whats-new" },
 ];
 

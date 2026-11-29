@@ -233,3 +233,98 @@ export type AttemptRow = z.infer<typeof attemptRowSchema>;
 export type StudyDayRow = z.infer<typeof studyDayRowSchema>;
 export type NoteRow = z.infer<typeof noteRowSchema>;
 export type FeedbackRow = z.infer<typeof feedbackRowSchema>;
+
+// ---- export file, version 1 (D-04, plan 06-03) -------------------------------------------------------
+
+/** The eight tables of the file, in the order of the database. A test keeps this equal to `TABLE_NAMES`. */
+export const EXPORT_TABLES = [
+  "settings",
+  "lessonProgress",
+  "cards",
+  "reviewLogs",
+  "attempts",
+  "studyDays",
+  "notes",
+  "feedback",
+] as const;
+
+/** Newest export format this build reads; a file with a greater `exportSchemaVersion` is refused. */
+export const EXPORT_SCHEMA_VERSION = 1;
+/** Rows one table may hold in a file; more is refused (T-06-09). */
+export const MAX_ROWS_PER_TABLE = 100_000;
+
+/**
+ * dexie-export-import annotates rows that hold arrays or other typed values with `$types`. The
+ * annotation is not part of a row, so it is removed before the strict row schema looks at it.
+ */
+function stripTypes(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+  const { $types: _annotation, ...row } = value as Record<string, unknown>;
+  return row;
+}
+
+function rowsOf<S extends z.ZodType>(table: S) {
+  return z.array(z.preprocess(stripTypes, table)).max(MAX_ROWS_PER_TABLE);
+}
+
+function tableOf<N extends (typeof EXPORT_TABLES)[number], S extends z.ZodType>(name: N, rows: S) {
+  return z.strictObject({
+    tableName: z.literal(name),
+    inbound: z.literal(true),
+    rows: rowsOf(rows),
+  });
+}
+
+/**
+ * The export file. Same layout as `exportDB` of dexie-export-import (so Dexie tooling can read it)
+ * plus the top-level `meta`. Every row is checked by its table's row schema, so a file that passes
+ * can be written without a second look. schemas/progress-export.schema.json is the JSON Schema
+ * mirror; a table named twice is refused here only (JSON Schema cannot say "unique tableName").
+ */
+export const progressExportSchema = z
+  .strictObject({
+    formatName: z.literal("dexie"),
+    formatVersion: z.literal(1),
+    meta: z.strictObject({
+      format: z.literal("tnk-progress"),
+      exportSchemaVersion: z.literal(EXPORT_SCHEMA_VERSION),
+      appVersion: z.string().max(40),
+      exportedAt: instant,
+    }),
+    data: z.strictObject({
+      databaseName: z.literal("tnk"),
+      databaseVersion: z.number().int().min(1),
+      tables: z
+        .array(
+          z.strictObject({
+            name: z.enum(EXPORT_TABLES),
+            schema: z.string().max(200),
+            rowCount: z.number().int().min(0),
+          }),
+        )
+        .max(8),
+      data: z
+        .array(
+          z.discriminatedUnion("tableName", [
+            tableOf("settings", settingRowSchema),
+            tableOf("lessonProgress", lessonProgressRowSchema),
+            tableOf("cards", cardRowSchema),
+            tableOf("reviewLogs", reviewLogRowSchema),
+            tableOf("attempts", attemptRowSchema),
+            tableOf("studyDays", studyDayRowSchema),
+            tableOf("notes", noteRowSchema),
+            tableOf("feedback", feedbackRowSchema),
+          ]),
+        )
+        .max(8),
+    }),
+  })
+  .refine(
+    (file) => {
+      const names = file.data.data.map((entry) => entry.tableName);
+      return new Set(names).size === names.length;
+    },
+    { path: ["data", "data"], message: "a table appears twice" },
+  );
+
+export type ProgressExportFile = z.infer<typeof progressExportSchema>;
