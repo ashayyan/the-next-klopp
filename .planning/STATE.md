@@ -2,17 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
+current_plan: 2
 status: executing
-stopped_at: Phase 7 context gathered
-last_updated: "2026-11-29T18:56:49.790Z"
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-11-29T19:25:15.075Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: cfc6904ebf00027d635a2fd6101bbb5b5759a5b0
+state_head: 3ee7bc2aa4c7995555ab8b1fd0b92eb13cf4a7be
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 95
+  completed_plans: 96
   percent: 75
 ---
 
@@ -28,7 +29,8 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Plan: Not started
+Current Plan: 2
+Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
 
@@ -146,6 +148,7 @@ Progress: [████████░░] 75%
 | Phase 06 P15 | 35min | 3 tasks | 22 files |
 | Phase 06 P16 | 40min | 3 tasks | 17 files |
 | Phase 6 P17 | 3h 15min | 3 tasks | 18 files |
+| Phase 7 P01 | 28min | 3 tasks | 28 files |
 
 ## Accumulated Context
 
@@ -311,6 +314,8 @@ Recent decisions affecting current work:
 - [Phase 6]: 06-17: row progress shows counts only for a started lesson with review cards; the visible words are aria-hidden and the compact ring's Meter name carries them
 - [Phase 6]: 06-17: copy lint scans string, template and JSX text of shell, ui, progress, runtime and interactions source (not dev routes, tests or no-streak.ts)
 - [Phase 6]: 06-17: review:screens --click is repeatable, applies to each --states capture, and the tool ignores controls under an open popover and fixed elements off screen
+- [Phase 7]: 07-01: lesson headings carry no digits (bare-number rule reads headings); at most one source chip per step in the text column, other chips in the visual region, because the first chip's popover covers one-digit chips below it
+- [Phase 7]: 07-01: reference-unique caps the golden lesson at one; the layers spec requires at least one
 
 ### Pending Todos
 
@@ -341,6 +346,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T17:08:50.838Z
-Stopped at: Phase 7 context gathered
-Resume file: .planning/phases/07-golden-lesson-track-0/07-CONTEXT.md
+Last session: 2026-11-29T19:25:14.268Z
+Stopped at: Completed 07-01-PLAN.md
+Resume file: None

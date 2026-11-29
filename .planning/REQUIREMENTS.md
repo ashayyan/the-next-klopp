@@ -84,7 +84,7 @@
 
 ### Golden Lesson
 
-- [ ] **GOLD-01**: A tracer lesson passes through every layer (spec, MDX, data artifact, scene, interaction, citation, event, SRS card, feedback mirror, walker)
+- [x] **GOLD-01**: A tracer lesson passes through every layer (spec, MDX, data artifact, scene, interaction, citation, event, SRS card, feedback mirror, walker)
 - [ ] **GOLD-02**: One fully polished golden lesson passes all quality gates and becomes the reference template for later lessons
 
 ### Track 0 — Start Here
@@ -216,7 +216,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | PROG-04 | Phase 6 | Complete |
 | PROG-05 | Phase 6 | Complete |
 | PROG-06 | Phase 6 | Complete |
-| GOLD-01 | Phase 7 | Pending |
+| GOLD-01 | Phase 7 | Complete |
 | GOLD-02 | Phase 7 | Pending |
 | T0-01 | Phase 7 | Pending |
 | T0-02 | Phase 7 | Pending |
