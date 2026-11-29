@@ -15,51 +15,33 @@
       },
       "reportsTo": {
         "to": "board",
-        "text": "Reports to the owner, chairperson or chief executive. Some clubs place the director under the chief executive as one department head.",
-        "sources": [
-          "src-pl-sporting-directors-explained",
-          "src-jobsinfootball-sporting-director-structure"
-        ],
+        "text": "Reports to the owner, chairperson or chief executive.",
+        "sources": ["src-pl-sporting-directors-explained"],
         "stated": true
       },
       "responsibilities": [
         {
           "text": "Sets the sporting strategy for the club.",
-          "sources": ["src-jobsinfootball-sporting-director-role"],
+          "sources": ["src-pl-sporting-directors-explained"],
           "stated": true
         },
         {
           "text": "Appoints the head coach and the staff around the team.",
-          "sources": [
-            "src-jobsinfootball-sporting-director-role",
-            "src-pl-sporting-directors-explained"
-          ],
+          "sources": ["src-pl-sporting-directors-explained"],
           "stated": true
         },
         {
-          "text": "Builds the scouting, analytics and video departments.",
-          "sources": [
-            "src-jobsinfootball-sporting-director-role",
-            "src-pl-sporting-directors-explained"
-          ],
+          "text": "Works with a scouting department of scouts and an analytics team.",
+          "sources": ["src-pl-sporting-directors-explained"],
           "stated": true
         },
         {
-          "text": "Runs squad renewal and contracts.",
-          "sources": [
-            "src-jobsinfootball-sporting-director-role",
-            "src-pl-sporting-directors-explained"
-          ],
+          "text": "Leads player recruitment and negotiates with agents and other clubs.",
+          "sources": ["src-pl-sporting-directors-explained"],
           "stated": true
         }
       ],
-      "reports": [
-        "head-coach",
-        "head-of-performance-analysis",
-        "head-of-data-science",
-        "head-of-recruitment",
-        "academy-director"
-      ],
+      "reports": ["head-coach", "head-of-recruitment", "academy-director"],
       "decisions": [
         {
           "text": "Usually has the final call on recruitment.",
@@ -105,23 +87,18 @@
       },
       "responsibilities": [
         {
-          "text": "Develops the players and the team.",
-          "sources": ["src-uefa-coaching-licences"],
+          "text": "Sets the game model that guides the coaching staff.",
+          "sources": ["src-pl-assistant-manager-insights"],
           "stated": true
         },
         {
-          "text": "Sets the technical philosophy.",
-          "sources": ["src-uefa-coaching-licences"],
+          "text": "Builds the team's spirit, energy and culture.",
+          "sources": ["src-espn-head-coach-vs-manager"],
           "stated": true
         },
         {
-          "text": "Builds a high-performance culture.",
-          "sources": ["src-uefa-coaching-licences"],
-          "stated": true
-        },
-        {
-          "text": "Plans the season.",
-          "sources": ["src-uefa-coaching-licences"],
+          "text": "Oversees training and leads the session the day before a match.",
+          "sources": ["src-pl-assistant-manager-insights"],
           "stated": true
         }
       ],
@@ -129,12 +106,12 @@
       "decisions": [
         {
           "text": "Selects the team and sets the tactics.",
-          "sources": ["src-espn-head-coach-vs-manager"],
+          "sources": ["src-pl-sporting-directors-explained", "src-espn-head-coach-vs-manager"],
           "stated": true
         },
         {
-          "text": "Decides how the team trains.",
-          "sources": ["src-espn-head-coach-vs-manager"],
+          "text": "Signs off the training plan the assistant brings each morning.",
+          "sources": ["src-pl-assistant-manager-insights"],
           "stated": true
         },
         {
@@ -154,15 +131,7 @@
         "sources": ["src-brentford-head-of-analysis-2021"],
         "stated": true
       },
-      "reportsTo": {
-        "to": "sporting-director",
-        "text": "Typical: sits under the sporting director, who builds the analytics function. No ad states a line manager; the post serves the sporting director and head coaches.",
-        "sources": [
-          "src-newcastle-head-recruitment-analysis-women",
-          "src-jobsinfootball-sporting-director-role"
-        ],
-        "stated": false
-      },
+      "reportsTo": { "notStated": true },
       "responsibilities": [
         {
           "text": "Manages the people and processes of the department.",
@@ -197,33 +166,24 @@
       "purpose": {
         "text": "Advances the club's understanding through statistical modelling for match analysis, player performance, youth development and talent identification.",
         "sources": ["src-liverpool-lead-data-scientist"],
-        "stated": true
-      },
-      "reportsTo": {
-        "to": "sporting-director",
-        "text": "Typical: sits under the sporting director, who builds the analytics function. The ad states no line manager; it names work with women's, men's and academy staff and with recruitment.",
-        "sources": [
-          "src-liverpool-lead-data-scientist",
-          "src-newcastle-lead-recruitment-data-analyst",
-          "src-jobsinfootball-sporting-director-role"
-        ],
         "stated": false
       },
+      "reportsTo": { "notStated": true },
       "responsibilities": [
         {
           "text": "Builds and tests models on event and tracking data.",
           "sources": ["src-liverpool-lead-data-scientist"],
-          "stated": true
+          "stated": false
         },
         {
           "text": "Deploys and monitors the models.",
           "sources": ["src-liverpool-lead-data-scientist"],
-          "stated": true
+          "stated": false
         },
         {
           "text": "Runs self-service data platforms.",
           "sources": ["src-liverpool-lead-data-scientist"],
-          "stated": true
+          "stated": false
         }
       ],
       "reports": [],
@@ -247,10 +207,10 @@
       },
       "reportsTo": {
         "to": "sporting-director",
-        "text": "Typical: sits under the sporting director, who builds scouting. The ad states no line manager; it names work with the managing director, data science and coaches.",
+        "text": "Typical: sits under the sporting director, who is in charge of player recruitment. The ad states no line manager; it names work with the managing director, data science and coaches.",
         "sources": [
-          "src-liverpool-women-head-of-recruitment",
-          "src-jobsinfootball-sporting-director-role"
+          "src-pl-sporting-directors-explained",
+          "src-liverpool-women-head-of-recruitment"
         ],
         "stated": false
       },
@@ -280,7 +240,10 @@
       "decisions": [
         {
           "text": "Owns shortlists and recommendations; a director, manager or owner often makes the final signing call.",
-          "sources": ["src-football365-who-controls-transfers"],
+          "sources": [
+            "src-hudl-marshall-head-of-recruitment",
+            "src-football365-who-controls-transfers"
+          ],
           "stated": true
         }
       ]
@@ -297,8 +260,12 @@
       },
       "reportsTo": {
         "to": "sporting-director",
-        "text": "Typical: sits under the sporting director, who aligns academy and first team. The only ad read is a women's academy manager post and it names no line manager.",
-        "sources": ["src-pl-sporting-directors-explained", "src-newcastle-women-academy-manager"],
+        "text": "Typical: sits under the sporting director, whose remit covers the academy. The only ad read is a women's academy manager post and it names no line manager.",
+        "sources": [
+          "src-slemen-effective-sporting-director",
+          "src-pl-sporting-directors-explained",
+          "src-newcastle-women-academy-manager"
+        ],
         "stated": false
       },
       "responsibilities": [
@@ -323,7 +290,7 @@
           "stated": true
         },
         {
-          "text": "Leads safeguarding.",
+          "text": "Keeps the academy a safe place for staff and players.",
           "sources": ["src-newcastle-women-academy-manager"],
           "stated": true
         }
@@ -333,7 +300,7 @@
         {
           "text": "Player pathways and compliance with governing-body rules.",
           "sources": ["src-newcastle-women-academy-manager"],
-          "stated": true
+          "stated": false
         }
       ]
     },
@@ -349,11 +316,8 @@
       },
       "reportsTo": {
         "to": "board",
-        "text": "Typical: reports to the owners. In a chief-executive-led model the sporting director is one department head under the CEO.",
-        "sources": [
-          "src-footballbenchmark-ceo-profiles",
-          "src-jobsinfootball-sporting-director-structure"
-        ],
+        "text": "Typical: answers to the owners and turns their vision into daily work. At some clubs the sporting director reports to the CEO.",
+        "sources": ["src-footballbenchmark-ceo-profiles", "src-pl-sporting-directors-explained"],
         "stated": false
       },
       "responsibilities": [
@@ -366,8 +330,8 @@
       "reports": [],
       "decisions": [
         {
-          "text": "Budgets and the structure of the club.",
-          "sources": ["src-jobsinfootball-sporting-director-structure"],
+          "text": "At some clubs, decides on signings together with the manager and the director of football.",
+          "sources": ["src-football365-who-controls-transfers"],
           "stated": true
         }
       ]
@@ -400,17 +364,17 @@
         {
           "text": "Injury prevention and return to play.",
           "sources": ["src-liverpool-head-academy-medical-performance"],
-          "stated": true
+          "stated": false
         },
         {
           "text": "Workload management.",
           "sources": ["src-liverpool-head-academy-medical-performance"],
-          "stated": true
+          "stated": false
         },
         {
           "text": "Medical input to selection.",
           "sources": ["src-liverpool-head-academy-medical-performance"],
-          "stated": true
+          "stated": false
         }
       ]
     },
@@ -496,7 +460,7 @@
     {
       "id": "recruitment-analyst",
       "tier": "supporting",
-      "group": "recruitment-roles",
+      "group": "data-roles",
       "shortTitle": "Recruitment Analyst",
       "purpose": {
         "text": "Ranks targets with data models, builds dashboards and presents recommendations to stakeholders.",
