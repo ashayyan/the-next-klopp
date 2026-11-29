@@ -80,7 +80,7 @@ export function lastUnitOf(row: { key?: unknown; value?: unknown } | undefined):
   if (v === null || typeof v !== "object") return null;
   const kind = v.kind;
   if (kind !== "lesson-screen" && kind !== "review" && kind !== "short-session") return null;
-  if (typeof v.day !== "string" || !/^d{4}-d{2}-d{2}$/.test(v.day)) return null;
+  if (typeof v.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v.day)) return null;
   const text = (x: unknown) => (typeof x === "string" && x.length <= 80 ? x : undefined);
   const count =
     typeof v.count === "number" && Number.isInteger(v.count) && v.count >= 0 ? v.count : undefined;
