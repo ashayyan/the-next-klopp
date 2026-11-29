@@ -1,0 +1,106 @@
+{
+  "formatName": "dexie",
+  "formatVersion": 1,
+  "meta": {
+    "format": "tnk-progress",
+    "exportSchemaVersion": 1,
+    "appVersion": "profile",
+    "exportedAt": "2026-11-29T08:00:00.000Z"
+  },
+  "data": {
+    "databaseName": "tnk",
+    "databaseVersion": 1,
+    "tables": [
+      {
+        "name": "settings",
+        "schema": "key",
+        "rowCount": 1
+      },
+      {
+        "name": "lessonProgress",
+        "schema": "lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "cards",
+        "schema": "cardId,dueDay,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "reviewLogs",
+        "schema": "++id,cardId,reviewedAt",
+        "rowCount": 0
+      },
+      {
+        "name": "attempts",
+        "schema": "++id,lessonId,kind,at,*skills",
+        "rowCount": 0
+      },
+      {
+        "name": "studyDays",
+        "schema": "day",
+        "rowCount": 0
+      },
+      {
+        "name": "notes",
+        "schema": "++id,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "feedback",
+        "schema": "++id,createdAt",
+        "rowCount": 0
+      }
+    ],
+    "data": [
+      {
+        "tableName": "settings",
+        "inbound": true,
+        "rows": [
+          {
+            "key": "goals",
+            "value": {
+              "version": 1,
+              "primaryRole": "head-of-recruitment"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "lessonProgress",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "cards",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "reviewLogs",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "attempts",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "studyDays",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "notes",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "feedback",
+        "inbound": true,
+        "rows": []
+      }
+    ]
+  }
+}
