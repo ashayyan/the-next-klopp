@@ -3,8 +3,11 @@
 // rules are pure functions and the list is checked through its static HTML. Playing, scrubbing, the
 // "Show on the pitch" presses and the clock reaching the end are driven in a browser by the walker
 // through tests/oracles/scene-playback.ts.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PlaybackBar } from "../../scene/playback/PlaybackBar.tsx";
 import { createPlaybackStore, defaultMotion } from "../../scene/playback/store.ts";
 import type { Scene } from "../../scene/schema.ts";
 import { parseScene } from "../../scene/validate.ts";
@@ -183,6 +186,52 @@ describe("done", () => {
     store.getState().seek(3);
     expect(store.getState().t).toBe(3);
     expect(store.getState().playing).toBe(false);
+  });
+});
+
+describe("window", () => {
+  // The published Sane goal, 18.97 s long (the scene the lessons play).
+  const sane = mustParse(
+    JSON.parse(
+      readFileSync(join(process.cwd(), "src", "scene", "fixtures", "reconstruction.json"), "utf8"),
+    ),
+  );
+  const barText = (html: string) => text(html.replace(/<option[^>]*>[^<]*<\/option>/g, ""));
+
+  it("opens the bar on the window start and spans only the window", () => {
+    const store = createPlaybackStore(sane, { motion: "smooth", window: { from: 6, to: 18.97 } });
+    const html = renderToStaticMarkup(<PlaybackBar store={store} />);
+    expect(barText(html)).toContain("6.0 s / 19.0 s");
+    expect(html).toContain('min="6"');
+    expect(html).toContain('max="18.97"');
+  });
+
+  it("reads 0.0 s from the start of the scene without a window", () => {
+    const store = createPlaybackStore(sane, { motion: "smooth" });
+    const html = renderToStaticMarkup(<PlaybackBar store={store} />);
+    expect(barText(html)).toContain("0.0 s / 19.0 s");
+    expect(html).toContain('min="0"');
+  });
+
+  it("is done at the window end, not before, and not at the scene end", () => {
+    const store = createPlaybackStore(sane, { motion: "smooth", window: { from: 6, to: 12 } });
+    expect(reachedEnd(store.getState())).toBe(false);
+    store.getState().seek(11.9);
+    expect(reachedEnd(store.getState())).toBe(false);
+    store.getState().last();
+    expect(store.getState().t).toBe(12);
+    expect(reachedEnd(store.getState())).toBe(true);
+  });
+
+  it("is a Zod tuple of seconds with from before to", () => {
+    const ref = "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json";
+    expect(scenePlaybackProps.safeParse({ scene: ref, window: [6, 18.97] }).success).toBe(true);
+    expect(scenePlaybackProps.safeParse({ scene: ref }).success).toBe(true);
+    for (const bad of [[6, 6], [12, 6], [-1, 6], [6], [6, 7, 8], ["6", 9], [0, Number.NaN]]) {
+      expect(scenePlaybackProps.safeParse({ scene: ref, window: bad }).success, String(bad)).toBe(
+        false,
+      );
+    }
   });
 });
 
