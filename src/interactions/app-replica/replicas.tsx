@@ -236,7 +236,12 @@ export function RecapReplica({ callouts = true }: { callouts?: boolean }) {
   return (
     <PracticeFrame frame="recap" callouts={callouts}>
       <Still>
-        <RecapCard recap={DEMO_RECAP} headingRef={null} headingClassName={RECAP_HEADING}>
+        <RecapCard
+          recap={DEMO_RECAP}
+          headingRef={null}
+          headingClassName={RECAP_HEADING}
+          headingAs="p"
+        >
           <div className="mt-6 flex flex-col gap-2">
             <Button variant="quiet" className={WIDE}>
               {DEMO_RECAP.primary.label}

@@ -149,6 +149,12 @@ describe("short-session and recap copies", () => {
     expect(html).toContain("Start with 3 review cards");
     expect(html).not.toMatch(/\d+ days?/);
   });
+
+  it("keeps the lesson page to one h1: the copy shows its heading as a plain line", () => {
+    const html = renderToStaticMarkup(<RecapReplica />);
+    expect(html).not.toContain("<h1");
+    expect(html).toContain("Welcome back");
+  });
 });
 
 describe("app bar copy and the practice popover", () => {
