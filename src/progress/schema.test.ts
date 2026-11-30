@@ -405,4 +405,13 @@ describe("lastUnit", () => {
     const value = { kind: "placement", day: "2026-12-01" };
     expect(settingRowSchema.safeParse({ key: "lastUnit", value }).success).toBe(true);
   });
+
+  it("accepts a watch-gym and a chapter-end unit, and still refuses an unknown kind (08-05)", () => {
+    for (const kind of ["watch-gym", "chapter-end"]) {
+      const value = { kind, day: "2026-12-01" };
+      expect(settingRowSchema.safeParse({ key: "lastUnit", value }).success, kind).toBe(true);
+    }
+    const bad = { kind: "streak", day: "2026-12-01" };
+    expect(settingRowSchema.safeParse({ key: "lastUnit", value: bad }).success).toBe(false);
+  });
 });

@@ -19,6 +19,48 @@ describe("lastUnitOf", () => {
   });
 });
 
+describe("lastUnitOf with the 08-05 kinds", () => {
+  it("reads watch-gym and chapter-end units like any other", () => {
+    for (const kind of ["watch-gym", "chapter-end"]) {
+      const row = { key: "lastUnit", value: { kind, day: "2026-11-29" } };
+      expect(lastUnitOf(row)).toMatchObject({ kind, day: "2026-11-29" });
+    }
+    expect(
+      lastUnitOf({ key: "lastUnit", value: { kind: "streak", day: "2026-11-29" } }),
+    ).toBeNull();
+  });
+
+  it("the next action and the recap are the same as with a lesson-screen unit", async () => {
+    const results = [];
+    for (const kind of ["lesson-screen", "watch-gym", "chapter-end"] as const) {
+      setNowForWalker(new Date("2026-11-29T09:00:00Z"));
+      const store = await testStore();
+      await store.transaction((tx) => recordStudyUnit(kind, 30_000, tx));
+      setNowForWalker(new Date("2026-11-30T09:00:00Z"));
+      const snap = await homeSnapshot({ store, available: [] });
+      expect(snap.lastUnit?.kind).toBe(kind);
+      const input = {
+        today: snap.today,
+        lastStudyDay: snap.lastStudyDay,
+        lastUnit: snap.lastUnit,
+        lessons: [],
+        order: [],
+        progress: snap.progress,
+        due: snap.due,
+        headingOf: () => undefined,
+      };
+      results.push({
+        due: snap.due,
+        session: snap.session,
+        placementStarted: snap.placementStarted,
+        recap: recap(input),
+      });
+    }
+    expect(results[1]).toEqual(results[0]);
+    expect(results[2]).toEqual(results[0]);
+  });
+});
+
 describe("homeSnapshot lastUnit", () => {
   it("returns the unit recordStudyUnit wrote and feeds the recap cue", async () => {
     setNowForWalker(new Date("2026-11-29T09:00:00Z"));

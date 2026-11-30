@@ -52,7 +52,14 @@ export const queueValueSchema = z.strictObject({
   answered: z.array(cardId).max(30),
 });
 const lastUnitValue = z.strictObject({
-  kind: z.enum(["lesson-screen", "review", "short-session", "placement"]),
+  kind: z.enum([
+    "lesson-screen",
+    "review",
+    "short-session",
+    "placement",
+    "watch-gym",
+    "chapter-end",
+  ]),
   day,
   lessonId: id.optional(),
   stepId: id.optional(),

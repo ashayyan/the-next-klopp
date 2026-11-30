@@ -103,6 +103,8 @@ function cueOf<L extends HomeLesson>(input: RecapInput<L>): string | null {
         : `Last time: you finished “${lesson.title}”.`;
     }
   }
+  // A Watch Gym clip or a chapter wrap-up (08-05) names no lesson screen, so the cue reads from the
+  // saved places like an unreadable unit; the next action is unchanged by either kind.
   // No usable unit (an older export, or a lesson this build no longer has): read it from the saved places.
   const unfinished = latestUnfinished(lessons, progress);
   if (unfinished) return screenCue(unfinished.lesson, unfinished.row, headingOf);

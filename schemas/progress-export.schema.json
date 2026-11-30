@@ -454,7 +454,14 @@
               "required": ["kind", "day"],
               "properties": {
                 "kind": {
-                  "enum": ["lesson-screen", "review", "short-session", "placement"]
+                  "enum": [
+                    "lesson-screen",
+                    "review",
+                    "short-session",
+                    "placement",
+                    "watch-gym",
+                    "chapter-end"
+                  ]
                 },
                 "day": {
                   "$ref": "common.schema.json#/$defs/isoDate"

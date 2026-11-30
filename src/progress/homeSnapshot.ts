@@ -30,7 +30,7 @@ import { countStudyDays, type StudyDayCounts } from "./studyDays.ts";
 
 /** The latest study unit (`lastUnit` setting): which kind, which day and where. */
 export interface LastUnit {
-  kind: "lesson-screen" | "review" | "short-session";
+  kind: "lesson-screen" | "review" | "short-session" | "watch-gym" | "chapter-end";
   day: string;
   lessonId?: string | undefined;
   stepId?: string | undefined;
@@ -86,7 +86,15 @@ export function lastUnitOf(row: { key?: unknown; value?: unknown } | undefined):
   const v = row.value as Record<string, unknown> | null;
   if (v === null || typeof v !== "object") return null;
   const kind = v.kind;
-  if (kind !== "lesson-screen" && kind !== "review" && kind !== "short-session") return null;
+  if (
+    kind !== "lesson-screen" &&
+    kind !== "review" &&
+    kind !== "short-session" &&
+    kind !== "watch-gym" &&
+    kind !== "chapter-end"
+  ) {
+    return null;
+  }
   if (typeof v.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v.day)) return null;
   const text = (x: unknown) => (typeof x === "string" && x.length <= 80 ? x : undefined);
   const count =
