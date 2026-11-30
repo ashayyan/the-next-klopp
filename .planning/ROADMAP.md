@@ -415,7 +415,7 @@ Plans:
   3. Learner watches a 10-30 second clip (an open-data reconstruction or their own local file), sees one question, answers it on a schematic pitch panel beside the clip, and sees the answer revealed; a single clip also runs as a one-tap low-energy session; a fixture mission for Levels 2-5 validates against the Watch Gym data model with no schema change.
   4. Chapters 1 and 2 each end with a Watch Gym mission, a small write/speak task and a "what would a scout look for here?" prompt.
   5. The `wyscout-moments` recipe is tested in CI and the learner data checkpoint is raised, so new clips can follow in 8.1.
-**Plans:** 7/32 plans executed
+**Plans:** 8/32 plans executed
 
 Plans:
 **Wave 1**
@@ -428,7 +428,7 @@ Plans:
 - [x] 08-07-PLAN.md — Watch Gym data model: schema, Level 1 rules and fixtures, attempt mapping (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 08-08-PLAN.md — Watch Gym player tracer: mission route, clip window, tap-point panel, reveal, attempt (wave 2)
+- [x] 08-08-PLAN.md — Watch Gym player tracer: mission route, clip window, tap-point panel, reveal, attempt (wave 2)
 - [ ] 08-09-PLAN.md — `pitch-explorer` interaction (T1-02) (wave 2)
 - [ ] 08-32-PLAN.md — WG-04 proof: Levels 2-5 fixtures and `nextClip`, split from 08-07 (wave 2)
 
@@ -518,6 +518,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 8.1 -> 
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
 | 6. Learner Experience & Progress | 17/17 | Complete    | 2026-11-29 |
 | 7. Golden Lesson & Track 0 | 21/21 | Complete    | 2026-11-30 |
-| 8. Track 1 & Watch Gym Level 1 | 7/32 | In Progress | - |
+| 8. Track 1 & Watch Gym Level 1 | 8/32 | In Progress | - |
 | 8.1. Offside & Chapters 3-4 | 0/TBD | Not started | - |
 | 8.2. Board, timeline, Chapters 5-6 & close-out | 0/TBD | Not started | - |
