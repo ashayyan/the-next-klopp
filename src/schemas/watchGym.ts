@@ -23,8 +23,7 @@ function unique<T extends z.ZodType>(item: T) {
   });
 }
 
-/** The id the "Your own clip" practice page uses in attempts; no mission may take it. */
-export const OWN_CLIP_ID = "own-clip";
+export { OWN_CLIP_ID } from "../watch-gym/ids.ts";
 
 export const MISSION_FORMATS = ["clip", "sequence", "condensed", "half", "full"] as const;
 export const ANSWER_KINDS = ["tap-point", "pick-player", "pick-zone", "choice"] as const;

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "fx-wg-tap",
+  "level": 1,
+  "format": "clip",
+  "title": "Where does Sané shoot from?",
+  "concepts": ["one-question-clips"],
+  "status": "draft",
+  "author": "gsd-executor/phase-08-fixture",
+  "media": {
+    "reconstruction": {
+      "dataset": "wyscout",
+      "version": "v1-809b8aff1fda",
+      "scene": "wyscout-2499754-sane-goal",
+      "window": [8.5, 18.97]
+    }
+  },
+  "fallback": {
+    "dataset": "wyscout",
+    "version": "v1-809b8aff1fda",
+    "scene": "wyscout-2499754-sane-goal",
+    "window": [8.5, 18.97]
+  },
+  "dataset": "wyscout",
+  "league": "Premier League",
+  "mission": ["Watch the ball reach Sané.", "Notice who passes to him."],
+  "questions": [
+    {
+      "id": "shot-spot",
+      "prompt": "Where is Sané when he takes the shot?",
+      "askAt": "before",
+      "answer": { "kind": "tap-point", "x": 99.5, "y": 24.84, "tolerance": 4 },
+      "revealText": "Sané shoots from the corner of the six-yard box, about 5.5 m from the goal line, right after Mendy’s pass. The key allows 4 m either way.",
+      "sources": ["src-wyscout-public-dataset"]
+    }
+  ],
+  "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+}
