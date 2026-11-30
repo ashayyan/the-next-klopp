@@ -1,6 +1,8 @@
 // The shell app bar (05-UI-SPEC "App bar"): skip link, wordmark, from 768 px the nav links, the
 // "I'm confused here" button and the Theme menu; below it the wordmark, the icon-only confusion button
-// and one "Menu" button. The button saves a note from every shell page (06-04, LRN-06). 56 px tall on
+// and one "Menu" button. From 768 px to 1023 px the confusion button stays icon-only (its name is the
+// same) so the wordmark and the four links never overlap (08-23). The button saves a note from every
+// shell page (06-04, LRN-06). 56 px tall on
 // the page ground, no border and no shadow. The current page's link is marked with
 // `aria-current="page"`, weight 600 and a 2 px ink underline, never the accent. The skip link is a
 // plain `#content` anchor: the browser moves focus to the pages’ `main#content` (`tabIndex={-1}`).
@@ -92,7 +94,7 @@ export function AppBar({ current }: AppBarProps) {
               ))}
             </ul>
           </nav>
-          <ConfusionButton onSave={saveFeedbackLazy} />
+          <ConfusionButton onSave={saveFeedbackLazy} labelFrom="lg" />
           <nav aria-label="Main" className="inline-flex items-center md:hidden">
             <RadioMenu
               label="Menu"

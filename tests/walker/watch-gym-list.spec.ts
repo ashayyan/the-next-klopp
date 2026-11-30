@@ -158,6 +158,33 @@ test.describe("Watch Gym list", () => {
     expect(overflow, "no sideways scroll at 320 px").toBeLessThanOrEqual(0);
   });
 
+  test("nav: at 768 px the wordmark, the four links, the confusion button and Theme do not overlap and keep 8 px apart (08-23)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 768, height: 800 });
+    await openList(page);
+    const bar = await page.locator("[data-app-bar] a, [data-app-bar] button").evaluateAll((els) =>
+      els
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 0 && r.height > 0)
+        .map(({ r }) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }))
+        .sort((a, b) => a.left - b.left),
+    );
+    // The wordmark, Tracks, Watch Gym, Progress, What’s new, the confusion button and Theme.
+    expect(bar.length).toBeGreaterThanOrEqual(7);
+    for (let i = 1; i < bar.length; i += 1) {
+      const a = bar[i - 1];
+      const b = bar[i];
+      if (!a || !b || b.top >= a.bottom || a.top >= b.bottom) continue;
+      expect(b.left - a.right, `gap between bar targets ${i - 1} and ${i}`).toBeGreaterThanOrEqual(
+        8,
+      );
+    }
+    expect(bar[bar.length - 1]?.right ?? 0).toBeLessThanOrEqual(768);
+    // The words are still the button's name when only the icon shows.
+    await expect(page.getByRole("button", { name: "I'm confused here" })).toBeVisible();
+  });
+
   test("list: heading, body line, one primary and the rows in curriculum order, with no score", async ({
     page,
   }) => {

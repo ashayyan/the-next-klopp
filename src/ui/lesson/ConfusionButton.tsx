@@ -29,6 +29,11 @@ export interface ConfusionButtonProps {
   onOpenChange?: (open: boolean) => void;
   /** The popover opens below the trigger and never flips (the app tour holds room for it). */
   stayBelow?: boolean;
+  /**
+   * Where the words join the icon: from 768 px (`md`, the default) or from 1024 px (`lg`). The app
+   * bar asks for `lg` because its four nav links and the wordmark fill the bar at 768 px (08-23).
+   */
+  labelFrom?: "md" | "lg";
 }
 
 /** Longest note, in characters; the schema and the server hold the same limit. */
@@ -60,6 +65,7 @@ function ConfusionView({
   helperText,
   onOpenChange,
   stayBelow,
+  labelFrom = "md",
 }: ViewProps) {
   const fieldId = useId();
   const helperId = useId();
@@ -123,10 +129,12 @@ function ConfusionView({
           type="button"
           aria-label="I'm confused here"
           data-state={state}
-          className={`${CONTROL_BASE} min-w-11 rounded-md border border-control-border bg-transparent text-ink hov:bg-surface-panel data-popup-open:bg-surface-panel md:px-3`}
+          className={`${CONTROL_BASE} min-w-11 rounded-md border border-control-border bg-transparent text-ink hov:bg-surface-panel data-popup-open:bg-surface-panel ${labelFrom === "lg" ? "lg:px-3" : "md:px-3"}`}
         >
           <QuestionIcon />
-          <span className="max-md:sr-only">I'm confused here</span>
+          <span className={labelFrom === "lg" ? "max-lg:sr-only" : "max-md:sr-only"}>
+            I'm confused here
+          </span>
         </button>
       }
     >

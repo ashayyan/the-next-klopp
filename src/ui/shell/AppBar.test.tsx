@@ -62,7 +62,7 @@ describe("AppBar", () => {
     expect(confusion).toBeLessThan(at('aria-label="Theme"'));
   });
 
-  it("shows the confusion button once as a 44 px target with the words only in the name below 768 px", () => {
+  it("shows the confusion button once as a 44 px target with the words only in the name below 1024 px (08-23)", () => {
     const html = render(<AppBar />);
     const trigger = /<button[^>]*aria-label="I&#x27;m confused here"[^>]*>[\s\S]*?<\/button>/.exec(
       html,
@@ -70,7 +70,9 @@ describe("AppBar", () => {
     expect(html.split(CONFUSION_LABEL)).toHaveLength(2);
     expect(trigger?.[0]).toContain("min-h-11");
     expect(trigger?.[0]).toContain("min-w-11");
-    expect(trigger?.[0]).toMatch(/<span class="max-md:sr-only">I&#x27;m confused here<\/span>/);
+    // 08-23: at 768 px the four links and the wordmark fill the bar, so the words join the icon from 1024 px.
+    expect(trigger?.[0]).toMatch(/<span class="max-lg:sr-only">I&#x27;m confused here<\/span>/);
+    expect(trigger?.[0]).toContain("lg:px-3");
   });
 
   it("puts the confusion button before Menu below 768 px", () => {
