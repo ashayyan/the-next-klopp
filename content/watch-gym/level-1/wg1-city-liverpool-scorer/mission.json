@@ -31,7 +31,7 @@
       "prompt": "Who takes the shot at the end of this move?",
       "askAt": "before",
       "answer": { "kind": "pick-player", "entity": "sane", "at": 18.37 },
-      "revealText": "Sané takes the shot, about 2.4 seconds after Mendy’s pass reaches him. The data marks this shot as a goal.",
+      "revealText": "Sané takes the shot about 2.4 seconds after Mendy’s cross. The data marks this shot as a goal.",
       "sources": ["src-wyscout-public-dataset", "src-nature-pappalardo-wyscout-events"]
     }
   ],
