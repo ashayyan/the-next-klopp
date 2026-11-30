@@ -6,8 +6,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadMissions, loadSharedInputs, parseMission } from "../context.ts";
-import { formatIssue, RULES, runRules } from "./index.ts";
+import type { Mission } from "../../../../src/schemas/watchGym.ts";
+import { missionClaims } from "../contentClaims.ts";
+import { contentFileSha256 } from "../contentHash.ts";
+import { loadLesson, loadMissions, loadSharedInputs, parseMission } from "../context.ts";
+import { resolveSource } from "./claims.ts";
+import { formatIssue, type LessonInput, RULES, runRules } from "./index.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 const shared = loadSharedInputs(ROOT);
@@ -376,5 +380,247 @@ describe("watch-gym rule", () => {
     expect(lines("{ not json")).toEqual([
       `${FILE}:1 watch-gym: ${FILE} does not match schemas/watch-gym.schema.json: it is not valid JSON. Fix the file, then validate again.`,
     ]);
+  });
+});
+
+// The trust path of a mission (08-15, D-26, ADR 0017): a shippable or shipped mission needs a current
+// record from a verifier who is not the author, on Opus, covering every claim, all supported.
+describe("watch-gym-verified rule", () => {
+  const VERIFIED = RULES.filter((r) => r.id === "watch-gym-verified");
+  const REAL = "content/watch-gym/level-1/wg1-city-liverpool-shot-spot/mission.json";
+  const RECORD = "content/watch-gym/level-1/wg1-city-liverpool-shot-spot/verification.json";
+  const real: Doc = JSON.parse(readFileSync(join(ROOT, REAL), "utf8"));
+  const TAIL_V = "A separate verifier must record it first.";
+
+  const statusOf = (status: string): Doc => ({ ...structuredClone(real), status });
+
+  /** A record that passes: one supported claim per claim of the mission, as the verifier helper writes it. */
+  function goodRecord(doc: Doc, change: (r: Doc) => void = () => {}): Doc {
+    const mission = doc as Mission;
+    const record: Doc = {
+      file: REAL,
+      contentSha256: contentFileSha256("watch-gym", mission),
+      author: mission.author,
+      verifier: "gsd-verifier/08-21",
+      verifierModel: "claude-opus-5-5",
+      verifiedAt: "2026-11-29T12:00:00Z",
+      claims: missionClaims(mission).map((c) => ({
+        claimId: c.claimId,
+        sourceId: c.sourceIds[0],
+        url: resolveSource(c.sourceIds[0] as string, shared)?.url,
+        read: "automated-fetch",
+        fetchedAt: "2026-11-29T10:00:00Z",
+        excerptSha256: "a".repeat(64),
+        excerpt: "A short note of our own.",
+        verdict: "supported",
+      })),
+    };
+    change(record);
+    return record;
+  }
+
+  function run(doc: Doc, record: Doc | null): string[] {
+    const text = JSON.stringify(doc, null, 2);
+    const input = parseMission(
+      REAL,
+      text,
+      false,
+      record === null ? null : { file: RECORD, text: JSON.stringify(record, null, 2) },
+    );
+    return runRules({ ...shared, lessons: [], missions: [input] }, VERIFIED).map(formatIssue);
+  }
+
+  it("prints nothing for a draft mission, with or without a record", () => {
+    expect(run(statusOf("draft"), null)).toEqual([]);
+    expect(run(statusOf("review"), null)).toEqual([]);
+  });
+
+  it("prints nothing for the real tree", () => {
+    expect(runRules({ ...shared, lessons: [] }, VERIFIED)).toEqual([]);
+  });
+
+  it("names a shippable and a shipped mission that has no record, in the UI-SPEC wording", () => {
+    const doc = statusOf("shippable");
+    const at = JSON.stringify(doc, null, 2)
+      .split("\n")
+      .findIndex((l) => l.includes('"status"'));
+    expect(run(doc, null)).toEqual([
+      `${REAL}:${at + 1} watch-gym-verified: Mission “wg1-city-liverpool-shot-spot” is shippable but has no current verification record. ${TAIL_V}`,
+    ]);
+    expect(run(statusOf("shipped"), null)[0]).toContain(
+      "Mission “wg1-city-liverpool-shot-spot” is shipped but has no current verification record.",
+    );
+  });
+
+  it("lets a current record by another verifier on Opus through, and a status flip keeps it current", () => {
+    const record = goodRecord(statusOf("shippable"));
+    expect(run(statusOf("shippable"), record)).toEqual([]);
+    expect(run(statusOf("shipped"), record)).toEqual([]);
+  });
+
+  it("reports a record that is not valid, once", () => {
+    const out = run(statusOf("shippable"), { file: REAL });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toContain("its verification.json is not a valid record");
+  });
+
+  it("stales the record when the mission changes after it was verified, whichever field", () => {
+    const record = goodRecord(statusOf("shippable"));
+    for (const change of [
+      (d: Doc) => {
+        d.questions[0].revealText = "Another reveal.";
+      },
+      (d: Doc) => {
+        d.questions[0].answer.x = 98;
+      },
+      (d: Doc) => {
+        d.mission[0] = "Watch something else.";
+      },
+    ]) {
+      const doc = statusOf("shippable");
+      change(doc);
+      const out = run(doc, record);
+      expect(out.some((l) => l.includes("changed after it was verified"))).toBe(true);
+    }
+  });
+
+  it("names a verifier who is the author or shares the author's role", () => {
+    for (const verifier of [real.author, "gsd-executor/08-21"]) {
+      const record = goodRecord(statusOf("shippable"), (r) => {
+        r.verifier = verifier;
+      });
+      const out = run(statusOf("shippable"), record);
+      expect(out).toHaveLength(1);
+      expect(out[0]).toContain("was verified by its own author");
+      expect(out[0]).toContain(RECORD);
+    }
+  });
+
+  it("names a verifier model that is not Opus", () => {
+    const record = goodRecord(statusOf("shippable"), (r) => {
+      r.verifierModel = "claude-sonnet-5-5";
+    });
+    const out = run(statusOf("shippable"), record);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toContain("was not verified by Opus");
+  });
+
+  it("names a record that is for another file", () => {
+    const other = "content/watch-gym/level-1/wg1-city-liverpool-flank/mission.json";
+    const record = goodRecord(statusOf("shippable"), (r) => {
+      r.file = other;
+    });
+    expect(run(statusOf("shippable"), record).join("\n")).toContain(
+      `its verification.json is for “${other}”`,
+    );
+  });
+
+  it("names an unverified claim, a stale claim, an unsupported claim and a claim nobody read", () => {
+    const dropped = goodRecord(statusOf("shippable"), (r) => {
+      r.claims = r.claims.filter((c: Doc) => c.claimId !== "shot-spot/reveal");
+    });
+    expect(run(statusOf("shippable"), dropped).join("\n")).toContain(
+      "has an unverified claim “shot-spot/reveal”",
+    );
+    const extra = goodRecord(statusOf("shippable"), (r) => {
+      r.claims.push({ ...r.claims[0], claimId: "shot-spot/old-claim" });
+    });
+    expect(run(statusOf("shippable"), extra).join("\n")).toContain(
+      "has a stale claim “shot-spot/old-claim” in verification.json",
+    );
+    const unsupported = goodRecord(statusOf("shippable"), (r) => {
+      r.claims[3].verdict = "unsupported";
+    });
+    expect(run(statusOf("shippable"), unsupported).join("\n")).toContain(
+      "has an unsupported claim “shot-spot/question”",
+    );
+    const notRead = goodRecord(statusOf("shippable"), (r) => {
+      const c = r.claims[1];
+      r.claims[1] = {
+        claimId: c.claimId,
+        sourceId: c.sourceId,
+        url: c.url,
+        read: "not-read",
+        verdict: "unsupported",
+      };
+    });
+    expect(run(statusOf("shippable"), notRead).join("\n")).toContain(
+      "a claim “watch-items/1” that no verifier has read",
+    );
+  });
+
+  it("names a claim recorded against a source the mission does not cite", () => {
+    const record = goodRecord(statusOf("shippable"), (r) => {
+      r.claims[3].sourceId = "src-ifab-laws-2026-27";
+      r.claims[3].url = resolveSource("src-ifab-laws-2026-27", shared)?.url;
+    });
+    expect(run(statusOf("shippable"), record).join("\n")).toContain(
+      "records source “src-ifab-laws-2026-27” for “shot-spot/question”",
+    );
+  });
+});
+
+// A lesson step that plays a mission must name one that exists at Level 1, and a shipped lesson one that
+// is shipped, so no learner opens a clip the build left out (08-15).
+describe("watch-gym-clip rule", () => {
+  const CLIP = RULES.filter((r) => r.id === "watch-gym-clip");
+  const fx = loadLesson(ROOT, "content/_fixtures/fx-pitch-tools", true);
+
+  function lessonNaming(missionId: string, status: string): LessonInput {
+    const spec = structuredClone(fx.spec);
+    if (spec === null) throw new Error("fixture lesson has no spec");
+    spec.status = status as typeof spec.status;
+    const step = spec.steps.find((s) => s.interaction?.id === "watch-gym-clip");
+    if (step?.interaction === undefined) throw new Error("fixture lesson has no clip step");
+    step.interaction.props = { missionId };
+    return { ...fx, spec, specText: JSON.stringify(spec, null, 2) };
+  }
+
+  const mission = (id: string, status: string, level = 1): Doc => {
+    const d = structuredClone(read("fx-wg-tap"));
+    d.id = id;
+    d.status = status;
+    d.level = level;
+    return d;
+  };
+  const inputs = (...docs: Doc[]) =>
+    docs.map((d) =>
+      parseMission(
+        `content/watch-gym/level-${d.level}/${d.id}/mission.json`,
+        JSON.stringify(d),
+        false,
+      ),
+    );
+
+  function lines(lesson: LessonInput, ...docs: Doc[]): string[] {
+    return runRules({ ...shared, lessons: [lesson], missions: inputs(...docs) }, CLIP).map(
+      formatIssue,
+    );
+  }
+
+  it("prints nothing for the real tree and for a lesson naming a mission that exists", () => {
+    expect(runRules({ ...shared, lessons: [fx] }, CLIP)).toEqual([]);
+    expect(lines(lessonNaming("m-one", "draft"), mission("m-one", "draft"))).toEqual([]);
+    expect(lines(lessonNaming("m-one", "shippable"), mission("m-one", "draft"))).toEqual([]);
+  });
+
+  it("names a mission that does not exist, and one that is not Level 1", () => {
+    const out = lines(lessonNaming("m-missing", "draft"), mission("m-one", "draft"));
+    expect(out).toHaveLength(1);
+    expect(out[0]).toContain(
+      "Step “do-watch-a-clip” plays mission “m-missing”, which is not a Level 1 mission.",
+    );
+    const level3 = lines(lessonNaming("m-three", "draft"), mission("m-three", "draft", 3));
+    expect(level3).toHaveLength(1);
+    expect(level3[0]).toContain("which is not a Level 1 mission");
+  });
+
+  it("names a shipped lesson that plays a mission that is not shipped, and passes a shipped one", () => {
+    const out = lines(lessonNaming("m-one", "shipped"), mission("m-one", "shippable"));
+    expect(out).toHaveLength(1);
+    expect(out[0]).toContain(
+      "Lesson “fx-pitch-tools” is shipped but its step “do-watch-a-clip” plays mission “m-one”, which is shippable.",
+    );
+    expect(lines(lessonNaming("m-one", "shipped"), mission("m-one", "shipped"))).toEqual([]);
   });
 });
