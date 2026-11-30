@@ -133,6 +133,28 @@ describe("buildLock placement and role cards (D-25)", () => {
     expect(readFileSync(join(root, "content", "frozen.lock.json"), "utf8")).toBe(frozen);
   });
 
+  it("freezes the course ids of a shipped PFSA list only, and keeps them as a draft (ADR 0020)", () => {
+    const list = (status: string) => ({
+      status,
+      courses: [{ id: "level-2-talent-identification" }, { id: "level-2-data-analysis" }],
+    });
+    const root = tree();
+    put(root, "content/pfsa/pfsa.json", list("draft"));
+    expect("pfsa" in buildLock(root)).toBe(false);
+    put(root, "content/pfsa/pfsa.json", list("shipped"));
+    expect(buildLock(root).pfsa).toEqual([
+      "level-2-talent-identification",
+      "level-2-data-analysis",
+    ]);
+    expect(main(["--root", root])).toBe(0);
+    put(root, "content/pfsa/pfsa.json", list("draft"));
+    expect(buildLock(root).pfsa).toEqual([
+      "level-2-talent-identification",
+      "level-2-data-analysis",
+    ]);
+    expect(main(["--root", root, "--check"])).toBe(0);
+  });
+
   it("gives the same text on a second run and --check agrees", () => {
     const root = tree();
     put(root, "content/placement/placement.json", placement("shipped"));

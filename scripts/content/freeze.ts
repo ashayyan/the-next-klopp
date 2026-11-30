@@ -2,9 +2,9 @@
 //   node scripts/content/freeze.ts [--root <dir>] [--check]
 // Writes content/frozen.lock.json: for every `shipped` lesson under content/tracks, its lesson id,
 // step ids, quiz item ids and data refs (dataset version included). When the placement file
-// (content/placement/placement.json) or the role cards file
-// (content/roles/role-cards.json) is shipped, its part and item ids or its role card ids are
-// frozen too (D-25); a draft file adds nothing, unless the lock already froze it: a shipped file that
+// (content/placement/placement.json), the role cards file (content/roles/role-cards.json) or the
+// PFSA course list (content/pfsa/pfsa.json, ADR 0020) is shipped, its part and item ids, its role
+// card ids or its course ids are frozen too (D-25); a draft file adds nothing, unless the lock already froze it: a shipped file that
 // goes back to draft keeps its ids frozen (docs/decisions/0018). Fixtures (content/_fixtures) are
 // never frozen.
 // `--check` exits 1 when the committed lock differs from a fresh one.
@@ -16,8 +16,10 @@ import { fileURLToPath } from "node:url";
 import {
   type FrozenLock,
   LOCK_PATH,
+  PFSA_PATH,
   PLACEMENT_PATH,
   parseLock,
+  pfsaLite,
   placementLite,
   ROLE_CARDS_PATH,
   roleCardsLite,
@@ -92,6 +94,10 @@ export function buildLock(root: string): FrozenLock {
   const cards = roleCardsLite(readContentJson(root, ROLE_CARDS_PATH));
   if (cards !== null && (cards.status === "shipped" || before?.roleCards !== undefined)) {
     lock.roleCards = cards.ids;
+  }
+  const pfsa = pfsaLite(readContentJson(root, PFSA_PATH));
+  if (pfsa !== null && (pfsa.status === "shipped" || before?.pfsa !== undefined)) {
+    lock.pfsa = pfsa.ids;
   }
   return lock;
 }
