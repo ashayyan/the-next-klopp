@@ -1022,6 +1022,253 @@
       ]
     },
     {
+      "id": "one-question-clips",
+      "title": "One question per clip",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t04-watch-gym/part-a/one-question-clips",
+      "route": "/learn/one-question-clips",
+      "template": "concept",
+      "track": "t04-watch-gym",
+      "chapter": "part-a",
+      "durationMin": 6,
+      "steps": [
+        {
+          "id": "hook-ask-first",
+          "screen": "hook-ask-first",
+          "stage": "hook",
+          "heading": "Why ask before you watch?",
+          "line": 1,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-question-first",
+          "screen": "see-question-first",
+          "stage": "see",
+          "heading": "The question comes first",
+          "line": 11,
+          "words": 47,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-answer-on-pitch",
+          "screen": "see-answer-on-pitch",
+          "stage": "see",
+          "heading": "You answer on the pitch",
+          "line": 19,
+          "words": 46,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-event-data",
+          "screen": "see-event-data",
+          "stage": "see",
+          "heading": "Clips are drawn from data",
+          "line": 27,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-short-first",
+          "screen": "see-short-first",
+          "stage": "see",
+          "heading": "Short sessions come first",
+          "line": 37,
+          "words": 47,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-tap-centre-mark",
+          "screen": "touch-tap-centre-mark",
+          "stage": "touch",
+          "heading": "Tap the pitch",
+          "line": 49,
+          "words": 21,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-centre-mark"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-whose-side",
+          "screen": "predict-whose-side",
+          "stage": "predict",
+          "heading": "Whose side do positions follow?",
+          "line": 57,
+          "words": 15,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Whose side of the pitch do positions in the data follow?",
+              "options": [
+                {
+                  "id": "home",
+                  "label": "The home team’s side"
+                },
+                {
+                  "id": "attacking",
+                  "label": "The attacking team’s side"
+                },
+                {
+                  "id": "camera",
+                  "label": "The side nearest the camera"
+                }
+              ],
+              "answer": "attacking",
+              "revealText": "Positions follow the attacking team’s side of the pitch, so a clip counts left and right from the team that has the ball."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-whose-side",
+          "screen": "reveal-whose-side",
+          "stage": "reveal",
+          "heading": "Positions follow the attacking team",
+          "line": 65,
+          "words": 26,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-whose-side"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-watch-one-clip",
+          "screen": "do-watch-one-clip",
+          "stage": "do",
+          "heading": "Try one real clip",
+          "line": 73,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": {
+            "id": "watch-gym-clip",
+            "props": {
+              "missionId": "wg1-city-liverpool-flank"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-question-first",
+          "screen": "lock-in-question-first",
+          "stage": "lock-in",
+          "heading": "Why the question first?",
+          "line": 83,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-why-question-first"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-clip-source",
+          "screen": "lock-in-clip-source",
+          "stage": "lock-in",
+          "heading": "What a clip is drawn from",
+          "line": 91,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-clip-source"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-session-length",
+          "screen": "lock-in-session-length",
+          "stage": "lock-in",
+          "heading": "How long a session runs",
+          "line": 99,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-session-length"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-open-watch-gym",
+          "screen": "connect-open-watch-gym",
+          "stage": "connect",
+          "heading": "Next: the Watch Gym",
+          "line": 107,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-tap-centre-mark",
+          "type": "tap-pitch",
+          "answer": "point",
+          "item": {
+            "id": "q-tap-centre-mark",
+            "type": "tap-pitch",
+            "question": "Tap the centre mark of the pitch.",
+            "answer": {
+              "kind": "point",
+              "x": 52.5,
+              "y": 34,
+              "tolerance": 3
+            },
+            "explanation": "The centre mark sits at the midpoint of the halfway line. In Watch Gym you answer the same way, with a tap on the pitch."
+          }
+        },
+        {
+          "id": "q-why-question-first",
+          "type": "choice",
+          "answer": "focus",
+          "answerLabel": "It tells you what to look for"
+        },
+        {
+          "id": "q-clip-source",
+          "type": "choice",
+          "answer": "event-data",
+          "answerLabel": "Match event data: actions with a place and a time"
+        },
+        {
+          "id": "q-session-length",
+          "type": "choice",
+          "answer": "no-fixed-limit",
+          "answerLabel": "It sets no fixed limit, so you choose when to go on"
+        }
+      ]
+    },
+    {
       "id": "pitch-areas",
       "title": "What are the boxes on a pitch for?",
       "status": "draft",

@@ -231,7 +231,7 @@ function linkScheme(lesson: LessonInput): Issue[] {
       urls.push(node.url);
     }
     if (isJsxElement(node)) {
-      for (const name of ["href", "src"]) {
+      for (const name of ["href", "src", "to"]) {
         const value = stringAttribute(node, name);
         if (value !== undefined) urls.push(value);
       }

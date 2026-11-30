@@ -84,6 +84,8 @@ function unknownIds(lesson: LessonInput, ctx: RuleContext): Issue[] {
     walk(asNode(lesson.tree), (node) => {
       if (!isJsxElement(node) || node.name !== "ConnectRow") return;
       const id = stringAttribute(node, "concept") ?? "";
+      // The `to` form (08-20) names an app route, not a concept; `link-scheme` checks it.
+      if (id === "" && stringAttribute(node, "to") !== undefined) return;
       if (concepts.has(id)) return;
       issues.push({
         file: lesson.mdxPath,

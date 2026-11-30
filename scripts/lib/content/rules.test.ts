@@ -181,6 +181,15 @@ describe("safety rules let correct lessons through", () => {
   it("rejects a protocol-relative link", () => {
     expect(safetyIssues("See [this](//example.org).")).toHaveLength(1);
   });
+
+  it("accepts a <ConnectRow to> app route and rejects a scheme or a protocol-relative route (T-08-48)", () => {
+    const row = (to: string) => `<ConnectRow to="${to}">${"\n\n"}Open${"\n\n"}</ConnectRow>`;
+    expect(safetyIssues(row("/watch-gym"))).toEqual([]);
+    for (const to of ["javascript:alert(1)", "//example.org/"]) {
+      const found = safetyIssues(row(to));
+      expect(found.filter((m) => m.includes("link-scheme"))).toHaveLength(1);
+    }
+  });
 });
 
 describe("glossary-term counts a repeated id", () => {

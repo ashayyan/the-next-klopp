@@ -120,6 +120,20 @@
       "definition": "A window in which a team may make changes. Where five substitutes are allowed, each team gets at most three such opportunities.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "players-and-substitutions"
+    },
+    {
+      "id": "event-data",
+      "term": "Event data",
+      "definition": "A record of match actions such as passes and shots, each with a time and a place on the pitch. It lists what happened, not a video of it.",
+      "sources": ["src-nature-pappalardo-wyscout-events", "src-wyscout-public-dataset"],
+      "concept": "reading-a-reconstruction"
+    },
+    {
+      "id": "reconstruction",
+      "term": "Reconstruction",
+      "definition": "An animation drawn from match data instead of being filmed. A Watch Gym clip moves players to the positions of recorded events.",
+      "sources": ["src-nature-pappalardo-wyscout-events", "src-wyscout-public-dataset"],
+      "concept": "reading-a-reconstruction"
     }
   ]
 }
