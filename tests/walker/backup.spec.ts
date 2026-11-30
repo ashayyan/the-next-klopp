@@ -202,7 +202,12 @@ test.describe("backup", () => {
     await page.setViewportSize({ width: 1024, height: 800 });
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link")).toHaveText(["Tracks", "Progress", "What’s new"]);
+    await expect(nav.getByRole("link")).toHaveText([
+      "Tracks",
+      "Watch Gym",
+      "Progress",
+      "What’s new",
+    ]);
     await nav.getByRole("link", { name: "Progress" }).click();
     await expect(page).toHaveURL(/\/progress$/);
     await expect(page.getByRole("link", { name: "Progress", exact: true })).toHaveAttribute(
@@ -213,8 +218,10 @@ test.describe("backup", () => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.getByRole("button", { name: "Menu" }).click();
     await expect(
-      page.getByRole("menuitem").filter({ hasText: /^(Home|Tracks|Progress|What.s new)$/ }),
-    ).toHaveText(["Home", "Tracks", "Progress", "What’s new"]);
+      page
+        .getByRole("menuitem")
+        .filter({ hasText: /^(Home|Tracks|Watch Gym|Progress|What.s new)$/ }),
+    ).toHaveText(["Home", "Tracks", "Watch Gym", "Progress", "What’s new"]);
   });
 
   test("seed: ?tnk-profile=mid-lesson opens the saved screen", async ({ page }) => {

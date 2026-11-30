@@ -6,7 +6,6 @@
 // read is "nothing played", a chunk that fails to load is the clip data error panel.
 import { useRef } from "react";
 import { type LoaderFunctionArgs, redirect, useLoaderData } from "react-router";
-import { getProgressStore } from "../../progress/store.ts";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
@@ -21,6 +20,7 @@ import {
   missionById,
   UNKNOWN_MISSION_HREF,
 } from "../../watch-gym/missions.ts";
+import { lastPlayedClips } from "../../watch-gym/played.ts";
 import { WatchGymPlayer } from "../../watch-gym/WatchGymPlayer.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 
@@ -33,26 +33,6 @@ export interface MissionPageData {
   played: boolean;
   /** When each clip was last played (ISO instant of its latest attempt), for "Next clip". */
   lastPlayed: Record<string, string>;
-}
-
-/**
- * The latest attempt instant of every clip with a stored Watch Gym attempt; empty when the store
- * cannot be read (nothing played).
- */
-async function lastPlayedClips(): Promise<Record<string, string>> {
-  try {
-    const store = await getProgressStore();
-    const latest: Record<string, string> = {};
-    for (const row of await store.attempts.toArray()) {
-      if (row.kind !== "watch-gym") continue;
-      const id = row.payload.clipId;
-      const seen = latest[id];
-      if (seen === undefined || row.at > seen) latest[id] = row.at;
-    }
-    return latest;
-  } catch {
-    return {};
-  }
 }
 
 export async function loader({ params }: LoaderFunctionArgs) {
@@ -77,7 +57,7 @@ export default function MissionPage() {
 
   return (
     <>
-      <AppBar />
+      <AppBar current="watch-gym" />
       <main id="content" tabIndex={-1} className={SHELL_MAIN}>
         <div className="max-w-320" data-played={played ? "true" : "false"}>
           <Breadcrumb

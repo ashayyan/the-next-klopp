@@ -11,7 +11,7 @@ export interface BuildRoutesOptions {
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
 // `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/progress` (06-03) holds
-// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session; `/start/placement/:partId` (07-05) is one placement part of Start here; `/roles` (07-12) is the Role Map; `/goals` (07-14) is the learner's goals page; `/watch-gym/:missionId` (08-08) is one Watch Gym clip.
+// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session; `/start/placement/:partId` (07-05) is one placement part of Start here; `/roles` (07-12) is the Role Map; `/goals` (07-14) is the learner's goals page; `/watch-gym` (08-13) is the Watch Gym list and `/watch-gym/:missionId` (08-08) is one Watch Gym clip.
 // Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
 // error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
@@ -124,6 +124,15 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
       lazy: async () => ({
         Component: (await import("./routes/goals/GoalsPage.tsx")).default,
       }),
+    },
+    {
+      path: "/watch-gym",
+      // The Watch Gym list (08-13). The loader reads the played clips and the intro lesson's progress,
+      // and loads the lazy mission chunk, so no mission text reaches the shell chunk.
+      lazy: async () => {
+        const mod = await import("./routes/watch-gym/WatchGymPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/watch-gym/:missionId",

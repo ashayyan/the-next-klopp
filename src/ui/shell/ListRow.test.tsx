@@ -26,6 +26,23 @@ describe("ListRow", () => {
     expect(html).toContain("fv:outline-focus-ring");
   });
 
+  it("describes a link row with words only a screen reader hears (08-13)", () => {
+    const html = render(
+      <RowList>
+        <ListRow to="/watch-gym/a" title="A clip" description="Not played yet" />
+      </RowList>,
+    );
+    const id = /aria-describedby="([^"]+)"/.exec(html)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toMatch(new RegExp(`<span id="${id}" class="sr-only">Not played yet</span>`));
+    const bare = render(
+      <RowList>
+        <ListRow to="/watch-gym/a" title="A clip" />
+      </RowList>,
+    );
+    expect(bare).not.toContain("aria-describedby");
+  });
+
   it("renders a plain row with no link, no tabindex and no button", () => {
     const html = render(
       <RowList>
