@@ -47,6 +47,15 @@ export function ctaLabel(steps: readonly { stage: LessonStage }[], index: number
   return `Continue to ${RAIL_LABEL[railStepFor(next.stage)]}`;
 }
 
+/**
+ * The index of the screen whose button finishes the lesson: the last one, or with `?skip=quick`
+ * (exact word, D-22) the last lock-in screen. The lock-in answers still record and make their cards.
+ */
+export function finishIndex(steps: readonly { stage: LessonStage }[], skipQuick: boolean): number {
+  const lockIn = skipQuick ? steps.findLastIndex((step) => step.stage === "lock-in") : -1;
+  return lockIn === -1 ? steps.length - 1 : lockIn;
+}
+
 /** The polite announcement after a screen change; `index` is 0-based. */
 export function screenAnnouncement(
   stage: LessonStage,

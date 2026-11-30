@@ -20,6 +20,7 @@ import {
   screenKind,
   titleSizeClass,
 } from "./layout.ts";
+import { finishIndex } from "./stages.ts";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
 const count = (html: string, needle: string) => html.split(needle).length - 1;
@@ -307,5 +308,74 @@ describe("resume: the saved screen", () => {
       "This lesson changed since your last visit, so it opens at the start.",
     );
     expect(html).toContain("Screen 1 of");
+  });
+});
+
+describe("skip to the quick check (D-22)", () => {
+  const LESSON_ID = "fx-a-goal-in-ten-actions";
+  const lesson = findLesson(LESSON_ID);
+  const firstLockIn = lesson?.steps.find((s) => s.stage === "lock-in")?.id ?? "";
+  const lastLockIn = [...(lesson?.steps ?? [])].reverse().find((s) => s.stage === "lock-in")?.id;
+
+  async function renderOffer(
+    url: string,
+    data: { saved?: object | null; quickCheck?: string | null },
+  ): Promise<string> {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/learn/:lessonId",
+          loader: () => ({ saved: data.saved ?? null, quickCheck: data.quickCheck ?? null }),
+          Component: LessonPage,
+        },
+      ],
+      { initialEntries: [url] },
+    );
+    const end = Date.now() + 10_000;
+    while (!router.state.initialized) {
+      if (Date.now() > end) throw new Error("router did not settle");
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    const { prelude } = await prerenderToNodeStream(<RouterProvider router={router} />);
+    let html = "";
+    for await (const chunk of prelude) html += chunk.toString();
+    return html;
+  }
+
+  it("shows the sentence and the standalone link on screen 1 of an offered lesson", async () => {
+    const html = await renderOffer(`/learn/${LESSON_ID}`, { quickCheck: firstLockIn });
+    expect(html).toContain('data-quick-check-note="offer"');
+    expect(text(html)).toContain("Your starting-point map says you know this.");
+    expect(html).toMatch(/<a[^>]*data-variant="standalone"[^>]*>Skip to the quick check<\/a>/);
+    expect(html).toContain(`href="/learn/${LESSON_ID}?step=${firstLockIn}&amp;skip=quick"`);
+    expect(html).toContain("max-[479px]:basis-full");
+  });
+
+  it("shows nothing without an offer, and a resume note wins the slot", async () => {
+    const none = await renderOffer(`/learn/${LESSON_ID}`, {});
+    expect(none).not.toContain("data-quick-check-note");
+    const third = lesson?.steps[2]?.id ?? "";
+    const resumed = await renderOffer(`/learn/${LESSON_ID}`, {
+      quickCheck: firstLockIn,
+      saved: { stepId: third, doneStepIds: [], stage: "touch" },
+    });
+    expect(resumed).toContain('data-resume-note="resumed"');
+    expect(resumed).not.toContain("data-quick-check-note");
+  });
+
+  it("with skip=quick shows the status line, and the last lock-in screen finishes the lesson", async () => {
+    const html = await renderOffer(`/learn/${LESSON_ID}?step=${lastLockIn}&skip=quick`, {});
+    expect(html).toContain('data-quick-check-note="active"');
+    expect(text(html)).toContain("Quick check: answer these to finish the lesson.");
+    expect(html).not.toContain("Skip to the quick check");
+    // The button waits for the answer, so the finish point is checked on the pure selector.
+    const steps = lesson?.steps ?? [];
+    expect(finishIndex(steps, true)).toBe(steps.findIndex((s) => s.id === lastLockIn));
+    expect(finishIndex(steps, false)).toBe(steps.length - 1);
+  });
+
+  it("changes nothing for any other word (exact word only)", async () => {
+    const html = await renderOffer(`/learn/${LESSON_ID}?step=${lastLockIn}&skip=yes`, {});
+    expect(html).not.toContain("data-quick-check-note");
   });
 });

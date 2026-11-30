@@ -90,6 +90,7 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<{
   focus: boolean;
   captions: boolean;
   cardsBefore: number;
+  quickCheck: string | null;
 }> {
   const lessonId = params.lessonId ?? "";
   const [saved, focus, captions, cardsBefore] = await Promise.all([
@@ -98,7 +99,29 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<{
     getSetting("captions"),
     countLessonCards(lessonId),
   ]);
-  return { saved, focus, captions, cardsBefore };
+  const quickCheck = saved ? null : await quickCheckFor(lessonId);
+  return { saved, focus, captions, cardsBefore, quickCheck };
+}
+
+/**
+ * The lock-in screen to offer "Skip to the quick check" at (D-22), for a lesson with no saved
+ * progress. The placement code loads only when the learner has placement answers or overrides, so
+ * the common lesson visit reads one settings row and nothing more. Never throws.
+ */
+async function quickCheckFor(lessonId: string): Promise<string | null> {
+  const lesson = findLesson(lessonId);
+  if (!lesson) return null;
+  try {
+    const store = await getProgressStore();
+    const value = (await store.settings.get("placement"))?.value as
+      | { latest?: object; overrides?: object }
+      | undefined;
+    const any = (o?: object) => o !== undefined && o !== null && Object.keys(o).length > 0;
+    if (!any(value?.latest) && !any(value?.overrides)) return null;
+    return (await import("../../placement/offer.ts")).quickCheckStepFor(lesson);
+  } catch {
+    return null;
+  }
 }
 
 /** How many review cards a lesson already has, so the complete view can say so (D-27). Never throws. */
@@ -123,7 +146,7 @@ export function shouldRevalidate({
 }
 
 function KnownLesson({ lesson }: { lesson: LessonEntry }) {
-  const { saved, focus, captions, cardsBefore } = useLoaderData() as Awaited<
+  const { saved, focus, captions, cardsBefore, quickCheck } = useLoaderData() as Awaited<
     ReturnType<typeof loader>
   >;
   const { trackTitle, letter } = lessonPlace(lesson);
@@ -138,6 +161,7 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
       focus={focus}
       captions={captions}
       cardsBefore={cardsBefore}
+      quickCheck={quickCheck}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}
       trackTitle={trackTitle}

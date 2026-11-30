@@ -42,11 +42,11 @@ import { InteractionSlot, interactionProblem } from "./InteractionSlot.tsx";
 import { LessonComplete, reviewLineFor } from "./LessonComplete.tsx";
 import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } from "./layout.ts";
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
-import { ResumeNote, SESSION_END_HREF, ShortSessionNote } from "./ResumeNote.tsx";
+import { QuickCheckNote, ResumeNote, SESSION_END_HREF, ShortSessionNote } from "./ResumeNote.tsx";
 import { resolveSaved } from "./resume.ts";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
-import { ctaLabel, railStepFor, screenAnnouncement } from "./stages.ts";
+import { ctaLabel, finishIndex, railStepFor, screenAnnouncement } from "./stages.ts";
 import { timeLeftLabel } from "./time.ts";
 
 /** What the route loader read for this lesson: where the learner left it. */
@@ -134,6 +134,8 @@ export interface LessonFrameProps {
   captions?: boolean;
   /** How many cards this lesson already had when the page opened, read by the route loader (D-27). */
   cardsBefore?: number;
+  /** The first lock-in screen to offer "Skip to the quick check" at, read by the route loader (D-22). */
+  quickCheck?: string | null;
 }
 
 export const FOCUS_ON_ANNOUNCEMENT = "Focus mode on. Only the current step is shown.";
@@ -152,6 +154,7 @@ export function LessonFrame({
   focus: initialFocus = false,
   captions = true,
   cardsBefore = 0,
+  quickCheck = null,
 }: LessonFrameProps) {
   const navigate = useNavigate();
   const route = useLocation().pathname;
@@ -197,6 +200,9 @@ export function LessonFrame({
   // `?session=short` (06-16, T-06-43): only the exact word turns the short-session line and the end
   // navigation on; it never changes grading or what is stored.
   const shortSession = searchParams.get("session") === "short";
+  // `?skip=quick` (07-18, D-22, T-07-41): only the exact word moves the finish point to the last
+  // lock-in screen. The lock-in answers still record and make their cards; no screen is marked done.
+  const skipQuick = searchParams.get("skip") === "quick";
   // A `?step=` the lesson does not have opens screen 1; a polite line says so.
   const unknownStep = requested !== null && !steps.some((s) => s.id === requested);
 
@@ -371,7 +377,7 @@ export function LessonFrame({
   });
   // A failed chunk leaves one way forward, "Reload page"; the step nav's own primary would be a second.
   const chunkFailed = peekLessonLoad(load).status === "error";
-  const last = index === steps.length - 1;
+  const last = index === finishIndex(steps, skipQuick);
   // Regulation template: the first rule's date line also sits under the title (05-UI-SPEC).
   const regulationRule = lesson.template === "regulation" ? firstRuleSource(lesson.id) : undefined;
   // An interaction that cannot render (unknown id, invalid props) never strands the learner.
@@ -382,6 +388,11 @@ export function LessonFrame({
   // (which writes `?step=`). "Start from the beginning" only moves to screen 1: the done set and every
   // stored answer stay.
   const resumeNote = requested === null && !finished ? resolved.note : null;
+  // The offer shows on screen 1 only, and a resume note wins the slot (D-22).
+  const quickHref =
+    quickCheck !== null && index === 0 && !finished && !resumeNote && !skipQuick
+      ? `/learn/${lesson.id}?step=${encodeURIComponent(quickCheck)}&skip=quick`
+      : null;
   const startParams = new URLSearchParams(searchParams);
   startParams.set("step", steps[0]?.id ?? "");
 
@@ -505,6 +516,12 @@ export function LessonFrame({
                   onStart={() => goTo(0)}
                 />
               ) : null}
+              {quickHref !== null || (skipQuick && !finished) ? (
+                <QuickCheckNote
+                  href={quickHref}
+                  onSkip={quickHref === null ? () => undefined : inAppClick(navigate, quickHref)}
+                />
+              ) : null}
               <div className="flex flex-col gap-1">
                 <h1
                   ref={titleRef}
@@ -558,7 +575,7 @@ export function LessonFrame({
                   <StepNav
                     index={index}
                     total={steps.length}
-                    label={ctaLabel(steps, index)}
+                    label={last ? "Finish lesson" : ctaLabel(steps, index)}
                     showCta={showCta}
                     onBack={() => goTo(index - 1)}
                     onNext={() => {
