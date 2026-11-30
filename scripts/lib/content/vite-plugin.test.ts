@@ -17,6 +17,7 @@ import {
   authoredSceneRefs,
   buildChaptersModule,
   buildDatasets,
+  buildLessonMeta,
   buildMissionEntries,
   buildModuleData,
   CHAPTERS_VIRTUAL_PREFIX,
@@ -460,6 +461,42 @@ describe("readDataFiles", () => {
     for (const id of Object.values(steps).flat()) {
       if (!id.startsWith("data:")) expect(out.sources[id]?.id).toBe(id);
     }
+  });
+});
+
+describe("interaction sources in the screen citations (08-26)", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  it("lists the Law a pitch explorer's readout cites, so its chip has a source-line number", () => {
+    const files = readDataFiles(repo);
+    const lesson = discoverLessons(repo).find((l) => l.spec.id === "fx-pitch-tools");
+    if (!lesson) throw new Error("fixture missing");
+    const meta = readLessonMeta(repo, files, lesson);
+    expect(meta.citations["touch-explore-markings"]).toEqual(["src-ifab-laws-2026-27"]);
+    expect(meta.sources["src-ifab-laws-2026-27"]?.id).toBe("src-ifab-laws-2026-27");
+    // Screens without that interaction gain nothing.
+    expect(meta.citations["touch-the-striker"]).toBeUndefined();
+  });
+
+  it("keeps a source the text already cites at its first number", () => {
+    const files = readDataFiles(repo);
+    const lesson = discoverLessons(repo).find((l) => l.spec.id === "fx-pitch-tools");
+    if (!lesson) throw new Error("fixture missing");
+    const step = lesson.spec.steps.find((st) => st.interaction?.id === "pitch-explorer");
+    if (!step) throw new Error("fixture step missing");
+    const claims = [
+      {
+        claimId: `${step.id}/fact-1`,
+        component: "Fact" as const,
+        stepId: step.id,
+        line: 1,
+        sourceIds: ["src-pl-handbook-2026-27", "src-ifab-laws-2026-27"],
+        dataRef: null,
+        text: "x",
+      },
+    ];
+    const meta = buildLessonMeta(files, lesson.spec, { claims });
+    expect(meta.citations[step.id]).toEqual(["src-pl-handbook-2026-27", "src-ifab-laws-2026-27"]);
   });
 });
 

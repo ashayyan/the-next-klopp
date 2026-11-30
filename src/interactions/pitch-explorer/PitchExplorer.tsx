@@ -21,6 +21,7 @@ import { autoOrientation, makeView, type Orientation } from "../../pitch/view.ts
 import { Button } from "../../ui/Button.tsx";
 import { ChevronIcon } from "../../ui/icons/index.tsx";
 import { Slider } from "../../ui/Slider.tsx";
+import { LAW1_SOURCE } from "../citations.ts";
 import { SceneLegend } from "../SceneLegend.tsx";
 import type { PitchExplorerProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
@@ -41,9 +42,6 @@ import {
 
 // The Inkworks layer (ADR 0021) is its own chunk, loaded only when a board is drawn.
 const InkTrace = lazy(() => import("../../inkworks/InkTrace.tsx"));
-
-/** The Law 1 source every figure on this screen comes from (the readout's Rule cites it). */
-export const LAW1_SOURCE = "src-ifab-laws-2026-27";
 
 /** Radius, in screen pixels, of the ring that stands for a penalty mark (a dot) when it is traced. */
 const MARK_RING_PX = 7;

@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
+import { interactionSources } from "../../../src/interactions/citations.ts";
 import { parseScene } from "../../../src/scene/validate.ts";
 import {
   type Activities,
@@ -737,11 +738,21 @@ export interface LessonText {
  */
 export function buildLessonMeta(
   files: Pick<DataFiles, "aliases" | "registry" | "catalog" | "glossary" | "conceptMap">,
-  spec: Pick<LessonSpec, "concepts" | "sources">,
+  spec: Pick<LessonSpec, "concepts" | "sources"> & Partial<Pick<LessonSpec, "steps">>,
   text: Partial<LessonText> = {},
 ): LessonMeta {
   const claims = text.claims ?? [];
   const citations = stepCitationOrder(claims, files.aliases.aliases, { data: true });
+  // A source an interaction draws on its own screen (a Rule in its readout) joins the screen's
+  // citations after the text's, so its chip has a number in the source line (08-26).
+  for (const step of spec.steps ?? []) {
+    if (!step.interaction) continue;
+    for (const raw of interactionSources(step.interaction.id)) {
+      const key = files.aliases.aliases[raw] ?? raw;
+      const list = citations[step.id] ?? [];
+      if (!list.includes(key)) citations[step.id] = [...list, key];
+    }
+  }
   const rule = claims.find((c) => c.component === "Rule")?.sourceIds[0];
   // Chips and the source line look sources up by the resolved registry id as well as the cited id.
   const cited = Object.values(citations).flat();
