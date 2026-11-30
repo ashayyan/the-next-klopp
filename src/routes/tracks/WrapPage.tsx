@@ -443,10 +443,13 @@ function Wrap({
                     <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
                       {end.scout.modelAnswer.map((point) => (
                         <li key={point.text} className="text-body">
-                          {point.text}
-                          {point.sources.map((source) => (
-                            <SourceChip key={source} cite={source} />
-                          ))}
+                          {/* A paragraph, so a chip counts as a target inside a sentence (WCAG 2.5.8). */}
+                          <p>
+                            {point.text}
+                            {point.sources.map((source) => (
+                              <SourceChip key={source} cite={source} />
+                            ))}
+                          </p>
                         </li>
                       ))}
                     </ul>

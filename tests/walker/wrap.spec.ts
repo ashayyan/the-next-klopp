@@ -485,5 +485,13 @@ test.describe("wrap: the shipped Chapter 1 wrap-up", () => {
     await expect(page.locator('[data-wrap-part="scout"]')).toBeVisible();
     await expect(page.getByRole("button", { name: "Finish the wrap-up" })).toBeEnabled();
     await expectNoAxeViolations(page, "the real Chapter 1 wrap-up, fresh");
+    // The model answer cites the Laws: every chip sits in a paragraph with its sentence, so it is a
+    // target inside running text (WCAG 2.5.8; found by the screen review in 08-26).
+    await page.getByRole("link", { name: "Show it without writing" }).click();
+    await expect(page.locator("[data-wrap-model] li")).toHaveCount(3);
+    const chips = await page.locator("[data-wrap-model] [data-source-chip]").count();
+    expect(chips).toBeGreaterThan(0);
+    await expect(page.locator("[data-wrap-model] li > p [data-source-chip]")).toHaveCount(chips);
+    await expectNoAxeViolations(page, "the real Chapter 1 wrap-up with its model answer");
   });
 });
