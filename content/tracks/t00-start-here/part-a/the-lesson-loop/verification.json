@@ -1,37 +1,37 @@
 {
   "lessonId": "the-lesson-loop",
   "lessonVersion": 1,
-  "contentSha256": "9c29c2adf56751802433ade364a66bdca61acc8a2a4e9cac312cb24fa8114924",
+  "contentSha256": "f6d8947cf7b31c63c180b0adedfe3c9ef55cfd118b7bee1894e573cae63cc3cf",
   "author": "gsd-executor/07-17",
   "verifier": "gsd-verifier/07-19",
   "verifierModel": "claude-opus-5-5",
-  "verifiedAt": "2026-11-30T01:19:16Z",
+  "verifiedAt": "2026-11-30T02:00:15Z",
   "claims": [
     {
       "claimId": "see-eight-stages/fact-1",
       "sourceId": "src-dunlosky-learning-techniques-2013",
       "url": "https://doi.org/10.1177/1529100612453266",
-      "fetchedAt": "2026-11-30T01:13:21Z",
-      "excerptSha256": "c8129bdc8aaa4f17fbe34661ea6f9933bf36de8c488235d7f88e2d2632ea7197",
-      "excerpt": "The monograph reviews ten learning techniques; practice testing and distributed practice get high utility ratings, while rereading is among five rated low utility.",
+      "fetchedAt": "2026-11-30T01:55:46Z",
+      "excerptSha256": "1306da70ea3c8ab15a26668aff9ff559e0ae18fcef29fd9590dc449cb5b38279",
+      "excerpt": "The monograph assesses ten learning techniques; practice testing gets a high utility rating and rereading is one of five rated low utility.",
       "verdict": "supported"
     },
     {
       "claimId": "see-eight-stages/fact-2",
       "sourceId": "src-cepeda-distributed-practice-2006",
       "url": "https://doi.org/10.1037/0033-2909.132.3.354",
-      "fetchedAt": "2026-11-30T01:13:21Z",
-      "excerptSha256": "cae89e5b875c8f7b435dc399f44abc3b4e8fd8670ef39c4ecf14cd95ebe581b1",
-      "excerpt": "Abstract: a meta-analysis of 317 experiments on spacing and lag; the best gap grows with test delay. It does not state that spacing beats massing.",
-      "verdict": "unsupported"
+      "fetchedAt": "2026-11-30T01:55:47Z",
+      "excerptSha256": "42a567bd02454eb67ab70c21f9c2ff42610b57fe2d356389e9f4795f9e0fd2e0",
+      "excerpt": "A meta-analysis of 317 verbal recall experiments: the gap between study sessions giving the best retention grew as the retention interval grew.",
+      "verdict": "supported"
     },
     {
       "claimId": "reveal-after-guess/fact-1",
       "sourceId": "src-richland-pretesting-2009",
       "url": "https://doi.org/10.1037/a0016496",
-      "fetchedAt": "2026-11-30T01:13:21Z",
-      "excerptSha256": "baaace878923eeba6ac1c4829fa1012ce13986278bb9fd084b590e0a3f5d9f3c",
-      "excerpt": "Across five experiments, answering questions before reading beat extra reading time on the posttest, even for items not retrieved correctly on the pretest.",
+      "fetchedAt": "2026-11-30T01:55:48Z",
+      "excerptSha256": "0d0ed16ca0850e3977b72310b07a340b6d8915e1b70e4317e8720b14f4e06ec3",
+      "excerpt": "Across five experiments, a pretest before reading beat extra reading time on the posttest, even counting only items missed on the pretest.",
       "verdict": "supported"
     }
   ]
