@@ -194,6 +194,7 @@ describe("renderModule with curriculum data", () => {
       activities: { entries: [], conceptOrder: [] },
       appTour: null,
       missionIds: [],
+      chapterTracks: [],
     });
     for (const name of [
       "lessons",

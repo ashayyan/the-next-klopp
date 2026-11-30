@@ -6,6 +6,7 @@ import { z } from "zod";
 import { progressExportSchema } from "../progress/schema.ts";
 import { sceneSchema } from "../scene/schema.ts";
 import { activitiesSchema } from "./activities.ts";
+import { chaptersSchema } from "./chapters.ts";
 import { contentVerificationSchema } from "./contentVerification.ts";
 import { glossarySchema } from "./glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
@@ -178,6 +179,7 @@ export const contractSchemas = {
   pfsa: pfsaSchema,
   "role-cards": roleCardsSchema,
   activities: activitiesSchema,
+  chapters: chaptersSchema,
   "watch-gym": missionSchema,
   "content-verification": contentVerificationSchema,
   "progress-export": progressExportSchema,

@@ -14,6 +14,7 @@ import {
   type Activity,
   activitiesSchema,
 } from "../../../src/schemas/activities.ts";
+import { type Chapters, chaptersSchema } from "../../../src/schemas/chapters.ts";
 import {
   type Glossary,
   type GlossaryVisual,
@@ -81,6 +82,14 @@ const RESOLVED_META_PREFIX = `\0${META_VIRTUAL_PREFIX}`;
  */
 export const WATCH_GYM_VIRTUAL_ID = "virtual:tnk-watch-gym";
 const RESOLVED_WATCH_GYM_ID = `\0${WATCH_GYM_VIRTUAL_ID}`;
+/**
+ * One lazy module per track that has a chapters file (08-10, D-02, ADR 0022):
+ * `virtual:tnk-chapters/<trackId>` default-exports that track's {@link ChaptersModule}. Only the part
+ * page imports it, so no chapter title reaches the shell; the shell keeps one loader per such track
+ * in `chapterModules`.
+ */
+export const CHAPTERS_VIRTUAL_PREFIX = "virtual:tnk-chapters/";
+const RESOLVED_CHAPTERS_PREFIX = `\0${CHAPTERS_VIRTUAL_PREFIX}`;
 /** The chapter list whose order puts missions in curriculum order (08-10); absent until it exists. */
 export const MISSION_CHAPTERS_FILE = "content/tracks/t01-the-game/chapters.json";
 /** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
@@ -180,6 +189,8 @@ export interface ModuleData {
   appTour: { id: string; title: string } | null;
   /** The ids of the Watch Gym missions this build includes, in curriculum order (08-08). */
   missionIds: string[];
+  /** The tracks that have a chapters file; the shell holds one lazy loader per id (08-10). */
+  chapterTracks: string[];
 }
 
 /** What one lesson's own pages read, in its `virtual:tnk-lesson-meta/<id>` module (08-01, ADR 0026). */
@@ -542,6 +553,7 @@ export function buildModuleData(
   included: readonly DiscoveredLesson[],
   buildDate: string,
   missionIds: readonly string[] = [],
+  chapterTracks: readonly string[] = [],
 ): ModuleData {
   const specs = included.map((l) => l.spec);
   return {
@@ -551,6 +563,7 @@ export function buildModuleData(
     buildDate,
     appTour: tourOf(included),
     missionIds: [...missionIds],
+    chapterTracks: [...chapterTracks],
     activities: {
       entries: files.activities.activities,
       conceptOrder: activityConceptOrder(files, included),
@@ -582,6 +595,12 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
         `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${META_VIRTUAL_PREFIX}${l.spec.id}`)}),`,
     )
     .join("\n");
+  const chapterModules = data.chapterTracks
+    .map(
+      (track) =>
+        `  ${JSON.stringify(track)}: () => import(${JSON.stringify(`${CHAPTERS_VIRTUAL_PREFIX}${track}`)}),`,
+    )
+    .join("\n");
   return [
     `export const lessons = ${JSON.stringify(lessons)};`,
     `export const loaders = {\n${loaders}\n};`,
@@ -594,6 +613,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const activities = ${JSON.stringify(data.activities)};`,
     `export const appTour = ${JSON.stringify(data.appTour)};`,
     `export const missionIds = ${JSON.stringify(data.missionIds)};`,
+    `export const chapterModules = {\n${chapterModules}\n};`,
     "",
   ].join("\n");
 }
@@ -742,6 +762,90 @@ export function readLessonMeta(
 /** The module behind `virtual:tnk-lesson-meta/<id>`: one default export, no named exports. */
 export function renderMetaModule(meta: LessonMeta): string {
   return `export default ${JSON.stringify(meta)};\n`;
+}
+
+// ---- Track chapters (08-10) ----------------------------------------------------------------------
+
+/** One chapter as the part page reads it from `virtual:tnk-chapters/<track>`. */
+export interface ChapterEntry {
+  id: string;
+  /** Position in the file, from 1: "Chapter {number}". */
+  number: number;
+  title: string;
+  /** The concepts of the chapter; empty for the "Coming next" chapter (nothing unshipped is named). */
+  concepts: string[];
+  /** The included lessons of the chapter, in file order; empty for the "Coming next" chapter. */
+  lessons: string[];
+}
+
+/** What one chapters module holds: only chapters with an included lesson, plus the first empty one. */
+export interface ChaptersModule {
+  track: string;
+  /** How many chapters the track will have ("Chapter {n} of 6"). */
+  chapterCount: number;
+  chapters: ChapterEntry[];
+}
+
+/** The file of a track's chapters, root-relative. */
+export function chaptersFileOf(trackId: string): string {
+  return `content/tracks/${trackId}/chapters.json`;
+}
+
+/** The tracks (folder names under content/tracks) that have a chapters file, in name order. */
+export function discoverChapterTracks(root: string): string[] {
+  const base = join(root, "content", "tracks");
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(base, d.name, "chapters.json")))
+    .map((d) => d.name)
+    .sort();
+}
+
+/**
+ * A track's chapters file, parsed with the Zod schema. A file that is not JSON or breaks the schema
+ * stops the build and the dev server, naming the file (T-08-23).
+ */
+export function readChaptersFile(root: string, trackId: string): Chapters {
+  const rel = chaptersFileOf(trackId);
+  const parsed = chaptersSchema.safeParse(readJsonFile(root, rel));
+  if (!parsed.success) throw new Error(`/${rel}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
+/**
+ * The chapters module of a build (T-08-22): a chapter with an included lesson lists only its
+ * included lessons; the first chapter with none is kept by title alone ("Coming next"); later empty
+ * chapters are left out, so no unshipped title or lesson reaches a chunk. Lessons are matched by id
+ * against `included` (fixtures never sit in a chapter).
+ */
+export function buildChaptersModule(
+  file: Pick<Chapters, "track" | "chapterCount" | "chapters">,
+  included: ReadonlySet<string>,
+): ChaptersModule {
+  const chapters: ChapterEntry[] = [];
+  let comingNext = false;
+  file.chapters.forEach((chapter, index) => {
+    const lessons = chapter.lessons.filter((id) => included.has(id));
+    const entry = { id: chapter.id, number: index + 1, title: chapter.title };
+    if (lessons.length > 0) {
+      chapters.push({ ...entry, concepts: [...chapter.concepts], lessons });
+    } else if (!comingNext) {
+      comingNext = true;
+      chapters.push({ ...entry, concepts: [], lessons: [] });
+    }
+  });
+  return { track: file.track, chapterCount: file.chapterCount, chapters };
+}
+
+/** The module behind `virtual:tnk-chapters/<track>`: one default export, no named exports. */
+export function renderChaptersModule(module: ChaptersModule): string {
+  return `export default ${JSON.stringify(module)};\n`;
+}
+
+/** True for the chapters file of any track. */
+export function isChaptersFile(root: string, file: string): boolean {
+  const rel = relative(root, file).replaceAll("\\", "/");
+  return /^content\/tracks\/[^/]+\/chapters\.json$/.test(rel);
 }
 
 // ---- Watch Gym missions (08-08) ------------------------------------------------------------------
@@ -1061,12 +1165,14 @@ export function lessonsPlugin(): Plugin {
           PFSA_FILE,
           ROLE_CARDS_FILE,
           ROLES_FILE,
+          MISSION_CHAPTERS_FILE,
         ].map((rel) => join(root, ...rel.split("/"))),
       );
       const refresh = (file: string) => {
         const data = isDataFile(root, file);
         const placement = isPlacementFile(root, file);
-        const mission = isMissionFile(root, file);
+        // A chapters file edit changes the mission order and the chapters module, as a mission does.
+        const mission = isMissionFile(root, file) || isChaptersFile(root, file);
         if (!data && !placement && !mission && !isLessonFile(root, file)) return;
         if (data) files = null;
         // A lesson edit moves "You'll meet this in", so the start module is rebuilt with it. A mission
@@ -1076,7 +1182,11 @@ export function lessonsPlugin(): Plugin {
           if (mod) server.moduleGraph.invalidateModule(mod);
         }
         for (const [id, mod] of server.moduleGraph.idToModuleMap) {
-          if (id.startsWith(RESOLVED_SPEC_PREFIX) || id.startsWith(RESOLVED_META_PREFIX)) {
+          if (
+            id.startsWith(RESOLVED_SPEC_PREFIX) ||
+            id.startsWith(RESOLVED_META_PREFIX) ||
+            id.startsWith(RESOLVED_CHAPTERS_PREFIX)
+          ) {
             server.moduleGraph.invalidateModule(mod);
           }
         }
@@ -1089,7 +1199,11 @@ export function lessonsPlugin(): Plugin {
     resolveId(id) {
       if (id === START_VIRTUAL_ID) return RESOLVED_START_ID;
       if (id === WATCH_GYM_VIRTUAL_ID) return RESOLVED_WATCH_GYM_ID;
-      if (id.startsWith(SPEC_VIRTUAL_PREFIX) || id.startsWith(META_VIRTUAL_PREFIX)) {
+      if (
+        id.startsWith(SPEC_VIRTUAL_PREFIX) ||
+        id.startsWith(META_VIRTUAL_PREFIX) ||
+        id.startsWith(CHAPTERS_VIRTUAL_PREFIX)
+      ) {
         return `\0${id}`;
       }
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
@@ -1102,6 +1216,20 @@ export function lessonsPlugin(): Plugin {
           buildMissionEntries(
             { ...files, catalog: files.catalog as MissionCatalogLike },
             includedMissions(root, mode),
+          ),
+        );
+      }
+      if (id.startsWith(RESOLVED_CHAPTERS_PREFIX)) {
+        // Only a track with a chapters file has a module; any other id fails the build (T-08-22).
+        const trackId = id.slice(RESOLVED_CHAPTERS_PREFIX.length);
+        if (!discoverChapterTracks(root).includes(trackId)) {
+          throw new Error(`tnk-lessons: no chapters file for track "${trackId}"`);
+        }
+        const included = selectLessons(discoverLessons(root), mode).filter((l) => !l.fixture);
+        return renderChaptersModule(
+          buildChaptersModule(
+            readChaptersFile(root, trackId),
+            new Set(included.map((l) => l.spec.id)),
           ),
         );
       }
@@ -1163,7 +1291,13 @@ export function lessonsPlugin(): Plugin {
       const included = selectLessons(discoverLessons(root), mode);
       files ??= readDataFiles(root);
       const missionIds = includedMissions(root, mode).map((m) => m.mission.id);
-      return renderModule(included, buildModuleData(files, included, localDate(), missionIds));
+      const chapterTracks = discoverChapterTracks(root);
+      // Reading each file here stops the build on an invalid chapters file before any route runs.
+      for (const track of chapterTracks) readChaptersFile(root, track);
+      return renderModule(
+        included,
+        buildModuleData(files, included, localDate(), missionIds, chapterTracks),
+      );
     },
   };
 }

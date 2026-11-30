@@ -81,6 +81,19 @@ declare module "virtual:tnk-lessons" {
   export const appTour: { id: string; title: string } | null;
   /** The Watch Gym missions this build includes, as ids in curriculum order (08-08); the rest is lazy. */
   export const missionIds: string[];
+  /** One lazy loader per track that has a chapters file (`virtual:tnk-chapters/<track>`, 08-10). */
+  export const chapterModules: Record<string, () => Promise<{ default: ChaptersModule }>>;
+  /** One chapter of a track: its place, title and the included lessons it lists. */
+  export type ChapterEntry = import("../scripts/lib/content/vite-plugin.ts").ChapterEntry;
+  /** One track's chapters as the part page reads them. */
+  export type ChaptersModule = import("../scripts/lib/content/vite-plugin.ts").ChaptersModule;
+}
+
+// One track's chapters (08-10, D-02, ADR 0022): only the part page imports it (through
+// src/content/chapters.ts), so no chapter title reaches the shell chunk.
+declare module "virtual:tnk-chapters/*" {
+  const chapters: import("../scripts/lib/content/vite-plugin.ts").ChaptersModule;
+  export default chapters;
 }
 
 // The Watch Gym missions (08-08, D-26): only the lazy /watch-gym routes import it (through

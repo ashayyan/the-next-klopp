@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "track": "t01-the-game",
+  "chapterCount": 6,
+  "chapters": [
+    {
+      "id": "the-pitch",
+      "title": "The pitch",
+      "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "lessons": ["pitch-dimensions"]
+    }
+  ]
+}

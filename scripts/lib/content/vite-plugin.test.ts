@@ -5,14 +5,18 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { LessonSpec } from "../../../src/schemas/lesson.ts";
 import {
   announcedOnly,
+  buildChaptersModule,
   buildDatasets,
   buildMissionEntries,
   buildModuleData,
+  CHAPTERS_VIRTUAL_PREFIX,
   DATA_FILES,
+  discoverChapterTracks,
   discoverLessons,
   discoverMissions,
   doiUrl,
   includedMissions,
+  isChaptersFile,
   isDataFile,
   isLessonFile,
   isMissionFile,
@@ -26,12 +30,14 @@ import {
   matchFacts,
   missionClip,
   orderMissions,
+  readChaptersFile,
   readDataFiles,
   readLessonClaims,
   readLessonMeta,
   readLessonStepHeadings,
   readLessonTermIds,
   readPfsaFile,
+  renderChaptersModule,
   renderMetaModule,
   renderModule,
   renderSpecModule,
@@ -150,6 +156,7 @@ const data: ModuleData = {
   activities: { entries: [], conceptOrder: [] },
   appTour: null,
   missionIds: [],
+  chapterTracks: [],
 };
 
 describe("renderModule", () => {
@@ -178,6 +185,7 @@ describe("renderModule", () => {
         'export const activities = {"entries":[],"conceptOrder":[]};',
         "export const appTour = null;",
         "export const missionIds = [];",
+        "export const chapterModules = {\n\n};",
         "",
       ].join("\n"),
     );
@@ -841,5 +849,150 @@ describe("Watch Gym missions (08-08, D-26)", () => {
     expect(at("content/watch-gym/level-1/a/mission.json")).toBe(true);
     expect(at("content/_fixtures/watch-gym/level-1/fx-wg-tap/mission.json")).toBe(true);
     expect(at("content/_fixtures/invalid/watch-gym--level-1/mission.json")).toBe(false);
+  });
+});
+
+describe("Track chapters (08-10, D-02, ADR 0022)", () => {
+  const chapterFile = (chapters: unknown[]) => ({
+    schemaVersion: 1,
+    track: "t01-the-game",
+    chapterCount: 6,
+    chapters,
+  });
+  const chapter = (id: string, lessons: string[], title = `Title of ${id}`) => ({
+    id,
+    title,
+    concepts: [`${id}-concept`],
+    lessons,
+  });
+
+  /** A temporary root with a chapters file and the given lessons (id and status) in part A. */
+  function treeWith(doc: unknown, lessons: { id: string; status: string }[] = []): string {
+    const base = root();
+    const dir = join(base, "content", "tracks", "t01-the-game");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "chapters.json"), JSON.stringify(doc));
+    for (const l of lessons) {
+      lesson(
+        base,
+        ["content", "tracks", "t01-the-game", "part-a", l.id],
+        spec({ id: l.id, status: l.status as "draft" }),
+      );
+    }
+    return base;
+  }
+
+  /** Loads a virtual module of a temporary root through the plugin hooks, as Vite does. */
+  function loadModule(base: string, id: string): string {
+    const plugin = lessonsPlugin();
+    (plugin.configResolved as (config: unknown) => void)({
+      root: base,
+      command: "build",
+      mode: "production",
+    });
+    const resolveId = plugin.resolveId as (id: string) => string | null;
+    const load = plugin.load as (id: string) => string | null;
+    return load.call({}, resolveId.call({}, id) ?? "") ?? "";
+  }
+
+  it("reads the real Track 1 file: Chapter 1 'The pitch' lists the pitch-dimensions lesson", () => {
+    const repo = join(import.meta.dirname, "..", "..", "..");
+    expect(discoverChapterTracks(repo)).toEqual(["t01-the-game"]);
+    const file = readChaptersFile(repo, "t01-the-game");
+    expect(file.chapterCount).toBe(6);
+    expect(file.chapters[0]).toMatchObject({
+      id: "the-pitch",
+      title: "The pitch",
+      concepts: ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      lessons: ["pitch-dimensions"],
+    });
+  });
+
+  it("stops on a file that breaks the schema, naming the file and the first issue", () => {
+    const base = treeWith(chapterFile([chapter("the-pitch", ["a"], "x".repeat(33))]));
+    expect(() => readChaptersFile(base, "t01-the-game")).toThrow(
+      /^\/content\/tracks\/t01-the-game\/chapters\.json: \/chapters\/0\/title: /,
+    );
+  });
+
+  it("stops on a file that is not JSON", () => {
+    const base = root();
+    mkdirSync(join(base, "content", "tracks", "t01-the-game"), { recursive: true });
+    writeFileSync(join(base, "content", "tracks", "t01-the-game", "chapters.json"), "{ nope");
+    expect(() => readChaptersFile(base, "t01-the-game")).toThrow(
+      /chapters\.json: not readable JSON/,
+    );
+  });
+
+  it("lists a chapter's included lessons only, and the first chapter with none by title alone", () => {
+    const base = treeWith(
+      chapterFile([
+        chapter("one", ["a", "draft-b"]),
+        chapter("two", ["draft-c"]),
+        chapter("three", ["draft-d"]),
+        chapter("four", ["e"]),
+      ]),
+    );
+    const built = buildChaptersModule(readChaptersFile(base, "t01-the-game"), new Set(["a", "e"]));
+    expect(built.chapterCount).toBe(6);
+    expect(built.chapters).toEqual([
+      { id: "one", number: 1, title: "Title of one", concepts: ["one-concept"], lessons: ["a"] },
+      // The first chapter with no included lesson: title only, nothing of its lessons or concepts.
+      { id: "two", number: 2, title: "Title of two", concepts: [], lessons: [] },
+      // "three" is the second empty one and is left out; "four" keeps its real number.
+      { id: "four", number: 4, title: "Title of four", concepts: ["four-concept"], lessons: ["e"] },
+    ]);
+  });
+
+  it("leaves every chapter after the first empty one out of the chunk text", () => {
+    const base = treeWith(chapterFile([chapter("one", ["draft-a"]), chapter("two", ["draft-b"])]));
+    const code = renderChaptersModule(
+      buildChaptersModule(readChaptersFile(base, "t01-the-game"), new Set()),
+    );
+    expect(code).toContain("Title of one");
+    expect(code).not.toContain("Title of two");
+    expect(code).not.toContain("draft-a");
+    expect(code).not.toContain("draft-b");
+    expect(code).toMatch(/^export default \{/);
+  });
+
+  it("drops draft lessons in a study build and keeps shipped ones", () => {
+    const base = treeWith(chapterFile([chapter("the-pitch", ["shipped-one", "draft-one"])]), [
+      { id: "shipped-one", status: "shipped" },
+      { id: "draft-one", status: "draft" },
+    ]);
+    const code = loadModule(base, `${CHAPTERS_VIRTUAL_PREFIX}t01-the-game`);
+    expect(code).toContain('"lessons":["shipped-one"]');
+    expect(code).not.toContain("draft-one");
+  });
+
+  it("throws for a track with no chapters file", () => {
+    const base = treeWith(chapterFile([chapter("the-pitch", ["a"])]));
+    expect(() => loadModule(base, `${CHAPTERS_VIRTUAL_PREFIX}t02-language-of-space`)).toThrow(
+      /no chapters file for track "t02-language-of-space"/,
+    );
+  });
+
+  it("the shell lists one lazy loader per track with a chapters file and no chapter text", () => {
+    const good = treeWith(chapterFile([chapter("the-pitch", ["a"])]));
+    expect(discoverChapterTracks(good)).toEqual(["t01-the-game"]);
+    const code = renderModule([], { ...data, chapterTracks: ["t01-the-game"] });
+    expect(code).toContain(
+      'export const chapterModules = {\n  "t01-the-game": () => import("virtual:tnk-chapters/t01-the-game"),\n};',
+    );
+    expect(code).not.toContain("Title of");
+  });
+
+  it("stops on a chapters file with no chapter", () => {
+    const bad = treeWith(chapterFile([]));
+    expect(() => readChaptersFile(bad, "t01-the-game")).toThrow(/chapters\.json: \/chapters: /);
+  });
+
+  it("knows a chapters file, and no other file named alike", () => {
+    const repo = join(import.meta.dirname, "..", "..", "..");
+    const at = (rel: string) => isChaptersFile(repo, join(repo, ...rel.split("/")));
+    expect(at("content/tracks/t01-the-game/chapters.json")).toBe(true);
+    expect(at("content/tracks/t01-the-game/part-a/x/lesson.json")).toBe(false);
+    expect(at("content/tracks/t01-the-game/activities.json")).toBe(false);
   });
 });
