@@ -48,6 +48,15 @@ const SOURCES: Record<string, SourceSummary> = {
     url: "https://example.org/pf",
     as_of: "2026-11-27",
   },
+  "src-pl": {
+    id: "src-pl",
+    title: "What's new in the 2026/27 Laws of the Game (Premier League)",
+    publisher: "Premier League",
+    type: "news",
+    licence: "Publisher copyright",
+    url: "https://example.org/pl",
+    as_of: "2026-11-27",
+  },
   // An alias resolves to its registry entry.
   "src-pf-old": {
     id: "src-pf",
@@ -159,6 +168,40 @@ describe("Rule", () => {
     expect(html).toMatch(/<p[^>]*data-claim-meta[^>]*data-rule-dates/);
     expect(html).toContain('data-surface="panel"');
     expect(html).toMatch(/rounded-lg p-4 md:p-6/);
+  });
+
+  describe("a Premier League rule (08-17)", () => {
+    const league = (
+      <Rule source="src-ifab" law="Law 3" premierLeague="src-pl">
+        <p>If a player is late, the substitute waits.</p>
+      </Rule>
+    );
+    const html = render(league, scope({ citations: ["src-ifab", "src-pl"] }));
+
+    it("puts the neutral Badge and its own chip before the text, the Law date line after it", () => {
+      const words = text(html);
+      expect(words.startsWith("Premier League rule2If a player is late")).toBe(true);
+      expect(words).toContain("Effective from 1 July 2026 · As of 27 November 2026");
+      expect(chips(html)).toEqual(["2", "1"]);
+      expect(html).toMatch(/data-badge="neutral"[^>]*>Premier League rule</);
+      expect(html.indexOf("data-pl-rule")).toBeLessThan(html.indexOf("If a player is late"));
+    });
+
+    it("is claim chrome, with no crest, no accent and no new colour", () => {
+      const line = html.match(/<p[^>]*data-pl-rule[^>]*>/)?.[0] ?? "";
+      expect(line).toContain("data-claim-meta");
+      const badge = html.match(/<span[^>]*data-badge="neutral"[^>]*>/)?.[0] ?? "";
+      expect(badge).toContain("border-control-border bg-surface-panel text-ink");
+      expect(badge).not.toMatch(/accent|#[0-9a-fA-F]{3,6}|rgb/);
+      expect(badge).not.toContain("[");
+      expect(html).not.toContain("<img");
+    });
+
+    it("shows nothing extra for a rule with no League source", () => {
+      const plain = render(rule);
+      expect(plain).not.toContain("data-pl-rule");
+      expect(text(plain)).not.toContain("Premier League rule");
+    });
   });
 
   it("adds Recheck due when as_of is more than 12 months before the build", () => {

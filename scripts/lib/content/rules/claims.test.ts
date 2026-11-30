@@ -153,3 +153,35 @@ describe("data-ref", () => {
     expect(out).toHaveLength(2);
   });
 });
+
+describe("rule-dates with a Premier League rule (08-17)", () => {
+  const body = (attrs: string) =>
+    `<Rule source="src-ifab-laws-2026-27" law="Law 3"${attrs}>\n\nThe words.\n\n</Rule>`;
+  const spec = { sources: ["src-ifab-laws-2026-27", "src-pl-laws-2026-27"] };
+  const ids = ["rule-dates", "citation", "source-unlisted", "claim-source"];
+
+  it("asks for dates on the Law only; the League source has none and is not asked", () => {
+    const input = lesson(spec, body(' premierLeague="src-pl-laws-2026-27"'));
+    expect(issues(input, ids)).toEqual([]);
+  });
+
+  it("still asks for the dates when the Law itself has none", () => {
+    const input = lesson(
+      { sources: ["src-pl-laws-2026-27"] },
+      '<Rule source="src-pl-laws-2026-27" law="Law 3">\n\nThe words.\n\n</Rule>',
+    );
+    expect(issues(input, ["rule-dates"]).length).toBeGreaterThan(0);
+  });
+
+  it("checks the League source like any other citation: it must exist and be listed", () => {
+    const unknown = lesson(spec, body(' premierLeague="src-pl-no-such"'));
+    expect(issues(unknown, ids).join("\n")).toContain("Source “src-pl-no-such” is not in");
+    const unlisted = lesson(
+      { sources: ["src-ifab-laws-2026-27"] },
+      body(' premierLeague="src-pl-laws-2026-27"'),
+    );
+    expect(issues(unlisted, ids).join("\n")).toContain(
+      "Source “src-pl-laws-2026-27” is cited in step “s” but missing from sources[]",
+    );
+  });
+});

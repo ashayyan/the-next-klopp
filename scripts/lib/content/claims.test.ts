@@ -35,8 +35,22 @@ The whole ball must cross the line.
 
 const tree = parseLesson("lesson.mdx", MDX);
 
+const MDX_LEAGUE = [
+  '<Step id="s">',
+  '<Rule source="src-ifab" law="Law 3" premierLeague="src-pl">',
+  "The words.",
+  "</Rule>",
+  '<Fact source="src-a" premierLeague="src-pl">A fact</Fact>',
+  "</Step>",
+].join(String.fromCharCode(10).repeat(2));
+
 describe("extractClaims", () => {
   const claims = extractClaims(tree);
+
+  it("lists the Premier League source of a <Rule premierLeague> after the dated Law (08-17)", () => {
+    const withLeague = extractClaims(parseLesson("lesson.mdx", MDX_LEAGUE));
+    expect(withLeague.map((c) => c.sourceIds)).toEqual([["src-ifab", "src-pl"], ["src-a"]]);
+  });
 
   it("lists every claim in document order with ids counted per step and component", () => {
     expect(claims.map((c) => c.claimId)).toEqual([

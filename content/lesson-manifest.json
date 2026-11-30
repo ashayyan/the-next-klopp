@@ -1775,7 +1775,7 @@
           "stage": "see",
           "heading": "A replaced player must leave quickly",
           "line": 35,
-          "words": 46,
+          "words": 43,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
@@ -1785,7 +1785,7 @@
           "screen": "touch-order-substitution",
           "stage": "touch",
           "heading": "Put a substitution in order",
-          "line": 51,
+          "line": 55,
           "words": 20,
           "visualWords": 0,
           "interaction": {
@@ -1816,7 +1816,7 @@
           "screen": "predict-opportunities",
           "stage": "predict",
           "heading": "How many windows for five changes?",
-          "line": 59,
+          "line": 63,
           "words": 19,
           "visualWords": 0,
           "interaction": {
@@ -1849,7 +1849,7 @@
           "screen": "reveal-opportunities",
           "stage": "reveal",
           "heading": "At most three windows",
-          "line": 67,
+          "line": 71,
           "words": 17,
           "visualWords": 0,
           "interaction": {
@@ -1866,7 +1866,7 @@
           "screen": "do-players-in-the-move",
           "stage": "do",
           "heading": "The players in a real goal",
-          "line": 75,
+          "line": 79,
           "words": 25,
           "visualWords": 8,
           "interaction": {
@@ -1902,7 +1902,7 @@
           "screen": "lock-in-minimum-players",
           "stage": "lock-in",
           "heading": "The smallest team that can play",
-          "line": 89,
+          "line": 93,
           "words": 13,
           "visualWords": 0,
           "interaction": {
@@ -1918,7 +1918,7 @@
           "screen": "lock-in-substitutes-count",
           "stage": "lock-in",
           "heading": "How many substitutes",
-          "line": 97,
+          "line": 101,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -1934,7 +1934,7 @@
           "screen": "lock-in-ten-seconds",
           "stage": "lock-in",
           "heading": "Leaving the field",
-          "line": 105,
+          "line": 109,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -1950,7 +1950,7 @@
           "screen": "connect-referee-team",
           "stage": "connect",
           "heading": "Where this leads",
-          "line": 113,
+          "line": 117,
           "words": 6,
           "visualWords": 0,
           "interaction": null,
@@ -2040,7 +2040,7 @@
           "stage": "see",
           "heading": "The Premier League skips corner review",
           "line": 55,
-          "words": 27,
+          "words": 24,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
@@ -2050,7 +2050,7 @@
           "screen": "see-var-procedure",
           "stage": "see",
           "heading": "How a review works",
-          "line": 65,
+          "line": 69,
           "words": 39,
           "visualWords": 0,
           "interaction": null,
@@ -2061,7 +2061,7 @@
           "screen": "see-var-accuracy",
           "stage": "see",
           "heading": "Does VAR get more decisions right?",
-          "line": 75,
+          "line": 79,
           "words": 50,
           "visualWords": 0,
           "interaction": null,
@@ -2072,7 +2072,7 @@
           "screen": "touch-order-var-check",
           "stage": "touch",
           "heading": "Put a VAR check in order",
-          "line": 89,
+          "line": 93,
           "words": 21,
           "visualWords": 0,
           "interaction": {
@@ -2107,7 +2107,7 @@
           "screen": "predict-review-kind",
           "stage": "predict",
           "heading": "Which review fits a handball?",
-          "line": 97,
+          "line": 101,
           "words": 23,
           "visualWords": 0,
           "interaction": {
@@ -2140,7 +2140,7 @@
           "screen": "reveal-review-kind",
           "stage": "reveal",
           "heading": "An on-field review fits",
-          "line": 105,
+          "line": 109,
           "words": 38,
           "visualWords": 0,
           "interaction": {
@@ -2157,7 +2157,7 @@
           "screen": "do-var-sane-goal",
           "stage": "do",
           "heading": "Run the check on a real goal",
-          "line": 113,
+          "line": 117,
           "words": 40,
           "visualWords": 8,
           "interaction": {
@@ -2193,7 +2193,7 @@
           "screen": "lock-in-referee-final",
           "stage": "lock-in",
           "heading": "The final decision",
-          "line": 127,
+          "line": 131,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -2209,7 +2209,7 @@
           "screen": "lock-in-clear-obvious",
           "stage": "lock-in",
           "heading": "When a review changes a call",
-          "line": 135,
+          "line": 139,
           "words": 13,
           "visualWords": 0,
           "interaction": {
@@ -2225,7 +2225,7 @@
           "screen": "lock-in-pl-corner",
           "stage": "lock-in",
           "heading": "The Premier League and corners",
-          "line": 143,
+          "line": 147,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -2241,7 +2241,7 @@
           "screen": "connect-officials",
           "stage": "connect",
           "heading": "Where this leads",
-          "line": 151,
+          "line": 155,
           "words": 12,
           "visualWords": 0,
           "interaction": null,

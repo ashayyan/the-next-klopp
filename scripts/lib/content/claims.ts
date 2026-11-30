@@ -79,12 +79,17 @@ export function extractClaims(tree: Root): Claim[] {
     }
 
     const source = stringAttribute(node, "source");
+    // A `<Rule premierLeague="src-pl-…">` (08-17) also cites the League's source, after the dated Law.
+    const league = component === "Rule" ? stringAttribute(node, "premierLeague") : undefined;
     claims.push({
       claimId: base,
       component,
       stepId,
       line,
-      sourceIds: source !== undefined && source !== "" ? [source] : [],
+      sourceIds:
+        source !== undefined && source !== ""
+          ? [source, ...(league !== undefined && league !== "" ? [league] : [])]
+          : [],
       dataRef: component === "Stat" ? dataRefOf(stringAttribute(node, "data")) : null,
       text: claimText(node),
     });

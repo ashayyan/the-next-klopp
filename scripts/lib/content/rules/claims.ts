@@ -89,7 +89,8 @@ function ruleDates(lesson: LessonInput, ctx: RuleContext): Issue[] {
   const issues: Issue[] = [];
   for (const claim of lessonClaims(lesson)) {
     if (claim.component !== "Rule") continue;
-    for (const id of claim.sourceIds) {
+    // Only the first source is the dated Law; a `premierLeague` source after it has no effective date (08-17).
+    for (const id of claim.sourceIds.slice(0, 1)) {
       const entry = resolveSource(id, ctx);
       // An id that resolves to nothing is the citation rule's to report.
       if (!entry) continue;
