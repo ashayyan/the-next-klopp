@@ -3,9 +3,9 @@ phase: "07"
 slug: "golden-lesson-track-0"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-29"
 ---
 
@@ -39,34 +39,35 @@ created: "2026-11-29"
 
 ## Per-Task Verification Map
 
-Requirement-level map (task IDs are filled in from the PLAN files during execution).
+Each row names the plan and task that proves it (07-NN Tn) and the file or command that holds the proof. Status is the result of the 07-21 phase gate on the phase branch.
 
-| Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
-|-------------|----------|-----------|-------------------|-------------|--------|
-| GOLD-01 | `selectLessons` keeps a `reference` draft in the fixtures build only | unit | `npx vitest run scripts/lib/content/select.test.ts scripts/content/selection.test.ts` | extend | ⬜ pending |
-| GOLD-01 | `reference` and `review` spec fields: Zod and JSON Schema agree | unit | `npm run validate:schemas` | extend | ⬜ pending |
-| GOLD-01 | Ten layers on the reference lesson | e2e | `npm run e2e -- tests/walker/layers.spec.ts` | ❌ W0 | ⬜ pending |
-| GOLD-01 | `pitch-size` model thresholds and clamp | unit | `npx vitest run src/interactions/pitch-size` | ❌ W0 | ⬜ pending |
-| GOLD-01 | `Pitch` `frame` prop, both orientations | unit | `npx vitest run src/pitch/view.test.ts` | extend | ⬜ pending |
-| GOLD-01 | `pitch-size` oracle: pointer, keyboard, steppers | e2e | `npm run e2e` | ❌ W0 | ⬜ pending |
-| GOLD-02 | Validator passes; verifier record present | unit + CI | `npm run validate` | ❌ W0 | ⬜ pending |
-| GOLD-02 | Source chips, date lines, axe, keyboard, reduced motion, perf | e2e | `npm run e2e` | existing | ⬜ pending |
-| GOLD-02 | Taste review at 375/768/1440 | review | `npm run review:screens` | existing | ⬜ pending |
-| GOLD-02 | Frozen ids after ship | gate | `npm run content:freeze`, `npm run guard:frozen` | existing | ⬜ pending |
-| T0-01 | `app-replica` oracle; `review:false` creates no card | unit + e2e | `npx vitest run src/progress/answers.test.ts`; `npm run e2e` | ❌ W0 | ⬜ pending |
-| T0-01 | `reviewQuestions` excludes `review:false` | unit | `npx vitest run src/content scripts/lib/content/rules/lock-in.test.ts` | extend | ⬜ pending |
-| T0-02 | `cellOf`, `classifyConcept`, overrides, resume | unit | `npx vitest run src/placement` | ❌ W0 | ⬜ pending |
-| T0-02 | Placement schema parity, `placement-*` rules | unit | `npm run validate:schemas`; `npx vitest run scripts/lib/content/rules.test.ts` | ❌ W0 | ⬜ pending |
-| T0-02 | Placement attempts and settings: export, import, round trip, no-streak | unit | `npx vitest run src/progress/schema.test.ts src/progress/export.test.ts src/progress/no-streak.test.ts` | extend | ⬜ pending |
-| T0-02 | Copy lint scope for placement | unit | `npx vitest run src/placement/copy-lint.test.ts` | ❌ W0 | ⬜ pending |
-| T0-02 | Home reads placement without importing it | unit | `npx vitest run src/content/homeAction.test.ts src/progress/homeSnapshot.test.ts` | extend | ⬜ pending |
-| T0-02 | Resume, Stop for now, map, PFSA once, overrides | e2e | `npm run e2e -- -g "placement"` | ❌ W0 | ⬜ pending |
-| T0-03 | Goals schema, autosave, no primary | unit + e2e | `npx vitest run src/routes/goals`; `npm run e2e -- -g "goals"` | ❌ W0 | ⬜ pending |
-| T0-04 | `role-cards.json` schema, roles once each, group per role | unit | `npx vitest run scripts/lib/content/rules.test.ts` | ❌ W0 | ⬜ pending |
-| T0-04 | Org chart focusable, list parity, `?role=` deep link | e2e | `npm run e2e -- -g "role map"` | ❌ W0 | ⬜ pending |
-| T0-05 | `loop-steps` model and oracle | unit + e2e | `npx vitest run src/interactions/loop-steps` | ❌ W0 | ⬜ pending |
-| All | Bundle budgets, no fixture leak, lazy routes | gate | `npm run build:vercel`; `npm run guard:bundle` | existing | ⬜ pending |
-| All | Palette rows and tokens | gate | `npm run palette`; `npm run tokens:check` | extend | ⬜ pending |
+| Requirement | Behavior | Test Type | Automated Command | Proven by | Status |
+|-------------|----------|-----------|-------------------|-----------|--------|
+| GOLD-01 | `selectLessons` keeps a `reference` draft in the fixtures build only | unit | `npx vitest run scripts/lib/content/select.test.ts scripts/content/selection.test.ts` | 07-01 T2 | ✅ green |
+| GOLD-01 | `reference` and `review` spec fields: Zod and JSON Schema agree | unit | `npm run validate:schemas` | 07-01 T2, 07-15 T1 | ✅ green |
+| GOLD-01 | Ten layers on the reference lesson | e2e | `npm run e2e -- tests/walker/layers.spec.ts` | 07-01 T1, T3 | ✅ green |
+| GOLD-01 | `pitch-size` model thresholds and clamp | unit | `npx vitest run src/interactions/pitch-size` | 07-01 T1, 07-04 T1 | ✅ green |
+| GOLD-01 | `Pitch` `frame` prop, both orientations | unit | `npx vitest run src/pitch/view.test.ts` | 07-04 T1 | ✅ green |
+| GOLD-01 | `pitch-size` oracle: pointer, keyboard, steppers | e2e | `npm run e2e` | 07-04 T1, T2 (`tests/walker/pitch-size.spec.ts`) | ✅ green |
+| GOLD-02 | Validator passes; verifier record present | unit + CI | `npm run validate` | 07-11 T1, T2; 07-13 T1 | ✅ green |
+| GOLD-02 | Source chips, date lines, axe, keyboard, reduced motion, perf | e2e | `npm run e2e` | 07-07 T1, T2 (`golden.spec.ts`); 07-21 T3 (axe matrix) | ✅ green |
+| GOLD-02 | Taste review at 375/768/1440 | review | `npm run review:screens` | 07-04 T3, 07-07 T3, 07-20 T1, 07-21 T1 | ✅ green |
+| GOLD-02 | Frozen ids after ship | gate | `npm run content:freeze`, `npm run guard:frozen` | 07-13 T1, 07-20 T3 | ✅ green |
+| T0-01 | `app-replica` oracle; `review:false` creates no card | unit + e2e | `npx vitest run src/progress/answers.test.ts`; `npm run e2e` | 07-15 T1, T2, T3; 07-19 T2; 07-20 T1 | ✅ green |
+| T0-01 | `reviewQuestions` excludes `review:false` | unit | `npx vitest run src/content scripts/lib/content/rules/lock-in.test.ts` | 07-15 T2 | ✅ green |
+| T0-02 | `cellOf`, `classifyConcept`, overrides, resume | unit | `npx vitest run src/placement` | 07-05 T2, 07-08 T1 | ✅ green |
+| T0-02 | Placement schema parity, `placement-*` rules | unit | `npm run validate:schemas`; `npx vitest run scripts/lib/content/rules.test.ts` | 07-02 T1, T3 | ✅ green |
+| T0-02 | Placement attempts and settings: export, import, round trip, no-streak | unit | `npx vitest run src/progress/schema.test.ts src/progress/export.test.ts src/progress/no-streak.test.ts` | 07-03 T1 | ✅ green |
+| T0-02 | Copy lint scope for placement | unit | `npx vitest run src/placement/copy-lint.test.ts` | 07-05 T2 | ✅ green |
+| T0-02 | Home reads placement without importing it | unit | `npx vitest run src/content/homeAction.test.ts src/progress/homeSnapshot.test.ts` | 07-18 T2 | ✅ green |
+| T0-02 | Resume, Stop for now, map, PFSA once, overrides | e2e | `npm run e2e -- -g "placement"` | 07-05 T1, T3; 07-08 T1, T2; 07-18 T1; 07-20 T2 | ✅ green |
+| T0-03 | Goals schema, autosave, no primary | unit + e2e | `npx vitest run src/routes/goals`; `npm run e2e -- -g "goals"` | 07-03 T2; 07-14 T1, T2, T3; 07-21 T2 (refused save) | ✅ green |
+| T0-04 | `role-cards.json` schema, roles once each, group per role | unit | `npx vitest run scripts/lib/content/rules.test.ts` | 07-06 T1, T2 | ✅ green |
+| T0-04 | Org chart focusable, list parity, `?role=` deep link | e2e | `npm run e2e -- -g "role map"` | 07-12 T1, T2, T3 | ✅ green |
+| T0-05 | `loop-steps` model and oracle | unit + e2e | `npx vitest run src/interactions/loop-steps` | 07-17 T1, T2, T3; 07-19 T2; 07-20 T1 | ✅ green |
+| All | Bundle budgets, no fixture leak, lazy routes | gate | `npm run build:vercel`; `npm run guard:bundle` | 07-13 T1, 07-20 T1, 07-21 T1 | ✅ green |
+| All | Palette rows and tokens | gate | `npm run palette`; `npm run tokens:check` | 07-04 T3, 07-08 T3, 07-21 T1 | ✅ green |
+| All | Every new screen state: axe WCAG 2.2 AA and at most one `[data-primary]`, 375/768/1440, both themes | e2e | `npm run e2e -- tests/walker/accessibility.spec.ts` | 07-21 T3 | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -74,14 +75,14 @@ Requirement-level map (task IDs are filled in from the PLAN files during executi
 
 ## Wave 0 Requirements
 
-- [ ] `src/placement/{classify,store,copy}.test.ts` and a copy-lint scope test
-- [ ] `src/interactions/pitch-size/{model,schema}.test.ts`, `loop-steps` model test, `app-replica` props test
-- [ ] `schemas/{placement,role-cards,activities,goals}.schema.json` plus Zod mirrors and parity tests
-- [ ] Validator rules and invalid fixtures for `placement-*`, `role-cards-*`, `activities-*`
-- [ ] `tests/oracles/{pitch-size,loop-steps,app-replica}.ts` registered in `tests/oracles/index.ts`
-- [ ] `tests/walker/layers.spec.ts` and synthetic walker profiles built through the real import dialog
-- [ ] `select.ts` / `walkedLessons` `reference` clause with tests; `reference` and `review` fields in both schemas
-- [ ] Framework install: none
+- [x] `src/placement/{classify,store,copy}.test.ts` and a copy-lint scope test
+- [x] `src/interactions/pitch-size/{model,schema}.test.ts`, `loop-steps` model test, `app-replica` props test
+- [x] `schemas/{placement,role-cards,activities,goals}.schema.json` plus Zod mirrors and parity tests
+- [x] Validator rules and invalid fixtures for `placement-*`, `role-cards-*`, `activities-*`
+- [x] `tests/oracles/{pitch-size,loop-steps,app-replica}.ts` registered in `tests/oracles/index.ts`
+- [x] `tests/walker/layers.spec.ts` and synthetic walker profiles built through the real import dialog
+- [x] `select.ts` / `walkedLessons` `reference` clause with tests; `reference` and `review` fields in both schemas
+- [x] Framework install: none
 
 ---
 
@@ -97,11 +98,11 @@ Requirement-level map (task IDs are filled in from the PLAN files during executi
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 90s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 90s
+- [x] The Nyquist flag is set in the frontmatter
 
-**Approval:** pending
+**Approval:** approved 2026-11-30 (07-21 phase gate green on the phase branch)

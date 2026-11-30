@@ -89,3 +89,17 @@
 - **One-off, not reproduced:** full-suite `npx vitest run`: `src/routes.test.ts > buildRoutes > resolves every lazy route to a component function` took 7.7 s and failed under parallel load; it passed alone (8 of 8) and the same run's other 3199 tests passed. Same family as the 07-13 entry above (heavy parallel builds). Not investigated.
 - **Still open, did not fire this run:** `legend.spec.ts:36` race (07-16); `answers.spec.ts:107` and `pitch-size.spec.ts:192` timing flakes (07-19).
 - **Watch (unchanged):** `how-the-app-works` lesson route 299.7 KB gzip of 300 (0.3 KB left); other lesson routes 297.7 to 298.5 KB; shell `/` 211.3 KB of 220. Do not raise the budget; split further.
+
+## 07-21 phase gate and sweep: what was fixed and what is carried
+
+- **Gate (2026-11-30):** all eleven gate commands exit 0 on the phase branch (`npm run e2e`: 271 passed). The known flakes (`legend.spec.ts:36`, `routes.test.ts`, `answers.spec.ts:107`, `pitch-size.spec.ts:192`) did not fire in three full runs; they stay open and unfixed here.
+- **Fixed in 07-21 (eee7a17):** `useStageWidth` now measures in a layout effect (07-07 reduced-motion shift); loop-steps Play is the quiet button (07-19 headroom check); `PfsaCourses` has a `legendSize` and /goals sets the question at body size (07-14); `Slider` has `valueText`, the loop stage slider speaks "3 of 8" (07-17); the placement row marks carry `data-legend`, so `legend-present` no longer FAILs on the four choice-feedback cases (new finding of this sweep); a walker test for the refused goals save (07-14).
+- **Carried, with reasons (follow-up plans):**
+  1. `card-grid` WARN on option lists (quiz choices, the placement radio list, the PFSA checkbox list): rows of one exclusive or multiple choice, not cards. Changing the shared quiz-choice markup would restyle every shipped lesson; a fix needs a decision (a review-tool exemption for `role=radio` and checkbox rows, or a segmented-list look) and a Phase 6 design pass.
+  2. Source chip tooltip re-opens on keyboard focus return after Escape (07-07): it is the shared `Tooltip` around every `Popover` trigger, not the popover. Worked around in the walker by keeping chips last. A fix changes Tooltip focus behaviour app-wide.
+  3. Choice reveal has no "Your answer" ring swatch (07-07 Deviation 4): a swatch is a pitch mark, and a choice guess has none; the guess line already carries the check or cross icon and the verdict word.
+  4. Achromatopsia capture of a populated map or chart (07-08, 07-12): the review tool seeds no profile for that capture; shapes are checked by `StateMark` tests and the colour screenshots.
+  5. The 1280-1439 px Role Map band (07-12) is the tightest layout; titles fit at 1280 in the walker. No change.
+  6. The recap card after a gap still points at the next lesson, not at placement (07-18): a product decision, not a defect.
+  7. Pitch-size touch screen at 105 x 68 and at a clamp edge cannot be reached by `review:screens` (it clicks, it does not type); covered by `tests/walker/pitch-size.spec.ts` and the 07-04 review.
+  8. `how-the-app-works` lesson route is at 299.9 KB gzip of 300 (0.1 KB left); other lesson routes 297.8 to 298.6; shell `/` 211.3 of 220. Any growth in the shared lesson chunk fails the tour route. Do not raise the budget; split further (for example move `RecapCard` or the tour's `ReplicaFrame` out of the shared chunk).
