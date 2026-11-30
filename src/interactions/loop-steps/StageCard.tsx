@@ -11,8 +11,8 @@ import { SceneStill } from "../../content/mdx/SceneStill.tsx";
 import { SCENE_UNAVAILABLE } from "../../content/mdx/Visual.tsx";
 import { parseScene } from "../../scene/validate.ts";
 import type { LessonStage } from "../../schemas/lesson.ts";
+import { PitchSizeBoard } from "../pitch-size/Board.tsx";
 import { type SizeStillShow, STILL_PRESETS } from "../pitch-size/model.ts";
-import { PitchSizeBoard } from "../pitch-size/PitchSize.tsx";
 import type { LoopStepsProps } from "../schemas.ts";
 
 /** The pitch-size preset each stage's thumbnail draws (the same closed presets `<SizeStill>` uses). */

@@ -11,8 +11,8 @@
 // value (`unknown-component`); the component draws nothing for one, so an unchecked file can never
 // put an unknown preset on screen (threat T-07-08).
 
+import { PitchSizeBoard } from "../../interactions/pitch-size/Board.tsx";
 import { isSizeStillShow, STILL_PRESETS } from "../../interactions/pitch-size/model.ts";
-import { PitchSizeBoard } from "../../interactions/pitch-size/PitchSize.tsx";
 import { Visual } from "./Visual.tsx";
 
 export interface SizeStillProps {
