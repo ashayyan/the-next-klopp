@@ -17,6 +17,7 @@ import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
 import { activitiesRules } from "./activities.ts";
+import { type AuthoredSceneInput, authoredScenesRules } from "./authored-scenes.ts";
 import { chaptersRules } from "./chapters.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
@@ -156,6 +157,12 @@ export interface MissionInput {
   verification?: PlacementVerificationFile | null;
 }
 
+/**
+ * One authored Law scene, content/scenes/<id>.json (08-17, D-06, ADR 0024): `json` is `null` when the
+ * file is not valid JSON; the rule reads the raw JSON so each problem is named in plain words.
+ */
+export type { AuthoredSceneInput };
+
 /** What a rule needs to know about one published scene of the catalog (public/data/catalog.json). */
 export interface CatalogSceneInfo {
   /** Seconds: the time of the last frame. */
@@ -210,6 +217,8 @@ export interface RuleContext {
   chapters: ChaptersInput | null;
   /** Every Watch Gym mission file of the tree (empty when there are none). */
   missions: MissionInput[];
+  /** Every authored scene file of content/scenes/ (08-17); absent in a hand-built context means none. */
+  authoredScenes?: AuthoredSceneInput[];
   /**
    * The scene files of the catalog, keyed `<dataset>/<version>/<scene id>`; a scene whose file
    * cannot be read has no key (the rule then skips the checks that need the file).
@@ -249,6 +258,7 @@ export const RULES: readonly RuleEntry[] = [
   ...activitiesRules,
   ...chaptersRules, // chapters and chapter-end (08-14)
   ...watchGymRules,
+  ...authoredScenesRules, // authored Law scenes (08-17)
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

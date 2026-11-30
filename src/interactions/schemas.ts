@@ -127,15 +127,22 @@ export const orderSequenceProps = z
   });
 
 /**
- * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`. The pitch, the
- * playback bar and the legend come from the scene; the file must be listed in the lesson dataRefs.
+ * An authored Law scene, `authored:<id>` (08-17, D-06, ADR 0024): a file of content/scenes, not a
+ * published data file, so it needs no entry in the lesson dataRefs.
+ */
+export const authoredRef = z.string().regex(/^authored:[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/**
+ * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`, or an authored Law
+ * scene, `authored:<id>`. The pitch, the playback bar and the legend come from the scene; a data-ref
+ * file must be listed in the lesson dataRefs, an authored scene is labelled "Illustration, not match data."
  * `phases` (optional, D-45) names the phases of play, each anchored on a scene event, for the
  * caption under the bar; without it the caption is the latest event's sentence alone.
  * `window` (optional, D-31) is `[from, to]` in scene seconds: only that part plays, and the bar
  * spans only it. `from` must be below `to`; the clock also clamps it to the scene's length.
  */
 export const scenePlaybackProps = z.strictObject({
-  scene: dataRef,
+  scene: z.union([dataRef, authoredRef]),
   phases: scenePhases.optional(),
   window: z
     .tuple([z.number().min(0).max(3600), z.number().min(0).max(3600)])

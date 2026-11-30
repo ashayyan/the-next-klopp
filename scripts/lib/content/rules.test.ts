@@ -1,7 +1,7 @@
 // The generic fixture test: every folder under content/_fixtures/invalid/ is one failing lesson
 // (or a set of lesson subfolders for a cross-lesson rule) plus expected.txt, the exact validator
 // output lines. A folder may carry its own verification.json (next to each lesson), whats-new.json,
-// glossary.json, placement.json, pfsa.json, role-cards.json, activities.json, chapters.json and mission.json; without one the
+// glossary.json, placement.json, pfsa.json, role-cards.json, activities.json, chapters.json, mission.json and scene.json; without one the
 // What’s new feed and the glossary are empty and there is no placement, PFSA, role-cards, activities, chapters or mission file. A new rule needs only a new folder.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   INVALID_FIXTURES_DIR,
   loadActivities,
+  loadAuthoredSceneFile,
   loadChapters,
   loadContext,
   loadGlossary,
@@ -83,6 +84,8 @@ describe("invalid fixtures", () => {
       const chapters = loadChapters(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/chapters.json`);
       // And a fixture without its own mission.json has no Watch Gym mission: the real ones are not under test.
       const mission = loadMissionFile(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/mission.json`);
+      // And a fixture without its own scene.json has no authored scene: the real ones are not under test.
+      const authored = loadAuthoredSceneFile(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/scene.json`);
       const output = runRules({
         ...shared,
         lessons,
@@ -95,6 +98,7 @@ describe("invalid fixtures", () => {
         activities: activities === null ? [] : [activities],
         chapters,
         missions: mission === null ? [] : [mission],
+        authoredScenes: authored === null ? [] : [authored],
       }).map(formatIssue);
       const expected = readFileSync(join(INVALID, folder, "expected.txt"), "utf8")
         .replace(/\r\n/g, "\n")

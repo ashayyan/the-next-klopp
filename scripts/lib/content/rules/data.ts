@@ -76,7 +76,8 @@ function datasetOf(ref: string): string {
 /** String values under the keys `scene` or `data`, at any depth of interaction props. */
 function propRefs(value: unknown, out: string[], key: string | null = null): void {
   if (typeof value === "string") {
-    if (key !== null && PROP_KEYS.has(key)) out.push(value);
+    // `authored:<id>` (08-17, ADR 0024) is a Law illustration of content/scenes: the `authored-scenes` rule checks it.
+    if (key !== null && PROP_KEYS.has(key) && !value.startsWith("authored:")) out.push(value);
     return;
   }
   if (Array.isArray(value)) {
@@ -123,7 +124,7 @@ function collectUses(lesson: LessonInput): { listed: RefUse[]; components: RefUs
     walk(asNode(lesson.tree), (node, ancestors) => {
       if (!isJsxElement(node) || node.name !== "Visual") return;
       const ref = dataRefOf(stringAttribute(node, "scene"));
-      if (ref === null) return;
+      if (ref === null || ref.startsWith("authored:")) return;
       components.push({
         ref,
         file: lesson.mdxPath,

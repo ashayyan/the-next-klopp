@@ -24,6 +24,7 @@ import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
 import { parseLesson } from "./parse.ts";
 import type {
   ActivitiesInput,
+  AuthoredSceneInput,
   CatalogSceneInfo,
   ChaptersInput,
   GlossaryInput,
@@ -407,6 +408,40 @@ export function loadMissions(root: string): MissionInput[] {
   );
 }
 
+/** The authored Law scenes (08-17, D-06, ADR 0024): one file per scene, content/scenes/<id>.json. */
+export const AUTHORED_SCENES_DIR = "content/scenes";
+
+/** An authored scene input from its text; `json` is `null` when the text is not valid JSON. */
+export function parseAuthoredScene(file: string, text: string): AuthoredSceneInput {
+  let json: unknown = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  return { file, text, json };
+}
+
+/** One authored scene file (repo-relative path), or `null` when it is absent. */
+export function loadAuthoredSceneFile(root: string, rel: string): AuthoredSceneInput | null {
+  const text = readText(root, rel);
+  return text === null ? null : parseAuthoredScene(rel, text);
+}
+
+/** Every content/scenes/<id>.json, in name order; none when the folder is absent. */
+export function loadAuthoredScenes(root: string): AuthoredSceneInput[] {
+  const base = abs(root, AUTHORED_SCENES_DIR);
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".json"))
+    .map((d) => d.name)
+    .sort()
+    .flatMap((name) => {
+      const input = loadAuthoredSceneFile(root, `${AUTHORED_SCENES_DIR}/${name}`);
+      return input === null ? [] : [input];
+    });
+}
+
 /** Duration and players of every scene the catalog lists, keyed `<dataset>/<version>/<scene id>`. */
 function readCatalogScenes(root: string, catalog: unknown): Record<string, CatalogSceneInfo> {
   const out: Record<string, CatalogSceneInfo> = {};
@@ -509,6 +544,7 @@ export function loadSharedInputs(root: string): RuleContext {
     activities: discoverActivities(root),
     chapters: loadChapters(root),
     missions: loadMissions(root),
+    authoredScenes: loadAuthoredScenes(root),
     catalogScenes: readCatalogScenes(root, catalog),
   };
 }

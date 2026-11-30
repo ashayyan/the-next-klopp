@@ -9,7 +9,7 @@ import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import { useDataRef } from "../../content/data.ts";
 import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
-import { SCENE_UNAVAILABLE } from "../../content/mdx/Visual.tsx";
+import { IllustrationLabel, SCENE_UNAVAILABLE } from "../../content/mdx/Visual.tsx";
 import { useLessonFrame } from "../../content/runtime/context.ts";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
@@ -72,6 +72,8 @@ export interface PlaybackStageProps {
  */
 export function PlaybackStage({ scene, store, children }: PlaybackStageProps) {
   const [stageRef, width] = useStageWidth(720);
+  // An authored scene shows its honest label in place of a data credit (D-06, ADR 0024).
+  const illustration = scene.kind === "authored";
   return (
     <>
       <div ref={stageRef} data-scene-playback-stage className="flex min-w-0 flex-col gap-2">
@@ -84,10 +86,12 @@ export function PlaybackStage({ scene, store, children }: PlaybackStageProps) {
         >
           <ClockLayer scene={scene} store={store} />
         </Pitch>
-        <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
+        {illustration ? null : (
+          <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
+        )}
         {children}
       </div>
-      <SceneLegend scene={scene} />
+      <SceneLegend scene={scene} lead={illustration ? <IllustrationLabel /> : undefined} />
     </>
   );
 }

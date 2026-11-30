@@ -22,7 +22,7 @@ import {
   SHOW_ON_PITCH,
   showAnnouncement,
 } from "./SceneEventList.tsx";
-import { END_TOLERANCE_S, reachedEnd } from "./ScenePlayback.tsx";
+import { END_TOLERANCE_S, PlaybackStage, reachedEnd } from "./ScenePlayback.tsx";
 
 function mustParse(input: unknown): Scene {
   const result = parseScene(input);
@@ -279,5 +279,47 @@ describe("props schema", () => {
     expect(scenePlaybackProps.safeParse({ scene: ref }).success).toBe(true);
     expect(scenePlaybackProps.safeParse({ scene: "../../etc/passwd" }).success).toBe(false);
     expect(scenePlaybackProps.safeParse({ scene: ref, extra: 1 }).success).toBe(false);
+  });
+});
+
+describe("authored scenes (08-17, D-06, ADR 0024)", () => {
+  const authored = mustParse(
+    JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "..", "..", "..", "content", "scenes", "kick-off-positions.json"),
+        "utf8",
+      ),
+    ),
+  );
+  const words = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it("takes authored:<kebab id> next to a data ref, and nothing looser", () => {
+    expect(scenePlaybackProps.safeParse({ scene: "authored:kick-off-positions" }).success).toBe(
+      true,
+    );
+    expect(
+      scenePlaybackProps.safeParse({ scene: "authored:kick-off-positions", window: [0, 3] })
+        .success,
+    ).toBe(true);
+    for (const bad of ["authored:", "authored:Bad_Id", "authored:a/../b", "authored:a b"]) {
+      expect(scenePlaybackProps.safeParse({ scene: bad }).success, bad).toBe(false);
+    }
+  });
+
+  it("shows the Label above the legend, in place of a data credit", () => {
+    const store = createPlaybackStore(authored, { motion: "stepped" });
+    const html = renderToStaticMarkup(<PlaybackStage scene={authored} store={store} />);
+    expect(words(html)).toContain("Illustration, not match data.");
+    expect(words(html)).not.toContain("Licence:");
+    expect(html.indexOf("data-illustration-label")).toBeLessThan(html.indexOf("Notation"));
+  });
+
+  it("keeps the source line of a scene that is not authored", () => {
+    const store = createPlaybackStore(scene, { motion: "stepped" });
+    const html = renderToStaticMarkup(
+      <PlaybackStage scene={{ ...scene, kind: "reconstruction" }} store={store} />,
+    );
+    expect(words(html)).toContain("Licence:");
+    expect(words(html)).not.toContain("Illustration, not match data.");
   });
 });
