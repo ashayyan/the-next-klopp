@@ -12,16 +12,16 @@ export const FIXTURE_MISSIONS = ["fx-wg-player", "fx-wg-tap", "fx-wg-zone"] as c
 /**
  * Every Level 1 mission the fixtures build lists, in the list's order (08-23): the real missions
  * that are shippable or shipped join the three fixtures. The list orders by chapter order, then id,
- * and a mission whose chapter is not in the build comes last: shot-spot (the-pitch) first, then the
- * fixtures, then flank and scorer (their chapters are not in this build).
+ * and a mission whose chapter is not in chapters.json comes last (08-25): shot-spot (the-pitch) first,
+ * then scorer (the-match-and-its-officials), then the fixtures, then flank (no chapter yet).
  */
 export const BUILD_MISSIONS = [
   "wg1-city-liverpool-shot-spot",
+  "wg1-city-liverpool-scorer",
   "fx-wg-player",
   "fx-wg-tap",
   "fx-wg-zone",
   "wg1-city-liverpool-flank",
-  "wg1-city-liverpool-scorer",
 ] as const;
 
 function missionOf(id: string): Mission {

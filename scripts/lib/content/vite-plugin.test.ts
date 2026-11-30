@@ -896,15 +896,15 @@ describe("Watch Gym missions (08-08, D-26)", () => {
     expect(studyLoad(WATCH_GYM_VIRTUAL_ID)).not.toContain("fx-wg-");
     expect(studyLoad(WATCH_GYM_VIRTUAL_ID)).not.toContain("Where does Sané shoot from?");
     expect(studyLoad("virtual:tnk-lessons")).not.toContain("fx-wg-");
-    // The three shipped Level 1 missions (08-23) are the whole study list.
+    // The three shipped Level 1 missions (08-23) are the whole study list; the two that end a chapter come first in chapter order (08-25).
     expect(studyLoad("virtual:tnk-lessons")).toContain(
-      'export const missionIds = ["wg1-city-liverpool-shot-spot","wg1-city-liverpool-flank","wg1-city-liverpool-scorer"];',
+      'export const missionIds = ["wg1-city-liverpool-shot-spot","wg1-city-liverpool-scorer","wg1-city-liverpool-flank"];',
     );
     expect(studyLoad(WATCH_GYM_VIRTUAL_ID)).toContain("wg1-city-liverpool-shot-spot");
     const walkerLoad = loader(true);
     expect(walkerLoad(WATCH_GYM_VIRTUAL_ID)).toContain("Where does Sané shoot from?");
     expect(walkerLoad("virtual:tnk-lessons")).toContain(
-      'export const missionIds = ["wg1-city-liverpool-shot-spot","fx-wg-player","fx-wg-tap","fx-wg-zone","wg1-city-liverpool-flank","wg1-city-liverpool-scorer"];',
+      'export const missionIds = ["wg1-city-liverpool-shot-spot","wg1-city-liverpool-scorer","fx-wg-player","fx-wg-tap","fx-wg-zone","wg1-city-liverpool-flank"];',
     );
   });
 

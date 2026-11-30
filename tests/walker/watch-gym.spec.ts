@@ -359,19 +359,20 @@ test.describe("Watch Gym player", () => {
   test("after each reveal: Next clip opens the next unplayed clip, and the last one leads Back to Watch Gym", async ({
     page,
   }) => {
-    // The fixtures build lists six Level 1 missions (08-23): shot-spot, then the fixtures player, tap,
-    // zone (they sort by id), then the real flank and scorer missions. Start at tap; each Next clip is
-    // the first clip in that order not played yet: shot-spot, player, zone, flank, scorer.
+    // The fixtures build lists six Level 1 missions (08-23, 08-25): shot-spot, then scorer (it ends the
+    // second chapter), then the fixtures player, tap, zone (they sort by id), then the real flank
+    // mission. Start at tap; each Next clip is the first clip in that order not played yet:
+    // shot-spot, scorer, player, zone, flank.
     const order = [
       "wg1-city-liverpool-shot-spot",
+      "wg1-city-liverpool-scorer",
       "fx-wg-player",
       "fx-wg-tap",
       "fx-wg-zone",
       "wg1-city-liverpool-flank",
-      "wg1-city-liverpool-scorer",
     ];
-    const walked = [order[2], order[0], order[1], order[3], order[4], order[5]];
-    await open(page, `/watch-gym/${order[2]}`);
+    const walked = [order[3], order[0], order[1], order[2], order[4], order[5]];
+    await open(page, `/watch-gym/${order[3]}`);
     for (const [i, id] of walked.entries()) {
       await expect(page).toHaveURL(new RegExp(`/watch-gym/${id}$`));
       await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();

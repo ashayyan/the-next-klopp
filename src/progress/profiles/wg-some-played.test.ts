@@ -1,7 +1,8 @@
 // @vitest-environment node
-// The walker profile `wg-some-played` (08-13, 08-23): the first four of the six Level 1 missions in
-// the fixtures build were played, so the list shows four "Played" badges and "One clip, about 2 min"
-// opens the first one left (wg1-city-liverpool-flank). Seed with `tnk-now=2026-12-10T06:00:00.000Z`.
+// The walker profile `wg-some-played` (08-13, 08-23, 08-25): four of the six Level 1 missions in
+// the fixtures build were played (shot-spot and the three fixtures), so the list shows four "Played"
+// badges and "One clip, about 2 min" opens the first one left in list order
+// (wg1-city-liverpool-scorer, whose chapter sits second in chapters.json). Seed with `tnk-now=2026-12-10T06:00:00.000Z`.
 // `UPDATE_PROFILES=1` writes tests/walker/profiles/wg-some-played.json; a plain run checks the
 // committed file.
 import { describe, expect, it } from "vitest";
@@ -11,7 +12,7 @@ import { buildProfile, writeOrCheckProfile } from "./build.ts";
 import { BUILD_MISSIONS, playedAttempt } from "./watchGym.ts";
 
 describe("walker profile wg-some-played", () => {
-  it("holds a watch-gym attempt for the first four missions only", async () => {
+  it("holds a watch-gym attempt for shot-spot and the three fixtures only", async () => {
     const attempts = [
       playedAttempt("wg1-city-liverpool-shot-spot", "2026-12-01T09:00:00.000Z"),
       playedAttempt("fx-wg-player", "2026-12-02T09:00:00.000Z"),
@@ -33,6 +34,6 @@ describe("walker profile wg-some-played", () => {
       "fx-wg-zone",
       "wg1-city-liverpool-shot-spot",
     ]);
-    expect(nextClip(BUILD_MISSIONS, played)).toBe("wg1-city-liverpool-flank");
+    expect(nextClip(BUILD_MISSIONS, played)).toBe("wg1-city-liverpool-scorer");
   });
 });

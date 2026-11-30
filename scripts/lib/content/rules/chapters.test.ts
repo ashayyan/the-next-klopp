@@ -157,10 +157,11 @@ describe("chapters rule", () => {
 
   it("reports every concept of the concept map that no chapter holds once the file is complete", () => {
     const doc = structuredClone(base) as Doc;
-    doc.chapterCount = 1;
+    doc.chapterCount = doc.chapters.length;
     const out = run(doc);
     const track1 = real.conceptMap.concepts.filter((c) => c.track === "t01-the-game");
-    const missing = track1.filter((c) => !doc.chapters[0].concepts.includes(c.id));
+    const held = new Set(doc.chapters.flatMap((c: Doc) => c.concepts));
+    const missing = track1.filter((c) => !held.has(c.id));
     expect(missing.length).toBeGreaterThan(0);
     expect(out).toHaveLength(missing.length);
     expect(out.every((l) => l.startsWith(`${CHAPTERS_PATH}:1 chapters: Track 1 concept “`))).toBe(
@@ -182,7 +183,7 @@ describe("chapters rule", () => {
   });
 
   it("leaves a draft lesson alone, and a fixture lesson of the valid fixtures", () => {
-    const draft = lessonWith("pitch-draft", { status: "draft", concepts: ["scoring-a-goal"] });
+    const draft = lessonWith("pitch-draft", { status: "draft", concepts: ["offside-position"] });
     expect(run(base, { lessons: [...real.lessons, draft] })).toEqual([]);
     const fixture = { ...lessonWith("fx-pitch-x", { status: "shippable" }), fixture: true };
     expect(

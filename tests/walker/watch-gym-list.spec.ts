@@ -1,9 +1,9 @@
 // The Watch Gym list `/watch-gym` and its nav item (08-13, WG-01, D-34, D-36, UI-SPEC E1 and E10). Runs
 // on the fixtures build on port 4174 only (never 5173). The fixtures build holds six Level 1
-// missions in curriculum order (08-23): the shippable real shot-spot mission first (its chapter is in
-// the build), then the three fixtures fx-wg-player, fx-wg-tap, fx-wg-zone (08-08, 08-11, no chapter,
-// ids sort), then the real flank and scorer missions (their chapters are not in this build, so they
-// sort last by id). Profiles are seeded with `tnk-profile` and the clock with `tnk-now`; the
+// missions in curriculum order (08-23, 08-25): the real shot-spot mission (chapter the-pitch) first,
+// the real scorer mission second (it ends chapter the-match-and-its-officials), then the three fixtures
+// fx-wg-player, fx-wg-tap, fx-wg-zone (08-08, 08-11, no chapter, ids sort), then the real flank
+// mission (no chapter yet, so it sorts last). Profiles are seeded with `tnk-profile` and the clock with `tnk-now`; the
 // generators are in src/progress/profiles/wg-*.test.ts.
 import { expect, type Page, test } from "@playwright/test";
 import { walkedLessons } from "./manifest.ts";
@@ -12,19 +12,19 @@ import { expectNoAxeViolations, KEYBOARD_VIEWPORTS } from "./passes.ts";
 const NOW = "2026-12-10T06:00:00.000Z";
 const ORDER = [
   "wg1-city-liverpool-shot-spot",
+  "wg1-city-liverpool-scorer",
   "fx-wg-player",
   "fx-wg-tap",
   "fx-wg-zone",
   "wg1-city-liverpool-flank",
-  "wg1-city-liverpool-scorer",
 ] as const;
 const TITLES = [
   "Where did Sané shoot from?",
+  "Who takes the shot?",
   "Who passes to Sané before the shot?",
   "Where does Sané shoot from?",
   "Where is the ball when Walker takes it?",
   "Which lane is the ball in?",
-  "Who takes the shot?",
 ] as const;
 const ROW = "[data-list-row]";
 const PRIMARY = "[data-primary]";
@@ -200,7 +200,7 @@ test.describe("Watch Gym list", () => {
     const rows = page.locator(ROW);
     for (const [i, title] of TITLES.entries()) await expect(rows.nth(i)).toContainText(title);
     // Line 2: "{scoreline}. About {n} s." (the fixture missions name no chapter).
-    await expect(rows.nth(2)).toContainText("Manchester City 5–0 Liverpool. About 10 s.");
+    await expect(rows.nth(3)).toContainText("Manchester City 5–0 Liverpool. About 10 s.");
     await expect(
       page.getByText("Levels 2 to 5 come later: longer clips, one player, one unit, whole halves."),
     ).toBeVisible();
@@ -211,7 +211,7 @@ test.describe("Watch Gym list", () => {
 
   test("list: a row opens its mission", async ({ page }) => {
     await openList(page);
-    await page.locator(`${ROW} a`).nth(2).click();
+    await page.locator(`${ROW} a`).nth(3).click();
     await expect(page).toHaveURL(/\/watch-gym\/fx-wg-tap$/);
     await expect(page.locator("h1")).toHaveText("Manchester City 5–0 Liverpool");
   });
@@ -265,17 +265,18 @@ test.describe("Watch Gym list", () => {
       "Played",
       "Played",
     ]);
-    for (const i of [0, 1, 2, 3]) {
+    // Played: shot-spot and the three fixtures (rows 0, 2, 3, 4); not played: scorer and flank (rows 1, 5).
+    for (const i of [0, 2, 3, 4]) {
       await expect(rows.nth(i).locator('[data-badge="done"]')).toHaveText("Played");
       await expect(rows.nth(i).locator("a")).not.toHaveAccessibleDescription("Not played yet");
     }
-    for (const i of [4, 5]) {
+    for (const i of [1, 5]) {
       await expect(rows.nth(i).locator('[data-badge="done"]')).toHaveCount(0);
       await expect(rows.nth(i).locator("a")).toHaveAccessibleDescription("Not played yet");
     }
     await expectNoAxeViolations(page, "watch-gym list, some played");
     await page.locator(PRIMARY).click();
-    await expect(page).toHaveURL(/\/watch-gym\/wg1-city-liverpool-flank\?low=1$/);
+    await expect(page).toHaveURL(/\/watch-gym\/wg1-city-liverpool-scorer\?low=1$/);
   });
 
   test("states: wg-all-played shows six Played badges and opens the least recently played clip", async ({
@@ -299,7 +300,7 @@ test.describe("Watch Gym list", () => {
   test("states: playing a clip in the page marks its row Played on return", async ({ page }) => {
     await openList(page, "wg-fresh");
     await expect(page.locator('[data-badge="done"]')).toHaveCount(0);
-    await page.locator(`${ROW} a`).nth(2).click();
+    await page.locator(`${ROW} a`).nth(3).click();
     await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
     await page.getByRole("button", { name: "Play sequence" }).click();
     await expect(page.locator("[data-pitch-panel]")).toHaveAttribute("data-panel-open", "true");
@@ -308,7 +309,7 @@ test.describe("Watch Gym list", () => {
     await page.getByRole("link", { name: "Watch Gym", exact: true }).first().click();
     await expect(page).toHaveURL(/\/watch-gym$/);
     await expect(page.locator('[data-badge="done"]')).toHaveCount(1);
-    await expect(page.locator(ROW).nth(2).locator('[data-badge="done"]')).toHaveText("Played");
+    await expect(page.locator(ROW).nth(3).locator('[data-badge="done"]')).toHaveText("Played");
   });
 
   for (const theme of THEMES) {
