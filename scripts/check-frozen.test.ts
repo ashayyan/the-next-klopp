@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  chaptersLite,
   contentLite,
   countEntries,
   type FrozenEntry,
@@ -611,6 +612,7 @@ describe("placementLite, roleCardsLite and contentLite", () => {
       roleCardsShipped: false,
       pfsa: ["c1"],
       pfsaShipped: false,
+      chapters: null,
     });
     expect(contentLite({ read: () => null })).toEqual({
       placement: null,
@@ -619,6 +621,7 @@ describe("placementLite, roleCardsLite and contentLite", () => {
       roleCardsShipped: false,
       pfsa: null,
       pfsaShipped: false,
+      chapters: null,
     });
   });
 });
@@ -926,6 +929,157 @@ describe("check-frozen CLI with mission ids", () => {
     const r = run(root, ["--staged"]);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("frozen: mission id “wg1-one” was removed or renamed.");
+  });
+});
+
+describe("Chapter ids (08-19, D-02, ADR 0018)", () => {
+  const base = { ...lock({ one: entry() }), chapters: ["the-pitch", "the-ball"] };
+  const all = specs({ id: "one", entry: entry() });
+  const content = (chapters: string[] | null) => ({
+    placement: null,
+    roleCards: null,
+    chapters,
+  });
+  const gone = (id: string) =>
+    `check-frozen: Chapter “${id}” was shipped and its id is frozen. Restore it; shipped ids never go away.`;
+
+  it("passes when nothing changed, and an added chapter", () => {
+    expect(findFrozenViolations(base, base, all, content(["the-pitch", "the-ball"]))).toEqual([]);
+    const grown = { ...lock({ one: entry() }), chapters: ["the-pitch", "the-ball", "the-run"] };
+    expect(
+      findFrozenViolations(base, grown, all, content(["the-pitch", "the-ball", "the-run"])),
+    ).toEqual([]);
+  });
+
+  it("passes when the base has no chapters yet", () => {
+    const head = { ...lock({ one: entry() }), chapters: ["the-pitch"] };
+    expect(findFrozenViolations(lock({ one: entry() }), head, all, content(["the-pitch"]))).toEqual(
+      [],
+    );
+  });
+
+  it("fails a removed chapter id, with one line", () => {
+    const head = { ...lock({ one: entry() }), chapters: ["the-pitch"] };
+    expect(findFrozenViolations(base, head, all, content(["the-pitch"]))).toEqual([
+      gone("the-ball"),
+    ]);
+  });
+
+  it("fails when the head lock drops the whole chapters section", () => {
+    expect(findFrozenViolations(base, lock({ one: entry() }), all, content(["the-pitch"]))).toEqual(
+      [gone("the-pitch"), gone("the-ball")],
+    );
+  });
+
+  it("fails a chapter id that is in the lock but no longer in the chapters file", () => {
+    expect(findFrozenViolations(base, base, all, content(["the-pitch"]))).toEqual([
+      gone("the-ball"),
+    ]);
+    expect(findFrozenViolations(base, base, all, content(null))).toEqual([
+      gone("the-pitch"),
+      gone("the-ball"),
+    ]);
+  });
+
+  it("leaves the chapters alone when the tree is not read for them", () => {
+    expect(findFrozenViolations(base, base, all, { placement: null, roleCards: null })).toEqual([]);
+  });
+
+  it("reads a lock with a chapters section and counts its ids", () => {
+    const parsed = parseLock(JSON.stringify(base));
+    expect(parsed.chapters).toEqual(["the-pitch", "the-ball"]);
+    expect(countEntries(parsed)).toBe(countEntries(lock({ one: entry() })) + 2);
+  });
+
+  it("chaptersLite reads the chapter ids in file order, and contentLite reads them from the tree", () => {
+    expect(chaptersLite({ chapters: [{ id: "a" }, { id: "b" }, {}] })).toEqual(["a", "b"]);
+    expect(chaptersLite(null)).toBeNull();
+    const text = JSON.stringify({ chapters: [{ id: "the-pitch" }] });
+    const tree = {
+      read: (path: string) => (path === "content/tracks/t01-the-game/chapters.json" ? text : null),
+    };
+    expect(contentLite(tree).chapters).toEqual(["the-pitch"]);
+    expect(contentLite({ read: () => null }).chapters).toBeNull();
+  });
+});
+
+describe("check-frozen CLI with chapter ids", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+
+  function git(cwd: string, args: string[]): void {
+    const r = spawnSync(
+      "git",
+      [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        ...args,
+      ],
+      { cwd, encoding: "utf8" },
+    );
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+  }
+
+  function put(root: string, rel: string, body: unknown): void {
+    const full = join(root, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, `${JSON.stringify(body, null, 2)}\n`);
+  }
+
+  const CHAPTERS = "content/tracks/t01-the-game/chapters.json";
+  const chaptersFile = (...ids: string[]) => ({ chapters: ids.map((id) => ({ id })) });
+  const lockFor = (ids: string[]) => ({ schemaVersion: 1, lessons: {}, chapters: ids });
+
+  function repo(): string {
+    const root = mkdtempSync(join(tmpdir(), "klopp-frozen-ch-"));
+    dirs.push(root);
+    git(root, ["init", "-q"]);
+    put(root, CHAPTERS, chaptersFile("the-pitch", "the-ball"));
+    put(root, "content/frozen.lock.json", lockFor(["the-pitch", "the-ball"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "base"]);
+    return root;
+  }
+
+  function run(cwd: string, args: string[]) {
+    return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+  }
+
+  it("--base passes when a chapter was added", () => {
+    const root = repo();
+    put(root, CHAPTERS, chaptersFile("the-pitch", "the-ball", "the-run"));
+    put(root, "content/frozen.lock.json", lockFor(["the-pitch", "the-ball", "the-run"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "grow"]);
+    expect(run(root, ["--base", "HEAD~1"]).status).toBe(0);
+  });
+
+  it("--base fails when a commit drops a chapter from the file and the lock", () => {
+    const root = repo();
+    put(root, CHAPTERS, chaptersFile("the-pitch"));
+    put(root, "content/frozen.lock.json", lockFor(["the-pitch"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "drop"]);
+    const r = run(root, ["--base", "HEAD~1"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(
+      "Chapter “the-ball” was shipped and its id is frozen. Restore it; shipped ids never go away.",
+    );
+  });
+
+  it("--staged fails on a staged removal of a shipped chapter", () => {
+    const root = repo();
+    put(root, CHAPTERS, chaptersFile("the-pitch"));
+    git(root, ["add", "-A"]);
+    const r = run(root, ["--staged"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("Chapter “the-ball” was shipped and its id is frozen.");
   });
 });
 

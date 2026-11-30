@@ -7,7 +7,8 @@
 // shipped content/roles/role-cards.json (D-25), the course ids of a shipped
 // content/pfsa/pfsa.json (ADR 0020), and, per shipped Watch Gym mission under content/watch-gym
 // (08-15, D-26), the mission id and its question ids: stored answers point at them, so they only
-// grow too. Those sections are optional: written when a file ships, and kept when a shipped file goes back to draft
+// grow too, and the ids of the shipped chapters of content/tracks/t01-the-game/chapters.json (08-19, D-02):
+// a chapter id is never removed. Those sections are optional: written when a file ships, and kept when a shipped file goes back to draft
 // (its stored answers still point at the ids; docs/decisions/0018).
 // Three comparisons: the base lock against the head lock; the head lock against the head specs
 // (stops "delete from the lock and the spec"); the head specs against the head lock (a shipped
@@ -28,6 +29,8 @@ export const ROLE_CARDS_PATH = "content/roles/role-cards.json";
 export const PFSA_PATH = "content/pfsa/pfsa.json";
 /** Watch Gym missions (08-15): content/watch-gym/level-<n>/<id>/mission.json; fixtures never count. */
 export const MISSIONS_DIR = "content/watch-gym";
+/** The Track 1 chapter list (08-19): a shipped chapter id is frozen. */
+export const CHAPTERS_PATH = "content/tracks/t01-the-game/chapters.json";
 const MISSION_PATH = /^content\/watch-gym\/level-[1-5]\/[^/]+\/mission\.json$/;
 
 export interface FrozenEntry {
@@ -51,6 +54,8 @@ export interface FrozenLock {
   pfsa?: string[];
   /** Each shipped mission id with its question ids (08-15, D-26): a stored Watch Gym attempt keeps them. */
   missions?: Record<string, string[]>;
+  /** The ids of the shipped chapters (08-19, D-02): every lesson shipped, an end block, a current record. */
+  chapters?: string[];
 }
 
 /**
@@ -72,6 +77,8 @@ export interface HeadContent {
    * cannot list missions; the lock-to-file comparison for missions then does not run.
    */
   missions?: Record<string, { shipped: boolean; questions: string[] }>;
+  /** The chapter ids of chapters.json at any status; `null` when the file is absent, left out when the tree is not read for it (08-19). */
+  chapters?: string[] | null;
 }
 
 /** What check-frozen needs from one lesson spec. */
@@ -167,6 +174,12 @@ export function missionLite(
   };
 }
 
+/** The chapter ids of a parsed chapters file, in file order. */
+export function chaptersLite(value: unknown): string[] | null {
+  if (typeof value !== "object" || value === null) return null;
+  return idsOf((value as { chapters?: unknown }).chapters);
+}
+
 function readJson(tree: { read(path: string): string | null }, path: string): unknown {
   const text = tree.read(path);
   if (text === null) return null;
@@ -193,6 +206,7 @@ export function contentLite(tree: {
     roleCardsShipped: cards?.status === "shipped",
     pfsa: pfsa !== null ? pfsa.ids : null,
     pfsaShipped: pfsa?.status === "shipped",
+    chapters: chaptersLite(readJson(tree, CHAPTERS_PATH)),
   };
   if (tree.missionPaths !== undefined) {
     const missions: NonNullable<HeadContent["missions"]> = {};
@@ -253,6 +267,8 @@ export function parseLock(text: string): FrozenLock {
     for (const [id, questions] of Object.entries(rawMissions)) missions[id] = stringList(questions);
     lock.missions = missions;
   }
+  const rawChapters = (raw as { chapters?: unknown }).chapters;
+  if (Array.isArray(rawChapters)) lock.chapters = stringList(rawChapters);
   return lock;
 }
 
@@ -268,6 +284,7 @@ export function countEntries(lock: FrozenLock): number {
   if (lock.missions) {
     for (const questions of Object.values(lock.missions)) n += 1 + questions.length;
   }
+  if (lock.chapters) n += lock.chapters.length;
   return n;
 }
 
@@ -350,6 +367,16 @@ function diffMissions(
   return out;
 }
 
+/** A removed chapter id of the frozen chapters section (08-19, D-02, ADR 0018). */
+function diffChapters(frozen: readonly string[], now: readonly string[]): string[] {
+  return frozen
+    .filter((id) => !now.includes(id))
+    .map(
+      (id) =>
+        `check-frozen: Chapter “${id}” was shipped and its id is frozen. Restore it; shipped ids never go away.`,
+    );
+}
+
 function diffPlacement(frozen: FrozenPlacement, now: FrozenPlacement | undefined): string[] {
   return [
     ...diffFlat("placement part", frozen.parts, now?.parts ?? []),
@@ -413,7 +440,11 @@ export function findFrozenViolations(
   }
   if (baseLock?.pfsa) found.push(...diffFlat("PFSA course", baseLock.pfsa, headLock.pfsa ?? []));
   if (baseLock?.missions) found.push(...diffMissions(baseLock.missions, headLock.missions));
+  if (baseLock?.chapters) found.push(...diffChapters(baseLock.chapters, headLock.chapters ?? []));
   if (headContent !== undefined) {
+    if (headLock.chapters && headContent.chapters !== undefined) {
+      found.push(...diffChapters(headLock.chapters, headContent.chapters ?? []));
+    }
     if (headLock.placement) {
       found.push(...diffPlacement(headLock.placement, headContent.placement ?? undefined));
     }

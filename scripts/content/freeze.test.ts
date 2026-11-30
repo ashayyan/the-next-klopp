@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { chapterSha256 } from "../lib/content/contentHash.ts";
 import { buildLock, main, renderLock } from "./freeze.ts";
 
 const dirs: string[] = [];
@@ -240,6 +241,126 @@ describe("buildLock Watch Gym missions (08-15, D-26)", () => {
     expect(main(["--root", root])).toBe(0);
     expect(main(["--root", root, "--check"])).toBe(0);
     expect(renderLock(buildLock(root))).toBe(renderLock(buildLock(root)));
+  });
+});
+
+// Shipped chapters are frozen like lessons (08-19, D-02, ADR 0018): a chapter ships once every lesson
+// is shipped, it has an end block and its verification record is current for it.
+describe("buildLock chapters (08-19, D-02)", () => {
+  const TRACK = "content/tracks/t01-the-game";
+  const chapter = (id: string, lessons: string[], extra: Record<string, unknown> = {}) => ({
+    id,
+    title: `Chapter ${id}`,
+    concepts: ["c-one"],
+    lessons,
+    author: "gsd-executor/08-19",
+    end: {
+      missionId: "m-one",
+      task: { prompt: "Write two sentences." },
+      scout: {
+        prompt: "What do you notice?",
+        modelAnswer: [
+          { text: "One point.", sources: ["src-a"] },
+          { text: "Another point.", sources: ["src-a"] },
+        ],
+      },
+    },
+    ...extra,
+  });
+  const file = (...chapters: unknown[]) => ({
+    schemaVersion: 1,
+    track: "t01-the-game",
+    chapterCount: 6,
+    chapters,
+  });
+  /** A record whose hash is the chapter's current hash, as the verifier helper writes it. */
+  const record = (c: ReturnType<typeof chapter>) => ({ contentSha256: chapterSha256(c) });
+  const lesson = (root: string, id: string, status: string) =>
+    put(root, `${TRACK}/part-a/${id}/lesson.json`, spec(id, status));
+
+  it("freezes a chapter whose lessons are all shipped, with an end block and a current record", () => {
+    const root = tree();
+    const done = chapter("the-pitch", ["la", "lb"]);
+    lesson(root, "la", "shipped");
+    lesson(root, "lb", "shipped");
+    put(root, `${TRACK}/chapters.json`, file(done));
+    put(root, `${TRACK}/verification/the-pitch.json`, record(done));
+    expect(buildLock(root).chapters).toEqual(["the-pitch"]);
+  });
+
+  it("leaves out a chapter with a draft or shippable lesson, no end block, no record or a stale record", () => {
+    const root = tree();
+    lesson(root, "la", "shipped");
+    lesson(root, "lb", "shippable");
+    lesson(root, "lc", "shipped");
+    const withDraft = chapter("c-draft", ["la", "lb"]);
+    const noEnd = chapter("c-no-end", ["lc"], { end: undefined });
+    const noRecord = chapter("c-no-record", ["la"]);
+    const stale = chapter("c-stale", ["lc"]);
+    put(root, `${TRACK}/chapters.json`, file(withDraft, noEnd, noRecord, stale));
+    put(root, `${TRACK}/verification/c-draft.json`, record(withDraft));
+    put(root, `${TRACK}/verification/c-no-end.json`, record(noEnd));
+    put(root, `${TRACK}/verification/c-stale.json`, { contentSha256: "0".repeat(64) });
+    const lock = buildLock(root);
+    expect("chapters" in lock).toBe(false);
+  });
+
+  it("goes stale with the chapter's own edit but not with another chapter's", () => {
+    const root = tree();
+    lesson(root, "la", "shipped");
+    lesson(root, "lb", "shipped");
+    const one = chapter("c-one", ["la"]);
+    const two = chapter("c-two", ["lb"]);
+    put(root, `${TRACK}/verification/c-one.json`, record(one));
+    put(root, `${TRACK}/verification/c-two.json`, record(two));
+    put(root, `${TRACK}/chapters.json`, file(one, two));
+    expect(buildLock(root).chapters).toEqual(["c-one", "c-two"]);
+    const editedTwo = chapter("c-two", ["lb"], { title: "Edited" });
+    put(root, `${TRACK}/chapters.json`, file(one, editedTwo));
+    expect(buildLock(root).chapters).toEqual(["c-one"]);
+  });
+
+  it("sorts the ids, and a second run changes nothing", () => {
+    const root = tree();
+    lesson(root, "la", "shipped");
+    lesson(root, "lb", "shipped");
+    const zeta = chapter("zeta", ["la"]);
+    const alpha = chapter("alpha", ["lb"]);
+    put(root, `${TRACK}/chapters.json`, file(zeta, alpha));
+    put(root, `${TRACK}/verification/zeta.json`, record(zeta));
+    put(root, `${TRACK}/verification/alpha.json`, record(alpha));
+    expect(main(["--root", root])).toBe(0);
+    const first = readFileSync(join(root, "content", "frozen.lock.json"), "utf8");
+    expect(JSON.parse(first).chapters).toEqual(["alpha", "zeta"]);
+    expect(main(["--root", root])).toBe(0);
+    expect(readFileSync(join(root, "content", "frozen.lock.json"), "utf8")).toBe(first);
+    expect(main(["--root", root, "--check"])).toBe(0);
+  });
+
+  it("keeps a frozen chapter that is edited afterwards, while it is still in the file (ADR 0018)", () => {
+    const root = tree();
+    lesson(root, "la", "shipped");
+    const done = chapter("the-pitch", ["la"]);
+    put(root, `${TRACK}/chapters.json`, file(done));
+    put(root, `${TRACK}/verification/the-pitch.json`, record(done));
+    expect(main(["--root", root])).toBe(0);
+    put(root, `${TRACK}/chapters.json`, file(chapter("the-pitch", ["la"], { title: "Edited" })));
+    expect(buildLock(root).chapters).toEqual(["the-pitch"]);
+    expect(main(["--root", root, "--check"])).toBe(0);
+  });
+
+  it("adds no section when there is no chapters file, and --check fails when a chapter ships without a fresh lock", () => {
+    const root = tree();
+    expect("chapters" in buildLock(root)).toBe(false);
+    lesson(root, "la", "shipped");
+    const done = chapter("the-pitch", ["la"]);
+    put(root, `${TRACK}/chapters.json`, file(done));
+    expect(main(["--root", root])).toBe(0);
+    expect(main(["--root", root, "--check"])).toBe(0);
+    put(root, `${TRACK}/verification/the-pitch.json`, record(done));
+    expect(main(["--root", root, "--check"])).toBe(1);
+    expect(main(["--root", root])).toBe(0);
+    expect(main(["--root", root, "--check"])).toBe(0);
   });
 });
 
