@@ -18,6 +18,7 @@ const state = vi.hoisted(() => ({
     byTrack: {} as Record<string, unknown[]>,
   },
   chapters: null as unknown,
+  ends: {} as Record<string, string>,
 }));
 
 vi.mock("../../content/lessons.ts", () => ({
@@ -43,6 +44,7 @@ vi.mock("../../content/lessons.ts", () => ({
 }));
 
 import type { ChaptersLoad } from "../../content/chapters.ts";
+import type { ChapterEndsDone } from "../../progress/chapterEnds.ts";
 import type { ListProgress } from "../../progress/listProgress.ts";
 import { ChapterPageView, groupByChapter } from "./ChapterPage.tsx";
 import { type PlacementBadge, TrackPageView } from "./TrackPage.tsx";
@@ -61,7 +63,11 @@ const render = (path = "/tracks", progress?: ListProgress, placement: PlacementB
         <Route
           path="/tracks/:trackId/:chapterId"
           element={
-            <ChapterPageView progress={progress} chapters={state.chapters as ChaptersLoad | null} />
+            <ChapterPageView
+              progress={progress}
+              chapters={state.chapters as ChaptersLoad | null}
+              ends={state.ends as ChapterEndsDone}
+            />
           }
         />
       </Routes>
@@ -91,6 +97,7 @@ const lesson = (id: string, track: string, chapter: string, extra: object = {}) 
 
 beforeEach(() => {
   state.chapters = null;
+  state.ends = {};
   state.curriculum = {
     tracks: [
       { id: "t00-start-here", number: 0, title: "Start here", parts: [part("A", 3), part("B", 2)] },
@@ -797,6 +804,101 @@ describe("ChapterPage with chapters", () => {
     expect(html).not.toContain("<section");
     expect(html).not.toMatch(/<h2/);
     expect(count(html, "data-row-list")).toBe(1);
+  });
+
+  describe("the wrap-up row (08-22, D-21, UI-SPEC E2)", () => {
+    const END = {
+      missionId: "wg-mission",
+      task: { prompt: "Say it." },
+      scout: { prompt: "Look for what?", modelAnswer: [] },
+    };
+    const withEnd = (e: ReturnType<typeof entry>) => ({ ...e, end: END });
+    const finishedRow = (lessonId: string) => ({
+      lessonId,
+      lessonVersion: 1,
+      stepId: "s",
+      stage: "reveal",
+      doneStepIds: ["s"],
+      startedAt: "2026-12-01T09:00:00.000Z",
+      updatedAt: "2026-12-01T09:20:00.000Z",
+      finishedAt: "2026-12-01T09:20:00.000Z",
+    });
+    const finishedProgress = (...ids: string[]) =>
+      ({
+        lessonProgress: ids.map(finishedRow),
+        cards: [],
+        badges: [],
+      }) as unknown as ListProgress;
+    const WRAP_HREF = "/tracks/t01-the-game/part-a/chapters/the-pitch/wrap";
+
+    beforeEach(() => {
+      state.chapters = loaded([
+        withEnd(entry("the-pitch", 1, "The pitch", ["pitch-dimensions", "pitch-lines"])),
+      ]);
+    });
+
+    it("ends a chapter that has a wrap-up with a link row 'Wrap-up: {title}' after its lessons", () => {
+      const html = at("t01-the-game", "part-a");
+      const section = html.slice(html.indexOf("<section"), html.indexOf("</section>"));
+      expect(section).toContain("Wrap-up: The pitch");
+      expect(section).toMatch(new RegExp(`<a[^>]*href="${WRAP_HREF}"`));
+      expect(section.indexOf("Wrap-up: The pitch")).toBeGreaterThan(section.indexOf("The lines"));
+      expect(count(section, "data-wrap-row")).toBe(1);
+    });
+
+    it("adds 'Best after the chapter’s lessons.' while a lesson is unfinished, and drops it once all are finished", () => {
+      const before = at("t01-the-game", "part-a");
+      expect(before).toContain(
+        "A clip, two sentences and a scout question. About 5 min. Best after the chapter’s lessons.",
+      );
+      const after = render(
+        "/tracks/t01-the-game/part-a",
+        finishedProgress("pitch-dimensions", "pitch-lines"),
+      );
+      expect(after).toContain("A clip, two sentences and a scout question. About 5 min.<");
+      expect(after).not.toContain("Best after the chapter");
+    });
+
+    it("is never locked: the link opens whatever is finished, and nothing is disabled or aria-disabled", () => {
+      const html = at("t01-the-game", "part-a");
+      const row = html.slice(html.indexOf("data-wrap-row"), html.indexOf("</section>"));
+      expect(row).toMatch(/<a[^>]*href=/);
+      expect(row).not.toMatch(/aria-disabled|disabled|locked/i);
+    });
+
+    it("shows the done badge 'Finished' once the wrap-up is finished, and not before", () => {
+      const before = at("t01-the-game", "part-a");
+      const rowBefore = before.slice(before.indexOf("data-wrap-row"), before.indexOf("</section>"));
+      expect(rowBefore).not.toContain("Finished");
+      state.ends = { "the-pitch": "2026-12-02T09:00:00.000Z" };
+      const after = at("t01-the-game", "part-a");
+      const row = after.slice(after.indexOf("data-wrap-row"), after.indexOf("</section>"));
+      expect(row).toContain('data-badge="done"');
+      expect(row).toContain("Finished");
+    });
+
+    it("shows no wrap-up row for a chapter the build carries without a wrap-up", () => {
+      state.chapters = loaded([entry("the-pitch", 1, "The pitch", ["pitch-dimensions"])]);
+      const html = at("t01-the-game", "part-a");
+      expect(html).not.toContain("Wrap-up");
+      expect(html).not.toContain("data-wrap-row");
+    });
+
+    it("lists fixture lessons that a fixture chapter names, and keeps them out of the plain rows", () => {
+      state.lessons = [
+        lesson("fx-one", "t01-the-game", "part-a", { title: "Fixture one", fixture: true }),
+        lesson("fx-two", "t01-the-game", "part-a", { title: "Fixture two", fixture: true }),
+      ];
+      state.order = ["fx-one", "fx-two"];
+      state.chapters = loaded([
+        withEnd(entry("fx-chapter", 1, "Fixture chapter", ["fx-one", "fx-two"])),
+      ]);
+      const html = at("t01-the-game", "part-a");
+      expect(html).toContain("2 lessons, about 14 min.");
+      expect(html).toContain("Fixture one");
+      expect(html).toContain("Wrap-up: Fixture chapter");
+      expect(count(html, 'aria-label="More lessons"')).toBe(0);
+    });
   });
 
   it("groups lessons by chapter: unknown ids drop out, nothing is listed twice", () => {

@@ -6,10 +6,11 @@
 import type { ChapterEntry } from "../../content/chapters.ts";
 import type { LessonSummary } from "../../content/lessons.ts";
 import { plural } from "../../content/plural.ts";
-import type { ListProgress } from "../../progress/listProgress.ts";
+import { finishedSet, type ListProgress } from "../../progress/listProgress.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { RowList } from "../../ui/shell/ListRow.tsx";
 import { LessonRow } from "./LessonRow.tsx";
+import { WrapRow } from "./WrapRow.tsx";
 
 const H2 =
   "min-w-0 [overflow-wrap:anywhere] font-display text-heading [font-stretch:var(--font-display-stretch)] focus:outline-none";
@@ -21,11 +22,15 @@ export interface ChapterSectionProps {
   progress: ListProgress;
   /** The first section has no rule above it. */
   first: boolean;
+  /** The chapter's wrap-up row (08-22): where it opens and whether it is finished; absent when the build has none. */
+  wrap?: { href: string; done: boolean };
 }
 
-export function ChapterSection({ chapter, rows, progress, first }: ChapterSectionProps) {
+export function ChapterSection({ chapter, rows, progress, first, wrap }: ChapterSectionProps) {
   const minutes = rows.reduce((sum, lesson) => sum + lesson.durationMin, 0);
   const headingId = `chapter-${chapter.id}`;
+  const finished = finishedSet(progress);
+  const lessonsDone = rows.every((lesson) => finished.has(lesson.id));
   return (
     <section
       aria-labelledby={headingId}
@@ -48,6 +53,15 @@ export function ChapterSection({ chapter, rows, progress, first }: ChapterSectio
               ))}
             </RowList>
           </div>
+          {wrap ? (
+            <WrapRow
+              chapterNumber={chapter.number}
+              chapterTitle={chapter.title}
+              href={wrap.href}
+              done={wrap.done}
+              lessonsDone={lessonsDone}
+            />
+          ) : null}
         </>
       ) : null}
     </section>

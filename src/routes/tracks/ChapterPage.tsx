@@ -13,6 +13,7 @@ import { type ChapterEntry, type ChaptersLoad, loadChapters } from "../../conten
 import type { CurriculumPart, CurriculumTrack, LessonSummary } from "../../content/lessons.ts";
 import { curriculum, lessons, order } from "../../content/lessons.ts";
 import { plural } from "../../content/plural.ts";
+import { type ChapterEndsDone, readChapterEnds } from "../../progress/chapterEnds.ts";
 import {
   emptyListProgress,
   type ListProgress,
@@ -28,10 +29,14 @@ import { ChapterSection } from "./ChapterSection.tsx";
 import { LessonRow } from "./LessonRow.tsx";
 import { NotFoundLayout, SHELL_H1, SHELL_MAIN } from "./layout.tsx";
 
-/** What the route loader reads: the lesson progress and the track's chapters (null: it has none). */
+/**
+ * What the route loader reads: the lesson progress, the track's chapters (null: it has none) and the
+ * wrap-ups the learner finished (08-22).
+ */
 export interface ChapterPageData {
   progress: ListProgress;
   chapters: ChaptersLoad | null;
+  ends: ChapterEndsDone;
 }
 
 /** Reads the lesson checkpoints, the cards and the track's chapters before the first render. Never throws. */
@@ -40,24 +45,27 @@ export async function loader({
 }: {
   params: { trackId?: string };
 }): Promise<ChapterPageData> {
-  const [progress, chapters] = await Promise.all([
+  const [progress, chapters, ends] = await Promise.all([
     readListProgress(),
     loadChapters(params.trackId),
+    readChapterEnds(),
   ]);
-  return { progress, chapters };
+  return { progress, chapters, ends };
 }
 
 export default function ChapterPage() {
   const data = useLoaderData() as ChapterPageData;
-  return <ChapterPageView progress={data.progress} chapters={data.chapters} />;
+  return <ChapterPageView progress={data.progress} chapters={data.chapters} ends={data.ends} />;
 }
 
 export function ChapterPageView({
   progress = emptyListProgress(),
   chapters = null,
+  ends = {},
 }: {
   progress?: ListProgress;
   chapters?: ChaptersLoad | null;
+  ends?: ChapterEndsDone;
 }) {
   const { trackId, chapterId } = useParams();
   const track = findTrack(curriculum.tracks, trackId);
@@ -82,7 +90,9 @@ export function ChapterPageView({
       />
     );
   }
-  return <ChapterView track={track} part={part} progress={progress} chapters={chapters} />;
+  return (
+    <ChapterView track={track} part={part} progress={progress} chapters={chapters} ends={ends} />
+  );
 }
 
 function ChapterView({
@@ -90,19 +100,27 @@ function ChapterView({
   part,
   progress,
   chapters,
+  ends,
 }: {
   track: CurriculumTrack;
   part: CurriculumPart;
   progress: ListProgress;
   chapters: ChaptersLoad | null;
+  ends: ChapterEndsDone;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const title = `${track.title}, part ${part.letter}`;
   usePageTitle(title, { heading });
   const rows = chapterLessons(lessons, order, track.id, part.chapter);
   const minutes = rows.reduce((sum, lesson) => sum + lesson.durationMin, 0);
+  // The fixtures build's fixture chapter lists fixture lessons, which no other list counts (08-22).
+  const fixtureRows = lessons.filter(
+    (lesson) => lesson.fixture && lesson.track === track.id && lesson.chapter === part.chapter,
+  );
   const grouped =
-    chapters?.kind === "loaded" ? groupByChapter(chapters.chapters.chapters, rows) : null;
+    chapters?.kind === "loaded"
+      ? groupByChapter(chapters.chapters.chapters, rows, fixtureRows)
+      : null;
 
   return (
     <>
@@ -143,6 +161,14 @@ function ChapterView({
                     rows={chapterRows}
                     progress={progress}
                     first={i === 0}
+                    wrap={
+                      chapter.end
+                        ? {
+                            href: `/tracks/${track.id}/${part.chapter}/chapters/${chapter.id}/wrap`,
+                            done: ends[chapter.id] !== undefined,
+                          }
+                        : undefined
+                    }
                   />
                 ))}
                 {grouped.rest.length > 0 ? (
@@ -209,12 +235,14 @@ interface ChapterGroup {
  * The part's lessons as chapter sections (D-02, D-04): each chapter lists its lessons of this part in
  * chapters.json order; a chapter with none of them is left out unless it is the "Coming next"
  * placeholder (no lessons at all). Lessons of the part that sit in no chapter come after, as `rest`.
+ * `fixtureRows` are fixture lessons a fixture chapter lists (fixtures build only); they never join `rest`.
  */
 export function groupByChapter(
   chapters: readonly ChapterEntry[],
   rows: readonly LessonSummary[],
+  fixtureRows: readonly LessonSummary[] = [],
 ): { sections: ChapterGroup[]; rest: LessonSummary[] } {
-  const byId = new Map(rows.map((lesson) => [lesson.id, lesson]));
+  const byId = new Map([...fixtureRows, ...rows].map((lesson) => [lesson.id, lesson]));
   const placed = new Set<string>();
   const sections: ChapterGroup[] = [];
   for (const chapter of chapters) {
