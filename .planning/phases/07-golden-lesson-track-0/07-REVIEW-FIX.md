@@ -1,0 +1,103 @@
+---
+phase: 07-golden-lesson-track-0
+fixed_at: 2026-11-30T00:00:00Z
+review_path: .planning/phases/07-golden-lesson-track-0/07-REVIEW.md
+iteration: 1
+findings_in_scope: 18
+fixed: 17
+skipped: 0
+no_change_needed: 1
+info_fixed: 6
+status: partial
+---
+
+# Phase 07: Code Review Fix Report
+
+**Source review:** `.planning/phases/07-golden-lesson-track-0/07-REVIEW.md`
+**Scope:** all Critical and Warning findings (CR-A-01 = CR-B-01 as one fix; WR-A-01..04, WR-B-01..05, WR-C-01..08), plus trivial Info findings.
+**Where verification ran:** the main checkout on branch `gsd/phase-07-golden-lesson-track-0` (no worktree). Gates were run from this tree, so the numbers reproduce from it.
+
+## Summary
+
+- In scope: 18 (1 critical, 17 warning, counting CR-A-01 and CR-B-01 once)
+- Fixed: 17 (WR-C-01, WR-C-02 and WR-C-05 are fixed in code or gate; their content or identity parts are skipped with reasons below)
+- No change needed: 1 (WR-A-04)
+- Skipped entirely: 0
+- Info fixed: 6 of 14
+
+## Fixed Issues
+
+| Finding | Status | Commit | What changed |
+|---|---|---|---|
+| CR-A-01 / CR-B-01 | fixed | e1fde9d | `goalsValueSchema` plan `action` is optional (Zod and `schemas/progress-export.schema.json`); `goalsOf` stores the plan once either field is set, so "When or where" is never dropped and the "Saved" toast no longer misreports. Tests: goals model, stored round trip. Logic change: requires human verification. |
+| WR-A-01 | fixed | 0f49dca | `isFinishScreen` (`index >= finishIndex`) in `stages.ts`, used by `LessonFrame`; unit test over both modes. |
+| WR-A-02 | fixed | df4d61f, bb193b8 | `pitch-size` compares against the clamped start (`origin`); `pitchSizeProps.start` refuses a start whose goal line is not shorter than the touchline. Test fails before the fix (snap case). bb193b8 completes the test's typed props. |
+| WR-A-03 | fixed | 848f0f3 | Text tap-pitch `skip` clears zone, area and side picks and remounts the Selects. No unit test: the repo has no DOM test environment, so a click path cannot be rendered. |
+| WR-B-01 | fixed | 790a764 | Unknown stored role ids are kept in the form (`keptPrimary`, `keptSecond`) and written back until the learner picks that Select again. Test added. |
+| WR-B-02 | fixed | 715eb90 | `flushOnHide` flushes a waiting save on `pagehide` and on `visibilitychange` to hidden; tested with fake targets. |
+| WR-B-03 | fixed | 39c0122 | Review and Session loaders let a failed spec chunk reject to the route error boundary ("Reload page"); store read failures stay "empty". Review loader test fails before the fix. Session path has no loader test (needs a seeded due card). |
+| WR-B-04 | fixed | cfce7f2 | `PfsaCard` ignores a second save or skip while one runs (ref guard) and disables the quiet button. No unit test (no DOM). |
+| WR-B-05 | fixed | d35a773 | Goals page always leaves "Loading" (`catch` + `finally`); Roles page falls back to an empty goals value. No unit test (no DOM). |
+| WR-C-01 | fixed (gate) | b926e79 | `sourceInfo` shows `automatedAccess`; `--record` refuses a source whose registry `automated_access` is `no` unless named by `--manual-check`. Tests added. Content part skipped, see below. |
+| WR-C-02 | fixed (partial) | 0013ae5 | Validator requires `fetchedAt <= verifiedAt <= now` (5 min skew) for placement and role-card records; ADR 0017 records the residual trust. The commit-identity rule is not added (see below). |
+| WR-C-03 | fixed | 8eb07ea | `excerptProblems` runs on every claim of placement and role-card records (rule ids `placement-verified`, `role-cards-verified`; no new rule id, so no new fixture folder). |
+| WR-C-04 | fixed | eb99b93 | `verify-content --record` refuses an excerpt that copies a run of 8 or more passage words when the licence forbids quoting. The validator still cannot see a lifted quote after the fact (only the hash is stored); the doc comment says so. |
+| WR-C-05 | fixed (gate) | 8a4c276 | Placement worksheet claim text lists the wrong options and a zone's vertices. Claim ids and the content hash do not move. Content re-verification skipped, see below. |
+| WR-C-06 | fixed | c5179f0 | `build:vercel` is `node scripts/validate-content.ts && vite build && node scripts/check-bundle.ts`; the pinned test, README and SETUP updated (tightened, not loosened). |
+| WR-C-07 | fixed | e309b2b | App-meta exemption needs `concept.track === "t00-start-here"`. Test with `short-sessions-first`. |
+| WR-C-08 | fixed | a78a852 | `loop-steps` `source`, each `stepId` (and its stage) and `scene` are validated by `npm run validate`. Tests over the real loop lesson. |
+
+### Info findings fixed
+
+| Finding | Commit |
+|---|---|
+| IN-A-01 pitch-size drag honours `snap` | 3738cea |
+| IN-A-04 one `TRACK_ZERO` (in `tracks.ts`) | f6fdcbe |
+| IN-B-01 remove unused `PLAN_WHEN_WORD` (the `planReady` duplicate in `IfThenPlan` is left) | 63255c8 |
+| IN-B-04 stable `citations` list in `PfsaCard` | adfbfba |
+| IN-C-03 `verify-content --record` schema failure is a refusal, not a stack trace | 20169f8 |
+| IN-C-04 answer-position cap is `ceil(n/3) + 1` (9 of 22) | 2f0525b |
+
+## No change needed
+
+### WR-A-04: classification from one answered item
+
+The code already matches the locked rule. `07-RESEARCH.md` Pattern 1 gives `classifyConcept(cells)` over the latest answered cells, "This is D-20 stated for n items (the CONTEXT rule for n = 1 is the special case)", and decision 2 of the research recommendation says "Classifier = D-20 generalised to n items". `src/placement/classify.ts` is that function verbatim. D-20 (`07-CONTEXT.md`): "known = every item correct and 'I'm sure' ... not checked = no item answered". Changing `classifyConcept` or the offer to wait for every item would change a locked decision; left to the human. If wanted, the narrow hardening is `quickCheckOffer` requiring every item of a concept answered.
+
+## Skipped Issues (content part, needs a human or fresh Opus verification)
+
+- **WR-C-01, re-verify `pfsa/courses` by hand.** The committed record carries an automated-looking `fetchedAt` for a source whose terms forbid automated access. The record was not rewritten or re-dated. A person must read the PFSA course page in a browser, then an Opus verifier re-records `content/placement/verification.json` with `--manual-check src-pfsa-course-list`. This is a content-hash-bearing record and was not faked.
+- **WR-C-05, fresh Opus verification of placement choice items.** The existing record never saw the wrong options or a zone's vertices. The worksheet now shows them; the placement file and its record were not touched. Re-run `--worksheet placement` and have an Opus verifier re-record.
+- **WR-C-02 (a) commit-identity guard and (b) `verifiedAt >=` content last-commit time:** not added. Every commit in this repository has one git identity, so (a) would fail honest records; (b) races the commit that adds a content file and its record together. Recorded in ADR 0017.
+
+## Info findings not fixed
+
+IN-A-02, IN-A-03, IN-B-02, IN-B-03, IN-C-01, IN-C-02, IN-C-05, IN-C-06: not trivial or not safe in this pass (IN-C-01 changes the hash material and stales every record; IN-C-02 touches frozen ids; IN-C-05 and IN-C-06 are larger changes).
+
+## Verification
+
+Run in the main checkout after the last fix commit:
+
+- `npm run validate`: 6 lessons checked, no problems
+- `npx vitest run`: 199 files, 3228 passed, 11 skipped
+- `npm run typecheck`: clean
+- `npm run lint`: clean (834 files)
+- `npm run build:vercel`: built, "bundle ok: 125 files"
+- `npm run e2e`: 271 passed (walker, port 4174, server stopped afterwards)
+
+Budgets (walker perf pass, unchanged by these fixes):
+
+| Budget | Measured | Limit |
+|---|---|---|
+| how-the-app-works lesson route, JS gzip | 299.9 KB | 300 KB |
+| pitch-dimensions, the-lesson-loop lesson routes | 298.6, 298.4 KB | 300 KB |
+| shell entry on `/` | 211.3 KB | 220 KB |
+| shell entry on `/tracks` | 210.3 KB | 220 KB |
+
+No budget was raised. The only lesson-route code touched is the one-line `isFinishScreen` (WR-A-01), which did not move the measured size.
+
+---
+
+_Fixed: 2026-11-30_
+_Fixer: Claude (gsd-code-fixer)_
+_Iteration: 1_
