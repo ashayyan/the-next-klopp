@@ -56,6 +56,8 @@ interface Options {
   rawText?: (text: string) => string;
   /** A verification record built from the (edited) copy; `undefined` means no verification.json. */
   record?: (d: Doc, text: string) => unknown;
+  /** Edits the shared source registry. */
+  registry?: (entries: Doc[]) => Doc[];
 }
 
 function run(options: Options = {}) {
@@ -76,7 +78,12 @@ function run(options: Options = {}) {
     text,
     recordText === null ? null : { file: RECORD_FILE, text: recordText },
   );
-  const lines = runRules({ ...shared, lessons: [], roleCards }, ROLE_CARD_RULES).map(formatIssue);
+  const registry = options.registry
+    ? (options.registry(shared.registry as unknown as Doc[]) as unknown as typeof shared.registry)
+    : shared.registry;
+  const lines = runRules({ ...shared, registry, lessons: [], roleCards }, ROLE_CARD_RULES).map(
+    formatIssue,
+  );
   return { lines, text, recordText };
 }
 
@@ -415,6 +422,41 @@ describe("role-cards-verified", () => {
     expect(r.lines).toHaveLength(1);
     expect(r.lines[0]).toContain("role-cards-verified: The excerpt for");
     expect(r.lines[0]).toContain("has 26 words");
+  });
+
+  it("takes a claim nobody read, keeps the file from shipping, and wants a hand check for a robots-forbidden source (WR-C-01 follow-up)", () => {
+    const notRead = run(
+      shipped({
+        record: (d) => {
+          const rec = goodRecord(d);
+          const c = rec.claims[0] as Doc;
+          (rec.claims as Doc[])[0] = {
+            claimId: c.claimId,
+            sourceId: c.sourceId,
+            url: c.url,
+            read: "not-read",
+            verdict: "unsupported",
+          };
+          return rec;
+        },
+      }),
+    );
+    expect(notRead.lines).toHaveLength(1);
+    expect(notRead.lines[0]).toContain("role-cards-verified:");
+    expect(notRead.lines[0]).toContain("that no verifier has read; a person must check");
+    const first = goodRecord(structuredClone(base) as Doc).claims[0] as Doc;
+    const forbidden = run({
+      ...shipped(),
+      registry: (entries) =>
+        entries.map((e) =>
+          e.id === first.sourceId
+            ? { ...e, license: { ...e.license, automated_access: { value: "no", note: "test" } } }
+            : e,
+        ),
+    });
+    expect(forbidden.lines.some((l) => l.includes("whose terms forbid automated access"))).toBe(
+      true,
+    );
   });
 
   it("refuses a record by the file's own author", () => {

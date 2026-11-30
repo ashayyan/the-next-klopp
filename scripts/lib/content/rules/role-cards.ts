@@ -9,6 +9,7 @@
 // from a verifier who is not the author, for the content as it is now, covering every stated or
 // typical line, every claim supported, Opus as verifier (QA-01 pattern, T-07-13).
 // Erasable TypeScript only.
+import { isNotRead } from "../../../../src/schemas/contentVerification.ts";
 import {
   type RoleCard,
   type RoleCards,
@@ -28,6 +29,7 @@ import { lineIn } from "./ids.ts";
 import type { Issue, RoleCardsInput, RuleContext, RuleEntry } from "./index.ts";
 import {
   bindingProblems,
+  contentReadProblem,
   excerptProblems,
   OPUS,
   recordTimeProblems,
@@ -319,7 +321,10 @@ function roleCardsVerified(ctx: RuleContext): Issue[] {
       gate(found.file, at(rec.claimId), `have a stale claim “${rec.claimId}” in verification.json`);
       continue;
     }
-    if (rec.verdict !== "supported") {
+    // How the source was read: not at all, or by a fetch its terms forbid (WR-C-01 follow-up).
+    const readProblem = contentReadProblem(rec, ctx);
+    if (readProblem !== null) gate(found.file, at(rec.claimId), `have ${readProblem}`);
+    if (rec.verdict !== "supported" && !isNotRead(rec)) {
       gate(
         found.file,
         at(rec.claimId),
@@ -329,6 +334,7 @@ function roleCardsVerified(ctx: RuleContext): Issue[] {
     for (const problem of bindingProblems(asLessonClaim(claim), rec, ctx)) {
       gate(found.file, at(rec.claimId), problem);
     }
+    if (isNotRead(rec)) continue;
     // The 25-word cap and the quoting licence hold for a record however it was written (WR-C-03).
     for (const message of excerptProblems(rec, ctx)) {
       issues.push({

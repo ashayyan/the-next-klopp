@@ -9,6 +9,7 @@
 // verifier who is not the author, for the content as it is now, covering every item and the PFSA
 // course names, every claim supported, Opus as verifier (QA-01 pattern, T-07-04).
 // Erasable TypeScript only.
+import { isNotRead } from "../../../../src/schemas/contentVerification.ts";
 import { PART_IDS, type Placement, placementSchema } from "../../../../src/schemas/placement.ts";
 import { countWords } from "../../words.ts";
 import { asLessonClaim, PFSA_CLAIM_ID, placementClaims } from "../contentClaims.ts";
@@ -17,6 +18,7 @@ import { lineIn } from "./ids.ts";
 import type { Issue, PlacementInput, RuleContext, RuleEntry } from "./index.ts";
 import {
   bindingProblems,
+  contentReadProblem,
   excerptProblems,
   OPUS,
   recordTimeProblems,
@@ -272,7 +274,10 @@ function placementVerified(ctx: RuleContext): Issue[] {
       gate(found.file, at(rec.claimId), `has a stale claim “${rec.claimId}” in verification.json`);
       continue;
     }
-    if (rec.verdict !== "supported") {
+    // How the source was read: not at all, or by a fetch its terms forbid (WR-C-01 follow-up).
+    const readProblem = contentReadProblem(rec, ctx);
+    if (readProblem !== null) gate(found.file, at(rec.claimId), `has ${readProblem}`);
+    if (rec.verdict !== "supported" && !isNotRead(rec)) {
       gate(
         found.file,
         at(rec.claimId),
@@ -282,6 +287,7 @@ function placementVerified(ctx: RuleContext): Issue[] {
     for (const problem of bindingProblems(asLessonClaim(claim), rec, ctx)) {
       gate(found.file, at(rec.claimId), problem);
     }
+    if (isNotRead(rec)) continue;
     // The 25-word cap and the quoting licence hold for a record however it was written (WR-C-03).
     for (const message of excerptProblems(rec, ctx)) {
       issues.push({

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://the-next-klopp.example/schemas/content-verification.schema.json",
   "title": "Content-file verification record",
-  "$comment": "Content verification record v1 (D-25, 07-02): the verification.json next to a checked content file (content/placement/placement.json, later content/roles/role-cards.json), written by a verifier that is not the file author. It follows the lesson record (verification.schema.json) with `file` in place of the lesson id and version. claimId is an item id, pfsa/courses, or <roleId>/<field>/<n> for a role card. contentSha256 hashes the file without status (scripts/lib/content/contentHash.ts). Rules JSON Schema cannot express (verifier differs from author, hash is current, claim set equals the file's, excerpt at most 25 words, excerptId hash matches the registry, Opus verifier) live in the content validator and in scripts/content/verify-content.ts. Frozen: additive changes only.",
+  "$comment": "Content verification record v1 (D-25, 07-02): the verification.json next to a checked content file (content/placement/placement.json, later content/roles/role-cards.json), written by a verifier that is not the file author. It follows the lesson record (verification.schema.json) with `file` in place of the lesson id and version. claimId is an item id, pfsa/courses, or <roleId>/<field>/<n> for a role card. contentSha256 hashes the file without status (scripts/lib/content/contentHash.ts). Rules JSON Schema cannot express (verifier differs from author, hash is current, claim set equals the file's, excerpt at most 25 words, excerptId hash matches the registry, Opus verifier) live in the content validator and in scripts/content/verify-content.ts. A claim may say how its source was read (`read`): automated-fetch (the default when absent), manual-check (a person read it in a browser; the validator requires it for a source whose registry terms say automated_access no) or not-read (nobody read it: no fetchedAt, excerptSha256 or excerpt, verdict unsupported, and it needs a manual check). Frozen: additive changes only.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -30,6 +30,35 @@
   "$defs": {
     "claim": {
       "type": "object",
+      "if": {
+        "type": "object",
+        "required": ["read"],
+        "properties": { "read": { "const": "not-read" } }
+      },
+      "then": { "$ref": "#/$defs/notReadClaim" },
+      "else": { "$ref": "#/$defs/readClaim" }
+    },
+    "notReadClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claimId", "sourceId", "url", "read", "verdict"],
+      "properties": {
+        "claimId": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$"
+        },
+        "sourceId": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "url": {
+          "type": "string",
+          "pattern": "^(?:https?://[^\\s/$.?#][^\\s]*|/data/[A-Za-z0-9._/-]+)$"
+        },
+        "read": { "const": "not-read" },
+        "verdict": { "const": "unsupported" }
+      }
+    },
+    "readClaim": {
+      "type": "object",
       "additionalProperties": false,
       "required": [
         "claimId",
@@ -55,7 +84,8 @@
         "excerptSha256": { "$ref": "common.schema.json#/$defs/sha256" },
         "excerpt": { "type": "string", "minLength": 1, "maxLength": 300 },
         "excerptId": { "$ref": "common.schema.json#/$defs/kebabId" },
-        "verdict": { "enum": ["supported", "unsupported", "contested"] }
+        "verdict": { "enum": ["supported", "unsupported", "contested"] },
+        "read": { "enum": ["automated-fetch", "manual-check"] }
       }
     }
   }

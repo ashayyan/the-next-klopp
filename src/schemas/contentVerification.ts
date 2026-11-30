@@ -27,9 +27,38 @@ export const contentClaimId = z
   .max(200)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/);
 
-export const contentVerificationClaimSchema = verificationClaimSchema
+/**
+ * How the verifier read the source of a claim (07 review follow-up to WR-C-01):
+ * - `automated-fetch`: the verifier helper fetched the page (the default; an older record without
+ *   `read` means this);
+ * - `manual-check`: a person read the page in a browser and the verifier passed `--manual-check`,
+ *   the only allowed way for a source whose registry terms say `automated_access: no`;
+ * - `not-read`: nobody read it, so the claim needs a manual check. Such a claim has no fetch time,
+ *   no passage hash and no excerpt, and its verdict is `unsupported`.
+ */
+export const CONTENT_READ_MODES = ["automated-fetch", "manual-check", "not-read"] as const;
+
+/** A claim whose source was read, by a fetch or by a person. */
+export const contentReadClaimSchema = verificationClaimSchema
   .omit({ claimId: true, dataRef: true })
-  .extend({ claimId: contentClaimId });
+  .extend({
+    claimId: contentClaimId,
+    read: z.enum(["automated-fetch", "manual-check"]).optional(),
+  });
+
+/** A claim nobody has read yet: recorded honestly, without a made-up fetch time. */
+export const contentNotReadClaimSchema = z.strictObject({
+  claimId: contentClaimId,
+  sourceId: verificationClaimSchema.shape.sourceId,
+  url: verificationClaimSchema.shape.url,
+  read: z.literal("not-read"),
+  verdict: z.literal("unsupported"),
+});
+
+export const contentVerificationClaimSchema = z.discriminatedUnion("read", [
+  contentReadClaimSchema,
+  contentNotReadClaimSchema,
+]);
 
 export const contentVerificationSchema = z.strictObject({
   file: z.enum(CONTENT_VERIFICATION_FILES),
@@ -42,4 +71,11 @@ export const contentVerificationSchema = z.strictObject({
 });
 
 export type ContentVerificationClaim = z.infer<typeof contentVerificationClaimSchema>;
+export type ContentReadClaim = z.infer<typeof contentReadClaimSchema>;
+export type ContentNotReadClaim = z.infer<typeof contentNotReadClaimSchema>;
+
+/** True for a claim nobody has read (`read: "not-read"`). */
+export function isNotRead(claim: ContentVerificationClaim): claim is ContentNotReadClaim {
+  return claim.read === "not-read";
+}
 export type ContentVerification = z.infer<typeof contentVerificationSchema>;

@@ -199,6 +199,82 @@ describe("verify-content --record, sources that forbid automated access (WR-C-01
   });
 });
 
+describe("verify-content --record, how each source was read (WR-C-01 follow-up)", () => {
+  const readRecord = () =>
+    contentVerificationSchema.parse(JSON.parse(readFileSync(recordPath(), "utf8")));
+  const notRead = (claimId: string) => {
+    const t = sheet().verdictsTemplate.find((x) => x.claimId === claimId) as Template;
+    return { claimId, sourceId: t.sourceId, url: t.url, read: "not-read" };
+  };
+  /** A verdicts file where `ids` are not-read entries and every other claim is read. */
+  function withNotRead(ids: string[]): string {
+    const file = verdicts();
+    const list = JSON.parse(readFileSync(file, "utf8")) as { claimId: string }[];
+    const next = list.map((v) => (ids.includes(v.claimId) ? notRead(v.claimId) : v));
+    writeFileSync(file, JSON.stringify(next), "utf8");
+    return file;
+  }
+
+  it("keeps --manual-check in the record: a hand check is told apart from a fetch", () => {
+    expect(record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5").code).toBe(0);
+    const rec = readRecord();
+    expect(rec.claims.find((c) => c.claimId === "pfsa/courses")?.read).toBe("manual-check");
+    const others = rec.claims.filter((c) => c.claimId !== "pfsa/courses");
+    expect(others.length).toBe(24);
+    for (const c of others) expect(c.read).toBe("automated-fetch");
+  });
+
+  it("records a claim nobody could read as not-read, with no fetch time, passage hash or excerpt", () => {
+    const r = record(withNotRead(["pfsa/courses"]), "gsd-verifier/07-09", "claude-opus-5-5", null);
+    expect(r.err).toBe("");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("1 not read and needing a manual check");
+    const pfsa = readRecord().claims.find((c) => c.claimId === "pfsa/courses");
+    expect(pfsa).toEqual({
+      claimId: "pfsa/courses",
+      sourceId: "src-pfsa-course-list",
+      url: "https://thepfsa.co.uk/football-scouting-courses/",
+      read: "not-read",
+      verdict: "unsupported",
+    });
+  });
+
+  it("refuses a not-read claim whose source --manual-check says a person read", () => {
+    const r = record(withNotRead(["pfsa/courses"]), "gsd-verifier/07-09", "claude-opus-5-5");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("marked not-read, but --manual-check");
+    expect(existsSync(recordPath())).toBe(false);
+  });
+
+  it("refuses --manual-check for a source no read verdict cites", () => {
+    const r = record(
+      verdicts(),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      "src-pfsa-course-list,src-youtube-terms",
+    );
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("--manual-check names “src-youtube-terms”");
+    expect(existsSync(recordPath())).toBe(false);
+  });
+
+  it("refuses a not-read entry that still carries a passage, and a read entry that sets read itself", () => {
+    const file = withNotRead(["xg-measures"]);
+    const list = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>[];
+    const xg = list.find((v) => v.claimId === "xg-measures") as Record<string, unknown>;
+    xg.passage = PASSAGE;
+    writeFileSync(file, JSON.stringify(list), "utf8");
+    expect(record(file, "gsd-verifier/07-09", "claude-opus-5-5").code).toBe(2);
+    const own = record(
+      verdicts({ "xg-measures": { read: "manual-check" } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(own.code).toBe(2);
+    expect(existsSync(recordPath())).toBe(false);
+  });
+});
+
 describe("verify-content --record", () => {
   it("exits 2 when the verdicts, verifier or model is missing", () => {
     expect(cli("--record", "placement").code).toBe(2);
@@ -224,7 +300,10 @@ describe("verify-content --record", () => {
     });
     expect(rec.claims).toHaveLength(25);
     expect(rec.claims[0]?.claimId).toBe("pl-standard-pitch-size");
-    expect(rec.claims[0]?.excerptSha256).toBe(excerptSha256(PASSAGE));
+    const first = rec.claims[0];
+    expect(first !== undefined && "excerptSha256" in first ? first.excerptSha256 : null).toBe(
+      excerptSha256(PASSAGE),
+    );
   });
 
   it("refuses when the verifier is the file author or shares the author's role", () => {

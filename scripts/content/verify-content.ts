@@ -7,15 +7,21 @@
 //   node scripts/content/verify-content.ts --record <kind> --verdicts <file> --verifier <id>
 //       --model <model> [--manual-check <sourceId>[,<sourceId>...]] [--root <dir>]
 //     Reads the verdicts file (kept under test-results/, never committed):
-//     [{ claimId, sourceId, url, fetchedAt, passage, excerpt, excerptId?, verdict }]
+//     [{ claimId, sourceId, url, fetchedAt, passage, excerpt, excerptId?, verdict }
+//      | { claimId, sourceId, url, read: "not-read" }]
 //     and writes the record next to the file with computed hashes. The passage is hashed with
-//     excerptSha256 and never stored. Refuses (exit 1) when the verifier is the file author, the
+//     excerptSha256 and never stored. Each read claim records how it was read: `manual-check` for a
+//     source named in --manual-check, else `automated-fetch`. A `not-read` entry (a 403, a crawler
+//     challenge, terms that forbid robots and nobody to read it by hand) is recorded as
+//     `read: "not-read"` with the verdict `unsupported` and no fetch time, so the validator keeps the
+//     file from shipping until a person checks it. Refuses (exit 1) when the verifier is the file author, the
 //     model is not Opus (a wrong fact in a placement item or a role card is a hard fact), the claim
 //     set differs, a source or URL does not match the claim, a verdict is `contested`, an excerpt is
 //     too long or quotes a source whose licence forbids it, or an excerptId hash differs from the
 //     registry, or a source whose registry licence says automated_access "no" is not named in
 //     --manual-check (its terms forbid robots and scrapers: read it by hand in a browser, then pass
-//     the flag to say so).
+//     the flag to say so), --manual-check names a source no read verdict cites, or a not-read entry
+//     cites a source that --manual-check says a person read.
 // Writes only test-results/verify/ and the record. Exit 0 ok, 1 refused, 2 bad arguments.
 // Erasable TypeScript only.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,7 +29,9 @@ import { join, resolve } from "node:path";
 import { z } from "zod";
 import {
   type ContentVerification,
-  contentVerificationClaimSchema,
+  type ContentVerificationClaim,
+  contentNotReadClaimSchema,
+  contentReadClaimSchema,
   contentVerificationSchema,
 } from "../../src/schemas/contentVerification.ts";
 import { VERIFICATION_VERDICTS } from "../../src/schemas/lesson.ts";
@@ -113,19 +121,39 @@ export const EXTRACTORS: Partial<Record<ContentKind, Extractor>> = {
   },
 };
 
+const readShape = contentReadClaimSchema.shape;
 /** One verdict as the verifier writes it; `passage` is the fetched source text, hashed only. */
-const verdictSchema = z.strictObject({
-  claimId: contentVerificationClaimSchema.shape.claimId,
-  sourceId: contentVerificationClaimSchema.shape.sourceId,
-  url: contentVerificationClaimSchema.shape.url,
-  fetchedAt: contentVerificationClaimSchema.shape.fetchedAt,
+const readVerdictSchema = z.strictObject({
+  claimId: readShape.claimId,
+  sourceId: readShape.sourceId,
+  url: readShape.url,
+  // How it was read comes from --manual-check, never from the verdicts file.
+  read: z.undefined().optional(),
+  fetchedAt: readShape.fetchedAt,
   passage: z.string().min(1),
-  excerpt: contentVerificationClaimSchema.shape.excerpt,
-  excerptId: contentVerificationClaimSchema.shape.excerptId,
+  excerpt: readShape.excerpt,
+  excerptId: readShape.excerptId,
   verdict: z.enum(VERIFICATION_VERDICTS),
 });
+/**
+ * A claim the verifier could not read (a 403, a crawler challenge, terms that forbid robots and no
+ * person to read it): no fetch time, passage or excerpt. It is recorded as `read: "not-read"` with
+ * the verdict `unsupported`, so the validator keeps the file from shipping until a person checks it.
+ */
+const notReadVerdictSchema = z.strictObject({
+  claimId: contentNotReadClaimSchema.shape.claimId,
+  sourceId: contentNotReadClaimSchema.shape.sourceId,
+  url: contentNotReadClaimSchema.shape.url,
+  read: z.literal("not-read"),
+});
+const verdictSchema = z.discriminatedUnion("read", [readVerdictSchema, notReadVerdictSchema]);
 const verdictsSchema = z.array(verdictSchema).max(400);
 type Verdict = z.infer<typeof verdictSchema>;
+type ReadVerdict = z.infer<typeof readVerdictSchema>;
+
+function isReadVerdict(v: Verdict): v is ReadVerdict {
+  return v.read !== "not-read";
+}
 
 interface Args {
   mode: "worksheet" | "record";
@@ -292,13 +320,22 @@ function refusals(
   for (const v of verdicts) {
     const claim = byId.get(v.claimId);
     if (claim) {
-      for (const problem of bindingProblems(asLessonClaim(claim), v, ctx)) {
+      const binding = isReadVerdict(v) ? v : { ...v, verdict: "unsupported" };
+      for (const problem of bindingProblems(asLessonClaim(claim), binding, ctx)) {
         out.push(`The verdict ${problem}.`);
       }
     }
-    if (v.verdict === "contested") {
+    if (isReadVerdict(v) && v.verdict === "contested") {
       out.push(
         `Claim “${v.claimId}” is marked contested; a ${kind} answer must be settled. Fix the item, then verify again.`,
+      );
+    }
+  }
+  for (const id of manualCheck) {
+    // The flag is persisted as read: "manual-check", so it must name a source a read verdict cites.
+    if (!verdicts.some((v) => isReadVerdict(v) && v.sourceId === id)) {
+      out.push(
+        `--manual-check names “${id}”, but no read verdict cites it. Name only sources a person read by hand.`,
       );
     }
   }
@@ -307,6 +344,14 @@ function refusals(
       out.push(
         `Source “${v.sourceId}” of claim “${v.claimId}” is not in research/SOURCE_REGISTRY.json.`,
       );
+      continue;
+    }
+    if (!isReadVerdict(v)) {
+      if (manualCheck.includes(v.sourceId)) {
+        out.push(
+          `Claim “${v.claimId}” is marked not-read, but --manual-check says a person read “${v.sourceId}”. Record the verdict, or drop the flag.`,
+        );
+      }
       continue;
     }
     if (sourceInfo(v.sourceId, ctx).automatedAccess === "no" && !manualCheck.includes(v.sourceId)) {
@@ -353,16 +398,29 @@ function record(
   const order = loaded.claims.map((c) => c.claimId);
   const claims = [...verdicts]
     .sort((a, b) => order.indexOf(a.claimId) - order.indexOf(b.claimId))
-    .map((v) => ({
-      claimId: v.claimId,
-      sourceId: v.sourceId,
-      url: v.url,
-      fetchedAt: v.fetchedAt,
-      excerptSha256: excerptSha256(v.passage),
-      excerpt: v.excerpt,
-      verdict: v.verdict,
-      ...(v.excerptId !== undefined ? { excerptId: v.excerptId } : {}),
-    }));
+    .map((v): ContentVerificationClaim => {
+      if (!isReadVerdict(v)) {
+        return {
+          claimId: v.claimId,
+          sourceId: v.sourceId,
+          url: v.url,
+          read: "not-read",
+          verdict: "unsupported",
+        };
+      }
+      return {
+        claimId: v.claimId,
+        sourceId: v.sourceId,
+        url: v.url,
+        // --manual-check is kept in the record, so a reader can tell a hand check from a fetch (ADR 0017).
+        read: args.manualCheck.includes(v.sourceId) ? "manual-check" : "automated-fetch",
+        fetchedAt: v.fetchedAt,
+        excerptSha256: excerptSha256(v.passage),
+        excerpt: v.excerpt,
+        verdict: v.verdict,
+        ...(v.excerptId !== undefined ? { excerptId: v.excerptId } : {}),
+      };
+    });
   const parsed = contentVerificationSchema.safeParse({
     file: extractor.file,
     contentSha256: loaded.contentSha256,
@@ -386,8 +444,9 @@ function record(
     "utf8",
   );
   const unsupported = claims.filter((c) => c.verdict === "unsupported").length;
+  const notRead = claims.filter((c) => c.read === "not-read").length;
   console.log(
-    `verify-content: ${extractor.recordFile} written (${claims.length} claims, ${unsupported} unsupported). Run npm run validate next.`,
+    `verify-content: ${extractor.recordFile} written (${claims.length} claims, ${unsupported} unsupported, ${notRead} not read and needing a manual check). Run npm run validate next.`,
   );
   return 0;
 }

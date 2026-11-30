@@ -19,7 +19,8 @@ Decided by Claude under learner delegation, recorded after the Phase 7 code revi
 The record is **evidence of a process, not proof of one**. We keep it that way and add only cheap checks that need no new trust root:
 
 - The validator requires every `fetchedAt` to be at or before `verifiedAt`, and `verifiedAt` not to be in the future (five minutes of clock skew allowed).
-- `verify-content.ts` refuses a source whose registry licence says `automated_access: no` unless the verifier names it with `--manual-check`, which records that a person read it in a browser.
+- `verify-content.ts` refuses a source whose registry licence says `automated_access: no` unless the verifier names it with `--manual-check`, which records that a person read it in a browser. The flag is kept in the record: each claim says `read: "manual-check"` or `read: "automated-fetch"`, and the validator fails a claim on such a source that does not say `manual-check` (an older record without `read` counts as an automated fetch).
+- A claim nobody could read (a 403, a crawler challenge, or a source that forbids robots with no person to read it yet) is recorded as `read: "not-read"` with the verdict `unsupported` and no `fetchedAt`, so no fetch time is made up. The validator keeps a shipped file with such a claim from validating until a person checks it.
 - Content records get the same excerpt-length and quoting checks as lesson records.
 
 The residual trust stays with the learner and with branch protection (ADR 0007): the required checks, a pull request review and the learner's own reading of a shipped item. A record is never a reason to skip reading a placement answer or a role card before it ships.

@@ -83,6 +83,9 @@ function run(options: Options = {}) {
   return { lines, text, recordText };
 }
 
+/** The PFSA course page's terms forbid robots: the helper records it as read by hand (--manual-check). */
+const BY_HAND = "src-pfsa-course-list";
+
 /** A valid record for the (edited) copy, as the verifier helper would write it. */
 function goodRecord(d: Doc, over: Doc = {}) {
   const data = d as unknown as Placement;
@@ -99,6 +102,7 @@ function goodRecord(d: Doc, over: Doc = {}) {
         claimId: c.claimId,
         sourceId: c.sourceIds[0],
         url: source?.url,
+        read: c.sourceIds[0] === BY_HAND ? "manual-check" : "automated-fetch",
         fetchedAt: "2026-11-29T10:00:00Z",
         excerptSha256: "a".repeat(64),
         excerpt: "A short paraphrase of the checked passage.",
@@ -552,6 +556,75 @@ describe("placement-verified", () => {
     });
     expect(lifted.lines).toHaveLength(1);
     expect(lifted.lines[0]).toContain("word for word");
+  });
+
+  it("refuses a claim on a source whose terms forbid robots unless a person read it (WR-C-01 follow-up)", () => {
+    const fetched = "whose terms forbid automated access";
+    for (const edit of [
+      (c: Doc) => {
+        delete c.read;
+      },
+      (c: Doc) => {
+        c.read = "automated-fetch";
+      },
+    ]) {
+      const r = withRecord((rec) =>
+        edit(rec.claims.find((c: Doc) => c.claimId === "pfsa/courses")),
+      );
+      expect(r.lines).toEqual([
+        `${RECORD_FILE}:${lineOf(r.recordText as string, "pfsa/courses")} placement-verified: ${problem(
+          `has a claim “pfsa/courses” recorded as an automated fetch of “src-pfsa-course-list”, ${fetched}; a person must read it in a browser and the verifier must record it with --manual-check`,
+        )}`,
+      ]);
+    }
+  });
+
+  it("fails the committed suspect pfsa/courses entry, which does not say a person read the page", () => {
+    const committed = JSON.parse(readFileSync(join(ROOT, RECORD_FILE), "utf8")) as Doc;
+    const suspect = committed.claims.find((c: Doc) => c.claimId === "pfsa/courses");
+    const r = withRecord((rec) => {
+      rec.claims = rec.claims.map((c: Doc) => (c.claimId === "pfsa/courses" ? suspect : c));
+    });
+    expect(
+      r.lines.some((l) => l.includes("pfsa/courses") && l.includes("forbid automated access")),
+    ).toBe(true);
+  });
+
+  it("takes a claim nobody read without a made-up fetch time, and keeps the file from shipping", () => {
+    const r = withRecord((rec) => {
+      rec.claims = rec.claims.map((c: Doc) =>
+        c.claimId === "xg-measures"
+          ? {
+              claimId: c.claimId,
+              sourceId: c.sourceId,
+              url: c.url,
+              read: "not-read",
+              verdict: "unsupported",
+            }
+          : c,
+      );
+    });
+    expect(r.lines).toEqual([
+      `${RECORD_FILE}:${lineOf(r.recordText as string, "xg-measures")} placement-verified: ${problem(
+        "has a claim “xg-measures” that no verifier has read; a person must check “src-theanalyst-what-is-xg” by hand",
+      )}`,
+    ]);
+    // A not-read pfsa/courses needs no --manual-check: nobody fetched the page.
+    const pfsa = withRecord((rec) => {
+      rec.claims = rec.claims.map((c: Doc) =>
+        c.claimId === "pfsa/courses"
+          ? {
+              claimId: c.claimId,
+              sourceId: c.sourceId,
+              url: c.url,
+              read: "not-read",
+              verdict: "unsupported",
+            }
+          : c,
+      );
+    });
+    expect(pfsa.lines).toHaveLength(1);
+    expect(pfsa.lines[0]).toContain("that no verifier has read");
   });
 
   it("only gates a shipped file", () => {

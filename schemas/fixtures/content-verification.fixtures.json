@@ -74,6 +74,59 @@
         "verifiedAt": "2026-11-29T12:00:00Z",
         "claims": []
       }
+    },
+    {
+      "name": "read-modes",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "manual-check"
+          },
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "automated-fetch"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not-read-claim",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "read": "not-read",
+            "verdict": "unsupported"
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -265,6 +318,100 @@
             "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "excerpt": "",
             "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not-read-with-fetch-time",
+      "reason": "a claim nobody read has no fetch time",
+      "expect_path": "/claims/0/fetchedAt",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "read": "not-read",
+            "verdict": "unsupported",
+            "fetchedAt": "2026-11-29T10:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not-read-supported",
+      "reason": "a claim nobody read cannot be supported",
+      "expect_path": "/claims/0/verdict",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "read": "not-read",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-read-mode",
+      "reason": "read is automated-fetch, manual-check or not-read",
+      "expect_path": "/claims/0/read",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "by-guess"
+          }
+        ]
+      }
+    },
+    {
+      "name": "read-claim-without-fetch-time",
+      "reason": "a read claim names when its source was fetched",
+      "expect_path": "/claims/0/fetchedAt",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "manual-check"
           }
         ]
       }

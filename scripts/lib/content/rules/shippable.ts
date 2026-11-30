@@ -9,6 +9,10 @@
 // most 25 words, and the source passage word for word only when the registry licence allows
 // derivatives (`yes` or `conditional`).
 // Pure: the record and the registry come from the context. Erasable TypeScript only.
+import {
+  type ContentVerificationClaim,
+  isNotRead,
+} from "../../../../src/schemas/contentVerification.ts";
 import type { VerificationRecord } from "../../../../src/schemas/lesson.ts";
 import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { countWords } from "../../words.ts";
@@ -332,7 +336,10 @@ const CLOCK_SKEW_MS = 5 * 60_000;
  * the careless forgery (docs/decisions/0017). `fetchedAt` and `verifiedAt` are schema-valid instants.
  */
 export function recordTimeProblems(
-  record: { verifiedAt: string; claims: readonly { claimId: string; fetchedAt: string }[] },
+  record: {
+    verifiedAt: string;
+    claims: readonly { claimId: string; fetchedAt?: string | undefined }[];
+  },
   now: number = Date.now(),
 ): { claimId: string | null; message: string }[] {
   const out: { claimId: string | null; message: string }[] = [];
@@ -341,6 +348,8 @@ export function recordTimeProblems(
     out.push({ claimId: null, message: "verification.json is dated in the future" });
   }
   for (const claim of record.claims) {
+    // A claim nobody has read has no fetch time to compare.
+    if (claim.fetchedAt === undefined) continue;
     if (Date.parse(claim.fetchedAt) > verified) {
       out.push({
         claimId: claim.claimId,
@@ -349,6 +358,36 @@ export function recordTimeProblems(
     }
   }
   return out;
+}
+
+/** The registry `automated_access` value of a source, or null when the source or field is absent. */
+export function automatedAccess(sourceId: string, ctx: RuleContext): string | null {
+  const license = resolveSource(sourceId, ctx)?.license as
+    | { automated_access?: { value?: unknown } }
+    | undefined;
+  const value = license?.automated_access?.value;
+  return typeof value === "string" ? value : null;
+}
+
+/**
+ * Why a content record claim was not read the way its source allows, as a noun phrase that follows
+ * "has" or "have" (07 review follow-up to WR-C-01; docs/decisions/0017), or null when it was:
+ * - `read: "not-read"`: nobody read the source, so the claim needs a manual check;
+ * - a source whose registry terms say `automated_access: no` must be read by a person
+ *   (`read: "manual-check"`). A claim without `read` is an automated fetch, so an older record that
+ *   cites such a source without saying a person read it fails here.
+ */
+export function contentReadProblem(
+  claim: ContentVerificationClaim,
+  ctx: RuleContext,
+): string | null {
+  if (isNotRead(claim)) {
+    return `a claim “${claim.claimId}” that no verifier has read; a person must check “${claim.sourceId}” by hand`;
+  }
+  if (automatedAccess(claim.sourceId, ctx) === "no" && claim.read !== "manual-check") {
+    return `a claim “${claim.claimId}” recorded as an automated fetch of “${claim.sourceId}”, whose terms forbid automated access; a person must read it in a browser and the verifier must record it with --manual-check`;
+  }
+  return null;
 }
 
 function excerptLength(lesson: LessonInput, ctx: RuleContext): Issue[] {
