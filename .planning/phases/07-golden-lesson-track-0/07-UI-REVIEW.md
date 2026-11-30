@@ -87,3 +87,40 @@ Gate results: every fresh route `REVIEW: PASS, 0 fail`. Warnings: `card-grid` (3
 - `src/interactions/loop-steps/LoopSteps.tsx`
 - `scripts/review-screens.ts`, `scripts/review/*`
 - `test-results/review/{root,start-placement,start-placement-map,start-placement-the-game,roles,goals,tracks-t00-start-here,learn-pitch-dimensions*,learn-how-the-app-works,learn-the-lesson-loop*}/` (screenshots, report.md)
+
+---
+
+## Post-review fixes
+
+Applied 2026-11-30 on branch `gsd/phase-07-golden-lesson-track-0`, one commit per fix. Top 3 fixes plus the quick and safe ones (4, 6 first half, 7).
+
+| Fix | Commit | What changed |
+|-----|--------|--------------|
+| 1. Choice rows show no mark at rest | `b016622` | `QuizOptionFace` draws the unchecked radio ring (2 px `--control-border`) in the row gutter and the accent disc inside it when selected, so placement, predict, quiz and tap-pitch fallback rows read as choices before a tap. The PFSA checkbox rows already drew their box at rest; a test now pins it. `review:screens` `card-grid` skips a run only when every box is a radio or checkbox row by role and the rows stack in one column; boxed cards side by side, radio cards in a row, and stacked boxes with no choice role still warn (tests added). |
+| 2a. Room for the layer | `1cf3331` | `PitchSizeBoard` moved to `pitch-size/Board.tsx`; the drag corner, steppers and readout load only with the registry chunk. Every lesson route dropped about 12 KB gzip. |
+| 2. Inkworks layer and the Zone legend | `aec5a65`, `7130519` | ADR 0021. `src/inkworks/InkTrace` (own lazy chunk): a 2 px ink line over a `--label-bg` halo along the live target, drawn in over `--duration-draw` at each honest phase of the driver, instant under reduced motion, no 3D. Pitch-size board and `<SizeStill>`: the field outline, re-inked when the size crosses a Law 1, international or K.17 threshold. `loop-steps`: a ring round the current stage. Role Map: an outline round the selected node. The app-tour replica does not move and is exempt (it already has numbered balloons). The single "Zone" entry became `zone-law1` (short dashes `4 3`) and `zone-international` (dash-dot `8 3 2 3`), each with its own legend entry tied to its chip; DESIGN.md section 4 rows added. |
+| 3. First-visit home | `b0bc49b` | `ShellFooter omit`: home leaves out the footer link its primary already goes to, so the tour shows as H1 and the one action only. Short session shows only once a lesson is finished (walker home cases and the `reviews-due` profile, which now holds the two finished lessons its cards come from, updated). From 1280 px the home column is centred and lowered into the first screen. |
+| 4. Placement intro rows look inert | `e49bd8f` | Each part row (already a link) ends in a chevron. |
+| 6. Role Map column heads muted | `cde2339` | Heads use `--ink`. The Owners line crossing the Sporting Director node is not changed. |
+| 7. Loop slider shows a bare 1 | `1399b3f` | `Slider` shows its `valueText` beside the label: "1 of 8". |
+
+Budget (fixtures build, gzip, JS a cold load fetched; before, then after): shell `/` 211.29 to 211.35 of 220; `how-the-app-works` 299.91 to 288.62 of 300; `pitch-dimensions` 298.60 to 287.78; `the-lesson-loop` 298.46 to 287.18; fixture lessons 297.89–298.63 before, 286.60–287.35 after. No budget changed.
+
+Verified: validate, typecheck, lint, `tokens:check`, `palette`, `npm test` (3330 passed), `build:vercel` (bundle ok), `npm run e2e` (271: 270 passed on the first run; the one failure was the walker's old single-Zone legend assertion, updated in `7130519`, after which `pitch-size.spec` passed 15 of 15). `review:screens` on port 4175 at 375, 768 and 1440 in both themes: `/`, `/start/placement`, `/start/placement/the-game`, `/roles`, `/learn/how-the-app-works`, `/learn/pitch-dimensions` and its `touch-drag-corner`, `predict-where-105-sits` and `reveal-where-105-sits` steps, and `/learn/the-lesson-loop?step=touch-step-around`: all `REVIEW: PASS`; `card-grid` no longer warns on the choice lists. One flake: `predict-where-105-sits` failed `reduced-motion` at 768 in 2 of 12 runs (legend swatches moved 216 px: the lazy predict interaction mounted inside the 500 ms sample window after load; the route now loads less before `load`, so the race is hit more often). Servers on 4174 and 4175 stopped; 5173 not used.
+
+Quiz-option visual baselines (`tests/visual/__baselines__/quiz-option-*-linux.png`) predate the ring and need the `update-snapshots` workflow.
+
+Still open: 5 (loop bracket and leader cross the Predict to Reveal arc; outward ticks would hit the Predict label, so it needs a layout change in `stageLayout`), 6 second half (route the Owners line round the Sporting Director node), the 1440 top-left blocks on placement, map, Track 0 and `/roles` (card about 400 px taller than the chart), 9 and 10 (start the touch step at 105 by 68: a lesson content change), the predict-step layout shift above.
+
+### Re-scored pillars
+
+| Pillar | Before | After | Why |
+|--------|--------|-------|-----|
+| 1. Copywriting | 3/4 | 4/4 | The tour is named once as an action; the two time figures no longer share the first screen; "Take them in any order" now has rows that look like ways in |
+| 2. Visuals | 2/4 | 3/4 | Inkworks trace on every moving Phase 7 visual; one legend entry per zone. Loop bracket tangle and the Role Map line crossing remain |
+| 3. Color | 3/4 | 4/4 | The two zones keep one colour for one meaning and differ by dash, chip and legend entry; accent still only on CTA, step, selected choice, slider and toggle |
+| 4. Typography | 3/4 | 3/4 | Role Map heads in ink; the 4-size scale unchanged; the heads stay small |
+| 5. Spacing | 3/4 | 3/4 | Home at 1440 is balanced; placement, map, Track 0 and Role Map are still top-left blocks |
+| 6. Experience Design | 3/4 | 4/4 | Choice rows show their mark at rest, part rows read as links, Short session waits for a finished lesson, the slider names the stage |
+
+**Overall: 21/24** (was 17/24)
