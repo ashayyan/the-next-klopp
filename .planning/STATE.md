@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 21
+current_plan: 22
 status: executing
-stopped_at: Completed 08-19-PLAN.md
-last_updated: "2026-11-30T15:49:47.471Z"
+stopped_at: Completed 08-20-PLAN.md
+last_updated: "2026-11-30T16:06:55.555Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: e26d7fe3628d41f6b1aa6663a99644dacf3fe07c
+state_head: 73a6143c1f5eaa0010ff62f3185cc79bfc25ff0a
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 136
+  completed_plans: 137
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 21
+Current Plan: 22
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -190,6 +190,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P17 | 55min | 3 tasks | 33 files |
 | Phase 8 P18 | 40min | 3 tasks | 18 files |
 | Phase 08 P19 | 40min | 3 tasks | 30 files |
+| Phase 08 P20 | 35 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -423,6 +424,8 @@ Recent decisions affecting current work:
 - [Phase 8]: 08-17: <Rule premierLeague> keeps source as the dated Law and lists the League source second; rule-dates checks the first source only
 - [Phase 8]: 08-18: ClipSource interface in clipSource.ts; a local <video> reaches the one PlaybackBar through a playback store that follows the source; own-clip questions use an ungraded PitchPanel with a placeholder answer never drawn or stored
 - [Phase 08]: 08-19: a chapter carries an optional author and its wrap-up record is per chapter (kind chapters/<id>, hash over id, title, lessons, author, end); freeze lists shipped chapters
+- [Phase 08]: 08-20: ConnectRow gains an additive to prop for app routes (isAppPath only); link-scheme now reads the to attribute (T-08-48)
+- [Phase 08]: 08-20: intro lesson one-question-clips stays draft; its pitch-panel claim says the format is not proven better and short sessions are a Contested block with no promised length
 
 ### Pending Todos
 
@@ -458,6 +461,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T15:49:45.474Z
-Stopped at: Completed 08-19-PLAN.md
+Last session: 2026-11-30T16:06:54.029Z
+Stopped at: Completed 08-20-PLAN.md
 Resume file: None
