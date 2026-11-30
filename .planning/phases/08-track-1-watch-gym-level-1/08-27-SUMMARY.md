@@ -211,3 +211,26 @@ None. T-08-65: a fresh Opus verifier, never the author; the helper refuses an au
 
 - All three record files exist at HEAD.
 - Commits `9c2f15a` and `fc50c19` are ancestors of HEAD. `commits: 2` is measured from the ledger (`cf5f665..HEAD`).
+
+## Re-verification (after fix d7e1980)
+
+A fresh separate verifier, `gsd-verifier/08-27-reverify` (model `claude-opus-5-5`), recorded `ball-in-and-out-of-play` again after the authoring fix `d7e1980`. It authored none of the content and edited none.
+
+- **Fix 1 is closed.** The `predict-bar-rebound` revealText now reads "A rebound off a goalpost or the crossbar that stays on the field keeps the ball in play. Over a line, it is out only when the whole ball crosses." The `reveal-bar-rebound` body now reads "Over a line, it is out only when the whole ball has crossed." Both limit the whole-ball rule to crossing a line. They no longer contradict Law 9.1 (PDF p.101), which also puts the ball out when the referee stops play or, in the listed cases, when it touches a match official.
+- **Sources, read again 2026-11-30:**
+  - robots.txt: `downloads.theifab.com` answers 401 and `theifab.com` answers 404, so neither host has one. `www.ebi.ac.uk` does not bar `/europepmc/`. nature.com bars ClaudeBot and anthropic-ai, so it was not fetched.
+  - IFAB Laws 2026/27 PDF: 200 at 21:22:47Z, 23.4 MB, read with `pdftotext`. Law 1.2 on p.45, Laws 9.1 and 9.2 on p.101, Law 10.1 on p.103.
+  - Europe PMC full-text XML of PMC6817871: 200 at 21:22:48Z.
+  - Sané scene: read locally at 21:23:36Z. `data/` and `public/data/` both hash `2eefca2b…`.
+- **Claims: 6 of 6 supported, 0 unsupported, 0 not read.** The claim set and the passages are the same as in the first record. The record's `contentSha256` is `ee84269a…`, the same as the worksheet hash. `verifiedAt` is 21:24:24Z, after every `fetchedAt`.
+- **Other checks, all fine:**
+  - Step props: the predict question, the options, the answer "in" and the 30-word revealText.
+  - The `do-sane-shot` window and phase texts: event 8 ends at (99.5, 24.84) inside the penalty area, and event 9 is marked as a goal.
+  - The four quiz explanations.
+  - The glossary lines `out-of-play`, `goal-line` and `touchline` (Law 1.2: the touchline is longer than the goal line).
+- **Non-blocking notes (no change needed):**
+  - `q-ball-on-line` says "the ball must wholly pass over the line to be out". The question fixes the case as a ball on the touchline, so this is read as being out over that line.
+  - The `out-of-play` glossary line leaves out the match-official case of Law 9.1. Nothing it states is false.
+- **No blocking issue remains.** The lesson can move to `shippable` in 08-28 once its other gates pass.
+- **Validate:** `node scripts/validate-content.ts` reports "13 lessons checked, no problems."
+- **Commit:** `4aacc85`. It changes the one `verification.json` only. The verdicts are in the git-ignored file `test-results/verify/ball-in-and-out-of-play.0827r.verdicts.json`.
