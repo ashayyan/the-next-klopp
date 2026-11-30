@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 2
+current_plan: 3
 status: executing
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-11-30T11:03:59.050Z"
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-11-30T11:08:14.319Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: de92ec28de858ac6780d58b18e8d7f1a46867f0d
+state_head: 9fe78c864ce735e2c2ba48679daf6efd0767accf
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 117
+  completed_plans: 118
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 2
+Current Plan: 3
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -171,6 +171,7 @@ Progress: [███████░░░] 70%
 | Phase 07 P20 | 3h | 3 tasks | 35 files |
 | Phase 07 P21 | 3h | 3 tasks | 10 files |
 | Phase 08 P01 | 25 min | 3 tasks | 21 files |
+| Phase 08 P02 | 12 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -376,6 +377,7 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-21: loop-steps Play is the quiet button so Continue is the one accent button; card-grid warnings on option lists carried to a follow-up (review rule unchanged)
 - [Phase 08]: 08-01: Shell lesson index is O(1) (ADR 0026): per-lesson words live in lazy virtual:tnk-lesson-meta/<id> modules; the index keeps step and quiz ids (about 104 B gzip per real lesson, 62 B per clone in the growth test)
 - [Phase 08]: 08-01: New per-lesson fields go into LessonMeta and are read via loadLessonMeta/metaScope; never add per-lesson payload to summaryOf
+- [Phase 08]: Walker CI runs as 4 Playwright shards (walker matrix); required build job keeps its key and gates on needs.walker.result (ADR 0025)
 
 ### Pending Todos
 
@@ -411,6 +413,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:03:57.857Z
-Stopped at: Completed 08-01-PLAN.md
+Last session: 2026-11-30T11:08:13.117Z
+Stopped at: Completed 08-02-PLAN.md
 Resume file: None
