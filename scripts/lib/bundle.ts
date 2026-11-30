@@ -159,6 +159,20 @@ export function titleForms(title: string): string[] {
   return [...new Set([title, json, lower, upper])];
 }
 
+/**
+ * A `concept:` prop holding a quoted concept id, as a shipped lesson's "Where this leads" row writes
+ * it (`<ConnectRow concept="ball-in-and-out-of-play">`). A concept id is public (the concept map and
+ * the row's own "Coming next" text) and by convention equals the id of the lesson that will teach
+ * it, so the row names a lesson that is not shipped yet by design (08-26). It is not that lesson's
+ * content.
+ */
+const CONCEPT_PROP = /(concept:\s*)(["'`])[a-z0-9-]+\2/g;
+
+/** The chunk text with every `concept:` prop value blanked, so an id matches only where it is a lesson. */
+export function withoutConceptRefs(text: string): string {
+  return text.replace(CONCEPT_PROP, "$1$2$2");
+}
+
 /** The forms of a lesson id that betray it in a chunk: quoted, or as its lesson route. */
 export function idForms(id: string): string[] {
   return [`"${id}"`, `'${id}'`, `\`${id}\``, `/learn/${id}`];
@@ -247,8 +261,9 @@ export function checkBundle(
             });
           }
         }
+        const idText = withoutConceptRefs(f.text);
         for (const id of options.leakIds ?? []) {
-          if (id.length > 0 && idForms(id).some((form) => f.text?.includes(form))) {
+          if (id.length > 0 && idForms(id).some((form) => idText.includes(form))) {
             out.push({
               rule: "content-leak",
               path,

@@ -324,6 +324,39 @@ describe("checkBundle", () => {
     ).toEqual([]);
   });
 
+  it("lets a shipped lesson's connect row name the concept of a lesson that is not shipped yet (08-26)", () => {
+    const { files, catalog } = cleanDist();
+    const options = { leakTitles: [], leakIds: ["ball-in-and-out-of-play"] };
+    for (const body of [
+      "jsx(i,{concept:`ball-in-and-out-of-play`,children:x})",
+      'jsx(i,{concept:"ball-in-and-out-of-play",children:x})',
+      "jsx(i,{concept: 'ball-in-and-out-of-play'})",
+    ]) {
+      expect(
+        checkBundle([...files, file("assets/lesson-a.js", body)], MANIFEST, catalog, options),
+        body,
+      ).toEqual([]);
+    }
+    // Any other way the id appears is still a leak, also next to a concept prop.
+    for (const body of [
+      "route(`ball-in-and-out-of-play`)",
+      'href:"/learn/ball-in-and-out-of-play"',
+      "{id:`ball-in-and-out-of-play`,concept:`ball-in-and-out-of-play`}",
+      "{concepts:[`ball-in-and-out-of-play`]}",
+    ]) {
+      const out = checkBundle(
+        [...files, file("assets/lesson-a.js", body)],
+        MANIFEST,
+        catalog,
+        options,
+      );
+      expect(
+        out.map((v) => v.rule),
+        body,
+      ).toEqual(["content-leak"]);
+    }
+  });
+
   it("ignores lesson titles outside code chunks and when no titles are given", () => {
     const { files, catalog } = cleanDist();
     const page = file("notes.txt", "A goal in ten actions");
