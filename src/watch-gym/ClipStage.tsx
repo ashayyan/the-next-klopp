@@ -3,31 +3,39 @@
 // the clip's own legend. Only the mission window [from, to] plays and the scrubber spans only it
 // (08-06); nothing moves before Play (rule 2). The stage keeps its aspect box and says "Loading…"
 // until the file is read; a missing or hash-mismatched file shows the clip data error panel.
-import { useEffect, useRef } from "react";
+// At the reveal (08-11, item 6) the clock pauses at the question moment and `InkTrace` (ADR 0021,
+// its own lazy chunk) draws in over the key event's line; under reduced motion the draw is instant.
+// "Watch it again" replays the window from its start, only on press, and lifts the trace.
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import { useStageWidth } from "../content/mdx/SceneStill.tsx";
 import { useLessonFrame } from "../content/runtime/context.ts";
 import { SceneLegend } from "../interactions/SceneLegend.tsx";
 import { useSceneClock } from "../interactions/scene-playback/ScenePlayback.tsx";
+import { unitsPerPx } from "../pitch/glyphs/glyphSize.ts";
 import { SceneLayer } from "../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../pitch/legend/glyphIds.ts";
-import { Pitch } from "../pitch/Pitch.tsx";
+import { Pitch, usePitch } from "../pitch/Pitch.tsx";
 import { autoOrientation, type Orientation } from "../pitch/view.ts";
 import { getFeedbackContext, setFeedbackContext } from "../progress/feedbackContext.ts";
 import { PlaybackBar } from "../scene/playback/PlaybackBar.tsx";
 import { SceneCaption } from "../scene/playback/SceneCaption.tsx";
 import type { PlaybackState } from "../scene/playback/store.ts";
-import type { Scene } from "../scene/schema.ts";
+import type { Scene, SceneEvent } from "../scene/schema.ts";
 import { Link } from "../ui/Link.tsx";
 import { StatusPanel } from "../ui/shell/StatusPanel.tsx";
 import { useClipScene } from "./clipScene.ts";
+import type { RevealMoment } from "./frozenFrame.ts";
 import type { MissionClip } from "./missions.ts";
 
 export const CLIP_LOADING = "Loading…";
 export const CLIP_ERROR_HEADING = "The clip data didn’t load";
 export const CLIP_ERROR_BODY =
   "Run npm run data, then reload this page. If it happens again, run npm run validate and read its message.";
+
+// The Inkworks layer is its own chunk, loaded only when a reveal traces a key event.
+const InkTrace = lazy(() => import("../inkworks/InkTrace.tsx"));
 
 /** The pitch box of each orientation (the Pitch Standard with its run-off), reserved before load. */
 const ASPECT: Record<Orientation, string> = {
@@ -45,6 +53,10 @@ export interface ClipStageProps {
   clip: MissionClip | null;
   /** Called once, the first time the clip is played, stepped or scrubbed (the panel wakes up). */
   onStart: () => void;
+  /** Set at the reveal: the clock pauses at `t` and the key event is traced. */
+  reveal?: RevealMoment | null;
+  /** Bumped by "Watch it again": each new value replays the window from its start. */
+  replay?: number;
 }
 
 function ClipError() {
@@ -52,6 +64,20 @@ function ClipError() {
     <div data-clip-stage="error">
       <StatusPanel tone="danger" heading={CLIP_ERROR_HEADING} body={CLIP_ERROR_BODY} />
     </div>
+  );
+}
+
+/** The key event's line, traced in ink (ADR 0021): from where it starts to where it ends. */
+function RevealTrace({ event }: { event: SceneEvent }) {
+  const { view } = usePitch();
+  const u = unitsPerPx(view.pxPerMetre);
+  const d = `M${event.start.x} ${event.start.y}L${event.end.x} ${event.end.y}`;
+  return (
+    <g data-reveal-trace={event.id}>
+      <Suspense fallback={null}>
+        <InkTrace d={d} phase={event.id} u={u} />
+      </Suspense>
+    </g>
   );
 }
 
@@ -67,11 +93,15 @@ function ClipReady({
   clip,
   orientation,
   onStart,
+  reveal,
+  replay,
 }: {
   scene: Scene;
   clip: MissionClip;
   orientation: Orientation;
   onStart: () => void;
+  reveal: RevealMoment | null;
+  replay: number;
 }) {
   const store = useSceneClock(scene, undefined, clip.window);
   const motion = useStore(store, (s) => s.motion);
@@ -94,6 +124,20 @@ function ClipReady({
     check(store.getState());
     return store.subscribe(check);
   }, [store, onStart]);
+  // The reveal: pause at the question moment and trace the key event, once per reveal.
+  const [traced, setTraced] = useState<SceneEvent | null>(null);
+  useEffect(() => {
+    if (!reveal) return;
+    store.getState().pause();
+    store.getState().seek(reveal.t);
+    setTraced(reveal.event);
+  }, [store, reveal]);
+  // "Watch it again": only a new press replays (0 is the value before any press).
+  useEffect(() => {
+    if (replay === 0) return;
+    setTraced(null);
+    store.getState().replay();
+  }, [store, replay]);
   const credit = clip.credit.endsWith(`${clip.licence}.`)
     ? clip.credit.slice(0, clip.credit.length - clip.licence.length - 1)
     : null;
@@ -107,6 +151,7 @@ function ClipReady({
         width={scene.pitch.width}
       >
         <ClockLayer scene={scene} store={store} />
+        {traced ? <RevealTrace event={traced} /> : null}
       </Pitch>
       <PlaybackBar store={store} />
       {captions ? <SceneCaption store={store} scene={scene} /> : null}
@@ -128,7 +173,17 @@ function ClipReady({
   );
 }
 
-function ClipFile({ clip, onStart }: { clip: MissionClip; onStart: () => void }) {
+function ClipFile({
+  clip,
+  onStart,
+  reveal,
+  replay,
+}: {
+  clip: MissionClip;
+  onStart: () => void;
+  reveal: RevealMoment | null;
+  replay: number;
+}) {
   const [stageRef, width] = useStageWidth(720);
   const orientation = autoOrientation(width);
   const state = useClipScene(clip.path, clip.sha256);
@@ -147,12 +202,23 @@ function ClipFile({ clip, onStart }: { clip: MissionClip; onStart: () => void })
       ) : state.status === "error" ? (
         <ClipError />
       ) : (
-        <ClipReady scene={state.scene} clip={clip} orientation={orientation} onStart={onStart} />
+        <ClipReady
+          scene={state.scene}
+          clip={clip}
+          orientation={orientation}
+          onStart={onStart}
+          reveal={reveal}
+          replay={replay}
+        />
       )}
     </div>
   );
 }
 
-export function ClipStage({ clip, onStart }: ClipStageProps) {
-  return clip ? <ClipFile clip={clip} onStart={onStart} /> : <ClipError />;
+export function ClipStage({ clip, onStart, reveal = null, replay = 0 }: ClipStageProps) {
+  return clip ? (
+    <ClipFile clip={clip} onStart={onStart} reveal={reveal} replay={replay} />
+  ) : (
+    <ClipError />
+  );
 }

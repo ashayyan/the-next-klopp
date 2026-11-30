@@ -2,14 +2,19 @@
 // question before play, play only its window, answer on the pitch panel, check, see the reveal. Runs
 // on the fixtures build on port 4174 only (never 5173), against the fx-wg-tap fixture mission
 // (window 8.5-18.97 s of the published Sané scene, tap-point answer at 99.5, 24.84, tolerance 4 m).
-// The keyboard answer path arrives with the Text version (08-11), which adds its own walker case.
-import { expect, type Page, test } from "@playwright/test";
+// 08-11 adds the other Level 1 kinds: fx-wg-zone (pick-zone, the answer is the row right of centre)
+// and fx-wg-player (pick-player, Mendy in the frozen frame at 18 s), the Text version with the
+// keyboard only, Show the answer and the reveal trace on the clip.
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { cellCentre } from "../../src/interactions/tap-pitch/cells.ts";
 import { installFrameCounter } from "./motion.ts";
 import { expectCalm, expectNoAxeViolations, KEYBOARD_VIEWPORTS } from "./passes.ts";
 
 const TAP = "/watch-gym/fx-wg-tap";
 const ZONE = "/watch-gym/fx-wg-zone";
+const PLAYER = "/watch-gym/fx-wg-player";
+/** Mendy at his last touch before 18 s (his pass to Sané at 15.98 s). */
+const MENDY = { x: 95.38, y: 13.84 };
 const CREDIT = "Data: Wyscout open data (Pappalardo et al. 2019), CC BY 4.0.";
 const READOUT = '[data-clip-stage="ready"] output';
 const PANEL = "[data-pitch-panel]";
@@ -33,6 +38,45 @@ async function tapPanel(page: Page, p: { x: number; y: number }) {
   await page.locator(PANEL).scrollIntoViewIfNeeded();
   const at = await panelPoint(page, p);
   await page.mouse.click(at.x, at.y);
+}
+
+interface StoredAttempt {
+  kind: string;
+  correct: boolean;
+  choiceId?: string;
+  payload: { clipId: string; tap?: unknown; errorM?: number };
+}
+
+/** The Watch Gym attempts stored in IndexedDB `tnk`. */
+function watchGymAttempts(page: Page): Promise<StoredAttempt[]> {
+  return page.evaluate(
+    () =>
+      new Promise<StoredAttempt[]>((resolve) => {
+        const open = indexedDB.open("tnk");
+        open.onerror = () => resolve([]);
+        open.onsuccess = () => {
+          const db = open.result;
+          const all = db.transaction("attempts", "readonly").objectStore("attempts").getAll();
+          all.onsuccess = () => {
+            db.close();
+            resolve((all.result as StoredAttempt[]).filter((r) => r.kind === "watch-gym"));
+          };
+          all.onerror = () => {
+            db.close();
+            resolve([]);
+          };
+        };
+      }),
+  );
+}
+
+/** Presses Tab until `target` has focus; fails after `max` presses. */
+async function tabTo(page: Page, target: Locator, max = 60) {
+  for (let i = 0; i < max; i += 1) {
+    if (await target.evaluate((el) => el === document.activeElement)) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error("Tab never reached the target");
 }
 
 /** Open the mission and wait for the clip to be drawn. */
@@ -135,10 +179,13 @@ test.describe("Watch Gym player", () => {
     await open(page, ZONE);
     await expect(page.locator(PANEL)).toHaveAttribute("data-answer-kind", "pick-zone");
     await play(page);
+    // Paused, so axe reads a still clip.
+    await page.getByRole("button", { name: "Pause sequence" }).click();
     // The answer is the row "right of centre" (row 2) in City's frame (attack plus-x).
     await tapPanel(page, cellCentre({ col: 1, row: 2 }, "plus-x"));
     await expect(page.locator(PANEL)).toHaveAttribute("data-answer-state", "placed");
     await expect(page.locator(`${PANEL} [data-part="picked-cell"]`)).toHaveCount(1);
+    await expectNoAxeViolations(page, "fx-wg-zone with a cell picked");
     await expect(page.locator(`${PANEL} [data-legend-entry="answer-yours"]`)).toHaveCount(1);
     await page.locator("[data-primary]").click();
     const reveal = page.locator("[data-reveal]");
@@ -168,6 +215,133 @@ test.describe("Watch Gym player", () => {
       await page.locator("[data-reveal] .text-danger, [data-pitch-panel] .text-danger").count(),
     ).toBe(0);
     await expect(page.locator("[data-save-error]")).toHaveCount(0);
+  });
+
+  test("fx-wg-player by pointer: the frozen frame, a tap on Mendy, Correct, and the reveal trace on the clip", async ({
+    page,
+  }) => {
+    await open(page, PLAYER);
+    await expect(page.locator(PANEL)).toHaveAttribute("data-answer-kind", "pick-player");
+    await expect(page.locator(`${PANEL} [data-part="frozen-chip"]`)).toHaveText("Frozen at 18.0 s");
+    await expect(page.locator("[data-frozen-label]")).toHaveText("Positions at their last touch");
+    // Seven City players have touched the ball by 18 s; Sané stands where he passed to Mendy.
+    await expect(page.locator(`${PANEL} [data-frozen-entity]`)).toHaveCount(7);
+    await play(page);
+    await tapPanel(page, MENDY);
+    await expect(page.locator(PANEL)).toHaveAttribute("data-answer-state", "placed");
+    await expect(
+      page.locator(`${PANEL} [data-glyph="answer-yours"][data-variant="placed"]`),
+    ).toHaveCount(1);
+    await page.locator("[data-primary]").click();
+    const reveal = page.locator("[data-reveal]");
+    await expect(reveal).toHaveAttribute("data-reveal", "correct");
+    await expect(reveal.locator("[data-reveal-detail]")).toHaveText(
+      "The answer is Benjamin Mendy.",
+    );
+    // The clock moves to the question moment and the key event (Mendy's pass) is traced.
+    await expect(page.locator(READOUT)).toHaveText("18.0 s / 19.0 s");
+    await expect(page.locator('[data-reveal-trace="ev-185704192"] [data-ink-trace]')).toHaveCount(
+      1,
+    );
+    await expect(
+      page.locator(`${PANEL} [data-player-board] [data-glyph="answer-key"]`),
+    ).toHaveCount(1);
+    await expectNoAxeViolations(page, "fx-wg-player after the reveal");
+    await expect.poll(async () => (await watchGymAttempts(page)).length).toBe(1);
+    const [row] = await watchGymAttempts(page);
+    expect(row).toMatchObject({
+      correct: true,
+      choiceId: "mendy",
+      payload: { clipId: "fx-wg-player" },
+    });
+  });
+
+  test("fx-wg-player with the keyboard only: Play, the Text version, the player list, Check answer", async ({
+    page,
+  }) => {
+    await open(page, PLAYER);
+    await tabTo(page, page.getByRole("button", { name: "Play sequence" }));
+    await page.keyboard.press("Enter");
+    await expect(page.locator(PANEL)).toHaveAttribute("data-panel-open", "true");
+    await tabTo(page, page.getByRole("switch", { name: "Text version" }));
+    await page.keyboard.press("Space");
+    await expect(page.locator(PANEL)).toHaveAttribute("data-text-version", "true");
+    const radios = page.locator(`${PANEL} [data-text-answer="pick-player"]`).getByRole("radio");
+    await expect(radios).toHaveCount(7);
+    await expect(radios.nth(6)).toHaveText("Manchester City, Benjamin Mendy");
+    await tabTo(page, radios.first());
+    for (let i = 0; i < 6; i += 1) await page.keyboard.press("ArrowDown");
+    await expect(radios.nth(6)).toHaveAttribute("aria-checked", "true");
+    await tabTo(page, page.getByRole("button", { name: "Check answer", exact: true }));
+    await page.keyboard.press("Enter");
+    const reveal = page.locator("[data-reveal]");
+    await expect(reveal).toHaveAttribute("data-reveal", "correct");
+    await expect(reveal).toBeFocused();
+    await expect(reveal.locator("[data-reveal-detail]")).toHaveText(
+      "The answer is Benjamin Mendy.",
+    );
+  });
+
+  test("Show the answer on fx-wg-tap: Here is the answer, and a shown attempt with no tap", async ({
+    page,
+  }) => {
+    await open(page);
+    // Not before Play: the panel is inert and has no answer actions.
+    await expect(page.locator("[data-show-answer]")).toHaveCount(0);
+    await play(page);
+    await page.getByRole("button", { name: "Show the answer" }).click();
+    const reveal = page.locator("[data-reveal]");
+    await expect(reveal).toHaveAttribute("data-reveal", "shown");
+    await expect(reveal.locator("[data-reveal-verdict]")).toHaveText("Here is the answer.");
+    await expect(reveal.locator("[data-reveal-detail]")).toHaveCount(0);
+    await expect(reveal).toBeFocused();
+    await expect(page.locator(`${PANEL} [data-tap-board] [data-glyph="answer-key"]`)).toHaveCount(
+      1,
+    );
+    await expect(page.locator(`${PANEL} [data-tap-board] [data-glyph="answer-yours"]`)).toHaveCount(
+      0,
+    );
+    // The shot is the key event: the clock rests on it.
+    await expect(page.locator('[data-reveal-trace="ev-185704194"]')).toHaveCount(1);
+    await expect.poll(async () => (await watchGymAttempts(page)).length).toBe(1);
+    const [row] = await watchGymAttempts(page);
+    expect(row).toMatchObject({ correct: false, payload: { clipId: "fx-wg-tap" } });
+    expect(row?.choiceId).toBeUndefined();
+    expect(row?.payload.tap).toBeUndefined();
+    expect(row?.payload.errorM).toBeUndefined();
+  });
+
+  test("the 400 px panel at 1440 keeps the frozen-frame chip and the answer glyphs inside its SVG", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, PLAYER);
+    await play(page);
+    await tapPanel(page, MENDY);
+    await page.locator("[data-primary]").click();
+    await expect(page.locator("[data-reveal]")).toBeVisible();
+    const outside = await page.evaluate(() => {
+      const board = document.querySelector(
+        "[data-pitch-panel] [data-player-board] svg:has([data-frozen-chip])",
+      );
+      if (!board) return ["no board"];
+      const box = board.getBoundingClientRect();
+      const marks = board.querySelectorAll(
+        '[data-frozen-chip], [data-glyph="answer-yours"], [data-glyph="answer-key"]',
+      );
+      const out: string[] = [];
+      for (const m of marks) {
+        const r = m.getBoundingClientRect();
+        const inside =
+          r.left >= box.left - 0.5 &&
+          r.right <= box.right + 0.5 &&
+          r.top >= box.top - 0.5 &&
+          r.bottom <= box.bottom + 0.5;
+        if (!inside) out.push(m.getAttribute("data-glyph") ?? "frozen chip");
+      }
+      return marks.length >= 3 ? out : [`only ${marks.length} marks`];
+    });
+    expect(outside).toEqual([]);
   });
 
   test("keyboard only: Tab reaches Play, and the bar keys step and scrub inside the window", async ({

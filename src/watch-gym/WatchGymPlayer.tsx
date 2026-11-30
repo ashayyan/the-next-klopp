@@ -6,11 +6,15 @@
 // 400 px column on the right), so focus order follows the reading order of each layout.
 //
 // Each check writes one `watch-gym` attempt and counts a `watch-gym` study unit (record.ts); no review
-// card. A refused write keeps the answer and the reveal on screen and adds the save error line.
-import { useCallback, useEffect, useRef, useState } from "react";
+// card; "Show the answer" writes a shown attempt (neither a tap nor a choiceId). A refused write
+// keeps the answer and the reveal on screen and adds the save error line. At the reveal the clip
+// clock moves to the question moment and the key event is traced (frozenFrame.ts revealMoment).
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAnswerTimer } from "../interactions/answerTimer.ts";
 import { outcomeOf, type PanelAnswer, revealCopy } from "./answers.ts";
 import { ClipStage } from "./ClipStage.tsx";
+import { useClipScene } from "./clipScene.ts";
+import { playerLabel, revealMoment } from "./frozenFrame.ts";
 import { MissionCard } from "./MissionCard.tsx";
 import type { MissionEntry } from "./missions.ts";
 import { PitchPanel } from "./PitchPanel.tsx";
@@ -35,6 +39,18 @@ export function WatchGymPlayer({ mission, mode = "page" }: WatchGymPlayerProps) 
   const [saveFailed, setSaveFailed] = useState(false);
   const elapsed = useAnswerTimer();
   const revealRef = useRef<HTMLDivElement>(null);
+  // The scene of the clip (one cached request with the clip stage): the frozen frame, player labels
+  // and the reveal moment come from it.
+  const clip = mission.clip;
+  const sceneState = useClipScene(clip?.path ?? "", clip?.sha256 ?? "");
+  const scene = sceneState.status === "ready" ? sceneState.scene : null;
+  const reveal = useMemo(
+    () =>
+      checked && scene && clip && question
+        ? revealMoment(scene, question.answer, clip.window)
+        : null,
+    [checked, scene, clip, question],
+  );
 
   useEffect(() => {
     if (checked) revealRef.current?.focus();
@@ -50,7 +66,14 @@ export function WatchGymPlayer({ mission, mode = "page" }: WatchGymPlayerProps) 
     );
   };
 
-  const copy = checked ? revealCopy(question, checked) : null;
+  const show = () => check({ kind: "shown" });
+  const answerEntity =
+    question.answer.kind === "pick-player" && scene
+      ? scene.entities.find((e) => e.id === (question.answer as { entity: string }).entity)
+      : undefined;
+  const copy = checked
+    ? revealCopy(question, checked, answerEntity ? playerLabel(answerEntity) : null)
+    : null;
   return (
     <div
       data-watch-gym-player={mode}
@@ -62,10 +85,17 @@ export function WatchGymPlayer({ mission, mode = "page" }: WatchGymPlayerProps) 
         <MissionCard question={question.prompt} watch={mission.watch} />
       </div>
       <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        <ClipStage clip={mission.clip} onStart={onStart} />
+        <ClipStage clip={clip} onStart={onStart} reveal={reveal} />
       </div>
       <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-2">
-        <PitchPanel question={question} started={started} checked={checked} onCheck={check} />
+        <PitchPanel
+          question={question}
+          scene={scene}
+          started={started}
+          checked={checked}
+          onCheck={check}
+          onShow={show}
+        />
         {checked && copy ? (
           <RevealPanel
             copy={copy}
