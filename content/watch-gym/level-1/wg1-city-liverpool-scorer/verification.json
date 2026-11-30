@@ -1,17 +1,17 @@
 {
   "file": "content/watch-gym/level-1/wg1-city-liverpool-scorer/mission.json",
-  "contentSha256": "375959f8a2b57ff85e4a90613c12e12b02a021d158f0eb5ea1dd69d5084a34ba",
+  "contentSha256": "375f54cebf80ad58dc627013efdc7be207a4397afa3c622c1b848aeab65269f9",
   "author": "gsd-executor/08-15",
-  "verifier": "gsd-verifier/08-21",
+  "verifier": "gsd-verifier/08-21-reverify",
   "verifierModel": "claude-opus-5-5",
-  "verifiedAt": "2026-11-30T16:10:36Z",
+  "verifiedAt": "2026-11-30T16:22:14Z",
   "claims": [
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-11-30T16:09:51Z",
-      "excerptSha256": "ec418b341039d87d063409720785a067e633df49544d08ea07ffc70cdec3b40d",
-      "excerpt": "England file lists match 2499754, City 5-0 Liverpool; the 5.28 to 18.97 s window lies inside the scene; credit and CC BY match the catalog.",
+      "fetchedAt": "2026-11-30T17:05:00Z",
+      "excerptSha256": "3e99c07a50536771cff34b726312e2c01d08e9d6fdc0a110eb2199350e95821e",
+      "excerpt": "Match 2499754: City 5-0 Liverpool, 9 Sep 2017; window 5.28 to 18.97 s lies inside the scene; credit and CC BY match the catalog.",
       "verdict": "supported",
       "claimId": "match-facts",
       "read": "automated-fetch"
@@ -19,9 +19,9 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-11-30T16:09:51Z",
-      "excerptSha256": "e9518cb7b2906aaaef7ff56f13f8680387913736c2ce7ab423021c512e01ffca",
-      "excerpt": "In the window the ball goes from City's own half to the shot near Liverpool's goal.",
+      "fetchedAt": "2026-11-30T17:05:00Z",
+      "excerptSha256": "33bf73c4918d22f1c43a0d27bf90465781166820ad611bf7280c3beebe98ff30",
+      "excerpt": "Within the window the ball travels from City's half to the shot by Liverpool's goal.",
       "verdict": "supported",
       "claimId": "watch-items/1",
       "read": "automated-fetch"
@@ -29,8 +29,8 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-11-30T16:09:51Z",
-      "excerptSha256": "75bc4870aff726cd96578c0ae69d2b40916610a3ec707c5c37124a1f1eec7dd5",
+      "fetchedAt": "2026-11-30T17:05:00Z",
+      "excerptSha256": "3c2dd680063ff349954b07543a34e58d6c30cebf0c2b0192bc40dcb5bc713700",
       "excerpt": "Sané is the last player on the ball in the window.",
       "verdict": "supported",
       "claimId": "watch-items/2",
@@ -39,9 +39,9 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-11-30T16:09:51Z",
-      "excerptSha256": "af1320015c56ebb7026f6deba0f84d149a3e916c0b47d55cdc7b2a847bd95d08",
-      "excerpt": "The scene's only shot is Sané's at 18.37 s, inside the window, so picking him there is reachable.",
+      "fetchedAt": "2026-11-30T17:05:00Z",
+      "excerptSha256": "940cafd2b79268a69d0c2e241d34d752cb15f2523142d494f5dc36e2285a1faf",
+      "excerpt": "The only shot in the scene is Sané's at 18.37 s, inside the window, so the pick is reachable.",
       "verdict": "supported",
       "claimId": "shooter/question",
       "read": "automated-fetch"
@@ -49,10 +49,10 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-11-30T16:09:51Z",
-      "excerptSha256": "8a53f71a1d3570446a454d7e9766df0b67a39b49b94809d60c07db4b62e6a99f",
-      "excerpt": "The 2.4 s runs from Mendy's cross to the shot; the data has no reception time and the clip shows arrival at the shot.",
-      "verdict": "unsupported",
+      "fetchedAt": "2026-11-30T17:05:00Z",
+      "excerptSha256": "6daf273a0c7eaf35ca2e1a6d1fc39f4916496f75df3b2f90610724583a5f4efe",
+      "excerpt": "Wyscout labels Mendy's ball a cross; Sané shoots 2.39 s later; tag 101 marks the shot as a goal.",
+      "verdict": "supported",
       "claimId": "shooter/reveal",
       "read": "automated-fetch"
     }
