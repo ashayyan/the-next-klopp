@@ -237,6 +237,8 @@ test.describe("home", () => {
       ["reviews-due", DEC_10, true],
       ["away-8-days", DEC_10, false],
       ["all-done", BEFORE_DUE, true],
+      // 08-31: no card is due and a Watch Gym clip is the session (D-36), so the button shows.
+      ["low-energy-clip", DEC_10, true],
     ];
     for (const [profile, now, session] of cases) {
       await openHome(page, profile, now);

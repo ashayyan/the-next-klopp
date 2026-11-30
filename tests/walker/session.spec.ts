@@ -3,6 +3,11 @@
 // full with `studyDays.lowEnergy` set. Runs on the fixtures build on port 4174 only (never 5173).
 // The clock is fixed with `tnk-now` and the time zone with Playwright, so the learner day is
 // 2026-12-10 wherever the test runs.
+//
+// 08-31 (WG-03, D-36): with no card due the picker offers one Watch Gym clip before the low-effort
+// lesson, and the fixtures build always has missions. The Phase 6 cases that need the lesson or
+// nothing to offer therefore open home with `tnk-clips=none` (walker hook: the short session sees no
+// mission); every assertion of those cases is unchanged. The clip session has its own cases below.
 import { expect, type Page, test } from "@playwright/test";
 import { ORACLES } from "../oracles/index.ts";
 import { pointerDriver } from "./drivers.ts";
@@ -19,9 +24,13 @@ const LOW_LESSON = walkedLessons().find((l) => l.id === "fx-pitch-answers");
 
 test.use({ timezoneId: "Asia/Riyadh" });
 
-/** Seed the profile and the clock, then wait until the walker hooks have finished. */
-async function openHome(page: Page, profile: string): Promise<void> {
-  await page.goto(`/?tnk-profile=${profile}&tnk-now=${NOW}`);
+/**
+ * Seed the profile and the clock, then wait until the walker hooks have finished. `clips: "none"`
+ * hides every Watch Gym mission from the short session for the rest of the tab (08-31); the default
+ * restores them, so a case never inherits the setting of an earlier one.
+ */
+async function openHome(page: Page, profile: string, clips: "all" | "none" = "all"): Promise<void> {
+  await page.goto(`/?tnk-profile=${profile}&tnk-now=${NOW}&tnk-clips=${clips}`);
   await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
   await expect(page.locator("main h1")).toBeVisible();
 }
@@ -139,7 +148,7 @@ test.describe("short session", () => {
   test("short session: a low-effort lesson", async ({ page }) => {
     const title = LOW_LESSON?.title ?? "";
     expect(title, "manifest title of fx-pitch-answers").toBeTruthy();
-    await openHome(page, "low-lesson");
+    await openHome(page, "low-lesson", "none");
     await page.getByRole("button", { name: SESSION_BUTTON, exact: true }).click();
     await expect(page).toHaveURL(/\/session$/);
     await expect(page.getByRole("heading", { level: 1, name: "Short session" })).toBeFocused();
@@ -193,7 +202,7 @@ test.describe("short session", () => {
   });
 
   test("short session: nothing to offer", async ({ page }) => {
-    await openHome(page, "no-session");
+    await openHome(page, "no-session", "none");
     await expect(page.getByRole("button", { name: SESSION_BUTTON })).toHaveCount(0);
     await expect(page.getByText("Short session")).toHaveCount(0);
     await page.goto("/session");
@@ -270,17 +279,197 @@ test.describe("short session", () => {
       await expectNoTime(page);
       await expectNoAxeViolations(page, `${where} end`);
 
-      await openHome(page, "low-lesson");
+      await openHome(page, "low-lesson", "none");
       await page.getByRole("button", { name: SESSION_BUTTON, exact: true }).click();
       await expect(page.locator("[data-session-intro]")).toBeVisible();
       await expectNoTime(page, /about 5 min/);
       await expectNoAxeViolations(page, `${where} intro`);
 
-      await openHome(page, "no-session");
+      await openHome(page, "no-session", "none");
       await page.goto("/session");
       await expect(page.locator("[data-session-empty]")).toBeVisible();
       await expectNoAxeViolations(page, `${where} empty`);
 
+      const wide = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(wide, `${where}: horizontal scroll`).toBe(false);
+    }
+  });
+});
+
+// ---- One clip as the whole session (08-31, WG-03, D-36, UI-SPEC E14) ---------------------------------
+// The low-energy-clip profile has no card, so the picker offers a clip before the low-effort lesson.
+// The mission is whichever the build lists first among the unplayed (the fixtures build also holds the
+// real Level 1 missions), so these cases never name one: they read it from the page.
+
+const PLAYER = "[data-watch-gym-player]";
+const CLIP_SESSION = "[data-session-clip]";
+const FINISH = "Finish the session";
+const ONE_MORE = "One more clip";
+
+interface Unit {
+  day: string;
+  units: number;
+  lowEnergy: boolean;
+}
+
+/** Today's study-day row, once any unit was counted. */
+async function today(page: Page): Promise<Unit | undefined> {
+  return (await rows<Unit>(page, "studyDays")).find((d) => d.day === "2026-12-10");
+}
+
+/** Play the clip, wait for the panel and press "Show the answer": the reveal is on screen. */
+async function playAndReveal(page: Page): Promise<void> {
+  await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+  await page.getByRole("button", { name: "Play sequence" }).click();
+  await expect(page.locator("[data-pitch-panel]")).toHaveAttribute("data-panel-open", "true");
+  await page.getByRole("button", { name: "Show the answer" }).click();
+  await expect(page.locator("[data-reveal]")).toBeVisible();
+}
+
+/**
+ * D-37 on the clip page: no timer, no progress bar and no count of what is left. The clip stage's own
+ * playback readout is the clip's scene time (a control of the clip, not a session clock), so the stage
+ * is left out of the text check.
+ */
+async function expectClipPageHasNoTime(page: Page): Promise<void> {
+  const text = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    if (!main) return "";
+    const copy = main.cloneNode(true) as HTMLElement;
+    for (const part of copy.querySelectorAll("[data-clip-stage], [data-reveal-live]"))
+      part.remove();
+    return copy.textContent ?? "";
+  });
+  expect(text).not.toMatch(/\d+:\d{2}|left|remaining|\d+ (of|\/) \d+/i);
+  await expect(page.locator("[role=timer], progress, [role=progressbar]")).toHaveCount(0);
+}
+
+test.describe("short session: one clip", () => {
+  test("a clip is the whole session and Finish the session counts the day", async ({ page }) => {
+    await openHome(page, "low-energy-clip");
+    const button = page.getByRole("button", { name: SESSION_BUTTON, exact: true });
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect(page).toHaveURL(/\/session$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Short session" })).toBeFocused();
+    // The clip, not the low-effort lesson that is also left (D-36 order).
+    await expect(page.locator(CLIP_SESSION)).toBeVisible();
+    await expect(page.locator(PLAYER)).toHaveAttribute("data-watch-gym-player", "session");
+    await expect(page.locator("[data-session-intro]")).toHaveCount(0);
+    await expect(page.locator("[data-mission-question]")).toBeVisible();
+    // "That’s enough" is on screen all the time, and the one question is not yet answered.
+    await expect(page.getByRole("link", { name: ENOUGH, exact: true })).toBeVisible();
+    // The check button comes with an answer, so before the clip is played there is no accent fill.
+    await expect(page.locator('main [data-variant="primary"]')).toHaveCount(0);
+
+    await playAndReveal(page);
+    await expect(page.getByRole("link", { name: ENOUGH, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: ONE_MORE, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next clip" })).toHaveCount(0);
+    await expect(page.locator('main [data-variant="primary"]')).toHaveCount(1);
+    await page.getByRole("button", { name: FINISH, exact: true }).click();
+
+    await expect(page).toHaveURL(/\/session\?end=1$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Short session done" })).toBeFocused();
+    await expect(page.locator(END)).toContainText("That counts as a full day.");
+    await expectDayCounted(page);
+    // The clip answer is one short-session unit and the end view the second; never a card.
+    await expect.poll(async () => (await today(page))?.units).toBe(2);
+    const attempts = await rows<{ kind: string }>(page, "attempts");
+    expect(attempts.filter((a) => a.kind === "watch-gym")).toHaveLength(1);
+    expect(attempts.filter((a) => a.kind === "review")).toHaveLength(0);
+    expect(await rows(page, "cards")).toHaveLength(0);
+  });
+
+  test("That’s enough stays on screen through the clip and ends the session as a full day", async ({
+    page,
+  }) => {
+    await openHome(page, "low-energy-clip");
+    await page.getByRole("button", { name: SESSION_BUTTON, exact: true }).click();
+    await expect(page.locator(CLIP_SESSION)).toBeVisible();
+    const enough = page.getByRole("link", { name: ENOUGH, exact: true });
+    await expect(enough).toBeVisible();
+    // Still there while the clip plays and the panel is open, before any answer.
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await page.getByRole("button", { name: "Play sequence" }).click();
+    await expect(page.locator("[data-pitch-panel]")).toHaveAttribute("data-panel-open", "true");
+    await expect(enough).toBeVisible();
+    await enough.click();
+    await expect(page).toHaveURL(/\/session\?end=1$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Short session done" })).toBeFocused();
+    await expect(page.locator(END)).toContainText("That counts as a full day.");
+    await expectDayCounted(page);
+    // No answer was given, so no attempt exists, and the day still counts in full (D-37).
+    expect(await rows(page, "attempts")).toHaveLength(0);
+  });
+
+  test("One more clip plays another clip in the same session mode", async ({ page }) => {
+    await openHome(page, "low-energy-clip");
+    await page.getByRole("button", { name: SESSION_BUTTON, exact: true }).click();
+    const first = await page.locator(PLAYER).getAttribute("data-mission");
+    expect(first).toBeTruthy();
+    await playAndReveal(page);
+    await page.getByRole("button", { name: ONE_MORE, exact: true }).click();
+    await expect(page).toHaveURL(/\/watch-gym\/[^/?]+\?low=1$/);
+    await expect(page.locator(PLAYER)).toHaveAttribute("data-watch-gym-player", "session");
+    // The first clip is played now, so the next unplayed one comes.
+    expect(await page.locator(PLAYER).getAttribute("data-mission")).not.toBe(first);
+    await expect(page.getByRole("link", { name: ENOUGH, exact: true })).toBeVisible();
+    await playAndReveal(page);
+    await page.getByRole("button", { name: FINISH, exact: true }).click();
+    await expect(page).toHaveURL(/\/session\?end=1$/);
+    await expect(page.locator(END)).toContainText("That counts as a full day.");
+    await expectDayCounted(page);
+    const attempts = await rows<{ kind: string }>(page, "attempts");
+    expect(attempts.filter((a) => a.kind === "watch-gym")).toHaveLength(2);
+  });
+
+  test("One clip, about 2 min plays in session mode and counts the day as low energy", async ({
+    page,
+  }) => {
+    await openHome(page, "low-energy-clip");
+    await page.goto("/watch-gym");
+    await page.getByRole("button", { name: "One clip, about 2 min", exact: true }).click();
+    await expect(page).toHaveURL(/\/watch-gym\/[^/?]+\?low=1$/);
+    await expect(page.locator(PLAYER)).toHaveAttribute("data-watch-gym-player", "session");
+    await expect(page.getByRole("link", { name: ENOUGH, exact: true })).toBeVisible();
+    await playAndReveal(page);
+    await expect(page.getByRole("button", { name: FINISH, exact: true })).toBeVisible();
+    // The answer itself counted the day as a short-session unit (lowEnergy), before any Finish.
+    await expect.poll(async () => (await today(page))?.lowEnergy).toBe(true);
+    await page.getByRole("button", { name: FINISH, exact: true }).click();
+    await expect(page).toHaveURL(/\/session\?end=1$/);
+    await expectDayCounted(page);
+  });
+
+  test("any other clip counts a watch-gym unit and leaves the day as it was", async ({ page }) => {
+    await openHome(page, "low-energy-clip");
+    await page.goto("/watch-gym/fx-wg-tap");
+    await expect(page.locator(PLAYER)).toHaveAttribute("data-watch-gym-player", "page");
+    await playAndReveal(page);
+    await expect.poll(async () => (await today(page))?.units).toBe(1);
+    expect((await today(page))?.lowEnergy).toBe(false);
+    // A value other than 1 does not make a low-energy session (T-08-30).
+    await page.goto("/watch-gym/fx-wg-zone?low=0");
+    await expect(page.locator(PLAYER)).toHaveAttribute("data-watch-gym-player", "page");
+  });
+
+  test("the clip session shows no clock, no count and no axe violations at 375, 768 and 1440", async ({
+    page,
+  }) => {
+    for (const viewport of KEYBOARD_VIEWPORTS) {
+      await page.setViewportSize(viewport);
+      const where = `/session clip at ${viewport.width}`;
+      await openHome(page, "low-energy-clip");
+      await page.getByRole("button", { name: SESSION_BUTTON, exact: true }).click();
+      await expect(page.locator(CLIP_SESSION)).toBeVisible();
+      await expectClipPageHasNoTime(page);
+      await expectNoAxeViolations(page, `${where} before`);
+      await playAndReveal(page);
+      await expectClipPageHasNoTime(page);
+      await expectNoAxeViolations(page, `${where} revealed`);
       const wide = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
