@@ -1,0 +1,85 @@
+{
+  "lessonId": "pitch-markings",
+  "lessonVersion": 1,
+  "contentSha256": "19644934f2a477e10b4846bc618b94fa021ef73c124939e2d3dc8cd42e964eb7",
+  "author": "gsd-executor/08-12",
+  "verifier": "gsd-verifier/08-24",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T18:37:25Z",
+  "claims": [
+    {
+      "claimId": "see-lines-belong/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "f1598a93bcf71c46d603d7720b259be4c2337c8eda3676a312f56b9b3a9de00e",
+      "excerpt": "Law 1.2, PDF p.45 and p.47: lines belong to the areas they bound; every line has one width, at most 12 cm.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-halfway-centre/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "185564582fece97bc0cdad6de6df5a3e66f1de90b85fc2bf8c8640f32eba7f23",
+      "excerpt": "Law 1.2, PDF p.45: the halfway line joins the touchline midpoints and halves the pitch; a 9.15 m circle surrounds the centre mark.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-penalty-mark/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "c25ddae362e1fa9bcb733f6f9b278241404e1413703f941fce9151f554411387",
+      "excerpt": "Law 1.6, PDF p.48: mark 11 m from the midpoint between the posts; p.46: measured from its centre to the goal line's back edge.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-pass-over-halfway/stat-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-30T18:36:06Z",
+      "excerptSha256": "a00f9588edc72bcc7d98fbc106cdc4be59251b0335e3fdcd75c4b3f2057047b1",
+      "excerpt": "Scene /events/5/start/x is 38.24 m, shown 38.2 m; City attack left to right, so x runs from the goal they defend.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-pass-over-halfway/stat-2",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-30T18:36:06Z",
+      "excerptSha256": "88f18b470681c045ee573175604f4c7487eccefb9d9c788ff0a259d380738c93",
+      "excerpt": "Scene /events/5/end/x is 69.73 m, shown 69.7 m; the pass starts short of 52.5 m and ends past it.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-pass-over-halfway/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "7eaebbb5fb073913514445c846968ba05c2bb737df30c96915abdeb42ad90627",
+      "excerpt": "Law 1.2, PDF p.45: the halfway line joins the midpoints of the two touchlines.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-pass-over-halfway/fact-2",
+      "sourceId": "src-pl-handbook-2026-27",
+      "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/10/22/24902579-d9e8-44b3-a9e4-777c7b3d7134/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_21.10.pdf",
+      "fetchedAt": "2026-11-30T18:29:57Z",
+      "excerptSha256": "49a9d9e8336ddb42f0b36a27f221cadc8e339f4594709737f165444ed44c4950",
+      "excerpt": "Rule K.17: League Match pitches are 105 m long and 68 m wide unless the Board permits otherwise.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-pass-over-halfway/fact-3",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-30T18:35:09Z",
+      "excerptSha256": "f242aa80c1b60e329f74123ed6ff72cf1d54d31edd1c476e47d02ebe119d36a7",
+      "excerpt": "Europe PMC copy (PMC6817871) of this DOI: Pappalardo and six co-authors, one at Wyscout, publish the events set. Nature page unfetched: robots.txt bars Claude.",
+      "verdict": "supported"
+    }
+  ]
+}

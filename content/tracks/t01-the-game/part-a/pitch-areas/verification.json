@@ -1,0 +1,85 @@
+{
+  "lessonId": "pitch-areas",
+  "lessonVersion": 1,
+  "contentSha256": "88870bdfe1cf7fdc4353e08aa033202c39066cdd44d214b8c5489189f4c73371",
+  "author": "gsd-executor/08-12",
+  "verifier": "gsd-verifier/08-24",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T18:37:26Z",
+  "claims": [
+    {
+      "claimId": "see-box-sizes/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "e9a09e431af59e96278963dc8edaa6e98860d72a1b18666c4c6d22fa6c696130",
+      "excerpt": "Law 1.5 and 1.6, PDF p.48: goal-area lines 5.5 m from each post's inside, 5.5 m deep; penalty-area lines 16.5 m out, 16.5 m deep.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-penalty-kick-rules/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "009139a070420e899c2efce2256790f94ea17d59434d4e0949d6168ae11f83d5",
+      "excerpt": "Law 1.6, PDF p.48: an arc of radius 9.15 m around each penalty mark is drawn outside the penalty area.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-penalty-kick-rules/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "1b9786f0f00bd12f6d02a4e2418105db70784862bd2b3a811c7dc354f5090f6c",
+      "excerpt": "Law 14.1, PDF p.135: players other than kicker and keeper stay 9.15 m from the mark, behind it, outside the area.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-goal-kick-area/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "02cde107b08f3dec25db9e9d16dd8cb87d74ef0cdac8de6bb1b4a909794b3d92",
+      "excerpt": "Law 16.1, PDF p.145: at a goal kick opponents stay outside the penalty area until the ball is in play.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-goal-kick-area/fact-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:27:39Z",
+      "excerptSha256": "e3d1f877b0562040d5cc884dbfd2a5795c8eef886edde458a3a35d87eaf98482",
+      "excerpt": "Law 1.6, PDF p.48: the penalty-area side lines run 16.5 m into the field of play.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-shot-from-the-box/stat-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-30T18:36:06Z",
+      "excerptSha256": "26d011e1c2843d54c8095823554aad16de89a2e524bbb1876c93136d07ebac2c",
+      "excerpt": "Scene /events/9/start/x is 99.5 m, shown 99.5 m; City attack left to right, so x runs from the goal they defend.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-shot-from-the-box/stat-2",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-30T18:36:06Z",
+      "excerptSha256": "f3917a90f3d48d6197755fcc09cc2421127e3647dd7a9094a143c129d2dfc1c3",
+      "excerpt": "Scene /events/9/start/y is 24.84 m, shown 24.8 m; with x 99.5 the shot lies inside the penalty area.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-shot-from-the-box/fact-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-30T18:35:09Z",
+      "excerptSha256": "f242aa80c1b60e329f74123ed6ff72cf1d54d31edd1c476e47d02ebe119d36a7",
+      "excerpt": "Europe PMC copy (PMC6817871) of this DOI: Pappalardo and six co-authors, one at Wyscout, publish the events set. Nature page unfetched: robots.txt bars Claude.",
+      "verdict": "supported"
+    }
+  ]
+}
