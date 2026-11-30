@@ -42,6 +42,34 @@ export function quizKeys(lesson: WalkerLesson): QuizKey[] {
 }
 
 /**
+ * A source chip that holds focus (its popover just closed and handed focus back) shows its name
+ * tooltip, which can lie over the line below it (the rule card's "Read the official text" link).
+ * That tooltip is not part of the resting screen. WCAG 1.4.13 asks a tooltip to be dismissible, so
+ * Escape must close it, and this fails if it does not (08-26). Nothing is pressed while a dialog or
+ * menu is open, because Escape would close the very popup a caller is measuring.
+ */
+async function dismissFocusTooltip(page: Page): Promise<void> {
+  const open = () =>
+    page.evaluate(() => {
+      const holder = document.activeElement;
+      return (
+        holder?.hasAttribute("data-base-ui-tooltip-trigger") === true &&
+        document.querySelector('[role="dialog"], [role="menu"]') === null &&
+        document.querySelector("[data-side][data-open]") !== null
+      );
+    });
+  if (!(await open())) return;
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(
+    () => document.querySelector("[data-side][data-open]") === null,
+    null,
+    {
+      timeout: 2000,
+    },
+  );
+}
+
+/**
  * Axe reads the resting screen: the pointer parks in the corner (the primary button's hover look is
  * not a screen state; see deferred-items.md) and running CSS transitions finish first.
  *
@@ -54,6 +82,7 @@ export function quizKeys(lesson: WalkerLesson): QuizKey[] {
  */
 export async function settle(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
+  await dismissFocusTooltip(page);
   await page.waitForFunction(() => document.querySelector("[data-starting-style]") === null);
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
@@ -92,6 +121,25 @@ export async function expectNoAxeViolations(
       // text is measured by `expectDialogContrast` and the text under it was decided without it.
       if (options.overlay && /overlap/.test(node.any[0]?.message ?? "")) continue;
       const selector = node.target.join(" ");
+      // A one-character node (a chip numeral) that lies under the popover reports "too short to
+      // determine" with a ratio of 0 instead of "overlapped" (axe checks the length second). It is
+      // the same case, so skip it only when its box meets the open popover's box (08-26).
+      const data = node.any[0]?.data as { messageKey?: string; contrastRatio?: number } | undefined;
+      if (
+        options.overlay &&
+        data?.messageKey === "shortTextContent" &&
+        data.contrastRatio === 0 &&
+        (await page.evaluate((sel) => {
+          const el = document.querySelector(sel);
+          const dialog = document.querySelector('[role="dialog"]');
+          if (!el || !dialog) return false;
+          const a = el.getBoundingClientRect();
+          const b = dialog.getBoundingClientRect();
+          return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        }, selector))
+      ) {
+        continue;
+      }
       const holdsText = await page.evaluate((sel) => {
         const el = document.querySelector(sel);
         if (!el) return true;
@@ -202,6 +250,9 @@ export async function checkSourceChips(page: Page, where: string): Promise<void>
       item?.cite,
     );
     await expect(chip, `${where}: chip ${i + 1} numeral`).toHaveText(String(k));
+    // The chip before this one still holds focus and shows its name tooltip, which can lie over this
+    // chip when it wraps to the next line; Escape closes the tooltip, as a person would.
+    await dismissFocusTooltip(page);
     await chip.click();
     const dialog = page.getByRole("dialog");
     await expect(dialog, `${where}: chip ${k} opens its source`).toContainText("Open the source");
