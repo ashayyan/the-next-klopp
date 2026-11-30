@@ -114,9 +114,14 @@ export function needsOpus(claims: readonly Claim[]): boolean {
   return claims.some((c) => OPUS_COMPONENTS.has(c.component));
 }
 
+/** The one track whose concepts may be app-meta: the app tour and Start Here. */
+const APP_META_TRACK = "t00-start-here";
+
 /**
- * True unless the lesson is app-meta: every one of its concepts is in the concept map with an empty
- * roles list and an empty competencies list (the app tour, 07-RESEARCH Pitfall 5). A football
+ * True unless the lesson is app-meta: every one of its concepts is in the concept map, in the Start
+ * Here track, with an empty roles list and an empty competencies list (the app tour, 07-RESEARCH
+ * Pitfall 5). The track test keeps an unfinished football entry, with no tags yet, from passing as
+ * app-meta (WR-C-07). A football
  * concept, a concept the map does not list, or one app-meta concept next to a football one keeps
  * the roles check, so a lesson never passes the gate on tags it did not need.
  */
@@ -127,6 +132,7 @@ export function needsRoles(concepts: readonly string[], ctx: RuleContext): boole
     // A map entry without the two lists is not proven app-meta, so it keeps the check.
     return (
       concept !== undefined &&
+      concept.track === APP_META_TRACK &&
       Array.isArray(concept.roles) &&
       concept.roles.length === 0 &&
       Array.isArray(concept.competencies) &&

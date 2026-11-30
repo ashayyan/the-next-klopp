@@ -120,6 +120,17 @@ describe("app-meta exemption from the roles check (07-15, RESEARCH Pitfall 5)", 
     );
   });
 
+  it("keeps the roles check for an untagged concept outside Start Here (WR-C-07)", () => {
+    const untaggedFootball = shared.conceptMap.concepts.find(
+      (c) => c.id === "short-sessions-first",
+    );
+    expect(untaggedFootball?.roles).toEqual([]);
+    expect(untaggedFootball?.track).not.toBe("t00-start-here");
+    expect(
+      rolesLines(run({ concepts: ["short-sessions-first"], ...untagged }, supported)),
+    ).toHaveLength(1);
+  });
+
   it("keeps the roles check for a concept the map does not list", () => {
     expect(rolesLines(run({ concepts: ["no-such-concept"], ...untagged }, supported))).toHaveLength(
       1,
