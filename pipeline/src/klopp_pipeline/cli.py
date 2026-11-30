@@ -14,12 +14,12 @@ from klopp_pipeline import net, standardise
 from klopp_pipeline import publish as publish_mod
 from klopp_pipeline.coverage import PROVIDERS, run_coverage, write_outputs
 from klopp_pipeline.fetch import RAW_ROOT, fetch_source
-from klopp_pipeline.manifest import ManifestError, write_scene_version
+from klopp_pipeline.manifest import ManifestError, WriteResult, write_scenes_version
 from klopp_pipeline.net import FetchError
-from klopp_pipeline.recipes import RECIPES
+from klopp_pipeline.recipes import RECIPES, Recipe
 from klopp_pipeline.recipes.wyscout_goal import RecipeError
-from klopp_pipeline.scene import dump_scene
-from klopp_pipeline.sources import get_source, load_allow_list
+from klopp_pipeline.scene import Scene, dump_scene
+from klopp_pipeline.sources import AllowListFile, get_source, load_allow_list
 
 app = typer.Typer(help="Open-data pipeline for The Next Klopp.", no_args_is_help=True)
 
@@ -107,6 +107,25 @@ def fetch(
         raise typer.Exit(code=1) from exc
 
 
+def build_and_write(
+    chosen: Recipe, raw_dir: Path, offline: bool, allow: AllowListFile, data_dir: Path
+) -> tuple[list[Scene], WriteResult]:
+    """Build a recipe's scene (or every scene of a many-scene recipe) and write one immutable version."""
+    if chosen.build_many is not None:
+        scenes = chosen.build_many(raw_dir, offline, allow)
+    else:
+        scenes = [chosen.build(raw_dir, offline, allow)]
+    result = write_scenes_version(
+        scenes,
+        source=get_source(allow, chosen.source_id),
+        recipe=chosen.name,
+        dataset=chosen.dataset,
+        raw_root=raw_dir,
+        data_root=data_dir,
+    )
+    return scenes, result
+
+
 @app.command("standardise")
 def standardise_cmd(
     source: Annotated[str, typer.Argument(help="Source id; builds the extracts its recipes need.")],
@@ -116,12 +135,15 @@ def standardise_cmd(
     """Build the per-match extracts that the registered recipes of a source read."""
     if source != "wyscout":
         raise typer.BadParameter(f"no standardiser for {source!r}; only 'wyscout' is wired")
-    ids = sorted({i for r in RECIPES.values() if r.source_id == source for i in r.extract_ids})
+    found = {i for r in RECIPES.values() if r.source_id == source for i in r.extract_ids}
     try:
-        for match_id in ids:
+        for r in RECIPES.values():
+            if r.source_id == source and r.resolve_extract_ids is not None:
+                found.update(r.resolve_extract_ids(raw_dir, offline, None))
+        for match_id in sorted(found):
             extract = standardise.wyscout_match_extract(match_id, raw_root=raw_dir, offline=offline)
             typer.echo(f"{source}: match {match_id} extract ok ({len(extract['events'])} events)")
-    except (FetchError, standardise.StandardiseError) as exc:
+    except (FetchError, standardise.StandardiseError, RecipeError) as exc:
         typer.echo(f"standardise failed: {exc}")
         raise typer.Exit(code=1) from exc
 
@@ -129,7 +151,10 @@ def standardise_cmd(
 @app.command()
 def recipe(
     name: Annotated[str, typer.Argument(help=f"Recipe name: {', '.join(RECIPES)}.")],
-    out: Annotated[Path | None, typer.Option(help="Also write the scene JSON here (a preview).")] = None,
+    out: Annotated[
+        Path | None,
+        typer.Option(help="Also write the scene JSON here (a preview; a folder for a many-scene recipe)."),
+    ] = None,
     offline: Annotated[bool, typer.Option(help=OFFLINE_HELP)] = False,
     raw_dir: Annotated[Path, typer.Option(help=RAW_DIR_HELP)] = RAW_ROOT,
     data_dir: Annotated[Path, typer.Option(help=DATA_DIR_HELP)] = DEFAULT_DATA,
@@ -140,23 +165,24 @@ def recipe(
     chosen = RECIPES[name]
     allow = load_allow_list()
     try:
-        scene = chosen.build(raw_dir, offline, allow)
-        result = write_scene_version(
-            scene,
-            source=get_source(allow, chosen.source_id),
-            recipe=chosen.name,
-            dataset=chosen.dataset,
-            raw_root=raw_dir,
-            data_root=data_dir,
-        )
+        scenes, result = build_and_write(chosen, raw_dir, offline, allow, data_dir)
     except RECIPE_ERRORS as exc:
         typer.echo(f"recipe failed: {exc}")
         raise typer.Exit(code=1) from exc
     state = "wrote" if result.created else "already present"
-    typer.echo(f"{state} {result.path} ({scene.id}, {len(scene.events)} events, {scene.frames[-1].t:.1f} s)")
+    if len(scenes) == 1:
+        scene = scenes[0]
+        typer.echo(f"{state} {result.path} ({scene.id}, {len(scene.events)} events, {scene.frames[-1].t:.1f} s)")
+    else:
+        typer.echo(f"{state} {result.path} ({len(scenes)} scenes)")
     if out is not None:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(dump_scene(scene))
+        if len(scenes) == 1:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(dump_scene(scenes[0]))
+        else:
+            out.mkdir(parents=True, exist_ok=True)
+            for scene in scenes:
+                (out / f"{scene.id}.json").write_bytes(dump_scene(scene))
         typer.echo(f"preview {out}")
 
 
@@ -198,18 +224,13 @@ def run_all(
                 paths = fetch_source(source.id, allow=allow, raw_root=raw_dir, offline=offline)
                 typer.echo(f"{source.id}: {len(paths)} file(s) verified")
         for chosen in RECIPES.values():
-            scene = chosen.build(raw_dir, offline, allow)
-            result = write_scene_version(
-                scene,
-                source=get_source(allow, chosen.source_id),
-                recipe=chosen.name,
-                dataset=chosen.dataset,
-                raw_root=raw_dir,
-                data_root=data_dir,
-            )
+            scenes, result = build_and_write(chosen, raw_dir, offline, allow, data_dir)
             if result.created:
                 new_files += len(list(result.path.iterdir()))
-            typer.echo(f"{chosen.name}: {'wrote' if result.created else 'already present'} {result.path.name}")
+            count = f" ({len(scenes)} scenes)" if len(scenes) > 1 else ""
+            typer.echo(
+                f"{chosen.name}: {'wrote' if result.created else 'already present'} {result.path.name}{count}"
+            )
         outcome = publish_mod.publish(data_root=data_dir, public_root=public_dir, allow=allow)
     except RECIPE_ERRORS as exc:
         typer.echo(f"run-all failed: {exc}")

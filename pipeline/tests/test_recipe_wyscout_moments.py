@@ -7,6 +7,7 @@ two Beta United throw-ins in minute 20, and an Alpha City second-half kick-off i
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -14,9 +15,12 @@ from typing import Any
 import pytest
 import synthetic as syn
 from pydantic import ValidationError
+from typer.testing import CliRunner
 
-from klopp_pipeline import standardise
-from klopp_pipeline.recipes import RECIPES
+from klopp_pipeline import cli, standardise
+from klopp_pipeline.manifest import ManifestError, write_scenes_version
+from klopp_pipeline.recipes import RECIPES, Recipe
+from klopp_pipeline.recipes import wyscout_moments as wm
 from klopp_pipeline.recipes import wyscout_goal
 from klopp_pipeline.recipes.wyscout_goal import RecipeError
 from klopp_pipeline.recipes.wyscout_moments import (
@@ -32,6 +36,7 @@ from klopp_pipeline.recipes.wyscout_moments import (
     resolve_match_id,
 )
 from klopp_pipeline.scene import Scene, dump_scene
+from klopp_pipeline.sources import get_source, load_allow_list
 
 
 def make_extract() -> dict[str, Any]:
@@ -239,3 +244,125 @@ def test_the_first_committed_moment_finds_the_pinned_city_goal_in_the_real_data(
     first = load_moments()[0]
     real = standardise.wyscout_match_extract(first.matchId or 0, raw_root=RAW_ROOT, offline=True)
     assert str(resolve_anchor(real, first)["id"]) == wyscout_goal.SHOT_EVENT_ID
+
+
+# --- many scenes in one run, one immutable version -------------------------------------------------
+
+
+def two_scenes() -> list[Scene]:
+    return build_scenes_from([CORNER, GOAL], syn.matches(), TEAMS, lambda _id: EXTRACT)
+
+
+def test_two_moments_become_two_scenes_in_one_version(tmp_path: Path) -> None:
+    scenes = two_scenes()
+    assert [s.id for s in scenes] == ["wyscout-777-alpha-corner", "wyscout-777-alpha-goal"]
+    source = get_source(load_allow_list(), "wyscout")
+    kwargs: dict[str, Any] = {
+        "source": source,
+        "recipe": "wyscout-moments",
+        "dataset": "wyscout",
+        "raw_root": tmp_path / "raw",
+        "data_root": tmp_path / "data",
+    }
+    result = write_scenes_version(scenes, **kwargs)
+    assert result.created and result.path.parent == tmp_path / "data" / "wyscout"
+    manifest = json.loads((result.path / "manifest.json").read_text(encoding="utf-8"))
+    assert {f["path"] for f in manifest["files"]} == {
+        "scene-wyscout-777-alpha-corner.json",
+        "scene-wyscout-777-alpha-goal.json",
+    }
+    assert manifest["rowCounts"]["scenes"] == 2
+    assert manifest["license"] == "CC-BY-4.0" and manifest["shippable"] is True
+    assert write_scenes_version(scenes, **kwargs).created is False  # the same bytes: a no-op
+    with pytest.raises(ManifestError, match="distinct"):
+        write_scenes_version([scenes[0], scenes[0]], **kwargs)
+
+
+def moment_bodies() -> dict[str, bytes]:
+    return {
+        "events.zip": syn.events_zip(with_set_pieces=True),
+        "matches.zip": syn.matches_zip(),
+        "players.json": json.dumps(syn.players()).encode("utf-8"),
+        "teams.json": json.dumps(syn.teams()).encode("utf-8"),
+    }
+
+
+def test_run_all_writes_every_scene_of_a_many_scene_recipe_as_one_version(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bodies = moment_bodies()
+    allow_doc = {
+        "schemaVersion": 1,
+        "sources": [
+            {
+                "id": "wyscout",
+                "licence": "CC-BY-4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shippable": True,
+                "attribution": "Pappalardo et al. (synthetic test data)",
+                "files": [
+                    {
+                        "name": name,
+                        "url": f"https://ndownloader.figshare.com/files/{i}",
+                        "maxBytes": 10_000_000,
+                        "sha256": hashlib.sha256(body).hexdigest(),
+                    }
+                    for i, (name, body) in enumerate(bodies.items(), start=1)
+                ],
+            }
+        ],
+    }
+    allow_path = tmp_path / "allow.json"
+    allow_path.write_text(json.dumps(allow_doc), encoding="utf-8")
+    (tmp_path / "raw" / "wyscout").mkdir(parents=True)
+    for name, body in bodies.items():
+        (tmp_path / "raw" / "wyscout" / name).write_bytes(body)
+
+    def many(raw_root: Path, offline: bool, allow: Any = None) -> list[Scene]:
+        ex = standardise.wyscout_match_extract(
+            syn.MATCH_ID, raw_root=raw_root, offline=offline, allow=allow
+        )
+        return build_scenes_from([CORNER, GOAL], syn.matches(), TEAMS, lambda _id: ex)
+
+    recipe = Recipe(
+        name="wyscout-moments",
+        source_id="wyscout",
+        dataset="wyscout",
+        build=lambda raw_root, offline, allow=None: many(raw_root, offline, allow)[0],
+        build_many=many,
+        extract_ids=(syn.MATCH_ID,),
+    )
+    monkeypatch.setattr(cli, "RECIPES", {"wyscout-moments": recipe})
+    argv = [
+        "run-all", "--offline", "--sources", str(allow_path),
+        "--raw-dir", str(tmp_path / "raw"),
+        "--data-dir", str(tmp_path / "data"),
+        "--public-dir", str(tmp_path / "public"),
+    ]  # fmt: skip
+    first = CliRunner().invoke(cli.app, argv)
+    assert first.exit_code == 0, first.output
+    assert "(2 scenes)" in first.output
+    versions = list((tmp_path / "data" / "wyscout").iterdir())
+    assert len(versions) == 1
+    catalog = json.loads((tmp_path / "public" / "catalog.json").read_bytes())
+    assert [s["id"] for s in catalog["datasets"][0]["scenes"]] == [
+        "wyscout-777-alpha-corner",
+        "wyscout-777-alpha-goal",
+    ]
+    second = CliRunner().invoke(cli.app, argv)
+    assert second.exit_code == 0 and "no new files" in second.output
+
+
+def test_extract_ids_are_resolved_from_home_away_and_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(wm, "_reference_data", lambda *_args: (syn.matches(), TEAMS))
+    monkeypatch.setattr(wm, "load_moments", lambda: [CORNER, GOAL])
+    assert wm.resolve_extract_ids(Path("."), True) == (syn.MATCH_ID,)
+    monkeypatch.setattr(wm, "load_moments", lambda: [CORNER.model_copy(update={"date": "2018-01-01"})])
+    with pytest.raises(RecipeError, match="no match for"):
+        wm.resolve_extract_ids(Path("."), True)
+
+
+def test_the_many_scene_path_is_additive() -> None:
+    assert RECIPES["wyscout-moments"].build_many is not None
+    assert RECIPES["wyscout-goal"].build_many is None
+    assert RECIPES["statsbomb-shot"].build_many is None

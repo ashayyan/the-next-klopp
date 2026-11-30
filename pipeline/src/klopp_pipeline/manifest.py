@@ -256,6 +256,63 @@ def read_version(directory: Path) -> tuple[Manifest, dict[str, bytes]]:
     return manifest, files
 
 
+def write_scenes_version(
+    scenes: list[Scene],
+    *,
+    source: Source,
+    recipe: str,
+    dataset: str,
+    raw_root: Path,
+    data_root: Path,
+    now: str | None = None,
+) -> WriteResult:
+    """Write several scenes of one recipe as one version (one manifest), licence facts from the allow-list.
+
+    Every scene's own ``source.shippable`` must agree with the allow-list entry, as in
+    ``write_scene_version``. Scene ids must be distinct (they name the files).
+    """
+    if not scenes:
+        raise ManifestError("a version needs at least one scene")
+    ids = [scene.id for scene in scenes]
+    if len(set(ids)) != len(ids):
+        dupes = sorted({i for i in ids if ids.count(i) > 1})
+        raise ManifestError(f"scene ids must be distinct, but {', '.join(dupes)} appears twice")
+    for scene in scenes:
+        if scene.source.shippable != source.shippable:
+            raise ManifestError(
+                f"scene {scene.id} says shippable={scene.source.shippable} but the allow-list says "
+                f"{source.shippable} for {source.id}"
+            )
+    inputs = {
+        spec.name: sha256_of(raw_root / source.id / spec.name)
+        for spec in source.files
+        if (raw_root / source.id / spec.name).is_file()
+    }
+    meta = VersionMeta(
+        source_id=source.id,
+        recipe=recipe,
+        license=source.licence,
+        licence_url=source.licenceUrl,
+        attribution=source.attribution,
+        shippable=source.shippable,
+        logo_required=source.logoRequired,
+        row_counts={
+            "scenes": len(scenes),
+            "entities": sum(len(s.entities) for s in scenes),
+            "frames": sum(len(s.frames) for s in scenes),
+            "events": sum(len(s.events) for s in scenes),
+        },
+        inputs=inputs,
+    )
+    return write_version(
+        dataset,
+        {f"scene-{scene.id}.json": dump_scene(scene) for scene in scenes},
+        meta,
+        data_root=data_root,
+        now=now,
+    )
+
+
 def write_scene_version(
     scene: Scene,
     *,
