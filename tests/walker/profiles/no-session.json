@@ -19,7 +19,7 @@
       {
         "name": "lessonProgress",
         "schema": "lessonId",
-        "rowCount": 6
+        "rowCount": 9
       },
       {
         "name": "cards",
@@ -159,6 +159,59 @@
             }
           },
           {
+            "lessonId": "one-question-clips",
+            "lessonVersion": 1,
+            "stepId": "connect-open-watch-gym",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-ask-first",
+              "see-question-first",
+              "see-answer-on-pitch",
+              "see-event-data",
+              "see-short-first",
+              "touch-tap-centre-mark",
+              "predict-whose-side",
+              "reveal-whose-side",
+              "do-watch-one-clip",
+              "lock-in-question-first",
+              "lock-in-clip-source",
+              "lock-in-session-length",
+              "connect-open-watch-gym"
+            ],
+            "startedAt": "2026-12-09T09:00:00.000Z",
+            "updatedAt": "2026-12-09T09:20:00.000Z",
+            "finishedAt": "2026-12-09T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "pitch-areas",
+            "lessonVersion": 1,
+            "stepId": "connect-restarts",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-box-inside-box",
+              "see-box-sizes",
+              "see-penalty-kick-rules",
+              "touch-explore-areas",
+              "predict-goal-kick-area",
+              "reveal-goal-kick-area",
+              "do-shot-from-the-box",
+              "lock-in-goal-area-depth",
+              "lock-in-penalty-area-depth",
+              "lock-in-penalty-arc",
+              "lock-in-goal-kick",
+              "connect-restarts"
+            ],
+            "startedAt": "2026-12-08T09:00:00.000Z",
+            "updatedAt": "2026-12-08T09:20:00.000Z",
+            "finishedAt": "2026-12-08T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
             "lessonId": "pitch-dimensions",
             "lessonVersion": 1,
             "stepId": "connect-markings",
@@ -179,6 +232,31 @@
             "startedAt": "2026-12-04T09:00:00.000Z",
             "updatedAt": "2026-12-04T09:20:00.000Z",
             "finishedAt": "2026-12-04T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "pitch-markings",
+            "lessonVersion": 1,
+            "stepId": "connect-areas",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-lines-everywhere",
+              "see-lines-belong",
+              "see-halfway-centre",
+              "touch-explore-markings",
+              "predict-penalty-mark",
+              "reveal-penalty-mark",
+              "do-pass-over-halfway",
+              "lock-in-line-belongs",
+              "lock-in-halfway-line",
+              "lock-in-penalty-mark",
+              "connect-areas"
+            ],
+            "startedAt": "2026-12-07T09:00:00.000Z",
+            "updatedAt": "2026-12-07T09:20:00.000Z",
+            "finishedAt": "2026-12-07T09:20:00.000Z",
             "$types": {
               "doneStepIds": "arrayNonindexKeys"
             }

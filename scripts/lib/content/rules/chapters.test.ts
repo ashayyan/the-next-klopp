@@ -60,7 +60,10 @@ function run(doc: unknown, extra: Partial<typeof real> = {}, rules = CHAPTER_RUL
   return runRules(ctx, rules).map(formatIssue);
 }
 
-/** The file with a first chapter that is complete: its one lesson is shipped and teaches its one concept. */
+/**
+ * The file with a first chapter that is complete: its three lessons are shipped (pitch-dimensions
+ * with the golden lesson, pitch-markings and pitch-areas with 08-26) and each teaches its concept.
+ */
 function complete(end?: Doc): Doc {
   return {
     schemaVersion: 1,
@@ -70,8 +73,8 @@ function complete(end?: Doc): Doc {
       {
         id: "the-pitch",
         title: "The pitch",
-        concepts: ["pitch-dimensions"],
-        lessons: ["pitch-dimensions"],
+        concepts: ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+        lessons: ["pitch-dimensions", "pitch-markings", "pitch-areas"],
         ...(end === undefined ? {} : { end }),
       },
     ],
@@ -150,7 +153,9 @@ describe("chapters rule", () => {
       concepts: ["pitch-areas"],
       lessons: ["pitch-areas"],
     });
-    const out = run(doc);
+    // pitch-areas ships (08-26), so the twin chapter is complete and the chapter-end rule asks it for a
+    // wrap-up too; this row is about the chapters rule only.
+    const out = run(doc).filter((l) => l.includes(" chapters: "));
     expect(out).toHaveLength(1);
     expect(out[0]).toContain("Track 1 concept “pitch-areas” is in no shipped lesson, or in two.");
   });
@@ -234,7 +239,7 @@ describe("chapter-end rule", () => {
     // The real file's wrap-up names a real mission, so the tree's own missions are the ones to hand.
     expect(run(base, { missions: real.missions })).toEqual([]);
     const doc = complete();
-    doc.chapters[0].concepts.push("pitch-areas");
+    doc.chapters[0].concepts.push("offside-position");
     expect(lines(doc, { missions })).toEqual([]);
   });
 
@@ -251,7 +256,9 @@ describe("chapter-end rule", () => {
   });
 
   it("names a mission that shares no concept with the chapter", () => {
-    const out = lines(withEnd(), { missions: [mission("m-one", { concepts: ["pitch-areas"] })] });
+    const out = lines(withEnd(), {
+      missions: [mission("m-one", { concepts: ["offside-position"] })],
+    });
     expect(out).toHaveLength(1);
     expect(out[0]).toContain(missing("clip (mission “m-one” shares no concept with the chapter)"));
   });
@@ -262,7 +269,7 @@ describe("chapter-end rule", () => {
     expect(out[0]).toContain(missing("clip (mission “m-one” is not shipped; the chapter is)"));
     // A chapter still being written may point at a draft clip.
     const draft = structuredClone(withEnd());
-    draft.chapters[0].concepts.push("pitch-areas");
+    draft.chapters[0].concepts.push("offside-position");
     expect(lines(draft, { missions: [mission("m-one", { status: "draft" })] })).toEqual([]);
   });
 
@@ -341,7 +348,7 @@ describe("chapter-end rule", () => {
 
   it("checks a wrap-up that is written before its chapter is complete", () => {
     const doc = withEnd({ missionId: "no-such" });
-    doc.chapters[0].concepts.push("pitch-areas");
+    doc.chapters[0].concepts.push("offside-position");
     expect(lines(doc, { missions })).toHaveLength(1);
   });
 });
@@ -416,7 +423,7 @@ describe("chapters-verified rule", () => {
     const draft = lessonWith("pitch-draft", { status: "draft" });
     const doc = chapterDoc((d) => {
       d.chapters[0].lessons.push("pitch-draft");
-      d.chapters[0].concepts.push("pitch-areas");
+      d.chapters[0].concepts.push("offside-position");
     });
     expect(lines(doc, null, { lessons: [...real.lessons, draft] })).toEqual([]);
     const noEnd = complete();

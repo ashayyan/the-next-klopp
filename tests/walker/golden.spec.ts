@@ -60,7 +60,7 @@ test.describe("golden: pitch-dimensions", () => {
     await expectNoAxeViolations(page, "golden reveal after a guess");
   });
 
-  test("golden: the connect screen lists two rows with Coming next and no link", async ({
+  test("golden: the connect screen lists two rows that link to the shipped lessons", async ({
     page,
   }) => {
     await page.goto(step("connect-markings"));
@@ -68,11 +68,14 @@ test.describe("golden: pitch-dimensions", () => {
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText("Pitch markings");
     await expect(rows.nth(1)).toContainText("Boxes and areas");
+    // Both lessons ship with Chapter 1 (08-26), so a row is a link and not "Coming next" any more.
     for (let i = 0; i < 2; i += 1) {
-      await expect(rows.nth(i)).toHaveAttribute("data-list-row", "plain");
-      await expect(rows.nth(i)).toContainText("Coming next");
+      await expect(rows.nth(i)).toHaveAttribute("data-list-row", "link");
+      await expect(rows.nth(i)).not.toContainText("Coming next");
     }
-    await expect(page.locator("[data-lesson-step] [data-list-row] a")).toHaveCount(0);
+    await expect(page.locator("[data-lesson-step] [data-list-row] a")).toHaveCount(2);
+    await expect(rows.nth(0).locator("a")).toHaveAttribute("href", "/learn/pitch-markings");
+    await expect(rows.nth(1).locator("a")).toHaveAttribute("href", "/learn/pitch-areas");
     await expectNoAxeViolations(page, "golden connect screen");
   });
 

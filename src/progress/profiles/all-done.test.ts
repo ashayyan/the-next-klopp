@@ -1,7 +1,8 @@
 // @vitest-environment node
 // The walker profile `all-done` (06-14): every fixture lesson finished, so the Test fixtures block
 // earns "Track finished", and the shipped golden lesson `pitch-dimensions` (07-13) and the two
-// Track 0 lessons (07-20) finished too, so every lesson of the walker build is done and home says
+// Track 0 lessons (07-20) and the two Chapter 1 law lessons and the Watch Gym intro lesson (08-26) finished
+// too, so every lesson of the walker build is done and home says
 // "Nothing due today". Of the seven fixture
 // lock-in questions, four cards are secure (stability above 21
 // after repeated correct reviews through the real FSRS adapter on spaced learner days), two are
@@ -159,6 +160,10 @@ const SHIPPED_SPECS = [
   GOLDEN_SPEC,
   "content/tracks/t00-start-here/part-a/how-the-app-works/lesson.json",
   "content/tracks/t00-start-here/part-a/the-lesson-loop/lesson.json",
+  // Shipped with Chapter 1 and the Watch Gym intro lesson (08-26).
+  "content/tracks/t01-the-game/part-a/pitch-markings/lesson.json",
+  "content/tracks/t01-the-game/part-a/pitch-areas/lesson.json",
+  "content/tracks/t04-watch-gym/part-a/one-question-clips/lesson.json",
 ];
 const GOLDEN_DAY = "2026-10-05";
 

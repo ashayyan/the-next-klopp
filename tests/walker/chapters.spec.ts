@@ -11,15 +11,21 @@ const THEMES = ["light", "dark"] as const;
 const PART = "/tracks/t01-the-game/part-a";
 
 test.describe("chapters: the Track 1 part page", () => {
-  test("chapters: shows Chapter 1 as a section with the pitch-dimensions row", async ({ page }) => {
+  test("chapters: shows Chapter 1 as a section with its three lessons and the wrap-up row", async ({
+    page,
+  }) => {
     await page.goto(PART);
     await expect(page.locator("h1")).toHaveCount(1);
     const section = page.locator('section[data-chapter="the-pitch"]');
     await expect(section.getByRole("heading", { level: 2 })).toHaveText("Chapter 1: The pitch");
-    await expect(section).toContainText("1 lesson, about 7 min.");
+    await expect(section).toContainText("3 lessons, about 22 min.");
     const row = section.locator('a[href="/learn/pitch-dimensions"]');
     await expect(row).toHaveCount(1);
     await expect(row).toContainText("How big is a pitch?");
+    // Chapter 1 ships whole (08-26): both law lessons and the wrap-up row sit with the first lesson.
+    await expect(section.locator('a[href="/learn/pitch-markings"]')).toHaveCount(1);
+    await expect(section.locator('a[href="/learn/pitch-areas"]')).toHaveCount(1);
+    await expect(section.getByText("Wrap-up: The pitch")).toHaveCount(1);
     // A chapter whose lesson ships has no "Coming next" badge, and nothing counts down.
     await expect(section.getByText("Coming next")).toHaveCount(0);
   });
@@ -29,7 +35,8 @@ test.describe("chapters: the Track 1 part page", () => {
   }) => {
     await page.goto(PART);
     const section = page.locator('section[data-chapter="the-pitch"]');
-    await expect(section.locator("ol[data-row-list]")).toHaveCount(1);
+    // Two lists since 08-26: the three lessons, then the wrap-up row.
+    await expect(section.locator("ol[data-row-list]")).toHaveCount(2);
     await section.locator('a[href="/learn/pitch-dimensions"]').click();
     await expect(page).toHaveURL(/\/learn\/pitch-dimensions$/);
   });

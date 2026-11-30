@@ -13,7 +13,8 @@
   "prerequisites": ["the-lesson-loop", "pitch-markings"],
   "durationMin": 6,
   "effort": "low",
-  "status": "draft",
+  "status": "shipped",
+  "shippedAt": "2026-11-30",
   "author": "gsd-executor/08-20",
   "roles": [
     "data-engineer",

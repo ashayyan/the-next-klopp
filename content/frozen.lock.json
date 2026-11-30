@@ -19,6 +19,57 @@
       ],
       "dataRefs": []
     },
+    "one-question-clips": {
+      "steps": [
+        "hook-ask-first",
+        "see-question-first",
+        "see-answer-on-pitch",
+        "see-event-data",
+        "see-short-first",
+        "touch-tap-centre-mark",
+        "predict-whose-side",
+        "reveal-whose-side",
+        "do-watch-one-clip",
+        "lock-in-question-first",
+        "lock-in-clip-source",
+        "lock-in-session-length",
+        "connect-open-watch-gym"
+      ],
+      "quiz": [
+        "q-wg-tap-centre-mark",
+        "q-why-question-first",
+        "q-clip-source",
+        "q-session-length"
+      ],
+      "dataRefs": [
+        "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+      ]
+    },
+    "pitch-areas": {
+      "steps": [
+        "hook-box-inside-box",
+        "see-box-sizes",
+        "see-penalty-kick-rules",
+        "touch-explore-areas",
+        "predict-goal-kick-area",
+        "reveal-goal-kick-area",
+        "do-shot-from-the-box",
+        "lock-in-goal-area-depth",
+        "lock-in-penalty-area-depth",
+        "lock-in-penalty-arc",
+        "lock-in-goal-kick",
+        "connect-restarts"
+      ],
+      "quiz": [
+        "q-goal-area-depth",
+        "q-penalty-area-depth",
+        "q-penalty-arc-radius",
+        "q-goal-kick-opponents"
+      ],
+      "dataRefs": [
+        "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+      ]
+    },
     "pitch-dimensions": {
       "steps": [
         "hook-same-size",
@@ -37,6 +88,29 @@
         "q-touchline-range",
         "q-goal-line-range",
         "q-premier-league-size"
+      ],
+      "dataRefs": [
+        "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+      ]
+    },
+    "pitch-markings": {
+      "steps": [
+        "hook-lines-everywhere",
+        "see-lines-belong",
+        "see-halfway-centre",
+        "touch-explore-markings",
+        "predict-penalty-mark",
+        "reveal-penalty-mark",
+        "do-pass-over-halfway",
+        "lock-in-line-belongs",
+        "lock-in-halfway-line",
+        "lock-in-penalty-mark",
+        "connect-areas"
+      ],
+      "quiz": [
+        "q-line-belongs",
+        "q-halfway-line-joins",
+        "q-penalty-mark-distance"
       ],
       "dataRefs": [
         "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
@@ -124,5 +198,8 @@
     "wg1-city-liverpool-shot-spot": [
       "shot-spot"
     ]
-  }
+  },
+  "chapters": [
+    "the-pitch"
+  ]
 }

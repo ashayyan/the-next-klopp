@@ -1607,7 +1607,7 @@
     {
       "id": "one-question-clips",
       "title": "One question per clip",
-      "status": "draft",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t04-watch-gym/part-a/one-question-clips",
       "route": "/learn/one-question-clips",
@@ -1854,7 +1854,7 @@
     {
       "id": "pitch-areas",
       "title": "What are the boxes on a pitch for?",
-      "status": "draft",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t01-the-game/part-a/pitch-areas",
       "route": "/learn/pitch-areas",
@@ -2334,7 +2334,7 @@
     {
       "id": "pitch-markings",
       "title": "What do the lines on a pitch mean?",
-      "status": "draft",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t01-the-game/part-a/pitch-markings",
       "route": "/learn/pitch-markings",
