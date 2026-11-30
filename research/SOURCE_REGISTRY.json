@@ -4808,8 +4808,8 @@
         "note": "pitch-geometry: Open access article | positions-and-numbering: Open access article on PubMed Central"
       },
       "automated_access": {
-        "value": "unknown",
-        "note": "pitch-geometry: Nature served a cookie redirect on first request; fetched with a cookie jar; terms not read | positions-and-numbering: Fetched with curl and a descriptive user agent | formations: Fetched with curl on 2026-11-27 after a cookie redirect"
+        "value": "no",
+        "note": "pitch-geometry: nature.com robots.txt disallows anthropic-ai, ClaudeBot and Claude-Web (read 2026-11-30); do not fetch automatically, read the Europe PMC copy (PMC6817871, CC BY) or open it in a browser | positions-and-numbering: Fetched with curl and a descriptive user agent | formations: Fetched with curl on 2026-11-27 after a cookie redirect"
       },
       "redistribute": {
         "value": "unknown",

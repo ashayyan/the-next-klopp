@@ -865,8 +865,8 @@
         "note": "Open access article"
       },
       "automated_access": {
-        "value": "unknown",
-        "note": "Nature served a cookie redirect on first request; fetched with a cookie jar; terms not read"
+        "value": "no",
+        "note": "nature.com robots.txt disallows anthropic-ai, ClaudeBot and Claude-Web (read 2026-11-30); do not fetch automatically, read the Europe PMC copy (PMC6817871, CC BY) or open it in a browser"
       },
       "redistribute": {
         "value": "yes",
