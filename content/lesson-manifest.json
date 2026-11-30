@@ -1099,7 +1099,7 @@
           "interaction": {
             "id": "tap-pitch",
             "props": {
-              "itemId": "q-tap-centre-mark"
+              "itemId": "q-wg-tap-centre-mark"
             }
           },
           "dataRefs": []
@@ -1232,11 +1232,11 @@
       ],
       "quiz": [
         {
-          "id": "q-tap-centre-mark",
+          "id": "q-wg-tap-centre-mark",
           "type": "tap-pitch",
           "answer": "point",
           "item": {
-            "id": "q-tap-centre-mark",
+            "id": "q-wg-tap-centre-mark",
             "type": "tap-pitch",
             "question": "Tap the centre mark of the pitch.",
             "answer": {
