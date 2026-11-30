@@ -32,7 +32,9 @@ export function describeTapAnswer(item: Extract<PlacementItem, { type: "tap-pitc
   }
   const xs = item.answer.polygon.map((p) => p[0]);
   const ys = item.answer.polygon.map((p) => p[1]);
-  return `the zone x from ${metres(Math.min(...xs))} to ${metres(Math.max(...xs))} m, y from ${metres(Math.min(...ys))} to ${metres(Math.max(...ys))} m (${attack})`;
+  // The vertices too: an L-shaped or triangular zone is not its bounding box (WR-C-05).
+  const corners = item.answer.polygon.map((p) => `(${metres(p[0])}, ${metres(p[1])})`).join(", ");
+  return `the zone x from ${metres(Math.min(...xs))} to ${metres(Math.max(...xs))} m, y from ${metres(Math.min(...ys))} to ${metres(Math.max(...ys))} m (${attack}), with corners ${corners} in metres`;
 }
 
 function itemClaim(item: PlacementItem): ContentClaim {
@@ -40,9 +42,15 @@ function itemClaim(item: PlacementItem): ContentClaim {
     item.type === "choice"
       ? (item.options.find((o) => o.id === item.answer)?.label ?? "(no such option)")
       : describeTapAnswer(item);
+  // The wrong options are shown to the verifier too, so a second correct or an ambiguous option is
+  // caught (WR-C-05). This changes the worksheet text only: claim ids and the content hash do not move.
+  const options =
+    item.type === "choice"
+      ? ` Options shown: ${item.options.map((o) => `${o.id}) ${o.label}`).join("; ")}; only the correct answer is right.`
+      : "";
   return {
     claimId: item.id,
-    text: `Question: ${item.question} Correct answer: ${answer}. Shown to the learner: ${item.explanation}`,
+    text: `Question: ${item.question}${options} Correct answer: ${answer}. Shown to the learner: ${item.explanation}`,
     sourceIds: item.sources,
   };
 }

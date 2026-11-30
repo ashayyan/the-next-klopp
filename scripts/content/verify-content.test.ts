@@ -154,6 +154,9 @@ describe("verify-content --worksheet", () => {
     expect(first?.sources[0]?.url).toMatch(/^https?:\/\//);
     const tap = s.claims.find((c) => c.claimId === "offside-zone-tap");
     expect(tap?.text).toContain("x from 85 to 105 m");
+    // The vertices of a zone and the wrong options reach the verifier (WR-C-05).
+    expect(tap?.text).toContain("with corners (");
+    expect(s.claims.find((c) => c.claimId === "xg-measures")?.text).toContain("Options shown: ");
     expect(s.verdictsTemplate).toHaveLength(25);
   });
 
