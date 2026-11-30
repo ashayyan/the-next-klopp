@@ -2,6 +2,272 @@
   "schemaVersion": 1,
   "lessons": [
     {
+      "id": "ball-in-and-out-of-play",
+      "title": "Is the ball out? Is it a goal?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/ball-in-and-out-of-play",
+      "route": "/learn/ball-in-and-out-of-play",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "steps": [
+        {
+          "id": "hook-over-the-line",
+          "screen": "hook-over-the-line",
+          "stage": "hook",
+          "heading": "Out, or a goal?",
+          "line": 1,
+          "words": 32,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-whole-ball",
+          "screen": "see-whole-ball",
+          "stage": "see",
+          "heading": "Out means the whole ball",
+          "line": 11,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-line-is-in",
+          "screen": "see-line-is-in",
+          "stage": "see",
+          "heading": "A line is still in",
+          "line": 25,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-goal-needs",
+          "screen": "see-goal-needs",
+          "stage": "see",
+          "heading": "A goal needs the whole ball",
+          "line": 39,
+          "words": 36,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-tap-the-goal",
+          "screen": "touch-tap-the-goal",
+          "stage": "touch",
+          "heading": "Tap the goal",
+          "line": 53,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-the-goal"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-bar-rebound",
+          "screen": "predict-bar-rebound",
+          "stage": "predict",
+          "heading": "Off the bar and back",
+          "line": 61,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "A shot hits the crossbar and bounces back into the field. Is the ball out of play?",
+              "options": [
+                {
+                  "id": "out",
+                  "label": "Yes, play stops at once"
+                },
+                {
+                  "id": "in",
+                  "label": "No, play carries on"
+                },
+                {
+                  "id": "check",
+                  "label": "Only after the referee checks"
+                }
+              ],
+              "answer": "in",
+              "revealText": "The ball stays in play when it rebounds off a goalpost or the crossbar and remains on the field. Only the whole ball over a line puts it out."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-bar-rebound",
+          "screen": "reveal-bar-rebound",
+          "stage": "reveal",
+          "heading": "Play carries on",
+          "line": 69,
+          "words": 35,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-bar-rebound"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-sane-shot",
+          "screen": "do-sane-shot",
+          "stage": "do",
+          "heading": "The end of a real move",
+          "line": 77,
+          "words": 27,
+          "visualWords": 8,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "window": [15.9, 18.97],
+              "phases": [
+                {
+                  "fromEvent": 8,
+                  "name": "The pass",
+                  "nickname": "Pass",
+                  "text": "Mendy plays the ball to the spot Sané shoots from, inside the penalty area."
+                },
+                {
+                  "fromEvent": 9,
+                  "name": "The shot",
+                  "nickname": "Shot",
+                  "text": "Sané shoots, and the data marks the shot as a goal."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-whole-ball",
+          "screen": "lock-in-whole-ball",
+          "stage": "lock-in",
+          "heading": "Out of play",
+          "line": 91,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-whole-ball"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-ball-on-line",
+          "screen": "lock-in-ball-on-line",
+          "stage": "lock-in",
+          "heading": "A ball on the line",
+          "line": 99,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-ball-on-line"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-goal-needs",
+          "screen": "lock-in-goal-needs",
+          "stage": "lock-in",
+          "heading": "What a goal needs",
+          "line": 107,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-needs"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-restarts",
+          "screen": "connect-restarts",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 115,
+          "words": 6,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-tap-the-goal",
+          "type": "tap-pitch",
+          "answer": "zone",
+          "item": {
+            "id": "q-tap-the-goal",
+            "type": "tap-pitch",
+            "question": "Tap the goal at the right-hand end of the pitch, the place a ball must cross the goal line to count.",
+            "answer": {
+              "kind": "zone",
+              "polygon": [[98, 28], [105, 28], [105, 40], [98, 40]]
+            },
+            "zones": [
+              {
+                "id": "goal-right",
+                "label": "The goal at the right-hand end",
+                "polygon": [[98, 28], [105, 28], [105, 40], [98, 40]]
+              },
+              {
+                "id": "centre-mark",
+                "label": "The area round the centre mark",
+                "polygon": [[46, 28], [59, 28], [59, 40], [46, 40]]
+              },
+              {
+                "id": "goal-left",
+                "label": "The goal at the left-hand end",
+                "polygon": [[0, 28], [7, 28], [7, 40], [0, 40]]
+              }
+            ],
+            "explanation": "A ball must cross the goal line between the posts and under the crossbar. The zone is wider than the goal, so a close tap counts."
+          }
+        },
+        {
+          "id": "q-whole-ball",
+          "type": "choice",
+          "answer": "whole-ball",
+          "answerLabel": "When the whole ball has passed over the line"
+        },
+        {
+          "id": "q-ball-on-line",
+          "type": "choice",
+          "answer": "in-play",
+          "answerLabel": "Yes, it is still in play"
+        },
+        {
+          "id": "q-goal-needs",
+          "type": "choice",
+          "answer": "whole-ball",
+          "answerLabel": "Whole ball over the goal line, between posts, under the bar"
+        }
+      ]
+    },
+    {
       "id": "fx-a-goal-in-ten-actions",
       "title": "A goal in ten actions",
       "status": "shippable",

@@ -134,6 +134,13 @@
       "definition": "An animation drawn from match data instead of being filmed. A Watch Gym clip moves players to the positions of recorded events.",
       "sources": ["src-nature-pappalardo-wyscout-events", "src-wyscout-public-dataset"],
       "concept": "reading-a-reconstruction"
+    },
+    {
+      "id": "out-of-play",
+      "term": "Out of play",
+      "definition": "The ball is out of play when it has wholly passed over a goal line or touchline, on the ground or in the air, or when the referee stops play.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "ball-in-and-out-of-play"
     }
   ]
 }
