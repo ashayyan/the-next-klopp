@@ -127,3 +127,22 @@ None in the final record. Before the trims, three answer lines said more than th
 
 - FOUND: content/placement/verification.json
 - FOUND: eeaeb05, 2fee754, 835c858, 646756e (all ancestors of HEAD)
+
+## Re-run after the PFSA split (ADR 0020), 2026-11-30
+
+A fresh Opus verifier (claude-opus-5-5, `gsd-verifier/07-09`) re-ran this plan on the 24 placement items only. The PFSA list is now its own unit (`content/pfsa/`) and was not touched.
+
+- plan_head_before: 57fba8a88e2eff70890ac5a95fa6981e3e494065
+- commits: 72d186e (record and `shipped`), plus the docs commit for this section
+- Worksheet: 24 claims, content hash `099d205e…`. Every cited source's registry licence and robots.txt were read first; none has `automated_access: no`. One fetch per page, `Claude-User` agent, all HTTP 200, no wall met or bypassed.
+- Verdicts: 24 supported, 0 unsupported. Each correct answer is stated by its page; each wrong option is contradicted or plainly not described; the `half-space-tap` and `offside-zone-tap` vertices follow from Law 1 and Law 11.1. `watch-one-team` is judged against the re-cited Premier League counter-pressing page.
+- Unsupported claims: none.
+- Suitability: no cited page promotes gambling or alcohol in its body (PL footer beer partner is site chrome, as ADR 0019 notes).
+- `placement.json` is `shipped`; the frozen lock was already current (ADR 0018). T0-02 stays Pending because it includes the PFSA question.
+
+Gates: validate clean; vitest 3310 passed, 11 skipped; typecheck and lint clean; `build:vercel` "bundle ok: 125 files", placement text in `dist/`, no PFSA course name in `dist/`; `/start/placement` in the study build (preview on 4174) shows the four parts; full walker e2e 271 passed on 4174.
+
+### Self-Check (re-run): PASSED
+
+- FOUND: content/placement/verification.json (`gsd-verifier/07-09` once, no `"passage"`)
+- FOUND: 72d186e (ancestor of HEAD)

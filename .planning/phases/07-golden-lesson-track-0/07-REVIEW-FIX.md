@@ -176,6 +176,35 @@ Gates after this pass:
 - `npm run build:vercel`: "bundle ok: 125 files". `content:freeze --check` and `check-frozen`: current.
 - Placement walker on port 4174: 41 passed. No server left running.
 
+## Third fresh Opus verification (after the PFSA split, ADR 0020), 2026-11-30
+
+A separate Opus verifier (claude-opus-5-5, id `gsd-verifier/07-09`) that authored nothing re-read the 24 placement items from a fresh `--worksheet placement` (24 claims, content hash `099d205e…`; no `pfsa/courses` claim, which now lives in `content/pfsa/`). It did not read any author or earlier verifier verdict file. Before each fetch it read the source's registry licence and the host's robots.txt. No cited source has `automated_access: no`. Each page was fetched once with an honest `Claude-User` agent; every fetch answered 200, and no login, 403 or crawler challenge was met. The verdicts file (with passages) is under git-ignored `test-results/verify/`.
+
+**Outcome: record written, placement `shipped` (commit 72d186e).**
+
+| Claim | Verdict | Why |
+|---|---|---|
+| 24 items | supported | Each correct answer is stated by the cited page, and each wrong option is contradicted by it or plainly not what it describes. |
+| `watch-one-team` | supported | The Premier League (Coaches' Voice) page says committing players forward to counter-press leaves space behind the back line, and a beaten press leaves the defence open to counter-attacks. Option a is contradicted ("if the opposition manages to beat the press"); option c is not what it describes. |
+| `law1-touchline-range` | supported | Law 1 §3: touchline 90 to 120 m; §4: 100 to 110 m for international matches only. With "Outside international matches", b is wrong; c (105 and 130 m) is no Law 1 pair. |
+| `half-space-tap` | supported | Spielverlagerung: half-spaces are the vertical strips between centre and wings. Law 1 §5, §6 and §10 on a 68 m width (y down from the top touchline, `src/pitch/coords.ts`): 34 − (3.66 + 16.5) = 13.84, 34 − (3.66 + 5.5) = 24.84; x 0 to 105 is the full length. |
+| `offside-zone-tap` | supported | Law 11.1: ball at x = 52.5, second-last defender at x = 85, so offside positions are x > 85 across the full width; the corners (85, 0), (105, 0), (105, 68), (85, 68) follow. |
+
+Suitability scan of every fetched page (gambling or alcohol promotion in the body): none found. Notes only: the Premier League page footer lists an "Official Beer" partner (site chrome, already in ADR 0019); The Analyst's xG page and the SkillCorner README mention betting companies as data users (factual, no link or offer); Spielverlagerung's menu has a tactical glossary term "Gambling"; Wikipedia's navbox lists "Alcohol" as a related topic. No new `unsuitable` mark was set.
+
+The StatsBomb spec's registry URL is a GitHub `blob` page that does not render the PDF text, so the text was read from the same file on `raw.githubusercontent.com` (no robots.txt there; `github.com/*/raw/` is disallowed for `Claude-User`, so that path was not used). The record keeps the registry URL.
+
+Not touched: the PFSA unit (`content/pfsa/`, still `draft`, waiting for the learner's browser check) and T0-02 in REQUIREMENTS.md (still Pending, because it includes the PFSA question).
+
+Gates after this pass:
+
+- `npm run validate`: 6 lessons checked, no problems. `content:freeze --check`: current. `check-frozen`: 84 entries unchanged.
+- `npx vitest run`: 202 files, 3310 passed, 11 skipped.
+- `npm run typecheck` and `npm run lint`: clean (848 files).
+- `npm run build:vercel`: "bundle ok: 125 files". `dist/` carries the placement question text and none of the 8 PFSA course names.
+- Study build served by `vite preview` on port 4174: `/start/placement` shows "Find your starting point" with the four parts and "Start part 1", not "coming next"; `/goals` shows no PFSA section. Server stopped afterwards.
+- `npm run e2e` (walker, port 4174): 271 passed in 5.6 m. No listener left on 4174.
+
 ## Info findings not fixed
 
 IN-A-02, IN-A-03, IN-B-02, IN-B-03, IN-C-01, IN-C-02, IN-C-05, IN-C-06: not trivial or not safe in this pass (IN-C-01 changes the hash material and stales every record; IN-C-02 touches frozen ids; IN-C-05 and IN-C-06 are larger changes).
