@@ -200,3 +200,45 @@ None.
 
 - All four record files exist.
 - Commits `7a7fbb9` and `37b91e3` are ancestors of HEAD. `commits: 2` is measured from the ledger (`1351b83..HEAD`).
+
+## Re-verification
+
+A new separate verifier, `gsd-verifier/08-24-reverify` (claude-opus-5-5), wrote these records after the authoring fix loop (`5bdfb3e`, `101f7b3`, `8a0bec4`, `b99bd21`). It authored none of this content and is not the first 08-24 verifier. It used the same tools: `npm run content:verify -- --worksheet/--record` for the lessons and `node scripts/content/verify-content.ts --worksheet/--record` for the chapter. It re-checked every claim, not only the changed ones, and read the step props, quiz explanations, glossary lines and model-answer points. It edited no content. Verdict files are in git-ignored `test-results/verify/*.0824r.verdicts.json` and `test-results/verify/chapters/the-pitch.0824r.verdicts.json`.
+
+| Item | Claims | Supported | Unsupported | Commit |
+|------|--------|-----------|-------------|--------|
+| pitch-areas | 8 | 8 | 0 | `82ccd38` |
+| one-question-clips | 11 | 11 | 0 | `aecc4d0` |
+| chapters/the-pitch | 5 | 5 | 0 (none not-read) | `5bf5a85` |
+
+**How each was read (one fetch per page, 2026-11-30, 18:46Z to 18:50Z)**
+- The verifier read robots.txt for every host first. None bars the paths used. IFAB answers 401 for robots.txt.
+- **IFAB Laws 2026/27 PDF:** HTTP 200, converted with `pdftotext`. Law 1.2, 1.5 and 1.6 are on pp.45-48, Law 14.1 on p.135 and Law 16.1 on p.145.
+- **Wyscout paper:** nature.com was not fetched. The verifier read the Europe PMC full-text XML of PMC6817871 instead, as the registry note directs. It gives the credit line, the 0 to 100 coordinate sentence and "season 2017/2018".
+- **figshare:**
+  - The verifier read collection 4415000. It holds an entire season of events for seven competitions, the Premier League among them.
+  - It read the collection's item list once. The 12 items are event logs, match, player and team tables, mappings, the data paper and code. There is no video or tracking.
+  - It read Events item 7770599, which says CC BY 4.0.
+- **Other pages:** TheMastermindSite page, Pan et al. PDF, Guo et al. PDF and PMC11505547 all returned 200.
+- **Richland:** the abstract was read from the OpenAlex record, the registry's public scholarly-API route. doi.org was not fetched again.
+- **Scene:** the local copy was read. `public/` and `data/` hash the same.
+- **Bradbury (`src-aps-bradbury-attention-span`):**
+  - The registry entry says `automated_access: unknown`, not `no`. Its note says "metadata and abstract fetched through public scholarly APIs, no scraping". The entry notes say it was "read through a Europe PMC abstract record".
+  - So the verifier read the abstract from the Europe PMC REST API search (`EXT_ID:28145268`, `resultType=core`). This is the same registry-documented route 08-24 used for Richland and OpenAlex. The ebi.ac.uk robots.txt does not bar `/europepmc/`, and the API served JSON with no challenge.
+  - PubMed and the Europe PMC HTML pages were not fetched, so no challenge was met or worked around.
+  - The record is PMID 28145268, DOI 10.1152/advan.00109.2016. Its abstract says the primary data do not support a 10 to 15 minute attention limit. The side is supported.
+  - The record keeps the registry URL (PubMed), and its excerpt says how the side was read.
+
+**Fixes confirmed**
+- pitch-areas `q-penalty-arc-radius`: now matches Law 1.6 ("from the midpoint between the goalposts").
+- one-question-clips `see-event-data`: the split claims hold. One Premier League season of events with no video or tracking (figshare). The season is 2017/18 (paper). The data is under CC BY 4.0 (Events item).
+- one-question-clips `q-why-question-first`: it now says "One analyst".
+- chapters/the-pitch `scout-answer/3`: it now holds. Law 1.2 marks only Law 1 lines, and none marks a third. Desmond breaks matches into first, middle and final thirds and warns against only following the ball.
+
+**Still fine:** every other claim of the three items. The pitch-explorer readouts are unchanged since 08-09 and match Law 1. The predict revealTexts, the do-step phase texts (scene events 8 and 9, window [15.9, 18.97]), the tap-pitch explanation, `q-clip-source`, and glossary lines `goal-area`, `penalty-mark`, `penalty-arc`, `event-data` and `reconstruction` are all fine.
+
+**No blocking issue remains.** All three items can move to `shippable` once their other gates pass. Presentation notes, none blocking:
+- B (from 08-24): chapters/the-pitch `scout-answer/1` still says "a shot came from inside the box", but the prompt is about a full-back taking the ball. Suggested wording: "so a scout can say whether he is inside or outside the box."
+- C (from 08-24): one-question-clips `q-session-length` explanation still cites only Bradbury's side.
+- E (from 08-24): glossary `penalty-area` says "a foul by a defender there gives a penalty kick". Law 14 says a direct free kick offence does. An indirect free kick offence in the area does not give a penalty. Suggested wording: "a direct free kick offence by a defender there gives a penalty kick."
+- New: PMC11505547 finds no significant difference between response types (p = 0.429), so the lesson's claim is right. But the authors' own discussion reads the point estimate as favouring sport-specific responses. A later edit could mention that.
