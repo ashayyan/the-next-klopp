@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 15
+current_plan: 16
 status: executing
-stopped_at: Completed 08-13-PLAN.md
-last_updated: "2026-11-30T13:56:31.073Z"
+stopped_at: Completed 08-14-PLAN.md
+last_updated: "2026-11-30T14:11:17.264Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 1747e72236d3456ea1091c0816720ef382439b92
+state_head: 61bf0d699efbff445e41b5d79494fe32bfeffa80
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 130
+  completed_plans: 131
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 15
+Current Plan: 16
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -184,6 +184,7 @@ Progress: [███████░░░] 70%
 | Phase 08 P11 | 40min | 3 tasks | 23 files |
 | Phase 8 P12 | 25min | 3 tasks | 6 files |
 | Phase 8 P13 | 20min | 2 tasks | 25 files |
+| Phase 8 P14 | 20 min | 3 tasks | 39 files |
 
 ## Accumulated Context
 
@@ -409,6 +410,8 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-11: page mode shows Back to Watch Gym once every clip has an attempt; watch-gym-clip registers fallback same (panel carries its own Text version)
 - [Phase 8]: 08-12: pitch-markings and pitch-areas stay draft; pitch-markings predicts the penalty mark on the pitch, pitch-areas predicts the goal-kick area, and the Law 16 Fact sits in the reveal
 - [Phase 8]: 08-13: the intro-lesson line shows only when one-question-clips is in the build and unfinished; clip text version and text alternative list only in-window events
+- [Phase 8]: 08-14: activities per track keep Track 0's slice shape and add byTrack without the concept field, so a concept equal to a lesson id never reaches the shell (content-leak gate)
+- [Phase 8]: 08-14: chapter-end requires a wrap-up only once a chapter's lessons are all shipped and its concepts all taught; source-suitable also reads chapters.json (T-08-32)
 
 ### Pending Todos
 
@@ -444,6 +447,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T13:56:29.734Z
-Stopped at: Completed 08-13-PLAN.md
+Last session: 2026-11-30T14:11:15.924Z
+Stopped at: Completed 08-14-PLAN.md
 Resume file: None
