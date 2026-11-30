@@ -82,12 +82,18 @@ export function useExplorer(props: PitchExplorerProps, onDone: () => void): Expl
   return { order, selected, select, done };
 }
 
-/** The trace, the dimension glyphs and nothing else: drawn inside the Pitch, a function of `selected`. */
+/**
+ * The trace, then the dimension glyphs over it (a value chip is opaque and must stay readable where a
+ * marking runs under it): drawn inside the Pitch, a function of `selected` and nothing else.
+ */
 function MarkingLayer({ selected }: { selected: MarkingId }) {
   const { view } = usePitch();
   const u = unitsPerPx(view.pxPerMetre);
   return (
     <g data-layer="explorer">
+      <Suspense fallback={null}>
+        <InkTrace d={traceD(selected, MARK_RING_PX * u)} phase={selected} u={u} />
+      </Suspense>
       {segments(selected).map((seg) => (
         <DimensionGlyph
           key={`${seg.from.x}-${seg.from.y}-${seg.to.x}-${seg.to.y}`}
@@ -97,9 +103,6 @@ function MarkingLayer({ selected }: { selected: MarkingId }) {
           chipAt={seg.chip}
         />
       ))}
-      <Suspense fallback={null}>
-        <InkTrace d={traceD(selected, MARK_RING_PX * u)} phase={selected} u={u} />
-      </Suspense>
     </g>
   );
 }
