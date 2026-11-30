@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 19
+current_plan: 20
 status: executing
-stopped_at: Completed 07-18-PLAN.md
-last_updated: "2026-11-30T01:12:06.417Z"
+stopped_at: Completed 07-19-PLAN.md (both Track 0 lessons held at draft)
+last_updated: "2026-11-30T01:27:06.410Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: 3ca5c11e2740305e98017a75edf5be30446a8839
+state_head: 9b30acb6515d8b31e7013ae3003dd8f3a03052b5
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 113
+  completed_plans: 114
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 19
+Current Plan: 20
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -166,6 +166,7 @@ Progress: [████████░░] 75%
 | Phase 7 P16 | 2h | 2 tasks | 60 files |
 | Phase 7 P17 | 1.5h | 3 tasks | 16 files |
 | Phase 07 P18 | 1.5h | 2 tasks | 19 files |
+| Phase 07 P19 | 25min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -363,6 +364,8 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-16: footer guard core lives in src/ui/shell/footerGuard.ts (FOOTER_EXEMPT holds only route-error.tsx); the Track 0 page replaces the Parts list with lessons and activities in concept-map order
 - [Phase 7]: 07-17: loop-steps driver is a reducer over pure model transitions; the diagram's accessible name avoids the draft lesson title so the content-leak gate holds; Play is disabled at Connect it (never wraps)
 - [Phase 07]: 07-18: placement offer ends when a part is opened or another Track 0 lesson is finished (track rule, not the draft loop id, to keep the shell leak-free); home reads the placement row by hand
+- [Phase 07]: 07-19: the-lesson-loop held at draft; Cepeda 2006 Fact unsupported (fetched abstract does not state spaced beats massed)
+- [Phase 07]: 07-19: how-the-app-works held at draft; app statements all held but walker failed (replica dialog keyboard contrast, lesson route 300.1 KB of 300, track-zero spec); budget not raised
 
 ### Pending Todos
 
@@ -376,6 +379,7 @@ Recent decisions affecting current work:
 - [Later]: Local big-5 and Wyscout data paths not given; ask at the data-pipeline checkpoint before Track 15/18 work
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
 - fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
+- Track 0 not shippable: Cepeda Fact + q-why-spacing need re-cite/reword; replica confusion dialog keyboard contrast; per-lesson spec split for 300 KB route budget; track-zero spec post-ship branch (see deferred-items 07-19)
 
 ## Deferred Verification
 
@@ -393,6 +397,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T01:12:05.509Z
-Stopped at: Completed 07-18-PLAN.md
+Last session: 2026-11-30T01:27:05.450Z
+Stopped at: Completed 07-19-PLAN.md (both Track 0 lessons held at draft)
 Resume file: None
