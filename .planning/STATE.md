@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 25
+current_plan: 26
 status: executing
-stopped_at: Completed 08-31-PLAN.md
-last_updated: "2026-11-30T17:35:11.205Z"
+stopped_at: Completed 08-23-PLAN.md
+last_updated: "2026-11-30T18:25:54.557Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 6861c505b086ab55f969dc42ac0d901b172f0675
+state_head: 90a47320d068e787c916416e3807d8b4ac22b30d
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 140
+  completed_plans: 141
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 25
+Current Plan: 26
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -194,6 +194,7 @@ Progress: [███████░░░] 70%
 | Phase 08 P21 | 10 min | 2 tasks | 6 files |
 | Phase 08 P22 | 75min | 3 tasks | 17 files |
 | Phase 8 P31 | 40 min | 2 tasks | 18 files |
+| Phase 8 P23 | 95min | 2 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -433,6 +434,8 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-21 verifier: scorer reveal timing, players-and-substitutions three-opportunity scope, referee-team 'direct red card' unsupported; Rogerson side not read (403). Those items stay draft until fixed and re-verified
 - [Phase 08]: 08-22: wrap-up notes use lessonId wrap:<chapterId> and stepId explain|scout (export note ids are unpatterned); chapters module carries a chapter's end block and sources only when every lesson and the mission are in the build
 - [Phase 8]: 08-31: a clip is offered whenever the build has a mission and nothing is due (nextClip falls back to the least recently played); One more clip in a session opens /watch-gym/<next>?low=1; walker hook ?tnk-clips=none keeps the Phase 6 session kinds walkable in a build with missions
+- [Phase 8]: 08-23: the /session clip stage keeps its scene-time readout (clip playback position, not a session clock)
+- [Phase 8]: 08-23: app bar confusion button is icon-only until 1024 px so the four nav links never overlap the wordmark at 768 px
 
 ### Pending Todos
 
@@ -468,6 +471,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T17:35:09.952Z
-Stopped at: Completed 08-31-PLAN.md
+Last session: 2026-11-30T18:25:53.199Z
+Stopped at: Completed 08-23-PLAN.md
 Resume file: None
