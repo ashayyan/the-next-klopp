@@ -20,7 +20,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { contentVerificationSchema } from "../../src/schemas/contentVerification.ts";
-import { contentFileSha256 } from "../lib/content/contentHash.ts";
+import { chapterSha256, contentFileSha256 } from "../lib/content/contentHash.ts";
 import { excerptSha256 } from "../research/lib/excerpt-hash.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
@@ -803,5 +803,162 @@ describe("verify-content watch-gym missions", () => {
     expect(missing.code).toBe(1);
     expect(missing.err).toContain("“shot-spot/reveal” has no verdict");
     expect(existsSync(missionRecord())).toBe(false);
+  });
+});
+
+// A chapter wrap-up is checked per chapter (08-19, D-22): the kind is chapters/<chapter id>, the
+// worksheet lists the task, the scout prompt and each model-answer point, and the record sits in the
+// track's verification folder.
+describe("verify-content chapter wrap-ups", () => {
+  const ID = "the-pitch";
+  const KIND = `chapters/${ID}`;
+  const trackDir = () => join(tmp, "content", "tracks", "t01-the-game");
+  const chaptersFile = () => join(trackDir(), "chapters.json");
+  const chapterRecord = () => join(trackDir(), "verification", `${ID}.json`);
+  const chapterSheet = () =>
+    join(tmp, "test-results", "verify", "chapters", `${ID}.worksheet.json`);
+  const chapter = () =>
+    JSON.parse(readFileSync(chaptersFile(), "utf8")).chapters.find(
+      (c: { id: string }) => c.id === ID,
+    );
+
+  beforeEach(() => {
+    mkdirSync(trackDir(), { recursive: true });
+    cpSync(join(ROOT, "content", "tracks", "t01-the-game", "chapters.json"), chaptersFile());
+  });
+
+  function chapterVerdicts(drop: string[] = []): string {
+    expect(cli("--worksheet", KIND).code).toBe(0);
+    const sheetJson = JSON.parse(readFileSync(chapterSheet(), "utf8")) as {
+      verdictsTemplate: Template[];
+    };
+    const list = sheetJson.verdictsTemplate
+      .filter((t) => !drop.includes(t.claimId))
+      .map((t) => ({
+        claimId: t.claimId,
+        sourceId: t.sourceId,
+        url: t.url,
+        fetchedAt: "2026-11-29T10:00:00Z",
+        passage: PASSAGE,
+        excerpt: EXCERPT,
+        verdict: "supported",
+      }));
+    const file = join(tmp, "test-results", "chapter-verdicts.json");
+    writeFileSync(file, JSON.stringify(list), "utf8");
+    return file;
+  }
+
+  function chapterRecordRun(file: string, verifier: string, model: string) {
+    return cli("--record", KIND, "--verdicts", file, "--verifier", verifier, "--model", model);
+  }
+
+  it("lists the task, the scout prompt and each model-answer point as claims", () => {
+    const r = cli("--worksheet", KIND);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("5 claims");
+    const c = chapter();
+    const s = JSON.parse(readFileSync(chapterSheet(), "utf8")) as {
+      kind: string;
+      file: string;
+      author: string;
+      contentSha256: string;
+      claims: { claimId: string; text: string; sourceIds: string[]; sources: { url: string }[] }[];
+    };
+    expect(s.kind).toBe(KIND);
+    expect(s.file).toBe(`content/tracks/t01-the-game/chapters.json#${ID}`);
+    expect(s.author).toBe(c.author);
+    expect(s.contentSha256).toBe(chapterSha256(c));
+    expect(s.claims.map((x) => x.claimId)).toEqual([
+      "task",
+      "scout-prompt",
+      "scout-answer/1",
+      "scout-answer/2",
+      "scout-answer/3",
+    ]);
+    const byId = new Map(s.claims.map((x) => [x.claimId, x]));
+    expect(byId.get("task")?.text).toContain(c.end.task.prompt);
+    expect(byId.get("scout-prompt")?.text).toContain(c.end.scout.prompt);
+    c.end.scout.modelAnswer.forEach((p: { text: string; sources: string[] }, i: number) => {
+      expect(byId.get(`scout-answer/${i + 1}`)?.text).toContain(p.text);
+      expect(byId.get(`scout-answer/${i + 1}`)?.sourceIds).toEqual(p.sources);
+    });
+    for (const x of s.claims) expect(x.sources.every((y) => y.url !== null)).toBe(true);
+  });
+
+  it("keeps the hash when another chapter changes, and moves it when the task changes", () => {
+    const sha = () => {
+      expect(cli("--worksheet", KIND).code).toBe(0);
+      return (JSON.parse(readFileSync(chapterSheet(), "utf8")) as { contentSha256: string })
+        .contentSha256;
+    };
+    const base = sha();
+    const file = JSON.parse(readFileSync(chaptersFile(), "utf8"));
+    const second = structuredClone(file.chapters[0]);
+    second.id = "the-ball";
+    second.title = "The ball";
+    second.lessons = ["a-ball-lesson"];
+    second.end.task.prompt = "A different task for another chapter.";
+    file.chapters.push(second);
+    writeFileSync(chaptersFile(), JSON.stringify(file), "utf8");
+    expect(sha()).toBe(base);
+    file.chapters[0].end.task.prompt = "A different task.";
+    writeFileSync(chaptersFile(), JSON.stringify(file), "utf8");
+    expect(sha()).not.toBe(base);
+  });
+
+  it("exits 2 for a bad chapter id, a path trick, a missing chapter and a chapter with no wrap-up", () => {
+    expect(cli("--worksheet", "chapters/Not_Kebab").code).toBe(2);
+    expect(cli("--worksheet", "chapters/../placement").code).toBe(2);
+    const missing = cli("--worksheet", "chapters/no-such-chapter");
+    expect(missing.code).toBe(2);
+    expect(missing.err).toContain("not in");
+    const file = JSON.parse(readFileSync(chaptersFile(), "utf8"));
+    delete file.chapters[0].end;
+    writeFileSync(chaptersFile(), JSON.stringify(file), "utf8");
+    const none = cli("--worksheet", KIND);
+    expect(none.code).toBe(2);
+    expect(none.err).toContain("no wrap-up");
+  });
+
+  it("writes a schema-valid record in the track's verification folder and no passage text", () => {
+    const r = chapterRecordRun(chapterVerdicts(), "gsd-verifier/08-21", "claude-opus-5-5");
+    expect(r.err).toBe("");
+    expect(r.code).toBe(0);
+    const text = readFileSync(chapterRecord(), "utf8");
+    expect(text).not.toContain("passage");
+    const rec = contentVerificationSchema.parse(JSON.parse(text));
+    expect(rec).toMatchObject({
+      file: `content/tracks/t01-the-game/chapters.json#${ID}`,
+      contentSha256: chapterSha256(chapter()),
+      author: chapter().author,
+      verifier: "gsd-verifier/08-21",
+      verifierModel: "claude-opus-5-5",
+    });
+    expect(rec.claims).toHaveLength(5);
+    expect(rec.claims[0]?.read).toBe("automated-fetch");
+  });
+
+  it("refuses the author as verifier, a role the author shares, and a model other than Opus", () => {
+    const file = chapterVerdicts();
+    for (const verifier of [chapter().author, "gsd-executor/08-21"]) {
+      const r = chapterRecordRun(file, verifier, "claude-opus-5-5");
+      expect(r.code).toBe(1);
+      expect(r.err).toContain("author");
+    }
+    const model = chapterRecordRun(file, "gsd-verifier/08-21", "claude-sonnet-5-5");
+    expect(model.code).toBe(1);
+    expect(model.err).toContain("must be Opus");
+    expect(existsSync(chapterRecord())).toBe(false);
+  });
+
+  it("refuses a claim set that misses a claim", () => {
+    const missing = chapterRecordRun(
+      chapterVerdicts(["scout-answer/2"]),
+      "gsd-verifier/08-21",
+      "claude-opus-5-5",
+    );
+    expect(missing.code).toBe(1);
+    expect(missing.err).toContain("“scout-answer/2” has no verdict");
+    expect(existsSync(chapterRecord())).toBe(false);
   });
 });

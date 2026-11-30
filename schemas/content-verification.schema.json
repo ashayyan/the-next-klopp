@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://the-next-klopp.example/schemas/content-verification.schema.json",
   "title": "Content-file verification record",
-  "$comment": "Content verification record v1 (D-25, 07-02): the verification.json next to a checked content file (content/placement/placement.json, content/roles/role-cards.json, content/pfsa/pfsa.json, or a Watch Gym mission content/watch-gym/level-<n>/<id>/mission.json, 08-15), written by a verifier that is not the file author. It follows the lesson record (verification.schema.json) with `file` in place of the lesson id and version. claimId is an item id, pfsa/courses, or <roleId>/<field>/<n> for a role card. contentSha256 hashes the file without status (scripts/lib/content/contentHash.ts). Rules JSON Schema cannot express (verifier differs from author, hash is current, claim set equals the file's, excerpt at most 25 words, excerptId hash matches the registry, Opus verifier) live in the content validator and in scripts/content/verify-content.ts. A claim may say how its source was read (`read`): automated-fetch (the default when absent), manual-check (a person read it in a browser; the validator requires it for a source whose registry terms say automated_access no) or not-read (nobody read it: no fetchedAt, excerptSha256 or excerpt, verdict unsupported, and it needs a manual check). Frozen: additive changes only.",
+  "$comment": "Content verification record v1 (D-25, 07-02): the verification.json next to a checked content file (content/placement/placement.json, content/roles/role-cards.json, content/pfsa/pfsa.json, a Watch Gym mission content/watch-gym/level-<n>/<id>/mission.json, 08-15, or one chapter wrap-up, content/tracks/t01-the-game/chapters.json#<chapterId>, 08-19), written by a verifier that is not the file author. It follows the lesson record (verification.schema.json) with `file` in place of the lesson id and version. claimId is an item id, pfsa/courses, or <roleId>/<field>/<n> for a role card. contentSha256 hashes the file without status (scripts/lib/content/contentHash.ts). Rules JSON Schema cannot express (verifier differs from author, hash is current, claim set equals the file's, excerpt at most 25 words, excerptId hash matches the registry, Opus verifier) live in the content validator and in scripts/content/verify-content.ts. A claim may say how its source was read (`read`): automated-fetch (the default when absent), manual-check (a person read it in a browser; the validator requires it for a source whose registry terms say automated_access no) or not-read (nobody read it: no fetchedAt, excerptSha256 or excerpt, verdict unsupported, and it needs a manual check). Frozen: additive changes only.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,6 +27,10 @@
         {
           "type": "string",
           "pattern": "^content/watch-gym/level-[1-5]/[a-z0-9]+(?:-[a-z0-9]+)*/mission\\.json$"
+        },
+        {
+          "type": "string",
+          "pattern": "^content/tracks/t01-the-game/chapters\\.json#[a-z0-9]+(?:-[a-z0-9]+)*$"
         }
       ]
     },

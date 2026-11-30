@@ -7,6 +7,7 @@
 // these ids) and by the verifier helper (scripts/content/verify-content.ts: the worksheet).
 // Pure. Erasable TypeScript only.
 import { cellName } from "../../../src/interactions/tap-pitch/cells.ts";
+import type { Chapter } from "../../../src/schemas/chapters.ts";
 import type { Pfsa } from "../../../src/schemas/pfsa.ts";
 import type { Placement, PlacementItem } from "../../../src/schemas/placement.ts";
 import type { RoleCards, RoleLine } from "../../../src/schemas/roleCards.ts";
@@ -222,4 +223,35 @@ export function asLessonClaim(c: ContentClaim): Claim {
     dataRef: null,
     text: c.text,
   };
+}
+
+/**
+ * Every claim of a chapter wrap-up (08-19, D-22): the task prompt, the scout prompt and each model
+ * answer point. Claim ids are `task`, `scout-prompt` and `scout-answer/<n>`. The two prompts cite the
+ * union of the points' sources; each point cites its own. A chapter with no end block has no claims.
+ */
+export function chapterClaims(chapter: Chapter): ContentClaim[] {
+  const end = chapter.end;
+  if (end === undefined) return [];
+  const all = [...new Set(end.scout.modelAnswer.flatMap((p) => p.sources))];
+  const claims: ContentClaim[] = [
+    {
+      claimId: "task",
+      text: `Task shown after the clip of mission “${end.missionId}” at the end of the chapter “${chapter.title}”: ${end.task.prompt}`,
+      sourceIds: all,
+    },
+    {
+      claimId: "scout-prompt",
+      text: `Scout prompt shown at the end of the chapter “${chapter.title}”: ${end.scout.prompt}`,
+      sourceIds: all,
+    },
+  ];
+  end.scout.modelAnswer.forEach((point, i) => {
+    claims.push({
+      claimId: `scout-answer/${i + 1}`,
+      text: `Model answer point ${i + 1} for the scout prompt “${end.scout.prompt}”: ${point.text}`,
+      sourceIds: point.sources,
+    });
+  });
+  return claims;
 }

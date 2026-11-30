@@ -44,6 +44,8 @@ export const chapterSchema = z.strictObject({
   concepts: unique(kebabId).min(1),
   /** The lesson ids of the chapter in study order. A lesson is listed here once it exists. */
   lessons: unique(kebabId).min(1),
+  /** Who wrote the wrap-up; a verifier is never the author (08-19, ADR 0017). Needed once the wrap-up has an end block. */
+  author: text(120).optional(),
   end: chapterEndSchema.optional(),
 });
 

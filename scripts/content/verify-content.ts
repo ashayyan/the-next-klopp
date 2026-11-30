@@ -3,6 +3,9 @@
 // content/roles/role-cards.json, content/pfsa/pfsa.json) and writes its verification.json beside it.
 // A Watch Gym mission (08-15, D-26) is a checked file of its own: the kind is `watch-gym/<mission id>`
 // and its record is content/watch-gym/level-1/<id>/verification.json.
+// A chapter wrap-up (08-19, D-22) is checked per chapter: the kind is `chapters/<chapterId>`, its claims
+// are the task prompt, the scout prompt and each model-answer point, and its record is
+// content/tracks/t01-the-game/verification/<chapterId>.json.
 //   node scripts/content/verify-content.ts --worksheet <kind> [--root <dir>]
 //     Writes test-results/verify/<kind>.worksheet.json: every claim (id, text, sources with
 //     registry url, licence and excerpt ids), the current content hash and a verdicts template.
@@ -40,14 +43,17 @@ import { VERIFICATION_VERDICTS } from "../../src/schemas/lesson.ts";
 import {
   asLessonClaim,
   type ContentClaim,
+  chapterClaims,
   missionClaims,
   pfsaClaims,
   placementClaims,
   roleCardsClaims,
   roleTitles,
 } from "../lib/content/contentClaims.ts";
-import { type ContentKind, contentFileSha256 } from "../lib/content/contentHash.ts";
+import { type ContentKind, chapterSha256, contentFileSha256 } from "../lib/content/contentHash.ts";
 import {
+  CHAPTERS_PATH,
+  loadChapters,
   loadMissionFile,
   loadPfsa,
   loadPlacement,
@@ -68,8 +74,8 @@ import {
 import { excerptSha256 } from "../research/lib/excerpt-hash.ts";
 
 const USAGE = [
-  "usage: node scripts/content/verify-content.ts --worksheet <placement|role-cards|pfsa|watch-gym/<mission id>> [--root <dir>]",
-  "       node scripts/content/verify-content.ts --record <placement|role-cards|pfsa|watch-gym/<mission id>> --verdicts <file> --verifier <id> --model <model> [--manual-check <sourceId,...>] [--root <dir>]",
+  "usage: node scripts/content/verify-content.ts --worksheet <placement|role-cards|pfsa|watch-gym/<mission id>|chapters/<chapter id>> [--root <dir>]",
+  "       node scripts/content/verify-content.ts --record <placement|role-cards|pfsa|watch-gym/<mission id>|chapters/<chapter id>> --verdicts <file> --verifier <id> --model <model> [--manual-check <sourceId,...>] [--root <dir>]",
 ].join("\n");
 
 export const WORKSHEET_DIR = "test-results/verify";
@@ -175,6 +181,40 @@ export function missionExtractor(kind: string): Extractor | null {
         status: data.status,
         contentSha256: contentFileSha256("watch-gym", data),
         claims: missionClaims(data),
+      };
+    },
+  };
+}
+
+/** The kind prefix of a chapter wrap-up: `chapters/<chapter id>`. */
+export const CHAPTER_KIND_PREFIX = "chapters/";
+
+/** The extractor of one chapter wrap-up, or `null` when the kind is not `chapters/<kebab id>`. */
+export function chapterExtractor(kind: string): Extractor | null {
+  if (!kind.startsWith(CHAPTER_KIND_PREFIX)) return null;
+  const id = kind.slice(CHAPTER_KIND_PREFIX.length);
+  if (!MISSION_ID.test(id)) return null;
+  const trackDir = CHAPTERS_PATH.slice(0, CHAPTERS_PATH.lastIndexOf("/"));
+  return {
+    file: `${CHAPTERS_PATH}#${id}`,
+    recordFile: `${trackDir}/verification/${id}.json`,
+    load(root) {
+      const chapters = loadChapters(root);
+      if (chapters === null) return `${CHAPTERS_PATH} not found.`;
+      if (chapters.data === null) {
+        return `${CHAPTERS_PATH} breaks its schema; run npm run validate first.`;
+      }
+      const chapter = chapters.data.chapters.find((c) => c.id === id);
+      if (chapter === undefined) return `chapter “${id}” is not in ${CHAPTERS_PATH}.`;
+      if (chapter.end === undefined) return `chapter “${id}” has no wrap-up (end block) to verify.`;
+      if (chapter.author === undefined) {
+        return `chapter “${id}” names no author, so a verifier cannot be told apart from it. Add an author to the chapter.`;
+      }
+      return {
+        author: chapter.author,
+        status: "wrap-up",
+        contentSha256: chapterSha256(chapter),
+        claims: chapterClaims(chapter),
       };
     },
   };
@@ -498,6 +538,7 @@ function record(
     return 1;
   }
   const rec = parsed.data;
+  mkdirSync(dirname(join(root, ...extractor.recordFile.split("/"))), { recursive: true });
   writeFileSync(
     join(root, ...extractor.recordFile.split("/")),
     `${JSON.stringify(rec, null, 2)}\n`,
@@ -519,7 +560,7 @@ export function main(argv: string[]): number {
   }
   const extractor = Object.hasOwn(EXTRACTORS, args.kind)
     ? EXTRACTORS[args.kind as ContentKind]
-    : (missionExtractor(args.kind) ?? undefined);
+    : (missionExtractor(args.kind) ?? chapterExtractor(args.kind) ?? undefined);
   if (extractor === undefined) {
     console.error(`verify-content: unknown content file “${args.kind}”.\n${USAGE}`);
     return 2;

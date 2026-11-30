@@ -33,6 +33,7 @@
         "title": { "type": "string", "minLength": 1, "maxLength": 32 },
         "concepts": { "$ref": "#/$defs/idList" },
         "lessons": { "$ref": "#/$defs/idList" },
+        "author": { "type": "string", "minLength": 1, "maxLength": 120 },
         "end": { "$ref": "#/$defs/end" }
       }
     },

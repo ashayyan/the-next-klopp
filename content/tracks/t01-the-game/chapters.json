@@ -7,7 +7,31 @@
       "id": "the-pitch",
       "title": "The pitch",
       "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
-      "lessons": ["pitch-dimensions"]
+      "lessons": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "author": "gsd-executor/08-19",
+      "end": {
+        "missionId": "wg1-city-liverpool-shot-spot",
+        "task": {
+          "prompt": "In two sentences, explain how the penalty-area line helps you judge where Sané shot from in the clip."
+        },
+        "scout": {
+          "prompt": "A full-back takes the ball near the penalty area. Which pitch lines help a scout say exactly where he is, and what do they tell the scout?",
+          "modelAnswer": [
+            {
+              "text": "The penalty area reaches 16.5 m into the pitch from the goal line, so a scout can say a shot came from inside the box.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "The goal area is the smaller box, reaching 5.5 m into the pitch from the goal line, right in front of goal.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "A scout names the third of the pitch a player is in, defensive, middle or attacking, rather than only following the ball.",
+              "sources": ["src-mastermindsite-how-i-watch"]
+            }
+          ]
+        }
+      }
     }
   ]
 }
