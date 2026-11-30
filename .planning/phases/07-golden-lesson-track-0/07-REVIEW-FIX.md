@@ -70,6 +70,29 @@ The code already matches the locked rule. `07-RESEARCH.md` Pattern 1 gives `clas
 - **WR-C-05, fresh Opus verification of placement choice items.** The existing record never saw the wrong options or a zone's vertices. The worksheet now shows them; the placement file and its record were not touched. Re-run `--worksheet placement` and have an Opus verifier re-record.
 - **WR-C-02 (a) commit-identity guard and (b) `verifiedAt >=` content last-commit time:** not added. Every commit in this repository has one git identity, so (a) would fail honest records; (b) races the commit that adds a content file and its record together. Recorded in ADR 0017.
 
+## Fresh Opus verification (WR-C-01, WR-C-05), 2026-11-30
+
+A separate Opus verifier (claude-opus-5-5) re-read every placement claim from a fresh `--worksheet placement` (25 claims, options and zone corners included). Earlier verdicts were not reused. Sources were fetched with an honest `Claude-User` agent after a robots.txt check. No source whose registry `automated_access` is `no` was fetched. No 403 or crawler challenge was worked around.
+
+**Outcome: no new record was written.** `content/placement/verification.json` and `placement.json` are unchanged. Two items need an author fix and one needs the learner. The verifier does not author content.
+
+| Claim | Verdict | Why |
+|---|---|---|
+| 22 items | supported | Each correct answer is stated by the cited source, and each wrong option is contradicted by it or absent from it. Zone corners check out against Law 1: `half-space-tap` y 13.84 to 24.84 = 34 − (3.66 + 16.5) and 34 − (3.66 + 5.5) on a 68 m width. `offside-zone-tap` x 85 to 105 follows from Law 11.1. |
+| `law1-touchline-range` | unsupported (second correct answer) | Law 1 §4 sets the international touchline at 100 m minimum and 110 m maximum. Option b ("100 m and 110 m") is therefore also a Law 1 limit pair, and the question does not exclude international matches. **Author fix:** qualify the question (for example "for most matches"), or replace option b with a pair that Law 1 does not set. |
+| `watch-one-team` | unsupported (source not readable) | `src-mastermindsite-how-i-watch` answered the fetch with HTTP 403 and a JavaScript proof-of-work crawler challenge. This was not bypassed. **Author fix:** re-cite the claim to a readable registry source, or a person must read the page in a browser. |
+| `pfsa/courses` | not verified (learner manual check) | The registry says the source forbids automated access, so the PFSA page was not fetched. No alternative free source with the course list was found: the Wikipedia API search finds only passing mentions, and no search API was available. Re-citing to another source would also change the claim text ("The PFSA public course page lists ..."). **The learner must open the page in a browser.** An Opus verifier then records with `--manual-check src-pfsa-course-list`. |
+
+Guard behaviour: `--record placement` with these 24 verdicts and no `pfsa/courses` verdict was refused ("Claim “pfsa/courses” has no verdict"). Nothing was written. The verdicts file is in the session scratchpad, not in the repo.
+
+Gaps found in the WR-C-01 guard (not fixed here, because the fix changes a schema):
+
+- `--manual-check` is not persisted. A record written with the flag looks the same as one written by an automated fetch. ADR 0017's "which records that a person read it" is therefore not yet true.
+- The record schema has no way to say "not read". Every claim needs a `fetchedAt`, so a not-read claim can only be recorded with a forged time.
+- The current committed record still carries the suspect `pfsa/courses` entry from WR-C-01. `placement.json` is still `shipped`, so `npm run validate` passes on that record.
+
+Gates after this pass (no code or content change): `npm run validate` gave no problems. `npx vitest run` gave 3228 passed and 11 skipped. `npm run typecheck` and `npm run lint` were clean. `npm run build:vercel` gave "bundle ok: 125 files". The placement walker (port 4174) gave 41 passed, and the server was stopped afterwards.
+
 ## Info findings not fixed
 
 IN-A-02, IN-A-03, IN-B-02, IN-B-03, IN-C-01, IN-C-02, IN-C-05, IN-C-06: not trivial or not safe in this pass (IN-C-01 changes the hash material and stales every record; IN-C-02 touches frozen ids; IN-C-05 and IN-C-06 are larger changes).
