@@ -34,8 +34,11 @@ export const OPTIONS_PER_ITEM = 3;
 export const PLACEMENT_LIMITS = { question: 25, option: 12, answer: 20 } as const;
 /** Pitch items: at most one per part, only in these parts (D-17, 07-RESEARCH Pattern 7). */
 export const TAP_PITCH_PARTS: readonly string[] = ["the-game", "space-and-phases"];
-/** No answer position may hold the key of more than this many choice items. */
-export const MAX_KEYS_PER_POSITION = 10;
+/**
+ * No answer position (a, b, c) may hold the key of more than this many of `choiceCount` choice
+ * items: an even share plus one. A fixed 10 let 10/10/2 pass with 22 items (IN-C-04).
+ */
+export const maxKeysPerPosition = (choiceCount: number): number => Math.ceil(choiceCount / 3) + 1;
 
 const FILE = "content/placement/placement.json";
 
@@ -146,11 +149,12 @@ function placementItems(ctx: RuleContext): Issue[] {
   if (data.parts.length === PART_IDS.length && (tapTotal < 2 || tapTotal > 4)) {
     add(at("parts"), `Placement has ${tapTotal} pitch questions; it needs 2 to 4 in all.`);
   }
+  const maxKeys = maxKeysPerPosition(keyPositions.reduce((a, b) => a + b, 0));
   keyPositions.forEach((n, i) => {
-    if (n > MAX_KEYS_PER_POSITION) {
+    if (n > maxKeys) {
       add(
         at("answer"),
-        `Placement answers sit in position ${i + 1} for ${n} questions; spread them so no position holds more than ${MAX_KEYS_PER_POSITION}.`,
+        `Placement answers sit in position ${i + 1} for ${n} questions; spread them so no position holds more than ${maxKeys}.`,
       );
     }
   });

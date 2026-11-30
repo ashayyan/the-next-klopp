@@ -292,15 +292,30 @@ describe("placement-items", () => {
     ]);
   });
 
-  it("spreads the keys: no position holds more than 10", () => {
+  it("spreads the keys: no position holds more than an even share plus one (9 of 22)", () => {
     const r = run({
       edit: (d) => {
         for (const i of items(d)) if (i.type === "choice") i.answer = i.options[0].id;
       },
     });
     expect(r.lines).toEqual([
-      `${FILE}:${lineOf(r.text, "answer")} placement-items: Placement answers sit in position 1 for 22 questions; spread them so no position holds more than 10.`,
+      `${FILE}:${lineOf(r.text, "answer")} placement-items: Placement answers sit in position 1 for 22 questions; spread them so no position holds more than 9.`,
     ]);
+  });
+
+  it("refuses 10 / 10 / 2, which the old fixed cap of 10 let through", () => {
+    const r = run({
+      edit: (d) => {
+        let n = 0;
+        for (const i of items(d)) {
+          if (i.type !== "choice") continue;
+          i.answer = i.options[n < 10 ? 0 : n < 20 ? 1 : 2].id;
+          n += 1;
+        }
+      },
+    });
+    expect(r.lines).toHaveLength(2);
+    expect(r.lines[0]).toContain("for 10 questions");
   });
 
   it("names a PFSA source the registry does not hold", () => {
