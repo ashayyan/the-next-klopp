@@ -10,7 +10,7 @@
     "dev": "vite",
     "study": "vite build && vite preview",
     "build": "vite build",
-    "build:vercel": "vite build && node scripts/check-bundle.ts",
+    "build:vercel": "node scripts/validate-content.ts && vite build && node scripts/check-bundle.ts",
     "build:fixtures": "node scripts/content/build-fixtures.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

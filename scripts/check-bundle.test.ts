@@ -312,11 +312,13 @@ describe("checkBundle", () => {
 });
 
 describe("build:vercel", () => {
-  it("is vite build followed by the bundle gate, so a denied file fails the deploy build", () => {
+  it("validates the content, then builds, then runs the bundle gate, so a stale record or a denied file fails the deploy build", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
       scripts: Record<string, string>;
     };
-    expect(pkg.scripts["build:vercel"]).toBe("vite build && node scripts/check-bundle.ts");
+    expect(pkg.scripts["build:vercel"]).toBe(
+      "node scripts/validate-content.ts && vite build && node scripts/check-bundle.ts",
+    );
   });
 });
 
