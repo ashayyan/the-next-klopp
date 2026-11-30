@@ -1,0 +1,10 @@
+{
+  "lessonId": "how-the-app-works",
+  "lessonVersion": 1,
+  "contentSha256": "641e82fe7525b2244270d13200246f6b31e872ed7ec828181d96618194026b9c",
+  "author": "gsd-executor/07-15",
+  "verifier": "gsd-verifier/07-19",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T01:19:16Z",
+  "claims": []
+}
