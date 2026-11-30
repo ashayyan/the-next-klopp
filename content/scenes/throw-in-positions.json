@@ -1,0 +1,274 @@
+{
+  "id": "throw-in-positions",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Throw-in: where the opponents stand",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "throwing",
+      "name": "Throwing team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "opponents",
+      "name": "Opponents",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "throwing-7",
+      "type": "player",
+      "team": "throwing",
+      "number": 7
+    },
+    {
+      "id": "throwing-2",
+      "type": "player",
+      "team": "throwing",
+      "number": 2
+    },
+    {
+      "id": "throwing-4",
+      "type": "player",
+      "team": "throwing",
+      "number": 4
+    },
+    {
+      "id": "throwing-8",
+      "type": "player",
+      "team": "throwing",
+      "number": 8
+    },
+    {
+      "id": "throwing-10",
+      "type": "player",
+      "team": "throwing",
+      "number": 10
+    },
+    {
+      "id": "opponents-3",
+      "type": "player",
+      "team": "opponents",
+      "number": 3
+    },
+    {
+      "id": "opponents-6",
+      "type": "player",
+      "team": "opponents",
+      "number": 6
+    },
+    {
+      "id": "opponents-5",
+      "type": "player",
+      "team": "opponents",
+      "number": 5
+    },
+    {
+      "id": "opponents-9",
+      "type": "player",
+      "team": "opponents",
+      "number": 9
+    },
+    {
+      "id": "opponents-8",
+      "type": "player",
+      "team": "opponents",
+      "number": 8
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "throwing-7": {
+          "x": 37,
+          "y": -0.4
+        },
+        "throwing-2": {
+          "x": 29,
+          "y": 10
+        },
+        "throwing-4": {
+          "x": 41,
+          "y": 14
+        },
+        "throwing-8": {
+          "x": 48,
+          "y": 7
+        },
+        "throwing-10": {
+          "x": 46,
+          "y": 22
+        },
+        "opponents-3": {
+          "x": 33,
+          "y": 6
+        },
+        "opponents-6": {
+          "x": 38.6,
+          "y": 2.4
+        },
+        "opponents-5": {
+          "x": 43,
+          "y": 10
+        },
+        "opponents-9": {
+          "x": 51,
+          "y": 15
+        },
+        "opponents-8": {
+          "x": 45,
+          "y": 28
+        },
+        "ball": {
+          "x": 38,
+          "y": 0
+        }
+      }
+    },
+    {
+      "t": 3,
+      "positions": {
+        "throwing-7": {
+          "x": 37,
+          "y": -0.4
+        },
+        "throwing-2": {
+          "x": 29,
+          "y": 10
+        },
+        "throwing-4": {
+          "x": 41,
+          "y": 14
+        },
+        "throwing-8": {
+          "x": 48,
+          "y": 7
+        },
+        "throwing-10": {
+          "x": 46,
+          "y": 22
+        },
+        "opponents-3": {
+          "x": 33,
+          "y": 6
+        },
+        "opponents-6": {
+          "x": 38.6,
+          "y": 2.4
+        },
+        "opponents-5": {
+          "x": 43,
+          "y": 10
+        },
+        "opponents-9": {
+          "x": 51,
+          "y": 15
+        },
+        "opponents-8": {
+          "x": 45,
+          "y": 28
+        },
+        "ball": {
+          "x": 38,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "events": [],
+  "annotations": [
+    {
+      "id": "zone-opponents-stay-out",
+      "type": "zone",
+      "points": [
+        {
+          "x": 40,
+          "y": 0
+        },
+        {
+          "x": 39.93,
+          "y": 0.52
+        },
+        {
+          "x": 39.73,
+          "y": 1
+        },
+        {
+          "x": 39.41,
+          "y": 1.41
+        },
+        {
+          "x": 39,
+          "y": 1.73
+        },
+        {
+          "x": 38.52,
+          "y": 1.93
+        },
+        {
+          "x": 38,
+          "y": 2
+        },
+        {
+          "x": 37.48,
+          "y": 1.93
+        },
+        {
+          "x": 37,
+          "y": 1.73
+        },
+        {
+          "x": 36.59,
+          "y": 1.41
+        },
+        {
+          "x": 36.27,
+          "y": 1
+        },
+        {
+          "x": 36.07,
+          "y": 0.52
+        },
+        {
+          "x": 36,
+          "y": 0
+        }
+      ],
+      "label": "Opponents stay 2 m away"
+    },
+    {
+      "id": "point-throw-in",
+      "type": "point",
+      "at": {
+        "x": 38,
+        "y": 0
+      },
+      "label": "Throw-in"
+    }
+  ],
+  "source": {
+    "type": "authored",
+    "sourceIds": ["src-ifab-laws-2026-27#throw-in-distance"],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 15 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}

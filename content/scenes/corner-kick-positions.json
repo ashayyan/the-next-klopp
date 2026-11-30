@@ -1,0 +1,295 @@
+{
+  "id": "corner-kick-positions",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Corner kick: where the opponents stand",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "attacking",
+      "name": "Attacking team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "defending",
+      "name": "Defending team",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "attacking-7",
+      "type": "player",
+      "team": "attacking",
+      "number": 7
+    },
+    {
+      "id": "attacking-9",
+      "type": "player",
+      "team": "attacking",
+      "number": 9
+    },
+    {
+      "id": "attacking-5",
+      "type": "player",
+      "team": "attacking",
+      "number": 5
+    },
+    {
+      "id": "attacking-10",
+      "type": "player",
+      "team": "attacking",
+      "number": 10
+    },
+    {
+      "id": "attacking-8",
+      "type": "player",
+      "team": "attacking",
+      "number": 8
+    },
+    {
+      "id": "defending-1",
+      "type": "goalkeeper",
+      "team": "defending",
+      "number": 1
+    },
+    {
+      "id": "defending-4",
+      "type": "player",
+      "team": "defending",
+      "number": 4
+    },
+    {
+      "id": "defending-5",
+      "type": "player",
+      "team": "defending",
+      "number": 5
+    },
+    {
+      "id": "defending-3",
+      "type": "player",
+      "team": "defending",
+      "number": 3
+    },
+    {
+      "id": "defending-6",
+      "type": "player",
+      "team": "defending",
+      "number": 6
+    },
+    {
+      "id": "defending-2",
+      "type": "player",
+      "team": "defending",
+      "number": 2
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "attacking-7": {
+          "x": 103.6,
+          "y": 1.2
+        },
+        "attacking-9": {
+          "x": 98,
+          "y": 27
+        },
+        "attacking-5": {
+          "x": 94,
+          "y": 33
+        },
+        "attacking-10": {
+          "x": 90,
+          "y": 20
+        },
+        "attacking-8": {
+          "x": 87,
+          "y": 36
+        },
+        "defending-1": {
+          "x": 102.5,
+          "y": 32.5
+        },
+        "defending-4": {
+          "x": 100,
+          "y": 25
+        },
+        "defending-5": {
+          "x": 98,
+          "y": 36
+        },
+        "defending-3": {
+          "x": 103.5,
+          "y": 13
+        },
+        "defending-6": {
+          "x": 92,
+          "y": 28
+        },
+        "defending-2": {
+          "x": 93,
+          "y": 6
+        },
+        "ball": {
+          "x": 104.4,
+          "y": 0.5
+        }
+      }
+    },
+    {
+      "t": 3,
+      "positions": {
+        "attacking-7": {
+          "x": 103.6,
+          "y": 1.2
+        },
+        "attacking-9": {
+          "x": 98,
+          "y": 27
+        },
+        "attacking-5": {
+          "x": 94,
+          "y": 33
+        },
+        "attacking-10": {
+          "x": 90,
+          "y": 20
+        },
+        "attacking-8": {
+          "x": 87,
+          "y": 36
+        },
+        "defending-1": {
+          "x": 102.5,
+          "y": 32.5
+        },
+        "defending-4": {
+          "x": 100,
+          "y": 25
+        },
+        "defending-5": {
+          "x": 98,
+          "y": 36
+        },
+        "defending-3": {
+          "x": 103.5,
+          "y": 13
+        },
+        "defending-6": {
+          "x": 92,
+          "y": 28
+        },
+        "defending-2": {
+          "x": 93,
+          "y": 6
+        },
+        "ball": {
+          "x": 104.4,
+          "y": 0.5
+        }
+      }
+    }
+  ],
+  "events": [],
+  "annotations": [
+    {
+      "id": "zone-opponents-stay-out",
+      "type": "zone",
+      "points": [
+        {
+          "x": 94.85,
+          "y": 0
+        },
+        {
+          "x": 95.2,
+          "y": 2.63
+        },
+        {
+          "x": 96.21,
+          "y": 5.07
+        },
+        {
+          "x": 97.82,
+          "y": 7.18
+        },
+        {
+          "x": 99.93,
+          "y": 8.79
+        },
+        {
+          "x": 102.37,
+          "y": 9.8
+        },
+        {
+          "x": 105,
+          "y": 10.15
+        },
+        {
+          "x": 105,
+          "y": 1
+        },
+        {
+          "x": 104.74,
+          "y": 0.97
+        },
+        {
+          "x": 104.5,
+          "y": 0.87
+        },
+        {
+          "x": 104.29,
+          "y": 0.71
+        },
+        {
+          "x": 104.13,
+          "y": 0.5
+        },
+        {
+          "x": 104.03,
+          "y": 0.26
+        },
+        {
+          "x": 104,
+          "y": 0
+        }
+      ],
+      "label": "Opponents stay 9.15 m from the arc"
+    },
+    {
+      "id": "point-corner-kick",
+      "type": "point",
+      "at": {
+        "x": 104.4,
+        "y": 0.5
+      },
+      "label": "Corner kick"
+    }
+  ],
+  "source": {
+    "type": "authored",
+    "sourceIds": [
+      "src-ifab-laws-2026-27#corner-distance",
+      "src-ifab-laws-2026-27#law1-corner-area"
+    ],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 17 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}

@@ -141,6 +141,41 @@
       "definition": "The ball is out of play when it has wholly passed over a goal line or touchline, on the ground or in the air, or when the referee stops play.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "ball-in-and-out-of-play"
+    },
+    {
+      "id": "kick-off",
+      "term": "Kick-off",
+      "definition": "The restart that starts each half and follows every goal. The ball is on the centre mark, and the kicking team's opponents stay at least 9.15 m away.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "kick-off-and-dropped-ball"
+    },
+    {
+      "id": "dropped-ball",
+      "term": "Dropped ball",
+      "definition": "The restart when the referee stops play and no other restart applies. The referee drops the ball, and all other players stay at least 4 m away.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "kick-off-and-dropped-ball"
+    },
+    {
+      "id": "throw-in",
+      "term": "Throw-in",
+      "definition": "The restart after the whole ball passes over a touchline. It goes to the opponents of the player who last touched the ball.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "throw-in"
+    },
+    {
+      "id": "goal-kick",
+      "term": "Goal kick",
+      "definition": "The restart when the whole ball passes over the goal line, last touched by the attacking team, with no goal. A defending player kicks it from the goal area.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "goal-kick-and-corner-kick"
+    },
+    {
+      "id": "corner-kick",
+      "term": "Corner kick",
+      "definition": "The restart when the whole ball passes over the goal line, last touched by the defending team, with no goal. It is kicked from the corner area.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "goal-kick-and-corner-kick"
     }
   ]
 }

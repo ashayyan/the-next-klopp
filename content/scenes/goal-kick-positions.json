@@ -1,0 +1,269 @@
+{
+  "id": "goal-kick-positions",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Goal kick: where the opponents stand",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "kicking",
+      "name": "Kicking team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "opponents",
+      "name": "Opponents",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "kicking-1",
+      "type": "goalkeeper",
+      "team": "kicking",
+      "number": 1
+    },
+    {
+      "id": "kicking-5",
+      "type": "player",
+      "team": "kicking",
+      "number": 5
+    },
+    {
+      "id": "kicking-4",
+      "type": "player",
+      "team": "kicking",
+      "number": 4
+    },
+    {
+      "id": "kicking-2",
+      "type": "player",
+      "team": "kicking",
+      "number": 2
+    },
+    {
+      "id": "kicking-3",
+      "type": "player",
+      "team": "kicking",
+      "number": 3
+    },
+    {
+      "id": "kicking-8",
+      "type": "player",
+      "team": "kicking",
+      "number": 8
+    },
+    {
+      "id": "opponents-6",
+      "type": "player",
+      "team": "opponents",
+      "number": 6
+    },
+    {
+      "id": "opponents-2",
+      "type": "player",
+      "team": "opponents",
+      "number": 2
+    },
+    {
+      "id": "opponents-9",
+      "type": "player",
+      "team": "opponents",
+      "number": 9
+    },
+    {
+      "id": "opponents-10",
+      "type": "player",
+      "team": "opponents",
+      "number": 10
+    },
+    {
+      "id": "opponents-7",
+      "type": "player",
+      "team": "opponents",
+      "number": 7
+    },
+    {
+      "id": "opponents-11",
+      "type": "player",
+      "team": "opponents",
+      "number": 11
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "kicking-1": {
+          "x": 2.8,
+          "y": 31
+        },
+        "kicking-5": {
+          "x": 13,
+          "y": 24
+        },
+        "kicking-4": {
+          "x": 14,
+          "y": 44
+        },
+        "kicking-2": {
+          "x": 21,
+          "y": 9
+        },
+        "kicking-3": {
+          "x": 21,
+          "y": 59
+        },
+        "kicking-8": {
+          "x": 31,
+          "y": 34
+        },
+        "opponents-6": {
+          "x": 12,
+          "y": 8
+        },
+        "opponents-2": {
+          "x": 18.5,
+          "y": 34
+        },
+        "opponents-9": {
+          "x": 25,
+          "y": 26
+        },
+        "opponents-10": {
+          "x": 25,
+          "y": 42
+        },
+        "opponents-7": {
+          "x": 35,
+          "y": 14
+        },
+        "opponents-11": {
+          "x": 35,
+          "y": 54
+        },
+        "ball": {
+          "x": 4,
+          "y": 31
+        }
+      }
+    },
+    {
+      "t": 3,
+      "positions": {
+        "kicking-1": {
+          "x": 2.8,
+          "y": 31
+        },
+        "kicking-5": {
+          "x": 13,
+          "y": 24
+        },
+        "kicking-4": {
+          "x": 14,
+          "y": 44
+        },
+        "kicking-2": {
+          "x": 21,
+          "y": 9
+        },
+        "kicking-3": {
+          "x": 21,
+          "y": 59
+        },
+        "kicking-8": {
+          "x": 31,
+          "y": 34
+        },
+        "opponents-6": {
+          "x": 12,
+          "y": 8
+        },
+        "opponents-2": {
+          "x": 18.5,
+          "y": 34
+        },
+        "opponents-9": {
+          "x": 25,
+          "y": 26
+        },
+        "opponents-10": {
+          "x": 25,
+          "y": 42
+        },
+        "opponents-7": {
+          "x": 35,
+          "y": 14
+        },
+        "opponents-11": {
+          "x": 35,
+          "y": 54
+        },
+        "ball": {
+          "x": 4,
+          "y": 31
+        }
+      }
+    }
+  ],
+  "events": [],
+  "annotations": [
+    {
+      "id": "zone-opponents-stay-outside",
+      "type": "zone",
+      "points": [
+        {
+          "x": 0,
+          "y": 13.84
+        },
+        {
+          "x": 16.5,
+          "y": 13.84
+        },
+        {
+          "x": 16.5,
+          "y": 54.16
+        },
+        {
+          "x": 0,
+          "y": 54.16
+        }
+      ],
+      "label": "Opponents stay outside this area"
+    },
+    {
+      "id": "point-goal-kick",
+      "type": "point",
+      "at": {
+        "x": 4,
+        "y": 31
+      },
+      "label": "Goal kick"
+    }
+  ],
+  "source": {
+    "type": "authored",
+    "sourceIds": [
+      "src-ifab-laws-2026-27#goal-kick-opponents-outside",
+      "src-ifab-laws-2026-27#law1-penalty-area"
+    ],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 16 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}
