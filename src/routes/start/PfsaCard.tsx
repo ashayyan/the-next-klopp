@@ -4,7 +4,7 @@
 // (a skip is stored as asked and skipped) and the card never shows again. Saving with nothing ticked
 // says so in a plain line and stores nothing. A failed write keeps the ticks and says so. Nothing in
 // the app changes because of the answer in this phase (07-CONTEXT D-26).
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { SourceChip } from "../../content/mdx/SourceChip.tsx";
 import {
   PFSA_EMPTY,
@@ -49,6 +49,8 @@ function PfsaCardView({
   // One save or skip at a time: a second press while one runs would store the skip over the answer
   // and call onDone twice (WR-B-04). A ref, because state is not updated until the next render.
   const inFlight = useRef(false);
+  // One stable list, so the source scope and its chips do not rebuild on every render (IN-B-04).
+  const citations = useMemo(() => [source], [source]);
 
   const save = async () => {
     if (inFlight.current) return;
@@ -79,7 +81,7 @@ function PfsaCardView({
   return (
     <section aria-label="PFSA course question" data-pfsa-card="" className="mt-6">
       <Surface level="panel" className="rounded-md p-4 min-[768px]:p-6">
-        <StartScope citations={[source]}>
+        <StartScope citations={citations}>
           <PfsaCourses
             legend={PFSA_QUESTION}
             helper={
