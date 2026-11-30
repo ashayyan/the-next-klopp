@@ -220,7 +220,7 @@
         }
       ],
       "answer": "nine-fifteen",
-      "explanation": "Law 1 gives the arc around each penalty mark a radius of 9.15 m, outside the penalty area. The 11 m figure is the mark's distance from the goalposts."
+      "explanation": "Law 1 gives the penalty arc a radius of 9.15 m, outside the penalty area. The 11 m figure is the mark's distance from the midpoint between the goalposts."
     },
     {
       "id": "q-goal-kick-opponents",
