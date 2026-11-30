@@ -292,18 +292,15 @@ export default function LoopSteps({ props, onDone }: InteractionComponentProps<L
                 Next stage
                 <ChevronIcon />
               </Button>
-              {/* Playback, not the screen's primary action: like the scene PlaybackBar it is an accent
-                  fill with no data-variant="primary", so the step's Continue stays the one primary. */}
-              <button
-                type="button"
-                data-fill-edge="always"
+              {/* Playback in the quiet look: the step's Continue is the screen's one accent button (07-21). */}
+              <Button
+                variant="quiet"
                 disabled={!playing && stage === LAST_STAGE}
                 onClick={() => dispatch({ type: playing ? "pause" : "play" })}
-                className="inline-flex min-h-11 min-w-11 cursor-pointer select-none items-center justify-center gap-2 rounded-md border-2 border-transparent bg-accent px-6 text-label font-semibold text-accent-ink outline-offset-2 transition-[opacity,transform,translate] duration-(--duration-ui) ease-(--ease-ui) hov:bg-accent-strong act:translate-y-px fv:outline-2 fv:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {playing ? <PauseIcon /> : <PlayIcon />}
                 {playing ? "Pause" : "Play"}
-              </button>
+              </Button>
               <Segmented<"0.5" | "1">
                 label="Speed"
                 options={SPEED_OPTIONS}
@@ -317,6 +314,7 @@ export default function LoopSteps({ props, onDone }: InteractionComponentProps<L
               max={STAGE_COUNT}
               step={1}
               value={stage + 1}
+              valueText={(value) => `${value} of ${STAGE_COUNT}`}
               onValueChange={(value) => dispatch({ type: "go", stage: clampStage(value - 1) })}
             />
           </div>

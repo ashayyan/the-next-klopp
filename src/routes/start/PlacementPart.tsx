@@ -108,11 +108,15 @@ function revealFromStored(entry: PlacementValue["latest"][string] | undefined): 
 
 // ---- the choice list ------------------------------------------------------------------------------
 
-/** The two marks of a revealed row, at the row start with their words (ADR 0014). */
+/**
+ * The two marks of a revealed row, at the row start with their words (ADR 0014). Each swatch sits
+ * beside its words, so the span is its own legend (`data-legend`, which the review's
+ * legend-present check looks for, 07-21).
+ */
 function RowMarks({ yours, answer }: { yours: boolean; answer: boolean }) {
   if (!yours && !answer) return null;
   return (
-    <span className="flex shrink-0 flex-col gap-1" data-row-marks="">
+    <span className="flex shrink-0 flex-col gap-1" data-row-marks="" data-legend="row-marks">
       {yours ? (
         <span data-mark="yours" className="inline-flex items-center gap-1 text-label">
           <AnswerYoursSwatch />

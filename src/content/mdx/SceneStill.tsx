@@ -2,7 +2,7 @@
 // drawn at its first or last frame, the scene's own source line (Phase 3 `scene.source`), and the
 // Notation legend. Lesson files name the scene by data ref and never import it. Presentational:
 // Visual loads and validates the scene, then hands it here.
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Legend } from "../../pitch/legend/Legend.tsx";
@@ -23,13 +23,22 @@ export function sceneSourceLine(scene: Scene): string {
   return `Source: ${scene.source.attribution} · Licence: ${scene.source.licence}`;
 }
 
-/** The measured width of the element `ref` points at; `initial` until it has been measured. */
+/**
+ * The measured width of the element `ref` points at; `initial` until it has been measured. It
+ * measures in a layout effect so the first paint already has the real width (no 720 px flash, 07-21).
+ */
 export function useStageWidth(initial: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initial);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el) return;
+    // Read the width at once: a state set in a layout effect is applied before the first paint.
+    const box = getComputedStyle(el);
+    const first =
+      el.clientWidth - Number.parseFloat(box.paddingLeft) - Number.parseFloat(box.paddingRight);
+    if (first > 0) setWidth(first);
+    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width;
       if (w !== undefined && w > 0) setWidth(w);

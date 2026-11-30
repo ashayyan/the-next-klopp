@@ -17,6 +17,11 @@ import { Checkbox, CheckboxGroup } from "../../ui/Checkbox.tsx";
 export interface PfsaCoursesProps {
   /** The question, a `legend` styled as a Heading. */
   legend: string;
+  /**
+   * `heading` (default) sets the question at heading size, for a card whose question is its title.
+   * `body` sets it at body size, semibold, for a page where an h2 already names the section (07-21).
+   */
+  legendSize?: "heading" | "body";
   /** Anything between the legend and the rows (the helper line and its source chip). */
   helper?: ReactNode;
   /** The courses of the build, in the file's order. */
@@ -25,14 +30,24 @@ export interface PfsaCoursesProps {
   onChange: (next: PfsaSelection) => void;
 }
 
-const LEGEND = "break-words font-display text-heading [font-stretch:var(--font-display-stretch)]";
+const LEGEND = {
+  heading: "break-words font-display text-heading [font-stretch:var(--font-display-stretch)]",
+  body: "break-words text-body font-semibold",
+} as const;
 
-export function PfsaCourses({ legend, helper, courses, selection, onChange }: PfsaCoursesProps) {
+export function PfsaCourses({
+  legend,
+  legendSize = "heading",
+  helper,
+  courses,
+  selection,
+  onChange,
+}: PfsaCoursesProps) {
   return (
     <div data-pfsa-courses="">
       <CheckboxGroup
         legend={legend}
-        legendClassName={LEGEND}
+        legendClassName={LEGEND[legendSize]}
         value={selectedNames(selection)}
         onToggle={(name) => onChange(toggle(selection, name))}
       >

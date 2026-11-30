@@ -10,6 +10,8 @@ export interface SliderProps {
   defaultValue?: number;
   onValueChange?: (value: number) => void;
   disabled?: boolean;
+  /** Spoken value for a screen reader when the bare number is not enough ("3 of 8"). */
+  valueText?: (value: number) => string;
   /** Forced look for the gallery ("focus-visible"), written to `data-state` on the thumb. */
   state?: string;
   className?: string;
@@ -30,6 +32,7 @@ export function Slider({
   defaultValue,
   onValueChange,
   disabled,
+  valueText,
   state,
   className,
 }: SliderProps) {
@@ -54,6 +57,7 @@ export function Slider({
           <BaseSlider.Indicator className="rounded-sm bg-accent" />
           <BaseSlider.Thumb
             data-state={state}
+            getAriaValueText={valueText ? (_formatted, v) => valueText(v) : undefined}
             className="flex size-11 items-center justify-center rounded-md outline-offset-[-2px] data-[state~=focus-visible]:outline-2 data-[state~=focus-visible]:outline-focus-ring [&>input]:pointer-events-none [&>input]:appearance-none [&>input]:rounded-md [&>input]:bg-transparent [&>input]:outline-offset-[-2px] [&>input]:[clip-path:none]! [&>input:focus-visible]:outline-2 [&>input:focus-visible]:outline-focus-ring [&>input::-webkit-slider-thumb]:size-0 [&>input::-webkit-slider-thumb]:appearance-none [&>input::-moz-range-thumb]:size-0 [&>input::-moz-range-thumb]:border-0"
           >
             <span

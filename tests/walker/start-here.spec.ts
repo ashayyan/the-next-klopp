@@ -95,3 +95,44 @@ test.describe("start here: the once-only placement offer", () => {
     await expectAxeAtBothWidths(page, "/ after one answer");
   });
 });
+
+test.describe("start here: a failed save (07-14 carry, 07-21)", () => {
+  test("start here: when the store refuses a write, goals says so, keeps the choice and stays axe clean", async ({
+    page,
+  }) => {
+    // Every write to the local store throws once the flag is raised; the flag is off while the
+    // page loads, so the profile seed and the first read are untouched.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __failWrites?: boolean };
+      for (const name of ["put", "add"] as const) {
+        const original = IDBObjectStore.prototype[name];
+        IDBObjectStore.prototype[name] = function (...args: Parameters<typeof original>) {
+          if (w.__failWrites) throw new DOMException("walker: write refused", "QuotaExceededError");
+          return original.apply(this, args);
+        };
+      }
+    });
+    await openHome(page, "fresh");
+    await page.goto("/goals");
+    await expect(page.locator("h1")).toHaveText("Your goals");
+    await expect(page.locator("[data-goals-loading]")).toHaveCount(0);
+    await page.evaluate(() => {
+      (window as unknown as { __failWrites?: boolean }).__failWrites = true;
+    });
+
+    const target = page.getByRole("combobox", { name: "Target role", exact: true });
+    await target.click();
+    await page
+      .getByRole("listbox")
+      .last()
+      .getByRole("option", { name: "Head of Recruitment / Head of Scouting" })
+      .click();
+
+    const error = page.locator('[data-error="goals"]');
+    await expect(error).toHaveText(/couldn’t be saved/);
+    await expect(error).toHaveAttribute("role", "alert");
+    await expect(target).toContainText("Head of Recruitment / Head of Scouting");
+    await expect(page.getByText("Saved on this computer.")).toHaveCount(0);
+    await expectAxeAtBothWidths(page, "/goals after a refused save");
+  });
+});

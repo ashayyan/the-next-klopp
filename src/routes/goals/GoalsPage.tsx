@@ -261,6 +261,7 @@ function GoalsView({ notify }: GoalsViewProps) {
                     )}
                     <PfsaCourses
                       legend={PFSA_QUESTION}
+                      legendSize="body"
                       helper={
                         <p className="text-ink-muted text-label">
                           {PFSA_HELPER}
