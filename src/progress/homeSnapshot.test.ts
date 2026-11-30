@@ -3,7 +3,7 @@
 // out of the snapshot, so the recap cue can name it.
 import { describe, expect, it } from "vitest";
 import { setNowForWalker } from "./clock.ts";
-import { homeSnapshot, lastUnitOf } from "./homeSnapshot.ts";
+import { homeSnapshot, lastUnitOf, placementStartedOf } from "./homeSnapshot.ts";
 import { recap } from "./recap.ts";
 import { recordStudyUnit } from "./studyDays.ts";
 import { testStore } from "./testing.ts";
@@ -40,5 +40,85 @@ describe("homeSnapshot lastUnit", () => {
       headingOf: () => undefined,
     });
     expect(out?.cue ?? "").toContain("4");
+  });
+});
+
+describe("placementStartedOf (07-18, T-07-42)", () => {
+  const row = (value: unknown) => ({ key: "placement", value });
+
+  it("is true once any part is not not-started", () => {
+    expect(placementStartedOf(row({ parts: { "the-game": { status: "in-progress" } } }))).toBe(
+      true,
+    );
+    expect(placementStartedOf(row({ parts: { "the-game": { status: "finished" } } }))).toBe(true);
+    expect(
+      placementStartedOf(
+        row({ parts: { a: { status: "not-started" }, b: { status: "finished" } } }),
+      ),
+    ).toBe(true);
+  });
+
+  it("is false for no row, no parts, or only not-started parts", () => {
+    expect(placementStartedOf(undefined)).toBe(false);
+    expect(placementStartedOf(row({ parts: {} }))).toBe(false);
+    expect(placementStartedOf(row({ parts: { a: { status: "not-started" } } }))).toBe(false);
+  });
+
+  it("is false and never throws for a malformed row or another key", () => {
+    for (const value of [
+      null,
+      undefined,
+      5,
+      "x",
+      [],
+      { parts: null },
+      { parts: 3 },
+      { parts: { a: null } },
+      { parts: { a: { status: 4 } } },
+    ]) {
+      expect(() => placementStartedOf(row(value))).not.toThrow();
+      expect(placementStartedOf(row(value))).toBe(false);
+    }
+    expect(
+      placementStartedOf({ key: "focus", value: { parts: { a: { status: "finished" } } } }),
+    ).toBe(false);
+  });
+});
+
+describe("homeSnapshot placementStarted", () => {
+  it("reads the stored placement row by hand", async () => {
+    const store = await testStore();
+    expect((await homeSnapshot({ store, available: [] })).placementStarted).toBe(false);
+    await store.settings.put({
+      key: "placement",
+      value: {
+        version: 1,
+        parts: {
+          "the-game": {
+            status: "in-progress",
+            attemptNo: 1,
+            startedAt: "2026-11-28T09:00:00.000Z",
+          },
+        },
+        latest: {},
+        overrides: {},
+      },
+    });
+    expect((await homeSnapshot({ store, available: [] })).placementStarted).toBe(true);
+  });
+
+  it("says started when the store cannot be read, so home keeps the Phase 6 order", async () => {
+    const snap = await homeSnapshot({
+      store: {
+        lessonProgress: {
+          toArray: () => {
+            throw new Error("blocked");
+          },
+        },
+      } as never,
+      available: [],
+    });
+    expect(snap.status).toBe("unavailable");
+    expect(snap.placementStarted).toBe(true);
   });
 });

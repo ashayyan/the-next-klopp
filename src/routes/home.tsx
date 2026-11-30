@@ -10,6 +10,7 @@ import { type ReactNode, useRef } from "react";
 import { useLoaderData, useNavigate } from "react-router";
 import { type HomeAction, homeAction } from "../content/homeAction.ts";
 import {
+  appTour,
   conceptSummaries,
   type LessonEntry,
   lessons,
@@ -48,6 +49,13 @@ export interface HomeViewProps {
   snapshot: HomeSnapshot;
 }
 
+/** "Start here: how this app works" for a Track 0 lesson (D-14), "Start: {title}" for any other. */
+function nextLabel(lesson: LessonEntry): string {
+  return lesson.track === "t00-start-here"
+    ? `Start here: ${lesson.title.charAt(0).toLowerCase()}${lesson.title.slice(1)}`
+    : `Start: ${lesson.title}`;
+}
+
 /** The one primary of a case: its label and where it goes. */
 function primaryOf(action: HomeAction<LessonEntry>): { label: string; to: string } {
   switch (action.kind) {
@@ -55,8 +63,10 @@ function primaryOf(action: HomeAction<LessonEntry>): { label: string; to: string
       return { label: `Resume: ${action.lesson.title}`, to: `/learn/${action.lesson.id}` };
     case "reviews":
       return { label: "Start today’s reviews", to: "/review" };
+    case "placement":
+      return { label: "Start part 1: The game", to: "/start/placement/the-game" };
     case "next":
-      return { label: `Start: ${action.lesson.title}`, to: `/learn/${action.lesson.id}` };
+      return { label: nextLabel(action.lesson), to: `/learn/${action.lesson.id}` };
     default:
       return { label: "Browse the tracks", to: "/tracks" };
   }
@@ -81,6 +91,12 @@ function plainCase(action: HomeAction<LessonEntry>): PlainCase {
       return {
         heading: "Today’s reviews",
         context: `${action.n} ${action.n === 1 ? "card" : "cards"}, about ${action.minutes} min. One card at a time.`,
+        body: null,
+      };
+    case "placement":
+      return {
+        heading: "Find your starting point",
+        context: "4 short parts, about 3 min each. No score.",
         body: null,
       };
     case "next":
@@ -124,6 +140,8 @@ export function HomeView({ snapshot }: HomeViewProps) {
     conceptSummaries,
     progress: snapshot.progress,
     due: snapshot.due,
+    tourId: appTour?.id ?? null,
+    placementStarted: snapshot.placementStarted,
   });
   const recap = recapOf({
     today: snapshot.today,

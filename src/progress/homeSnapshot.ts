@@ -51,6 +51,12 @@ export interface HomeSnapshot {
   /** The latest learner day with at least one unit, or null when there is none. */
   lastStudyDay: string | null;
   lastUnit: LastUnit | null;
+  /**
+   * True once any placement part's status is not "not-started" (07-18, D-37). Read by hand from the
+   * raw settings row: no zod schema and no placement module on home. A store that cannot be read says
+   * true, so home keeps its Phase 6 order and offers nothing extra.
+   */
+  placementStarted: boolean;
 }
 
 /** The snapshot of an empty store. */
@@ -64,6 +70,7 @@ export function emptySnapshot(status: StoreStatus = "ready", today?: string): Ho
     session: null,
     lastStudyDay: null,
     lastUnit: null,
+    placementStarted: status !== "ready",
   };
 }
 
@@ -85,6 +92,20 @@ export function lastUnitOf(row: { key?: unknown; value?: unknown } | undefined):
   const count =
     typeof v.count === "number" && Number.isInteger(v.count) && v.count >= 0 ? v.count : undefined;
   return { kind, day: v.day, lessonId: text(v.lessonId), stepId: text(v.stepId), count };
+}
+
+/**
+ * Whether the stored `placement` row shows any part opened. Anything unexpected reads as not started
+ * and never throws (T-07-42); the row's own schema is not loaded here.
+ */
+export function placementStartedOf(row: { key?: unknown; value?: unknown } | undefined): boolean {
+  if (row?.key !== "placement") return false;
+  const parts = (row.value as { parts?: unknown } | null | undefined)?.parts;
+  if (parts === null || typeof parts !== "object") return false;
+  return Object.values(parts).some((part) => {
+    const status = (part as { status?: unknown } | null)?.status;
+    return typeof status === "string" && status !== "not-started";
+  });
 }
 
 /** Cards still to answer today; the queue code loads only when a card is due. */
@@ -128,10 +149,11 @@ export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeS
     const today = dayKey(clockNow());
     const ids = new Set(available.map((lesson) => lesson.id));
 
-    const [rows, days, unitRow] = await Promise.all([
+    const [rows, days, unitRow, placementRow] = await Promise.all([
       store.lessonProgress.toArray(),
       store.studyDays.toArray(),
       store.settings.get("lastUnit"),
+      store.settings.get("placement"),
     ]);
     const progress: SavedLesson[] = rows
       .filter((row) => ids.has(row.lessonId))
@@ -165,6 +187,7 @@ export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeS
       session,
       lastStudyDay,
       lastUnit,
+      placementStarted: placementStartedOf(placementRow),
     };
   } catch {
     return emptySnapshot("unavailable");

@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   order: [] as string[],
   conceptSummaries: {} as Record<string, string>,
   headings: {} as Record<string, string>,
+  tour: null as { id: string; title: string } | null,
 }));
 
 vi.mock("../content/lessons.ts", () => ({
@@ -25,8 +26,10 @@ vi.mock("../content/lessons.ts", () => ({
     return state.conceptSummaries;
   },
   stepHeading: (_lessonId: string, stepId: string) => state.headings[stepId],
-  // The shell footer reads the tour lesson of the build; these tests build without it.
-  appTour: null,
+  // The shell footer and home read the tour lesson of the build; most tests build without it.
+  get appTour() {
+    return state.tour;
+  },
 }));
 
 import { HomeView } from "./home.tsx";
@@ -40,6 +43,7 @@ const snapshot = (over: Partial<HomeSnapshot> = {}): HomeSnapshot => ({
   session: null,
   lastStudyDay: null,
   lastUnit: null,
+  placementStarted: false,
   ...over,
 });
 
@@ -79,6 +83,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 
 describe("HomePage", () => {
   beforeEach(() => {
+    state.tour = null;
     state.lessons = [first];
     state.order = [first.id];
     state.headings = { predict: "Which zone is the penalty area?" };
@@ -92,7 +97,7 @@ describe("HomePage", () => {
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>What is football\?<\/h1>/);
     expect(count(html, 'data-variant="primary"')).toBe(1);
     expect(count(html, "data-primary")).toBe(1);
-    expect(html).toMatch(/data-variant="primary"[^>]*>Start: What is football\?</);
+    expect(html).toMatch(/data-variant="primary"[^>]*>Start here: what is football\?</);
   });
 
   it("gives the context line, the summary and both secondary links", () => {
@@ -153,7 +158,7 @@ describe("HomePage", () => {
   it("starts the first unfinished fixture lesson in a fixtures build", () => {
     state.lessons = [{ ...first, fixture: true, status: "shippable" }];
     const html = render();
-    expect(html).toMatch(/data-variant="primary"[^>]*>Start: What is football\?</);
+    expect(html).toMatch(/data-variant="primary"[^>]*>Start here: what is football\?</);
   });
 
   it("wraps a 40-character title in the heading and the button", () => {
@@ -237,13 +242,82 @@ describe("HomePage", () => {
     });
   });
 
+  describe("first visit and Find your starting point (07-18, D-14, D-37)", () => {
+    const tour = {
+      ...first,
+      id: "tour-lesson",
+      title: "How this app works",
+      concepts: ["c-tour"],
+      durationMin: 5,
+    };
+    const loop = {
+      ...first,
+      id: "loop-lesson",
+      title: "Loop lesson",
+      concepts: ["c-loop"],
+      prerequisites: ["tour-lesson"],
+    };
+    const finishedRow = (lessonId: string) =>
+      row({ lessonId, finishedAt: "2026-12-01T09:20:00.000Z" });
+
+    beforeEach(() => {
+      state.tour = { id: tour.id, title: tour.title };
+      state.lessons = [tour, loop];
+      state.order = [tour.id, loop.id];
+      state.conceptSummaries = {};
+    });
+
+    it("a fresh profile's one primary is Start here: how this app works, About 5 min", () => {
+      const html = render();
+      expect(html).toMatch(/<h1[^>]*>How this app works<\/h1>/);
+      expect(html).toMatch(/data-variant="primary"[^>]*>Start here: how this app works</);
+      expect(html).toContain("Next in the study order. Start here, part A. About 5 min.");
+      expect(count(html, "data-primary")).toBe(1);
+    });
+
+    it("after the tour with no placement part opened, home offers Find your starting point once", () => {
+      const html = render({ progress: [finishedRow(tour.id)] });
+      expect(html).toMatch(/<h1[^>]*>Find your starting point<\/h1>/);
+      expect(html).toContain("4 short parts, about 3 min each. No score.");
+      expect(html).toMatch(/data-variant="primary"[^>]*>Start part 1: The game</);
+      expect(html).toContain('data-primary=""');
+      expect(count(html, "data-primary")).toBe(1);
+      expect(count(html, 'data-variant="primary"')).toBe(1);
+    });
+
+    it("once a part is opened, or the loop lesson is finished, home returns to its Phase 6 order", () => {
+      const opened = render({ progress: [finishedRow(tour.id)], placementStarted: true });
+      expect(opened).not.toContain("Find your starting point");
+      expect(opened).toMatch(/data-variant="primary"[^>]*>Start here: loop lesson</);
+      const looped = render({ progress: [finishedRow(tour.id), finishedRow(loop.id)] });
+      expect(looped).not.toContain("Find your starting point");
+    });
+
+    it("with the store unreadable, home falls back to the Phase 6 order and shows the storage line", () => {
+      const html = render({
+        status: "unavailable",
+        progress: [finishedRow(tour.id)],
+        placementStarted: true,
+      });
+      expect(html).toContain("Progress can’t be saved in this window");
+      expect(html).not.toContain("Find your starting point");
+      expect(count(html, 'data-variant="primary"')).toBe(1);
+    });
+
+    it("the placement case builds no second primary and no nag text", () => {
+      const html = render({ progress: [finishedRow(tour.id)] });
+      expect(html).not.toMatch(/streak|overdue/i);
+      expect(html).not.toContain("data-session-button");
+    });
+  });
+
   describe("storage errors", () => {
     it("says progress lasts until the window closes, and lessons still start", () => {
       const html = render({ status: "unavailable" });
       expect(html).toContain(
         "Progress can’t be saved in this window, so it lasts until you close it.",
       );
-      expect(html).toMatch(/data-variant="primary"[^>]*>Start: What is football\?</);
+      expect(html).toMatch(/data-variant="primary"[^>]*>Start here: what is football\?</);
       expect(html).not.toContain('data-tone="danger"');
     });
 
