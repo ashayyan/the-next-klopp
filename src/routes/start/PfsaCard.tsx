@@ -4,7 +4,7 @@
 // (a skip is stored as asked and skipped) and the card never shows again. Saving with nothing ticked
 // says so in a plain line and stores nothing. A failed write keeps the ticks and says so. Nothing in
 // the app changes because of the answer in this phase (07-CONTEXT D-26).
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SourceChip } from "../../content/mdx/SourceChip.tsx";
 import {
   PFSA_EMPTY,
@@ -46,9 +46,16 @@ function PfsaCardView({
     setLine("");
   };
 
+  // One save or skip at a time: a second press while one runs would store the skip over the answer
+  // and call onDone twice (WR-B-04). A ref, because state is not updated until the next render.
+  const inFlight = useRef(false);
+
   const save = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     const result = await savePfsa(selection);
+    inFlight.current = false;
     setBusy(false);
     if (result.ok) {
       notify?.(PFSA_SAVED);
@@ -59,8 +66,11 @@ function PfsaCardView({
   };
 
   const skip = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     const { ok } = await skipPfsa();
+    inFlight.current = false;
     setBusy(false);
     if (ok) onDone();
     else setLine("error");
@@ -101,7 +111,12 @@ function PfsaCardView({
           >
             {PFSA_SAVE}
           </Button>
-          <Button variant="quiet" onClick={skip} className="w-full min-[480px]:w-auto">
+          <Button
+            variant="quiet"
+            disabled={busy}
+            onClick={skip}
+            className="w-full min-[480px]:w-auto"
+          >
             {PFSA_SKIP}
           </Button>
         </div>
