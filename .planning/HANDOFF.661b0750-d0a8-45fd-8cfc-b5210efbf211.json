@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-11-30T21:43:15.292Z",
+  "session_id": "661b0750-d0a8-45fd-8cfc-b5210efbf211",
+  "role": null,
+  "role_id": null,
+  "phase": "8",
+  "phase_name": "Track 1 & Watch Gym Level 1",
+  "phase_dir": ".planning/phases/08-track-1-watch-gym-level-1",
+  "plan": 28,
+  "task": 1,
+  "total_tasks": 2,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": "08-31", "name": "One clip is a whole low-energy session", "status": "done", "commit": "0f2b335"},
+    {"id": "08-23", "name": "Ship Watch Gym Level 1 (three missions shipped, ids frozen, screen review)", "status": "done", "commit": "1351b83"},
+    {"id": "08-24", "name": "Separate Opus verifier for Chapter 1 + Watch Gym intro, plus authoring fix loop and re-verify", "status": "done", "commit": "e8af435"},
+    {"id": "08-25", "name": "Author rest of Chapter 2 (ball-in-and-out-of-play, kick-off-and-dropped-ball, wrap-up)", "status": "done", "commit": "f3bc16a"},
+    {"id": "08-26", "name": "Ship Chapter 1 (+ walker race fix in pitch explorer citations)", "status": "done", "commit": "cf5f665"},
+    {"id": "08-27", "name": "Separate Opus verifier for Chapter 2 rest, Law 9.1 fix d7e1980, re-verify", "status": "done", "commit": "1f1c02b"},
+    {"id": "08-28", "name": "Task 1: ship Chapter 2 (shippable, walker, shipped, freeze, announce, roles)", "status": "in_progress", "progress": "Executor stopped by pause during the final e2e run. Working tree (uncommitted): four Chapter 2 lessons status shipped + shippedAt 2026-11-30, frozen.lock.json, lesson-manifest.json, whats-new.json Chapter 2 entry, role-coverage report, regenerated all-done/low-lesson/no-session profiles and their generator tests. No 08-28 commit exists. Final e2e and build:vercel did not complete."}
+  ],
+  "remaining_tasks": [
+    {"id": "08-28", "name": "Finish Task 1 (verify uncommitted ship state: validate, freeze --check, e2e, build:vercel; commit) and Task 2 (screen review of Chapter 2 part page and wrap-up)", "status": "in_progress"},
+    {"id": "08-29", "name": "Phase ship gate", "status": "not_started"},
+    {"id": "08-30", "name": "Non-autonomous plan with learner checkpoint", "status": "not_started"},
+    {"id": "phase-8-verify", "name": "Phase verification, code review, transition; then phases 8.1 and 8.2 via /gsd-autonomous", "status": "not_started"}
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {"action": "Review check-bundle loosening in 06cd14f (bundle check ignores a concept: prop value so a shipped 'Where this leads' row can name a draft lesson's concept)", "context": "Deliberate rule relaxation by the 08-26 executor; flagged for phase review", "blocking": false},
+    {"action": "Phases 1-6 VERIFICATION reports are stale (covered files changed after verifier ran); /gsd-execute-phase N resumes at gates to refresh", "context": "Not re-run this session; roadmap marks them complete", "blocking": false}
+  ],
+  "decisions": [
+    {"decision": "Re-recorded wg1-city-liverpool-scorer with a fresh separate Opus verifier instead of hand-editing timestamps", "rationale": "08-21 re-verify typed fetchedAt later than verifiedAt; editing a verifier record by hand breaks the separate-verifier chain", "phase": "8"},
+    {"decision": "Ran plans in dependency order 08-31, 08-23, 08-24, 08-25, 08-26, 08-27, 08-28 sequentially on the main tree", "rationale": "workflow.use_worktrees=false; parallel agents would collide on ports, git index and STATE.md", "phase": "8"},
+    {"decision": "Bradbury contested side read via Europe PMC REST API", "rationale": "Registry automated_access is unknown, not no, and its note names public scholarly APIs; PubMed and Europe PMC pages are bot-challenged and were not bypassed", "phase": "8"},
+    {"decision": "Applied the 08-27 Law 9.1 fix inline in the orchestrator (d7e1980), then fresh Opus re-verify", "rationale": "Two-sentence fix with exact verifier wording; verifier independence preserved", "phase": "8"},
+    {"decision": "Autonomous run started at phase 8, not phase 1", "rationale": "Phases 1-6 are roadmap-complete with only stale verification; resume args named phase 8", "phase": "8"}
+  ],
+  "uncommitted_files": [
+    " M content/frozen.lock.json",
+    " M content/lesson-manifest.json",
+    " M content/tracks/t01-the-game/part-a/ball-in-and-out-of-play/lesson.json",
+    " M content/tracks/t01-the-game/part-a/kick-off-and-dropped-ball/lesson.json",
+    " M content/tracks/t01-the-game/part-a/players-and-substitutions/lesson.json",
+    " M content/tracks/t01-the-game/part-a/referee-team/lesson.json",
+    " M content/whats-new.json",
+    " M docs/reports/role-coverage.json",
+    " M docs/reports/role-coverage.md",
+    " M src/progress/profiles/all-done.test.ts",
+    " M src/progress/profiles/low-lesson.test.ts",
+    " M tests/walker/profiles/all-done.json",
+    " M tests/walker/profiles/low-lesson.json",
+    " M tests/walker/profiles/no-session.json",
+    "?? .planning/research/.cache/73fe5b7c323c9212cffb2ba75e1e180b0d6b66edea9bab4ed4bc4aae560c3170.json",
+    "?? .planning/research/.cache/a29e7fd13b5f3c0d152d4b432addfe1c08638e1efdae390288b3b5887d91afb0.json",
+    "?? .planning/ui-reviews/"
+  ],
+  "next_action": "Resume 08-28 with a gsd-executor: keep the uncommitted ship state, run node scripts/validate-content.ts, node scripts/content/freeze.ts --check, npm run e2e, npm run build:vercel; fix real failures at the root; commit Task 1; then Task 2 screen review (MSYS_NO_PATHCONV=1); then 08-29, 08-30 via /gsd-autonomous --from 8",
+  "context_notes": "Each plan was dispatched as its own gsd-executor (Sonnet for authoring/shipping, Opus for separate-verifier plans). Pattern that works: verifier finds issues -> authoring fix commits -> fresh Opus re-verify -> ship. Known load flakes pass alone: own-clip.spec.ts file-chooser/axe, fx-a-goal drag reduced-motion, vitest 5000 ms timeouts in routes.test.ts, verify-content.test.ts, guard.test.ts. shippedAt is 2026-11-30 in the uncommitted files; if 08-28 is finished on a later day, decide whether shippedAt should be the actual ship date."
+}
