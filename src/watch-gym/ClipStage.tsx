@@ -70,6 +70,8 @@ export interface ClipStageProps {
   local?: LocalClip | null;
   /** The browser could not play `local`: the host goes back to the reconstruction. */
   onLocalError?: () => void;
+  /** The answer was checked: the learner's own file pauses where it is (no scene, so no key event). */
+  revealed?: boolean;
 }
 
 function ClipError() {
@@ -239,12 +241,14 @@ function LocalStage({
   onStart,
   reveal,
   replay,
+  revealed,
   onError,
 }: {
   local: LocalClip;
   onStart: () => void;
   reveal: RevealMoment | null;
   replay: number;
+  revealed: boolean;
   onError: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -283,8 +287,8 @@ function LocalStage({
     return bridge.store.subscribe(check);
   }, [bridge, onStart]);
   useEffect(() => {
-    if (reveal && bridge) bridge.source.pause();
-  }, [reveal, bridge]);
+    if ((reveal || revealed) && bridge) bridge.source.pause();
+  }, [reveal, revealed, bridge]);
   // Only a press made while this file is on screen replays it.
   const baseReplay = useRef(replay);
   useEffect(() => {
@@ -315,6 +319,7 @@ export function ClipStage({
   replay = 0,
   local = null,
   onLocalError,
+  revealed = false,
 }: ClipStageProps) {
   if (local) {
     return (
@@ -324,6 +329,7 @@ export function ClipStage({
         onStart={onStart}
         reveal={reveal}
         replay={replay}
+        revealed={revealed}
         onError={onLocalError ?? (() => {})}
       />
     );

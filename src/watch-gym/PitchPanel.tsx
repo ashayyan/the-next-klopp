@@ -15,6 +15,9 @@
 // standalone "Show the answer" is there any time after Play. After checking, the board draws the
 // answer key (drawn in over --duration-draw) and the gap line when a tap is outside the tolerance;
 // no danger colour, no shake.
+// The "Practise with your own clip" page (08-18, D-30) uses the same panel `ungraded`: there is no
+// answer key, so "Show the answer" is left out, "Check answer" reads "See how to check it", and after
+// the check the board keeps only "Your answer": no key, no gap, no placeholder answer drawn.
 import { type ReactNode, useMemo, useState } from "react";
 import { useStageWidth } from "../content/mdx/SceneStill.tsx";
 import { SHOW_ANSWER } from "../interactions/reviewCopy.ts";
@@ -95,6 +98,10 @@ export interface PitchPanelProps {
   onShow: () => void;
   /** "Check answer" is the screen's primary, or quiet where a page keeps its own (embedded). */
   checkVariant?: "primary" | "quiet";
+  /** The words of the check button; "Check answer" by default. */
+  checkLabel?: string;
+  /** Your own clip: the question's answer is a placeholder; nothing is graded, shown or drawn as a key. */
+  ungraded?: boolean;
 }
 
 /** The legend entries of a zone or player board: "Your answer" once picked, "The answer" after. */
@@ -162,11 +169,13 @@ function ZoneBoard({
   picked,
   checked,
   onPick,
+  ungraded,
 }: {
   answer: ZoneAnswer;
   picked: readonly Cell[];
   checked: PanelAnswer | null;
   onPick?: (cell: Cell) => void;
+  ungraded: boolean;
 }) {
   const [stageRef, width] = useStageWidth(720);
   const orientation: Orientation = autoOrientation(width);
@@ -186,7 +195,7 @@ function ZoneBoard({
         onPitchClick={onPick ? (p) => onPick(cellOf(p, attack)) : undefined}
       >
         <CellGrid />
-        {checked
+        {checked && !ungraded
           ? answerCells(answer).map((cell) => (
               <AnswerKeyZone key={`${cell.col}-${cell.row}`} polygon={cellPolygon(cell, attack)} />
             ))
@@ -351,6 +360,8 @@ export function PitchPanel({
   onCheck,
   onShow,
   checkVariant = "primary",
+  checkLabel = CHECK_ANSWER,
+  ungraded = false,
 }: PitchPanelProps) {
   const [pick, setPick] = useState<PanelPick | null>(null);
   const [textVersion, setTextVersion] = useState(false);
@@ -366,19 +377,22 @@ export function PitchPanel({
   let extraGlyphs: GlyphId[] = [];
   if (item) {
     const tap = pick?.kind === "tap" ? pick.tap : null;
-    const state = checked
-      ? {
-          answerState: "checked" as const,
-          tap: checked.kind === "tap" ? checked.tap : null,
-          result: checked.kind === "tap" ? checked.result : null,
-          error: false,
-        }
-      : {
-          answerState: tap ? ("placed" as const) : ("empty" as const),
-          tap,
-          result: null,
-          error: false,
-        };
+    const yours = ungraded && checked?.kind === "tap" ? checked.tap : tap;
+    // Ungraded: after the check the board keeps "Your answer" as a placed spot, so no key is drawn.
+    const state =
+      checked && !ungraded
+        ? {
+            answerState: "checked" as const,
+            tap: checked.kind === "tap" ? checked.tap : null,
+            result: checked.kind === "tap" ? checked.result : null,
+            error: false,
+          }
+        : {
+            answerState: yours ? ("placed" as const) : ("empty" as const),
+            tap: yours,
+            result: null,
+            error: false,
+          };
     // A tap in the run-off or a float-noisy click lands on the field, rounded to 0.1 m (tap-pitch WR-B04).
     const place = (raw: Pt) => {
       if (!pointer) return;
@@ -410,9 +424,14 @@ export function PitchPanel({
         picked={picked}
         checked={checked}
         onPick={pointer ? (cell) => setPick({ kind: "zone", cells: [cell] }) : undefined}
+        ungraded={ungraded}
       />
     );
-    glyphs = pickGlyphs(picked.length > 0, checked);
+    glyphs = ungraded
+      ? picked.length > 0
+        ? ["answer-yours"]
+        : []
+      : pickGlyphs(picked.length > 0, checked);
   } else if (answer.kind === "pick-player") {
     const picked = pick?.kind === "player" ? pick.entity : null;
     board = scene ? (
@@ -472,17 +491,19 @@ export function PitchPanel({
               data-primary={checkVariant === "primary" ? "" : undefined}
               onClick={() => onCheck(gradePick(question, pick))}
             >
-              {CHECK_ANSWER}
+              {checkLabel}
             </Button>
           ) : null}
-          <button
-            type="button"
-            data-show-answer=""
-            className={`inline-flex min-h-11 cursor-pointer items-center text-label ${LINK_CLASS}`}
-            onClick={onShow}
-          >
-            {SHOW_ANSWER}
-          </button>
+          {ungraded ? null : (
+            <button
+              type="button"
+              data-show-answer=""
+              className={`inline-flex min-h-11 cursor-pointer items-center text-label ${LINK_CLASS}`}
+              onClick={onShow}
+            >
+              {SHOW_ANSWER}
+            </button>
+          )}
         </div>
       ) : null}
     </div>

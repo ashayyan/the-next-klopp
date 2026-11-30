@@ -19,6 +19,7 @@ describe("buildRoutes", () => {
       "/roles",
       "/goals",
       "/watch-gym",
+      "/watch-gym/own-clip",
       "/watch-gym/:missionId",
       "/whats-new",
       "/dev",
@@ -49,6 +50,7 @@ describe("buildRoutes", () => {
       "/roles",
       "/goals",
       "/watch-gym",
+      "/watch-gym/own-clip",
       "/watch-gym/:missionId",
       "/whats-new",
       "*",
@@ -84,6 +86,19 @@ describe("buildRoutes", () => {
     const answer = await loader?.({ params: { missionId: "../no-such-clip" } });
     expect(answer).toBeInstanceOf(Response);
     expect((answer as Response).headers.get("Location")).toBe("/watch-gym?missing=1");
+  });
+
+  it("declares /watch-gym/own-clip before /watch-gym/:missionId and gives it a lazy page without a loader (08-18)", async () => {
+    const paths = buildRoutes({ includeDev: false }).map((r) => r.path);
+    expect(paths.indexOf("/watch-gym/own-clip")).toBeGreaterThan(-1);
+    expect(paths.indexOf("/watch-gym/own-clip")).toBeLessThan(
+      paths.indexOf("/watch-gym/:missionId"),
+    );
+    const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/watch-gym/own-clip");
+    const lazy = route?.lazy as () => Promise<{ Component?: unknown; loader?: unknown }>;
+    const mod = await lazy();
+    expect(mod.Component).toBeTypeOf("function");
+    expect(mod.loader).toBeUndefined();
   });
 
   it("gives the home route a loader that reads the progress snapshot", async () => {

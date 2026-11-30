@@ -39,6 +39,8 @@ export const ONE_CLIP = "One clip, about 2 min";
 export const LEVEL_HEADING = "Level 1: one question per clip";
 export const LATER_LEVELS =
   "Levels 2 to 5 come later: longer clips, one player, one unit, whole halves.";
+export const OWN_CLIP_LINK = "Practise with your own clip";
+export const OWN_CLIP_HREF = "/watch-gym/own-clip";
 export const EMPTY_BODY = "No clips yet. The first clips arrive with Track 1.";
 export const LIST_ERROR_HEADING = "The clips didn’t load";
 export const LIST_ERROR_BODY = "Reload the page to try again.";
@@ -196,6 +198,15 @@ export function WatchGymView({ data }: { data: WatchGymPageData }) {
                 </RowList>
                 <p className="mt-4 text-ink-muted text-label">{LATER_LEVELS}</p>
               </section>
+              <p className="mt-6">
+                <Link
+                  variant="standalone"
+                  href={OWN_CLIP_HREF}
+                  onClick={inAppClick(navigate, OWN_CLIP_HREF)}
+                >
+                  {OWN_CLIP_LINK}
+                </Link>
+              </p>
             </>
           )}
         </div>
