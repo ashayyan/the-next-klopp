@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { Scene } from "../../scene/schema.ts";
 import { type AnswerGlyphId, answerGlyphsFor } from "../glyphs/answerRegistry.ts";
 import { GLYPHS, type GlyphEntry, type GlyphId } from "../glyphs/registry.ts";
+import { type SizeGlyphId, sizeGlyphsFor } from "../glyphs/sizeRegistry.ts";
 import { describeDiscText, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
 
 export interface LegendProps {
@@ -16,6 +17,11 @@ export interface LegendProps {
    * of the answer registry. Only the ids given are listed.
    */
   answerGlyphs?: readonly AnswerGlyphId[];
+  /**
+   * Pitch-size notation ids drawn on the pitch (ADR 0016), listed after the answer entries in the
+   * order of the size registry. Only the ids given are listed.
+   */
+  sizeGlyphs?: readonly SizeGlyphId[];
   /**
    * Legend state on first render. Default: expanded from 768 px and collapsed under it, so a phone
    * keeps the pitch and the task in view; the collapsed legend still names every swatch.
@@ -65,6 +71,7 @@ export function Legend({
   density,
   extraGlyphs = [],
   answerGlyphs = [],
+  sizeGlyphs = [],
   initialExpanded,
   sticky = true,
   columnsClassName = DEFAULT_COLUMNS,
@@ -78,6 +85,7 @@ export function Legend({
   ];
   const sceneEntries = GLYPHS.filter((g) => ids.includes(g.id));
   const answerEntries = answerGlyphsFor(answerGlyphs);
+  const sizeEntries = sizeGlyphsFor(sizeGlyphs);
   const entries: readonly {
     id: string;
     label: string;
@@ -94,6 +102,7 @@ export function Legend({
       text: sampleDiscText(scene, entry.id),
     })),
     ...answerEntries.map((entry) => ({ ...entry, text: null })),
+    ...sizeEntries.map((entry) => ({ ...entry, text: null })),
   ];
 
   return (

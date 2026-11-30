@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "activities": [
+    {
+      "id": "goals",
+      "title": "Your goals",
+      "route": "/goals/edit",
+      "concept": "personal-goals-page"
+    }
+  ]
+}

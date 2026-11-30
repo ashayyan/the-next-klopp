@@ -7,7 +7,7 @@ import { dayKey, monthKey } from "./days.ts";
 import type { SettingRow, StudyDayRow } from "./schema.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
 
-export type UnitKind = "lesson-screen" | "review" | "short-session";
+export type UnitKind = "lesson-screen" | "review" | "short-session" | "placement";
 
 /** Where a unit happened, for `lastUnit`. */
 export interface UnitPlace {

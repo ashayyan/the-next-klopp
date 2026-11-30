@@ -22,13 +22,31 @@ declare module "virtual:tnk-lessons" {
   /** One glossary entry a lesson marks: term, definition, registry ids and optional visual. */
   export type GlossarySummary = import("../scripts/lib/content/vite-plugin.ts").GlossarySlice;
 
-  /** A lesson this build includes. `dir` is root-relative with forward slashes. */
-  export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };
+  /** One Track 0 activity: a page that is not a lesson (placement, goals, Role Map). */
+  export type ActivityEntry = import("./schemas/activities.ts").Activity;
+  /** The Track 0 activities and that track's concept ids in concept-map order. */
+  export type ActivitiesSlice = import("../scripts/lib/content/vite-plugin.ts").ActivitiesSlice;
 
-  /** Lessons chosen at build time (drafts and fixtures never reach the study build). */
-  export const lessons: LessonEntry[];
+  /** A lesson this build includes, in full. `dir` is root-relative with forward slashes. */
+  export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };
+  /**
+   * The eager list entry of an included lesson: every field of the spec, but each step only as its
+   * id, stage and (for an interaction that asks one quiz item) the interaction id and `itemId`, and
+   * each quiz item only as its id, type and `review` flag. The full spec loads through `specs`.
+   */
+  export type LessonSummary = Omit<LessonEntry, "steps" | "quiz"> & {
+    steps: (Pick<LessonStepSpec, "id" | "stage"> & {
+      interaction?: { id: string; props: { itemId: string } };
+    })[];
+    quiz: { id: string; type: LessonSpec["quiz"][number]["type"]; review?: boolean }[];
+  };
+
+  /** Lessons chosen at build time (drafts and fixtures never reach the study build), as summaries. */
+  export const lessons: LessonSummary[];
   /** One lazy MDX loader per included lesson id. An excluded lesson has no loader and no chunk. */
   export const loaders: Record<string, () => Promise<{ default: MDXContent }>>;
+  /** One lazy loader per included lesson id for its full spec (its own small chunk). */
+  export const specs: Record<string, () => Promise<{ default: LessonEntry }>>;
   /** Track titles, numbers and per-part concept counts (never the concept map itself). */
   export const curriculum: Curriculum;
   /** Registry entries cited by included lessons only, keyed by the id as cited (aliases resolved). */
@@ -53,4 +71,38 @@ declare module "virtual:tnk-lessons" {
   export const glossary: Record<string, GlossarySummary>;
   /** Per lesson id and step id: the heading text of that screen (home's recap names it). */
   export const stepHeadings: Record<string, Record<string, string>>;
+  /** The Track 0 activities (07-16, D-36). */
+  export const activities: ActivitiesSlice;
+  /** The app tour lesson when this build includes it, else null: the footer link (07-16, D-14). */
+  export const appTour: { id: string; title: string } | null;
+}
+
+// The Start Here module (07-05): placement questions, PFSA list, concept words and sources. Only the
+// lazy /start routes import it (through src/placement/content.ts), so the shell chunk carries none of it.
+declare module "virtual:tnk-start" {
+  /** A concept a placement item tests, with the track it sits in. */
+  export type StartConcept = import("../scripts/lib/content/start.ts").StartConcept;
+  export type StartPart = import("./schemas/placement.ts").PlacementPart;
+  export type StartPfsa = import("../scripts/lib/content/start.ts").StartPfsa;
+  export type StartSource = import("../scripts/lib/content/curriculum.ts").SourceSummary;
+  export type StartRole = import("../scripts/lib/content/start.ts").StartRole;
+  export type StartRoleLesson = import("../scripts/lib/content/start.ts").RoleLessonRef;
+  export type StartRoleCards = import("./schemas/roleCards.ts").RoleCards;
+
+  /** The four parts with their items, or null when this build leaves placement out. */
+  export const placement: { parts: StartPart[] } | null;
+  /** The PFSA course names (D-26), or null when this build leaves content/pfsa/pfsa.json out (a draft; ADR 0020). */
+  export const pfsa: StartPfsa | null;
+  /** The concepts of the placement items, keyed by id. */
+  export const concepts: Record<string, StartConcept>;
+  /** Per concept: the lesson that teaches it (shipped or the golden reference), else its track title. */
+  export const meetIn: Record<string, string>;
+  /** Registry entries the Start Here chips show, keyed by the id as cited. */
+  export const sources: Record<string, StartSource>;
+  /** The role cards of the Role Map (07-12), or null when this build leaves them out (a draft file). */
+  export const roleCards: StartRoleCards | null;
+  /** The roles of research/roles.json with their full titles and tiers, in file order; empty without cards. */
+  export const roles: StartRole[];
+  /** Per role id: the shipped lessons that build it, in study order. */
+  export const roleLessons: Record<string, StartRoleLesson[]>;
 }

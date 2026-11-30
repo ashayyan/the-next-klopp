@@ -4,7 +4,8 @@
 import { lessonSchema } from "../../../../src/schemas/lesson.ts";
 import { asNode, lineOf } from "../parse.ts";
 import { stepNodes } from "../steps.ts";
-import type { Issue, LessonInput, RuleEntry } from "./index.ts";
+import { lineIn } from "./ids.ts";
+import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
 function escapePointer(segment: PropertyKey): string {
   return String(segment).replaceAll("~", "~0").replaceAll("/", "~1");
@@ -148,10 +149,33 @@ function strayContent(lesson: LessonInput): Issue[] {
   ];
 }
 
+const none = (): Issue[] => [];
+
+/**
+ * At most one lesson is the golden reference (07 D-06): the layers spec walks every lesson marked
+ * `reference: true`, and the fixtures build keeps a reference draft. Lessons are read in folder
+ * order; the first is the reference and each later one is reported at its own `reference` line.
+ * "At least one" is the layers spec's job (a rule requiring one would fail every invalid fixture).
+ */
+function referenceUnique(ctx: RuleContext): Issue[] {
+  const marked = ctx.lessons
+    .filter((l) => l.spec?.reference === true)
+    .sort((a, b) => (a.dir < b.dir ? -1 : a.dir > b.dir ? 1 : 0));
+  const [first, ...rest] = marked;
+  if (!first?.spec) return [];
+  return rest.map((lesson) => ({
+    file: lesson.specPath,
+    line: lineIn(lesson.specText, "reference"),
+    ruleId: "reference-unique",
+    message: `Lesson “${lesson.spec?.id}” is marked reference, but “${first.spec?.id}” already is. Only one golden lesson may be the reference; remove reference from one of them.`,
+  }));
+}
+
 export const structureRules: readonly RuleEntry[] = [
   { id: "mdx-parse", run: mdxParse },
   { id: "schema", run: schema },
   { id: "step-parity", run: stepParity },
   { id: "step-heading", run: stepHeading },
   { id: "stray-content", run: strayContent },
+  { id: "reference-unique", run: none, runOnce: referenceUnique },
 ];

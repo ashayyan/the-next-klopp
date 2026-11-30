@@ -6,10 +6,13 @@
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 import type { z } from "zod";
 import {
+  appReplicaProps,
   arrangeShapeProps,
   converterProbeProps,
   dragPlayerProps,
+  loopStepsProps,
   orderSequenceProps,
+  pitchSizeProps,
   predictThenRevealProps,
   quizChoiceProps,
   scenePlaybackProps,
@@ -93,6 +96,30 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     component: lazyInteraction(() => import("./arrange-shape/ArrangeShape.tsx")),
     fallback: lazyInteraction(() => import("./arrange-shape/ArrangeShapeFallback.tsx")),
     oracle: "tests/oracles/arrange-shape.ts",
+  },
+  {
+    id: "pitch-size",
+    props: pitchSizeProps,
+    component: lazyInteraction(() => import("./pitch-size/PitchSize.tsx")),
+    // The two steppers are always on screen, so the main component is its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/pitch-size.ts",
+  },
+  {
+    id: "app-replica",
+    props: appReplicaProps,
+    component: lazyInteraction(() => import("./app-replica/AppReplica.tsx")),
+    // One live control and a text line per callout: the main component is its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/app-replica.ts",
+  },
+  {
+    id: "loop-steps",
+    props: loopStepsProps,
+    component: lazyInteraction(() => import("./loop-steps/LoopSteps.tsx")),
+    // Every control is a button or the slider, and the stage card is text: its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/loop-steps.ts",
   },
 ];
 

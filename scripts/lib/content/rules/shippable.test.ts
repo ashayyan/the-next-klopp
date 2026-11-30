@@ -8,7 +8,7 @@ import type { LessonSpec, VerificationRecord } from "../../../../src/schemas/les
 import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { loadLesson, loadSharedInputs, loadVerification } from "../context.ts";
 import { formatIssue, type LessonInput, RULES, runRules, type VerificationFile } from "./index.ts";
-import { actorRole, OPUS, sameActor } from "./shippable.ts";
+import { actorRole, copiesPassage, OPUS, sameActor } from "./shippable.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 const shared = loadSharedInputs(ROOT);
@@ -87,6 +87,54 @@ describe("shippable gate", () => {
       "was verified by its own author. Run the verifier sub-agent, then validate again.",
       "has an unsupported claim “do-the-check/fact-1”. Fix the claim, then validate again.",
     ]);
+  });
+});
+
+describe("app-meta exemption from the roles check (07-15, RESEARCH Pitfall 5)", () => {
+  const ROLES_LINE = "has no roles or competencies";
+  const rolesLines = (issues: string[]) => issues.filter((i) => i.includes(ROLES_LINE));
+  const untagged = { roles: [], competencies: [] };
+
+  it("skips the roles check when every concept is app-meta in the concept map", () => {
+    const app = shared.conceptMap.concepts.find((c) => c.id === "how-the-app-works");
+    expect(app?.roles).toEqual([]);
+    expect(app?.competencies).toEqual([]);
+    // The spec changed, so other lines (a stale hash) may appear; the roles line must not.
+    expect(rolesLines(run({ concepts: ["how-the-app-works"], ...untagged }, supported))).toEqual(
+      [],
+    );
+  });
+
+  it("keeps the roles check for a football lesson", () => {
+    expect(rolesLines(run({ ...untagged }, supported))).toHaveLength(1);
+  });
+
+  it("keeps the roles check when one app-meta concept sits next to a football concept", () => {
+    const issues = run(
+      { concepts: ["how-the-app-works", "scoring-a-goal"], ...untagged },
+      supported,
+    );
+    expect(rolesLines(issues)).toHaveLength(1);
+    expect(rolesLines(issues)[0]).toContain(
+      "has no roles or competencies. Add roles and competencies, then validate again.",
+    );
+  });
+
+  it("keeps the roles check for an untagged concept outside Start Here (WR-C-07)", () => {
+    const untaggedFootball = shared.conceptMap.concepts.find(
+      (c) => c.id === "short-sessions-first",
+    );
+    expect(untaggedFootball?.roles).toEqual([]);
+    expect(untaggedFootball?.track).not.toBe("t00-start-here");
+    expect(
+      rolesLines(run({ concepts: ["short-sessions-first"], ...untagged }, supported)),
+    ).toHaveLength(1);
+  });
+
+  it("keeps the roles check for a concept the map does not list", () => {
+    expect(rolesLines(run({ concepts: ["no-such-concept"], ...untagged }, supported))).toHaveLength(
+      1,
+    );
   });
 });
 
@@ -220,5 +268,32 @@ describe("whats-new", () => {
     expect(
       run([base], { file: "content/whats-new.json", text: "{}", data: null } as never),
     ).toEqual([expect.stringContaining("breaks the What’s new schema")]);
+  });
+});
+
+describe("copiesPassage (WR-C-04)", () => {
+  // Test wording of our own, not source text.
+  const passage =
+    "An opening line. The plan is to press the ball carrier within two seconds of every turnover in midfield. A closing line.";
+
+  it("finds a run of 8 passage words inside an excerpt with other words around it", () => {
+    expect(
+      copiesPassage(
+        "Coaches say the plan is to press the ball carrier within two seconds, always.",
+        passage,
+      ),
+    ).toBe(true);
+  });
+
+  it("ignores case and punctuation", () => {
+    expect(copiesPassage("The Plan Is To Press, The Ball Carrier: Within Two!", passage)).toBe(
+      true,
+    );
+  });
+
+  it("does not flag a paraphrase", () => {
+    expect(
+      copiesPassage("Players close down whoever has the ball quickly after losing it.", passage),
+    ).toBe(false);
   });
 });

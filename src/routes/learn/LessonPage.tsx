@@ -1,6 +1,7 @@
 // `/learn/:lessonId`: the lesson frame (src/content/runtime/LessonFrame.tsx) around the lesson's
-// MDX, which loads lazily as its own chunk. The title, rail, breadcrumb and nav come from the eager
-// lesson list. While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
+// MDX, which loads lazily as its own chunk. The lesson's full spec (steps and quiz) is its own small
+// chunk too, read by the route loader before the first render, so the route never carries the other
+// lessons' specs (07-19 gap closure: the lesson route budget). While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
 // unknown lesson id shows the not-found layout below.
 import {
   type LoaderFunctionArgs,
@@ -13,6 +14,7 @@ import {
   type LessonEntry,
   lessons,
   loaders,
+  loadLesson,
   order,
   trackById,
 } from "../../content/lessons.ts";
@@ -86,19 +88,46 @@ function UnknownLesson({ id }: { id: string }) {
  * (06-RESEARCH Pitfall 5). It never rejects: a failed read is "no saved screen" and "focus off".
  */
 export async function loader({ params }: LoaderFunctionArgs): Promise<{
+  lesson: LessonEntry | null;
   saved: LessonProgressRow | null;
   focus: boolean;
   captions: boolean;
   cardsBefore: number;
+  quickCheck: string | null;
 }> {
   const lessonId = params.lessonId ?? "";
-  const [saved, focus, captions, cardsBefore] = await Promise.all([
+  // A lesson this build does not have has no spec loader (the not-found layout); a spec chunk that
+  // fails to load rejects, and the router's error boundary handles it like a failed route chunk.
+  const [lesson, saved, focus, captions, cardsBefore] = await Promise.all([
+    loadLesson(lessonId),
     getSavedLesson(lessonId),
     getSetting("focus"),
     getSetting("captions"),
     countLessonCards(lessonId),
   ]);
-  return { saved, focus, captions, cardsBefore };
+  const quickCheck = saved || !lesson ? null : await quickCheckFor(lessonId);
+  return { lesson: lesson ?? null, saved, focus, captions, cardsBefore, quickCheck };
+}
+
+/**
+ * The lock-in screen to offer "Skip to the quick check" at (D-22), for a lesson with no saved
+ * progress. The placement code loads only when the learner has placement answers or overrides, so
+ * the common lesson visit reads one settings row and nothing more. Never throws.
+ */
+async function quickCheckFor(lessonId: string): Promise<string | null> {
+  const lesson = findLesson(lessonId);
+  if (!lesson) return null;
+  try {
+    const store = await getProgressStore();
+    const value = (await store.settings.get("placement"))?.value as
+      | { latest?: object; overrides?: object }
+      | undefined;
+    const any = (o?: object) => o !== undefined && o !== null && Object.keys(o).length > 0;
+    if (!any(value?.latest) && !any(value?.overrides)) return null;
+    return (await import("../../placement/offer.ts")).quickCheckStepFor(lesson);
+  } catch {
+    return null;
+  }
 }
 
 /** How many review cards a lesson already has, so the complete view can say so (D-27). Never throws. */
@@ -123,7 +152,7 @@ export function shouldRevalidate({
 }
 
 function KnownLesson({ lesson }: { lesson: LessonEntry }) {
-  const { saved, focus, captions, cardsBefore } = useLoaderData() as Awaited<
+  const { saved, focus, captions, cardsBefore, quickCheck } = useLoaderData() as Awaited<
     ReturnType<typeof loader>
   >;
   const { trackTitle, letter } = lessonPlace(lesson);
@@ -138,6 +167,7 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
       focus={focus}
       captions={captions}
       cardsBefore={cardsBefore}
+      quickCheck={quickCheck}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}
       trackTitle={trackTitle}
@@ -148,10 +178,15 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
   );
 }
 
+/** A lesson the eager list has: its full spec came with the route loader. */
+function LoadedLesson({ id }: { id: string }) {
+  const { lesson } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  if (!lesson || lesson.id !== id) return <UnknownLesson id={id} />;
+  return <KnownLesson lesson={lesson} />;
+}
+
 export default function LessonPage() {
   const { lessonId = "" } = useParams();
-  const lesson = findLesson(lessonId);
-
-  if (!lesson) return <UnknownLesson id={lessonId} />;
-  return <KnownLesson lesson={lesson} />;
+  if (!findLesson(lessonId)) return <UnknownLesson id={lessonId} />;
+  return <LoadedLesson id={lessonId} />;
 }

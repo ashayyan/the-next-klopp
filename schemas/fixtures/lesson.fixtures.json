@@ -1,6 +1,30 @@
 {
   "valid": [
     {
+      "name": "reference-lesson",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [],
+        "sources": [],
+        "dataRefs": [],
+        "reference": true
+      }
+    },
+    {
       "name": "fixture-lesson-spec",
       "doc": {
         "id": "fx-a-goal-in-ten-actions",
@@ -103,7 +127,8 @@
               { "id": "whole-over", "label": "The whole ball is over the line" }
             ],
             "answer": "whole-over",
-            "explanation": "The whole ball must cross the goal line between the posts."
+            "explanation": "The whole ball must cross the goal line between the posts.",
+            "review": false
           }
         ],
         "sources": ["src-ifab-laws-of-the-game"],
@@ -252,6 +277,32 @@
     }
   ],
   "invalid": [
+    {
+      "name": "reference-not-boolean",
+      "reason": "reference is a boolean",
+      "expect_path": "/reference",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [],
+        "sources": [],
+        "dataRefs": [],
+        "reference": "yes"
+      }
+    },
     {
       "name": "unknown-top-level-key",
       "reason": "additionalProperties is false: frontmatter-style extras are rejected",
@@ -437,6 +488,41 @@
             ],
             "answer": "a",
             "explanation": "A."
+          }
+        ],
+        "sources": [],
+        "dataRefs": []
+      }
+    },
+    {
+      "name": "quiz-item-review-not-boolean",
+      "reason": "the review flag is a boolean (D-13)",
+      "expect_path": "/quiz/0/review",
+      "doc": {
+        "id": "minimal-draft",
+        "version": 1,
+        "title": "A",
+        "track": "t00-start-here",
+        "chapter": "part-a",
+        "concepts": ["role-map"],
+        "prerequisites": [],
+        "durationMin": 5,
+        "effort": "low",
+        "status": "draft",
+        "author": "author",
+        "roles": [],
+        "competencies": [],
+        "template": "concept",
+        "steps": [{ "id": "hook", "stage": "hook", "dataRefs": [] }],
+        "quiz": [
+          {
+            "id": "stays-here",
+            "type": "choice",
+            "question": "Which one?",
+            "options": [{ "id": "a", "label": "A" }, { "id": "b", "label": "B" }],
+            "answer": "a",
+            "explanation": "A.",
+            "review": "no"
           }
         ],
         "sources": [],

@@ -1,0 +1,710 @@
+{
+  "formatName": "dexie",
+  "formatVersion": 1,
+  "meta": {
+    "format": "tnk-progress",
+    "exportSchemaVersion": 1,
+    "appVersion": "profile",
+    "exportedAt": "2026-11-29T08:00:00.000Z"
+  },
+  "data": {
+    "databaseName": "tnk",
+    "databaseVersion": 1,
+    "tables": [
+      {
+        "name": "settings",
+        "schema": "key",
+        "rowCount": 1
+      },
+      {
+        "name": "lessonProgress",
+        "schema": "lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "cards",
+        "schema": "cardId,dueDay,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "reviewLogs",
+        "schema": "++id,cardId,reviewedAt",
+        "rowCount": 0
+      },
+      {
+        "name": "attempts",
+        "schema": "++id,lessonId,kind,at,*skills",
+        "rowCount": 24
+      },
+      {
+        "name": "studyDays",
+        "schema": "day",
+        "rowCount": 4
+      },
+      {
+        "name": "notes",
+        "schema": "++id,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "feedback",
+        "schema": "++id,createdAt",
+        "rowCount": 0
+      }
+    ],
+    "data": [
+      {
+        "tableName": "settings",
+        "inbound": true,
+        "rows": [
+          {
+            "key": "placement",
+            "value": {
+              "version": 1,
+              "parts": {
+                "the-game": {
+                  "status": "finished",
+                  "attemptNo": 1,
+                  "startedAt": "2026-11-28T09:00:00.000Z",
+                  "finishedAt": "2026-11-28T09:10:00.000Z"
+                },
+                "space-and-phases": {
+                  "status": "finished",
+                  "attemptNo": 1,
+                  "startedAt": "2026-11-29T09:00:00.000Z",
+                  "finishedAt": "2026-11-29T09:10:00.000Z"
+                },
+                "watching-and-analysis": {
+                  "status": "finished",
+                  "attemptNo": 1,
+                  "startedAt": "2026-11-30T09:00:00.000Z",
+                  "finishedAt": "2026-11-30T09:10:00.000Z"
+                },
+                "scouting-and-data": {
+                  "status": "finished",
+                  "attemptNo": 1,
+                  "startedAt": "2026-12-01T09:00:00.000Z",
+                  "finishedAt": "2026-12-01T09:10:00.000Z"
+                }
+              },
+              "latest": {
+                "pl-standard-pitch-size": {
+                  "cell": "S",
+                  "choiceId": "b",
+                  "answeredAt": "2026-11-28T09:00:00.000Z",
+                  "attemptNo": 1
+                },
+                "law1-touchline-range": {
+                  "cell": "S",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-28T09:01:00.000Z",
+                  "attemptNo": 1
+                },
+                "offside-zone-tap": {
+                  "cell": "G",
+                  "answeredAt": "2026-11-28T09:02:00.000Z",
+                  "attemptNo": 1
+                },
+                "offside-level-onside": {
+                  "cell": "M",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-28T09:03:00.000Z",
+                  "attemptNo": 1
+                },
+                "formation-first-number": {
+                  "cell": "W",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-28T09:04:00.000Z",
+                  "attemptNo": 1
+                },
+                "formation-adds-to-ten": {
+                  "cell": "N",
+                  "answeredAt": "2026-11-28T09:05:00.000Z",
+                  "attemptNo": 1
+                },
+                "half-space-where": {
+                  "cell": "S",
+                  "choiceId": "c",
+                  "answeredAt": "2026-11-29T09:00:00.000Z",
+                  "attemptNo": 1
+                },
+                "half-space-tap": {
+                  "cell": "S",
+                  "answeredAt": "2026-11-29T09:01:00.000Z",
+                  "attemptNo": 1
+                },
+                "four-phases-list": {
+                  "cell": "G",
+                  "choiceId": "b",
+                  "answeredAt": "2026-11-29T09:02:00.000Z",
+                  "attemptNo": 1
+                },
+                "four-phases-won-ball": {
+                  "cell": "M",
+                  "choiceId": "b",
+                  "answeredAt": "2026-11-29T09:03:00.000Z",
+                  "attemptNo": 1
+                },
+                "counter-press-aim": {
+                  "cell": "W",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-29T09:04:00.000Z",
+                  "attemptNo": 1
+                },
+                "counter-press-moment": {
+                  "cell": "N",
+                  "answeredAt": "2026-11-29T09:05:00.000Z",
+                  "attemptNo": 1
+                },
+                "watch-one-team": {
+                  "cell": "S",
+                  "choiceId": "b",
+                  "answeredAt": "2026-11-30T09:00:00.000Z",
+                  "attemptNo": 1
+                },
+                "watch-twice-second": {
+                  "cell": "S",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-30T09:01:00.000Z",
+                  "attemptNo": 1
+                },
+                "dossier-contents": {
+                  "cell": "G",
+                  "choiceId": "c",
+                  "answeredAt": "2026-11-30T09:02:00.000Z",
+                  "attemptNo": 1
+                },
+                "dossier-job": {
+                  "cell": "M",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-30T09:03:00.000Z",
+                  "attemptNo": 1
+                },
+                "hot-debrief": {
+                  "cell": "W",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-30T09:04:00.000Z",
+                  "attemptNo": 1
+                },
+                "post-match-work": {
+                  "cell": "N",
+                  "answeredAt": "2026-11-30T09:05:00.000Z",
+                  "attemptNo": 1
+                },
+                "scout-sources": {
+                  "cell": "S",
+                  "choiceId": "b",
+                  "answeredAt": "2026-12-01T09:00:00.000Z",
+                  "attemptNo": 1
+                },
+                "scout-fit-beyond-talent": {
+                  "cell": "S",
+                  "choiceId": "c",
+                  "answeredAt": "2026-12-01T09:01:00.000Z",
+                  "attemptNo": 1
+                },
+                "event-data-records": {
+                  "cell": "G",
+                  "choiceId": "a",
+                  "answeredAt": "2026-12-01T09:02:00.000Z",
+                  "attemptNo": 1
+                },
+                "tracking-data-offball": {
+                  "cell": "M",
+                  "choiceId": "a",
+                  "answeredAt": "2026-12-01T09:03:00.000Z",
+                  "attemptNo": 1
+                },
+                "xg-measures": {
+                  "cell": "W",
+                  "choiceId": "a",
+                  "answeredAt": "2026-12-01T09:04:00.000Z",
+                  "attemptNo": 1
+                },
+                "xg-point-one": {
+                  "cell": "N",
+                  "answeredAt": "2026-12-01T09:05:00.000Z",
+                  "attemptNo": 1
+                }
+              },
+              "overrides": {
+                "pitch-dimensions": "new",
+                "expected-goals": "known"
+              },
+              "pfsa": {
+                "asked": true,
+                "courses": ["level-2-opposition-analysis", "level-2-data-analysis"]
+              }
+            },
+            "$types": {
+              "value.pfsa.courses": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "lessonProgress",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "cards",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "reviewLogs",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "attempts",
+        "inbound": true,
+        "rows": [
+          {
+            "kind": "placement",
+            "itemId": "pl-standard-pitch-size",
+            "chunkId": "the-game",
+            "concept": "pitch-dimensions",
+            "skills": ["pitch-dimensions"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4000,
+            "at": "2026-11-28T09:00:00.000Z",
+            "choiceId": "b",
+            "id": 1,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "law1-touchline-range",
+            "chunkId": "the-game",
+            "concept": "pitch-dimensions",
+            "skills": ["pitch-dimensions"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4100,
+            "at": "2026-11-28T09:01:00.000Z",
+            "choiceId": "a",
+            "id": 2,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "offside-zone-tap",
+            "chunkId": "the-game",
+            "concept": "offside-position",
+            "skills": ["offside-position"],
+            "correct": true,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4200,
+            "at": "2026-11-28T09:02:00.000Z",
+            "id": 3,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "offside-level-onside",
+            "chunkId": "the-game",
+            "concept": "offside-position",
+            "skills": ["offside-position"],
+            "correct": false,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4300,
+            "at": "2026-11-28T09:03:00.000Z",
+            "choiceId": "a",
+            "id": 4,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "formation-first-number",
+            "chunkId": "the-game",
+            "concept": "formation-notation",
+            "skills": ["formation-notation"],
+            "correct": false,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4400,
+            "at": "2026-11-28T09:04:00.000Z",
+            "choiceId": "a",
+            "id": 5,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "formation-adds-to-ten",
+            "chunkId": "the-game",
+            "concept": "formation-notation",
+            "skills": ["formation-notation"],
+            "correct": false,
+            "confidence": null,
+            "notSureYet": true,
+            "ms": 4500,
+            "at": "2026-11-28T09:05:00.000Z",
+            "id": 6,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "half-space-where",
+            "chunkId": "space-and-phases",
+            "concept": "half-spaces",
+            "skills": ["half-spaces"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4000,
+            "at": "2026-11-29T09:00:00.000Z",
+            "choiceId": "c",
+            "id": 7,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "half-space-tap",
+            "chunkId": "space-and-phases",
+            "concept": "half-spaces",
+            "skills": ["half-spaces"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4100,
+            "at": "2026-11-29T09:01:00.000Z",
+            "id": 8,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "four-phases-list",
+            "chunkId": "space-and-phases",
+            "concept": "four-phases-of-play",
+            "skills": ["four-phases-of-play"],
+            "correct": true,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4200,
+            "at": "2026-11-29T09:02:00.000Z",
+            "choiceId": "b",
+            "id": 9,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "four-phases-won-ball",
+            "chunkId": "space-and-phases",
+            "concept": "four-phases-of-play",
+            "skills": ["four-phases-of-play"],
+            "correct": false,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4300,
+            "at": "2026-11-29T09:03:00.000Z",
+            "choiceId": "b",
+            "id": 10,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "counter-press-aim",
+            "chunkId": "space-and-phases",
+            "concept": "pressing-schemes",
+            "skills": ["pressing-schemes"],
+            "correct": false,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4400,
+            "at": "2026-11-29T09:04:00.000Z",
+            "choiceId": "a",
+            "id": 11,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "counter-press-moment",
+            "chunkId": "space-and-phases",
+            "concept": "pressing-schemes",
+            "skills": ["pressing-schemes"],
+            "correct": false,
+            "confidence": null,
+            "notSureYet": true,
+            "ms": 4500,
+            "at": "2026-11-29T09:05:00.000Z",
+            "id": 12,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "watch-one-team",
+            "chunkId": "watching-and-analysis",
+            "concept": "watch-one-phase",
+            "skills": ["watch-one-phase"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4000,
+            "at": "2026-11-30T09:00:00.000Z",
+            "choiceId": "b",
+            "id": 13,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "watch-twice-second",
+            "chunkId": "watching-and-analysis",
+            "concept": "watch-one-phase",
+            "skills": ["watch-one-phase"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4100,
+            "at": "2026-11-30T09:01:00.000Z",
+            "choiceId": "a",
+            "id": 14,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "dossier-contents",
+            "chunkId": "watching-and-analysis",
+            "concept": "opposition-dossier",
+            "skills": ["opposition-dossier"],
+            "correct": true,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4200,
+            "at": "2026-11-30T09:02:00.000Z",
+            "choiceId": "c",
+            "id": 15,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "dossier-job",
+            "chunkId": "watching-and-analysis",
+            "concept": "opposition-dossier",
+            "skills": ["opposition-dossier"],
+            "correct": false,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4300,
+            "at": "2026-11-30T09:03:00.000Z",
+            "choiceId": "a",
+            "id": 16,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "hot-debrief",
+            "chunkId": "watching-and-analysis",
+            "concept": "post-match-analysis",
+            "skills": ["post-match-analysis"],
+            "correct": false,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4400,
+            "at": "2026-11-30T09:04:00.000Z",
+            "choiceId": "a",
+            "id": 17,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "post-match-work",
+            "chunkId": "watching-and-analysis",
+            "concept": "post-match-analysis",
+            "skills": ["post-match-analysis"],
+            "correct": false,
+            "confidence": null,
+            "notSureYet": true,
+            "ms": 4500,
+            "at": "2026-11-30T09:05:00.000Z",
+            "id": 18,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "scout-sources",
+            "chunkId": "scouting-and-data",
+            "concept": "grading-and-scouting-reports",
+            "skills": ["grading-and-scouting-reports"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4000,
+            "at": "2026-12-01T09:00:00.000Z",
+            "choiceId": "b",
+            "id": 19,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "scout-fit-beyond-talent",
+            "chunkId": "scouting-and-data",
+            "concept": "grading-and-scouting-reports",
+            "skills": ["grading-and-scouting-reports"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4100,
+            "at": "2026-12-01T09:01:00.000Z",
+            "choiceId": "c",
+            "id": 20,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "event-data-records",
+            "chunkId": "scouting-and-data",
+            "concept": "event-vs-tracking-data",
+            "skills": ["event-vs-tracking-data"],
+            "correct": true,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4200,
+            "at": "2026-12-01T09:02:00.000Z",
+            "choiceId": "a",
+            "id": 21,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "tracking-data-offball",
+            "chunkId": "scouting-and-data",
+            "concept": "event-vs-tracking-data",
+            "skills": ["event-vs-tracking-data"],
+            "correct": false,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4300,
+            "at": "2026-12-01T09:03:00.000Z",
+            "choiceId": "a",
+            "id": 22,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "xg-measures",
+            "chunkId": "scouting-and-data",
+            "concept": "expected-goals",
+            "skills": ["expected-goals"],
+            "correct": false,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 4400,
+            "at": "2026-12-01T09:04:00.000Z",
+            "choiceId": "a",
+            "id": 23,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "xg-point-one",
+            "chunkId": "scouting-and-data",
+            "concept": "expected-goals",
+            "skills": ["expected-goals"],
+            "correct": false,
+            "confidence": null,
+            "notSureYet": true,
+            "ms": 4500,
+            "at": "2026-12-01T09:05:00.000Z",
+            "id": 24,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "studyDays",
+        "inbound": true,
+        "rows": [
+          {
+            "day": "2026-11-28",
+            "units": 6,
+            "minutes": 5,
+            "lowEnergy": false
+          },
+          {
+            "day": "2026-11-29",
+            "units": 6,
+            "minutes": 5,
+            "lowEnergy": false
+          },
+          {
+            "day": "2026-11-30",
+            "units": 6,
+            "minutes": 5,
+            "lowEnergy": false
+          },
+          {
+            "day": "2026-12-01",
+            "units": 6,
+            "minutes": 5,
+            "lowEnergy": false
+          }
+        ]
+      },
+      {
+        "tableName": "notes",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "feedback",
+        "inbound": true,
+        "rows": []
+      }
+    ]
+  }
+}

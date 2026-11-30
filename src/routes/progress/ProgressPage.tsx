@@ -8,6 +8,7 @@ import { persistBadges } from "../../progress/mastery.ts";
 import { type ProgressView, readProgressView } from "../../progress/progressView.ts";
 import { countStudyDays } from "../../progress/studyDays.ts";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { BlockedPanel, UnavailableLine, useStoreStatus } from "../storageStatus.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
@@ -88,6 +89,7 @@ export default function ProgressPage() {
           <SettingsSection settings={view.settings} />
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

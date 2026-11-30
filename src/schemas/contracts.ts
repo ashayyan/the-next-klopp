@@ -5,8 +5,13 @@
 import { z } from "zod";
 import { progressExportSchema } from "../progress/schema.ts";
 import { sceneSchema } from "../scene/schema.ts";
+import { activitiesSchema } from "./activities.ts";
+import { contentVerificationSchema } from "./contentVerification.ts";
 import { glossarySchema } from "./glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
+import { pfsaSchema } from "./pfsa.ts";
+import { placementSchema } from "./placement.ts";
+import { roleCardsSchema } from "./roleCards.ts";
 
 // Shared helpers, mirroring schemas/common.schema.json $defs.
 // URLs and UTC date-times use the same patterns as the JSON Schema, never the built-in Zod URL check or the
@@ -86,6 +91,8 @@ export const sourceSchema = z
     notes: z.string(),
     status: z.enum(["active", "removed", "unverified"]),
     removed_reason: nonEmpty.optional(),
+    /** Why shipped content must not cite or link this source (for example gambling-promotion); see the source-suitable rule. */
+    unsuitable: kebabId.optional(),
     excerpts: z.array(excerptSchema).optional(),
   })
   .refine((s) => s.status !== "removed" || s.removed_reason !== undefined, {
@@ -166,5 +173,10 @@ export const contractSchemas = {
   verification: verificationSchema,
   "whats-new": whatsNewSchema,
   glossary: glossarySchema,
+  placement: placementSchema,
+  pfsa: pfsaSchema,
+  "role-cards": roleCardsSchema,
+  activities: activitiesSchema,
+  "content-verification": contentVerificationSchema,
   "progress-export": progressExportSchema,
 };

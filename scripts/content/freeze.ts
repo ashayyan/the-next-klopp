@@ -1,14 +1,30 @@
 // Frozen-id lock generator (CONT-06): `npm run content:freeze`.
 //   node scripts/content/freeze.ts [--root <dir>] [--check]
 // Writes content/frozen.lock.json: for every `shipped` lesson under content/tracks, its lesson id,
-// step ids, quiz item ids and data refs (dataset version included). Fixtures (content/_fixtures)
-// are never frozen. `--check` exits 1 when the committed lock differs from a fresh one.
+// step ids, quiz item ids and data refs (dataset version included). When the placement file
+// (content/placement/placement.json), the role cards file (content/roles/role-cards.json) or the
+// PFSA course list (content/pfsa/pfsa.json, ADR 0020) is shipped, its part and item ids, its role
+// card ids or its course ids are frozen too (D-25); a draft file adds nothing, unless the lock already froze it: a shipped file that
+// goes back to draft keeps its ids frozen (docs/decisions/0018). Fixtures (content/_fixtures) are
+// never frozen.
+// `--check` exits 1 when the committed lock differs from a fresh one.
 // Reads lessons with JSON.parse only. Erasable TypeScript only.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type FrozenLock, LOCK_PATH, specLite } from "../check-frozen.ts";
+import {
+  type FrozenLock,
+  LOCK_PATH,
+  PFSA_PATH,
+  PLACEMENT_PATH,
+  parseLock,
+  pfsaLite,
+  placementLite,
+  ROLE_CARDS_PATH,
+  roleCardsLite,
+  specLite,
+} from "../check-frozen.ts";
 import { discoverLessonDirs } from "../lib/content/discover.ts";
 
 const USAGE = "usage: node scripts/content/freeze.ts [--root <dir>] [--check]";
@@ -22,6 +38,31 @@ function trackSpecFiles(root: string): string[] {
   return discoverLessonDirs(root)
     .filter((l) => !l.fixture)
     .map((l) => join(root, ...l.dir.split("/"), "lesson.json"));
+}
+
+/** A content JSON file as parsed data, or `null` when it is absent. Throws when it is not JSON. */
+function readContentJson(root: string, rel: string): unknown {
+  const file = join(root, ...rel.split("/"));
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    throw new Error(`${file} is not valid JSON`);
+  }
+}
+
+/**
+ * The lock committed in the tree, or `null` when it is absent or unreadable. An unreadable lock
+ * keeps no draft ids; check-frozen then reports every frozen id the new lock drops.
+ */
+function currentLock(root: string): FrozenLock | null {
+  const file = join(root, ...LOCK_PATH.split("/"));
+  if (!existsSync(file)) return null;
+  try {
+    return parseLock(readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 /** The lock for the shipped lessons of a content tree. Throws on a spec that is not valid JSON. */
@@ -43,7 +84,22 @@ export function buildLock(root: string): FrozenLock {
     const entry = lessons[id];
     if (entry !== undefined) sorted[id] = entry;
   }
-  return { schemaVersion: 1, lessons: sorted };
+  const lock: FrozenLock = { schemaVersion: 1, lessons: sorted };
+  // Once frozen, always frozen: the ids of a file the current lock holds stay in it while it is a draft.
+  const before = currentLock(root);
+  const placement = placementLite(readContentJson(root, PLACEMENT_PATH));
+  if (placement !== null && (placement.status === "shipped" || before?.placement !== undefined)) {
+    lock.placement = { parts: placement.parts, items: placement.items };
+  }
+  const cards = roleCardsLite(readContentJson(root, ROLE_CARDS_PATH));
+  if (cards !== null && (cards.status === "shipped" || before?.roleCards !== undefined)) {
+    lock.roleCards = cards.ids;
+  }
+  const pfsa = pfsaLite(readContentJson(root, PFSA_PATH));
+  if (pfsa !== null && (pfsa.status === "shipped" || before?.pfsa !== undefined)) {
+    lock.pfsa = pfsa.ids;
+  }
+  return lock;
 }
 
 export function renderLock(lock: FrozenLock): string {

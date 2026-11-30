@@ -1,0 +1,420 @@
+{
+  "valid": [
+    {
+      "name": "placement-record",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          },
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          },
+          {
+            "claimId": "law1-touchline-range",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "excerptId": "law1-touchline-length"
+          }
+        ]
+      }
+    },
+    {
+      "name": "role-card-claim-id",
+      "doc": {
+        "file": "content/roles/role-cards.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "sporting-director/responsibilities/2",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-claims",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": []
+      }
+    },
+    {
+      "name": "read-modes",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "manual-check"
+          },
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "automated-fetch"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not-read-claim",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "read": "not-read",
+            "verdict": "unsupported"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown-file",
+      "reason": "a record names a checked content file",
+      "expect_path": "/file",
+      "doc": {
+        "file": "content/glossary.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing-verifier",
+      "reason": "a record names its verifier",
+      "expect_path": "/verifier",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-hash",
+      "reason": "contentSha256 is 64 hex characters",
+      "expect_path": "/contentSha256",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "xyz",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-claim-id",
+      "reason": "a claim id is kebab ids joined by slashes",
+      "expect_path": "/claims/0/claimId",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "Pitch Size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-verdict",
+      "reason": "a verdict is supported, unsupported or contested",
+      "expect_path": "/claims/0/verdict",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "maybe"
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra-claim-key",
+      "reason": "a claim takes no extra keys",
+      "expect_path": "/claims/0/passage",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "passage": "copied text"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-time",
+      "reason": "verifiedAt is a UTC date-time",
+      "expect_path": "/verifiedAt",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "yesterday",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-excerpt",
+      "reason": "an excerpt is not empty",
+      "expect_path": "/claims/0/excerpt",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not-read-with-fetch-time",
+      "reason": "a claim nobody read has no fetch time",
+      "expect_path": "/claims/0/fetchedAt",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "read": "not-read",
+            "verdict": "unsupported",
+            "fetchedAt": "2026-11-29T10:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not-read-supported",
+      "reason": "a claim nobody read cannot be supported",
+      "expect_path": "/claims/0/verdict",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "read": "not-read",
+            "verdict": "supported"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-read-mode",
+      "reason": "read is automated-fetch, manual-check or not-read",
+      "expect_path": "/claims/0/read",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "by-guess"
+          }
+        ]
+      }
+    },
+    {
+      "name": "read-claim-without-fetch-time",
+      "reason": "a read claim names when its source was fetched",
+      "expect_path": "/claims/0/fetchedAt",
+      "doc": {
+        "file": "content/placement/placement.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "read": "manual-check"
+          }
+        ]
+      }
+    }
+  ]
+}

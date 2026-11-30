@@ -6,12 +6,17 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  contentLite,
   countEntries,
   type FrozenEntry,
   type FrozenLock,
   findFrozenViolations,
   gitShow,
+  parseLock,
+  pfsaLite,
+  placementLite,
   readSpecs,
+  roleCardsLite,
   type SpecLite,
   specLite,
   type Tree,
@@ -392,6 +397,318 @@ describe("readSpecs (WR-10)", () => {
     expect(
       readSpecs(tree({ "content/tracks/a/b/one/lesson.json": spec("one") })).duplicates,
     ).toEqual([]);
+  });
+});
+
+describe("placement and role card ids (D-25)", () => {
+  const frozenPlacement = {
+    parts: ["the-game", "the-pitch"],
+    items: ["i-one", "i-two", "i-three"],
+  };
+  const frozenCards = ["sporting-director", "head-coach"];
+  const base = {
+    ...lock({ one: entry() }),
+    placement: frozenPlacement,
+    roleCards: frozenCards,
+  };
+  const all = specs({ id: "one", entry: entry() });
+  const content = { placement: frozenPlacement, roleCards: frozenCards };
+  const line = (kind: string, id: string) =>
+    `frozen: ${kind} id “${id}” was removed or renamed. Shipped ids only grow; restore it.`;
+
+  it("passes when nothing changed", () => {
+    expect(findFrozenViolations(base, base, all, content)).toEqual([]);
+  });
+
+  it("passes added parts, items and role cards", () => {
+    const grown = {
+      placement: {
+        parts: [...frozenPlacement.parts, "the-ball"],
+        items: [...frozenPlacement.items, "i-four"],
+      },
+      roleCards: [...frozenCards, "analyst"],
+    };
+    const head = { ...lock({ one: entry() }), ...grown };
+    expect(findFrozenViolations(base, head, all, grown)).toEqual([]);
+  });
+
+  it("passes when the base has no placement or role cards yet", () => {
+    expect(findFrozenViolations(lock({ one: entry() }), base, all, content)).toEqual([]);
+  });
+
+  it("fails a removed placement item with one line naming the id", () => {
+    const gone = {
+      ...content,
+      placement: { ...frozenPlacement, items: ["i-one", "i-three"] },
+    };
+    const head = { ...lock({ one: entry() }), ...gone };
+    expect(findFrozenViolations(base, head, all, gone)).toEqual([line("placement item", "i-two")]);
+  });
+
+  it("fails a renamed placement part", () => {
+    const renamed = {
+      ...content,
+      placement: { ...frozenPlacement, parts: ["the-game", "pitches"] },
+    };
+    const head = { ...lock({ one: entry() }), ...renamed };
+    expect(findFrozenViolations(base, head, all, renamed)).toEqual([
+      line("placement part", "the-pitch"),
+    ]);
+  });
+
+  it("fails a removed role card", () => {
+    const gone = { ...content, roleCards: ["sporting-director"] };
+    const head = { ...lock({ one: entry() }), ...gone };
+    expect(findFrozenViolations(base, head, all, gone)).toEqual([line("role card", "head-coach")]);
+  });
+
+  it("fails when the head lock drops the whole placement section", () => {
+    const head = { ...lock({ one: entry() }), roleCards: frozenCards };
+    const found = findFrozenViolations(base, head, all, {
+      placement: null,
+      roleCards: frozenCards,
+    });
+    expect(found).toContain(line("placement item", "i-one"));
+    expect(found).toContain(line("placement part", "the-game"));
+  });
+
+  it("fails an id that is in the lock but no longer in the content file", () => {
+    const trimmed = {
+      ...content,
+      placement: { ...frozenPlacement, items: ["i-one", "i-two"] },
+    };
+    expect(findFrozenViolations(base, base, all, trimmed)).toEqual([
+      line("placement item", "i-three"),
+    ]);
+  });
+
+  it("fails shipped placement or role cards that are not in the lock", () => {
+    const found = findFrozenViolations(null, lock({ one: entry() }), all, content);
+    expect(found).toHaveLength(2);
+    expect(
+      found.some((l) => l.includes("placement") && l.includes("content/frozen.lock.json")),
+    ).toBe(true);
+    expect(
+      found.some((l) => l.includes("role cards") && l.includes("content/frozen.lock.json")),
+    ).toBe(true);
+  });
+
+  it("keeps the ids of a shipped file that goes back to draft frozen (ADR 0018)", () => {
+    const draft = { ...content, placementShipped: false, roleCardsShipped: false };
+    // The lock keeps the ids and the draft file still holds them: nothing to report.
+    expect(findFrozenViolations(base, base, all, draft)).toEqual([]);
+    // A draft may not drop a frozen id either.
+    const trimmed = {
+      ...draft,
+      placement: { ...frozenPlacement, items: ["i-one", "i-two"] },
+    };
+    expect(findFrozenViolations(base, base, all, trimmed)).toEqual([
+      line("placement item", "i-three"),
+    ]);
+    // Dropping the section from the lock while the file is a draft still fails.
+    const head = { ...lock({ one: entry() }), roleCards: frozenCards };
+    expect(findFrozenViolations(base, head, all, draft)).toContain(line("placement item", "i-one"));
+    // A draft that was never frozen needs no lock entry.
+    expect(findFrozenViolations(null, lock({ one: entry() }), all, draft)).toEqual([]);
+  });
+
+  it("does not look at the content files when none are given", () => {
+    expect(findFrozenViolations(base, base, all)).toEqual([]);
+  });
+});
+
+describe("PFSA course ids (ADR 0020)", () => {
+  const courses = ["level-2-talent-identification", "level-2-data-analysis"];
+  const base = { ...lock({ one: entry() }), pfsa: courses };
+  const all = specs({ id: "one", entry: entry() });
+  const content = { placement: null, roleCards: null, pfsa: courses, pfsaShipped: true };
+  const line = (id: string) =>
+    `frozen: PFSA course id “${id}” was removed or renamed. Shipped ids only grow; restore it.`;
+
+  it("passes when nothing changed, and an added course", () => {
+    expect(findFrozenViolations(base, base, all, content)).toEqual([]);
+    const grown = { ...content, pfsa: [...courses, "level-3-advanced-reporting"] };
+    const head = { ...lock({ one: entry() }), pfsa: grown.pfsa };
+    expect(findFrozenViolations(base, head, all, grown)).toEqual([]);
+  });
+
+  it("fails a removed or renamed course id, in the lock or in the file", () => {
+    const head = { ...lock({ one: entry() }), pfsa: [courses[0] as string] };
+    expect(findFrozenViolations(base, head, all, { ...content, pfsa: head.pfsa })).toEqual([
+      line("level-2-data-analysis"),
+    ]);
+    const renamed = { ...content, pfsa: [courses[0] as string, "level-2-data"] };
+    expect(findFrozenViolations(base, base, all, renamed)).toEqual([line("level-2-data-analysis")]);
+  });
+
+  it("fails a shipped list that is not in the lock, and keeps a frozen list frozen as a draft", () => {
+    const found = findFrozenViolations(null, lock({ one: entry() }), all, content);
+    expect(found).toEqual([
+      "check-frozen: the PFSA course list is shipped but its course ids are not in content/frozen.lock.json. Run npm run content:freeze, then commit the lock.",
+    ]);
+    const draft = { ...content, pfsaShipped: false };
+    // A draft that was never frozen needs no lock entry (today's list).
+    expect(findFrozenViolations(null, lock({ one: entry() }), all, draft)).toEqual([]);
+    // A frozen list that goes back to draft may not drop an id, nor drop the section.
+    expect(
+      findFrozenViolations(base, base, all, { ...draft, pfsa: [courses[0] as string] }),
+    ).toEqual([line("level-2-data-analysis")]);
+    expect(findFrozenViolations(base, lock({ one: entry() }), all, draft)).toContain(
+      line("level-2-talent-identification"),
+    );
+  });
+
+  it("reads a lock with a PFSA section, and pfsaLite reads course ids in file order", () => {
+    const parsed = parseLock(JSON.stringify(base));
+    expect(parsed.pfsa).toEqual(courses);
+    expect(pfsaLite({ status: "shipped", courses: [{ id: "a" }, { id: "b" }] })).toEqual({
+      status: "shipped",
+      ids: ["a", "b"],
+    });
+    expect(pfsaLite(null)).toBeNull();
+  });
+});
+
+describe("placementLite, roleCardsLite and contentLite", () => {
+  it("reads part ids and item ids in file order", () => {
+    const lite = placementLite({
+      status: "shipped",
+      parts: [
+        { id: "p1", items: [{ id: "a" }, { id: "b" }] },
+        { id: "p2", items: [{ id: "c" }] },
+      ],
+    });
+    expect(lite).toEqual({ status: "shipped", parts: ["p1", "p2"], items: ["a", "b", "c"] });
+  });
+
+  it("reads role card ids", () => {
+    expect(roleCardsLite({ status: "shipped", roles: [{ id: "x" }, { id: "y" }] })).toEqual({
+      status: "shipped",
+      ids: ["x", "y"],
+    });
+  });
+
+  it("returns null for a value that is not an object", () => {
+    expect(placementLite(null)).toBeNull();
+    expect(roleCardsLite("x")).toBeNull();
+  });
+
+  it("contentLite gives the ids of every file and says which are shipped", () => {
+    const files: Record<string, string> = {
+      "content/placement/placement.json": JSON.stringify({
+        status: "shipped",
+        parts: [{ id: "p1", items: [{ id: "a" }] }],
+      }),
+      "content/roles/role-cards.json": JSON.stringify({ status: "draft", roles: [{ id: "x" }] }),
+      "content/pfsa/pfsa.json": JSON.stringify({ status: "draft", courses: [{ id: "c1" }] }),
+    };
+    const tree: Tree = { read: (p) => files[p] ?? null, lessonSpecPaths: () => [] };
+    expect(contentLite(tree)).toEqual({
+      placement: { parts: ["p1"], items: ["a"] },
+      roleCards: ["x"],
+      placementShipped: true,
+      roleCardsShipped: false,
+      pfsa: ["c1"],
+      pfsaShipped: false,
+    });
+    expect(contentLite({ read: () => null })).toEqual({
+      placement: null,
+      roleCards: null,
+      placementShipped: false,
+      roleCardsShipped: false,
+      pfsa: null,
+      pfsaShipped: false,
+    });
+  });
+});
+
+describe("check-frozen CLI with placement ids", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+
+  function git(cwd: string, args: string[]): void {
+    const r = spawnSync(
+      "git",
+      [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        ...args,
+      ],
+      { cwd, encoding: "utf8" },
+    );
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+  }
+
+  function put(root: string, rel: string, body: unknown): void {
+    const full = join(root, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, `${JSON.stringify(body, null, 2)}\n`);
+  }
+
+  const placement = (items: string[]) => ({
+    status: "shipped",
+    parts: [{ id: "p1", items: items.map((id) => ({ id })) }],
+  });
+  const cards = (ids: string[]) => ({ status: "shipped", roles: ids.map((id) => ({ id })) });
+  const lockFor = (items: string[], ids: string[]) => ({
+    schemaVersion: 1,
+    lessons: {},
+    placement: { parts: ["p1"], items },
+    roleCards: ids,
+  });
+
+  function repo(): string {
+    const root = mkdtempSync(join(tmpdir(), "klopp-frozen-pl-"));
+    dirs.push(root);
+    git(root, ["init", "-q"]);
+    put(root, "content/placement/placement.json", placement(["a", "b"]));
+    put(root, "content/roles/role-cards.json", cards(["x", "y"]));
+    put(root, "content/frozen.lock.json", lockFor(["a", "b"], ["x", "y"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "base"]);
+    return root;
+  }
+
+  function run(cwd: string, args: string[]) {
+    return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+  }
+
+  it("--base passes when an item and a card were added", () => {
+    const root = repo();
+    put(root, "content/placement/placement.json", placement(["a", "b", "c"]));
+    put(root, "content/roles/role-cards.json", cards(["x", "y", "z"]));
+    put(root, "content/frozen.lock.json", lockFor(["a", "b", "c"], ["x", "y", "z"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "grow"]);
+    expect(run(root, ["--base", "HEAD~1"]).status).toBe(0);
+  });
+
+  it("--base fails when a commit drops a placement item from the file and the lock", () => {
+    const root = repo();
+    put(root, "content/placement/placement.json", placement(["a"]));
+    put(root, "content/frozen.lock.json", lockFor(["a"], ["x", "y"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "drop"]);
+    const r = run(root, ["--base", "HEAD~1"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(
+      "frozen: placement item id “b” was removed or renamed. Shipped ids only grow; restore it.",
+    );
+  });
+
+  it("--staged fails on a renamed role card id", () => {
+    const root = repo();
+    put(root, "content/roles/role-cards.json", cards(["x", "y2"]));
+    git(root, ["add", "-A"]);
+    const r = run(root, ["--staged"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("frozen: role card id “y” was removed or renamed.");
   });
 });
 

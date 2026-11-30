@@ -1,0 +1,1 @@
+content/_fixtures/invalid/placement-verified/placement.json:3 placement-verified: Placement is marked shipped but has no verification.json. Run the placement verifier, then validate again.

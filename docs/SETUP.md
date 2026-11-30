@@ -190,7 +190,7 @@ The app is deployed to the learner's Vercel account. Every URL needs a Vercel lo
 | Protection | Vercel Authentication, scope All Deployments (`ssoProtection.deploymentType` = `all`) |
 | Password protection | none |
 | Protection bypass secrets | none (and none may be created) |
-| Build command | `npm run build:vercel` (from `vercel.json`): `vite build`, then the bundle gate `scripts/check-bundle.ts` |
+| Build command | `npm run build:vercel` (from `vercel.json`): `node scripts/validate-content.ts`, `vite build`, then the bundle gate `scripts/check-bundle.ts` |
 | Output | `dist` |
 | Node | `24.x` (project setting) |
 | Environment | `HUSKY=0` for production and preview (a build flag, not a secret) |

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/unknown-component--size-still/lesson.mdx:23 unknown-component: <SizeStill show="nonsense"> is not a size still. Use show="standard", "law1", "international", "ranges", "answer".

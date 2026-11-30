@@ -55,6 +55,10 @@ export interface TextInputProps extends FieldCommon {
   onValueChange?: (value: string) => void;
   placeholder?: string;
   type?: "text" | "email" | "search" | "url";
+  /** Stops typing at this many characters (a counter or a rule says so elsewhere). */
+  maxLength?: number;
+  /** Fires when the input loses focus. */
+  onBlur?: () => void;
 }
 
 /** A single-line text input with label, optional help text and optional error. */
@@ -71,6 +75,8 @@ export function TextInput({
   onValueChange,
   placeholder,
   type = "text",
+  maxLength,
+  onBlur,
 }: TextInputProps) {
   const base = useId();
   const errorId = `${base}-error`;
@@ -91,6 +97,8 @@ export function TextInput({
         value={value}
         defaultValue={defaultValue}
         placeholder={placeholder}
+        maxLength={maxLength}
+        onBlur={onBlur}
         onValueChange={onValueChange ? (next) => onValueChange(next) : undefined}
         aria-describedby={describedBy || undefined}
         data-state={state}
@@ -106,6 +114,8 @@ export interface NumberInputProps extends FieldCommon {
   value?: number | null;
   defaultValue?: number;
   onValueChange?: (value: number | null) => void;
+  /** Fires when the box commits (blur, Enter, a stepper press), after any clamp to min and max. */
+  onValueCommit?: (value: number | null) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -123,6 +133,7 @@ export function NumberInput({
   value,
   defaultValue,
   onValueChange,
+  onValueCommit,
   min,
   max,
   step,
@@ -144,6 +155,7 @@ export function NumberInput({
         value={value}
         defaultValue={defaultValue}
         onValueChange={onValueChange ? (next) => onValueChange(next) : undefined}
+        onValueCommitted={onValueCommit ? (next) => onValueCommit(next) : undefined}
         min={min}
         max={max}
         step={step}

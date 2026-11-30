@@ -20,7 +20,20 @@ export const LOOP_STAGES = [
   "connect",
 ] as const;
 
+/** The four Start Here parts in order (D-16); a test (07-05) keeps this equal to PART_IDS in src/schemas/placement.ts. */
+export const PLACEMENT_PART_IDS = [
+  "the-game",
+  "space-and-phases",
+  "watching-and-analysis",
+  "scouting-and-data",
+] as const;
+
 const id = z.string().min(1).max(120);
+/** A kebab-case id (concept, item, course or role); map keys use it so a forged key cannot be free text (T-07-09). */
+const kebab = z
+  .string()
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 /** `<lessonId>/<itemId>`: two ids of up to 80 characters each can reach 161, so it has its own bound (WR-A02). */
 const cardId = z.string().min(3).max(240);
 const instant = z.iso.datetime();
@@ -39,12 +52,75 @@ export const queueValueSchema = z.strictObject({
   answered: z.array(cardId).max(30),
 });
 const lastUnitValue = z.strictObject({
-  kind: z.enum(["lesson-screen", "review", "short-session"]),
+  kind: z.enum(["lesson-screen", "review", "short-session", "placement"]),
   day,
   lessonId: id.optional(),
   stepId: id.optional(),
   count: z.number().int().min(0).optional(),
 });
+/** At most this many entries in a placement map: 24 items and 12 concepts fit with room (T-07-09). */
+export const MAX_PLACEMENT_ENTRIES = 64;
+
+const placementPart = z.strictObject({
+  status: z.enum(["not-started", "in-progress", "finished"]),
+  attemptNo: z.number().int().min(1),
+  startedAt: instant.optional(),
+  finishedAt: instant.optional(),
+});
+/** The latest answer of one item: S sure, G guess, M mistake-looking, W wrong, N not sure yet (D-20). Cells only, never a derived concept state. */
+const placementCell = z.strictObject({
+  cell: z.enum(["S", "G", "M", "W", "N"]),
+  choiceId: id.optional(),
+  answeredAt: instant,
+  attemptNo: z.number().int().min(1),
+});
+const placementPfsa = z.strictObject({
+  asked: z.literal(true),
+  courses: z.array(kebab).max(12),
+  none: z.literal(true).optional(),
+  unsure: z.literal(true).optional(),
+  skipped: z.literal(true).optional(),
+});
+const cappedRecord = <V extends z.ZodType>(value: V) =>
+  z.record(kebab, value).refine((record) => Object.keys(record).length <= MAX_PLACEMENT_ENTRIES, {
+    message: `at most ${MAX_PLACEMENT_ENTRIES} entries`,
+  });
+
+/** The `placement` settings value (version 1, D-23, D-24): part status, latest cell per item and concept overrides. The PFSA answer lives here only (D-26). */
+export const placementValueSchema = z.strictObject({
+  version: z.literal(1),
+  parts: z.partialRecord(z.enum(PLACEMENT_PART_IDS), placementPart),
+  latest: cappedRecord(placementCell),
+  overrides: cappedRecord(z.enum(["known", "new"])),
+  pfsa: placementPfsa.optional(),
+});
+
+/** What the learner may pick to do at their planned time (closed list, D-29). */
+export const GOAL_PLAN_ACTIONS = ["open-short-session", "do-reviews", "start-next-lesson"] as const;
+
+/**
+ * The `goals` settings value (version 1, D-28, D-29): two roles, a short why and one if-then plan.
+ * It holds no date, deadline, countdown or target that could be missed. Equal roles are refused here;
+ * JSON Schema cannot compare two properties, so that one rule exists in Zod only.
+ */
+export const goalsValueSchema = z
+  .strictObject({
+    version: z.literal(1),
+    primaryRole: kebab.optional(),
+    secondRole: kebab.optional(),
+    why: z.string().max(280).optional(),
+    plan: z
+      .strictObject({
+        when: z.string().max(60),
+        action: z.enum(GOAL_PLAN_ACTIONS).optional(),
+      })
+      .optional(),
+  })
+  .refine((goals) => goals.primaryRole === undefined || goals.primaryRole !== goals.secondRole, {
+    path: ["secondRole"],
+    message: "the second role differs from the first",
+  });
+
 const badgeValue = z.strictObject({ earnedAt: instant, lessonIds: z.array(id).max(200) });
 
 export const settingRowSchema = z.union([
@@ -55,6 +131,8 @@ export const settingRowSchema = z.union([
   z.strictObject({ key: z.literal("persist"), value: z.enum(["granted", "refused"]) }),
   z.strictObject({ key: z.literal("queue"), value: queueValueSchema }),
   z.strictObject({ key: z.literal("lastUnit"), value: lastUnitValue }),
+  z.strictObject({ key: z.literal("placement"), value: placementValueSchema }),
+  z.strictObject({ key: z.literal("goals"), value: goalsValueSchema }),
   z.strictObject({ key: z.string().regex(/^badge:[a-z0-9]+(?:-[a-z0-9]+)*$/), value: badgeValue }),
 ]);
 
@@ -173,6 +251,16 @@ export const attemptRowSchema = z.discriminatedUnion("kind", [
       .optional(),
     errorsM: z.array(z.number().min(0)).max(11).optional(),
   }),
+  // A Start Here answer (D-24): no lesson, so no lessonId. `skills` holds the concept.
+  z.strictObject({
+    ...attemptShared,
+    kind: z.literal("placement"),
+    itemId: id,
+    chunkId: z.enum(PLACEMENT_PART_IDS),
+    concept: kebab,
+    confidence: z.enum(["sure", "guess"]).nullable(),
+    notSureYet: z.boolean(),
+  }),
   z.strictObject({
     ...attemptShared,
     kind: z.literal("watch-gym"),
@@ -230,6 +318,8 @@ export const ROW_SCHEMAS = {
 
 export type SettingRow = z.infer<typeof settingRowSchema>;
 export type QueueValue = z.infer<typeof queueValueSchema>;
+export type PlacementValue = z.infer<typeof placementValueSchema>;
+export type GoalsValue = z.infer<typeof goalsValueSchema>;
 export type LessonProgressRow = z.infer<typeof lessonProgressRowSchema>;
 export type CardRow = z.infer<typeof cardRowSchema>;
 export type ReviewLogRow = z.infer<typeof reviewLogRowSchema>;

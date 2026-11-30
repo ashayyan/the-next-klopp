@@ -1,19 +1,20 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 7
-current_phase_name: Golden Lesson & Track 0
+current_phase: 8
+current_phase_name: Track 1 & Watch Gym Level 1
+current_plan: Not started
 status: planning
-stopped_at: Phase 6 complete, ready to plan Phase 7
-last_updated: "2026-11-29T16:29:24.692Z"
-last_activity: 2026-11-29
-last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: af4f55449d0f4d28f0db0a2fd9ae4922d4a13ffe
+stopped_at: Phase 7 complete, ready to plan Phase 8
+last_updated: "2026-11-30T08:51:48.019Z"
+last_activity: 2026-11-30
+last_activity_desc: Phase 7 complete, transitioned to Phase 8
+state_head: 9847b846dc8f4ca2ab0a96f87e901cff96e1ac84
 progress:
   total_phases: 8
-  completed_phases: 6
-  total_plans: 95
-  completed_plans: 95
-  percent: 75
+  completed_phases: 7
+  total_plans: 116
+  completed_plans: 116
+  percent: 88
 ---
 
 # Project State
@@ -27,17 +28,18 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 7 — Golden Lesson & Track 0
-Plan: Not started
+Phase: 8 — Track 1 & Watch Gym Level 1
+Current Plan: Not started
+Total Plans in Phase: 21
 Status: Ready to plan
-Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
+Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
 
-Progress: [████████░░] 75%
+Progress: [█████████░] 88%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 95
+- Total plans completed: 116
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -51,6 +53,7 @@ Progress: [████████░░] 75%
 | 4 | 17 | - | - |
 | 5 | 20 | - | - |
 | 6 | 17 | - | - |
+| 7 | 21 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: -
@@ -146,6 +149,27 @@ Progress: [████████░░] 75%
 | Phase 06 P15 | 35min | 3 tasks | 22 files |
 | Phase 06 P16 | 40min | 3 tasks | 17 files |
 | Phase 6 P17 | 3h 15min | 3 tasks | 18 files |
+| Phase 7 P01 | 28min | 3 tasks | 28 files |
+| Phase 7 P02 | 25 min | 3 tasks | 32 files |
+| Phase 7 P03 | 14 min | 2 tasks | 9 files |
+| Phase 07 P04 | 26min | 3 tasks | 30 files |
+| Phase 7 P05 | 70min | 3 tasks | 33 files |
+| Phase 07 P06 | 40min | 2 tasks | 24 files |
+| Phase 7 P07 | 70min | 3 tasks | 15 files |
+| Phase 07 P08 | 25 min | 3 tasks | 23 files |
+| Phase 07 P09 | 25 min | 2 tasks | 5 files |
+| Phase 07 P10 | 25 min | 2 tasks | 3 files |
+| Phase 07 P11 | 15 min | 2 tasks | 2 files |
+| Phase 07 P12 | 2h | 3 tasks | 20 files |
+| Phase 7 P13 | 60min | 2 tasks | 17 files |
+| Phase 7 P14 | 100min | 3 tasks | 20 files |
+| Phase 7 P15 | 75min | 3 tasks | 36 files |
+| Phase 7 P16 | 2h | 2 tasks | 60 files |
+| Phase 7 P17 | 1.5h | 3 tasks | 16 files |
+| Phase 07 P18 | 1.5h | 2 tasks | 19 files |
+| Phase 07 P19 | 25min | 2 tasks | 3 files |
+| Phase 07 P20 | 3h | 3 tasks | 35 files |
+| Phase 07 P21 | 3h | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -311,6 +335,44 @@ Recent decisions affecting current work:
 - [Phase 6]: 06-17: row progress shows counts only for a started lesson with review cards; the visible words are aria-hidden and the compact ring's Meter name carries them
 - [Phase 6]: 06-17: copy lint scans string, template and JSX text of shell, ui, progress, runtime and interactions source (not dev routes, tests or no-streak.ts)
 - [Phase 6]: 06-17: review:screens --click is repeatable, applies to each --states capture, and the tool ignores controls under an open popover and fixed elements off screen
+- [Phase 7]: 07-01: lesson headings carry no digits (bare-number rule reads headings); at most one source chip per step in the text column, other chips in the visual region, because the first chip's popover covers one-digit chips below it
+- [Phase 7]: 07-01: reference-unique caps the golden lesson at one; the layers spec requires at least one
+- [Phase 7]: 07-02: placement exact counts are validator rules, not schema bounds; content hash ignores status; verify-content requires an Opus verifier
+- [Phase 7]: 07-02: half-space tap zone is y 13.84 to 24.84 m (overlap of the two lane conventions); half-space and rugby/job-ad sources flagged for the 07-09 verifier
+- [Phase 7]: 07-03: goals rule primaryRole differs from secondRole is Zod-only (JSON Schema cannot compare two properties); placement attempt requires itemId; parts is a partial record over the four part ids
+- [Phase 07]: 07-04: arrow keys on the pitch-size corner follow the screen; useDraggableEntity gained an optional constrain so the Law 1 polygon applies before the nudge tracker records a position (ADR 0016)
+- [Phase 7]: 07-05: placement questions live in a second virtual module, virtual:tnk-start, read only by lazy /start chunks; draft placement.json stays out of study and Vercel builds until it ships
+- [Phase 7]: 07-05: the starting-point map is read-only here and derived on every read from the latest cell per item plus overrides; popover, overrides and PFSA card are 07-06
+- [Phase 07]: 07-06: role-card reporting lines are 2 stated, 7 typical (dashed), 6 notStated; claim ids use reports-to (kebab); sporting-director points at the board
+- [Phase 7]: 07-07: golden see screens use SizeStill, not the pitch-size interaction, because a Rule card plus an interaction on one screen fails the walker axe pass (chip popover re-opens on focus and covers the Rule link); the reveal restates the Law 1 ranges in a Fact
+- [Phase 7]: 07-07: ConnectRow is a block flow component linking only to shipped included lessons, else Coming next (badge is data-claim-meta); unknown concept ids are an unknown-ids problem
+- [Phase 07]: 07-08: PFSA card lists all eight placement.json courses; override error line is not danger-coloured (D-21); Known/Shaky/New marks use data-seq-4 with a palette gate row
+- [Phase 07]: 07-09: Opus verifier re-fetched every cited page and judged each placement claim itself; 25 of 25 supported, placement shipped
+- [Phase 07]: 07-09: half-space tap answer line says half-spaces have no fixed lines and names the lesson's edges from Law 1
+- [Phase 07]: 07-09: PFSA terms forbid robots and copying (automated_access and derivative no); future re-checks by hand in a browser
+- [Phase 07]: 07-10: head of analysis and head of data science reporting lines are not stated; no fetched page shows either under the sporting director
+- [Phase 07]: 07-10: no shipped role-card line cites jobsinfootball (HTTP 403) or UEFA (connection reset); logged for a manual browser check
+- [Phase 07]: 07-10: stated flags are false where the cited ad is for a different post (lead data scientist, academy medical head); recruitment analyst sits in the data-roles column
+- [Phase 07]: 07-11: pitch-dimensions stays draft; 9/9 MDX claims supported (record by gsd-verifier/07-11, Opus) but the do-real-goal Build-up phase text says City pass to draw the press out, an intent no source or scene field states
+- [Phase 7]: 07-11 re-run: pitch-dimensions is shippable; a fresh Opus verifier judged all 9 claims supported and the edited Build-up text matches the scene events
+- [Phase 07]: 07-12: Role Map stacks roles that share a column and row so no line crosses a role (CEO above Sporting Director; the SD board line takes the gap beside the column); lines enter a role 20 px from its left edge, clear of the Your target badge.
+- [Phase 07]: 07-12: roleLessons come from included lessons with status shipped and not fixtures, computed in the build; no lesson is shipped yet, so every card says lessons are coming.
+- [Phase 7]: 07-13: pitch-dimensions shipped 2026-11-30; only status and shippedAt changed (outside the content hash), so the 07-11 Opus record stays valid; study build passes the bundle leak gate
+- [Phase 7]: 07-13: walker fixtures fixed by profile: all-done, low-lesson and no-session finish the golden lesson; review ends and fresh/mid-lesson home expect the shipped golden lesson
+- [Phase 7]: 07-13: ADR 0015 records pitch-dimensions as the reference template and the placement evidence limits; docs/lesson-playbook.md is the checklist every later lesson plan cites
+- [Phase 7]: 07-14: goals page reads goals and PFSA in an effect (fields disabled until read); a study plan is stored once its action is chosen
+- [Phase 7]: 07-15: practice bar is an own strip with the real ConfusionButton, not ShellBar (a second [data-shell-bar] breaks walker locators); ConfusionButton gets additive helperText and onOpenChange
+- [Phase 7]: 07-15: shippable roles check is skipped only when every lesson concept is app-meta (empty roles and competencies) in the concept map
+- [Phase 7]: 07-16: the footer's tour link reads its id and title from build data (appTour), and the Track 0 concept order lists only concepts in use, so a build without the tour lesson carries neither its id nor its title (content-leak gate)
+- [Phase 7]: 07-16: footer guard core lives in src/ui/shell/footerGuard.ts (FOOTER_EXEMPT holds only route-error.tsx); the Track 0 page replaces the Parts list with lessons and activities in concept-map order
+- [Phase 7]: 07-17: loop-steps driver is a reducer over pure model transitions; the diagram's accessible name avoids the draft lesson title so the content-leak gate holds; Play is disabled at Connect it (never wraps)
+- [Phase 07]: 07-18: placement offer ends when a part is opened or another Track 0 lesson is finished (track rule, not the draft loop id, to keep the shell leak-free); home reads the placement row by hand
+- [Phase 07]: 07-19: the-lesson-loop held at draft; Cepeda 2006 Fact unsupported (fetched abstract does not state spaced beats massed)
+- [Phase 07]: 07-19: how-the-app-works held at draft; app statements all held but walker failed (replica dialog keyboard contrast, lesson route 300.1 KB of 300, track-zero spec); budget not raised
+- [Phase 7]: 07-19 re-run: fresh verifier supported all three the-lesson-loop Facts; how-the-app-works ships; the-lesson-loop stays draft (loop-steps Play is a second primary button; lesson routes 300.0-300.2 KB of 300 with it in the build); budget not raised
+- [Phase 07]: 07-20: all-done, low-lesson and no-session profiles hold both Track 0 lessons finished (the shipped low-effort tour is the next lesson of any profile that has not finished it); home and review specs expect the tour by profile, no assertion removed
+- [Phase 07]: 07-20: frozen lock gains optional placement (parts, items) and roleCards sections for shipped files; guard:frozen fails a removed or renamed id
+- [Phase 07]: 07-21: loop-steps Play is the quiet button so Continue is the one accent button; card-grid warnings on option lists carried to a follow-up (review rule unchanged)
 
 ### Pending Todos
 
@@ -324,6 +386,7 @@ Recent decisions affecting current work:
 - [Later]: Local big-5 and Wyscout data paths not given; ask at the data-pipeline checkpoint before Track 15/18 work
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
 - fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
+- Track 0 not shippable: Cepeda Fact + q-why-spacing need re-cite/reword; replica confusion dialog keyboard contrast; per-lesson spec split for 300 KB route budget; track-zero spec post-ship branch (see deferred-items 07-19)
 
 ## Deferred Verification
 
@@ -341,6 +404,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T15:18:50.753Z
-Stopped at: Phase 6 complete, ready to plan Phase 7
+Last session: 2026-11-30T03:48:40.833Z
+Stopped at: Phase 7 complete, ready to plan Phase 8
 Resume file: None

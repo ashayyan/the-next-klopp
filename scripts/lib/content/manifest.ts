@@ -44,6 +44,8 @@ export interface ManifestLesson {
   track: string;
   chapter: string;
   durationMin: number;
+  /** Only on the golden lesson (`reference: true`); other lessons omit the key. */
+  reference?: true;
   steps: ManifestStep[];
   quiz: ManifestQuiz[];
 }
@@ -70,6 +72,7 @@ export function buildManifest(ctx: RuleContext): LessonManifest {
       track: spec.track,
       chapter: spec.chapter,
       durationMin: spec.durationMin,
+      ...(spec.reference === true ? { reference: true as const } : {}),
       steps: spec.steps.map((step) => {
         const screen = step.screen ?? step.id;
         const info = lesson.steps.find((s) => s.id === screen);

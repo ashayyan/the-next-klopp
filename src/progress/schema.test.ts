@@ -7,9 +7,12 @@ import {
   attemptRowSchema,
   cardRowSchema,
   feedbackRowSchema,
+  goalsValueSchema,
   LOOP_STAGES,
   lessonProgressRowSchema,
   noteRowSchema,
+  PLACEMENT_PART_IDS,
+  placementValueSchema,
   ROW_SCHEMAS,
   reviewLogRowSchema,
   settingRowSchema,
@@ -249,5 +252,157 @@ describe("other tables", () => {
       false,
     );
     expect(feedbackRowSchema.safeParse({ ...valid.feedback, theme: "sepia" }).success).toBe(false);
+  });
+});
+
+// ---- Phase 7: placement attempts and the placement and goals settings rows (D-24, D-29) ------------
+
+const placementAttempt = {
+  kind: "placement",
+  itemId: "pitch-dimensions-1",
+  chunkId: "the-game",
+  concept: "pitch-dimensions",
+  skills: ["pitch-dimensions"],
+  correct: true,
+  confidence: "sure",
+  notSureYet: false,
+  ms: 5200,
+  at: AT,
+} as const;
+
+const cellOf = (cell: string) => ({ cell, answeredAt: AT, attemptNo: 1 });
+const placementValue = {
+  version: 1,
+  parts: {
+    "the-game": { status: "finished", attemptNo: 1, startedAt: AT, finishedAt: AT },
+    "space-and-phases": { status: "in-progress", attemptNo: 1, startedAt: AT },
+  },
+  latest: { "pitch-dimensions-1": { ...cellOf("S"), choiceId: "b" }, "offside-1": cellOf("N") },
+  overrides: { "half-spaces": "new", "pitch-dimensions": "known" },
+  pfsa: { asked: true, courses: ["intro-to-football-analytics"], unsure: true },
+};
+const goalsValue = {
+  version: 1,
+  primaryRole: "sporting-director",
+  secondRole: "head-of-recruitment",
+  why: "I want to build a squad with a plan.",
+  plan: { when: "after dinner", action: "open-short-session" },
+};
+const kebabEntries = (n: number) =>
+  Object.fromEntries(Array.from({ length: n }, (_, i) => [`item-${i}`, cellOf("G")]));
+
+describe("placement attempts", () => {
+  it("lists the four parts in order", () => {
+    expect([...PLACEMENT_PART_IDS]).toEqual([
+      "the-game",
+      "space-and-phases",
+      "watching-and-analysis",
+      "scouting-and-data",
+    ]);
+  });
+
+  it("fits a placement answer with no lesson, with and without a confidence tap", () => {
+    expect(attemptRowSchema.safeParse(placementAttempt).success).toBe(true);
+    const unsure = { ...placementAttempt, confidence: null, notSureYet: true, correct: false };
+    expect(attemptRowSchema.safeParse(unsure).success).toBe(true);
+    expect(attemptRowSchema.safeParse({ ...placementAttempt, choiceId: "b" }).success).toBe(true);
+  });
+
+  it("refuses an unknown part, a lessonId, an unknown confidence, a missing item id and a bad concept", () => {
+    for (const bad of [
+      { ...placementAttempt, chunkId: "coaching" },
+      { ...placementAttempt, lessonId: "fx-pitch-tools" },
+      { ...placementAttempt, confidence: "maybe" },
+      { ...placementAttempt, itemId: undefined },
+      { ...placementAttempt, concept: "Not Kebab" },
+    ]) {
+      expect(attemptRowSchema.safeParse(bad).success).toBe(false);
+    }
+  });
+});
+
+describe("placement settings row", () => {
+  const row = (value: unknown) => settingRowSchema.safeParse({ key: "placement", value });
+
+  it("accepts version 1 with parts, cells, overrides and the PFSA answer", () => {
+    expect(row(placementValue).success).toBe(true);
+    expect(row({ version: 1, parts: {}, latest: {}, overrides: {} }).success).toBe(true);
+    expect(placementValueSchema.safeParse(placementValue).success).toBe(true);
+  });
+
+  it("refuses an unknown part, a bad status, an attemptNo below 1 and a cell outside S G M W N", () => {
+    const part = (id: string, status: string, attemptNo: number) => ({
+      ...placementValue,
+      parts: { [id]: { status, attemptNo } },
+    });
+    expect(row(part("coaching", "finished", 1)).success).toBe(false);
+    expect(row(part("the-game", "done", 1)).success).toBe(false);
+    expect(row(part("the-game", "finished", 0)).success).toBe(false);
+    expect(row({ ...placementValue, latest: { "offside-1": cellOf("X") } }).success).toBe(false);
+    expect(row({ ...placementValue, overrides: { "half-spaces": "maybe" } }).success).toBe(false);
+  });
+
+  it("caps each map at 64 entries and keys it by a kebab id", () => {
+    expect(row({ ...placementValue, latest: kebabEntries(64) }).success).toBe(true);
+    expect(row({ ...placementValue, latest: kebabEntries(65) }).success).toBe(false);
+    expect(row({ ...placementValue, latest: { "Not Kebab": cellOf("G") } }).success).toBe(false);
+    expect(row({ ...placementValue, overrides: { UPPER: "known" } }).success).toBe(false);
+  });
+
+  it("holds the PFSA answer once: at most 12 kebab courses, asked true", () => {
+    const pfsa = (extra: object) =>
+      row({ ...placementValue, pfsa: { asked: true, courses: [], ...extra } });
+    const courses = (n: number) => Array.from({ length: n }, (_, i) => `course-${i}`);
+    expect(pfsa({ none: true }).success).toBe(true);
+    expect(pfsa({ courses: courses(12) }).success).toBe(true);
+    expect(pfsa({ courses: courses(13) }).success).toBe(false);
+    expect(pfsa({ courses: ["Not Kebab"] }).success).toBe(false);
+    expect(pfsa({ asked: false }).success).toBe(false);
+  });
+
+  it("stores no derived concept state and refuses another version", () => {
+    expect(row({ ...placementValue, states: { "pitch-dimensions": "known" } }).success).toBe(false);
+    expect(row({ ...placementValue, version: 2 }).success).toBe(false);
+  });
+});
+
+describe("goals settings row", () => {
+  const row = (value: unknown) => settingRowSchema.safeParse({ key: "goals", value });
+  const plan = (when: string, action: string) => ({ ...goalsValue, plan: { when, action } });
+
+  it("accepts a full value and the empty value", () => {
+    expect(row(goalsValue).success).toBe(true);
+    expect(row({ version: 1 }).success).toBe(true);
+    expect(goalsValueSchema.safeParse(goalsValue).success).toBe(true);
+  });
+
+  it("refuses equal roles, a why of 281 characters and a when of 61 characters", () => {
+    expect(row({ ...goalsValue, secondRole: goalsValue.primaryRole }).success).toBe(false);
+    expect(row({ ...goalsValue, why: "x".repeat(280) }).success).toBe(true);
+    expect(row({ ...goalsValue, why: "x".repeat(281) }).success).toBe(false);
+    expect(row(plan("x".repeat(60), "do-reviews")).success).toBe(true);
+    expect(row(plan("x".repeat(61), "do-reviews")).success).toBe(false);
+  });
+
+  it("takes only the three plan actions", () => {
+    for (const action of ["open-short-session", "do-reviews", "start-next-lesson"]) {
+      expect(row(plan("evening", action)).success, action).toBe(true);
+    }
+    expect(row(plan("evening", "read")).success).toBe(false);
+  });
+
+  it("holds no date, deadline, countdown, target or count (D-29)", () => {
+    for (const key of ["deadline", "date", "countdown", "weeklyTarget", "targetDays", "count"]) {
+      expect(row({ ...goalsValue, [key]: 3 }).success, key).toBe(false);
+    }
+    const numbers = Object.entries(goalsValue).filter(([, v]) => typeof v === "number");
+    expect(numbers).toEqual([["version", 1]]);
+  });
+});
+
+describe("lastUnit", () => {
+  it("accepts a placement unit", () => {
+    const value = { kind: "placement", day: "2026-12-01" };
+    expect(settingRowSchema.safeParse({ key: "lastUnit", value }).success).toBe(true);
   });
 });

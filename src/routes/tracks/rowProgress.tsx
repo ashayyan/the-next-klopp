@@ -3,7 +3,7 @@
 // "In progress" after "About {n} min", and for a lesson with review cards the words "{s} of {c} cards
 // secure" with the compact ring at the row end. A lesson that was not started adds nothing.
 import type { ReactNode } from "react";
-import { lockInQuestions } from "../../content/lockIn.ts";
+import { reviewQuestions } from "../../content/lockIn.ts";
 import { type ListProgress, lessonRowProgress } from "../../progress/listProgress.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { ProgressRing } from "../../ui/lesson/ProgressRing.tsx";
@@ -11,8 +11,8 @@ import { ProgressRing } from "../../ui/lesson/ProgressRing.tsx";
 /** The fields of a lesson entry a row reads. */
 export interface RowLesson {
   id: string;
-  steps: Parameters<typeof lockInQuestions>[0]["steps"];
-  quiz: Parameters<typeof lockInQuestions>[0]["quiz"];
+  steps: Parameters<typeof reviewQuestions>[0]["steps"];
+  quiz: Parameters<typeof reviewQuestions>[0]["quiz"];
 }
 
 /** The words beside the ring, and the ring's name. */
@@ -25,7 +25,7 @@ export function lessonRowExtras(
   lesson: RowLesson,
   progress: ListProgress,
 ): { badges: ReactNode; trailing: ReactNode } {
-  const row = lessonRowProgress({ id: lesson.id, lockIn: lockInQuestions(lesson) }, progress);
+  const row = lessonRowProgress({ id: lesson.id, lockIn: reviewQuestions(lesson) }, progress);
   if (row.status === "none") return { badges: null, trailing: null };
   const badge =
     row.status === "finished" ? (

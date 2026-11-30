@@ -2,6 +2,7 @@
 // Export and import (PROG-01, D-04, T-06-09, T-06-10): a round trip keeps every table, and a broken
 // or hostile file is refused with a named reason before anything is written.
 import "./filereader-shim.ts";
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { TABLE_NAMES } from "./db.ts";
 import {
@@ -218,6 +219,93 @@ describe("export then import", () => {
     expect(Object.keys(file)).toEqual(["formatName", "formatVersion", "meta", "data"]);
     expect(file.data.databaseName).toBe("tnk");
     expect(file.data.tables.map((t) => t.name)).toEqual(TABLE_NAMES);
+  });
+});
+
+describe("placement and goals rows (D-24, D-29)", () => {
+  const placementAttempt = {
+    kind: "placement" as const,
+    itemId: "pitch-dimensions-1",
+    chunkId: "the-game" as const,
+    concept: "pitch-dimensions",
+    skills: ["pitch-dimensions"],
+    correct: true,
+    confidence: "sure" as const,
+    notSureYet: false,
+    ms: 5200,
+    choiceId: "b",
+    at: AT,
+  };
+  const placementRow = {
+    key: "placement" as const,
+    value: {
+      version: 1 as const,
+      parts: {
+        "the-game": { status: "finished" as const, attemptNo: 1, startedAt: AT, finishedAt: AT },
+      },
+      latest: {
+        "pitch-dimensions-1": { cell: "S" as const, choiceId: "b", answeredAt: AT, attemptNo: 1 },
+      },
+      overrides: { "half-spaces": "new" as const },
+      pfsa: { asked: true as const, courses: ["intro-to-football-analytics"] },
+    },
+  };
+  const goalsRow = {
+    key: "goals" as const,
+    value: {
+      version: 1 as const,
+      primaryRole: "sporting-director",
+      secondRole: "head-of-recruitment",
+      why: "I want to build a squad with a plan.",
+      plan: { when: "after dinner", action: "open-short-session" as const },
+    },
+  };
+
+  it("one placement attempt, a placement row and a goals row import back equal", async () => {
+    const source = await testStore();
+    await fill(source);
+    await source.attempts.add(structuredClone(placementAttempt));
+    await source.settings.put(structuredClone(placementRow));
+    await source.settings.put(structuredClone(goalsRow));
+    await source.settings.put({ key: "lastUnit", value: { kind: "placement", day: "2026-03-02" } });
+
+    const file = await exportProgress({ store: source });
+    expect(file.meta.exportSchemaVersion).toBe(1);
+    const parsed = accepted(await parseImport(pick(file)));
+    const target = await testStore();
+    await applyImport(parsed.data, target);
+
+    expect(await snapshot(target)).toEqual(await snapshot(source));
+    expect(await target.settings.get("placement")).toEqual(placementRow);
+    expect(await target.settings.get("goals")).toEqual(goalsRow);
+    expect((await target.attempts.toArray()).map((row) => row.kind)).toContain("placement");
+  });
+
+  it("a profile exported before Phase 7 still imports unchanged", async () => {
+    const text = readFileSync("tests/walker/profiles/all-done.json", "utf8");
+    const parsed = accepted(await parseImport(pick(text)));
+    expect(parsed.data.meta.exportSchemaVersion).toBe(1);
+    const target = await testStore();
+    await applyImport(parsed.data, target);
+    expect(await target.settings.get("placement")).toBeUndefined();
+    expect(await target.settings.get("goals")).toBeUndefined();
+    expect((await target.lessonProgress.toArray()).length).toBeGreaterThan(0);
+  });
+
+  it("a forged placement row is damaged and writes nothing", async () => {
+    const source = await testStore();
+    await fill(source);
+    const file = structuredClone(await exportProgress({ store: source }));
+    const settings = file.data.data.find((entry) => entry.tableName === "settings");
+    (settings as { rows: unknown[] }).rows.push({
+      key: "placement",
+      value: { ...placementRow.value, parts: { coaching: { status: "finished", attemptNo: 1 } } },
+    });
+    expect(await parseImport(pick(file))).toMatchObject({
+      ok: false,
+      reason: "damaged",
+      table: "settings",
+    });
   });
 });
 

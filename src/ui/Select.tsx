@@ -8,7 +8,7 @@ export interface SelectOption {
   label: string;
 }
 
-/** A titled run of options (a column of the pitch grid): the popup shows the title above them. */
+/** A titled run of options (a column of the pitch grid): the popup shows the title above them. An empty title shows none (the empty choice of a role list). */
 export interface SelectGroup {
   label: string;
   options: readonly SelectOption[];
@@ -115,9 +115,11 @@ export function Select({
               {groups
                 ? groups.map((g) => (
                     <BaseSelect.Group key={g.label} className="flex flex-col gap-2">
-                      <BaseSelect.GroupLabel className="px-3 pt-1 text-label font-semibold text-ink-muted">
-                        {g.label}
-                      </BaseSelect.GroupLabel>
+                      {g.label ? (
+                        <BaseSelect.GroupLabel className="px-3 pt-1 text-label font-semibold text-ink-muted">
+                          {g.label}
+                        </BaseSelect.GroupLabel>
+                      ) : null}
                       {g.options.map((o) => (
                         <SelectItem key={o.value} option={o} />
                       ))}

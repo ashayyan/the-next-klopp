@@ -1,0 +1,190 @@
+{
+  "formatName": "dexie",
+  "formatVersion": 1,
+  "meta": {
+    "format": "tnk-progress",
+    "exportSchemaVersion": 1,
+    "appVersion": "profile",
+    "exportedAt": "2026-11-29T08:00:00.000Z"
+  },
+  "data": {
+    "databaseName": "tnk",
+    "databaseVersion": 1,
+    "tables": [
+      {
+        "name": "settings",
+        "schema": "key",
+        "rowCount": 1
+      },
+      {
+        "name": "lessonProgress",
+        "schema": "lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "cards",
+        "schema": "cardId,dueDay,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "reviewLogs",
+        "schema": "++id,cardId,reviewedAt",
+        "rowCount": 0
+      },
+      {
+        "name": "attempts",
+        "schema": "++id,lessonId,kind,at,*skills",
+        "rowCount": 3
+      },
+      {
+        "name": "studyDays",
+        "schema": "day",
+        "rowCount": 1
+      },
+      {
+        "name": "notes",
+        "schema": "++id,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "feedback",
+        "schema": "++id,createdAt",
+        "rowCount": 0
+      }
+    ],
+    "data": [
+      {
+        "tableName": "settings",
+        "inbound": true,
+        "rows": [
+          {
+            "key": "placement",
+            "value": {
+              "version": 1,
+              "parts": {
+                "the-game": {
+                  "status": "in-progress",
+                  "attemptNo": 1,
+                  "startedAt": "2026-11-28T09:00:00.000Z"
+                }
+              },
+              "latest": {
+                "pl-standard-pitch-size": {
+                  "cell": "S",
+                  "choiceId": "b",
+                  "answeredAt": "2026-11-28T09:00:00.000Z",
+                  "attemptNo": 1
+                },
+                "law1-touchline-range": {
+                  "cell": "W",
+                  "choiceId": "a",
+                  "answeredAt": "2026-11-28T09:00:00.000Z",
+                  "attemptNo": 1
+                },
+                "offside-zone-tap": {
+                  "cell": "N",
+                  "answeredAt": "2026-11-28T09:00:00.000Z",
+                  "attemptNo": 1
+                }
+              },
+              "overrides": {}
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "lessonProgress",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "cards",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "reviewLogs",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "attempts",
+        "inbound": true,
+        "rows": [
+          {
+            "kind": "placement",
+            "itemId": "pl-standard-pitch-size",
+            "chunkId": "the-game",
+            "concept": "pitch-dimensions",
+            "skills": ["pitch-dimensions"],
+            "correct": true,
+            "confidence": "sure",
+            "notSureYet": false,
+            "ms": 4200,
+            "at": "2026-11-28T09:00:00.000Z",
+            "choiceId": "b",
+            "id": 1,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "law1-touchline-range",
+            "chunkId": "the-game",
+            "concept": "pitch-dimensions",
+            "skills": ["pitch-dimensions"],
+            "correct": false,
+            "confidence": "guess",
+            "notSureYet": false,
+            "ms": 5100,
+            "at": "2026-11-28T09:00:00.000Z",
+            "choiceId": "a",
+            "id": 2,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "placement",
+            "itemId": "offside-zone-tap",
+            "chunkId": "the-game",
+            "concept": "offside-position",
+            "skills": ["offside-position"],
+            "correct": false,
+            "confidence": null,
+            "notSureYet": true,
+            "ms": 3000,
+            "at": "2026-11-28T09:00:00.000Z",
+            "id": 3,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "studyDays",
+        "inbound": true,
+        "rows": [
+          {
+            "day": "2026-11-28",
+            "units": 3,
+            "minutes": 4,
+            "lowEnergy": false
+          }
+        ]
+      },
+      {
+        "tableName": "notes",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "feedback",
+        "inbound": true,
+        "rows": []
+      }
+    ]
+  }
+}

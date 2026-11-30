@@ -4,6 +4,7 @@
 // chapter agrees with the lessons' concepts; durationMin is 5 to 12. Issues sit on the line of the
 // offending id in lesson.json, else line 1. Erasable TypeScript only.
 import { TRACKS } from "../../../../src/content/tracks.ts";
+import { asNode, isJsxElement, lineOf, stringAttribute, walk } from "../parse.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
 export const MIN_DURATION_MIN = 5;
@@ -66,6 +67,21 @@ function unknownIds(lesson: LessonInput, ctx: RuleContext): Issue[] {
   const competencies = idsOf(ctx.competencies);
   for (const id of spec.competencies) {
     if (!competencies.has(id)) unknown("Competency", id, "research/competencies.json");
+  }
+
+  // `<ConnectRow concept>` names the next idea; it must be a concept of the map (07-07, T-07-16).
+  if (!lesson.parseError) {
+    walk(asNode(lesson.tree), (node) => {
+      if (!isJsxElement(node) || node.name !== "ConnectRow") return;
+      const id = stringAttribute(node, "concept") ?? "";
+      if (concepts.has(id)) return;
+      issues.push({
+        file: lesson.mdxPath,
+        line: lineOf(node),
+        ruleId: "unknown-ids",
+        message: `Concept “${id}” in <ConnectRow> is not in research/concept-map.json. Use an id from that file.`,
+      });
+    });
   }
   return issues;
 }

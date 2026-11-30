@@ -19,7 +19,7 @@
       {
         "name": "lessonProgress",
         "schema": "lessonId",
-        "rowCount": 3
+        "rowCount": 6
       },
       {
         "name": "cards",
@@ -129,6 +129,77 @@
             "startedAt": "2026-12-02T09:00:00.000Z",
             "updatedAt": "2026-12-02T09:20:00.000Z",
             "finishedAt": "2026-12-02T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "how-the-app-works",
+            "lessonVersion": 1,
+            "stepId": "connect-lesson-loop",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-three-things",
+              "see-one-thing",
+              "touch-short-session",
+              "predict-after-two-weeks",
+              "reveal-welcome-back",
+              "do-find-confusion",
+              "lock-in-short-session",
+              "lock-in-progress-kept",
+              "connect-lesson-loop"
+            ],
+            "startedAt": "2026-12-05T09:00:00.000Z",
+            "updatedAt": "2026-12-05T09:20:00.000Z",
+            "finishedAt": "2026-12-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "pitch-dimensions",
+            "lessonVersion": 1,
+            "stepId": "connect-markings",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-same-size",
+              "see-law-one-range",
+              "see-international-range",
+              "touch-drag-corner",
+              "predict-where-105-sits",
+              "reveal-where-105-sits",
+              "do-real-goal",
+              "lock-in-touchline",
+              "lock-in-goal-line",
+              "lock-in-pl-size",
+              "connect-markings"
+            ],
+            "startedAt": "2026-12-04T09:00:00.000Z",
+            "updatedAt": "2026-12-04T09:20:00.000Z",
+            "finishedAt": "2026-12-04T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "the-lesson-loop",
+            "lessonVersion": 1,
+            "stepId": "connect-first-lesson",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-every-lesson",
+              "see-eight-stages",
+              "touch-step-around",
+              "predict-after-guess",
+              "reveal-after-guess",
+              "do-order-stages",
+              "lock-in-why-guess",
+              "lock-in-why-spacing",
+              "connect-first-lesson"
+            ],
+            "startedAt": "2026-12-06T09:00:00.000Z",
+            "updatedAt": "2026-12-06T09:20:00.000Z",
+            "finishedAt": "2026-12-06T09:20:00.000Z",
             "$types": {
               "doneStepIds": "arrayNonindexKeys"
             }

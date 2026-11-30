@@ -8,6 +8,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 import {
+  type Activities,
+  type Activity,
+  activitiesSchema,
+} from "../../../src/schemas/activities.ts";
+import {
   type Glossary,
   type GlossaryVisual,
   glossarySchema,
@@ -18,6 +23,9 @@ import {
   type WhatsNew,
   whatsNewSchema,
 } from "../../../src/schemas/lesson.ts";
+import { type Pfsa, pfsaSchema } from "../../../src/schemas/pfsa.ts";
+import { type Placement, placementSchema } from "../../../src/schemas/placement.ts";
+import { type RoleCards, roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import { type Claim, extractClaims, stepCitationOrder } from "./claims.ts";
 import {
   type AliasesLike,
@@ -32,11 +40,40 @@ import {
 } from "./curriculum.ts";
 import { discoverLessonDirs } from "./discover.ts";
 import { asNode, isJsxElement, parseLesson, stringAttribute, walk } from "./parse.ts";
-import { type SelectMode, selectLessons } from "./select.ts";
+import { type SelectMode, selectContent, selectLessons } from "./select.ts";
+import { buildStartData, renderStartModule, type TitledConcept } from "./start.ts";
 import { extractSteps } from "./steps.ts";
 
 export const VIRTUAL_ID = "virtual:tnk-lessons";
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
+/** The second module (07-05): the placement questions and their sources, imported only by the lazy /start routes. */
+export const START_VIRTUAL_ID = "virtual:tnk-start";
+const RESOLVED_START_ID = `\0${START_VIRTUAL_ID}`;
+/**
+ * One module per included lesson (07-19 gap closure): `virtual:tnk-lesson-spec/<id>` default-exports
+ * that lesson's full spec. `virtual:tnk-lessons` lists every lesson as a summary (steps as id and
+ * stage, quiz items as ids) plus one lazy loader per lesson here, so a lesson route loads only the
+ * open lesson's steps and quiz, never every lesson's.
+ */
+export const SPEC_VIRTUAL_PREFIX = "virtual:tnk-lesson-spec/";
+const RESOLVED_SPEC_PREFIX = `\0${SPEC_VIRTUAL_PREFIX}`;
+/** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
+export const PLACEMENT_FILE = "content/placement/placement.json";
+/** The role cards of the Role Map (07-12) and the role titles; also behind {@link START_VIRTUAL_ID}. */
+export const ROLE_CARDS_FILE = "content/roles/role-cards.json";
+export const ROLES_FILE = "research/roles.json";
+/** The PFSA course list (D-26), its own unit with its own status since ADR 0020; also behind {@link START_VIRTUAL_ID}. */
+export const PFSA_FILE = "content/pfsa/pfsa.json";
+/** The Track 0 activities (07-16): a few lines, listed on the Track 0 page; part of `virtual:tnk-lessons`. */
+export const ACTIVITIES_FILE = "content/tracks/t00-start-here/activities.json";
+/** The track whose page lists the activities. */
+export const ACTIVITIES_TRACK = "t00-start-here";
+/**
+ * The app tour lesson the shell footer links to (07-16, D-14). Its id lives here, at build time, and
+ * reaches the client only through `appTour` when the lesson is in the build: a bundle that leaves the
+ * lesson out must not carry its id or title (the content-leak gate).
+ */
+export const APP_TOUR_LESSON = "how-the-app-works";
 
 export interface DiscoveredLesson {
   /** The parsed, schema-valid lesson.json (lesson spec v1). */
@@ -125,6 +162,19 @@ export interface ModuleData {
    * screen the learner left, with the heading it has today. A step without a heading has no entry.
    */
   stepHeadings: Record<string, Record<string, string>>;
+  /**
+   * The Track 0 activities and the concept-map order of that track's concepts, so the Track 0 page
+   * lists lessons and activities in curriculum order without the concept map (07-16, D-36).
+   */
+  activities: ActivitiesSlice;
+  /** The app tour lesson when this build includes it, else `null` (the footer link, D-14). */
+  appTour: { id: string; title: string } | null;
+}
+
+/** The Track 0 activity entries with the concept ids of the track in concept-map order. */
+export interface ActivitiesSlice {
+  entries: Activity[];
+  conceptOrder: string[];
 }
 
 /** What a glossary card needs: the term, its definition, its registry ids and its visual. */
@@ -207,6 +257,7 @@ export interface DataFiles {
   whatsNew: WhatsNew;
   catalog: CatalogLike;
   glossary: Glossary;
+  activities: Activities;
 }
 
 function readJsonFile(root: string, rel: string): unknown {
@@ -233,8 +284,19 @@ export function readDataFiles(root: string): DataFiles {
     }
     glossary = parsed.data;
   }
+  // content/tracks/t00-start-here/activities.json must pass `activitiesSchema` or the build stops.
+  // A tree without it (a temporary --root) has no activities.
+  let activities: Activities = { schemaVersion: 1, activities: [] };
+  if (existsSync(join(root, ...ACTIVITIES_FILE.split("/")))) {
+    const parsed = activitiesSchema.safeParse(readJsonFile(root, ACTIVITIES_FILE));
+    if (!parsed.success) {
+      throw new Error(`/${ACTIVITIES_FILE}: ${firstIssue(parsed.error.issues)}`);
+    }
+    activities = parsed.data;
+  }
   return {
     glossary,
+    activities,
     conceptMap: readJsonFile(root, "research/concept-map.json") as ConceptMapLike,
     registry: readJsonFile(root, "research/SOURCE_REGISTRY.json") as RegistryEntryLike[],
     aliases: readJsonFile(root, "research/SOURCE_ALIASES.json") as AliasesLike,
@@ -243,6 +305,51 @@ export function readDataFiles(root: string): DataFiles {
       ? (readJsonFile(root, "public/data/catalog.json") as CatalogLike)
       : { datasets: [] },
   };
+}
+
+/**
+ * content/placement/placement.json, or `null` when the tree has none. A file that breaks its schema
+ * stops the build and the dev server, naming the file, as an invalid lesson does (T-07-12).
+ */
+export function readPlacementFile(root: string): Placement | null {
+  if (!existsSync(join(root, ...PLACEMENT_FILE.split("/")))) return null;
+  const parsed = placementSchema.safeParse(readJsonFile(root, PLACEMENT_FILE));
+  if (!parsed.success) throw new Error(`/${PLACEMENT_FILE}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
+/**
+ * content/pfsa/pfsa.json, or `null` when the tree has none. A file that breaks its schema stops the
+ * build and the dev server, naming the file, as the placement file does.
+ */
+export function readPfsaFile(root: string): Pfsa | null {
+  if (!existsSync(join(root, ...PFSA_FILE.split("/")))) return null;
+  const parsed = pfsaSchema.safeParse(readJsonFile(root, PFSA_FILE));
+  if (!parsed.success) throw new Error(`/${PFSA_FILE}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
+/**
+ * content/roles/role-cards.json, or `null` when the tree has none. A file that breaks its schema
+ * stops the build and the dev server, naming the file (T-07-27).
+ */
+export function readRoleCardsFile(root: string): RoleCards | null {
+  if (!existsSync(join(root, ...ROLE_CARDS_FILE.split("/")))) return null;
+  const parsed = roleCardsSchema.safeParse(readJsonFile(root, ROLE_CARDS_FILE));
+  if (!parsed.success) throw new Error(`/${ROLE_CARDS_FILE}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
+/** The id and full title of each role in research/roles.json order; empty for a tree with none. */
+export function readRoleTitles(root: string): { id: string; title: string }[] {
+  if (!existsSync(join(root, ...ROLES_FILE.split("/")))) return [];
+  const raw = readJsonFile(root, ROLES_FILE);
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry: { id?: unknown; title?: unknown }) =>
+    typeof entry.id === "string" && typeof entry.title === "string"
+      ? [{ id: entry.id, title: entry.title }]
+      : [],
+  );
 }
 
 /** Local calendar date as YYYY-MM-DD. */
@@ -347,6 +454,33 @@ export function announcedOnly(feed: WhatsNew, included: readonly DiscoveredLesso
   };
 }
 
+/**
+ * The concept ids that place a row on the Track 0 page, in concept-map order: the concepts of the
+ * activities and of the included lessons of the track, and no other. A concept of a lesson this build
+ * leaves out shares its id with that lesson (the tour's concept is `how-the-app-works`), so listing
+ * it would put the id of a lesson that is not in the build into the bundle (the content-leak gate).
+ */
+export function activityConceptOrder(
+  files: Pick<DataFiles, "conceptMap" | "activities">,
+  included: readonly DiscoveredLesson[],
+): string[] {
+  const used = new Set([
+    ...files.activities.activities.map((a) => a.concept),
+    ...included.filter((l) => l.spec.track === ACTIVITIES_TRACK).flatMap((l) => l.spec.concepts),
+  ]);
+  return files.conceptMap.concepts
+    .filter((c) => c.track === ACTIVITIES_TRACK && used.has(c.id))
+    .map((c) => c.id);
+}
+
+/** The tour lesson of an included set, as the footer needs it; `null` when the build leaves it out. */
+export function tourOf(
+  included: readonly DiscoveredLesson[],
+): { id: string; title: string } | null {
+  const tour = included.find((l) => l.spec.id === APP_TOUR_LESSON);
+  return tour ? { id: tour.spec.id, title: tour.spec.title } : null;
+}
+
 export function buildModuleData(
   files: DataFiles,
   included: readonly DiscoveredLesson[],
@@ -385,6 +519,11 @@ export function buildModuleData(
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
     stepHeadings: { ...stepHeadings },
+    appTour: tourOf(included),
+    activities: {
+      entries: files.activities.activities,
+      conceptOrder: activityConceptOrder(files, included),
+    },
   };
 }
 
@@ -393,16 +532,23 @@ export function buildModuleData(
  * path or string-built code (05-RESEARCH Pitfall 11, ADR 0006).
  */
 export function renderModule(included: readonly DiscoveredLesson[], data: ModuleData): string {
-  const lessons = included.map((l) => ({ ...l.spec, fixture: l.fixture, dir: l.dir }));
+  const lessons = included.map(summaryOf);
   const loaders = included
     .map(
       (l) =>
         `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${l.dir}/lesson.mdx`)}),`,
     )
     .join("\n");
+  const specs = included
+    .map(
+      (l) =>
+        `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${SPEC_VIRTUAL_PREFIX}${l.spec.id}`)}),`,
+    )
+    .join("\n");
   return [
     `export const lessons = ${JSON.stringify(lessons)};`,
     `export const loaders = {\n${loaders}\n};`,
+    `export const specs = {\n${specs}\n};`,
     `export const curriculum = ${JSON.stringify(data.curriculum)};`,
     `export const sources = ${JSON.stringify(data.sources)};`,
     `export const conceptSummaries = ${JSON.stringify(data.conceptSummaries)};`,
@@ -414,14 +560,61 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const datasets = ${JSON.stringify(data.datasets)};`,
     `export const glossary = ${JSON.stringify(data.glossary)};`,
     `export const stepHeadings = ${JSON.stringify(data.stepHeadings)};`,
+    `export const activities = ${JSON.stringify(data.activities)};`,
+    `export const appTour = ${JSON.stringify(data.appTour)};`,
     "",
   ].join("\n");
+}
+
+/**
+ * The eager list entry of one lesson: every field but the steps and the quiz in full. A step keeps
+ * its id, its stage and, when its interaction asks one quiz item, that interaction's id and
+ * `itemId` (home's resume line, the quick-check offer, the lock-in count of the progress rings). A
+ * quiz item keeps its id, its type and its `review` flag (which review cards this build can show,
+ * which items opt out). The rest loads with the lesson, through `specs`.
+ */
+export function summaryOf(l: DiscoveredLesson) {
+  const { steps, quiz, ...rest } = l.spec;
+  return {
+    ...rest,
+    steps: steps.map((step) => {
+      const itemId = step.interaction?.props.itemId;
+      return {
+        id: step.id,
+        stage: step.stage,
+        ...(step.interaction && typeof itemId === "string"
+          ? { interaction: { id: step.interaction.id, props: { itemId } } }
+          : {}),
+      };
+    }),
+    quiz: quiz.map((item) => ({
+      id: item.id,
+      type: item.type,
+      ...("review" in item && item.review !== undefined ? { review: item.review } : {}),
+    })),
+    fixture: l.fixture,
+    dir: l.dir,
+  };
+}
+
+/** The module behind `virtual:tnk-lesson-spec/<id>`: the full spec of one included lesson. */
+export function renderSpecModule(lesson: DiscoveredLesson): string {
+  const entry = { ...lesson.spec, fixture: lesson.fixture, dir: lesson.dir };
+  return `export default ${JSON.stringify(entry)};\n`;
 }
 
 /** True for one of {@link DATA_FILES}. */
 export function isDataFile(root: string, file: string): boolean {
   const rel = relative(root, file).replaceAll("\\", "/");
-  return DATA_FILES.includes(rel);
+  return DATA_FILES.includes(rel) || rel === ACTIVITIES_FILE;
+}
+
+/** True for a file behind `virtual:tnk-start` besides the lessons: the placement questions, the PFSA list, the role cards, the role titles. */
+export function isPlacementFile(root: string, file: string): boolean {
+  const rel = relative(root, file).replaceAll("\\", "/");
+  return (
+    rel === PLACEMENT_FILE || rel === PFSA_FILE || rel === ROLE_CARDS_FILE || rel === ROLES_FILE
+  );
 }
 
 // True for a `lesson.json` or `lesson.mdx` anywhere under content/, the files the module reads.
@@ -446,13 +639,29 @@ export function lessonsPlugin(): Plugin {
     },
     configureServer(server) {
       // Adding, editing or deleting a lesson or a data file changes the module: rebuild and reload.
-      server.watcher.add(DATA_FILES.map((rel) => join(root, ...rel.split("/"))));
+      server.watcher.add(
+        [
+          ...DATA_FILES,
+          ACTIVITIES_FILE,
+          PLACEMENT_FILE,
+          PFSA_FILE,
+          ROLE_CARDS_FILE,
+          ROLES_FILE,
+        ].map((rel) => join(root, ...rel.split("/"))),
+      );
       const refresh = (file: string) => {
         const data = isDataFile(root, file);
-        if (!data && !isLessonFile(root, file)) return;
+        const placement = isPlacementFile(root, file);
+        if (!data && !placement && !isLessonFile(root, file)) return;
         if (data) files = null;
-        const mod = server.moduleGraph.getModuleById(RESOLVED_ID);
-        if (mod) server.moduleGraph.invalidateModule(mod);
+        // A lesson edit moves "You'll meet this in", so the start module is rebuilt with it.
+        for (const id of [RESOLVED_ID, RESOLVED_START_ID]) {
+          const mod = server.moduleGraph.getModuleById(id);
+          if (mod) server.moduleGraph.invalidateModule(mod);
+        }
+        for (const [id, mod] of server.moduleGraph.idToModuleMap) {
+          if (id.startsWith(RESOLVED_SPEC_PREFIX)) server.moduleGraph.invalidateModule(mod);
+        }
         server.ws.send({ type: "full-reload" });
       };
       server.watcher.on("add", refresh);
@@ -460,9 +669,54 @@ export function lessonsPlugin(): Plugin {
       server.watcher.on("unlink", refresh);
     },
     resolveId(id) {
+      if (id === START_VIRTUAL_ID) return RESOLVED_START_ID;
+      if (id.startsWith(SPEC_VIRTUAL_PREFIX)) return `\0${id}`;
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },
     load(id) {
+      if (id.startsWith(RESOLVED_SPEC_PREFIX)) {
+        // Only an included lesson has a spec module; any other id fails the build (no chunk, no leak).
+        const lessonId = id.slice(RESOLVED_SPEC_PREFIX.length);
+        const lesson = selectLessons(discoverLessons(root), mode).find(
+          (l) => l.spec.id === lessonId,
+        );
+        if (!lesson) throw new Error(`tnk-lessons: no included lesson "${lessonId}"`);
+        return renderSpecModule(lesson);
+      }
+      if (id === RESOLVED_START_ID) {
+        // The placement questions and, on its own status, the PFSA list: left out of the study and
+        // Vercel builds unless shipped (T-07-12, ADR 0020).
+        const included = selectLessons(discoverLessons(root), mode);
+        files ??= readDataFiles(root);
+        const placement = readPlacementFile(root);
+        const pfsa = readPfsaFile(root);
+        const roleCards = readRoleCardsFile(root);
+        return renderStartModule(
+          buildStartData({
+            placement,
+            selected: placement !== null && selectContent(placement.status, mode),
+            pfsa,
+            pfsaSelected: pfsa !== null && selectContent(pfsa.status, mode),
+            roleCards,
+            roleCardsSelected: roleCards !== null && selectContent(roleCards.status, mode),
+            roleTitles: readRoleTitles(root),
+            conceptMap: files.conceptMap as { concepts: readonly TitledConcept[] },
+            registry: files.registry,
+            aliases: files.aliases,
+            lessons: included.map((l) => ({
+              id: l.spec.id,
+              title: l.spec.title,
+              track: l.spec.track,
+              chapter: l.spec.chapter,
+              concepts: l.spec.concepts,
+              status: l.spec.status,
+              fixture: l.fixture,
+              roles: l.spec.roles,
+              ...(l.spec.reference === undefined ? {} : { reference: l.spec.reference }),
+            })),
+          }),
+        );
+      }
       if (id !== RESOLVED_ID) return null;
       // Selection happens here, at build time: an excluded lesson gets no dynamic import, so no chunk.
       const included = selectLessons(discoverLessons(root), mode);

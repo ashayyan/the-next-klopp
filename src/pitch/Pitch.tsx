@@ -22,6 +22,12 @@ export interface PitchProps {
   orientation?: Orientation;
   /** Run-off margin in metres. Default 3. */
   runoff?: number;
+  /**
+   * A fixed stage in metres, at least as big as the field. The stage never rescales when the field
+   * changes size inside it; the field is anchored at the origin corner and the rest is run-off
+   * (ADR 0016, `pitch-size`). Omitted: the stage is the field plus run-off, as before.
+   */
+  frame?: { length: number; width: number };
   /** Scene label used in the accessible name. */
   title: string;
   desc?: string;
@@ -160,6 +166,7 @@ export function Pitch({
   width = 68,
   orientation = "horizontal",
   runoff = 3,
+  frame,
   title,
   desc,
   interactive = false,
@@ -187,10 +194,26 @@ export function Pitch({
     return () => observer.disconnect();
   }, []);
 
+  const frameLength = frame?.length;
+  const frameWidth = frame?.width;
   const view = useMemo(
-    () => makeView({ length, width, runoff, orientation, cssWidth }),
-    [length, width, runoff, orientation, cssWidth],
+    () =>
+      makeView({
+        length,
+        width,
+        runoff,
+        orientation,
+        cssWidth,
+        frame:
+          frameLength !== undefined && frameWidth !== undefined
+            ? { length: frameLength, width: frameWidth }
+            : undefined,
+      }),
+    [length, width, runoff, orientation, cssWidth, frameLength, frameWidth],
   );
+  // The run-off rectangle covers the whole stage: the frame when there is one, else the field.
+  const stageLength = Math.max(length, frameLength ?? length);
+  const stageWidth = Math.max(width, frameWidth ?? width);
   const geometry = useMemo(() => pitchGeometry(length, width), [length, width]);
 
   const context = useMemo<PitchContextValue>(
@@ -249,8 +272,8 @@ export function Pitch({
               data-layer="runoff"
               x={-runoff}
               y={-runoff}
-              width={length + 2 * runoff}
-              height={width + 2 * runoff}
+              width={stageLength + 2 * runoff}
+              height={stageWidth + 2 * runoff}
               style={{ fill: "var(--pitch-runoff)" }}
             />
             <rect

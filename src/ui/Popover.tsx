@@ -18,8 +18,16 @@ export interface PopoverProps {
   portalContainer?: HTMLElement | RefObject<HTMLElement | null> | null;
   /** `false` keeps focus where it is when the popover opens (the gallery's static open state). */
   initialFocus?: boolean;
+  /**
+   * The popup always opens below its trigger and never flips above it (a copy that holds room for
+   * it underneath, such as the app tour's practice bar).
+   */
+  stayBelow?: boolean;
   children: ReactNode;
 }
+
+/** Shift along the trigger edge to stay on screen, but never flip to another side. */
+const STAY_BELOW = { side: "none", align: "shift", fallbackAxisSide: "none" } as const;
 
 /**
  * A Base UI popover with the menu's popup look: raised surface, 1 px control border, scale 0.98
@@ -36,6 +44,7 @@ export function Popover({
   className,
   portalContainer,
   initialFocus,
+  stayBelow = false,
   children,
 }: PopoverProps) {
   const triggerElement = <BasePopover.Trigger render={trigger} />;
@@ -46,7 +55,13 @@ export function Popover({
     >
       {tooltip ? <Tooltip label={tooltip}>{triggerElement}</Tooltip> : triggerElement}
       <BasePopover.Portal container={portalContainer ?? undefined}>
-        <BasePopover.Positioner side="bottom" align="center" sideOffset={8} collisionPadding={16}>
+        <BasePopover.Positioner
+          side="bottom"
+          align="center"
+          sideOffset={8}
+          collisionPadding={16}
+          collisionAvoidance={stayBelow ? STAY_BELOW : undefined}
+        >
           <BasePopover.Popup
             initialFocus={initialFocus}
             className={`flex max-h-[60vh] max-w-[calc(100vw-32px)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface-raised p-4 font-sans text-body text-ink outline-none ${POPUP_MOTION} ${className ?? "w-80"}`}

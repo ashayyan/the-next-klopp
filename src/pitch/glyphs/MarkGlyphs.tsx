@@ -80,19 +80,25 @@ function pointsAttr(points: readonly ScenePoint[]): string {
 export function ZoneShape({
   points,
   chip,
+  dash = "4 3",
+  kind,
 }: {
   points: readonly ScenePoint[];
   /** Optional label chip, already positioned by the caller. */
   chip?: ReactNode;
+  /** The edge dash; two zones on one screen differ by it (ADR 0021). */
+  dash?: string;
+  /** Which zone of a screen with more than one, written to `data-zone`. */
+  kind?: string;
 }) {
   return (
-    <g data-glyph="zone">
+    <g data-glyph="zone" data-zone={kind}>
       <polygon
         points={pointsAttr(points)}
         fill="var(--zone-fill)"
         stroke="var(--zone-line)"
         strokeWidth={1.5}
-        strokeDasharray="4 3"
+        strokeDasharray={dash}
         vectorEffect="non-scaling-stroke"
         style={{ fillOpacity: "var(--zone-fill-opacity)" }}
       />

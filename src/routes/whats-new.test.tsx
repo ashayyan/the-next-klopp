@@ -17,6 +17,8 @@ vi.mock("../content/lessons.ts", () => ({
   get whatsNew() {
     return state.whatsNew;
   },
+  // The shell footer reads the tour lesson of the build; these tests build without it.
+  appTour: null,
 }));
 
 import WhatsNewPage from "./whats-new.tsx";

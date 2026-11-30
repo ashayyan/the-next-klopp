@@ -13,6 +13,11 @@ describe("buildRoutes", () => {
       "/progress",
       "/review",
       "/session",
+      "/start/placement",
+      "/start/placement/map",
+      "/start/placement/:partId",
+      "/roles",
+      "/goals",
       "/whats-new",
       "/dev",
       "/dev/pitch",
@@ -36,9 +41,22 @@ describe("buildRoutes", () => {
       "/progress",
       "/review",
       "/session",
+      "/start/placement",
+      "/start/placement/map",
+      "/start/placement/:partId",
+      "/roles",
+      "/goals",
       "/whats-new",
       "*",
     ]);
+  });
+
+  it("gives /tracks/:trackId a loader, for Track 0's lesson progress and placement row (07-16)", async () => {
+    const route = buildRoutes({ includeDev: false }).find((x) => x.path === "/tracks/:trackId");
+    const lazy = route?.lazy as (() => Promise<{ loader?: unknown }>) | undefined;
+    expect(lazy).toBeTypeOf("function");
+    const resolved = await (lazy as () => Promise<{ loader?: unknown }>)();
+    expect(resolved.loader).toBeTypeOf("function");
   });
 
   it("resolves every lazy route to a component function", async () => {

@@ -20,6 +20,7 @@ import { trackBadges } from "../../progress/mastery.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { ListRow, RowList } from "../../ui/shell/ListRow.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_H1, SHELL_MAIN } from "./layout.tsx";
 import { lessonRowExtras } from "./rowProgress.tsx";
@@ -144,6 +145,7 @@ export function TracksPageView({ progress = emptyListProgress() }: { progress?: 
           ) : null}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

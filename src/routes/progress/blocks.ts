@@ -5,7 +5,7 @@
 // lessons ask. Pure, so a unit test covers it; the page passes what `src/content/lessons.ts` holds.
 import { chapterLessons, fixtureLessons } from "../../content/browse.ts";
 import type { Curriculum } from "../../content/lessons.ts";
-import { lockInQuestions } from "../../content/lockIn.ts";
+import { reviewQuestions } from "../../content/lockIn.ts";
 import { now } from "../../progress/clock.ts";
 import {
   badgeUpdates,
@@ -29,8 +29,8 @@ export interface BlockLesson {
   durationMin: number;
   status: string;
   fixture: boolean;
-  steps: Parameters<typeof lockInQuestions>[0]["steps"];
-  quiz: Parameters<typeof lockInQuestions>[0]["quiz"];
+  steps: Parameters<typeof reviewQuestions>[0]["steps"];
+  quiz: Parameters<typeof reviewQuestions>[0]["quiz"];
 }
 
 export interface PartRow {
@@ -64,7 +64,7 @@ const letterOf = (chapter: string): string => chapter.replace(/^part-/, "").toUp
 
 const masteryOf = (lesson: BlockLesson): MasteryLesson => ({
   id: lesson.id,
-  lockIn: lockInQuestions(lesson),
+  lockIn: reviewQuestions(lesson),
 });
 
 function partRows(

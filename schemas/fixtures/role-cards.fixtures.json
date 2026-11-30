@@ -1,0 +1,622 @@
+{
+  "valid": [
+    {
+      "name": "empty-roles",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": []
+      }
+    },
+    {
+      "name": "senior-card-with-lines-and-not-stated",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "supporting-card-typical-line",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "shipped",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "assistant-coach",
+            "tier": "supporting",
+            "group": "coaching-roles",
+            "shortTitle": "Assistant Coach",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "head-coach",
+              "text": "Typical: works for the head coach.",
+              "sources": ["src-pl-assistant-manager-insights"],
+              "stated": false
+            }
+          },
+          {
+            "id": "data-engineer",
+            "tier": "supporting",
+            "group": "data-roles",
+            "shortTitle": "Data Engineer",
+            "purpose": {
+              "notStated": true
+            },
+            "reportsTo": {
+              "notStated": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing-purpose",
+      "reason": "every card needs a purpose",
+      "expect_path": "/roles/0/purpose",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "line-without-sources",
+      "reason": "a stated line needs at least one source",
+      "expect_path": "/roles/0/purpose/sources",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "A line.",
+              "sources": [],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "line-without-stated-flag",
+      "reason": "a line says whether a source states it",
+      "expect_path": "/roles/0/purpose",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "A line.",
+              "sources": ["src-x"]
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "not-stated-false",
+      "reason": "notStated is only ever true",
+      "expect_path": "/roles/0/purpose",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "notStated": false
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "report-line-without-target",
+      "reason": "a reporting line names its target",
+      "expect_path": "/roles/0/reportsTo",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "text": "Reports.",
+              "sources": ["src-x"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-group",
+      "reason": "the group is one of the 7 role-group concepts",
+      "expect_path": "/roles/0/group",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "attacking-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-tier",
+      "reason": "tier is senior or supporting",
+      "expect_path": "/roles/0/tier",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "junior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "short-title-too-long",
+      "reason": "a short title has at most 26 characters",
+      "expect_path": "/roles/0/shortTitle",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Head of Performance Analysis",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "too-many-responsibilities",
+      "reason": "at most 5 responsibilities",
+      "expect_path": "/roles/0/responsibilities",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Duty 0.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              },
+              {
+                "text": "Duty 1.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              },
+              {
+                "text": "Duty 2.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              },
+              {
+                "text": "Duty 3.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              },
+              {
+                "text": "Duty 4.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              },
+              {
+                "text": "Duty 5.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-decisions",
+      "reason": "a field with nothing to say holds notStated, not an empty list",
+      "expect_path": "/roles/0/decisions",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeated-report-id",
+      "reason": "reports lists each role once",
+      "expect_path": "/roles/0/reports",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach", "head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra-key",
+      "reason": "no unknown keys on a card",
+      "expect_path": "/roles/0/name",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-06",
+        "roles": [
+          {
+            "id": "sporting-director",
+            "tier": "senior",
+            "group": "club-leadership-roles",
+            "shortTitle": "Sporting Director",
+            "purpose": {
+              "text": "Holds overall responsibility for football operations.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "reportsTo": {
+              "to": "board",
+              "text": "Reports to the owner or chairperson.",
+              "sources": ["src-pl-sporting-directors-explained"],
+              "stated": true
+            },
+            "responsibilities": [
+              {
+                "text": "Sets the sporting strategy.",
+                "sources": ["src-pl-sporting-directors-explained"],
+                "stated": true
+              }
+            ],
+            "reports": ["head-coach"],
+            "decisions": [
+              {
+                "notStated": true
+              }
+            ],
+            "name": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-status",
+      "reason": "status is draft or shipped",
+      "expect_path": "/status",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "done",
+        "author": "gsd-executor/07-06",
+        "roles": []
+      }
+    }
+  ]
+}

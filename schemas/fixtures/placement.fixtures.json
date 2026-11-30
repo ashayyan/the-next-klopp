@@ -1,0 +1,726 @@
+{
+  "valid": [
+    {
+      "name": "empty-parts",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": []
+      }
+    },
+    {
+      "name": "choice-and-tap-pitch",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "pitch-size",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "penalty-mark",
+                "type": "tap-pitch",
+                "question": "Tap the penalty mark.",
+                "attack": "plus-x",
+                "answer": {
+                  "kind": "point",
+                  "x": 94,
+                  "y": 34,
+                  "tolerance": 3
+                },
+                "explanation": "The penalty mark sits 11 metres from the goal line.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-ifab-laws-2026-27"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "shipped-with-zone-answer",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "shipped",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "penalty-area",
+                "type": "tap-pitch",
+                "question": "Tap the penalty mark.",
+                "attack": "plus-x",
+                "answer": {
+                  "kind": "zone",
+                  "polygon": [[88.5, 13.84], [105, 13.84], [105, 54.16], [88.5, 54.16]]
+                },
+                "explanation": "The penalty mark sits 11 metres from the goal line.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-ifab-laws-2026-27"]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing-sources",
+      "reason": "every item needs sources",
+      "expect_path": "/parts/0/items/0/sources",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "pitch-size",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-sources",
+      "reason": "sources needs at least one registry id",
+      "expect_path": "/parts/0/items/0/sources",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "pitch-size",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing-concept",
+      "reason": "every item tags one concept",
+      "expect_path": "/parts/0/items/0/concept",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "pitch-size",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "sources": ["src-pl-handbook-2026-27"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-concept-id",
+      "reason": "a concept is a kebab id",
+      "expect_path": "/parts/0/items/0/concept",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "pitch-size",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "Half Spaces",
+                "sources": ["src-pl-handbook-2026-27"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-part-id",
+      "reason": "a part id is one of the four",
+      "expect_path": "/parts/0/id",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-bench",
+            "title": "The bench",
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra-item-key",
+      "reason": "items take no extra keys",
+      "expect_path": "/parts/0/items/0/hint",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "pitch-size",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"],
+                "hint": "Think of 105"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "too-many-items",
+      "reason": "a part holds at most 12 items",
+      "expect_path": "/parts/0/items",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "item-1",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-2",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-3",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-4",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-5",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-6",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-7",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-8",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-9",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-10",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-11",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-12",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              },
+              {
+                "id": "item-13",
+                "type": "choice",
+                "question": "Which size does the league use?",
+                "options": [
+                  {
+                    "id": "a",
+                    "label": "105 by 68 metres"
+                  },
+                  {
+                    "id": "b",
+                    "label": "100 by 60 metres"
+                  },
+                  {
+                    "id": "c",
+                    "label": "120 by 90 metres"
+                  }
+                ],
+                "answer": "a",
+                "explanation": "League matches use 105 by 68 metres.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-pl-handbook-2026-27"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "tap-point-off-pitch",
+      "reason": "a point answer lies on the pitch",
+      "expect_path": "/parts/0/items/0/answer/x",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": [
+              {
+                "id": "penalty-mark",
+                "type": "tap-pitch",
+                "question": "Tap the penalty mark.",
+                "attack": "plus-x",
+                "answer": {
+                  "kind": "point",
+                  "x": 120,
+                  "y": 34
+                },
+                "explanation": "The penalty mark sits 11 metres from the goal line.",
+                "concept": "pitch-dimensions",
+                "sources": ["src-ifab-laws-2026-27"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-status",
+      "reason": "status is draft or shipped",
+      "expect_path": "/status",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "verified",
+        "author": "gsd-executor/07-02",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing-author",
+      "reason": "the file names its author",
+      "expect_path": "/author",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "parts": [
+          {
+            "id": "the-game",
+            "title": "The game",
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "pfsa-key",
+      "reason": "the PFSA course list lives in content/pfsa/pfsa.json, not in the placement file",
+      "expect_path": "/pfsa",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [],
+        "pfsa": {
+          "source": "src-pfsa-course-list",
+          "courses": [
+            {
+              "id": "level-2-talent-identification",
+              "name": "Level 2 Talent Identification",
+              "track": "t21-scouting-1"
+            },
+            {
+              "id": "level-1-none",
+              "name": "Introduction Into Football Scouting"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

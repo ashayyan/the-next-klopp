@@ -12,6 +12,7 @@ import {
   doiUrl,
   isDataFile,
   isLessonFile,
+  isPlacementFile,
   licenceName,
   localDate,
   type ModuleData,
@@ -19,7 +20,12 @@ import {
   readLessonClaims,
   readLessonStepHeadings,
   readLessonTermIds,
+  readPfsaFile,
   renderModule,
+  renderSpecModule,
+  SPEC_VIRTUAL_PREFIX,
+  summaryOf,
+  tourOf,
 } from "./vite-plugin.ts";
 
 const temps: string[] = [];
@@ -133,6 +139,8 @@ const data: ModuleData = {
   datasets: {},
   glossary: {},
   stepHeadings: {},
+  activities: { entries: [], conceptOrder: [] },
+  appTour: null,
 };
 
 describe("renderModule", () => {
@@ -151,6 +159,7 @@ describe("renderModule", () => {
       [
         "export const lessons = [];",
         "export const loaders = {\n\n};",
+        "export const specs = {\n\n};",
         'export const curriculum = {"tracks":[]};',
         "export const sources = {};",
         "export const conceptSummaries = {};",
@@ -162,9 +171,72 @@ describe("renderModule", () => {
         "export const datasets = {};",
         "export const glossary = {};",
         "export const stepHeadings = {};",
+        'export const activities = {"entries":[],"conceptOrder":[]};',
+        "export const appTour = null;",
         "",
       ].join("\n"),
     );
+  });
+});
+
+describe("lesson summaries and spec modules (07-19 gap closure)", () => {
+  const full = spec({
+    id: "l-two",
+    status: "shipped",
+    steps: [
+      { id: "hook", stage: "hook", dataRefs: [] },
+      {
+        id: "touch",
+        stage: "touch",
+        interaction: { id: "pitch-size", props: { unit: "m" } },
+        dataRefs: ["data:x/v1"],
+      },
+      {
+        id: "lock",
+        stage: "lock-in",
+        interaction: { id: "quiz-choice", props: { itemId: "q1" } },
+        dataRefs: [],
+      },
+    ],
+    quiz: [
+      {
+        id: "q1",
+        type: "choice",
+        question: "Q?",
+        options: [
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+        ],
+        answer: "a",
+        explanation: "Because.",
+        review: false,
+      },
+    ],
+  });
+  const included = { spec: full, fixture: false, dir: "/content/t/l-two" };
+
+  it("lists a lesson with steps cut to id, stage and item interaction, items to id, type and review", () => {
+    const summary = summaryOf(included);
+    expect(summary.steps).toEqual([
+      { id: "hook", stage: "hook" },
+      { id: "touch", stage: "touch" },
+      { id: "lock", stage: "lock-in", interaction: { id: "quiz-choice", props: { itemId: "q1" } } },
+    ]);
+    expect(summary.quiz).toEqual([{ id: "q1", type: "choice", review: false }]);
+    expect(summary).toMatchObject({ id: "l-two", fixture: false, dir: "/content/t/l-two" });
+    const code = renderModule([included], data);
+    expect(code).not.toContain("Because.");
+    expect(code).not.toContain("data:x/v1");
+    expect(code).toContain(
+      `"l-two": () => import(${JSON.stringify(`${SPEC_VIRTUAL_PREFIX}l-two`)}),`,
+    );
+  });
+
+  it("writes the full spec of one lesson into its own module", () => {
+    const code = renderSpecModule(included);
+    expect(code.startsWith("export default ")).toBe(true);
+    const parsed = JSON.parse(code.slice("export default ".length).trim().replace(/;$/, ""));
+    expect(parsed).toEqual({ ...full, fixture: false, dir: "/content/t/l-two" });
   });
 });
 
@@ -280,6 +352,84 @@ describe("step headings slice", () => {
   });
 });
 
+describe("activities slice (07-16)", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  it("carries the three Track 0 activities and their concepts in concept-map order", () => {
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
+    expect(out.activities.entries.map((a) => a.id)).toEqual(["placement", "goals", "role-map"]);
+    expect(out.activities.conceptOrder).toEqual([
+      "personal-goals-page",
+      "placement-diagnostic",
+      "role-map",
+    ]);
+  });
+
+  it("adds the concepts of an included Track 0 lesson, and never the id of one left out", () => {
+    const files = readDataFiles(repo);
+    const tour = {
+      spec: spec({
+        id: "how-the-app-works",
+        track: "t00-start-here",
+        concepts: ["how-the-app-works"],
+      }),
+      fixture: false,
+      dir: "/content/tracks/t00-start-here/part-a/how-the-app-works",
+    };
+    const withTour = buildModuleData(files, [tour], "2026-11-28").activities.conceptOrder;
+    expect(withTour).toEqual([
+      "how-the-app-works",
+      "personal-goals-page",
+      "placement-diagnostic",
+      "role-map",
+    ]);
+    const without = buildModuleData(files, [], "2026-11-28");
+    expect(JSON.stringify(without.activities)).not.toContain("how-the-app-works");
+    expect(JSON.stringify(without.activities)).not.toContain("the-lesson-loop");
+    expect(without.appTour).toBeNull();
+  });
+
+  it("names the app tour for the footer only when the build includes it", () => {
+    const included = [
+      {
+        spec: spec({ id: "how-the-app-works", title: "How this app works" }),
+        fixture: false,
+        dir: "/content/x",
+      },
+    ];
+    expect(tourOf(included)).toEqual({ id: "how-the-app-works", title: "How this app works" });
+    expect(tourOf([])).toBeNull();
+  });
+
+  it("is small: the slice stays under 1 KB of JSON", () => {
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
+    expect(JSON.stringify(out.activities).length).toBeLessThan(1024);
+  });
+
+  it("stops on an activities file that breaks its schema, naming the file", () => {
+    const base = root();
+    for (const rel of DATA_FILES) mkdirSync(join(base, rel, ".."), { recursive: true });
+    writeFileSync(join(base, "research", "concept-map.json"), '{"concepts":[]}');
+    writeFileSync(join(base, "research", "SOURCE_REGISTRY.json"), "[]");
+    writeFileSync(join(base, "research", "SOURCE_ALIASES.json"), '{"aliases":{}}');
+    writeFileSync(
+      join(base, "content", "whats-new.json"),
+      JSON.stringify({ schemaVersion: 1, entries: [] }),
+    );
+    mkdirSync(join(base, "content", "tracks", "t00-start-here"), { recursive: true });
+    writeFileSync(
+      join(base, "content", "tracks", "t00-start-here", "activities.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        activities: [{ id: "x", title: "X", route: "/nope", concept: "y" }],
+      }),
+    );
+    expect(() => readDataFiles(base)).toThrow(
+      /^\/content\/tracks\/t00-start-here\/activities\.json: /,
+    );
+  });
+});
+
 describe("glossary slice", () => {
   const repo = join(import.meta.dirname, "..", "..", "..");
 
@@ -382,5 +532,31 @@ describe("isLessonFile", () => {
     [join(base, "src", "lesson.mdx"), false],
   ])("%s -> %s", (file, expected) => {
     expect(isLessonFile(base, file)).toBe(expected);
+  });
+});
+
+describe("the PFSA course list file (ADR 0020)", () => {
+  it("is behind the start module, so editing it rebuilds that module in dev", () => {
+    const base = join(tmpdir(), "tnk root");
+    expect(isPlacementFile(base, join(base, "content", "pfsa", "pfsa.json"))).toBe(true);
+    expect(isPlacementFile(base, join(base, "content", "pfsa", "verification.json"))).toBe(false);
+  });
+
+  it("is read with its own status, absent in a tree without it, and stops the build when broken", () => {
+    const dir = root();
+    expect(readPfsaFile(dir)).toBeNull();
+    mkdirSync(join(dir, "content", "pfsa"), { recursive: true });
+    const file = join(dir, "content", "pfsa", "pfsa.json");
+    const list = {
+      schemaVersion: 1,
+      status: "draft",
+      author: "gsd-executor/07-02",
+      source: "src-pfsa-course-list",
+      courses: [{ id: "level-2-x", name: "Level 2 X" }],
+    };
+    writeFileSync(file, JSON.stringify(list), "utf8");
+    expect(readPfsaFile(dir)?.status).toBe("draft");
+    writeFileSync(file, JSON.stringify({ ...list, courses: [] }), "utf8");
+    expect(() => readPfsaFile(dir)).toThrow("/content/pfsa/pfsa.json");
   });
 });

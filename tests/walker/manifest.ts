@@ -26,6 +26,10 @@ export interface WalkerLesson {
   route: string;
   steps: WalkerStep[];
   quiz: WalkerQuiz[];
+  /** Repo-relative lesson folder, forward slashes. */
+  dir?: string;
+  /** Only on the golden lesson (07 D-06). */
+  reference?: boolean;
 }
 
 export interface WalkerManifest {
@@ -37,9 +41,17 @@ export function readManifest(): WalkerManifest {
   return JSON.parse(readFileSync("content/lesson-manifest.json", "utf8")) as WalkerManifest;
 }
 
-/** Fixtures and every lesson that is `shippable` or `shipped`; drafts are not walked. */
+/**
+ * Fixtures, every lesson that is `shippable` or `shipped`, and the `reference` lesson (the golden
+ * lesson, in the fixtures build even as a draft). Other drafts are not walked.
+ */
 export function walkedLessons(): WalkerLesson[] {
   return readManifest().lessons.filter(
-    (l) => l.fixture || l.status === "shippable" || l.status === "shipped",
+    (l) => l.fixture || l.status === "shippable" || l.status === "shipped" || l.reference === true,
   );
+}
+
+/** The lessons the layers spec walks: those marked `reference: true` in their lesson.json (D-06). */
+export function referenceLessons(): WalkerLesson[] {
+  return readManifest().lessons.filter((l) => l.reference === true);
 }

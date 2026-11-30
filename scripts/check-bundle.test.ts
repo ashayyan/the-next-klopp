@@ -253,6 +253,35 @@ describe("checkBundle", () => {
     expect(out[0]?.path).toBe("assets/lesson-abc123.js");
   });
 
+  it("flags the text of a content file that is not shipped, in any escaped form (ADR 0020)", () => {
+    const { files, catalog } = cleanDist();
+    for (const body of [
+      'x("Analysis and Recruitment In Women\'s Football")',
+      'x("Level 2 Data Analysis")',
+    ]) {
+      const out = checkBundle([...files, file("assets/start-1.js", body)], MANIFEST, catalog, {
+        leakTitles: [],
+        leakTexts: ["Analysis and Recruitment In Women's Football", "Level 2 Data Analysis"],
+      });
+      expect(
+        out.map((v) => v.rule),
+        body,
+      ).toEqual(["content-leak"]);
+      expect(out[0]?.detail).toContain("content file that is not shipped");
+    }
+    // Outside a code chunk it is not checked, and without leak texts nothing is flagged.
+    expect(
+      checkBundle(
+        [...files, file("assets/start-1.js", 'x("Level 2 Data Analysis")')],
+        MANIFEST,
+        catalog,
+        {
+          leakTitles: [],
+        },
+      ),
+    ).toEqual([]);
+  });
+
   it("flags an escaped title and a quoted id or lesson route of a non-shipped lesson (WR-08)", () => {
     const { files, catalog } = cleanDist();
     const title = 'Klopp’s "press" à la carte';
@@ -312,11 +341,13 @@ describe("checkBundle", () => {
 });
 
 describe("build:vercel", () => {
-  it("is vite build followed by the bundle gate, so a denied file fails the deploy build", () => {
+  it("validates the content, then builds, then runs the bundle gate, so a stale record or a denied file fails the deploy build", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8")) as {
       scripts: Record<string, string>;
     };
-    expect(pkg.scripts["build:vercel"]).toBe("vite build && node scripts/check-bundle.ts");
+    expect(pkg.scripts["build:vercel"]).toBe(
+      "node scripts/validate-content.ts && vite build && node scripts/check-bundle.ts",
+    );
   });
 });
 
@@ -394,6 +425,31 @@ describe("check-bundle CLI", () => {
     const strict = run(dist);
     expect(strict.status).toBe(1);
     expect(`${strict.stdout}${strict.stderr}`).toContain("content-leak");
+    const allowed = spawnSync(
+      process.execPath,
+      ["scripts/check-bundle.ts", "--dist", dist, "--allow-fixtures"],
+      { encoding: "utf8" },
+    );
+    expect(allowed.status).toBe(0);
+  });
+
+  it("follows the PFSA list's own status: a draft list's course names fail, except with --allow-fixtures (ADR 0020)", () => {
+    const pfsa = JSON.parse(readFileSync("content/pfsa/pfsa.json", "utf8")) as {
+      status: string;
+      courses: { name: string }[];
+    };
+    const name = pfsa.courses[0]?.name ?? "";
+    const dist = makeDist({
+      ...cleanEntries(),
+      "assets/index-abc123.js": `log(${JSON.stringify(name)})`,
+    });
+    const strict = run(dist);
+    if (pfsa.status === "shipped") {
+      expect(strict.status).toBe(0);
+    } else {
+      expect(strict.status).toBe(1);
+      expect(`${strict.stdout}${strict.stderr}`).toContain("content file that is not shipped");
+    }
     const allowed = spawnSync(
       process.execPath,
       ["scripts/check-bundle.ts", "--dist", dist, "--allow-fixtures"],

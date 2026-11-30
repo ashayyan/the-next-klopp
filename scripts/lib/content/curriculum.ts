@@ -10,6 +10,9 @@ export interface ConceptLike {
   track: string;
   part: string;
   summary: string;
+  /** Role and competency ids the concept map tags the concept with; empty for an app-meta concept. */
+  roles?: readonly string[];
+  competencies?: readonly string[];
 }
 
 export interface ConceptMapLike {

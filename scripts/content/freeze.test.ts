@@ -81,6 +81,105 @@ describe("buildLock", () => {
   });
 });
 
+describe("buildLock placement and role cards (D-25)", () => {
+  const placement = (status: string) => ({
+    status,
+    parts: [
+      { id: "the-game", items: [{ id: "i-one" }, { id: "i-two" }] },
+      { id: "the-pitch", items: [{ id: "i-three" }] },
+    ],
+  });
+  const cards = (status: string) => ({
+    status,
+    roles: [{ id: "sporting-director" }, { id: "head-coach" }],
+  });
+
+  it("freezes the ids of shipped placement and role card files", () => {
+    const root = tree();
+    put(root, "content/placement/placement.json", placement("shipped"));
+    put(root, "content/roles/role-cards.json", cards("shipped"));
+    const lock = buildLock(root);
+    expect(lock.placement).toEqual({
+      parts: ["the-game", "the-pitch"],
+      items: ["i-one", "i-two", "i-three"],
+    });
+    expect(lock.roleCards).toEqual(["sporting-director", "head-coach"]);
+  });
+
+  it("adds nothing for draft files or missing files", () => {
+    const root = tree();
+    put(root, "content/placement/placement.json", placement("draft"));
+    const lock = buildLock(root);
+    expect(lock).toEqual({ schemaVersion: 1, lessons: {} });
+    expect("placement" in lock).toBe(false);
+    expect("roleCards" in lock).toBe(false);
+  });
+
+  it("keeps the frozen ids of a shipped file that goes back to draft (ADR 0018)", () => {
+    const root = tree();
+    put(root, "content/placement/placement.json", placement("shipped"));
+    put(root, "content/roles/role-cards.json", cards("shipped"));
+    expect(main(["--root", root])).toBe(0);
+    const frozen = readFileSync(join(root, "content", "frozen.lock.json"), "utf8");
+    put(root, "content/placement/placement.json", placement("draft"));
+    put(root, "content/roles/role-cards.json", cards("draft"));
+    const lock = buildLock(root);
+    expect(lock.placement).toEqual({
+      parts: ["the-game", "the-pitch"],
+      items: ["i-one", "i-two", "i-three"],
+    });
+    expect(lock.roleCards).toEqual(["sporting-director", "head-coach"]);
+    expect(main(["--root", root, "--check"])).toBe(0);
+    expect(readFileSync(join(root, "content", "frozen.lock.json"), "utf8")).toBe(frozen);
+  });
+
+  it("freezes the course ids of a shipped PFSA list only, and keeps them as a draft (ADR 0020)", () => {
+    const list = (status: string) => ({
+      status,
+      courses: [{ id: "level-2-talent-identification" }, { id: "level-2-data-analysis" }],
+    });
+    const root = tree();
+    put(root, "content/pfsa/pfsa.json", list("draft"));
+    expect("pfsa" in buildLock(root)).toBe(false);
+    put(root, "content/pfsa/pfsa.json", list("shipped"));
+    expect(buildLock(root).pfsa).toEqual([
+      "level-2-talent-identification",
+      "level-2-data-analysis",
+    ]);
+    expect(main(["--root", root])).toBe(0);
+    put(root, "content/pfsa/pfsa.json", list("draft"));
+    expect(buildLock(root).pfsa).toEqual([
+      "level-2-talent-identification",
+      "level-2-data-analysis",
+    ]);
+    expect(main(["--root", root, "--check"])).toBe(0);
+  });
+
+  it("gives the same text on a second run and --check agrees", () => {
+    const root = tree();
+    put(root, "content/placement/placement.json", placement("shipped"));
+    put(root, "content/roles/role-cards.json", cards("shipped"));
+    expect(main(["--root", root])).toBe(0);
+    const first = readFileSync(join(root, "content", "frozen.lock.json"), "utf8");
+    expect(main(["--root", root])).toBe(0);
+    expect(readFileSync(join(root, "content", "frozen.lock.json"), "utf8")).toBe(first);
+    expect(main(["--root", root, "--check"])).toBe(0);
+  });
+
+  it("--check exits 1 when shipped placement has no frozen ids yet", () => {
+    const root = tree();
+    put(root, "content/frozen.lock.json", renderLock({ schemaVersion: 1, lessons: {} }));
+    put(root, "content/placement/placement.json", placement("shipped"));
+    expect(main(["--root", root, "--check"])).toBe(1);
+  });
+
+  it("reports a placement file that is not JSON and exits 1", () => {
+    const root = tree();
+    put(root, "content/placement/placement.json", "{ nope");
+    expect(main(["--root", root])).toBe(1);
+  });
+});
+
 describe("freeze CLI", () => {
   it("writes the lock and --check then agrees", () => {
     const root = tree();

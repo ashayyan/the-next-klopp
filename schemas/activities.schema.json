@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-next-klopp.example/schemas/activities.schema.json",
+  "title": "Track 0 activities",
+  "$comment": "Activities v1 (T0-01, D-36): content/tracks/t00-start-here/activities.json lists the pages of Start Here that are not lessons (placement, goals, Role Map), listed on the Track 0 page in the order of their concept in the concept map. An activity never gates, unlocks or counts toward a track badge. The route is one of three paths. Unique ids and the check that each concept exists in research/concept-map.json are done by the Zod mirror and the content validator (activities). Frozen once shipped: additive only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "activities"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "activities": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/activity" }
+    }
+  },
+  "$defs": {
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "route", "concept"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "route": { "enum": ["/start/placement", "/goals", "/roles"] },
+        "concept": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "durationMin": { "type": "integer", "minimum": 1, "maximum": 60 }
+      }
+    }
+  }
+}

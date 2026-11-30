@@ -10,6 +10,17 @@ test.use({ timezoneId: "Asia/Riyadh" });
 
 const PITCH_TOOLS = walkedLessons().find((l) => l.id === "fx-pitch-tools");
 const TITLES = walkedLessons().map((l) => l.title);
+/** Titles of the Track 0 lessons: home words their button "Start here: how this app works" (D-14). */
+const TRACK_ZERO_TITLES = walkedLessons()
+  .filter((l) => l.dir?.includes("/t00-start-here/") ?? false)
+  .map((l) => l.title);
+
+/** The label of the "Start" button for a next lesson, by the track it belongs to. */
+function startLabel(title: string): string {
+  return TRACK_ZERO_TITLES.includes(title)
+    ? `Start here: ${title.charAt(0).toLowerCase()}${title.slice(1)}`
+    : `Start: ${title}`;
+}
 const PREDICT_HEADING = PITCH_TOOLS?.steps.find((s) => s.id === "predict-the-area")?.heading ?? "";
 
 /** The last study day of the mid-lesson profile (2026-11-28), so no recap shows. */
@@ -109,7 +120,7 @@ test.describe("home", () => {
       page.getByText(/^Next in the study order\. .+, part [A-Z]\. About \d+ min\.$/),
     ).toBeVisible();
     await expectOnePrimary(page);
-    await expect(page.getByRole("button", { name: `Start: ${heading}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: startLabel(heading) })).toBeVisible();
     // Nothing was studied, so there is no days line and no recap.
     await expect(page.locator("[data-days-summary]")).toHaveCount(0);
     await expect(page.locator("[data-recap]")).toHaveCount(0);
@@ -206,21 +217,32 @@ test.describe("home", () => {
   });
 
   test("home: one primary", async ({ page }) => {
-    const cases: [string, string][] = [
-      ["fresh", DEC_10],
-      ["mid-lesson", STUDY_DAY_NOW],
-      ["mid-lesson", TWO_DAYS_NOW],
-      ["reviews-due", DEC_10],
-      ["away-8-days", DEC_10],
-      ["all-done", BEFORE_DUE],
+    // The third value says whether home shows the quiet Short session button. A short session
+    // could offer the shipped app tour (effort low, 5 min) to every profile here (07-20, D-36), but
+    // home offers it only once a lesson is finished (07-UI-REVIEW fix 3): `fresh`, `mid-lesson` and
+    // `away-8-days` have no finished lesson, so the button is absent there.
+    const cases: [string, string, boolean][] = [
+      ["fresh", DEC_10, false],
+      ["mid-lesson", STUDY_DAY_NOW, false],
+      ["mid-lesson", TWO_DAYS_NOW, false],
+      ["reviews-due", DEC_10, true],
+      ["away-8-days", DEC_10, false],
+      ["all-done", BEFORE_DUE, true],
     ];
-    for (const [profile, now] of cases) {
+    for (const [profile, now, session] of cases) {
       await openHome(page, profile, now);
       await expectOnePrimary(page);
       // Standalone links carry no accent fill; the only other button is the quiet Short session
       // button (06-16), which has no accent fill either.
       await expect(page.locator("main button:not([data-session-button])")).toHaveCount(1);
-      await expect(page.locator("[data-session-button]")).toHaveAttribute("data-variant", "quiet");
+      if (session) {
+        await expect(page.locator("[data-session-button]")).toHaveAttribute(
+          "data-variant",
+          "quiet",
+        );
+      } else {
+        await expect(page.locator("[data-session-button]")).toHaveCount(0);
+      }
     }
   });
 

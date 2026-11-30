@@ -23,6 +23,12 @@ export interface ConfusionButtonProps {
    * focus to the trigger and confirms with a toast.
    */
   onSave?: (note: string) => Promise<void>;
+  /** Replaces the helper line under the field (the app tour's practice copy says nothing is saved). */
+  helperText?: string;
+  /** Called when the popover opens or closes (the app tour's practice step is done once it opens). */
+  onOpenChange?: (open: boolean) => void;
+  /** The popover opens below the trigger and never flips (the app tour holds room for it). */
+  stayBelow?: boolean;
 }
 
 /** Longest note, in characters; the schema and the server hold the same limit. */
@@ -51,6 +57,9 @@ function ConfusionView({
   initialFocus,
   onSave,
   notify,
+  helperText,
+  onOpenChange,
+  stayBelow,
 }: ViewProps) {
   const fieldId = useId();
   const helperId = useId();
@@ -98,9 +107,13 @@ function ConfusionView({
   return (
     <Popover
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        setOpen(next);
+        onOpenChange?.(next);
+      }}
       portalContainer={portalContainer}
       initialFocus={initialFocus}
+      stayBelow={stayBelow}
       tooltip="I'm confused here"
       title="What's confusing here?"
       titleClassName={headingClassName ?? "text-heading font-semibold"}
@@ -150,7 +163,7 @@ function ConfusionView({
         </Button>
       </div>
       <p id={helperId} className="text-label text-ink-muted">
-        {onSave ? HELPER : PREVIEW_HELPER}
+        {helperText ?? (onSave ? HELPER : PREVIEW_HELPER)}
       </p>
     </Popover>
   );

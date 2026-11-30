@@ -3,6 +3,7 @@
 // standalone link "Start from the beginning" (a 44 px target; under 480 px it wraps below the
 // text). The two "changed" variants say why the lesson opened where it did and carry no link.
 // The line is static text: no icon, no motion, nothing animates in.
+import type { MouseEvent } from "react";
 import { Link } from "../../ui/Link.tsx";
 import type { ResumeNoteKind } from "./resume.ts";
 
@@ -50,6 +51,39 @@ export function ResumeNote({ kind, railLabel, startHref, onStart }: ResumeNotePr
         }}
       >
         Start from the beginning
+      </Link>
+    </p>
+  );
+}
+
+/**
+ * The quick-check offer (D-22), in the resume slot of a lesson the learner has not started and whose
+ * ideas are all Known on the placement map: a sentence and, 8 px later, a standalone link (wraps below
+ * the sentence under 480 px). With `skip=quick` the slot holds the plain status line instead.
+ */
+export function QuickCheckNote({
+  href,
+  onSkip,
+}: {
+  href: string | null;
+  onSkip: (event: MouseEvent<HTMLAnchorElement>) => void;
+}) {
+  if (href === null) {
+    return (
+      <p data-quick-check-note="active" role="status" className="text-label text-ink-muted">
+        Quick check: answer these to finish the lesson.
+      </p>
+    );
+  }
+  return (
+    <p
+      data-quick-check-note="offer"
+      role="status"
+      className="flex flex-wrap items-center gap-x-2 text-label text-ink-muted"
+    >
+      <span>Your starting-point map says you know this.</span>
+      <Link variant="standalone" href={href} className="max-[479px]:basis-full" onClick={onSkip}>
+        Skip to the quick check
       </Link>
     </p>
   );

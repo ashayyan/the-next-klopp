@@ -152,3 +152,51 @@ describe("home action helpers", () => {
     expect(latestUnfinished([lesson("a")], [row("a", done)])).toBeNull();
   });
 });
+
+describe("homeAction: Find your starting point, once (07-18, D-37)", () => {
+  const TOUR = "tour";
+  const base = (over: Partial<HomeActionInput<HomeLesson>> = {}) =>
+    input({
+      lessons: [
+        lesson(TOUR),
+        lesson("loop", { prerequisites: [TOUR] }),
+        lesson("pitch", { track: "t01-the-game" }),
+      ],
+      order: [TOUR, "loop", "pitch"],
+      tourId: TOUR,
+      placementStarted: false,
+      ...over,
+    });
+
+  it("a fresh profile gets the tour as next, not placement (the tour is not finished)", () => {
+    const out = homeAction(base());
+    expect(out.kind === "next" && out.lesson.id).toBe(TOUR);
+  });
+
+  it("the tour finished and placement untouched gives the placement case", () => {
+    expect(homeAction(base({ progress: [row(TOUR, done)] }))).toEqual({ kind: "placement" });
+  });
+
+  it("a part opened gives next again", () => {
+    const out = homeAction(base({ progress: [row(TOUR, done)], placementStarted: true }));
+    expect(out.kind === "next" && out.lesson.id).toBe("loop");
+  });
+
+  it("the loop lesson finished gives next again, with placement still untouched", () => {
+    const out = homeAction(base({ progress: [row(TOUR, done), row("loop", done)] }));
+    expect(out.kind === "next" && out.lesson.id).toBe("pitch");
+  });
+
+  it("an unfinished lesson still resumes first, and due reviews still come before placement", () => {
+    const finishedTour = row(TOUR, done);
+    expect(homeAction(base({ progress: [finishedTour, row("loop")] })).kind).toBe("resume");
+    expect(homeAction(base({ progress: [finishedTour], due: 3 })).kind).toBe("reviews");
+  });
+
+  it("without a tour id or without the placement flag the Phase 6 order holds", () => {
+    const progress = [row(TOUR, done)];
+    expect(homeAction(base({ progress, tourId: null })).kind).toBe("next");
+    const { placementStarted: _drop, ...rest } = base({ progress });
+    expect(homeAction(rest).kind).toBe("next");
+  });
+});

@@ -3,26 +3,86 @@
 // with no lesson shows the coming-next panel instead of the list (no primary button), and an
 // unknown id shows the not-found layout. The `:trackId` param is only compared with the curriculum
 // ids and echoed as text (threat T-05-46).
+// Track 0, Start here (07-16, D-36), lists its lessons and its three activities as one list in
+// curriculum order instead of the parts. Its loader reads the lesson progress and the placement
+// row before the first render, so the row badges appear with the rows and never shift the layout.
+// Activities never change the Track 0 badge (it counts shipped lessons only) and never gate a lesson.
 import { useRef } from "react";
-import { useParams } from "react-router";
+import { type LoaderFunctionArgs, useLoaderData, useParams } from "react-router";
 import {
+  activityLine,
   chapterLessonCount,
   findTrack,
+  TRACK_ZERO,
+  track0Rows,
   trackConceptCount,
   trackLessonCount,
 } from "../../content/browse.ts";
 import type { CurriculumTrack } from "../../content/lessons.ts";
-import { curriculum, lessons } from "../../content/lessons.ts";
+import { activities, curriculum, lessons } from "../../content/lessons.ts";
 import { plural } from "../../content/plural.ts";
+import {
+  emptyListProgress,
+  type ListProgress,
+  readListProgress,
+} from "../../progress/listProgress.ts";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { ListRow, RowList } from "../../ui/shell/ListRow.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
+import { LessonRow } from "./LessonRow.tsx";
 import { NotFoundLayout, SHELL_H1, SHELL_MAIN } from "./layout.tsx";
 
+/** What the placement row shows on the Track 0 page. */
+export type PlacementBadge = "none" | "in-progress" | "finished";
+
+export interface TrackData {
+  progress: ListProgress;
+  placement: PlacementBadge;
+}
+
+const nothingRead = (): TrackData => ({ progress: emptyListProgress(), placement: "none" });
+
+/**
+ * Reads what only Track 0 shows: the lesson progress for its lesson rows and the placement row for
+ * the placement activity's badge. Any other track reads nothing. The placement code is imported
+ * here, lazily, so it stays out of every other chunk. Never throws: an unreadable store reads as
+ * "nothing started".
+ */
+export async function loader({ params }: LoaderFunctionArgs): Promise<TrackData> {
+  if (params.trackId !== TRACK_ZERO) return nothingRead();
+  try {
+    const [progress, placement] = await Promise.all([
+      readListProgress(),
+      (async (): Promise<PlacementBadge> => {
+        const [{ readPlacement }, { placementOverall }] = await Promise.all([
+          import("../../placement/store.ts"),
+          import("../../placement/state.ts"),
+        ]);
+        return placementOverall(await readPlacement());
+      })(),
+    ]);
+    return { progress, placement };
+  } catch {
+    return nothingRead();
+  }
+}
+
 export default function TrackPage() {
+  const data = useLoaderData() as TrackData;
+  return <TrackPageView progress={data.progress} placement={data.placement} />;
+}
+
+export function TrackPageView({
+  progress = emptyListProgress(),
+  placement = "none",
+}: {
+  progress?: ListProgress;
+  placement?: PlacementBadge;
+}) {
   const { trackId } = useParams();
   const track = findTrack(curriculum.tracks, trackId);
   if (!track) {
@@ -35,10 +95,41 @@ export default function TrackPage() {
       />
     );
   }
-  return <TrackView track={track} />;
+  return <TrackView track={track} data={{ progress, placement }} />;
 }
 
-function TrackView({ track }: { track: CurriculumTrack }) {
+function PlacementStatus({ placement }: { placement: PlacementBadge }) {
+  if (placement === "finished") return <Badge kind="done">Finished</Badge>;
+  if (placement === "in-progress") return <Badge kind="neutral">In progress</Badge>;
+  return null;
+}
+
+function TrackZeroRows({ data }: { data: TrackData }) {
+  const rows = track0Rows(lessons, activities.entries, activities.conceptOrder);
+  return (
+    <RowList label="Lessons and activities">
+      {rows.map((row) =>
+        row.kind === "lesson" ? (
+          <LessonRow key={`lesson-${row.lesson.id}`} lesson={row.lesson} progress={data.progress} />
+        ) : (
+          <ListRow
+            key={`activity-${row.activity.id}`}
+            to={row.activity.route}
+            title={row.activity.title}
+            meta={activityLine(row.activity)}
+            badges={
+              row.activity.id === "placement" ? (
+                <PlacementStatus placement={data.placement} />
+              ) : null
+            }
+          />
+        ),
+      )}
+    </RowList>
+  );
+}
+
+function TrackView({ track, data }: { track: CurriculumTrack; data: TrackData }) {
   const heading = useRef<HTMLHeadingElement>(null);
   usePageTitle(track.title, { heading });
   const ready = trackLessonCount(lessons, track.id);
@@ -70,6 +161,8 @@ function TrackView({ track }: { track: CurriculumTrack }) {
                   { label: "What’s new", to: "/whats-new" },
                 ]}
               />
+            ) : track.id === TRACK_ZERO ? (
+              <TrackZeroRows data={data} />
             ) : (
               <RowList label="Parts">
                 {track.parts.map((part) => {
@@ -95,6 +188,7 @@ function TrackView({ track }: { track: CurriculumTrack }) {
           </div>
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

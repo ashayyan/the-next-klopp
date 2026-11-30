@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Design Direction & System** - 2-3 rendered directions, learner pick, DESIGN.md, tokens, component gallery, screenshot-review gate (completed 2026-11-28)
 - [x] **Phase 5: Content Engine, App Shell & Deploy** - Lesson-as-data engine, validator, claim components, Playwright walker, quality gates, shell, protected Vercel deploy (completed 2026-11-29)
 - [x] **Phase 6: Learner Experience & Progress** - Lesson Loop runtime, glossary, focus mode, confusion button, accessibility, local progress, capped FSRS queue, low-energy and welcome-back (completed 2026-11-29)
-- [ ] **Phase 7: Golden Lesson & Track 0** - Tracer lesson through every layer, polished golden lesson, app tour, placement diagnostic, goals page, Role Map
+- [x] **Phase 7: Golden Lesson & Track 0** - Tracer lesson through every layer, polished golden lesson, app tour, placement diagnostic, goals page, Role Map (completed 2026-11-30)
 - [ ] **Phase 8: Track 1 & Watch Gym Level 1** - Laws, pitch geometry, positions, Tactics Board v1, tactics timeline, Watch Gym clips answered on a pitch panel
 
 ## Phase Details
@@ -348,9 +348,56 @@ Plans:
   1. A tracer lesson passes through every layer (spec, MDX, data artifact, scene, interaction, citation, event, SRS card, feedback mirror, walker), and the walker proves it in CI.
   2. Learner plays the golden lesson start to finish in one short session; it passes every quality gate (separate-verifier fact check, taste-skill review at 3 widths, accessibility and performance, role tags, regulation date-stamps) and is recorded as the reference template for later lessons.
   3. Learner takes an app tour that explains how lessons, reviews and low-energy mode work, and sees the learning loop explained visually.
-  4. Learner takes a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), ends with a provisional known / shaky / new map and no score, asks once whether any specialist PFSA course was started, and sets personal goals on a goals page.
+  4. Learner takes a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), ends with a provisional known / shaky / new map and no score, and sets personal goals on a goals page. (The once-only PFSA question moved to Phase 8 as T0-06 on 2026-11-30: it ships only after the learner checks the PFSA page by hand.)
   5. Learner explores a Role Map overview with one role card for each senior role in brief section 7.1.
-**Plans**: TBD
+**Plans**: 21/21 plans complete in 10 waves
+
+Plans:
+**Wave 1**
+- [x] 07-01-PLAN.md — Tracer: draft golden lesson pitch-dimensions walked through ten layers (reference clause, pitch-size steppers, layers spec) (wave 1)
+- [x] 07-02-PLAN.md — Placement items as content: 24 items in 4 parts, schema trio, rules, PFSA source, verify-content helper (wave 1)
+- [x] 07-03-PLAN.md — Placement and goals storage rows: additive attempt kind and settings rows, export round trip, readGoals/writeGoals (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 07-04-PLAN.md — pitch-size drag in a fixed frame, zones, size glyphs, SizeStill, ADR 0016 (wave 2)
+- [x] 07-05-PLAN.md — Take a placement part: classify, resume, feedback, read-only map, lazy virtual:tnk-start (wave 2)
+- [x] 07-06-PLAN.md — Role cards as content: 15 roles, 8 full senior cards, schema trio, rules (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 07-07-PLAN.md — Golden lesson polish: full D-03 step plan, glossary, ConnectRow, 3-width review (wave 3)
+- [x] 07-08-PLAN.md — Placement map overrides, retake links and the once-only PFSA card (wave 3)
+- [x] 07-09-PLAN.md — Fresh verifier: placement items (wave 3)
+- [x] 07-10-PLAN.md — Fresh verifier: role cards (wave 3)
+- [x] 07-12-PLAN.md — Role Map /roles: org chart, list form, full and short cards, target role (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 07-11-PLAN.md — Fresh verifier: golden lesson (wave 4)
+- [x] 07-14-PLAN.md — Goals page /goals: target role, why, if-then plan, PFSA answer (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 07-13-PLAN.md — Ship the golden lesson; ADR 0015 reference template; lesson playbook (wave 5)
+- [x] 07-16-PLAN.md — Track 0 page with activities.json; shell footer on every shell page (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [x] 07-15-PLAN.md — App tour lesson on practice copies; review: false; app-meta shippable exemption (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [x] 07-17-PLAN.md — Lesson Loop lesson with the loop-steps diagram (wave 7)
+- [x] 07-18-PLAN.md — Skip to the quick check; first-visit home; once-only Find your starting point (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [x] 07-19-PLAN.md — Fresh verifier: tour and loop lessons (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [x] 07-20-PLAN.md — Ship Track 0; home walker proofs; frozen placement and role-card ids (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [x] 07-21-PLAN.md — Phase gate: all checks, review sweep, deferred findings, axe matrix, validation map (wave 10)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- No fetched passage is stored anywhere in the repository; the verdicts file stays under git-ignored test-results/
+- No fetched passage is stored anywhere in the repository
+
 **UI hint**: yes
 **Research flag**: needs deeper research on placement pedagogy (3-4 chunks, confidence plus correctness, no score). The golden lesson topic is chosen at plan time; the first Track 1 lesson is a good candidate.
 
@@ -358,13 +405,14 @@ Plans:
 **Goal:** As a learner, I want to study the laws, pitch, positions, formations and tactics history and then train my eye on short clips, so that I can start learning football properly and begin rebuilding how I watch matches.
 **Mode:** mvp
 **Depends on**: Phase 7 (golden lesson template, Track 0), Phase 3 (pitch recipe for reconstructions), Phase 6 (runtime)
-**Requirements**: T1-01, T1-02, T1-03, T1-04, T1-05, T1-06, WG-01, WG-02, WG-03, WG-04
+**Requirements**: T1-01, T1-02, T1-03, T1-04, T1-05, T1-06, WG-01, WG-02, WG-03, WG-04, T0-06
 **Success Criteria** (what must be TRUE):
   1. Learner studies the Laws of the Game visually, including an interactive offside demo pinned to the current IFAB edition and its date, and explores pitch geometry and markings on the Pitch Standard.
   2. Learner studies positions and numbering with Premier League examples, morphs between formations on Tactics Board v1 by dragging players and saves and loads scenes, and scrubs an interactive history-of-tactics timeline.
   3. Learner watches a 10-30 second clip (an open-data reconstruction or their own local file), sees one question, answers it on a schematic pitch panel beside the clip, and sees the answer revealed; a single clip also runs as a one-tap low-energy session; a fixture mission for Levels 2-5 validates against the Watch Gym data model with no schema change.
   4. Every Track 1 chapter ends with a Watch Gym mission, a small write/speak task and a "what would a scout look for here?" prompt.
   5. Every shipped Milestone 1 lesson (Track 0, Track 1, Watch Gym) passes the walker, the separate-verifier fact check and the screenshot review; the role-coverage report is generated, and the "What's new" page announces the milestone so the learner can start studying.
+  6. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build.
 **Plans**: TBD
 **UI hint**: yes
 **Research flag**: none new (depends on the Phase 2 clip-supply decision and Wave 1 findings).
@@ -382,5 +430,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 
 | 4. Design Direction & System | 17/17 | Complete    | 2026-11-28 |
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
 | 6. Learner Experience & Progress | 17/17 | Complete    | 2026-11-29 |
-| 7. Golden Lesson & Track 0 | 0/TBD | Not started | - |
+| 7. Golden Lesson & Track 0 | 21/21 | Complete    | 2026-11-30 |
 | 8. Track 1 & Watch Gym Level 1 | 0/TBD | Not started | - |

@@ -15,7 +15,9 @@
       "id": "head-coach",
       "title": "Head Coach / Manager",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "pitch-dimensions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -25,7 +27,9 @@
       "id": "head-of-performance-analysis",
       "title": "Head of Performance Analysis",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "pitch-dimensions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -55,7 +59,9 @@
       "id": "academy-director",
       "title": "Academy Director",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "pitch-dimensions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -125,7 +131,9 @@
       "id": "first-team-analyst",
       "title": "First-Team Analyst",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "pitch-dimensions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -167,7 +175,9 @@
       "id": "match-reading",
       "title": "Reading a match",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "pitch-dimensions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -607,7 +617,9 @@
       "id": "regulatory-compliance",
       "title": "Regulatory compliance",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "pitch-dimensions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []

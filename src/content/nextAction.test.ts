@@ -104,3 +104,21 @@ describe("nextAction summary without a sentence end", () => {
     expect(next?.summary.endsWith(".")).toBe(true);
   });
 });
+
+describe("nextAction: the first visit (07-18, D-14)", () => {
+  it("returns the app tour first for a fresh profile when it leads the study order", () => {
+    const list = [
+      lesson({ id: "how-the-app-works", durationMin: 5 }),
+      lesson({ id: "pitch-dimensions", track: "t01-the-game" }),
+    ];
+    const next = nextAction(list, ["how-the-app-works", "pitch-dimensions"], new Set());
+    expect(next?.lesson.id).toBe("how-the-app-works");
+    expect(next?.minutes).toBe(5);
+    const after = nextAction(
+      list,
+      ["how-the-app-works", "pitch-dimensions"],
+      new Set(["how-the-app-works"]),
+    );
+    expect(after?.lesson.id).toBe("pitch-dimensions");
+  });
+});

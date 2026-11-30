@@ -14,14 +14,29 @@ export interface RecapCardProps {
   /** The action row: the one primary (and, from 06-16, the quiet short-session button). */
   children: ReactNode;
   headingClassName: string;
+  /**
+   * `p` renders the words as a plain line, for the practice copy in the app tour, where the lesson
+   * page already has its own h1. Home leaves it out.
+   */
+  headingAs?: "h1" | "p";
 }
 
-export function RecapCard({ recap, headingRef, children, headingClassName }: RecapCardProps) {
+export function RecapCard({
+  recap,
+  headingRef,
+  children,
+  headingClassName,
+  headingAs = "h1",
+}: RecapCardProps) {
   return (
     <div data-recap>
-      <h1 ref={headingRef} tabIndex={-1} className={headingClassName}>
-        {recap.heading}
-      </h1>
+      {headingAs === "p" ? (
+        <p className={headingClassName}>{recap.heading}</p>
+      ) : (
+        <h1 ref={headingRef} tabIndex={-1} className={headingClassName}>
+          {recap.heading}
+        </h1>
+      )}
       <Surface level="panel" className="mt-4 rounded-md p-4 md:p-6">
         <p data-recap-cue className="break-words text-body">
           {recap.cue}

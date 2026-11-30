@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-next-klopp.example/schemas/role-cards.schema.json",
+  "title": "Role cards",
+  "$comment": "Role cards v1 (T0-04, D-31..D-33): content/roles/role-cards.json, one card for each of the 15 roles in research/roles.json, drawn by the Role Map. A factual line is { text, sources, stated }; a field no source states is { notStated: true }. stated:false with sources means typical, varies by club (a reporting line is then drawn dashed). Each role has one explicit primary group so a role that two group concepts share sits in exactly one column. Role ids, one card per role, the tier of each role, the target of each reporting line, the registry check on sources and the word limits are checked by the content validator (role-cards, role-cards-verified), not by JSON Schema. Frozen once shipped: additive only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "author", "roles"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "status": { "enum": ["draft", "shipped"] },
+    "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "roles": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/card" }
+    }
+  },
+  "$defs": {
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/kebabId" }
+    },
+    "notStated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["notStated"],
+      "properties": { "notStated": { "const": true } }
+    },
+    "statedLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "sources", "stated"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "sources": { "$ref": "#/$defs/sources" },
+        "stated": { "type": "boolean" }
+      }
+    },
+    "statedReportLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["to", "text", "sources", "stated"],
+      "properties": {
+        "to": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "sources": { "$ref": "#/$defs/sources" },
+        "stated": { "type": "boolean" }
+      }
+    },
+    "line": {
+      "oneOf": [{ "$ref": "#/$defs/statedLine" }, { "$ref": "#/$defs/notStated" }]
+    },
+    "reportLine": {
+      "oneOf": [{ "$ref": "#/$defs/statedReportLine" }, { "$ref": "#/$defs/notStated" }]
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/line" }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tier", "group", "shortTitle", "purpose", "reportsTo"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "tier": { "enum": ["senior", "supporting"] },
+        "group": {
+          "enum": [
+            "club-leadership-roles",
+            "coaching-roles",
+            "analysis-roles",
+            "data-roles",
+            "recruitment-roles",
+            "academy-roles",
+            "performance-roles"
+          ]
+        },
+        "shortTitle": { "type": "string", "minLength": 1, "maxLength": 26 },
+        "purpose": { "$ref": "#/$defs/line" },
+        "reportsTo": { "$ref": "#/$defs/reportLine" },
+        "responsibilities": { "$ref": "#/$defs/lines" },
+        "reports": {
+          "type": "array",
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/kebabId" }
+        },
+        "decisions": { "$ref": "#/$defs/lines" }
+      }
+    }
+  }
+}

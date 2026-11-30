@@ -5,7 +5,16 @@
 // of one driver value { answerState, tap, t } (ADR 0012 rule 1), written to the root as
 // `data-tap-pitch` and `data-answer-state` for the walker oracle. No shake, no confetti, no score.
 // The text version is TapPitchFallback.tsx, which shares the board, the panel and the task hook.
-import { type Ref, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useDataRef } from "../../content/data.ts";
 import { sceneSourceLine, useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { useLessonFrame } from "../../content/runtime/context.ts";
@@ -491,16 +500,45 @@ export function driverOf(state: TaskState, t: number): TapDriver {
   return { answerState: state.answerState, tap: state.tap, t };
 }
 
+/**
+ * What a Start Here question (07-05) gets from the pitch in `placement` mode: whether a spot is
+ * placed, whether the answer is revealed, the graded result, and the two ways to commit. The page
+ * draws its own confidence row and feedback with these; the pitch draws no "Check answer" and no panel.
+ */
+export interface PlacementCtx {
+  /** A spot (or an area and side of the text version) is chosen and nothing is committed yet. */
+  placed: boolean;
+  /** The answer is committed and revealed on the pitch. */
+  checked: boolean;
+  /** The graded result once committed; null after "Not sure yet". */
+  result: TapResult | null;
+  /** Grade the chosen spot and reveal the answer; `onAnswer` reports it once. */
+  commit: () => void;
+  /** "Not sure yet": reveal the answer without taking any spot as the learner's answer. */
+  skip: () => void;
+}
+
+/** What the page draws under the pitch in placement mode. */
+export type PlacementSlot = (ctx: PlacementCtx) => ReactNode;
+
+export interface TapPitchPlacementProps {
+  /** Only with `mode="placement"`. */
+  placement?: PlacementSlot;
+}
+
 export default function TapPitch({
   props,
   quiz,
   onDone,
   onAnswer,
   mode = "lesson",
-}: InteractionComponentProps<TapPitchProps>) {
+  placement,
+}: InteractionComponentProps<TapPitchProps> & TapPitchPlacementProps) {
   const item = findTapItem(props.itemId, quiz);
   const review = mode === "review";
-  const task = useTapTask(item, onDone, onAnswer, review);
+  // In placement mode the page owns the question and "Next question", as in review mode.
+  const embedded = mode === "placement";
+  const task = useTapTask(item, onDone, onAnswer, review || embedded);
   const context = useContextFrame(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   // What the polite readout says: set when an answer settles (a tap, a drop, a run of arrows ends),
@@ -527,7 +565,9 @@ export default function TapPitch({
       className="flex w-full min-w-0 max-w-180 flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        {review ? null : <p className="font-semibold text-body text-ink">{item.question}</p>}
+        {review || embedded ? null : (
+          <p className="font-semibold text-body text-ink">{item.question}</p>
+        )}
         <p data-attack-line="" className="text-label text-ink-muted">
           {attackLine(attack, orientation)}
         </p>
@@ -554,7 +594,19 @@ export default function TapPitch({
           {PICK_A_SPOT}
         </p>
       ) : null}
-      {task.checked ? null : review ? (
+      {embedded ? (
+        placement?.({
+          placed: task.state.answerState === "placed",
+          checked: task.checked,
+          result: task.state.result,
+          commit: task.check,
+          // A spot the learner placed is not their answer when they are not sure: it is cleared first.
+          skip: () => {
+            task.clear();
+            task.show(null);
+          },
+        })
+      ) : task.checked ? null : review ? (
         <ReviewButtons
           checkLabel={CHECK_ANSWER}
           onCheck={task.check}
@@ -571,7 +623,7 @@ export default function TapPitch({
           {CHECK_ANSWER}
         </Button>
       )}
-      {task.checked ? (
+      {task.checked && !embedded ? (
         <TapFeedback
           item={item}
           result={task.state.result}
@@ -579,9 +631,11 @@ export default function TapPitch({
           panelRef={task.panelRef}
         />
       ) : null}
-      <p data-interaction-readout="" aria-live="polite" className="sr-only">
-        {spokenFeedback(item, task.state.result, task.state.shown)}
-      </p>
+      {embedded ? null : (
+        <p data-interaction-readout="" aria-live="polite" className="sr-only">
+          {spokenFeedback(item, task.state.result, task.state.shown)}
+        </p>
+      )}
     </div>
   );
 }

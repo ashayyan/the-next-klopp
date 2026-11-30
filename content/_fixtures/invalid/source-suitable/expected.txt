@@ -1,0 +1,1 @@
+content/_fixtures/invalid/source-suitable/lesson.json:59 source-suitable: Source “src-breakingthelines-watch-space” is marked unsuitable (gambling-promotion) in research/SOURCE_REGISTRY.json (Why football fans are learning to watch space, not just the ball (Breaking The Lines)). Cite a different source for this claim; do not link a page that promotes gambling.

@@ -29,6 +29,7 @@ import {
   spokenFeedback,
   TapBoard,
   TapFeedback,
+  type TapPitchPlacementProps,
   useContextFrame,
   useTapTask,
 } from "./TapPitch.tsx";
@@ -45,16 +46,20 @@ export default function TapPitchFallback({
   onDone,
   onAnswer,
   mode = "lesson",
-}: InteractionComponentProps<TapPitchProps>) {
+  placement,
+}: InteractionComponentProps<TapPitchProps> & TapPitchPlacementProps) {
   const item = findTapItem(props.itemId, quiz);
   const review = mode === "review";
-  const task = useTapTask(item, onDone, onAnswer, review);
+  const embedded = mode === "placement";
+  const task = useTapTask(item, onDone, onAnswer, review || embedded);
   const context = useContextFrame(item);
   const attack = attackOf(item);
   const [orientation, setOrientation] = useState<Orientation>("horizontal");
   const [col, setCol] = useState<string | null>(null);
   const [row, setRow] = useState<string | null>(null);
   const [zoneId, setZoneId] = useState<string | null>(null);
+  // Bumped on "Not sure yet" so the two uncontrolled Selects remount empty (WR-A-03).
+  const [pickKey, setPickKey] = useState(0);
   const id = useId();
   const errorId = `${id}-error`;
   const zones = item.zones;
@@ -99,7 +104,9 @@ export default function TapPitchFallback({
       className="flex w-full min-w-0 max-w-180 flex-col gap-4"
     >
       <div className="flex flex-col gap-1">
-        {review ? null : <p className="font-semibold text-body text-ink">{item.question}</p>}
+        {review || embedded ? null : (
+          <p className="font-semibold text-body text-ink">{item.question}</p>
+        )}
         <p data-attack-line="" className="text-label text-ink-muted">
           {attackLine(attack, orientation)}
         </p>
@@ -146,12 +153,14 @@ export default function TapPitchFallback({
       ) : (
         <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
           <Select
+            key={`col-${pickKey}`}
             label="Area along the pitch"
             options={AREA_OPTIONS}
             onValueChange={setCol}
             disabled={task.checked}
           />
           <Select
+            key={`row-${pickKey}`}
             label="Side"
             options={SIDE_OPTIONS}
             onValueChange={setRow}
@@ -167,7 +176,22 @@ export default function TapPitchFallback({
           {zones ? PICK_A_ZONE : PICK_AREA_AND_SIDE}
         </p>
       ) : null}
-      {task.checked ? null : review ? (
+      {embedded ? (
+        placement?.({
+          placed: complete,
+          checked: task.checked,
+          result: task.state.result,
+          commit: check,
+          // A spot picked before "Not sure yet" is not an answer: clear it so no pick shows as wrong.
+          skip: () => {
+            setZoneId(null);
+            setCol(null);
+            setRow(null);
+            setPickKey((k) => k + 1);
+            task.show(null);
+          },
+        })
+      ) : task.checked ? null : review ? (
         <ReviewButtons
           checkLabel={CHECK_ANSWER}
           onCheck={check}
@@ -184,7 +208,7 @@ export default function TapPitchFallback({
           {CHECK_ANSWER}
         </Button>
       )}
-      {task.checked ? (
+      {task.checked && !embedded ? (
         <TapFeedback
           item={item}
           result={task.state.result}
@@ -192,9 +216,11 @@ export default function TapPitchFallback({
           panelRef={task.panelRef}
         />
       ) : null}
-      <p data-interaction-readout="" aria-live="polite" className="sr-only">
-        {spokenFeedback(item, task.state.result, task.state.shown)}
-      </p>
+      {embedded ? null : (
+        <p data-interaction-readout="" aria-live="polite" className="sr-only">
+          {spokenFeedback(item, task.state.result, task.state.shown)}
+        </p>
+      )}
     </div>
   );
 }

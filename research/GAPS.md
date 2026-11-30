@@ -46,7 +46,6 @@ As of 2026-11-28.
 | src-aisa-chapman-new-formation-1925 | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-aps-bradbury-attention-span | t04-watch-gym | Paper; automated access unknown (the domain recorded unknown where the merge saw yes, the conservative value). Cite and paraphrase only |
 | src-arsenal-newcastle-7-0-golden-era | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
-| src-breakingthelines-watch-space | t04-watch-gym | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-brentford-head-of-analysis-2021 | t00-start-here | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-bundesliga-klopp-dortmund-years | t01-the-game, t03-phases-of-play | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-bundesliga-positions-explained | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
@@ -107,7 +106,6 @@ As of 2026-11-28.
 | src-pl-var-faqs | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-planetfootball-formations-whiteboard | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-chelsea-2004-05 | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
-| src-premier-league-counter-pressing-explained | t03-phases-of-play | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-hall-of-fame-wenger | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-history | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-klopp-liverpool-2019-20 | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |

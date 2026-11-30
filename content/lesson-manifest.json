@@ -811,6 +811,678 @@
           "answerLabel": "Sixty-eight metres"
         }
       ]
+    },
+    {
+      "id": "how-the-app-works",
+      "title": "How this app works",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t00-start-here/part-a/how-the-app-works",
+      "route": "/learn/how-the-app-works",
+      "template": "concept",
+      "track": "t00-start-here",
+      "chapter": "part-a",
+      "durationMin": 5,
+      "steps": [
+        {
+          "id": "hook-three-things",
+          "screen": "hook-three-things",
+          "stage": "hook",
+          "heading": "Three things to know",
+          "line": 1,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-one-thing",
+          "screen": "see-one-thing",
+          "stage": "see",
+          "heading": "Home shows one thing to do",
+          "line": 11,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-short-session",
+          "screen": "touch-short-session",
+          "stage": "touch",
+          "heading": "Try the short session button",
+          "line": 21,
+          "words": 25,
+          "visualWords": 0,
+          "interaction": {
+            "id": "app-replica",
+            "props": {
+              "frame": "home",
+              "task": "tap-short-session"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-after-two-weeks",
+          "screen": "predict-after-two-weeks",
+          "stage": "predict",
+          "heading": "After two weeks away, what does home show?",
+          "line": 29,
+          "words": 18,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "After two weeks away, what does home show?",
+              "options": [
+                {
+                  "id": "card-count",
+                  "label": "A count of cards waiting for you"
+                },
+                {
+                  "id": "welcome-back",
+                  "label": "A welcome-back card with one easy first step"
+                },
+                {
+                  "id": "lesson-start",
+                  "label": "The lesson you were on, from screen 1"
+                }
+              ],
+              "answer": "welcome-back",
+              "revealText": "Home shows one easy first step. Cards that piled up are spread over later days, and no count is shown."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-welcome-back",
+          "screen": "reveal-welcome-back",
+          "stage": "reveal",
+          "heading": "Welcome back, one step",
+          "line": 37,
+          "words": 4,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-after-two-weeks"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-find-confusion",
+          "screen": "do-find-confusion",
+          "stage": "do",
+          "heading": "Find “I'm confused here”",
+          "line": 45,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": {
+            "id": "app-replica",
+            "props": {
+              "frame": "app-bar",
+              "task": "open-confusion"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-short-session",
+          "screen": "lock-in-short-session",
+          "stage": "lock-in",
+          "heading": "How long is a short session?",
+          "line": 53,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-short-session-length"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-progress-kept",
+          "screen": "lock-in-progress-kept",
+          "stage": "lock-in",
+          "heading": "Where is your progress kept?",
+          "line": 61,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-progress-kept"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-lesson-loop",
+          "screen": "connect-lesson-loop",
+          "stage": "connect",
+          "heading": "Next: the Lesson Loop",
+          "line": 69,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-short-session-length",
+          "type": "choice",
+          "answer": "about-4",
+          "answerLabel": "About 4 min"
+        },
+        {
+          "id": "q-progress-kept",
+          "type": "choice",
+          "answer": "this-browser",
+          "answerLabel": "In this browser on this computer"
+        }
+      ]
+    },
+    {
+      "id": "pitch-dimensions",
+      "title": "How big is a pitch?",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/pitch-dimensions",
+      "route": "/learn/pitch-dimensions",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "reference": true,
+      "steps": [
+        {
+          "id": "hook-same-size",
+          "screen": "hook-same-size",
+          "stage": "hook",
+          "heading": "Is every Premier League pitch the same size?",
+          "line": 1,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-law-one-range",
+          "screen": "see-law-one-range",
+          "stage": "see",
+          "heading": "The Laws give a range, not one size",
+          "line": 11,
+          "words": 49,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-international-range",
+          "screen": "see-international-range",
+          "stage": "see",
+          "heading": "International matches have a tighter range",
+          "line": 27,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-drag-corner",
+          "screen": "touch-drag-corner",
+          "stage": "touch",
+          "heading": "Drag the corner",
+          "line": 41,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-size",
+            "props": {
+              "mode": "interactive",
+              "start": {
+                "length": 90,
+                "width": 45
+              }
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-where-105-sits",
+          "screen": "predict-where-105-sits",
+          "stage": "predict",
+          "heading": "Where does the Premier League size sit?",
+          "line": 49,
+          "words": 35,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Where does 105 m by 68 m sit in the Law 1 ranges?",
+              "options": [
+                {
+                  "id": "smallest",
+                  "label": "Near the smallest legal size"
+                },
+                {
+                  "id": "middle",
+                  "label": "Near the middle of both ranges"
+                },
+                {
+                  "id": "largest",
+                  "label": "Near the largest legal size"
+                }
+              ],
+              "answer": "middle",
+              "revealText": "105 m is the middle of 90–120 m, and 68 m is half a metre above the middle of 45–90 m."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-where-105-sits",
+          "screen": "reveal-where-105-sits",
+          "stage": "reveal",
+          "heading": "Close to the middle of both",
+          "line": 59,
+          "words": 45,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-where-105-sits"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-real-goal",
+          "screen": "do-real-goal",
+          "stage": "do",
+          "heading": "The same pitch, a real goal",
+          "line": 69,
+          "words": 23,
+          "visualWords": 27,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "phases": [
+                {
+                  "fromEvent": 0,
+                  "name": "Build-up",
+                  "nickname": "Build-up",
+                  "text": "City start in their own half, passing back and across."
+                },
+                {
+                  "fromEvent": 5,
+                  "name": "Progression",
+                  "nickname": "Progress",
+                  "text": "Mangala finds De Bruyne and City move up the pitch."
+                },
+                {
+                  "fromEvent": 7,
+                  "name": "Final third",
+                  "nickname": "Final third",
+                  "text": "City play the ball into the box and Sané shoots."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-touchline",
+          "screen": "lock-in-touchline",
+          "stage": "lock-in",
+          "heading": "Touchline range",
+          "line": 83,
+          "words": 9,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-touchline-range"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-goal-line",
+          "screen": "lock-in-goal-line",
+          "stage": "lock-in",
+          "heading": "Goal line range",
+          "line": 91,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-line-range"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-pl-size",
+          "screen": "lock-in-pl-size",
+          "stage": "lock-in",
+          "heading": "The Premier League size",
+          "line": 99,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-premier-league-size"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-markings",
+          "screen": "connect-markings",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 107,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-touchline-range",
+          "type": "choice",
+          "answer": "ninety-to-120",
+          "answerLabel": "90 m to 120 m"
+        },
+        {
+          "id": "q-goal-line-range",
+          "type": "choice",
+          "answer": "forty-five-to-90",
+          "answerLabel": "45 m to 90 m"
+        },
+        {
+          "id": "q-premier-league-size",
+          "type": "choice",
+          "answer": "pl-size",
+          "answerLabel": "105 m by 68 m"
+        }
+      ]
+    },
+    {
+      "id": "the-lesson-loop",
+      "title": "The Lesson Loop",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t00-start-here/part-a/the-lesson-loop",
+      "route": "/learn/the-lesson-loop",
+      "template": "concept",
+      "track": "t00-start-here",
+      "chapter": "part-a",
+      "durationMin": 5,
+      "steps": [
+        {
+          "id": "hook-every-lesson",
+          "screen": "hook-every-lesson",
+          "stage": "hook",
+          "heading": "Why does every lesson run the same way?",
+          "line": 1,
+          "words": 39,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-eight-stages",
+          "screen": "see-eight-stages",
+          "stage": "see",
+          "heading": "Each stage has one job",
+          "line": 9,
+          "words": 60,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-step-around",
+          "screen": "touch-step-around",
+          "stage": "touch",
+          "heading": "Step around the loop",
+          "line": 19,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "loop-steps",
+            "props": {
+              "source": "pitch-dimensions",
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "stages": [
+                {
+                  "stage": "hook",
+                  "stepId": "hook-same-size",
+                  "line": "Look at the picture and answer a question a fan would ask, with no new words yet."
+                },
+                {
+                  "stage": "see",
+                  "stepId": "see-law-one-range",
+                  "line": "Read the Law 1 ranges beside the picture of the smallest and largest pitch."
+                },
+                {
+                  "stage": "touch",
+                  "stepId": "touch-drag-corner",
+                  "line": "Drag the corner of the pitch to change its length and width, and watch the readout."
+                },
+                {
+                  "stage": "predict",
+                  "stepId": "predict-where-105-sits",
+                  "line": "Pick where the Premier League size sits in the ranges before you see the answer."
+                },
+                {
+                  "stage": "reveal",
+                  "stepId": "reveal-where-105-sits",
+                  "line": "See the answer on the board, then compare it with your guess."
+                },
+                {
+                  "stage": "do",
+                  "stepId": "do-real-goal",
+                  "line": "Play back a real Premier League goal on the pitch, frame by frame."
+                },
+                {
+                  "stage": "lock-in",
+                  "stepId": "lock-in-touchline",
+                  "line": "Answer three questions from memory before you look back."
+                },
+                {
+                  "stage": "connect",
+                  "stepId": "connect-markings",
+                  "line": "Pick the next idea to study from the links."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "predict-after-guess",
+          "screen": "predict-after-guess",
+          "stage": "predict",
+          "heading": "Which stage comes after you guess?",
+          "line": 27,
+          "words": 16,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Which stage comes after you guess?",
+              "options": [
+                {
+                  "id": "reveal",
+                  "label": "Reveal"
+                },
+                {
+                  "id": "lock-in",
+                  "label": "Lock it in"
+                },
+                {
+                  "id": "connect",
+                  "label": "Connect it"
+                }
+              ],
+              "answer": "reveal",
+              "revealText": "Reveal comes straight after your guess. Predict and Reveal are one step on the rail."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-after-guess",
+          "screen": "reveal-after-guess",
+          "stage": "reveal",
+          "heading": "The answer comes right after the guess",
+          "line": 35,
+          "words": 43,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-after-guess"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-order-stages",
+          "screen": "do-order-stages",
+          "stage": "do",
+          "heading": "Put the eight stages in order",
+          "line": 45,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put the eight Lesson Loop stages in order.",
+              "items": [
+                {
+                  "id": "hook",
+                  "label": "Hook"
+                },
+                {
+                  "id": "see",
+                  "label": "See it"
+                },
+                {
+                  "id": "touch",
+                  "label": "Touch it"
+                },
+                {
+                  "id": "predict",
+                  "label": "Predict"
+                },
+                {
+                  "id": "reveal",
+                  "label": "Reveal"
+                },
+                {
+                  "id": "do",
+                  "label": "Do it"
+                },
+                {
+                  "id": "lock-in",
+                  "label": "Lock it in"
+                },
+                {
+                  "id": "connect",
+                  "label": "Connect it"
+                }
+              ],
+              "correctOrder": [
+                "hook",
+                "see",
+                "touch",
+                "predict",
+                "reveal",
+                "do",
+                "lock-in",
+                "connect"
+              ]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-why-guess",
+          "screen": "lock-in-why-guess",
+          "stage": "lock-in",
+          "heading": "Why guess before the answer?",
+          "line": 53,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-why-guess"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-why-spacing",
+          "screen": "lock-in-why-spacing",
+          "stage": "lock-in",
+          "heading": "Why do questions come back?",
+          "line": 61,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-why-spacing"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-first-lesson",
+          "screen": "connect-first-lesson",
+          "stage": "connect",
+          "heading": "Next: the first lesson",
+          "line": 69,
+          "words": 9,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-why-guess",
+          "type": "choice",
+          "answer": "helps-later",
+          "answerLabel": "A guess, even a wrong one, helps later learning"
+        },
+        {
+          "id": "q-why-spacing",
+          "type": "choice",
+          "answer": "spaced-helps",
+          "answerLabel": "Studying spread over days helps you remember"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-next-klopp.example/schemas/placement.schema.json",
+  "title": "Placement questions",
+  "$comment": "Placement v1 (T0-02, D-25): content/placement/placement.json, the 24 single-response questions of the placement diagnostic in 4 parts. The PFSA course list is its own content unit, content/pfsa/pfsa.json (pfsa.schema.json, docs/decisions/0020), so the placement questions ship on their own items. Item and part ids are frozen once placement ships: additive only. The items reuse the lesson choice and tap-pitch shapes with two more keys, concept and sources. The exact counts (4 parts in order, 6 items each, 3 options, 3 concepts with 2 items per part), the concept-map and registry checks and the word limits are checked by the content validator (placement-items, placement-concepts, placement-verified), not by JSON Schema. Item ids unique across parts: JSON Schema can only reject identical items (uniqueItems); the Zod mirror and the validator reject any repeated id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "author", "parts"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "status": { "enum": ["draft", "shipped"] },
+    "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "parts": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/part" }
+    }
+  },
+  "$defs": {
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/kebabId" }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "items"],
+      "properties": {
+        "id": {
+          "enum": ["the-game", "space-and-phases", "watching-and-analysis", "scouting-and-data"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "items": {
+          "type": "array",
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [{ "$ref": "#/$defs/choiceItem" }, { "$ref": "#/$defs/tapPitchItem" }]
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 10,
+      "items": { "$ref": "common.schema.json#/$defs/kebabId" }
+    },
+    "dataRef": { "type": "string", "pattern": "^[a-z0-9-]+/v\\d+-[a-z0-9]+/[A-Za-z0-9._-]+$" },
+    "pitchPoint": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 105 },
+        { "type": "number", "minimum": 0, "maximum": 68 }
+      ],
+      "items": false
+    },
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/pitchPoint" }
+    },
+    "scenePhases": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fromEvent", "name", "nickname", "text"],
+        "properties": {
+          "fromEvent": { "type": "integer", "minimum": 0 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "nickname": { "type": "string", "minLength": 1, "maxLength": 20 },
+          "text": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "choiceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "question",
+        "options",
+        "answer",
+        "explanation",
+        "concept",
+        "sources"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "type": { "const": "choice" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 120 }
+            }
+          }
+        },
+        "answer": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "skills": { "$ref": "#/$defs/skills" },
+        "concept": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "tapPitchItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "question", "answer", "explanation", "concept", "sources"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "type": { "const": "tap-pitch" },
+        "question": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "attack": { "enum": ["plus-x", "minus-x"] },
+        "answer": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "x", "y"],
+              "properties": {
+                "kind": { "const": "point" },
+                "x": { "type": "number", "minimum": 0, "maximum": 105 },
+                "y": { "type": "number", "minimum": 0, "maximum": 68 },
+                "tolerance": { "type": "number", "minimum": 1, "maximum": 20 }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "polygon"],
+              "properties": {
+                "kind": { "const": "zone" },
+                "polygon": { "$ref": "#/$defs/polygon" }
+              }
+            }
+          ]
+        },
+        "zones": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "polygon"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "polygon": { "$ref": "#/$defs/polygon" }
+            }
+          }
+        },
+        "scene": { "$ref": "#/$defs/dataRef" },
+        "atEvent": { "type": "integer", "minimum": 0 },
+        "phases": { "$ref": "#/$defs/scenePhases" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "skills": { "$ref": "#/$defs/skills" },
+        "concept": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    }
+  }
+}

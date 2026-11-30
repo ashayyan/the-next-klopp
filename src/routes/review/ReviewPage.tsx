@@ -4,7 +4,13 @@
 // page never shows how many cards were left out by the cap: it only knows today's queue (n).
 import { useMemo, useRef, useState } from "react";
 import { type LoaderFunctionArgs, useLoaderData, useNavigate } from "react-router";
-import { conceptSummaries, findLesson, lessons, order } from "../../content/lessons.ts";
+import {
+  conceptSummaries,
+  type LessonEntry,
+  lessons,
+  loadLessons,
+  order,
+} from "../../content/lessons.ts";
 import { nextAction } from "../../content/nextAction.ts";
 import type { AnswerReport } from "../../interactions/types.ts";
 import { recordReview } from "../../progress/answers.ts";
@@ -14,6 +20,7 @@ import type { CardRow } from "../../progress/schema.ts";
 import { getSetting } from "../../progress/settings.ts";
 import { Link } from "../../ui/Link.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 import { ReviewCard } from "./ReviewCard.tsx";
@@ -21,9 +28,14 @@ import { type NextStep, ReviewDone, type ReviewEnd } from "./ReviewDone.tsx";
 
 export const STOP_FOR_TODAY = "Stop for today";
 
-/** What the loader hands the page: today's queue and the lessons finished (for the next step). */
+/**
+ * What the loader hands the page: today's queue, the full specs of the lessons its cards come from
+ * (each lesson's own chunk, loaded only for the cards in the queue) and the lessons finished (for
+ * the next step).
+ */
 export interface ReviewData {
   cards: CardRow[];
+  lessons: LessonEntry[];
   answered: string[];
   finished: string[];
 }
@@ -35,16 +47,29 @@ export function limitOf(search: string): number | undefined {
   return clampLimit(Number(raw));
 }
 
-/** Reads today's queue before the first render. Never rejects: a failed read is an empty queue. */
+/**
+ * Reads today's queue before the first render. A failed store read is an empty queue. A lesson spec
+ * chunk that fails to load (network drop, stale chunk after a deploy) rejects, so the route error
+ * boundary can say so and offer "Reload page" instead of claiming nothing is due (WR-B-03).
+ */
 export async function loader({ request }: LoaderFunctionArgs): Promise<ReviewData> {
   const limit = limitOf(new URL(request.url).search);
+  let queue: Awaited<ReturnType<typeof todayQueue>>;
+  let finished: Set<string>;
   try {
-    const [cap, finished] = await Promise.all([getSetting("reviewCap"), finishedLessonIds()]);
-    const queue = await todayQueue({ cap, ...(limit === undefined ? {} : { limit }) });
-    return { cards: queue.cards, answered: queue.answered, finished: [...finished] };
+    const [cap, done] = await Promise.all([getSetting("reviewCap"), finishedLessonIds()]);
+    finished = new Set(done);
+    queue = await todayQueue({ cap, ...(limit === undefined ? {} : { limit }) });
   } catch {
-    return { cards: [], answered: [], finished: [] };
+    return { cards: [], lessons: [], answered: [], finished: [] };
   }
+  const specs = await loadLessons(queue.cards.map((card) => card.lessonId));
+  return {
+    cards: queue.cards,
+    lessons: specs,
+    answered: queue.answered,
+    finished: [...finished],
+  };
 }
 
 /** The lesson to start after the session: the next shipped lesson whose prerequisites are done. */
@@ -60,15 +85,14 @@ export default function ReviewPage() {
   const visit = useRef(new Map<string, unknown>());
 
   // A card whose lesson or item is not in this build was already left out by the queue.
-  const entries = useMemo(
-    () =>
-      data.cards.flatMap((card) => {
-        const lesson = findLesson(card.lessonId);
-        const item = lesson?.quiz.find((q) => q.id === card.itemId);
-        return lesson && item ? [{ card, lesson, item }] : [];
-      }),
-    [data.cards],
-  );
+  const entries = useMemo(() => {
+    const byId = new Map(data.lessons.map((lesson) => [lesson.id, lesson]));
+    return data.cards.flatMap((card) => {
+      const lesson = byId.get(card.lessonId);
+      const item = lesson?.quiz.find((q) => q.id === card.itemId);
+      return lesson && item ? [{ card, lesson, item }] : [];
+    });
+  }, [data.cards, data.lessons]);
   const total = entries.length;
   const [answered, setAnswered] = useState(() => new Set(data.answered));
   const [index, setIndex] = useState(() => {
@@ -163,6 +187,7 @@ export default function ReviewPage() {
           ) : null}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

@@ -4,7 +4,7 @@
 // A card is "secure" when FSRS stability is 21 days or more, otherwise "learning". Stability is the
 // memory's strength at the last review and does not fall while time passes, so a ring never shrinks
 // because the learner was away. The ring's denominator is the number of lock-in questions the part's
-// lessons ask in this build (`lockInQuestions`): a card exists only after its first review, so
+// lessons ask in this build (`reviewQuestions`: lock-in questions less the `review: false` items): a card exists only after its first review, so
 // counting cards would show a part as finished before most of it was seen (06-RESEARCH Q5).
 //
 // A track badge is an earned fact stored under `badge:<trackId>` with the date and the lesson ids of
@@ -23,7 +23,7 @@ export function cardState(card: Pick<CardRow, "fsrs">): CardState {
   return card.fsrs.stability >= SECURE_STABILITY_DAYS ? "secure" : "learning";
 }
 
-/** A lesson of a part with the lock-in question ids it asks (from `lockInQuestions`). */
+/** A lesson of a part with the lock-in question ids it asks (from `reviewQuestions`). */
 export interface MasteryLesson {
   id: string;
   lockIn: readonly string[];

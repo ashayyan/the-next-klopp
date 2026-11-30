@@ -70,6 +70,10 @@
     "notes": { "type": "string" },
     "status": { "enum": ["active", "removed", "unverified"] },
     "removed_reason": { "type": "string", "minLength": 1 },
+    "unsuitable": {
+      "$comment": "Why a lesson, placement item, glossary entry or role card must not cite or link this source even though its content may be sound, for example gambling-promotion. Checked by the source-suitable content rule.",
+      "$ref": "common.schema.json#/$defs/kebabId"
+    },
     "excerpts": {
       "type": "array",
       "items": {

@@ -10,14 +10,15 @@ export type SelectMode = {
 };
 
 export interface Selectable {
-  spec: { id: string; status: string };
+  spec: { id: string; status: string; reference?: boolean };
   fixture: boolean;
 }
 
 /**
  * - test: every lesson and every fixture.
  * - serve (dev): every non-fixture lesson of any status; fixtures only with the flag.
- * - build with the flag (fixtures build): `shipped` and `shippable` lessons plus every fixture.
+ * - build with the flag (fixtures build): `shipped` and `shippable` lessons, every fixture and the
+ *   one lesson marked `reference: true` even while it is a draft (07 D-06, D-07; the golden lesson).
  * - any other build (study and Vercel): `shipped` only, never a fixture.
  */
 export function selectLessons<T extends Selectable>(all: readonly T[], mode: SelectMode): T[] {
@@ -27,8 +28,24 @@ export function selectLessons<T extends Selectable>(all: readonly T[], mode: Sel
   }
   if (mode.includeFixtures) {
     return all.filter(
-      (l) => l.fixture || l.spec.status === "shipped" || l.spec.status === "shippable",
+      (l) =>
+        l.fixture ||
+        l.spec.status === "shipped" ||
+        l.spec.status === "shippable" ||
+        l.spec.reference === true,
     );
   }
   return all.filter((l) => !l.fixture && l.spec.status === "shipped");
+}
+
+/**
+ * Whether a content file with this status (the placement questions, 07-05) belongs in a build. The
+ * rules of {@link selectLessons} without the fixture and reference cases:
+ * - test and dev (serve): always;
+ * - the fixtures build (the walker): always, so the walker and the screen review see a draft file;
+ * - any other build (study and Vercel): `shipped` only.
+ */
+export function selectContent(status: string, mode: SelectMode): boolean {
+  if (mode.test || mode.command === "serve" || mode.includeFixtures) return true;
+  return status === "shipped";
 }

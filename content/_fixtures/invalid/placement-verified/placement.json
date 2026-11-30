@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "status": "shipped",
+  "author": "gsd-executor/07-02",
+  "parts": [
+    {
+      "id": "the-game",
+      "title": "The game",
+      "items": [
+        {
+          "id": "pl-standard-pitch-size",
+          "type": "choice",
+          "question": "Premier League matches use which pitch size, unless the Board agrees otherwise?",
+          "options": [
+            {
+              "id": "a",
+              "label": "100 m by 64 m"
+            },
+            {
+              "id": "b",
+              "label": "105 m by 68 m"
+            },
+            {
+              "id": "c",
+              "label": "110 m by 75 m"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Premier League Rule K.17 sets 105 m by 68 m unless the stadium cannot fit it.",
+          "concept": "pitch-dimensions",
+          "sources": ["src-pl-handbook-2026-27"]
+        },
+        {
+          "id": "law1-touchline-range",
+          "type": "choice",
+          "question": "Law 1 sets the touchline length between which two limits?",
+          "options": [
+            {
+              "id": "a",
+              "label": "90 m and 120 m"
+            },
+            {
+              "id": "b",
+              "label": "100 m and 110 m"
+            },
+            {
+              "id": "c",
+              "label": "105 m and 130 m"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Law 1 allows 90 to 120 metres. International matches narrow it to 100 to 110.",
+          "concept": "pitch-dimensions",
+          "sources": ["src-ifab-laws-2026-27"]
+        },
+        {
+          "id": "offside-zone-tap",
+          "type": "tap-pitch",
+          "question": "Ball on the halfway line, second-last defender 20 m from the goal line. Tap where an attacker is in an offside position.",
+          "attack": "plus-x",
+          "answer": {
+            "kind": "zone",
+            "polygon": [[85, 0], [105, 0], [105, 68], [85, 68]]
+          },
+          "explanation": "Offside position means nearer the goal line than both the ball and the second-last opponent.",
+          "concept": "offside-position",
+          "sources": ["src-ifab-offside"]
+        },
+        {
+          "id": "offside-level-onside",
+          "type": "choice",
+          "question": "An attacker is level with the second-last defender. Is that an offside position?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Yes, level counts as offside"
+            },
+            {
+              "id": "b",
+              "label": "No, level is onside"
+            },
+            {
+              "id": "c",
+              "label": "Only if level with the ball too"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Being level with the second-last opponent is not an offside position.",
+          "concept": "offside-position",
+          "sources": ["src-ifab-offside"]
+        },
+        {
+          "id": "formation-first-number",
+          "type": "choice",
+          "question": "In the formation 4-2-3-1, what does the first number count?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Forwards in the front line"
+            },
+            {
+              "id": "b",
+              "label": "Midfielders in the middle"
+            },
+            {
+              "id": "c",
+              "label": "Defenders in the back line"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Formations count outfield players line by line from the back, so the 4 is the defenders.",
+          "concept": "formation-notation",
+          "sources": ["src-fourfourtwo-formations-in-football"]
+        },
+        {
+          "id": "formation-adds-to-ten",
+          "type": "choice",
+          "question": "The numbers in 4-2-3-1 add up to 10. Why not 11?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The goalkeeper is not counted"
+            },
+            {
+              "id": "b",
+              "label": "One player is the substitute"
+            },
+            {
+              "id": "c",
+              "label": "The captain is counted separately"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A formation counts outfield players only, so the goalkeeper never appears in the numbers.",
+          "concept": "formation-notation",
+          "sources": ["src-fourfourtwo-formations-in-football"]
+        }
+      ]
+    },
+    {
+      "id": "space-and-phases",
+      "title": "Space and phases",
+      "items": [
+        {
+          "id": "half-space-where",
+          "type": "choice",
+          "question": "Where is a half-space on the pitch?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Along the touchline only"
+            },
+            {
+              "id": "b",
+              "label": "Inside the centre circle"
+            },
+            {
+              "id": "c",
+              "label": "Between the wing and the central lane"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Half-spaces are the two lanes between the wing and the centre of the pitch.",
+          "concept": "half-spaces",
+          "sources": ["src-spielverlagerung", "src-coaches-voice"]
+        },
+        {
+          "id": "half-space-tap",
+          "type": "tap-pitch",
+          "question": "Your team attacks right. Tap the half-space nearest the top touchline.",
+          "attack": "plus-x",
+          "answer": {
+            "kind": "zone",
+            "polygon": [[0, 13.84], [105, 13.84], [105, 24.84], [0, 24.84]]
+          },
+          "explanation": "The two half-spaces lie between the wing lane and the centre lane.",
+          "concept": "half-spaces",
+          "sources": ["src-spielverlagerung", "src-coaches-voice"]
+        },
+        {
+          "id": "four-phases-list",
+          "type": "choice",
+          "question": "Which list names the four phases of open play?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Build-up, press, counter and set piece"
+            },
+            {
+              "id": "b",
+              "label": "Attacking phase, defensive phase and the two transitions"
+            },
+            {
+              "id": "c",
+              "label": "First half, second half, extra time and penalties"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Open play has an attacking phase, a defensive phase and two transitions between them.",
+          "concept": "four-phases-of-play",
+          "sources": ["src-fourfourtwo-watch-like-analyst"]
+        },
+        {
+          "id": "four-phases-won-ball",
+          "type": "choice",
+          "question": "A team has just won the ball back. Which phase has just started?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Transition from defence to attack"
+            },
+            {
+              "id": "b",
+              "label": "Transition from attack to defence"
+            },
+            {
+              "id": "c",
+              "label": "The defensive phase"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Winning the ball starts the transition from defence to attack.",
+          "concept": "four-phases-of-play",
+          "sources": ["src-fourfourtwo-watch-like-analyst"]
+        },
+        {
+          "id": "counter-press-aim",
+          "type": "choice",
+          "question": "What is the aim of counter-pressing?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Slow the game down after a goal"
+            },
+            {
+              "id": "b",
+              "label": "Keep a deep block near the penalty area"
+            },
+            {
+              "id": "c",
+              "label": "Win the ball back quickly, before the opponent settles"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Counter-pressing presses the ball straight after losing it, to win it back before the opponent settles.",
+          "concept": "pressing-schemes",
+          "sources": ["src-premier-league-counter-pressing-explained"]
+        },
+        {
+          "id": "counter-press-moment",
+          "type": "choice",
+          "question": "At which moment does counter-pressing start?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Right after the team loses possession"
+            },
+            {
+              "id": "b",
+              "label": "Only once the team has dropped into a low block"
+            },
+            {
+              "id": "c",
+              "label": "At every kick-off"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Counter-pressing starts at the moment possession is lost, the defensive transition.",
+          "concept": "pressing-schemes",
+          "sources": ["src-premier-league-counter-pressing-explained"]
+        }
+      ]
+    },
+    {
+      "id": "watching-and-analysis",
+      "title": "Watching and analysis",
+      "items": [
+        {
+          "id": "watch-one-team",
+          "type": "choice",
+          "question": "How should an analyst follow a match to see patterns clearly?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Both teams and the ball at once"
+            },
+            {
+              "id": "b",
+              "label": "One team at a time, with a plan"
+            },
+            {
+              "id": "c",
+              "label": "Only the player on the ball"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Watching both teams at once misses too much; follow one team at a time with a plan.",
+          "concept": "watch-one-phase",
+          "sources": ["src-mastermindsite-how-i-watch"]
+        },
+        {
+          "id": "watch-twice-second",
+          "type": "choice",
+          "question": "If you watch a match twice, what is the second viewing for?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Studying it in depth, pausing and rewinding"
+            },
+            {
+              "id": "b",
+              "label": "Following the story as a fan"
+            },
+            {
+              "id": "c",
+              "label": "Counting passes with the sound off"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The first viewing is as a fan; the second studies the game in depth with pause and rewind.",
+          "concept": "watch-one-phase",
+          "sources": ["src-fourfourtwo-watch-like-analyst"]
+        },
+        {
+          "id": "dossier-contents",
+          "type": "choice",
+          "question": "Which list fits an opposition report written the day before a match?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ticket sales, shirt sponsors, stadium history"
+            },
+            {
+              "id": "b",
+              "label": "Last season's transfer fees and wages"
+            },
+            {
+              "id": "c",
+              "label": "Key players, team shape, strengths, weaknesses, set pieces"
+            }
+          ],
+          "answer": "c",
+          "explanation": "An opposition report covers the opponent's key players, shape, strengths, weaknesses and set pieces.",
+          "concept": "opposition-dossier",
+          "sources": ["src-asa-day-in-life-analyst"]
+        },
+        {
+          "id": "dossier-job",
+          "type": "choice",
+          "question": "Which task is part of a Premier League club's analysis department?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Setting ticket prices for matchdays"
+            },
+            {
+              "id": "b",
+              "label": "Choosing the referee for the match"
+            },
+            {
+              "id": "c",
+              "label": "Opposition analysis for the coaches, plus live input in games"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A job advert for Brentford's analysis team names opposition analysis and live input to coaches.",
+          "concept": "opposition-dossier",
+          "sources": ["src-brentford-head-of-analysis-2021"]
+        },
+        {
+          "id": "hot-debrief",
+          "type": "choice",
+          "question": "What is a hot debrief?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A team talk before kick-off"
+            },
+            {
+              "id": "b",
+              "label": "A review straight after the game, based on evidence"
+            },
+            {
+              "id": "c",
+              "label": "A review of the whole season in the summer"
+            }
+          ],
+          "answer": "b",
+          "explanation": "A hot debrief reviews the game immediately afterwards, using evidence to temper emotion.",
+          "concept": "post-match-analysis",
+          "sources": ["src-worldrugby-postmatch-analysis"]
+        },
+        {
+          "id": "post-match-work",
+          "type": "choice",
+          "question": "Which task belongs to a performance analyst after the match?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Coding the match in detail and sharing footage with coaches and players"
+            },
+            {
+              "id": "b",
+              "label": "Choosing the starting eleven"
+            },
+            {
+              "id": "c",
+              "label": "Negotiating player contracts"
+            }
+          ],
+          "answer": "a",
+          "explanation": "After a match, analysts code the game in more detail and share footage with coaches and players.",
+          "concept": "post-match-analysis",
+          "sources": ["src-worldrugby-postmatch-analysis"]
+        }
+      ]
+    },
+    {
+      "id": "scouting-and-data",
+      "title": "Scouting and data",
+      "items": [
+        {
+          "id": "scout-sources",
+          "type": "choice",
+          "question": "Which sources feed a club's scouting reports?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Agents' phone calls only"
+            },
+            {
+              "id": "b",
+              "label": "Video footage, live scouting and data analysis"
+            },
+            {
+              "id": "c",
+              "label": "Fan polls only"
+            }
+          ],
+          "answer": "b",
+          "explanation": "A head of recruitment describes reports built from video footage, live scouting and data analysis.",
+          "concept": "grading-and-scouting-reports",
+          "sources": ["src-hudl-marshall-head-of-recruitment"]
+        },
+        {
+          "id": "scout-fit-beyond-talent",
+          "type": "choice",
+          "question": "Besides talent, what does a scouting department check before targeting a player?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Only the player's social media followers"
+            },
+            {
+              "id": "b",
+              "label": "Only the player's shirt number"
+            },
+            {
+              "id": "c",
+              "label": "Fit with the playing style, physically, technically and as a character"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A head of recruitment says targets must fit the playing style, and character gets close attention.",
+          "concept": "grading-and-scouting-reports",
+          "sources": ["src-hudl-marshall-head-of-recruitment"]
+        },
+        {
+          "id": "event-data-records",
+          "type": "choice",
+          "question": "What does event data record?",
+          "options": [
+            {
+              "id": "a",
+              "label": "On-ball actions such as passes and shots"
+            },
+            {
+              "id": "b",
+              "label": "Every player's position many times a second"
+            },
+            {
+              "id": "c",
+              "label": "Only the final result and the referee"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Event data logs each on-ball action; tracking data logs where every player stands, many times a second.",
+          "concept": "event-vs-tracking-data",
+          "sources": ["src-statsbomb-open-events-spec-v4"]
+        },
+        {
+          "id": "tracking-data-offball",
+          "type": "choice",
+          "question": "Which data type shows where a defender stood while a pass was played?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Event data"
+            },
+            {
+              "id": "b",
+              "label": "Tracking data"
+            },
+            {
+              "id": "c",
+              "label": "League table data"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Tracking data follows every player, so it shows off-ball positions that event data does not.",
+          "concept": "event-vs-tracking-data",
+          "sources": ["src-skillcorner-opendata"]
+        },
+        {
+          "id": "xg-measures",
+          "type": "choice",
+          "question": "What does expected goals (xG) measure?",
+          "options": [
+            {
+              "id": "a",
+              "label": "How far a team ran"
+            },
+            {
+              "id": "b",
+              "label": "How likely a shot is to become a goal"
+            },
+            {
+              "id": "c",
+              "label": "How many passes a team completed"
+            }
+          ],
+          "answer": "b",
+          "explanation": "xG gives each shot a chance of becoming a goal, based on where and how it was taken.",
+          "concept": "expected-goals",
+          "sources": ["src-theanalyst-what-is-xg"]
+        },
+        {
+          "id": "xg-point-one",
+          "type": "choice",
+          "question": "A shot has an xG of 0.1. What does that mean?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The shot was hit at a tenth of full power"
+            },
+            {
+              "id": "b",
+              "label": "The shot was taken in the tenth minute"
+            },
+            {
+              "id": "c",
+              "label": "About one in ten similar shots ends in a goal"
+            }
+          ],
+          "answer": "c",
+          "explanation": "An xG of 0.1 means about one in ten shots like it ends in a goal.",
+          "concept": "expected-goals",
+          "sources": ["src-theanalyst-what-is-xg"]
+        }
+      ]
+    }
+  ]
+}

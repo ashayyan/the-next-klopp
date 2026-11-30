@@ -8,10 +8,11 @@
 // by another tab gives the one panel with "Reload page".
 import { type ReactNode, useRef } from "react";
 import { useLoaderData, useNavigate } from "react-router";
-import { type HomeAction, homeAction } from "../content/homeAction.ts";
+import { finishedIds, type HomeAction, homeAction } from "../content/homeAction.ts";
 import {
+  appTour,
   conceptSummaries,
-  type LessonEntry,
+  type LessonSummary,
   lessons,
   order,
   stepHeading,
@@ -22,14 +23,19 @@ import { Button } from "../ui/Button.tsx";
 import { Link } from "../ui/Link.tsx";
 import { AppBar } from "../ui/shell/AppBar.tsx";
 import { inAppClick } from "../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../ui/shell/usePageTitle.ts";
 import { RecapCard } from "./home/RecapCard.tsx";
 import { BlockedPanel, UnavailableLine, useStoreStatus } from "./storageStatus.tsx";
 
 const H1 =
   "break-words text-display font-display [font-stretch:var(--font-display-stretch)] focus:outline-none";
+// From 1280 px the one action sits in a centred measure-wide column, lowered into the first screen,
+// so a short home page is not a small block in the top-left corner of a wide, empty page
+// (07-UI-REVIEW fix 3). Narrower screens keep the left-aligned column.
 const MAIN =
-  "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:pt-12 lg:pb-16 xl:px-8";
+  "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:pt-12 lg:pb-16 xl:flex xl:min-h-[60dvh] xl:flex-col xl:justify-center xl:px-8";
+const COLUMN = "max-w-[65ch] xl:mx-auto xl:w-full";
 // The action row: the one primary and, when a short session has something to offer, the quiet
 // "Short session" button 8 px after it: one row from 480 px, stacked full width below.
 const ACTIONS =
@@ -47,15 +53,24 @@ export interface HomeViewProps {
   snapshot: HomeSnapshot;
 }
 
+/** "Start here: how this app works" for a Track 0 lesson (D-14), "Start: {title}" for any other. */
+function nextLabel(lesson: LessonSummary): string {
+  return lesson.track === "t00-start-here"
+    ? `Start here: ${lesson.title.charAt(0).toLowerCase()}${lesson.title.slice(1)}`
+    : `Start: ${lesson.title}`;
+}
+
 /** The one primary of a case: its label and where it goes. */
-function primaryOf(action: HomeAction<LessonEntry>): { label: string; to: string } {
+function primaryOf(action: HomeAction<LessonSummary>): { label: string; to: string } {
   switch (action.kind) {
     case "resume":
       return { label: `Resume: ${action.lesson.title}`, to: `/learn/${action.lesson.id}` };
     case "reviews":
       return { label: "Start today’s reviews", to: "/review" };
+    case "placement":
+      return { label: "Start part 1: The game", to: "/start/placement/the-game" };
     case "next":
-      return { label: `Start: ${action.lesson.title}`, to: `/learn/${action.lesson.id}` };
+      return { label: nextLabel(action.lesson), to: `/learn/${action.lesson.id}` };
     default:
       return { label: "Browse the tracks", to: "/tracks" };
   }
@@ -68,7 +83,7 @@ interface PlainCase {
 }
 
 /** The words of the plain case: heading, context line and body, by case (06-UI-SPEC "Home /"). */
-function plainCase(action: HomeAction<LessonEntry>): PlainCase {
+function plainCase(action: HomeAction<LessonSummary>): PlainCase {
   switch (action.kind) {
     case "resume":
       return {
@@ -80,6 +95,12 @@ function plainCase(action: HomeAction<LessonEntry>): PlainCase {
       return {
         heading: "Today’s reviews",
         context: `${action.n} ${action.n === 1 ? "card" : "cards"}, about ${action.minutes} min. One card at a time.`,
+        body: null,
+      };
+    case "placement":
+      return {
+        heading: "Find your starting point",
+        context: "4 short parts, about 3 min each. No score.",
         body: null,
       };
     case "next":
@@ -123,6 +144,8 @@ export function HomeView({ snapshot }: HomeViewProps) {
     conceptSummaries,
     progress: snapshot.progress,
     due: snapshot.due,
+    tourId: appTour?.id ?? null,
+    placementStarted: snapshot.placementStarted,
   });
   const recap = recapOf({
     today: snapshot.today,
@@ -136,6 +159,9 @@ export function HomeView({ snapshot }: HomeViewProps) {
     headingOf: stepHeading,
   });
   const primary = recap ? recap.primary : primaryOf(action);
+  // A short session is offered only once a lesson is finished: before that there is nothing to keep
+  // short, and the first lesson is the one primary (07-UI-REVIEW fix 3).
+  const offerSession = snapshot.session !== null && finishedIds(snapshot.progress).size > 0;
 
   const button = (
     <div className={ACTIONS}>
@@ -147,7 +173,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
       >
         {primary.label}
       </Button>
-      {snapshot.session ? (
+      {offerSession ? (
         // One tap, no setup (D-35). Hidden, never disabled, when D-36 has nothing to offer.
         <Button
           variant="quiet"
@@ -196,7 +222,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
     <>
       <AppBar current="home" />
       <main id="content" tabIndex={-1} className={MAIN}>
-        <div className="max-w-[65ch]">
+        <div className={COLUMN}>
           {content}
           <div className="mt-6 flex flex-wrap items-center gap-x-4">
             {showTracksLink ? (
@@ -234,6 +260,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
           ) : null}
         </div>
       </main>
+      <ShellFooter omit={primary.to} />
     </>
   );
 }

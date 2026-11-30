@@ -338,6 +338,10 @@ export function mergeSources(
       status,
     };
     if (removed) entry.removed_reason = removed.source.removed_reason;
+    // Sticky across members: once any origin marks a work unsuitable, the merged entry says so.
+    const unsuitable = members.find((m) => typeof m.source.unsuitable === "string")?.source
+      .unsuitable;
+    if (typeof unsuitable === "string") entry.unsuitable = unsuitable;
     if (excerpts.length > 0) entry.excerpts = excerpts;
     registry.push(entry);
 

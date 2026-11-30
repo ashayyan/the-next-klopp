@@ -19,6 +19,10 @@ const TESTING = "src/progress/testing.ts";
 // store, so it alone may import the lazy export module and the test helper. App code may not import it.
 const PROFILE_BUILDER = "src/progress/profiles/build.ts";
 const SHIM = "src/progress/filereader-shim.ts";
+// Home reads the placement row by hand (07-18, RESEARCH Pattern 8): no placement module and no zod
+// schema may enter the shell entry through these two files.
+const HOME_FILES = new Set(["src/routes/home.tsx", "src/progress/homeSnapshot.ts"]);
+const SCHEMA = "src/progress/schema.ts";
 
 /** Source with block and line comments removed (a `//` right after a colon stays: it is a URL). */
 function stripComments(text: string): string {
@@ -79,6 +83,13 @@ function violationsIn(file: string, source: string): string[] {
       out.push(
         `${file}: static import of ${local}; use saveFeedbackLazy so the shell stays small (ADR 0013)`,
       );
+    }
+    if (
+      HOME_FILES.has(file) &&
+      local !== null &&
+      (local.startsWith("src/placement/") || local === SCHEMA)
+    ) {
+      out.push(`${file}: static import of ${local}; home reads the placement row by hand (07-18)`);
     }
     if (specifier === "fake-indexeddb" || specifier.startsWith("fake-indexeddb/")) {
       if (file !== TESTING) out.push(`${file}: app code imports "${specifier}", a test helper`);
@@ -186,6 +197,27 @@ describe("lazy progress chunks (ADR 0013)", () => {
       ).toHaveLength(1);
       // The exemption is for that one file only.
       expect(violationsIn("src/progress/profiles/other.ts", builder)).toHaveLength(3);
+    });
+
+    it("home and its snapshot refuse a static placement or schema import, but allow import type and import()", () => {
+      for (const file of HOME_FILES) {
+        expect(
+          violationsIn(file, 'import { readPlacement } from "../placement/store.ts";'),
+        ).toHaveLength(1);
+        expect(
+          violationsIn(file, 'import { settingRowSchema } from "../progress/schema.ts";'),
+        ).toHaveLength(1);
+        expect(violationsIn(file, 'import type { CardRow } from "../progress/schema.ts";')).toEqual(
+          [],
+        );
+        expect(violationsIn(file, 'const m = await import("../placement/store.ts");')).toEqual([]);
+      }
+      expect(
+        violationsIn(
+          "src/routes/learn/LessonPage.tsx",
+          'import { x } from "../../placement/offer.ts";',
+        ),
+      ).toEqual([]);
     });
 
     it("an inline type specifier is still a value import and is refused", () => {

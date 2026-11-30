@@ -9,6 +9,10 @@
 // most 25 words, and the source passage word for word only when the registry licence allows
 // derivatives (`yes` or `conditional`).
 // Pure: the record and the registry come from the context. Erasable TypeScript only.
+import {
+  type ContentVerificationClaim,
+  isNotRead,
+} from "../../../../src/schemas/contentVerification.ts";
 import type { VerificationRecord } from "../../../../src/schemas/lesson.ts";
 import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { countWords } from "../../words.ts";
@@ -114,6 +118,33 @@ export function needsOpus(claims: readonly Claim[]): boolean {
   return claims.some((c) => OPUS_COMPONENTS.has(c.component));
 }
 
+/** The one track whose concepts may be app-meta: the app tour and Start Here. */
+const APP_META_TRACK = "t00-start-here";
+
+/**
+ * True unless the lesson is app-meta: every one of its concepts is in the concept map, in the Start
+ * Here track, with an empty roles list and an empty competencies list (the app tour, 07-RESEARCH
+ * Pitfall 5). The track test keeps an unfinished football entry, with no tags yet, from passing as
+ * app-meta (WR-C-07). A football
+ * concept, a concept the map does not list, or one app-meta concept next to a football one keeps
+ * the roles check, so a lesson never passes the gate on tags it did not need.
+ */
+export function needsRoles(concepts: readonly string[], ctx: RuleContext): boolean {
+  const map = new Map(ctx.conceptMap.concepts.map((c) => [c.id, c]));
+  return !concepts.every((id) => {
+    const concept = map.get(id);
+    // A map entry without the two lists is not proven app-meta, so it keeps the check.
+    return (
+      concept !== undefined &&
+      concept.track === APP_META_TRACK &&
+      Array.isArray(concept.roles) &&
+      concept.roles.length === 0 &&
+      Array.isArray(concept.competencies) &&
+      concept.competencies.length === 0
+    );
+  });
+}
+
 function shippable(lesson: LessonInput, ctx: RuleContext): Issue[] {
   const spec = lesson.spec;
   if (!spec || !GATED_STATUSES.has(spec.status)) return [];
@@ -141,7 +172,10 @@ function shippable(lesson: LessonInput, ctx: RuleContext): Issue[] {
     checkRecord(lesson, ctx, found.file, found.text, found.record, statusLine, gate);
   }
 
-  if (spec.roles.length === 0 || spec.competencies.length === 0) {
+  if (
+    needsRoles(spec.concepts, ctx) &&
+    (spec.roles.length === 0 || spec.competencies.length === 0)
+  ) {
     const line = lineIn(lesson.specText, spec.roles.length === 0 ? "roles" : "competencies");
     gate(lesson.specPath, line, "has no roles or competencies", "Add roles and competencies");
   }
@@ -236,7 +270,44 @@ export function quoteAllowed(sourceId: string, ctx: RuleContext): boolean {
   return typeof value === "string" && QUOTABLE.has(value);
 }
 
-/** The excerpt problems of one record claim, as messages (shared with the verifier helper). */
+/** The words of a text, lower case and without punctuation, for comparing a paraphrase with a passage. */
+function plainWords(text: string): string[] {
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w !== "");
+}
+
+/** Words in a row that make a copy rather than a coincidence. */
+export const VERBATIM_RUN = 8;
+
+/**
+ * True when `excerpt` holds a run of `run` words that also appears, in the same order, in `passage`
+ * (WR-C-04). The passage is only known when a record is written, so only the verifier helper can call
+ * this; the validator sees the hash of the passage and can only tell when the excerpt IS the passage.
+ */
+export function copiesPassage(
+  excerpt: string,
+  passage: string,
+  run: number = VERBATIM_RUN,
+): boolean {
+  const e = plainWords(excerpt);
+  const p = ` ${plainWords(passage).join(" ")} `;
+  if (e.length === 0) return false;
+  const size = Math.min(run, e.length);
+  for (let i = 0; i + size <= e.length; i += 1) {
+    if (p.includes(` ${e.slice(i, i + size).join(" ")} `)) return true;
+  }
+  return false;
+}
+
+/**
+ * The excerpt problems of one record claim, as messages (shared with the verifier helper). The quote
+ * check here sees only the hash of the passage, so it catches an excerpt that is the whole passage.
+ * A quote lifted from a longer passage is caught when the record is written (`copiesPassage`).
+ */
 export function excerptProblems(
   claim: { claimId: string; sourceId: string; excerpt: string; excerptSha256: string },
   ctx: RuleContext,
@@ -254,6 +325,69 @@ export function excerptProblems(
     );
   }
   return problems;
+}
+
+/** How far past "now" a record time may be: clocks differ a little between machines. */
+const CLOCK_SKEW_MS = 5 * 60_000;
+
+/**
+ * The time problems of a content record (WR-C-02): a source fetched after the verification was written,
+ * and a verification dated in the future. These cheap checks do not authenticate a record; they stop
+ * the careless forgery (docs/decisions/0017). `fetchedAt` and `verifiedAt` are schema-valid instants.
+ */
+export function recordTimeProblems(
+  record: {
+    verifiedAt: string;
+    claims: readonly { claimId: string; fetchedAt?: string | undefined }[];
+  },
+  now: number = Date.now(),
+): { claimId: string | null; message: string }[] {
+  const out: { claimId: string | null; message: string }[] = [];
+  const verified = Date.parse(record.verifiedAt);
+  if (verified > now + CLOCK_SKEW_MS) {
+    out.push({ claimId: null, message: "verification.json is dated in the future" });
+  }
+  for (const claim of record.claims) {
+    // A claim nobody has read has no fetch time to compare.
+    if (claim.fetchedAt === undefined) continue;
+    if (Date.parse(claim.fetchedAt) > verified) {
+      out.push({
+        claimId: claim.claimId,
+        message: `verification.json says “${claim.claimId}” was fetched after the verification was written`,
+      });
+    }
+  }
+  return out;
+}
+
+/** The registry `automated_access` value of a source, or null when the source or field is absent. */
+export function automatedAccess(sourceId: string, ctx: RuleContext): string | null {
+  const license = resolveSource(sourceId, ctx)?.license as
+    | { automated_access?: { value?: unknown } }
+    | undefined;
+  const value = license?.automated_access?.value;
+  return typeof value === "string" ? value : null;
+}
+
+/**
+ * Why a content record claim was not read the way its source allows, as a noun phrase that follows
+ * "has" or "have" (07 review follow-up to WR-C-01; docs/decisions/0017), or null when it was:
+ * - `read: "not-read"`: nobody read the source, so the claim needs a manual check;
+ * - a source whose registry terms say `automated_access: no` must be read by a person
+ *   (`read: "manual-check"`). A claim without `read` is an automated fetch, so an older record that
+ *   cites such a source without saying a person read it fails here.
+ */
+export function contentReadProblem(
+  claim: ContentVerificationClaim,
+  ctx: RuleContext,
+): string | null {
+  if (isNotRead(claim)) {
+    return `a claim “${claim.claimId}” that no verifier has read; a person must check “${claim.sourceId}” by hand`;
+  }
+  if (automatedAccess(claim.sourceId, ctx) === "no" && claim.read !== "manual-check") {
+    return `a claim “${claim.claimId}” recorded as an automated fetch of “${claim.sourceId}”, whose terms forbid automated access; a person must read it in a browser and the verifier must record it with --manual-check`;
+  }
+  return null;
 }
 
 function excerptLength(lesson: LessonInput, ctx: RuleContext): Issue[] {

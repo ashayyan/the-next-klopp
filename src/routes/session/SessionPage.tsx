@@ -11,7 +11,14 @@ import { type ReactNode, useMemo, useRef } from "react";
 import { type LoaderFunctionArgs, useLoaderData, useNavigate } from "react-router";
 import { useStore } from "zustand";
 import { nextLesson } from "../../content/homeAction.ts";
-import { conceptSummaries, findLesson, lessons, order } from "../../content/lessons.ts";
+import {
+  conceptSummaries,
+  findLesson,
+  type LessonEntry,
+  lessons,
+  loadLessons,
+  order,
+} from "../../content/lessons.ts";
 import { SESSION_END_HREF as END_HREF, THAT_IS_ENOUGH } from "../../content/runtime/ResumeNote.tsx";
 import type { AnswerReport } from "../../interactions/types.ts";
 import { recordReview } from "../../progress/answers.ts";
@@ -32,6 +39,7 @@ import { Button } from "../../ui/Button.tsx";
 import { Link } from "../../ui/Link.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { ReviewCard } from "../review/ReviewCard.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
@@ -45,7 +53,7 @@ export type SessionData =
   | { mode: "end" }
   | { mode: "empty" }
   | { mode: "lesson"; lessonId: string; title: string; minutes: number }
-  | { mode: "cards"; cards: CardRow[] };
+  | { mode: "cards"; cards: CardRow[]; lessons: LessonEntry[] };
 
 /** The cards of the build that a lesson and item exist for, scored by chance of recall today. */
 async function scoredCards(cards: readonly CardRow[], today: string): Promise<Map<string, number>> {
@@ -64,10 +72,12 @@ async function scoredCards(cards: readonly CardRow[], today: string): Promise<Ma
 
 /**
  * Picks what the session holds (D-36) and starts the runner. `?end=1` is the end view and starts
- * nothing. Never rejects: a failed read is "nothing to offer".
+ * nothing. A failed store read is "nothing to offer"; a lesson spec chunk that fails to load rejects.
  */
 export async function loader({ request }: LoaderFunctionArgs): Promise<SessionData> {
   if (new URL(request.url).searchParams.get("end") === "1") return { mode: "end" };
+  let chunkFailure: unknown = null;
+  let specs: LessonEntry[];
   try {
     const store = await getProgressStore();
     const today = dayKey(now());
@@ -105,9 +115,18 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<SessionDa
       return card ? [card] : [];
     });
     if (cards.length === 0) return { mode: "empty" };
+    // The full specs of the cards' lessons only, each its own chunk (07-19 gap closure). A chunk that
+    // fails to load is not "nothing to offer": it reaches the route error boundary (WR-B-03).
+    try {
+      specs = await loadLessons(cards.map((card) => card.lessonId));
+    } catch (error) {
+      chunkFailure = error;
+      throw error;
+    }
     startSession(cards.map((card) => card.cardId));
-    return { mode: "cards", cards };
-  } catch {
+    return { mode: "cards", cards, lessons: specs };
+  } catch (error) {
+    if (chunkFailure !== null && error === chunkFailure) throw error;
     return { mode: "empty" };
   }
 }
@@ -142,7 +161,7 @@ export default function SessionPage() {
     () =>
       data.mode === "cards"
         ? data.cards.flatMap((card) => {
-            const lesson = findLesson(card.lessonId);
+            const lesson = data.lessons.find((l) => l.id === card.lessonId);
             const item = lesson?.quiz.find((q) => q.id === card.itemId);
             return lesson && item ? [{ card, lesson, item }] : [];
           })
@@ -260,6 +279,7 @@ export default function SessionPage() {
       <main id="content" tabIndex={-1} className={SHELL_MAIN}>
         <div className="mx-auto max-w-180">{body}</div>
       </main>
+      <ShellFooter />
     </>
   );
 }

@@ -1,6 +1,6 @@
 // The one primary action on home (06-15, D-50, PROG-05), chosen from real progress in this order:
-// resume an unfinished lesson, today's reviews when any are due, the next lesson whose prerequisites
-// are finished, else browse the tracks. Pure, so a unit test covers every case. `nextAction()` keeps
+// resume an unfinished lesson, today's reviews when any are due, "Find your starting point" once after
+// the app tour (07-18, D-37), the next lesson whose prerequisites are finished, else browse the tracks. Pure, so a unit test covers every case. `nextAction()` keeps
 // its signature and still picks the next lesson; this wraps it with the resume and reviews cases.
 //
 // In a build that contains fixture lessons (the walker build) the next-lesson case falls back to the
@@ -11,7 +11,7 @@ import { type NextAction, type NextActionLesson, nextAction } from "./nextAction
 import { resolveSaved } from "./runtime/resume.ts";
 import { RAIL_LABEL, railStepFor } from "./runtime/stages.ts";
 import { timeLeftMin } from "./runtime/time.ts";
-import { TRACKS } from "./tracks.ts";
+import { TRACK_ZERO, TRACKS } from "./tracks.ts";
 
 /** The fields of a lesson entry home reads. */
 export interface HomeLesson extends NextActionLesson {
@@ -38,6 +38,14 @@ export interface HomeActionInput<L extends HomeLesson> {
   progress: readonly SavedLesson[];
   /** Cards still to answer in today's queue (the daily cap already applied). */
   due: number;
+  /**
+   * The app tour lesson's id when this build has it (build data, never a literal: the content-leak
+   * gate keeps the id of a lesson that is not shipped out of the shell). Without it there is no
+   * placement case (07-18, D-37).
+   */
+  tourId?: string | null;
+  /** True once any placement part was opened (hand-read from the stored row, 07-18). Absent means yes. */
+  placementStarted?: boolean;
 }
 
 export type HomeAction<L extends HomeLesson = HomeLesson> =
@@ -51,6 +59,8 @@ export type HomeAction<L extends HomeLesson = HomeLesson> =
       railLabel: string;
     }
   | { kind: "reviews"; n: number; minutes: number }
+  /** Once, after the tour: the placement intro, until a part is opened or the loop lesson is finished (D-37). */
+  | { kind: "placement" }
   | ({ kind: "next" } & NextAction<L>)
   | { kind: "all-done" }
   /** Lessons exist and none is open to start (a prerequisite is not shipped): point at the tracks. */
@@ -139,6 +149,21 @@ export function nextLesson<L extends HomeLesson>(
   return null;
 }
 
+/**
+ * D-37, offered once: the tour is finished, no placement part was opened and no other Track 0 lesson
+ * (the Lesson Loop) is finished. Nothing is stored and no counter nags: the offer ends by itself.
+ */
+function placementOffered<L extends HomeLesson>(
+  input: HomeActionInput<L>,
+  finished: ReadonlySet<string>,
+): boolean {
+  const { tourId } = input;
+  if (!tourId || input.placementStarted !== false || !finished.has(tourId)) return false;
+  return !input.lessons.some(
+    (lesson) => lesson.track === TRACK_ZERO && lesson.id !== tourId && finished.has(lesson.id),
+  );
+}
+
 export function homeAction<L extends HomeLesson>(input: HomeActionInput<L>): HomeAction<L> {
   const unfinished = latestUnfinished(input.lessons, input.progress);
   if (unfinished) {
@@ -155,6 +180,7 @@ export function homeAction<L extends HomeLesson>(input: HomeActionInput<L>): Hom
   if (input.due > 0) return { kind: "reviews", n: input.due, minutes: reviewMinutes(input.due) };
 
   const finished = finishedIds(input.progress);
+  if (placementOffered(input, finished)) return { kind: "placement" };
   const next = nextLesson(input, finished);
   if (next) return { kind: "next", ...next };
 

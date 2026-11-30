@@ -44,10 +44,11 @@ export interface InteractionComponentProps<P> {
   visit: Map<string, unknown>;
   /**
    * Where the component runs. "lesson" (the default) is a lesson step: the step CTA follows `onDone`.
-   * "review" is a review card (06-12): the page owns the question `h2` (named by `headingId`) and
-   * "Next card", the component adds the quiet "Show the answer" and never calls `onDone` for a CTA.
+   * "review" is a review card (06-12): the page owns the question `h2` (named by `headingId`) and "Next card",
+   * the component adds the quiet "Show the answer" and never calls `onDone` for a CTA. "placement" is a
+   * Start Here question (07-05): the page owns the question, the confidence row, the feedback and "Next question".
    */
-  mode?: "lesson" | "review";
+  mode?: "lesson" | "review" | "placement";
   /** Call once on the first real check with what the learner answered (the frame stores it). */
   onAnswer?: (report: AnswerReport) => void;
 }

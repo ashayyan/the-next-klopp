@@ -454,9 +454,11 @@ const FIXTURES: Fixture[] = [
 const ANSWER_KEY = { dark: "#3DAA6E", light: "#00936B" } as const;
 const answerKeyFor = (f: Fixture): string =>
   f.name === "notebook dark" ? (f.data["cat-3"] as string) : ANSWER_KEY[f.theme];
+// They also predate the corner-handle row (07-04): the highlight colour is the ink of the theme, which
+// is what the app draws (--highlight is the ink value in both themes).
 const asTheme = (f: Fixture): ResolvedTheme => ({
   color: { "accent-strong": f.color.accent as string, ...f.color },
-  pitch: { "answer-key": answerKeyFor(f), ...f.pitch },
+  pitch: { "answer-key": answerKeyFor(f), highlight: f.color.ink as string, ...f.pitch },
   data: f.data,
 });
 
@@ -534,6 +536,27 @@ describe("answer key (06-UI-SPEC D-46)", () => {
       .checks.filter((c) => !c.pass)
       .map((c) => c.id);
     expect(failed).toContain("contrast:answer-key-surface");
+  });
+});
+
+describe("corner handle edge (07-04, ADR 0016)", () => {
+  it("measures the highlight edge on the pitch surface in the shipped system set, both themes", () => {
+    const [dark, light] = checkPalette(loadTokens(root, listTokenInputs(root).system.input));
+    for (const r of [dark, light]) {
+      expect(r?.metrics.contrast["corner-handle-surface"]).toBeGreaterThanOrEqual(3);
+      expect(r?.checks.some((c) => c.id === "contrast:corner-handle-surface")).toBe(true);
+      expect(r?.checks.filter((c) => !c.pass).map((c) => c.id)).toEqual([]);
+    }
+  });
+
+  it("fails a highlight edge under 3:1 on the pitch surface", () => {
+    const light = FIXTURES.find((x) => x.name === "floodlit light") as Fixture;
+    const surface = light.pitch["pitch-surface"] as string;
+    const bad = { ...asTheme(light), pitch: { ...asTheme(light).pitch, highlight: surface } };
+    const failed = checkTheme(bad, "light")
+      .checks.filter((c) => !c.pass)
+      .map((c) => c.id);
+    expect(failed).toContain("contrast:corner-handle-surface");
   });
 });
 

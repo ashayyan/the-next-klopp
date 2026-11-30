@@ -3,6 +3,11 @@
 //   node scripts/check-frozen.ts --base <ref>    <ref> (at its merge base with HEAD) is the base, HEAD is the head
 // content/frozen.lock.json lists, for every `shipped` lesson, its step ids, quiz item ids and data
 // refs. Once frozen, an entry can only grow: a removal, a rename or a data version change fails.
+// It also lists the part and item ids of a shipped content/placement/placement.json and the ids of a
+// shipped content/roles/role-cards.json (D-25), and the course ids of a shipped
+// content/pfsa/pfsa.json (ADR 0020): stored answers point at them, so they only grow too. Those
+// sections are optional: written when a file ships, and kept when a shipped file goes back to draft
+// (its stored answers still point at the ids; docs/decisions/0018).
 // Three comparisons: the base lock against the head lock; the head lock against the head specs
 // (stops "delete from the lock and the spec"); the head specs against the head lock (a shipped
 // lesson must be frozen). Additions pass. Exit 0 ok, 1 violations, 2 bad arguments, unknown ref or
@@ -17,6 +22,9 @@ const ZERO_SHA = /^0{40,64}$/;
 
 export const LOCK_PATH = "content/frozen.lock.json";
 const TRACKS_DIR = "content/tracks";
+export const PLACEMENT_PATH = "content/placement/placement.json";
+export const ROLE_CARDS_PATH = "content/roles/role-cards.json";
+export const PFSA_PATH = "content/pfsa/pfsa.json";
 
 export interface FrozenEntry {
   steps: string[];
@@ -24,9 +32,35 @@ export interface FrozenEntry {
   dataRefs: string[];
 }
 
+/** Frozen ids of the shipped placement test: its part ids and every item id, in file order. */
+export interface FrozenPlacement {
+  parts: string[];
+  items: string[];
+}
+
 export interface FrozenLock {
   schemaVersion: 1;
   lessons: Record<string, FrozenEntry>;
+  placement?: FrozenPlacement;
+  roleCards?: string[];
+  /** The course ids of the shipped PFSA list (ADR 0020): a stored PFSA answer keeps them. */
+  pfsa?: string[];
+}
+
+/**
+ * The ids found in the placement and role card files, at any status; `null` when a file is absent.
+ * A draft file's ids still count against the lock: a shipped file that goes back to draft keeps its
+ * frozen ids (docs/decisions/0018). The `*Shipped` flags say which files must be in the lock; when
+ * a flag is left out, a file with ids counts as shipped.
+ */
+export interface HeadContent {
+  placement: FrozenPlacement | null;
+  roleCards: string[] | null;
+  placementShipped?: boolean;
+  roleCardsShipped?: boolean;
+  /** The course ids of the PFSA list; left out or `null` when there is none. */
+  pfsa?: string[] | null;
+  pfsaShipped?: boolean;
 }
 
 /** What check-frozen needs from one lesson spec. */
@@ -78,6 +112,62 @@ export function specLite(spec: unknown): SpecLite | null {
   };
 }
 
+/** The ids of a parsed placement file: part ids and item ids (items sit inside parts). */
+export function placementLite(
+  value: unknown,
+): { status: string; parts: string[]; items: string[] } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  const parts = Array.isArray(v.parts) ? v.parts : [];
+  const items: string[] = [];
+  for (const part of parts) items.push(...idsOf((part as { items?: unknown } | null)?.items));
+  return {
+    status: typeof v.status === "string" ? v.status : "",
+    parts: idsOf(parts),
+    items,
+  };
+}
+
+/** The ids of a parsed role cards file, in file order. */
+export function roleCardsLite(value: unknown): { status: string; ids: string[] } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  return { status: typeof v.status === "string" ? v.status : "", ids: idsOf(v.roles) };
+}
+
+/** The course ids of a parsed PFSA list, in file order. */
+export function pfsaLite(value: unknown): { status: string; ids: string[] } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  return { status: typeof v.status === "string" ? v.status : "", ids: idsOf(v.courses) };
+}
+
+function readJson(tree: { read(path: string): string | null }, path: string): unknown {
+  const text = tree.read(path);
+  if (text === null) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    // A broken file is the content validator's finding; here it counts as absent.
+    return null;
+  }
+}
+
+/** The frozen-id view of the placement and role card files of a tree, at any status. */
+export function contentLite(tree: { read(path: string): string | null }): HeadContent {
+  const placement = placementLite(readJson(tree, PLACEMENT_PATH));
+  const cards = roleCardsLite(readJson(tree, ROLE_CARDS_PATH));
+  const pfsa = pfsaLite(readJson(tree, PFSA_PATH));
+  return {
+    placement: placement !== null ? { parts: placement.parts, items: placement.items } : null,
+    roleCards: cards !== null ? cards.ids : null,
+    placementShipped: placement?.status === "shipped",
+    roleCardsShipped: cards?.status === "shipped",
+    pfsa: pfsa !== null ? pfsa.ids : null,
+    pfsaShipped: pfsa?.status === "shipped",
+  };
+}
+
 /** Parses a lock file. Throws an Error with a plain message when the shape is wrong. */
 export function parseLock(text: string): FrozenLock {
   let raw: unknown;
@@ -108,7 +198,17 @@ export function parseLock(text: string): FrozenLock {
       dataRefs: stringList(v.dataRefs),
     };
   }
-  return { schemaVersion: 1, lessons: out };
+  const lock: FrozenLock = { schemaVersion: 1, lessons: out };
+  const rawPlacement = (raw as { placement?: unknown }).placement;
+  if (typeof rawPlacement === "object" && rawPlacement !== null && !Array.isArray(rawPlacement)) {
+    const pl = rawPlacement as Record<string, unknown>;
+    lock.placement = { parts: stringList(pl.parts), items: stringList(pl.items) };
+  }
+  const rawCards = (raw as { roleCards?: unknown }).roleCards;
+  if (Array.isArray(rawCards)) lock.roleCards = stringList(rawCards);
+  const rawPfsa = (raw as { pfsa?: unknown }).pfsa;
+  if (Array.isArray(rawPfsa)) lock.pfsa = stringList(rawPfsa);
+  return lock;
 }
 
 /** Entries counted in a lock: lessons, steps, quiz items and data refs. */
@@ -117,6 +217,9 @@ export function countEntries(lock: FrozenLock): number {
   for (const e of Object.values(lock.lessons)) {
     n += 1 + e.steps.length + e.quiz.length + e.dataRefs.length;
   }
+  if (lock.placement) n += lock.placement.parts.length + lock.placement.items.length;
+  if (lock.roleCards) n += lock.roleCards.length;
+  if (lock.pfsa) n += lock.pfsa.length;
   return n;
 }
 
@@ -167,6 +270,22 @@ function diffDataRefs(lesson: string, frozen: readonly string[], now: readonly s
   return out;
 }
 
+function removedLine(kind: string, id: string): string {
+  return `frozen: ${kind} id “${id}” was removed or renamed. Shipped ids only grow; restore it.`;
+}
+
+/** One line per frozen id of `kind` that `now` no longer holds. */
+function diffFlat(kind: string, frozen: readonly string[], now: readonly string[]): string[] {
+  return frozen.filter((id) => !now.includes(id)).map((id) => removedLine(kind, id));
+}
+
+function diffPlacement(frozen: FrozenPlacement, now: FrozenPlacement | undefined): string[] {
+  return [
+    ...diffFlat("placement part", frozen.parts, now?.parts ?? []),
+    ...diffFlat("placement item", frozen.items, now?.items ?? []),
+  ];
+}
+
 function diffEntry(lesson: string, frozen: FrozenEntry, now: FrozenEntry): string[] {
   return [
     ...diffIds("step", lesson, frozen.steps, now.steps),
@@ -179,11 +298,14 @@ function diffEntry(lesson: string, frozen: FrozenEntry, now: FrozenEntry): strin
  * Every frozen-id violation, as terminal lines in a stable order, without duplicates.
  * `baseLock` is `null` when the base has no lock (nothing was frozen yet).
  * `headSpecs` holds the lessons under content/tracks at the head, keyed by lesson id.
+ * `headContent` holds the ids of the placement and role card files at the head (any status, with
+ * which are shipped); when it is left out, only the locks are compared for those two sections.
  */
 export function findFrozenViolations(
   baseLock: FrozenLock | null,
   headLock: FrozenLock,
   headSpecs: ReadonlyMap<string, SpecLite>,
+  headContent?: HeadContent,
 ): string[] {
   const found: string[] = [];
 
@@ -209,6 +331,43 @@ export function findFrozenViolations(
     if (headSpecs.get(lesson)?.status === "shipped" && headLock.lessons[lesson] === undefined) {
       found.push(
         `check-frozen: lesson “${lesson}” is shipped but not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
+      );
+    }
+  }
+
+  // Placement and role card ids: base lock to head lock, then head lock to the head files.
+  if (baseLock?.placement) found.push(...diffPlacement(baseLock.placement, headLock.placement));
+  if (baseLock?.roleCards) {
+    found.push(...diffFlat("role card", baseLock.roleCards, headLock.roleCards ?? []));
+  }
+  if (baseLock?.pfsa) found.push(...diffFlat("PFSA course", baseLock.pfsa, headLock.pfsa ?? []));
+  if (headContent !== undefined) {
+    if (headLock.placement) {
+      found.push(...diffPlacement(headLock.placement, headContent.placement ?? undefined));
+    }
+    if (headLock.roleCards) {
+      found.push(...diffFlat("role card", headLock.roleCards, headContent.roleCards ?? []));
+    }
+    if (headLock.pfsa) {
+      found.push(...diffFlat("PFSA course", headLock.pfsa, headContent.pfsa ?? []));
+    }
+    const placementShipped = headContent.placementShipped ?? headContent.placement !== null;
+    const roleCardsShipped = headContent.roleCardsShipped ?? headContent.roleCards !== null;
+    if (headContent.placement !== null && placementShipped && headLock.placement === undefined) {
+      found.push(
+        `check-frozen: placement is shipped but its ids are not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
+      );
+    }
+    if (headContent.roleCards !== null && roleCardsShipped && headLock.roleCards === undefined) {
+      found.push(
+        `check-frozen: role cards are shipped but their ids are not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
+      );
+    }
+    const pfsaIds = headContent.pfsa ?? null;
+    const pfsaShipped = headContent.pfsaShipped ?? pfsaIds !== null;
+    if (pfsaIds !== null && pfsaShipped && headLock.pfsa === undefined) {
+      found.push(
+        `check-frozen: the PFSA course list is shipped but its course ids are not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
       );
     }
   }
@@ -321,7 +480,10 @@ function compare(baseTree: Tree | null, headTree: Tree): number {
     console.error(`check-frozen: ${(error as Error).message}`);
     return 2;
   }
-  const violations = [...head.duplicates, ...findFrozenViolations(baseLock, headLock, head.specs)];
+  const violations = [
+    ...head.duplicates,
+    ...findFrozenViolations(baseLock, headLock, head.specs, contentLite(headTree)),
+  ];
   if (violations.length > 0) {
     for (const line of violations) console.error(line);
     return 1;

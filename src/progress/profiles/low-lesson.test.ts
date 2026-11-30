@@ -3,12 +3,14 @@
 //
 // `low-lesson`: fx-a-goal-in-ten-actions and fx-pitch-tools are finished and one card of each was
 // answered on the learner day 2026-12-10 through the real FSRS adapter, so no card is due that day.
-// The one lesson left in the fixtures build is fx-pitch-answers (effort low, 5 minutes), so the D-36
-// order offers that lesson (a card is learned too, but the lesson comes first).
+// The shipped golden lesson pitch-dimensions is finished too (07-13, no card), and so are the two
+// shipped Track 0 lessons (07-20, no card), so the one lesson left in the fixtures build is
+// fx-pitch-answers (effort low, 5 minutes), and the D-36 order offers that lesson (a card is learned
+// too, but the lesson comes first).
 //
-// `no-session`: all three fixture lessons are finished and no card was ever made, so nothing is due,
-// no lesson is left and no card is learned: the short session has nothing to offer and home hides
-// its button.
+// `no-session`: all three fixture lessons, the golden lesson and both Track 0 lessons are finished
+// and no card was ever made, so nothing is due, no lesson is left and no card is learned: the short session has nothing to
+// offer and home hides its button.
 //
 // `UPDATE_PROFILES=1` writes tests/walker/profiles/<name>.json; a plain run checks the committed
 // files still equal what the app would write.
@@ -38,8 +40,20 @@ interface FixtureLesson {
   quiz: { id: string; type: "choice" | "tap-pitch" | "arrange-shape"; skills?: string[] }[];
 }
 
+/** The shipped golden lesson (07-13) and the shipped Track 0 lessons (07-20); every other id here is a fixture. */
+const GOLDEN = "pitch-dimensions";
+const TOUR = "how-the-app-works";
+const LOOP = "the-lesson-loop";
+const SHIPPED_SPECS: Record<string, string> = {
+  [GOLDEN]: "content/tracks/t01-the-game/part-a/pitch-dimensions/lesson.json",
+  [TOUR]: "content/tracks/t00-start-here/part-a/how-the-app-works/lesson.json",
+  [LOOP]: "content/tracks/t00-start-here/part-a/the-lesson-loop/lesson.json",
+};
+
 const lessonOf = (id: string): FixtureLesson =>
-  JSON.parse(readFileSync(`content/_fixtures/${id}/lesson.json`, "utf8")) as FixtureLesson;
+  JSON.parse(
+    readFileSync(SHIPPED_SPECS[id] ?? `content/_fixtures/${id}/lesson.json`, "utf8"),
+  ) as FixtureLesson;
 
 /** The cards answered on the profile day: one choice item of each finished lesson. */
 const ITEMS: readonly [string, string][] = [
@@ -109,11 +123,11 @@ async function importedStore(name: string) {
 }
 
 describe("walker profile low-lesson", () => {
-  it("holds two finished lessons and two cards that are not due on 2026-12-10", async () => {
+  it("holds three finished lessons and two cards that are not due on 2026-12-10", async () => {
     const cards = [];
     for (const [lessonId, itemId] of ITEMS) cards.push(await answered(lessonId, itemId));
     const profile = await buildProfile({
-      lessonProgress: finished(["fx-a-goal-in-ten-actions", "fx-pitch-tools"]),
+      lessonProgress: finished(["fx-a-goal-in-ten-actions", "fx-pitch-tools", GOLDEN, TOUR, LOOP]),
       cards,
       studyDays: [studyDay("2026-12-01", 3), studyDay(DAY, 2)],
     });
@@ -130,7 +144,9 @@ describe("walker profile low-lesson", () => {
     expect(spec.effort).toBe("low");
     expect(spec.durationMin).toBeLessThanOrEqual(5);
     const finishedIds = (await store.lessonProgress.toArray()).map((row) => row.lessonId).sort();
-    expect(finishedIds).toEqual(["fx-a-goal-in-ten-actions", "fx-pitch-tools"]);
+    expect(finishedIds).toEqual(
+      ["fx-a-goal-in-ten-actions", "fx-pitch-tools", GOLDEN, TOUR, LOOP].sort(),
+    );
     expect(
       sessionContent({
         due: dueToday(cards, DAY).map((c) => ({ id: c.cardId, r: 0 })),
@@ -142,9 +158,16 @@ describe("walker profile low-lesson", () => {
 });
 
 describe("walker profile no-session", () => {
-  it("holds every fixture lesson finished and no card", async () => {
+  it("holds every fixture lesson, the golden lesson and both Track 0 lessons finished and no card", async () => {
     const profile = await buildProfile({
-      lessonProgress: finished(["fx-a-goal-in-ten-actions", "fx-pitch-tools", "fx-pitch-answers"]),
+      lessonProgress: finished([
+        "fx-a-goal-in-ten-actions",
+        "fx-pitch-tools",
+        "fx-pitch-answers",
+        GOLDEN,
+        TOUR,
+        LOOP,
+      ]),
       studyDays: [studyDay("2026-12-01", 3)],
     });
     writeOrCheckProfile("no-session", profile);

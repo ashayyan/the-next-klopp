@@ -2,6 +2,9 @@
 // Node import, so the app, the content build (scripts/lib/content/) and the Phase 2 research
 // scripts share one list. scripts/research/lib/domains.ts re-exports it unchanged.
 
+/** The Start Here track: its lessons, activities and the placement offer all key on this id. */
+export const TRACK_ZERO = "t00-start-here";
+
 export type Part = "A" | "B" | "C" | "D" | "E" | "F" | "G";
 
 export interface Track {

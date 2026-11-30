@@ -4,11 +4,17 @@
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
+import type { Activities } from "../../../../src/schemas/activities.ts";
+import type { ContentVerification } from "../../../../src/schemas/contentVerification.ts";
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
+import type { Pfsa } from "../../../../src/schemas/pfsa.ts";
+import type { Placement } from "../../../../src/schemas/placement.ts";
+import type { RoleCards } from "../../../../src/schemas/roleCards.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
+import { activitiesRules } from "./activities.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
 import { glossaryRules } from "./glossary.ts";
@@ -17,10 +23,14 @@ import { interactionsRules } from "./interactions.ts";
 import { lockInRules } from "./lock-in.ts";
 import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
+import { pfsaRules } from "./pfsa.ts";
+import { placementRules } from "./placement.ts";
 import { prereqRules } from "./prereq.ts";
+import { roleCardsRules } from "./role-cards.ts";
 import { safetyRules } from "./safety.ts";
 import { shippableRules } from "./shippable.ts";
 import { structureRules } from "./structure.ts";
+import { suitableRules } from "./suitable.ts";
 import { templateRules } from "./template.ts";
 import { whatsNewRules } from "./whats-new.ts";
 import { wordsRules } from "./words.ts";
@@ -76,6 +86,47 @@ export interface GlossaryInput {
   data: Glossary | null;
 }
 
+/** content/placement/placement.json (T0-02): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface PlacementInput {
+  file: string;
+  text: string;
+  data: Placement | null;
+  /** The verification.json beside the file (D-25), or `null` when there is none. */
+  verification: PlacementVerificationFile | null;
+}
+
+/** content/placement/verification.json: `record` is `null` when the file is not valid JSON or breaks the schema. */
+export interface PlacementVerificationFile {
+  file: string;
+  text: string;
+  record: ContentVerification | null;
+}
+
+/** content/pfsa/pfsa.json (D-26, ADR 0020): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface PfsaInput {
+  file: string;
+  text: string;
+  data: Pfsa | null;
+  /** The verification.json beside the file, or `null` when there is none. */
+  verification: PlacementVerificationFile | null;
+}
+
+/** content/roles/role-cards.json (T0-04): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface RoleCardsInput {
+  file: string;
+  text: string;
+  data: RoleCards | null;
+  /** The verification.json beside the file (D-33), or `null` when there is none. */
+  verification: PlacementVerificationFile | null;
+}
+
+/** content/tracks/t00-start-here/activities.json (T0-01, D-36): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface ActivitiesInput {
+  file: string;
+  text: string;
+  data: Activities | null;
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -110,6 +161,14 @@ export interface RuleContext {
   whatsNew: WhatsNewInput | null;
   /** content/glossary.json, or `null` when absent. */
   glossary: GlossaryInput | null;
+  /** content/placement/placement.json, or `null` when absent. */
+  placement: PlacementInput | null;
+  /** content/pfsa/pfsa.json, or `null` when absent (the PFSA course list, ADR 0020). */
+  pfsa: PfsaInput | null;
+  /** content/roles/role-cards.json, or `null` when absent. */
+  roleCards: RoleCardsInput | null;
+  /** content/tracks/t00-start-here/activities.json, or `null` when absent. */
+  activities: ActivitiesInput | null;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -132,11 +191,16 @@ export const RULES: readonly RuleEntry[] = [
   ...shippableRules,
   ...whatsNewRules,
   ...claimsRules,
+  ...suitableRules,
   ...dataRules,
   ...numbersRules,
   ...interactionsRules,
   ...lockInRules,
   ...glossaryRules,
+  ...placementRules,
+  ...pfsaRules,
+  ...roleCardsRules,
+  ...activitiesRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

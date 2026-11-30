@@ -295,7 +295,10 @@
     "license": {
       "name": "Premier League website terms",
       "read": { "value": "yes", "note": "Public page" },
-      "automated_access": { "value": "unknown", "note": "Terms not checked" },
+      "automated_access": {
+        "value": "conditional",
+        "note": "Website Terms of Use read 2026-11-30: no clause on robots or automated access; private, personal use allowed; no commercial use, no database of downloaded material, no framing or deep-linking without approval. robots.txt (User-agent *) does not disallow the news path. One user-directed page read only; never bulk fetch"
+      },
       "redistribute": { "value": "no", "note": "Publisher copyright" },
       "derivative": { "value": "conditional", "note": "Paraphrase with credit and link" }
     },

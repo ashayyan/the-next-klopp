@@ -1,4 +1,4 @@
-// `order-sequence` (05-UI-SPEC "order-sequence"): a prompt and 3-6 items in a seeded start order that
+// `order-sequence` (05-UI-SPEC "order-sequence"): a prompt and 3-8 items in a seeded start order that
 // is never already right. Each row has a pointer-only drag handle (main version, `aria-hidden`),
 // the item text and Move up / Move down buttons, which are the keyboard and screen-reader path.
 // "Check order" marks each row "Right place" or "Should be {k}", lists "The right order" when any
