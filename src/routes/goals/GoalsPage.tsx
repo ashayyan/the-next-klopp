@@ -57,6 +57,7 @@ import {
   NONE,
   roleGroups,
   withPrimary,
+  withSecond,
 } from "./model.ts";
 import { WhyField } from "./WhyField.tsx";
 
@@ -208,7 +209,7 @@ function GoalsView({ notify }: GoalsViewProps) {
                   groups={secondGroups}
                   value={form.second === "" ? NONE : form.second}
                   onValueChange={(next) => {
-                    update({ ...formRef.current, second: next === NONE ? "" : next });
+                    update(withSecond(formRef.current, next === NONE ? "" : next));
                     autosave.now();
                   }}
                   disabled={!loaded}

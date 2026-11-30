@@ -30,6 +30,13 @@ export interface GoalsForm {
   why: string;
   when: string;
   action: "" | PlanAction;
+  /**
+   * A stored role id this build does not know (no role cards in the build, or a role added by a newer
+   * build). The Select cannot show it, but a save writes it back unchanged until the learner picks
+   * that Select again (WR-B-01).
+   */
+  keptPrimary?: string;
+  keptSecond?: string;
 }
 
 export const EMPTY_FORM: Readonly<GoalsForm> = {
@@ -44,8 +51,9 @@ const isAction = (value: string): value is PlanAction =>
   (GOAL_PLAN_ACTIONS as readonly string[]).includes(value);
 
 /**
- * The fields of a stored value. A role id the build does not know is dropped, so a forged or old id is
- * never drawn, and a second role equal to the first reads as empty.
+ * The fields of a stored value. A role id the build does not know is never drawn, and a second role equal
+ * to the first reads as empty. An unknown id is kept aside (`keptPrimary`, `keptSecond`) so the next
+ * save does not erase it.
  */
 export function formOf(goals: GoalsValue, roles: readonly RoleLike[]): GoalsForm {
   const known = new Set(roles.map((role) => role.id));
@@ -55,12 +63,20 @@ export function formOf(goals: GoalsValue, roles: readonly RoleLike[]): GoalsForm
     goals.secondRole !== undefined && known.has(goals.secondRole) && goals.secondRole !== primary
       ? goals.secondRole
       : "";
+  const keptPrimary =
+    goals.primaryRole !== undefined && !known.has(goals.primaryRole)
+      ? goals.primaryRole
+      : undefined;
+  const keptSecond =
+    goals.secondRole !== undefined && !known.has(goals.secondRole) ? goals.secondRole : undefined;
   return {
     primary,
     second,
     why: goals.why ?? "",
     when: goals.plan?.when ?? "",
     action: goals.plan?.action ?? "",
+    ...(keptPrimary === undefined ? {} : { keptPrimary }),
+    ...(keptSecond === undefined ? {} : { keptSecond }),
   };
 }
 
@@ -71,11 +87,13 @@ export function formOf(goals: GoalsValue, roles: readonly RoleLike[]): GoalsForm
  */
 export function goalsOf(form: GoalsForm): GoalsValue {
   const why = form.why.trim().slice(0, WHY_MAX);
-  const second = form.second !== "" && form.second !== form.primary ? form.second : "";
+  const primary = form.primary !== "" ? form.primary : (form.keptPrimary ?? "");
+  const pickedSecond = form.second !== "" ? form.second : (form.keptSecond ?? "");
+  const second = pickedSecond !== "" && pickedSecond !== primary ? pickedSecond : "";
   const when = form.when.trim().slice(0, PLAN_WHEN_MAX);
   return {
     version: 1,
-    ...(form.primary !== "" ? { primaryRole: form.primary } : {}),
+    ...(primary !== "" ? { primaryRole: primary } : {}),
     ...(second !== "" ? { secondRole: second } : {}),
     ...(why !== "" ? { why } : {}),
     ...(when !== "" || form.action !== ""
@@ -91,7 +109,14 @@ export function actionOf(value: string): "" | PlanAction {
 
 /** The form after the target role changes: a second role equal to the new target is cleared. */
 export function withPrimary(form: GoalsForm, primary: string): GoalsForm {
-  return { ...form, primary, second: form.second === primary ? "" : form.second };
+  const { keptPrimary: _kept, ...rest } = form;
+  return { ...rest, primary, second: form.second === primary ? "" : form.second };
+}
+
+/** The form after the learner picks the second role: a kept unknown id is replaced by the pick. */
+export function withSecond(form: GoalsForm, second: string): GoalsForm {
+  const { keptSecond: _kept, ...rest } = form;
+  return { ...rest, second };
 }
 
 export interface RoleOption {

@@ -21,6 +21,7 @@ import {
   roleGroups,
   whyLeft,
   withPrimary,
+  withSecond,
 } from "./model.ts";
 import { WhyField } from "./WhyField.tsx";
 
@@ -244,6 +245,22 @@ describe("what is stored", () => {
     );
     expect(form.primary).toBe("");
     expect(form.second).toBe("chief-scout");
+  });
+
+  it("keeps an unknown stored role id through the next save (WR-B-01)", () => {
+    const stored = {
+      version: 1 as const,
+      primaryRole: "a-newer-role",
+      secondRole: "another-new-role",
+    };
+    const form = formOf(stored, ROLES);
+    expect(form.primary).toBe("");
+    expect(goalsOf({ ...form, why: "typed later" })).toEqual({ ...stored, why: "typed later" });
+    // Picking the Select again replaces the kept id; choosing "Not chosen" clears it.
+    expect(goalsOf(withPrimary(form, "club-ceo")).primaryRole).toBe("club-ceo");
+    expect(goalsOf(withPrimary(form, "")).primaryRole).toBeUndefined();
+    expect(goalsOf(withSecond(form, "")).secondRole).toBeUndefined();
+    expect(goalsValueSchema.safeParse(goalsOf(form)).success).toBe(true);
   });
 
   it("refuses a stored row with equal roles, so it reads as empty", () => {
