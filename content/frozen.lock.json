@@ -113,5 +113,16 @@
     "first-team-analyst",
     "recruitment-analyst",
     "data-engineer"
-  ]
+  ],
+  "missions": {
+    "wg1-city-liverpool-flank": [
+      "debruyne-lane"
+    ],
+    "wg1-city-liverpool-scorer": [
+      "shooter"
+    ],
+    "wg1-city-liverpool-shot-spot": [
+      "shot-spot"
+    ]
+  }
 }

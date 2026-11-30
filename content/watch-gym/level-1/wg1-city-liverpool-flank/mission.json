@@ -5,7 +5,7 @@
   "format": "clip",
   "title": "Which lane is the ball in?",
   "concepts": ["one-question-clips", "answer-on-the-pitch-panel"],
-  "status": "shippable",
+  "status": "shipped",
   "author": "gsd-executor/08-15",
   "media": {
     "reconstruction": {
