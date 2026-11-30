@@ -93,6 +93,35 @@ Gaps found in the WR-C-01 guard (not fixed here, because the fix changes a schem
 
 Gates after this pass (no code or content change): `npm run validate` gave no problems. `npx vitest run` gave 3228 passed and 11 skipped. `npm run typecheck` and `npm run lint` were clean. `npm run build:vercel` gave "bundle ok: 125 files". The placement walker (port 4174) gave 41 passed, and the server was stopped afterwards.
 
+## Author follow-up to the fresh verification, 2026-11-30
+
+An author pass (not the verifier) fixed the two items and the three guard gaps the fresh verification found. No verification record was written: `content/placement/verification.json` is unchanged and now stale.
+
+| Commit | What changed |
+|---|---|
+| 227b188 | Frozen ids stay frozen when a shipped placement or role-cards file goes back to draft. Before, `shipped` was one way: `freeze --check` or `check-frozen` failed on any unship. `freeze.ts` keeps a section the lock already holds; `check-frozen.ts` compares the lock with the file ids at any status. ADR 0018. |
+| 58de3a0 | `law1-touchline-range`: the question now reads "Outside international matches, Law 1 sets the touchline length between which two limits?". Option b (100 m and 110 m, the international pair) is now wrong. Id, options and answer (a) are unchanged. **Placement goes back to `draft`.** |
+| f164545 | `watch-one-team` cites `src-breakingthelines-watch-space` in place of the 403 source. That site's Terms of Use allow automated access within robots.txt, and robots.txt allows `Claude-User`. The registry licence is now `automated_access: conditional`, so the source leaves the unknown-licence gaps list. The item is cut down to what the page states: right after a team loses the ball, look behind the ball at its players between ball and goal. Id, concept and answer position (b) are unchanged. The page opens with a passing mention of a casino site, which the registry notes now record. |
+| 2406e30 | Guard gaps. (a) `--manual-check` is kept in the record: each claim says `read: "manual-check"` or `"automated-fetch"`. (b) The schema takes `read: "not-read"` with no `fetchedAt`, passage hash or excerpt, and the verdict `unsupported`. (c) `placement-verified` and `role-cards-verified` fail a claim on an `automated_access: no` source that does not say `manual-check`, which fails the committed suspect `pfsa/courses` entry, and they fail a not-read claim. The tests fail before the fix. ADR 0017 is updated. |
+| 2c66ee3 | Found during this pass (Rule 1): the WR-C-04 `copiesPassage` regexes had lost their backslashes (`[^p{L}p{N}s]`, `/s+/`). An 8-word lifted quote was missed and a paraphrase could be flagged. The tests fail before the fix. |
+
+**Why draft.** The new content hash makes a shipped placement fail `placement-verified`, and so does the suspect `pfsa/courses` entry. A draft placement is left out of the study and Vercel builds. After `npm run build:vercel`, `dist/` contains no placement question text, and `/start/placement` shows "This part of Start here is coming next." The walker build still includes the draft.
+
+**To ship placement again:**
+
+1. Run `--worksheet placement`.
+2. The learner reads the PFSA course page by hand.
+3. A separate Opus verifier records the claims with `--manual-check src-pfsa-course-list`, or records `pfsa/courses` as `not-read` until the learner has read it.
+4. Flip the status to `shipped`.
+
+Gates after this pass:
+
+- `npm run validate`: no problems.
+- `npx vitest run`: 199 files, 3250 passed, 11 skipped.
+- `npm run typecheck` and `npm run lint`: clean.
+- `npm run build:vercel`: "bundle ok: 125 files".
+- Placement walker on port 4174: 41 passed. The server was stopped afterwards.
+
 ## Info findings not fixed
 
 IN-A-02, IN-A-03, IN-B-02, IN-B-03, IN-C-01, IN-C-02, IN-C-05, IN-C-06: not trivial or not safe in this pass (IN-C-01 changes the hash material and stales every record; IN-C-02 touches frozen ids; IN-C-05 and IN-C-06 are larger changes).
