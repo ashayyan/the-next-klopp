@@ -26,6 +26,14 @@ export interface ViewInput {
    * orientation (07-04, ADR 0016). Omitted: the viewBox follows the field, as before.
    */
   frame?: { length: number; width: number };
+  /**
+   * A cut of the stage along its length, in canonical x metres: only x from `from` to `to` is
+   * visible (ADR 0023, the offside board). An end that is a real end of the stage (`from` 0, `to`
+   * the stage length) keeps its run-off margin; a cut end has none, so canonical `from` sits on the
+   * start edge of the view. The width axis, the orientation and the canonical coordinates do not
+   * change: the crop only narrows the viewBox. Omitted: the whole stage, as before.
+   */
+  crop?: { from: number; to: number };
 }
 
 export interface View extends ViewInput {
@@ -51,34 +59,46 @@ export function makeView(input: ViewInput): View {
   // The stage the viewBox covers: the field, or the larger frame it sits in.
   const FL = Math.max(L, input.frame?.length ?? L);
   const FW = Math.max(W, input.frame?.width ?? W);
+  // The visible x range along the length: the whole stage plus run-off, or the crop (a cut end has
+  // no run-off). Without a crop this is [-r, FL + r], which is every number the view had before.
+  const crop = input.crop;
+  if (crop !== undefined && !(crop.from >= 0 && crop.from < crop.to && crop.to <= FL)) {
+    throw new Error(
+      `crop must satisfy 0 <= from < to <= ${FL} (the stage length), got ${crop.from} to ${crop.to}`,
+    );
+  }
+  const x0 = crop === undefined || crop.from <= 0 ? -r : crop.from;
+  const x1 = crop === undefined || crop.to >= FL ? FL + r : crop.to;
+  const extent = x1 - x0;
   if (orientation === "vertical") {
     const vbWidth = FW + 2 * r;
-    const vbHeight = FL + 2 * r;
+    const vbHeight = extent;
     const s = cssWidth / vbWidth;
     return {
       ...input,
-      viewBox: `${-r} ${-r} ${vbWidth} ${vbHeight}`,
+      // Canonical x runs bottom to top, so the far end of the crop is the top of the view.
+      viewBox: `${-r} ${FL - x1} ${vbWidth} ${vbHeight}`,
       vbWidth,
       vbHeight,
       cssHeight: s * vbHeight,
       pxPerMetre: s,
       // Canonical (x, y) to view (y, FL - x): canonical x runs bottom to top on screen.
       groupTransform: `matrix(0 -1 1 0 0 ${FL})`,
-      cssMatrix: [0, -s, s, 0, s * r, s * (FL + r)],
+      cssMatrix: [0, -s, s, 0, s * r, s * x1],
     };
   }
-  const vbWidth = FL + 2 * r;
+  const vbWidth = extent;
   const vbHeight = FW + 2 * r;
   const s = cssWidth / vbWidth;
   return {
     ...input,
-    viewBox: `${-r} ${-r} ${vbWidth} ${vbHeight}`,
+    viewBox: `${x0} ${-r} ${vbWidth} ${vbHeight}`,
     vbWidth,
     vbHeight,
     cssHeight: s * vbHeight,
     pxPerMetre: s,
     groupTransform: undefined,
-    cssMatrix: [s, 0, 0, s, s * r, s * r],
+    cssMatrix: [s, 0, 0, s, -s * x0, s * r],
   };
 }
 

@@ -957,6 +957,16 @@ The `pitch-size` interaction and the `<SizeStill>` still use two more glyph word
 - The pitch sits in a fixed frame (the `Pitch` `frame` prop, 120 m by 90 m plus run-off) that never rescales while the field changes size; the field is anchored at the frame's origin corner.
 - A `pitch-size` screen shows no `answer-yours` and no `highlight` glyph: the handle uses the highlight colour as its edge only. The palette gate checks that edge against the pitch surface at 3:1 or more in both themes.
 
+### Law, board and measure notation
+
+Three more glyph words (ADR 0023) come from the interactions of Phase 8, not from scene data. `offside-line` and `arm-zone` live in `src/pitch/glyphs/lawRegistry.ts`, `start-ghost` in `src/pitch/glyphs/boardRegistry.ts`, and `dimension` (listed in the size notation table above) in `sizeRegistry.ts`. Each renders `data-glyph="<id>"`, and the legend lists each only when it is drawn. No colour token is added.
+
+- **`offside-line` (legend "Offside line"):** a 2 px `--pitch-line` line, dashes `8 4`, touchline to touchline, with an optional chip. Dashed `--pitch-line` means "a rule's limit"; the line never shares a screen with `size-bound`.
+- **`arm-zone` (legend "Arms and hands: never count"):** a 1.5 px dashed `--ink-muted` outline, no fill, around an arm.
+- **`start-ghost` (legend "Start spot"):** a disc-sized 1.5 px dashed `--ink-muted` ring where a dragged player started.
+- **Palette gate.** `dimension`, `arm-zone` and `start-ghost` are non-text marks in `--ink-muted`; the gate checks `ink-muted / pitch surface` at 3:1 or more in both themes.
+- **Pitch `crop`.** `Pitch` takes an optional `crop: { from, to }`, the canonical x range in metres to show. Canonical `from` sits on the start edge of the view and a real end of the stage keeps its run-off; without `crop` nothing changes.
+
 ### Sizing
 
 Glyph sizes are screen pixels converted to metres with the live pixels-per-metre and clamped, so a glyph stays legible at 320 px and does not balloon at 1440 px. Positions stay exact metres. Lines use `vector-effect: non-scaling-stroke`.
