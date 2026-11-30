@@ -103,8 +103,33 @@ function verdicts(
   return file;
 }
 
-function record(file: string, verifier: string, model: string) {
-  return cli("--record", "placement", "--verdicts", file, "--verifier", verifier, "--model", model);
+// The PFSA course page forbids automated access, so every record names it as read by hand.
+const BY_HAND = "src-pfsa-course-list";
+
+function record(
+  file: string,
+  verifier: string,
+  model: string,
+  manualCheck: string | null = BY_HAND,
+) {
+  return cli(
+    "--record",
+    "placement",
+    "--verdicts",
+    file,
+    "--verifier",
+    verifier,
+    "--model",
+    model,
+    ...(manualCheck === null ? [] : ["--manual-check", manualCheck]),
+  );
+}
+
+function setAutomatedAccess(sourceId: string, value: string) {
+  const file = join(tmp, "research", "SOURCE_REGISTRY.json");
+  const registry = JSON.parse(readFileSync(file, "utf8"));
+  registry.find((e: { id: string }) => e.id === sourceId).license.automated_access.value = value;
+  writeFileSync(file, JSON.stringify(registry), "utf8");
 }
 
 function setLicence(sourceId: string, derivative: string) {
@@ -138,6 +163,36 @@ describe("verify-content --worksheet", () => {
     expect(cli("--nope").code).toBe(2);
     rmSync(placementPath());
     expect(cli("--worksheet", "placement").code).toBe(2);
+  });
+});
+
+describe("verify-content --record, sources that forbid automated access (WR-C-01)", () => {
+  it("shows the automated-access term of each source on the worksheet", () => {
+    const pfsa = sheet().claims.find((c) => c.claimId === "pfsa/courses");
+    expect(pfsa?.sources[0]).toMatchObject({ automatedAccess: "no" });
+  });
+
+  it("refuses a source whose terms say no, until --manual-check names it", () => {
+    const refused = record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5", null);
+    expect(refused.code).toBe(1);
+    expect(refused.err).toContain("forbids automated access");
+    expect(refused.err).toContain("--manual-check src-pfsa-course-list");
+    expect(existsSync(recordPath())).toBe(false);
+    expect(record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5").code).toBe(0);
+  });
+
+  it("refuses any other source set to no, and a --manual-check for a different source", () => {
+    setAutomatedAccess("src-theanalyst-what-is-xg", "no");
+    const other = record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5");
+    expect(other.code).toBe(1);
+    expect(other.err).toContain("src-theanalyst-what-is-xg");
+    const both = record(
+      verdicts(),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      "src-pfsa-course-list,src-theanalyst-what-is-xg",
+    );
+    expect(both.code).toBe(0);
   });
 });
 

@@ -5,7 +5,7 @@
 //     Writes test-results/verify/<kind>.worksheet.json: every claim (id, text, sources with
 //     registry url, licence and excerpt ids), the current content hash and a verdicts template.
 //   node scripts/content/verify-content.ts --record <kind> --verdicts <file> --verifier <id>
-//       --model <model> [--root <dir>]
+//       --model <model> [--manual-check <sourceId>[,<sourceId>...]] [--root <dir>]
 //     Reads the verdicts file (kept under test-results/, never committed):
 //     [{ claimId, sourceId, url, fetchedAt, passage, excerpt, excerptId?, verdict }]
 //     and writes the record next to the file with computed hashes. The passage is hashed with
@@ -13,7 +13,9 @@
 //     model is not Opus (a wrong fact in a placement item or a role card is a hard fact), the claim
 //     set differs, a source or URL does not match the claim, a verdict is `contested`, an excerpt is
 //     too long or quotes a source whose licence forbids it, or an excerptId hash differs from the
-//     registry.
+//     registry, or a source whose registry licence says automated_access "no" is not named in
+//     --manual-check (its terms forbid robots and scrapers: read it by hand in a browser, then pass
+//     the flag to say so).
 // Writes only test-results/verify/ and the record. Exit 0 ok, 1 refused, 2 bad arguments.
 // Erasable TypeScript only.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -47,7 +49,7 @@ import { excerptSha256 } from "../research/lib/excerpt-hash.ts";
 
 const USAGE = [
   "usage: node scripts/content/verify-content.ts --worksheet <placement|role-cards> [--root <dir>]",
-  "       node scripts/content/verify-content.ts --record <placement|role-cards> --verdicts <file> --verifier <id> --model <model> [--root <dir>]",
+  "       node scripts/content/verify-content.ts --record <placement|role-cards> --verdicts <file> --verifier <id> --model <model> [--manual-check <sourceId,...>] [--root <dir>]",
 ].join("\n");
 
 export const WORKSHEET_DIR = "test-results/verify";
@@ -130,9 +132,19 @@ interface Args {
   verdicts?: string;
   verifier?: string;
   model?: string;
+  /** Source ids the verifier read by hand because their registry terms forbid automated access. */
+  manualCheck: readonly string[];
 }
 
-const FLAGS = new Set(["--worksheet", "--record", "--verdicts", "--verifier", "--model", "--root"]);
+const FLAGS = new Set([
+  "--worksheet",
+  "--record",
+  "--verdicts",
+  "--verifier",
+  "--model",
+  "--manual-check",
+  "--root",
+]);
 
 function parseArgs(argv: string[]): Args | null {
   const values = new Map<string, string>();
@@ -150,25 +162,44 @@ function parseArgs(argv: string[]): Args | null {
   if ((worksheet === undefined) === (recordKind === undefined)) return null;
   if (worksheet !== undefined) {
     if (values.size !== (values.has("--root") ? 2 : 1)) return null;
-    return { mode: "worksheet", kind: worksheet, root };
+    return { mode: "worksheet", kind: worksheet, root, manualCheck: [] };
   }
   const verdicts = values.get("--verdicts");
   const verifier = values.get("--verifier");
   const model = values.get("--model");
   if (verdicts === undefined || verifier === undefined || model === undefined) return null;
-  return { mode: "record", kind: recordKind as string, root, verdicts, verifier, model };
+  const manualCheck = (values.get("--manual-check") ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => id !== "");
+  return {
+    mode: "record",
+    kind: recordKind as string,
+    root,
+    verdicts,
+    verifier,
+    model,
+    manualCheck,
+  };
 }
 
 function sourceInfo(id: string, ctx: RuleContext) {
   const entry = resolveSource(id, ctx);
-  if (!entry) return { id, url: null, derivative: null, excerptIds: [] as string[] };
-  const derivative = (entry.license as { derivative?: { value?: unknown } } | undefined)?.derivative
-    ?.value;
+  if (!entry) {
+    return { id, url: null, derivative: null, automatedAccess: null, excerptIds: [] as string[] };
+  }
+  const licence = entry.license as
+    | { derivative?: { value?: unknown }; automated_access?: { value?: unknown } }
+    | undefined;
+  const derivative = licence?.derivative?.value;
+  const automatedAccess = licence?.automated_access?.value;
   const excerpts = Array.isArray(entry.excerpts) ? entry.excerpts : [];
   return {
     id: entry.id,
     url: entry.url,
     derivative: typeof derivative === "string" ? derivative : null,
+    // "no" means the source's terms forbid robots and scrapers: the verifier reads it by hand.
+    automatedAccess: typeof automatedAccess === "string" ? automatedAccess : null,
     excerptIds: excerpts
       .map((e) => (e as { id?: unknown } | null)?.id)
       .filter((x): x is string => typeof x === "string"),
@@ -232,6 +263,7 @@ function refusals(
   verdicts: readonly Verdict[],
   verifier: string,
   model: string,
+  manualCheck: readonly string[] = [],
 ): string[] {
   const out: string[] = [];
   if (sameActor(verifier, loaded.author)) {
@@ -275,6 +307,11 @@ function refusals(
       );
       continue;
     }
+    if (sourceInfo(v.sourceId, ctx).automatedAccess === "no" && !manualCheck.includes(v.sourceId)) {
+      out.push(
+        `Source “${v.sourceId}” (claim “${v.claimId}”) forbids automated access in its terms. Read it by hand in a browser, then pass --manual-check ${v.sourceId}.`,
+      );
+    }
     const hash = excerptSha256(v.passage);
     out.push(...excerptProblems({ ...v, excerptSha256: hash }, ctx));
     if (v.excerptId !== undefined && registryExcerptSha(v.sourceId, v.excerptId, ctx) !== hash) {
@@ -300,7 +337,7 @@ function record(
   }
   const verifier = (args.verifier as string).trim();
   const model = (args.model as string).trim();
-  const problems = refusals(ctx, args.kind, loaded, verdicts, verifier, model);
+  const problems = refusals(ctx, args.kind, loaded, verdicts, verifier, model, args.manualCheck);
   if (problems.length > 0) {
     for (const p of problems) console.error(`verify-content: refused: ${p}`);
     return 1;
