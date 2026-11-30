@@ -58,6 +58,8 @@ export default function TapPitchFallback({
   const [col, setCol] = useState<string | null>(null);
   const [row, setRow] = useState<string | null>(null);
   const [zoneId, setZoneId] = useState<string | null>(null);
+  // Bumped on "Not sure yet" so the two uncontrolled Selects remount empty (WR-A-03).
+  const [pickKey, setPickKey] = useState(0);
   const id = useId();
   const errorId = `${id}-error`;
   const zones = item.zones;
@@ -151,12 +153,14 @@ export default function TapPitchFallback({
       ) : (
         <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
           <Select
+            key={`col-${pickKey}`}
             label="Area along the pitch"
             options={AREA_OPTIONS}
             onValueChange={setCol}
             disabled={task.checked}
           />
           <Select
+            key={`row-${pickKey}`}
             label="Side"
             options={SIDE_OPTIONS}
             onValueChange={setRow}
@@ -178,7 +182,14 @@ export default function TapPitchFallback({
           checked: task.checked,
           result: task.state.result,
           commit: check,
-          skip: () => task.show(null),
+          // A spot picked before "Not sure yet" is not an answer: clear it so no pick shows as wrong.
+          skip: () => {
+            setZoneId(null);
+            setCol(null);
+            setRow(null);
+            setPickKey((k) => k + 1);
+            task.show(null);
+          },
         })
       ) : task.checked ? null : review ? (
         <ReviewButtons
