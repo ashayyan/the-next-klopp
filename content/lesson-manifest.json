@@ -684,11 +684,27 @@
           "dataRefs": []
         },
         {
+          "id": "touch-explore-markings",
+          "screen": "touch-explore-markings",
+          "stage": "touch",
+          "heading": "Read the markings",
+          "line": 27,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-explorer",
+            "props": {
+              "prompt": "Tap a marking on the pitch, or step through them, and read its size."
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "predict-the-area",
           "screen": "predict-the-area",
           "stage": "predict",
           "heading": "Which zone is the penalty area?",
-          "line": 27,
+          "line": 35,
           "words": 26,
           "visualWords": 0,
           "interaction": {
@@ -725,7 +741,7 @@
           "screen": "reveal-the-area",
           "stage": "reveal",
           "heading": "The box in front of goal",
-          "line": 35,
+          "line": 43,
           "words": 32,
           "visualWords": 0,
           "interaction": {
@@ -742,7 +758,7 @@
           "screen": "do-the-probe",
           "stage": "do",
           "heading": "Turn a provider's point into metres",
-          "line": 43,
+          "line": 51,
           "words": 27,
           "visualWords": 0,
           "interaction": {
@@ -758,7 +774,7 @@
           "screen": "lock-in-pitch",
           "stage": "lock-in",
           "heading": "How long is the pitch?",
-          "line": 51,
+          "line": 59,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -774,7 +790,7 @@
           "screen": "lock-in-width",
           "stage": "lock-in",
           "heading": "How wide is the pitch?",
-          "line": 59,
+          "line": 67,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -790,7 +806,7 @@
           "screen": "connect-the-grid",
           "stage": "connect",
           "heading": "One pitch for every provider",
-          "line": 67,
+          "line": 75,
           "words": 24,
           "visualWords": 0,
           "interaction": null,

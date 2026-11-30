@@ -22,6 +22,9 @@ function startLabel(title: string): string {
     : `Start: ${title}`;
 }
 const PREDICT_HEADING = PITCH_TOOLS?.steps.find((s) => s.id === "predict-the-area")?.heading ?? "";
+/** The screen number of the predict step and the screen count of the lesson, read from the manifest so a new step moves them. */
+const PREDICT_SCREEN = (PITCH_TOOLS?.steps.findIndex((s) => s.id === "predict-the-area") ?? -1) + 1;
+const SCREEN_TOTAL = PITCH_TOOLS?.steps.length ?? 0;
 
 /** The last study day of the mid-lesson profile (2026-11-28), so no recap shows. */
 const STUDY_DAY_NOW = "2026-11-28T06:00:00.000Z";
@@ -89,7 +92,13 @@ test.describe("home", () => {
     await openHome(page, "mid-lesson", STUDY_DAY_NOW);
 
     await expect(page.locator("main h1")).toHaveText(title);
-    await expect(page.getByText(/^Predict, screen 4 of 9\. About \d+ min left\.$/)).toBeVisible();
+    await expect(
+      page.getByText(
+        new RegExp(
+          `^Predict, screen ${PREDICT_SCREEN} of ${SCREEN_TOTAL}\\. About \\d+ min left\\.$`,
+        ),
+      ),
+    ).toBeVisible();
     await expect(page.locator("[data-recap]")).toHaveCount(0);
     await expectOnePrimary(page);
     const resume = page.getByRole("button", { name: `Resume: ${title}` });
@@ -151,7 +160,7 @@ test.describe("home", () => {
 
     await expect(page.locator("main h1")).toHaveText("Welcome back");
     await expect(page.locator("[data-recap-cue]")).toHaveText(
-      `Last time: “${title}”, Predict screen 4: “${PREDICT_HEADING}”.`,
+      `Last time: “${title}”, Predict screen ${PREDICT_SCREEN}: “${PREDICT_HEADING}”.`,
     );
     await expectOnePrimary(page);
     const resume = page.getByRole("button", { name: `Resume: ${title}` });
@@ -182,7 +191,7 @@ test.describe("home", () => {
     await openHome(page, "mid-lesson", TWO_DAYS_NOW);
     await expect(page.locator("main h1")).toHaveText("Picking up from last time");
     await expect(page.locator("[data-recap-cue]")).toContainText(
-      `Last time: “${title}”, Predict screen 4`,
+      `Last time: “${title}”, Predict screen ${PREDICT_SCREEN}`,
     );
     await expectOnePrimary(page);
     expect((await page.locator("main").textContent()) ?? "").not.toMatch(BANNED);

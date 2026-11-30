@@ -37,6 +37,17 @@
       "dataRefs": []
     },
     {
+      "id": "touch-explore-markings",
+      "stage": "touch",
+      "interaction": {
+        "id": "pitch-explorer",
+        "props": {
+          "prompt": "Tap a marking on the pitch, or step through them, and read its size."
+        }
+      },
+      "dataRefs": []
+    },
+    {
       "id": "predict-the-area",
       "stage": "predict",
       "interaction": {
@@ -119,6 +130,10 @@
       "explanation": "The same rule that sets the length at 105 metres sets the width at 68 metres."
     }
   ],
-  "sources": ["src-pl-handbook-2026-27", "src-nature-pappalardo-wyscout-events"],
+  "sources": [
+    "src-pl-handbook-2026-27",
+    "src-ifab-laws-2026-27",
+    "src-nature-pappalardo-wyscout-events"
+  ],
   "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
 }
