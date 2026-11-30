@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "shipped",
+  "status": "draft",
   "author": "gsd-executor/07-02",
   "parts": [
     {
@@ -33,7 +33,7 @@
         {
           "id": "law1-touchline-range",
           "type": "choice",
-          "question": "Law 1 sets the touchline length between which two limits?",
+          "question": "Outside international matches, Law 1 sets the touchline length between which two limits?",
           "options": [
             {
               "id": "a",
