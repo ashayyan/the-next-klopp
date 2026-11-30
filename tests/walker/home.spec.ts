@@ -10,6 +10,17 @@ test.use({ timezoneId: "Asia/Riyadh" });
 
 const PITCH_TOOLS = walkedLessons().find((l) => l.id === "fx-pitch-tools");
 const TITLES = walkedLessons().map((l) => l.title);
+/** Titles of the Track 0 lessons: home words their button "Start here: how this app works" (D-14). */
+const TRACK_ZERO_TITLES = walkedLessons()
+  .filter((l) => l.dir?.includes("/t00-start-here/") ?? false)
+  .map((l) => l.title);
+
+/** The label of the "Start" button for a next lesson, by the track it belongs to. */
+function startLabel(title: string): string {
+  return TRACK_ZERO_TITLES.includes(title)
+    ? `Start here: ${title.charAt(0).toLowerCase()}${title.slice(1)}`
+    : `Start: ${title}`;
+}
 const PREDICT_HEADING = PITCH_TOOLS?.steps.find((s) => s.id === "predict-the-area")?.heading ?? "";
 
 /** The last study day of the mid-lesson profile (2026-11-28), so no recap shows. */
@@ -109,7 +120,7 @@ test.describe("home", () => {
       page.getByText(/^Next in the study order\. .+, part [A-Z]\. About \d+ min\.$/),
     ).toBeVisible();
     await expectOnePrimary(page);
-    await expect(page.getByRole("button", { name: `Start: ${heading}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: startLabel(heading) })).toBeVisible();
     // Nothing was studied, so there is no days line and no recap.
     await expect(page.locator("[data-days-summary]")).toHaveCount(0);
     await expect(page.locator("[data-recap]")).toHaveCount(0);
@@ -207,13 +218,14 @@ test.describe("home", () => {
 
   test("home: one primary", async ({ page }) => {
     // The third value says whether a short session has something to offer. `fresh` and
-    // `mid-lesson` have no card, and their next lesson is the shipped golden lesson (effort normal,
-    // 7 min), which a short session never offers (D-36), so home shows no Short session button
-    // there (07-13).
+    // `mid-lesson` have no card, and the next lesson in the study order is the shipped app tour
+    // (effort low, 5 min), which a short session offers, so home shows the quiet Short session
+    // button there (07-20; before it shipped the next lesson was the normal-effort golden lesson,
+    // which a short session never offers, D-36).
     const cases: [string, string, boolean][] = [
-      ["fresh", DEC_10, false],
-      ["mid-lesson", STUDY_DAY_NOW, false],
-      ["mid-lesson", TWO_DAYS_NOW, false],
+      ["fresh", DEC_10, true],
+      ["mid-lesson", STUDY_DAY_NOW, true],
+      ["mid-lesson", TWO_DAYS_NOW, true],
       ["reviews-due", DEC_10, true],
       ["away-8-days", DEC_10, true],
       ["all-done", BEFORE_DUE, true],

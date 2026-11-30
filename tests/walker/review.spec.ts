@@ -13,9 +13,13 @@ const NOW = "2026-12-10T06:00:00.000Z";
 const CARD = "[data-review-card]";
 const POSITION = "[data-review-position]";
 const END = "[data-review-end]";
-/** The shipped golden lesson (07-13): the next shipped lesson of every profile that has not finished it. */
-const GOLDEN = walkedLessons().find((l) => l.id === "pitch-dimensions");
-const START_GOLDEN = `Start: ${GOLDEN?.title ?? "pitch-dimensions"}`;
+/**
+ * The app tour (07-20): the first shipped lesson in the study order, so the next lesson of every
+ * profile that has not finished it. The review end page words it "Start: How this app works"; only
+ * home says "Start here: ..." for a Track 0 lesson.
+ */
+const TOUR = walkedLessons().find((l) => l.id === "how-the-app-works");
+const START_TOUR = `Start: ${TOUR?.title ?? "how-the-app-works"}`;
 
 test.use({ timezoneId: "Asia/Riyadh" });
 
@@ -144,10 +148,10 @@ test.describe("review", () => {
       `${n} cards today. Each one comes back on the day it helps most.`,
     );
     expect(await pageNumbers(page)).toEqual([n]);
-    // One next step: the golden lesson is shipped and not finished in this profile, so it is offered.
-    expect(GOLDEN?.title, "manifest title of pitch-dimensions").toBeTruthy();
+    // One next step: the tour is shipped and not finished in this profile, so it is offered.
+    expect(TOUR?.title, "manifest title of how-the-app-works").toBeTruthy();
     await expect(page.locator('main [data-variant="primary"]')).toHaveCount(1);
-    await expect(page.getByRole("button", { name: START_GOLDEN, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: START_TOUR, exact: true })).toBeVisible();
     await expect(page.getByText(/keep going|tomorrow|overdue|left/i)).toHaveCount(0);
 
     // Stored: an attempt of kind review per card, a log per review, the day counted.
@@ -219,16 +223,16 @@ test.describe("review", () => {
     await expect(page.locator(END)).toContainText(
       "Cards come back on the day they help most, and none is due today.",
     );
-    // One next step: the shipped golden lesson, which the fresh profile has not started.
-    expect(GOLDEN?.title, "manifest title of pitch-dimensions").toBeTruthy();
+    // One next step: the shipped tour, which the fresh profile has not started.
+    expect(TOUR?.title, "manifest title of how-the-app-works").toBeTruthy();
     await expect(page.locator('main [data-variant="primary"]')).toHaveCount(1);
-    await expect(page.getByRole("button", { name: START_GOLDEN, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: START_TOUR, exact: true })).toBeVisible();
     // A next step beyond the lesson: the tracks (06-UI review fix 3).
     const tracks = page.getByRole("link", { name: "Browse the tracks", exact: true });
     await expect(tracks).toHaveAttribute("href", "/tracks");
     expect(await pageNumbers(page)).toEqual([]);
-    await page.getByRole("button", { name: START_GOLDEN, exact: true }).click();
-    await expect.poll(() => new URL(page.url()).pathname).toBe("/learn/pitch-dimensions");
+    await page.getByRole("button", { name: START_TOUR, exact: true }).click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/learn/how-the-app-works");
   });
 
   test("review: limit 3", async ({ page }) => {

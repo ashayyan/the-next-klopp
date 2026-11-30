@@ -24,7 +24,14 @@ const NOW = "2026-12-10T06:00:00.000Z";
 const BEFORE_DUE = "2026-11-20T06:00:00.000Z";
 const WIDTHS = [375, 768, 1440] as const;
 const THEMES = ["light", "dark"] as const;
-const HOME_PROFILES = ["fresh", "mid-lesson", "reviews-due", "away-8-days", "all-done"] as const;
+const HOME_PROFILES = [
+  "fresh",
+  "tour-done",
+  "mid-lesson",
+  "reviews-due",
+  "away-8-days",
+  "all-done",
+] as const;
 const CARD = "[data-review-card]";
 const POSITION = "[data-review-position]";
 const TAP_ITEM = "q-tap-penalty-mark";

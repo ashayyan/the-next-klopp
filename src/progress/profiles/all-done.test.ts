@@ -1,7 +1,8 @@
 // @vitest-environment node
 // The walker profile `all-done` (06-14): every fixture lesson finished, so the Test fixtures block
-// earns "Track finished", and the shipped golden lesson `pitch-dimensions` finished too (07-13), so
-// every lesson of the walker build is done and home says "Nothing due today". Of the seven fixture
+// earns "Track finished", and the shipped golden lesson `pitch-dimensions` (07-13) and the two
+// Track 0 lessons (07-20) finished too, so every lesson of the walker build is done and home says
+// "Nothing due today". Of the seven fixture
 // lock-in questions, four cards are secure (stability above 21
 // after repeated correct reviews through the real FSRS adapter on spaced learner days), two are
 // still learning and one was never asked. Study days sit in this month, last month and before, and
@@ -149,24 +150,34 @@ function lessonRows(): LessonProgressRow[] {
   });
 }
 
-/** The shipped golden lesson (07-13), finished on a study day the profile already has; no card. */
+/**
+ * The shipped golden lesson (07-13) and the two shipped Track 0 lessons (07-20), finished on a study
+ * day the profile already has; no card.
+ */
 const GOLDEN_SPEC = "content/tracks/t01-the-game/part-a/pitch-dimensions/lesson.json";
+const SHIPPED_SPECS = [
+  GOLDEN_SPEC,
+  "content/tracks/t00-start-here/part-a/how-the-app-works/lesson.json",
+  "content/tracks/t00-start-here/part-a/the-lesson-loop/lesson.json",
+];
 const GOLDEN_DAY = "2026-10-05";
 
-function goldenRow(): LessonProgressRow {
-  const lesson = JSON.parse(readFileSync(GOLDEN_SPEC, "utf8")) as FixtureLesson;
-  const last = lesson.steps[lesson.steps.length - 1];
-  if (!last) throw new Error(`${lesson.id} has no steps`);
-  return {
-    lessonId: lesson.id,
-    lessonVersion: lesson.version,
-    stepId: last.id,
-    stage: last.stage,
-    doneStepIds: lesson.steps.map((s) => s.id),
-    startedAt: `${GOLDEN_DAY}T09:00:00.000Z`,
-    updatedAt: `${GOLDEN_DAY}T09:20:00.000Z`,
-    finishedAt: `${GOLDEN_DAY}T09:20:00.000Z`,
-  };
+function shippedRows(): LessonProgressRow[] {
+  return SHIPPED_SPECS.map((spec): LessonProgressRow => {
+    const lesson = JSON.parse(readFileSync(spec, "utf8")) as FixtureLesson;
+    const last = lesson.steps[lesson.steps.length - 1];
+    if (!last) throw new Error(`${lesson.id} has no steps`);
+    return {
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+      stepId: last.id,
+      stage: last.stage,
+      doneStepIds: lesson.steps.map((s) => s.id),
+      startedAt: `${GOLDEN_DAY}T09:00:00.000Z`,
+      updatedAt: `${GOLDEN_DAY}T09:20:00.000Z`,
+      finishedAt: `${GOLDEN_DAY}T09:20:00.000Z`,
+    };
+  });
 }
 
 /** Every key of a value, however deep, as streak-collector hits. */
@@ -201,7 +212,7 @@ describe("walker profile all-done", () => {
     ]);
     const profile = await buildProfile({
       settings: [{ key: "lastExportAt", value: LAST_EXPORT_AT }],
-      lessonProgress: [...lessonRows(), goldenRow()],
+      lessonProgress: [...lessonRows(), ...shippedRows()],
       cards,
       reviewLogs: logs.map((log) => ({ ...log })),
       studyDays: [...days].sort().map((day) => studyDay(day, 3)),
@@ -220,9 +231,9 @@ describe("walker profile all-done", () => {
     }
     // The question that was never asked has no card.
     expect(cards.some((c) => c.cardId === cardIdOf(...NEVER_ASKED))).toBe(false);
-    // Every fixture lesson and the golden lesson are finished.
+    // Every fixture lesson, the golden lesson and both Track 0 lessons are finished.
     expect(lessonRows().every((row) => row.finishedAt !== undefined)).toBe(true);
-    expect(goldenRow().finishedAt).toBeDefined();
+    expect(shippedRows().every((row) => row.finishedAt !== undefined)).toBe(true);
     expect(days.has(GOLDEN_DAY)).toBe(true);
     // Study days: at least three in December, at least three before it.
     expect([...days].filter((d) => d.startsWith("2026-12")).length).toBeGreaterThanOrEqual(3);
