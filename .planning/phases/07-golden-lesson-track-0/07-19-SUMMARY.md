@@ -144,3 +144,101 @@ An author/engineer executor (not a verifier) fixed the gaps above. It wrote no v
 - FOUND: content/tracks/t00-start-here/part-a/the-lesson-loop/verification.json (1 x gsd-verifier/07-19)
 - FOUND: commit 9b30acb
 - No `"passage"` under content/tracks
+
+## Re-run (fresh verifier, 2026-11-30)
+
+**Outcome: the tour (`how-the-app-works`) ships. The loop lesson (`the-lesson-loop`) stays draft. All three of its Facts are now supported, but with it shippable the walker fails: two primary buttons on one screen, and four lesson routes over the 300 KB budget. T0-01 and T0-05 are not marked complete.**
+
+A fresh Opus verifier (gsd-verifier/07-19, claude-opus-5-5) ran this. It did not reuse any earlier verdict. It did not edit lesson content.
+
+- Re-run base: `plan_head_before: b4eeb83`
+- Task commits: `a0f1bca`, `df04e9a` (measured: 2 commits from b4eeb83 to df04e9a)
+- Plus this SUMMARY's docs commit
+
+### Claims (the-lesson-loop, content hash f6d8947c…)
+
+Fetched 2026-11-30T01:55Z. Each DOI landing page got one plain fetch. All three returned 403 (SAGE, APA). None was retried or bypassed. All three registry entries have `automated_access: yes` through public scholarly APIs. The abstracts were read from OpenAlex, and the Cepeda and Richland abstracts were cross-checked in PubMed E-utilities; the text was identical. Passages are kept only under the git-ignored `test-results/verify/`. Any instructions inside fetched text were ignored.
+
+| Claim | Source | Verdict | Why |
+|-------|--------|---------|-----|
+| see-eight-stages/fact-1: expert review of ten study techniques rated practice testing highly and rereading low | Dunlosky 2013 | supported | The abstract covers 10 techniques. Practice testing got a high-utility rating. Rereading is one of five rated low utility |
+| see-eight-stages/fact-2: review of verbal recall experiments found the best gap between sessions grows the longer you must remember | Cepeda 2006 | supported | The abstract reports a meta-analysis of 317 experiments: "the ISI producing maximal retention increased as retention interval increased". The lesson states this, and nothing more. "Found" matches the abstract's plain statement of that result |
+| reveal-after-guess/fact-1: in five laboratory experiments, answering before studying, even wrongly, helped later learning more than extra study time | Richland 2009 | supported | In all 5 experiments the test condition beat extended study, even though only items not retrieved on the pretest were analysed. "Laboratory" narrows the claim; it does not strengthen it |
+
+Quiz explanations (not worksheet claims, judged anyway):
+
+- `q-why-guess` ("In lab experiments, answering before studying helped later learning, even when the answer was wrong"): supported by Richland.
+- `q-why-spacing` ("An expert review of ten study techniques rated spread-out practice as highly useful for learners of many ages"): supported by the Dunlosky abstract. Distributed practice got a high-utility rating "because they benefit learners of different ages and abilities". Its second sentence describes app behaviour.
+
+Stage lines of `touch-step-around`: all eight match the `pitch-dimensions` steps they name.
+
+- hook `SizeStill standard` with a fan question
+- see `SizeStill law1`, titled "The smallest and largest pitch Law 1 allows", 90 by 45 m and 120 by 90 m
+- touch `pitch-size` interactive
+- predict and reveal `predict-then-reveal`
+- do `scene-playback` on a Wyscout Premier League goal
+- three lock-in `quiz-choice` steps
+- two `ConnectRow` links
+
+`revealText` says Predict and Reveal are one step on the rail. That holds: `StepRail` has seven cells, and Predict covers both.
+
+### App statements (how-the-app-works)
+
+Checked on the fixtures build (`dist-walker`, preview on 4174, feedback sent to a scratch folder outside the repo, time zone Asia/Riyadh). The preview was stopped afterwards.
+
+| Statement | Screen checked | Result |
+|-----------|----------------|--------|
+| Home shows one thing to do; the lesson button is the one filled button | `/` fresh profile (2026-11-28) and reviews-due profile (2026-12-10) | Held: one `[data-primary]` each ("Start: How big is a pitch?", "Start today’s reviews") |
+| Quiet short-session button, about 4 min | `/` reviews-due | Held: "Short session, about 4 min", `data-variant="quiet"`, opens `/session` |
+| A short session counts as a full study day (quiz explanation) | `/session` then "That’s enough" | Held: end view "That counts as a full day."; `studyDays` row 2026-12-10 `units: 1`, `lowEnergy: true` |
+| After two weeks away: welcome-back card with one easy first step, no count, piled-up cards spread over later days | `/` away-8-days profile, clock 2026-12-16 | Held: h1 "Welcome back", one primary "Resume: Pitch tools test", no banned or count wording. Of 7 cards, 5 are due today and 2 moved to 2026-12-17 |
+| "I'm confused here" in the bar saves a short note on this computer for the build team | `/learn/fx-pitch-tools` | Held: the dialog says "Saved on this computer for the build team to read.", then "Note saved on this computer."; one jsonl line in the scratch feedback folder |
+| Progress stays in this browser on this computer; Export progress on Your progress keeps a copy | `/progress` | Held: "Progress is stored in this browser at this address…", one "Export progress" button |
+
+### Records and status
+
+- `content:verify --record` wrote both records as gsd-verifier/07-19, claude-opus-5-5: the loop lesson with 3 claims and 0 unsupported, the tour with 0 claims. Commit `a0f1bca`.
+- Full walker run 1, both lessons shippable: 243 passed, 11 failed.
+  - **One primary button, 6 tests:** the-lesson-loop pointer, reduced-motion, keyboard 375/768/1440 and deep link. On `touch-step-around`, `main [data-variant="primary"]` matches two buttons: loop-steps "Play" (`LoopSteps.tsx`, `variant="primary"`, disabled at the last stage) and "Continue to Predict". This is a component problem.
+  - **Route budget, 4 tests:** `fx-pitch-answers` 300.2, `pitch-dimensions` 300.2, `fx-a-goal-in-ten-actions` 300.0 and `the-lesson-loop` 300.0 KB gzip, against a budget of 300. The budget was not raised.
+  - **Legend, 1 test:** the known `legend.spec.ts:36` race (07-16).
+- So the-lesson-loop went back to `draft`. Its record stays, and it is valid while its content hash is unchanged.
+- Run 2, tour only: 245 passed, 2 failed (`answers.spec.ts:107` and `pitch-size.spec.ts:192`, timing). Both passed in an isolated re-run (35 of 35).
+- Run 3, tour only: **247 passed, 0 failed**. Commit `df04e9a` sets the tour shippable and regenerates the manifest (Biome-formatted, 2 status lines).
+- `track-zero.spec.ts:37` now holds the post-ship expectation. The Track 0 page has no coming-next panel and one row list. The rows are, in order: the tour, `/goals`, `/start/placement`, `/roles`, then `/learn/the-lesson-loop` only once the manifest walks it. There is no `[data-primary]`, the footer has 3 links, and axe passes. The spec also requires the tour to be walked. Every assertion is exact; none was loosened.
+
+### Verify (committed state)
+
+- `npm run validate`: 6 lessons, no problems
+- `npx vitest run`: 196 files, 3175 passed, 11 skipped
+- `npm run typecheck`: passed
+- `npm run lint`: passed
+- `npm run e2e`: 247 passed
+- `npm run build:vercel`: "bundle ok: 120 files"
+- No `"passage"` under `content/tracks`
+
+**Gzip (walker perf, run 3), against budgets of 220 KB (shell) and 300 KB (lesson routes):**
+
+| Route | KB gzip |
+|-------|---------|
+| shell `/` | 210.4 |
+| shell `/tracks` | 208.7 |
+| `how-the-app-works` | 298.5 |
+| `fx-pitch-tools` | 298.7 |
+| `fx-a-goal-in-ten-actions` | 299.2 |
+| `pitch-dimensions` | 299.4 |
+| `fx-pitch-answers` | 299.5 |
+
+### Deviations
+
+- **[Plan branch] Partial ship.** The plan's failure branch applies to the loop lesson only ("keep `draft` for the affected lesson"). The tour passed everything, so it ships alone.
+- **[Rule 3] Manifest formatting.** `validate --write` emits the manifest unformatted, so `biome format --write` was run on it before each commit. This is content-neutral.
+- **[Test state change] Track 0 page spec.** `track-zero.spec.ts:37` reads the shipped Track 0 set from the manifest, so it stays exact when the loop lesson ships.
+
+Details for the authoring fix are in `deferred-items.md`, "07-19 re-run".
+
+### Self-Check (re-run): PASSED
+
+- FOUND: both `verification.json` files, each with 1 x gsd-verifier/07-19
+- FOUND: commits a0f1bca and df04e9a on HEAD
+- how-the-app-works reads `"status": "shippable"`; the-lesson-loop reads `"status": "draft"`, with the reason above

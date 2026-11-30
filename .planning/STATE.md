@@ -4,11 +4,11 @@ current_phase: 7
 current_phase_name: Golden Lesson & Track 0
 current_plan: 20
 status: executing
-stopped_at: Completed 07-19-PLAN.md (both Track 0 lessons held at draft)
-last_updated: "2026-11-30T01:27:06.410Z"
+stopped_at: "07-19 re-run: tour shipped, loop lesson held at draft (component + budget fix needed)"
+last_updated: "2026-11-30T02:23:05.251Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: 9b30acb6515d8b31e7013ae3003dd8f3a03052b5
+state_head: df04e9a7074dc4f2e9e31500b153bb93bb9514ad
 progress:
   total_phases: 8
   completed_phases: 6
@@ -366,6 +366,7 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-18: placement offer ends when a part is opened or another Track 0 lesson is finished (track rule, not the draft loop id, to keep the shell leak-free); home reads the placement row by hand
 - [Phase 07]: 07-19: the-lesson-loop held at draft; Cepeda 2006 Fact unsupported (fetched abstract does not state spaced beats massed)
 - [Phase 07]: 07-19: how-the-app-works held at draft; app statements all held but walker failed (replica dialog keyboard contrast, lesson route 300.1 KB of 300, track-zero spec); budget not raised
+- [Phase 7]: 07-19 re-run: fresh verifier supported all three the-lesson-loop Facts; how-the-app-works ships; the-lesson-loop stays draft (loop-steps Play is a second primary button; lesson routes 300.0-300.2 KB of 300 with it in the build); budget not raised
 
 ### Pending Todos
 
@@ -397,6 +398,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T01:27:05.450Z
-Stopped at: Completed 07-19-PLAN.md (both Track 0 lessons held at draft)
+Last session: 2026-11-30T02:23:04.289Z
+Stopped at: 07-19 re-run: tour shipped, loop lesson held at draft (component + budget fix needed)
 Resume file: None
