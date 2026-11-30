@@ -22,7 +22,10 @@ declare module "virtual:tnk-lessons" {
   /** One glossary entry a lesson marks: term, definition, registry ids and optional visual. */
   export type GlossarySummary = import("../scripts/lib/content/vite-plugin.ts").GlossarySlice;
 
-  /** What one lesson's own pages read (08-01, ADR 0026): its step headings and screen citations. */
+  /**
+   * What one lesson's own pages read (08-01, ADR 0026): its step headings, screen citations, first
+   * rule's source, cited registry entries and datasets, glossary terms and concept summary.
+   */
   export type LessonMeta = import("../scripts/lib/content/vite-plugin.ts").LessonMeta;
 
   /** One Track 0 activity: a page that is not a lesson (placement, goals, Role Map). */
@@ -33,11 +36,24 @@ declare module "virtual:tnk-lessons" {
   /** A lesson this build includes, in full. `dir` is root-relative with forward slashes. */
   export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };
   /**
-   * The eager list entry of an included lesson: every field of the spec, but each step only as its
-   * id, stage and (for an interaction that asks one quiz item) the interaction id and `itemId`, and
-   * each quiz item only as its id, type and `review` flag. The full spec loads through `specs`.
+   * The eager index entry of an included lesson (08-01, ADR 0026): its id, title, place, concepts,
+   * prerequisites, time, effort, status and fixture flag; each step only as its id, stage and (for an
+   * interaction that asks one quiz item) the interaction id and `itemId`; each quiz item only as its
+   * id, type and `review` flag. The full spec loads through `specs`, the words through `metas`.
    */
-  export type LessonSummary = Omit<LessonEntry, "steps" | "quiz"> & {
+  export type LessonSummary = Pick<
+    LessonEntry,
+    | "id"
+    | "title"
+    | "track"
+    | "chapter"
+    | "concepts"
+    | "prerequisites"
+    | "durationMin"
+    | "effort"
+    | "status"
+    | "fixture"
+  > & {
     steps: (Pick<LessonStepSpec, "id" | "stage"> & {
       interaction?: { id: string; props: { itemId: string } };
     })[];
@@ -54,21 +70,11 @@ declare module "virtual:tnk-lessons" {
   export const metas: Record<string, () => Promise<{ default: LessonMeta }>>;
   /** Track titles, numbers and per-part concept counts (never the concept map itself). */
   export const curriculum: Curriculum;
-  /** Registry entries cited by included lessons only, keyed by the id as cited (aliases resolved). */
-  export const sources: Record<string, SourceSummary>;
-  /** Summary of the first concept of every included lesson, keyed by concept id. */
-  export const conceptSummaries: Record<string, string>;
   /** Included lesson ids in study order: track, chapter, first-concept position, id. */
   export const order: string[];
   export const whatsNew: WhatsNew;
   /** YYYY-MM-DD, local date of the build. */
   export const buildDate: string;
-  /** Per lesson id, the registry id of its first `<Rule>` (the regulation title date line). */
-  export const ruleSources: Record<string, string>;
-  /** Published datasets cited by included lessons, keyed "<dataset>/<version>". */
-  export const datasets: Record<string, DatasetSummary>;
-  /** Glossary entries an included lesson marks with `<Term id>`, keyed by id. */
-  export const glossary: Record<string, GlossarySummary>;
   /** The Track 0 activities (07-16, D-36). */
   export const activities: ActivitiesSlice;
   /** The app tour lesson when this build includes it, else null: the footer link (07-16, D-14). */

@@ -188,14 +188,9 @@ describe("renderModule with curriculum data", () => {
   it("emits every export and no absolute filesystem path", () => {
     const code = renderModule([], {
       curriculum: buildCurriculum(conceptMap),
-      sources: buildSourcesSlice(registry, { aliases: {} }, ["src-a"]),
-      conceptSummaries: {},
       order: [],
       whatsNew: { schemaVersion: 1, entries: [] },
       buildDate: "2026-11-28",
-      ruleSources: {},
-      datasets: {},
-      glossary: {},
       activities: { entries: [], conceptOrder: [] },
       appTour: null,
     });
@@ -205,14 +200,9 @@ describe("renderModule with curriculum data", () => {
       "specs",
       "metas",
       "curriculum",
-      "sources",
-      "conceptSummaries",
       "order",
       "whatsNew",
       "buildDate",
-      "ruleSources",
-      "datasets",
-      "glossary",
       "activities",
       "appTour",
     ]) {

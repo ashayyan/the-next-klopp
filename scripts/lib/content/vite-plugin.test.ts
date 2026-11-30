@@ -133,14 +133,9 @@ describe("discoverLessons", () => {
 
 const data: ModuleData = {
   curriculum: { tracks: [] },
-  sources: {},
-  conceptSummaries: {},
   order: [],
   whatsNew: { schemaVersion: 1, entries: [] },
   buildDate: "2026-11-28",
-  ruleSources: {},
-  datasets: {},
-  glossary: {},
   activities: { entries: [], conceptOrder: [] },
   appTour: null,
 };
@@ -152,7 +147,8 @@ describe("renderModule", () => {
       data,
     );
     expect(code).toContain('"x\\"y": () => import("/content/a b/lesson.mdx"),');
-    expect(code).toContain('"fixture":false,"dir":"/content/a b"');
+    expect(code).toContain('"fixture":false}');
+    expect(code).not.toContain('"dir"');
     expect(code).not.toMatch(/[A-Za-z]:[\\/]/);
   });
 
@@ -164,14 +160,9 @@ describe("renderModule", () => {
         "export const specs = {\n\n};",
         "export const metas = {\n\n};",
         'export const curriculum = {"tracks":[]};',
-        "export const sources = {};",
-        "export const conceptSummaries = {};",
         "export const order = [];",
         'export const whatsNew = {"schemaVersion":1,"entries":[]};',
         'export const buildDate = "2026-11-28";',
-        "export const ruleSources = {};",
-        "export const datasets = {};",
-        "export const glossary = {};",
         'export const activities = {"entries":[],"conceptOrder":[]};',
         "export const appTour = null;",
         "",
@@ -224,7 +215,22 @@ describe("lesson summaries and spec modules (07-19 gap closure)", () => {
       { id: "lock", stage: "lock-in", interaction: { id: "quiz-choice", props: { itemId: "q1" } } },
     ]);
     expect(summary.quiz).toEqual([{ id: "q1", type: "choice", review: false }]);
-    expect(summary).toMatchObject({ id: "l-two", fixture: false, dir: "/content/t/l-two" });
+    expect(summary).toMatchObject({ id: "l-two", fixture: false });
+    // The index carries no per-lesson payload beyond its place, time and structure (08-01).
+    expect(Object.keys(summary).sort()).toEqual([
+      "chapter",
+      "concepts",
+      "durationMin",
+      "effort",
+      "fixture",
+      "id",
+      "prerequisites",
+      "quiz",
+      "status",
+      "steps",
+      "title",
+      "track",
+    ]);
     const code = renderModule([included], data);
     expect(code).not.toContain("Because.");
     expect(code).not.toContain("data:x/v1");
@@ -292,6 +298,44 @@ describe("lesson meta modules (08-01, ADR 0026)", () => {
     );
   });
 
+  it("shell holds only the index: no source title, glossary definition or step heading", () => {
+    const included = discoverLessons(repo).filter((l) => l.fixture || l.spec.status === "shipped");
+    const files = readDataFiles(repo);
+    const shell = renderModule(included, buildModuleData(files, included, "2026-11-28"));
+    let checked = 0;
+    for (const lesson of included) {
+      const meta = readLessonMeta(repo, files, lesson);
+      const words = [
+        ...Object.values(meta.stepHeadings),
+        ...Object.values(meta.sources).map((source) => source.title),
+        ...Object.values(meta.glossary).map((entry) => entry.definition),
+        ...Object.values(meta.conceptSummaries),
+      ];
+      for (const text of words) {
+        expect(shell, text).not.toContain(JSON.stringify(text).slice(1, -1));
+        checked += 1;
+      }
+    }
+    expect(checked, "the fixtures and shipped lessons carry words to check").toBeGreaterThan(20);
+    for (const name of ["sources", "glossary", "citations", "stepHeadings", "conceptSummaries"]) {
+      expect(shell).not.toContain(`export const ${name} `);
+    }
+  });
+
+  it("carries the headings of a linked included lesson, never of one the build leaves out", () => {
+    const all = discoverLessons(repo);
+    const loop = all.find((l) => l.spec.id === "the-lesson-loop");
+    const golden = all.find((l) => l.spec.id === "pitch-dimensions");
+    if (!loop || !golden) throw new Error("lessons missing");
+    const files = readDataFiles(repo);
+    const withGolden = readLessonMeta(repo, files, loop, [loop, golden]);
+    expect(Object.keys(withGolden.linkedHeadings)).toEqual(["pitch-dimensions"]);
+    expect(withGolden.linkedHeadings["pitch-dimensions"]).toEqual(
+      readLessonStepHeadings(repo, [golden])["pitch-dimensions"],
+    );
+    expect(readLessonMeta(repo, files, loop, [loop]).linkedHeadings).toEqual({});
+  });
+
   it("keeps every step heading out of the shell module", () => {
     const included = discoverLessons(repo).filter((l) => l.fixture || l.spec.status === "shipped");
     const files = readDataFiles(repo);
@@ -344,21 +388,26 @@ describe("readDataFiles", () => {
     const out = buildModuleData(readDataFiles(repo), included, "2026-11-28");
     expect(out.curriculum.tracks).toHaveLength(29);
     expect([...out.order].sort()).toEqual(included.map((l) => l.spec.id).sort());
-    expect(out.conceptSummaries).toHaveProperty("scoring-a-goal");
+    const goal = included.find((l) => l.spec.id === "fx-a-goal-in-ten-actions");
+    if (!goal) throw new Error("fixture missing");
+    expect(readLessonMeta(repo, readDataFiles(repo), goal).conceptSummaries).toHaveProperty(
+      "scoring-a-goal",
+    );
     expect(out.whatsNew.entries.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("numbers each fixture screen's sources from its claims and puts them in the sources slice", () => {
+  it("numbers each fixture screen's sources from its claims and puts them in its meta's sources", () => {
     const repo = join(import.meta.dirname, "..", "..", "..");
     const included = discoverLessons(repo).filter((l) => l.fixture);
     const files = readDataFiles(repo);
-    const out = buildModuleData(files, included, "2026-11-28", readLessonClaims(repo, included));
+    expect(readLessonClaims(repo, included)["fx-a-goal-in-ten-actions"]?.length).toBeGreaterThan(0);
     const goal = included.find((l) => l.spec.id === "fx-a-goal-in-ten-actions");
     if (!goal) throw new Error("fixture missing");
-    const steps = readLessonMeta(repo, files, goal).citations;
+    const out = readLessonMeta(repo, files, goal);
+    const steps = out.citations;
     expect(steps["connect-shapes"]).toContain("src-planetfootball-formations-whiteboard");
     expect(steps["do-the-goal-rule"]).toEqual(["src-ifab-laws-2026-27"]);
-    expect(out.ruleSources["fx-a-goal-in-ten-actions"]).toBe("src-ifab-laws-2026-27");
+    expect(out.ruleSource).toBe("src-ifab-laws-2026-27");
     expect(steps["see-the-chain"]).toEqual(["data:wyscout/v1-809b8aff1fda"]);
     expect(out.datasets["wyscout/v1-809b8aff1fda"]).toEqual({
       dataset: "wyscout",
@@ -497,17 +546,13 @@ describe("activities slice (07-16)", () => {
 describe("glossary slice", () => {
   const repo = join(import.meta.dirname, "..", "..", "..");
 
-  it("puts only the terms an included lesson marks in the slice, with their sources", () => {
+  it("puts only the terms the lesson marks in its meta, with their sources", () => {
     const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
     const termIds = readLessonTermIds(repo, included);
     expect(termIds).toContain("penalty-area");
-    const out = buildModuleData(
-      readDataFiles(repo),
-      included,
-      "2026-11-28",
-      readLessonClaims(repo, included),
-      termIds,
-    );
+    const [tools] = included;
+    if (!tools) throw new Error("fixture missing");
+    const out = readLessonMeta(repo, readDataFiles(repo), tools);
     expect(Object.keys(out.glossary)).toContain("penalty-area");
     expect(Object.keys(out.glossary)).not.toContain("back-four");
     expect(out.glossary["penalty-area"]?.term).toBe("Penalty area");
@@ -515,17 +560,17 @@ describe("glossary slice", () => {
     expect(out.sources["src-ifab-laws-2026-27"]?.publisher).toBe("The IFAB");
   });
 
-  it("emits an empty record when no included lesson marks a term", () => {
+  it("emits an empty record when the lesson marks no term", () => {
     const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-a-goal-in-ten-actions");
-    const termIds = readLessonTermIds(repo, included);
-    expect(termIds).toEqual([]);
-    const out = buildModuleData(readDataFiles(repo), included, "2026-11-28", {}, termIds);
-    expect(out.glossary).toEqual({});
+    expect(readLessonTermIds(repo, included)).toEqual([]);
+    const [goal] = included;
+    if (!goal) throw new Error("fixture missing");
+    expect(readLessonMeta(repo, readDataFiles(repo), goal).glossary).toEqual({});
   });
 
-  it("emits an empty record for a build that includes no lesson", () => {
-    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28", {}, []);
-    expect(out.glossary).toEqual({});
+  it("emits an empty record for a lesson with no MDX file", () => {
+    const lesson = { spec: spec({ id: "no-mdx" }), fixture: false, dir: "/content/no-mdx" };
+    expect(readLessonMeta(root(), readDataFiles(repo), lesson).glossary).toEqual({});
   });
 
   it("stops on a glossary that breaks its schema, naming the file", () => {

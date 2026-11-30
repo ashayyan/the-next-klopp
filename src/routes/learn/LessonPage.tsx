@@ -10,7 +10,7 @@ import {
   useLoaderData,
   useParams,
 } from "react-router";
-import { type LessonMeta, loadLessonMeta, loadLessonMetas } from "../../content/lessonMeta.ts";
+import { type LessonMeta, loadLessonMeta } from "../../content/lessonMeta.ts";
 import {
   findLesson,
   type LessonEntry,
@@ -109,21 +109,8 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<{
     getSetting("captions"),
     countLessonCards(lessonId),
   ]);
-  const [quickCheck] = await Promise.all([
-    saved || !lesson ? null : quickCheckFor(lessonId),
-    // A screen that shows another lesson's step (the loop lesson's stage cards) names it on first paint.
-    lesson ? loadLessonMetas(linkedLessonIds(lesson)) : undefined,
-  ]);
+  const quickCheck = saved || !lesson ? null : await quickCheckFor(lessonId);
   return { lesson: lesson ?? null, meta, saved, focus, captions, cardsBefore, quickCheck };
-}
-
-/** The other lessons a lesson's interactions point at through a `source` lesson id (loop-steps). */
-export function linkedLessonIds(lesson: Pick<LessonEntry, "id" | "steps">): string[] {
-  const ids = lesson.steps.flatMap((step) => {
-    const source = step.interaction?.props.source;
-    return typeof source === "string" && source !== lesson.id ? [source] : [];
-  });
-  return [...new Set(ids)];
 }
 
 /**

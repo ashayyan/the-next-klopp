@@ -10,8 +10,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { parseScene } from "../../scene/validate.ts";
+import { loadLessonMeta } from "../lessonMeta.ts";
 import type { DatasetSummary } from "../lessons.ts";
-import { findLesson, type LessonEntry, type SourceSummary } from "../lessons.ts";
+import { type LessonEntry, loadLesson, type SourceSummary } from "../lessons.ts";
 import { LessonFrame } from "../runtime/LessonFrame.tsx";
 import type { LessonModule } from "../runtime/load.ts";
 import { SourceLine } from "../runtime/SourceLine.tsx";
@@ -173,8 +174,11 @@ describe("Rule", () => {
   });
 });
 
+// The full spec, and its meta in the cache, as the lesson route loader leaves them (08-01).
+const fixture = (await loadLesson("fx-a-goal-in-ten-actions")) as LessonEntry;
+await loadLessonMeta("fx-a-goal-in-ten-actions");
+
 describe("regulation template title", () => {
-  const fixture = findLesson("fx-a-goal-in-ten-actions") as LessonEntry;
   const frame = (lesson: LessonEntry) =>
     renderToStaticMarkup(
       <MemoryRouter initialEntries={[`/learn/${lesson.id}`]}>

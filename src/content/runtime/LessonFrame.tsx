@@ -27,9 +27,9 @@ import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
 import { citationsIn, type LessonMeta, useLessonMeta } from "../lessonMeta.ts";
-import { firstRuleSource, type LessonEntry } from "../lessons.ts";
+import type { LessonEntry } from "../lessons.ts";
 import { allLockInReviewFree } from "../lockIn.ts";
-import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
+import { type ClaimScope, ClaimScopeContext, metaScope } from "../mdx/claimContext.ts";
 import { lessonComponents } from "../mdx/components.tsx";
 import { RuleDateLine } from "../mdx/Rule.tsx";
 import { devBadgeFor } from "./badges.ts";
@@ -138,8 +138,8 @@ export interface LessonFrameProps {
   /** The first lock-in screen to offer "Skip to the quick check" at, read by the route loader (D-22). */
   quickCheck?: string | null;
   /**
-   * The lesson's meta (step headings, screen citations), read by the route loader before the first
-   * render (08-01). Without it the frame reads it lazily: chips number once the chunk arrives.
+   * The lesson's meta (screen citations, sources, glossary terms), read by the route loader before
+   * the first render (08-01). Without it the frame reads it lazily: chips resolve once it arrives.
    */
   meta?: LessonMeta | null;
 }
@@ -304,6 +304,7 @@ export function LessonFrame({
       step
         ? {
             lesson,
+            meta,
             stepIndex: index,
             step,
             visualTarget,
@@ -323,6 +324,7 @@ export function LessonFrame({
         : null,
     [
       lesson,
+      meta,
       index,
       step,
       visualTarget,
@@ -341,10 +343,7 @@ export function LessonFrame({
   // The current screen's citations number its chips and fill its source line (05-09).
   const stepId = step?.id;
   const claimScope = useMemo<ClaimScope>(
-    () => ({
-      ...DEFAULT_CLAIM_SCOPE,
-      citations: stepId === undefined ? [] : citationsIn(meta, stepId),
-    }),
+    () => metaScope(meta, stepId === undefined ? [] : citationsIn(meta, stepId)),
     [meta, stepId],
   );
 
@@ -388,7 +387,8 @@ export function LessonFrame({
   const chunkFailed = peekLessonLoad(load).status === "error";
   const last = isFinishScreen(steps, index, skipQuick);
   // Regulation template: the first rule's date line also sits under the title (05-UI-SPEC).
-  const regulationRule = lesson.template === "regulation" ? firstRuleSource(lesson.id) : undefined;
+  const regulationRule =
+    lesson.template === "regulation" ? (meta?.ruleSource ?? undefined) : undefined;
   // An interaction that cannot render (unknown id, invalid props) never strands the learner.
   const showCta =
     !step.interaction || done.has(step.id) || interactionProblem(step.interaction) !== null;

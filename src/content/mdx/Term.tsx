@@ -1,6 +1,6 @@
 // `<Term id="…">words</Term>` in lesson MDX (LRN-02, D-13): the words open their glossary card in
-// place. The entry comes from the glossary slice of virtual:tnk-lessons (only terms an included
-// lesson marks), so a lesson file holds no definition text. The card shows the term, the definition,
+// place. The entry comes from the lesson's meta chunk through the claim scope (only the terms that
+// lesson marks, 08-01), so a lesson file holds no definition text and the shell holds none either. The card shows the term, the definition,
 // the entry's visual when it has one, and one source line per registry source. An unknown id shows
 // the words and, in the dev build only, a danger chip; the validator stops it from shipping.
 import type { ReactNode } from "react";
@@ -8,7 +8,8 @@ import { glyph } from "../../pitch/glyphs/registry.ts";
 import { parseScene } from "../../scene/validate.ts";
 import { type GlossarySource, GlossaryTerm } from "../../ui/lesson/GlossaryCard.tsx";
 import { useDataRef } from "../data.ts";
-import { type GlossarySummary, glossaryEntry, sourceById } from "../lessons.ts";
+import type { GlossarySummary, SourceSummary } from "../lessons.ts";
+import { useClaimScope } from "./claimContext.ts";
 import { SceneStill } from "./SceneStill.tsx";
 
 export interface TermProps {
@@ -69,17 +70,21 @@ function visualOf(visual: GlossarySummary["visual"]): ReactNode {
   );
 }
 
-function sourcesOf(ids: readonly string[]): GlossarySource[] {
+function sourcesOf(
+  ids: readonly string[],
+  lookup: (id: string) => SourceSummary | undefined,
+): GlossarySource[] {
   const out: GlossarySource[] = [];
   for (const id of ids) {
-    const source = sourceById(id);
+    const source = lookup(id);
     if (source) out.push({ publisher: source.publisher, title: source.title, url: source.url });
   }
   return out;
 }
 
 export function Term({ id, children }: TermProps) {
-  const entry = glossaryEntry(id);
+  const scope = useClaimScope();
+  const entry = scope.term?.(id);
   if (!entry) {
     return (
       <>
@@ -93,7 +98,7 @@ export function Term({ id, children }: TermProps) {
       term={entry.term}
       definition={entry.definition}
       visual={visualOf(entry.visual)}
-      sources={sourcesOf(entry.sources)}
+      sources={sourcesOf(entry.sources, scope.source)}
     >
       {children}
     </GlossaryTerm>

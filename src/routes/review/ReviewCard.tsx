@@ -2,9 +2,12 @@
 // question as the `h2`, the item's own interaction in review mode, and after the answer the one
 // primary "Next card" ("Finish for today" on the last card). The page owns the queue and the
 // storage; this component only shows one card and reports the answer. Grading is automatic and
-// nothing here shows the rating (D-26).
-import { useEffect, useId, useRef, useState } from "react";
+// nothing here shows the rating (D-26). The card's sources and glossary terms come from its lesson's
+// meta chunk (08-01), never the shell.
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useLessonMeta } from "../../content/lessonMeta.ts";
 import type { LessonEntry } from "../../content/lessons.ts";
+import { ClaimScopeContext, metaScope } from "../../content/mdx/claimContext.ts";
 import { InteractionSlot } from "../../content/runtime/InteractionSlot.tsx";
 import type { AnswerReport } from "../../interactions/types.ts";
 import type { CardRow } from "../../progress/schema.ts";
@@ -50,6 +53,8 @@ export function ReviewCard({
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const [answered, setAnswered] = useState(false);
+  const meta = useLessonMeta(lesson.id);
+  const scope = useMemo(() => metaScope(meta, []), [meta]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: focus moves once, when the card appears
   useEffect(() => {
@@ -57,39 +62,41 @@ export function ReviewCard({
   }, []);
 
   return (
-    <div data-review-card={card.cardId} className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p data-review-context className="break-words text-ink-muted text-label">
-          {`From “${lesson.title}”`}
-        </p>
-        <h2 id={headingId} ref={heading} tabIndex={-1} className={`${H2} focus:outline-none`}>
-          {item.question}
-        </h2>
-      </div>
-      <InteractionSlot
-        interaction={{ id: INTERACTION_OF[card.itemType], props: { itemId: item.id } }}
-        stepId={card.itemId}
-        headingId={headingId}
-        quiz={lesson.quiz}
-        steps={lesson.steps}
-        forceFallback={false}
-        mode="review"
-        visit={visit}
-        onAnswer={(report) => {
-          setAnswered(true);
-          onAnswer(report);
-        }}
-        // A pitch card calls this after its check; a card whose activity failed to load calls it so
-        // the learner is never stuck.
-        onDone={() => setAnswered(true)}
-      />
-      {answered ? (
-        <div>
-          <Button variant="primary" onClick={onNext} className="w-full min-[480px]:w-auto">
-            {last ? FINISH_FOR_TODAY : NEXT_CARD}
-          </Button>
+    <ClaimScopeContext.Provider value={scope}>
+      <div data-review-card={card.cardId} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <p data-review-context className="break-words text-ink-muted text-label">
+            {`From “${lesson.title}”`}
+          </p>
+          <h2 id={headingId} ref={heading} tabIndex={-1} className={`${H2} focus:outline-none`}>
+            {item.question}
+          </h2>
         </div>
-      ) : null}
-    </div>
+        <InteractionSlot
+          interaction={{ id: INTERACTION_OF[card.itemType], props: { itemId: item.id } }}
+          stepId={card.itemId}
+          headingId={headingId}
+          quiz={lesson.quiz}
+          steps={lesson.steps}
+          forceFallback={false}
+          mode="review"
+          visit={visit}
+          onAnswer={(report) => {
+            setAnswered(true);
+            onAnswer(report);
+          }}
+          // A pitch card calls this after its check; a card whose activity failed to load calls it so
+          // the learner is never stuck.
+          onDone={() => setAnswered(true)}
+        />
+        {answered ? (
+          <div>
+            <Button variant="primary" onClick={onNext} className="w-full min-[480px]:w-auto">
+              {last ? FINISH_FOR_TODAY : NEXT_CARD}
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </ClaimScopeContext.Provider>
   );
 }

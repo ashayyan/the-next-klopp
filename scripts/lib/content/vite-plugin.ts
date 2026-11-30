@@ -1,8 +1,10 @@
 // Vite plugin for `virtual:tnk-lessons`: reads every lesson.json at build time and emits the
 // lessons this build includes plus one lazy MDX loader each (05-RESEARCH Pattern 1).
 // A lesson that is not emitted has no dynamic import, so it never becomes a chunk.
-// It also emits the curriculum facts the app needs (track list, cited registry slice, concept
-// summaries, study order, What's new, build date), so the app never bundles the research files.
+// It also emits the curriculum facts the app needs (track list, study order, What's new, build
+// date), so the app never bundles the research files. Each lesson's own words (step headings, screen
+// citations, cited registry slice, glossary terms, concept summary) go to that lesson's lazy meta
+// module instead (08-01, ADR 0026), so the shell grows by an index entry per lesson.
 // Erasable TypeScript only.
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -143,23 +145,16 @@ export const DATA_FILES: readonly string[] = [
   "public/data/catalog.json",
 ];
 
-/** Everything the module exports besides `lessons` and `loaders`. */
+/**
+ * Everything the shell module exports besides the lesson index and its loaders. Nothing here grows
+ * with the lessons beyond an id in `order` (08-01, ADR 0026); per-lesson words live in the meta
+ * modules.
+ */
 export interface ModuleData {
   curriculum: Curriculum;
-  sources: Record<string, SourceSummary>;
-  conceptSummaries: Record<string, string>;
   order: string[];
   whatsNew: WhatsNew;
   buildDate: string;
-  /** Per lesson, the registry id of its first `<Rule>`: the regulation template's title date line. */
-  ruleSources: Record<string, string>;
-  /** The published datasets cited by data-bound stats, keyed `<dataset>/<version>` (data credits). */
-  datasets: Record<string, DatasetSummary>;
-  /**
-   * The glossary entries an included lesson marks with `<Term id>`, keyed by id (D-13, ADR 0011
-   * selection): a term no included lesson uses never reaches the bundle.
-   */
-  glossary: Record<string, GlossarySlice>;
   /**
    * The Track 0 activities and the concept-map order of that track's concepts, so the Track 0 page
    * lists lessons and activities in curriculum order without the concept map (07-16, D-36).
@@ -181,6 +176,28 @@ export interface LessonMeta {
    * numbers and the source line of that step (05-09).
    */
   citations: Record<string, string[]>;
+  /** The registry id of the lesson's first `<Rule>` (the regulation template's title date line). */
+  ruleSource: string | null;
+  /**
+   * The registry entries the lesson lists, cites or names on a glossary card, keyed by the id as
+   * cited and by the resolved id (aliases resolved).
+   */
+  sources: Record<string, SourceSummary>;
+  /** The published datasets the lesson's data-bound stats cite, keyed `<dataset>/<version>`. */
+  datasets: Record<string, DatasetSummary>;
+  /**
+   * The glossary entries the lesson marks with `<Term id>`, keyed by id (D-13, ADR 0011 selection):
+   * a term no included lesson uses never reaches the bundle.
+   */
+  glossary: Record<string, GlossarySlice>;
+  /** The summary of the lesson's first concept, keyed by concept id (home's next-lesson line). */
+  conceptSummaries: Record<string, string>;
+  /**
+   * The screen headings of the other included lessons this lesson's interactions show a step of,
+   * keyed by lesson id (the loop lesson's stage cards name the golden lesson's screens). Only
+   * headings travel: the linked lesson's own meta never loads on this route.
+   */
+  linkedHeadings: Record<string, Record<string, string>>;
 }
 
 /** The Track 0 activity entries with the concept ids of the track in concept-map order. */
@@ -455,7 +472,6 @@ export function glossarySlice(
   return out;
 }
 
-/** The curriculum facts for the included lessons only (threat T-05-17). */
 /**
  * The What's new feed without entries about lessons this build leaves out (WR-09): an entry that
  * names lessons, none of them included, would announce content that is not there. An entry with
@@ -498,38 +514,19 @@ export function tourOf(
   return tour ? { id: tour.spec.id, title: tour.spec.title } : null;
 }
 
+/**
+ * The shell's curriculum facts for the included lessons (threat T-05-17). Per-lesson words (headings,
+ * citations, sources, glossary terms, concept summaries) are not here: they are in each lesson's meta
+ * module (08-01, ADR 0026), so the shell grows by an index entry per lesson and nothing else.
+ */
 export function buildModuleData(
   files: DataFiles,
   included: readonly DiscoveredLesson[],
   buildDate: string,
-  claims: Readonly<Record<string, readonly Claim[]>> = {},
-  termIds: readonly string[] = [],
 ): ModuleData {
   const specs = included.map((l) => l.spec);
-  const citations: Record<string, Record<string, string[]>> = {};
-  const ruleSources: Record<string, string> = {};
-  for (const spec of specs) {
-    const lessonClaims = claims[spec.id] ?? [];
-    citations[spec.id] = stepCitationOrder(lessonClaims, files.aliases.aliases, { data: true });
-    const rule = lessonClaims.find((c) => c.component === "Rule")?.sourceIds[0];
-    if (rule !== undefined) ruleSources[spec.id] = files.aliases.aliases[rule] ?? rule;
-  }
-  // Chips and the source line look sources up by the resolved registry id as well as the cited id.
-  const cited = Object.values(citations).flatMap((steps) => Object.values(steps).flat());
-  const glossary = glossarySlice(files.glossary, termIds);
-  // A card names the publisher and title of each of its sources, so they join the cited slice (D-14).
-  const termSources = Object.values(glossary).flatMap((entry) => entry.sources);
   return {
-    glossary,
-    ruleSources,
-    datasets: buildDatasets(files.catalog, cited),
     curriculum: buildCurriculum(files.conceptMap),
-    sources: buildSourcesSlice(files.registry, files.aliases, [
-      ...specs.flatMap((s) => s.sources),
-      ...cited,
-      ...termSources,
-    ]),
-    conceptSummaries: buildConceptSummaries(files.conceptMap, specs),
     order: studyOrder(files.conceptMap, specs),
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
@@ -571,14 +568,9 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const specs = {\n${specs}\n};`,
     `export const metas = {\n${metas}\n};`,
     `export const curriculum = ${JSON.stringify(data.curriculum)};`,
-    `export const sources = ${JSON.stringify(data.sources)};`,
-    `export const conceptSummaries = ${JSON.stringify(data.conceptSummaries)};`,
     `export const order = ${JSON.stringify(data.order)};`,
     `export const whatsNew = ${JSON.stringify(data.whatsNew)};`,
     `export const buildDate = ${JSON.stringify(data.buildDate)};`,
-    `export const ruleSources = ${JSON.stringify(data.ruleSources)};`,
-    `export const datasets = ${JSON.stringify(data.datasets)};`,
-    `export const glossary = ${JSON.stringify(data.glossary)};`,
     `export const activities = ${JSON.stringify(data.activities)};`,
     `export const appTour = ${JSON.stringify(data.appTour)};`,
     "",
@@ -586,17 +578,27 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
 }
 
 /**
- * The eager list entry of one lesson: every field but the steps and the quiz in full. A step keeps
- * its id, its stage and, when its interaction asks one quiz item, that interaction's id and
- * `itemId` (home's resume line, the quick-check offer, the lock-in count of the progress rings). A
- * quiz item keeps its id, its type and its `review` flag (which review cards this build can show,
- * which items opt out). The rest loads with the lesson, through `specs`.
+ * The eager index entry of one lesson (08-01, ADR 0026): what home, the app bar, the browse pages,
+ * the progress rings and the review queue read without opening the lesson. Its id, title, place,
+ * concepts, prerequisites, time, effort, status and fixture flag; each step as its id, its stage and,
+ * when its interaction asks one quiz item, that interaction's id and `itemId` (home's resume line, the
+ * quick-check offer, the lock-in count of the progress rings); each quiz item as its id, its type and
+ * its `review` flag (which review cards this build can show). Everything else loads with the lesson:
+ * the full spec through `specs`, the words through `metas`.
  */
 export function summaryOf(l: DiscoveredLesson) {
-  const { steps, quiz, ...rest } = l.spec;
+  const { spec } = l;
   return {
-    ...rest,
-    steps: steps.map((step) => {
+    id: spec.id,
+    title: spec.title,
+    track: spec.track,
+    chapter: spec.chapter,
+    concepts: spec.concepts,
+    prerequisites: spec.prerequisites,
+    durationMin: spec.durationMin,
+    effort: spec.effort,
+    status: spec.status,
+    steps: spec.steps.map((step) => {
       const itemId = step.interaction?.props.itemId;
       return {
         id: step.id,
@@ -606,13 +608,12 @@ export function summaryOf(l: DiscoveredLesson) {
           : {}),
       };
     }),
-    quiz: quiz.map((item) => ({
+    quiz: spec.quiz.map((item) => ({
       id: item.id,
       type: item.type,
       ...("review" in item && item.review !== undefined ? { review: item.review } : {}),
     })),
     fixture: l.fixture,
-    dir: l.dir,
   };
 }
 
@@ -622,31 +623,99 @@ export function renderSpecModule(lesson: DiscoveredLesson): string {
   return `export default ${JSON.stringify(entry)};\n`;
 }
 
+/** What one lesson's MDX says, read with the validator's own parser. */
+export interface LessonText {
+  claims: readonly Claim[];
+  /** The `<Term id>` ids the lesson marks, in document order. */
+  termIds: readonly string[];
+  stepHeadings: Readonly<Record<string, string>>;
+  /** The screen headings of the included lessons the lesson links to, keyed by lesson id. */
+  linkedHeadings: Readonly<Record<string, Record<string, string>>>;
+}
+
 /**
- * The meta of one included lesson from its parsed MDX: the heading of each screen and the cited
- * registry ids of each screen (the claim list the validator reads, aliases resolved).
+ * The meta of one included lesson (08-01): the heading of each screen, the cited registry ids of each
+ * screen (the claim list the validator reads, aliases resolved), its first rule's source, the registry
+ * entries it lists, cites or names on a glossary card, the datasets it cites, its glossary terms and
+ * the summary of its first concept.
  */
 export function buildLessonMeta(
-  files: Pick<DataFiles, "aliases">,
-  claims: readonly Claim[],
-  stepHeadings: Readonly<Record<string, string>> = {},
+  files: Pick<DataFiles, "aliases" | "registry" | "catalog" | "glossary" | "conceptMap">,
+  spec: Pick<LessonSpec, "concepts" | "sources">,
+  text: Partial<LessonText> = {},
 ): LessonMeta {
+  const claims = text.claims ?? [];
+  const citations = stepCitationOrder(claims, files.aliases.aliases, { data: true });
+  const rule = claims.find((c) => c.component === "Rule")?.sourceIds[0];
+  // Chips and the source line look sources up by the resolved registry id as well as the cited id.
+  const cited = Object.values(citations).flat();
+  const glossary = glossarySlice(files.glossary, text.termIds ?? []);
+  // A card names the publisher and title of each of its sources, so they join the slice (D-14).
+  const termSources = Object.values(glossary).flatMap((entry) => entry.sources);
   return {
-    stepHeadings: { ...stepHeadings },
-    citations: stepCitationOrder(claims, files.aliases.aliases, { data: true }),
+    stepHeadings: { ...text.stepHeadings },
+    citations,
+    ruleSource: rule === undefined ? null : (files.aliases.aliases[rule] ?? rule),
+    sources: buildSourcesSlice(files.registry, files.aliases, [
+      ...spec.sources,
+      ...cited,
+      ...termSources,
+    ]),
+    datasets: buildDatasets(files.catalog, cited),
+    glossary,
+    conceptSummaries: buildConceptSummaries(files.conceptMap, [spec]),
+    linkedHeadings: { ...text.linkedHeadings },
   };
 }
 
-/** Reads one lesson's MDX once and builds its meta; a lesson without an MDX file has an empty one. */
+/** The claims, term ids and screen headings of one parsed lesson. */
+function textOf(tree: ReturnType<typeof parseLesson>): LessonText {
+  const termIds: string[] = [];
+  walk(asNode(tree), (node) => {
+    if (!isJsxElement(node) || node.name !== "Term") return;
+    const id = stringAttribute(node, "id");
+    if (id !== undefined) termIds.push(id);
+  });
+  return {
+    claims: extractClaims(tree),
+    termIds,
+    stepHeadings: headingsOf(tree),
+    linkedHeadings: {},
+  };
+}
+
+/**
+ * The ids of the other lessons a lesson's interactions point at through a `source` prop (loop-steps),
+ * among `included` only: a lesson the build leaves out is never named (the content-leak gate).
+ */
+export function linkedLessons(
+  lesson: DiscoveredLesson,
+  included: readonly DiscoveredLesson[],
+): DiscoveredLesson[] {
+  const ids = new Set(
+    lesson.spec.steps.flatMap((step) => {
+      const source = step.interaction?.props.source;
+      return typeof source === "string" && source !== lesson.spec.id ? [source] : [];
+    }),
+  );
+  return included.filter((l) => ids.has(l.spec.id));
+}
+
+/**
+ * Reads one lesson's MDX once and builds its meta; a lesson without an MDX file has no words of its
+ * own. `included` (the build's lessons) names the linked lessons whose headings it carries.
+ */
 export function readLessonMeta(
   root: string,
-  files: Pick<DataFiles, "aliases">,
+  files: Pick<DataFiles, "aliases" | "registry" | "catalog" | "glossary" | "conceptMap">,
   lesson: DiscoveredLesson,
+  included: readonly DiscoveredLesson[] = [],
 ): LessonMeta {
+  const linkedHeadings = readLessonStepHeadings(root, linkedLessons(lesson, included));
   const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
-  if (!existsSync(file)) return buildLessonMeta(files, []);
-  const tree = parseLesson(file, readFileSync(file, "utf8"));
-  return buildLessonMeta(files, extractClaims(tree), headingsOf(tree));
+  if (!existsSync(file)) return buildLessonMeta(files, lesson.spec, { linkedHeadings });
+  const text = textOf(parseLesson(file, readFileSync(file, "utf8")));
+  return buildLessonMeta(files, lesson.spec, { ...text, linkedHeadings });
 }
 
 /** The module behind `virtual:tnk-lesson-meta/<id>`: one default export, no named exports. */
@@ -742,12 +811,11 @@ export function lessonsPlugin(): Plugin {
         // Only an included lesson has a meta module; any other id fails the build, so a draft's
         // headings and sources never get a chunk (T-08-01).
         const lessonId = id.slice(RESOLVED_META_PREFIX.length);
-        const lesson = selectLessons(discoverLessons(root), mode).find(
-          (l) => l.spec.id === lessonId,
-        );
+        const included = selectLessons(discoverLessons(root), mode);
+        const lesson = included.find((l) => l.spec.id === lessonId);
         if (!lesson) throw new Error(`tnk-lessons: no included lesson "${lessonId}"`);
         files ??= readDataFiles(root);
-        return renderMetaModule(readLessonMeta(root, files, lesson));
+        return renderMetaModule(readLessonMeta(root, files, lesson, included));
       }
       if (id === RESOLVED_START_ID) {
         // The placement questions and, on its own status, the PFSA list: left out of the study and
@@ -787,16 +855,7 @@ export function lessonsPlugin(): Plugin {
       // Selection happens here, at build time: an excluded lesson gets no dynamic import, so no chunk.
       const included = selectLessons(discoverLessons(root), mode);
       files ??= readDataFiles(root);
-      return renderModule(
-        included,
-        buildModuleData(
-          files,
-          included,
-          localDate(),
-          readLessonClaims(root, included),
-          readLessonTermIds(root, included),
-        ),
-      );
+      return renderModule(included, buildModuleData(files, included, localDate()));
     },
   };
 }

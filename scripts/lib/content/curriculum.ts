@@ -165,7 +165,7 @@ export function buildSourcesSlice(
 /** Summary of the first concept of every lesson, keyed by concept id. */
 export function buildConceptSummaries(
   conceptMap: ConceptMapLike,
-  lessons: readonly LessonLike[],
+  lessons: readonly Pick<LessonLike, "concepts">[],
 ): Record<string, string> {
   const byId = new Map(conceptMap.concepts.map((c) => [c.id, c.summary]));
   const out: Record<string, string> = {};

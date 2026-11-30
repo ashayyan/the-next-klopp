@@ -1,14 +1,15 @@
 // What a claim component needs from around it: the current screen's citation list (its chip
-// numbers), the registry lookup, the build date (Recheck due) and whether this is a dev build
-// (Source missing). The lesson frame provides it per screen; tests inject their own. Outside a
-// provider (MDX on its own) the build's virtual module answers and no screen has citations.
+// numbers), the registry lookup, the glossary lookup, the build date (Recheck due) and whether this
+// is a dev build (Source missing). The lesson frame provides it per screen from the lesson's meta
+// chunk (08-01), a review card from its lesson's meta; tests inject their own. Outside a provider
+// nothing resolves: the shell carries no source, dataset or glossary entry (ADR 0026).
 import { createContext, useContext } from "react";
+import type { LessonMeta } from "../lessonMeta.ts";
 import {
   buildDate,
   type DatasetSummary,
-  datasetByKey,
+  type GlossarySummary,
   type SourceSummary,
-  sourceById,
 } from "../lessons.ts";
 
 export interface ClaimScope {
@@ -17,6 +18,8 @@ export interface ClaimScope {
   source: (id: string) => SourceSummary | undefined;
   /** The dataset behind a "<dataset>/<version>" id (a `data:` citation key without its prefix). */
   dataset: (id: string) => DatasetSummary | undefined;
+  /** The glossary entry behind a `<Term id>` (08-01); absent outside a lesson. */
+  term?: (id: string) => GlossarySummary | undefined;
   /** YYYY-MM-DD. */
   buildDate: string;
   dev: boolean;
@@ -24,11 +27,35 @@ export interface ClaimScope {
 
 export const DEFAULT_CLAIM_SCOPE: ClaimScope = {
   citations: [],
-  source: sourceById,
-  dataset: datasetByKey,
+  source: () => undefined,
+  dataset: () => undefined,
   buildDate,
   dev: import.meta.env.DEV,
 };
+
+/** A key of a meta record, never an inherited name ("constructor"). */
+function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
+
+/**
+ * The claim scope of one lesson's screen: chips number `citations` in order; sources, datasets and
+ * glossary terms come from the lesson's meta. A meta that has not loaded resolves nothing.
+ */
+export function metaScope(
+  meta: LessonMeta | null | undefined,
+  citations: readonly string[],
+): ClaimScope {
+  if (!meta) return { ...DEFAULT_CLAIM_SCOPE, citations };
+  return {
+    ...DEFAULT_CLAIM_SCOPE,
+    citations,
+    source: (id) => own(meta.sources, id),
+    dataset: (id) =>
+      own(meta.datasets, id.startsWith(DATA_PREFIX) ? id.slice(DATA_PREFIX.length) : id),
+    term: (id) => own(meta.glossary, id),
+  };
+}
 
 export const ClaimScopeContext = createContext<ClaimScope>(DEFAULT_CLAIM_SCOPE);
 
