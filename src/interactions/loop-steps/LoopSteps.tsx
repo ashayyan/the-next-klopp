@@ -79,7 +79,7 @@ const SPEED_OPTIONS = [
 function LoopDiagram({ layout, stage }: { layout: LoopLayout; stage: number }) {
   const { marks, arcs, bracket, nextLesson, reviews } = layout;
   const current = marks[stage];
-  const label = `The Lesson Loop, stage ${stage + 1} of ${STAGE_COUNT}: ${STAGE_NAMES[stage]}`;
+  const label = `Lesson Loop diagram, stage ${stage + 1} of ${STAGE_COUNT}: ${STAGE_NAMES[stage]}`;
   return (
     <svg
       role="img"
