@@ -115,6 +115,24 @@ describe("buildLock placement and role cards (D-25)", () => {
     expect("roleCards" in lock).toBe(false);
   });
 
+  it("keeps the frozen ids of a shipped file that goes back to draft (ADR 0018)", () => {
+    const root = tree();
+    put(root, "content/placement/placement.json", placement("shipped"));
+    put(root, "content/roles/role-cards.json", cards("shipped"));
+    expect(main(["--root", root])).toBe(0);
+    const frozen = readFileSync(join(root, "content", "frozen.lock.json"), "utf8");
+    put(root, "content/placement/placement.json", placement("draft"));
+    put(root, "content/roles/role-cards.json", cards("draft"));
+    const lock = buildLock(root);
+    expect(lock.placement).toEqual({
+      parts: ["the-game", "the-pitch"],
+      items: ["i-one", "i-two", "i-three"],
+    });
+    expect(lock.roleCards).toEqual(["sporting-director", "head-coach"]);
+    expect(main(["--root", root, "--check"])).toBe(0);
+    expect(readFileSync(join(root, "content", "frozen.lock.json"), "utf8")).toBe(frozen);
+  });
+
   it("gives the same text on a second run and --check agrees", () => {
     const root = tree();
     put(root, "content/placement/placement.json", placement("shipped"));

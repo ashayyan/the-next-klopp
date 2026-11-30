@@ -4,7 +4,9 @@
 // step ids, quiz item ids and data refs (dataset version included). When the placement file
 // (content/placement/placement.json) or the role cards file
 // (content/roles/role-cards.json) is shipped, its part and item ids or its role card ids are
-// frozen too (D-25); a draft file adds nothing. Fixtures (content/_fixtures) are never frozen.
+// frozen too (D-25); a draft file adds nothing, unless the lock already froze it: a shipped file that
+// goes back to draft keeps its ids frozen (docs/decisions/0018). Fixtures (content/_fixtures) are
+// never frozen.
 // `--check` exits 1 when the committed lock differs from a fresh one.
 // Reads lessons with JSON.parse only. Erasable TypeScript only.
 
@@ -15,6 +17,7 @@ import {
   type FrozenLock,
   LOCK_PATH,
   PLACEMENT_PATH,
+  parseLock,
   placementLite,
   ROLE_CARDS_PATH,
   roleCardsLite,
@@ -46,6 +49,20 @@ function readContentJson(root: string, rel: string): unknown {
   }
 }
 
+/**
+ * The lock committed in the tree, or `null` when it is absent or unreadable. An unreadable lock
+ * keeps no draft ids; check-frozen then reports every frozen id the new lock drops.
+ */
+function currentLock(root: string): FrozenLock | null {
+  const file = join(root, ...LOCK_PATH.split("/"));
+  if (!existsSync(file)) return null;
+  try {
+    return parseLock(readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 /** The lock for the shipped lessons of a content tree. Throws on a spec that is not valid JSON. */
 export function buildLock(root: string): FrozenLock {
   const lessons: FrozenLock["lessons"] = {};
@@ -66,12 +83,16 @@ export function buildLock(root: string): FrozenLock {
     if (entry !== undefined) sorted[id] = entry;
   }
   const lock: FrozenLock = { schemaVersion: 1, lessons: sorted };
+  // Once frozen, always frozen: the ids of a file the current lock holds stay in it while it is a draft.
+  const before = currentLock(root);
   const placement = placementLite(readContentJson(root, PLACEMENT_PATH));
-  if (placement !== null && placement.status === "shipped") {
+  if (placement !== null && (placement.status === "shipped" || before?.placement !== undefined)) {
     lock.placement = { parts: placement.parts, items: placement.items };
   }
   const cards = roleCardsLite(readContentJson(root, ROLE_CARDS_PATH));
-  if (cards !== null && cards.status === "shipped") lock.roleCards = cards.ids;
+  if (cards !== null && (cards.status === "shipped" || before?.roleCards !== undefined)) {
+    lock.roleCards = cards.ids;
+  }
   return lock;
 }
 

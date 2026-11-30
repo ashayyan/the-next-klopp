@@ -491,6 +491,25 @@ describe("placement and role card ids (D-25)", () => {
     ).toBe(true);
   });
 
+  it("keeps the ids of a shipped file that goes back to draft frozen (ADR 0018)", () => {
+    const draft = { ...content, placementShipped: false, roleCardsShipped: false };
+    // The lock keeps the ids and the draft file still holds them: nothing to report.
+    expect(findFrozenViolations(base, base, all, draft)).toEqual([]);
+    // A draft may not drop a frozen id either.
+    const trimmed = {
+      ...draft,
+      placement: { ...frozenPlacement, items: ["i-one", "i-two"] },
+    };
+    expect(findFrozenViolations(base, base, all, trimmed)).toEqual([
+      line("placement item", "i-three"),
+    ]);
+    // Dropping the section from the lock while the file is a draft still fails.
+    const head = { ...lock({ one: entry() }), roleCards: frozenCards };
+    expect(findFrozenViolations(base, head, all, draft)).toContain(line("placement item", "i-one"));
+    // A draft that was never frozen needs no lock entry.
+    expect(findFrozenViolations(null, lock({ one: entry() }), all, draft)).toEqual([]);
+  });
+
   it("does not look at the content files when none are given", () => {
     expect(findFrozenViolations(base, base, all)).toEqual([]);
   });
@@ -520,7 +539,7 @@ describe("placementLite, roleCardsLite and contentLite", () => {
     expect(roleCardsLite("x")).toBeNull();
   });
 
-  it("contentLite gives ids only for shipped files", () => {
+  it("contentLite gives the ids of every file and says which are shipped", () => {
     const files: Record<string, string> = {
       "content/placement/placement.json": JSON.stringify({
         status: "shipped",
@@ -531,7 +550,15 @@ describe("placementLite, roleCardsLite and contentLite", () => {
     const tree: Tree = { read: (p) => files[p] ?? null, lessonSpecPaths: () => [] };
     expect(contentLite(tree)).toEqual({
       placement: { parts: ["p1"], items: ["a"] },
+      roleCards: ["x"],
+      placementShipped: true,
+      roleCardsShipped: false,
+    });
+    expect(contentLite({ read: () => null })).toEqual({
+      placement: null,
       roleCards: null,
+      placementShipped: false,
+      roleCardsShipped: false,
     });
   });
 });

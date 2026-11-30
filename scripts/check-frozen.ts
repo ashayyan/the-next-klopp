@@ -5,7 +5,8 @@
 // refs. Once frozen, an entry can only grow: a removal, a rename or a data version change fails.
 // It also lists the part and item ids of a shipped content/placement/placement.json and the ids of a
 // shipped content/roles/role-cards.json (D-25): stored answers point at them, so they only grow
-// too. Those two sections are optional and written only for shipped files.
+// too. Those two sections are optional: written when a file ships, and kept when a shipped file goes
+// back to draft (its stored answers still point at the ids; docs/decisions/0018).
 // Three comparisons: the base lock against the head lock; the head lock against the head specs
 // (stops "delete from the lock and the spec"); the head specs against the head lock (a shipped
 // lesson must be frozen). Additions pass. Exit 0 ok, 1 violations, 2 bad arguments, unknown ref or
@@ -42,10 +43,17 @@ export interface FrozenLock {
   roleCards?: string[];
 }
 
-/** The frozen ids found in the shipped content files; `null` when a file is absent or not shipped. */
+/**
+ * The ids found in the placement and role card files, at any status; `null` when a file is absent.
+ * A draft file's ids still count against the lock: a shipped file that goes back to draft keeps its
+ * frozen ids (docs/decisions/0018). The `*Shipped` flags say which files must be in the lock; when
+ * a flag is left out, a file with ids counts as shipped.
+ */
 export interface HeadContent {
   placement: FrozenPlacement | null;
   roleCards: string[] | null;
+  placementShipped?: boolean;
+  roleCardsShipped?: boolean;
 }
 
 /** What check-frozen needs from one lesson spec. */
@@ -131,16 +139,15 @@ function readJson(tree: { read(path: string): string | null }, path: string): un
   }
 }
 
-/** The frozen-id view of the placement and role card files of a tree, shipped files only. */
+/** The frozen-id view of the placement and role card files of a tree, at any status. */
 export function contentLite(tree: { read(path: string): string | null }): HeadContent {
   const placement = placementLite(readJson(tree, PLACEMENT_PATH));
   const cards = roleCardsLite(readJson(tree, ROLE_CARDS_PATH));
   return {
-    placement:
-      placement !== null && placement.status === "shipped"
-        ? { parts: placement.parts, items: placement.items }
-        : null,
-    roleCards: cards !== null && cards.status === "shipped" ? cards.ids : null,
+    placement: placement !== null ? { parts: placement.parts, items: placement.items } : null,
+    roleCards: cards !== null ? cards.ids : null,
+    placementShipped: placement?.status === "shipped",
+    roleCardsShipped: cards?.status === "shipped",
   };
 }
 
@@ -271,8 +278,8 @@ function diffEntry(lesson: string, frozen: FrozenEntry, now: FrozenEntry): strin
  * Every frozen-id violation, as terminal lines in a stable order, without duplicates.
  * `baseLock` is `null` when the base has no lock (nothing was frozen yet).
  * `headSpecs` holds the lessons under content/tracks at the head, keyed by lesson id.
- * `headContent` holds the ids of the shipped placement and role card files at the head; when it is
- * left out, only the locks are compared for those two sections.
+ * `headContent` holds the ids of the placement and role card files at the head (any status, with
+ * which are shipped); when it is left out, only the locks are compared for those two sections.
  */
 export function findFrozenViolations(
   baseLock: FrozenLock | null,
@@ -320,12 +327,14 @@ export function findFrozenViolations(
     if (headLock.roleCards) {
       found.push(...diffFlat("role card", headLock.roleCards, headContent.roleCards ?? []));
     }
-    if (headContent.placement !== null && headLock.placement === undefined) {
+    const placementShipped = headContent.placementShipped ?? headContent.placement !== null;
+    const roleCardsShipped = headContent.roleCardsShipped ?? headContent.roleCards !== null;
+    if (headContent.placement !== null && placementShipped && headLock.placement === undefined) {
       found.push(
         `check-frozen: placement is shipped but its ids are not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
       );
     }
-    if (headContent.roleCards !== null && headLock.roleCards === undefined) {
+    if (headContent.roleCards !== null && roleCardsShipped && headLock.roleCards === undefined) {
       found.push(
         `check-frozen: role cards are shipped but their ids are not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
       );
