@@ -12,6 +12,7 @@ import {
   dragPlayerProps,
   loopStepsProps,
   orderSequenceProps,
+  pitchExplorerProps,
   pitchSizeProps,
   predictThenRevealProps,
   quizChoiceProps,
@@ -104,6 +105,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // The two steppers are always on screen, so the main component is its own text version.
     fallback: "same",
     oracle: "tests/oracles/pitch-size.ts",
+  },
+  {
+    id: "pitch-explorer",
+    props: pitchExplorerProps,
+    component: lazyInteraction(() => import("./pitch-explorer/PitchExplorer.tsx")),
+    // The radio list of marking names, driving the same value as the slider and the taps.
+    fallback: lazyInteraction(() => import("./pitch-explorer/PitchExplorerFallback.tsx")),
+    oracle: "tests/oracles/pitch-explorer.ts",
   },
   {
     id: "app-replica",

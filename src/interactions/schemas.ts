@@ -224,6 +224,43 @@ export const pitchSizeProps = z.strictObject({
 });
 
 /**
+ * `pitch-explorer` (08-09, D-11): the learner taps or steps through the Law 1 markings and reads each
+ * one's sizes. `markings` is the order of the stops (default all eight, in Law 1 order), `start` the
+ * one the explorer opens on (default the first), `prompt` at most 25 words (a validator check). The
+ * figures come from `LAW1`, never from props. The ids repeat model.ts `MARKING_IDS`, so this file stays
+ * free of the geometry; a test holds the two lists equal.
+ */
+const markingId = z.enum([
+  "halfway-line",
+  "centre-circle",
+  "penalty-area",
+  "goal-area",
+  "penalty-mark",
+  "penalty-arc",
+  "corner-arc",
+  "goal",
+]);
+export const pitchExplorerProps = z
+  .strictObject({
+    markings: z.array(markingId).min(1).max(8).optional(),
+    start: markingId.optional(),
+    prompt: text(200).optional(),
+  })
+  .superRefine((p, ctx) => {
+    const markings = p.markings ?? [];
+    if (new Set(markings).size !== markings.length) {
+      ctx.addIssue({ code: "custom", path: ["markings"], message: "markings must not repeat" });
+    }
+    if (p.start !== undefined && p.markings !== undefined && !p.markings.includes(p.start)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["start"],
+        message: "start must be one of the markings",
+      });
+    }
+  });
+
+/**
  * `app-replica` (D-12): one practice copy of a real screen with the one control a step asks the
  * learner to use. A task names the screen its control lives on, so a mismatched pair is refused.
  */
@@ -267,6 +304,7 @@ export type DragPlayerProps = z.infer<typeof dragPlayerProps>;
 export type ConverterProbeProps = z.infer<typeof converterProbeProps>;
 export type LoopStepsProps = z.infer<typeof loopStepsProps>;
 export type PitchSizeProps = z.infer<typeof pitchSizeProps>;
+export type PitchExplorerProps = z.infer<typeof pitchExplorerProps>;
 export type PitchZone = z.infer<typeof pitchZone>;
 export type PredictOption = z.infer<typeof predictOption>;
 export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
@@ -284,6 +322,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "tap-pitch": tapPitchProps,
   "arrange-shape": arrangeShapeProps,
   "pitch-size": pitchSizeProps,
+  "pitch-explorer": pitchExplorerProps,
   "app-replica": appReplicaProps,
   "loop-steps": loopStepsProps,
 };

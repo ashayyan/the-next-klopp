@@ -168,20 +168,23 @@ export function DimensionShape({
 /**
  * A measurement between two canonical points with its value in a chip at the middle of the line
  * (kept inside the pitch by the chip placement rule). `value` is text: the Law's own figure,
- * for example "9.15 m"; this glyph never computes or rounds it.
+ * for example "9.15 m"; this glyph never computes or rounds it. `chipAt` moves the chip's preferred
+ * spot off the middle of the line, where another mark would sit under it (08-09).
  */
 export function DimensionGlyph({
   from,
   to,
   value,
+  chipAt,
 }: {
   from: { x: number; y: number };
   to: { x: number; y: number };
   value: string;
+  chipAt?: { x: number; y: number };
 }) {
   const { view, orientation } = usePitch();
   const u = unitsPerPx(view.pxPerMetre);
-  const mid = canonicalToScreen(view, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
+  const mid = canonicalToScreen(view, chipAt ?? { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
   const centre = placeChip({ anchor: mid, ...chipSizePx(value), view });
   const chip = screenToCanonical(view, centre.x, centre.y);
   return (
