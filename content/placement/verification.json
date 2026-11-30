@@ -1,235 +1,257 @@
 {
   "file": "content/placement/placement.json",
-  "contentSha256": "5b78b68f298520e9dd528734fa40f59f96a97ad7c87b46261208ddaf64c49e7a",
+  "contentSha256": "8c705fabda43dfbcd0b91e947a0ebba3bf3fe986af3e048b87757cf2cf7f3b32",
   "author": "gsd-executor/07-02",
   "verifier": "gsd-verifier/07-09",
   "verifierModel": "claude-opus-5-5",
-  "verifiedAt": "2026-11-29T22:10:33Z",
+  "verifiedAt": "2026-11-30T04:59:33Z",
   "claims": [
     {
       "sourceId": "src-pl-handbook-2026-27",
       "url": "https://resources.premierleague.pulselive.com/premierleague/document/2026/10/22/24902579-d9e8-44b3-a9e4-777c7b3d7134/TM2040_PL-Handbook-and-Collateral-2026-27_Digital_21.10.pdf",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "11f1dbb8ace089ef7b83b1e79216dcc966806a7c1e157cff10f8104637427e32",
-      "excerpt": "Rule K.17 fixes league pitches at 105 by 68 metres unless the Board permits otherwise; K.18 allows that only when the stadium cannot comply.",
+      "fetchedAt": "2026-11-30T04:54:35Z",
+      "excerptSha256": "fbdc345f3a8ac59bc0cc08424aaecc1efb98ca936010fe4bdeb95077caf30ce7",
+      "excerpt": "Rule K.17 fixes league pitches at 105 by 68 metres unless the Board permits otherwise; K.18 allows that only when the stadium makes it impossible.",
       "verdict": "supported",
-      "claimId": "pl-standard-pitch-size"
+      "claimId": "pl-standard-pitch-size",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-ifab-laws-2026-27",
       "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "6875f49266350c3042faf50cce5297e97ee2a9f35229f51ada440473f32b9045",
-      "excerpt": "Law 1 sets the touchline between 90 and 120 metres, and between 100 and 110 metres for international matches.",
+      "fetchedAt": "2026-11-30T04:54:37Z",
+      "excerptSha256": "2ff735b670a4e02f33e951fcf1ba3b8efe55c02f48acdaf1e3164ba63156f537",
+      "excerpt": "Law 1 sets the touchline at 90 to 120 metres generally, and 100 to 110 metres for international matches only.",
       "verdict": "supported",
-      "claimId": "law1-touchline-range"
+      "claimId": "law1-touchline-range",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-ifab-offside",
       "url": "https://theifab.com/laws/latest/offside/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:39Z",
       "excerptSha256": "a65b8c7ecfb4f430de5605692d243b550fcaadebb6eef9b3010841fb6abb5296",
-      "excerpt": "Offside position needs part of the body in the opponents’ half and nearer the goal line than ball and second-last opponent; level is onside.",
+      "excerpt": "Offside position needs part of the body in the opponents' half and nearer their goal line than both ball and second-last opponent; level is onside.",
       "verdict": "supported",
-      "claimId": "offside-zone-tap"
+      "claimId": "offside-zone-tap",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-ifab-offside",
       "url": "https://theifab.com/laws/latest/offside/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:39Z",
       "excerptSha256": "b879898f6d72f455bb12b7e10793c77bd787fd74593616720e4dfc1c49c5221e",
       "excerpt": "Law 11 says a player level with the second-last opponent, or the last two, is not in an offside position.",
       "verdict": "supported",
-      "claimId": "offside-level-onside"
+      "claimId": "offside-level-onside",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-wikipedia-formation-association-football",
       "url": "https://en.wikipedia.org/wiki/Formation_(association_football)",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:40Z",
       "excerptSha256": "83d12f910fd50beaf1b2e34bfd640a3ef949e1434d787eb7d8b1d1149fc5b97c",
-      "excerpt": "Formation numbers list rows of outfield players from the most defensive line forward, goalkeeper excluded; 4-4-2 starts with four defenders.",
+      "excerpt": "Formation numbers list outfield rows from the most defensive first, so in 4-4-2 the first four are defenders.",
       "verdict": "supported",
-      "claimId": "formation-first-number"
+      "claimId": "formation-first-number",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-wikipedia-formation-association-football",
       "url": "https://en.wikipedia.org/wiki/Formation_(association_football)",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:40Z",
       "excerptSha256": "83d12f910fd50beaf1b2e34bfd640a3ef949e1434d787eb7d8b1d1149fc5b97c",
-      "excerpt": "The article says formation numbers leave out the goalkeeper and count the other players by line, defenders first.",
+      "excerpt": "The article says formation numbers exclude the goalkeeper and count only outfield players by row.",
       "verdict": "supported",
-      "claimId": "formation-adds-to-ten"
+      "claimId": "formation-adds-to-ten",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-spielverlagerung-half-space",
       "url": "https://spielverlagerung.com/glossary/pitch-zones/half-space/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:42Z",
       "excerptSha256": "c861fb7211148c57a76b91bd0755e0d5550748278897007ddcf1f7d5caa1955d",
-      "excerpt": "The glossary calls half-spaces the vertical strips between the centre and the wings, a zone used for tactical analysis.",
+      "excerpt": "Half-spaces are described as the vertical strips lying between the central zone and the wings.",
       "verdict": "supported",
-      "claimId": "half-space-where"
+      "claimId": "half-space-where",
+      "read": "automated-fetch"
     },
     {
-      "sourceId": "src-spielverlagerung-half-space",
-      "url": "https://spielverlagerung.com/glossary/pitch-zones/half-space/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "f8d32447db4d92ab3f043665b83ba1566ec10b95544f7b109f882476f289dd0e",
-      "excerpt": "Half-spaces are full-length strips between centre and wing, and their edges can shift; Law 1 box widths give the lesson’s metre edges.",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T04:54:37Z",
+      "excerptSha256": "b1d07dde4f73bfaeee5df3a813baeb2329e6eeeb16f740d88595a36f5929974c",
+      "excerpt": "Goal-area and penalty-area lines start 5.5 m and 16.5 m outside each post of a 7.32 m goal: 24.84 and 13.84 m on 68 m.",
       "verdict": "supported",
-      "claimId": "half-space-tap"
+      "claimId": "half-space-tap",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-fourfourtwo-watch-like-analyst",
       "url": "https://www.fourfourtwo.com/features/how-watch-football-analyst",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:44Z",
       "excerptSha256": "b14d3b1a70fe9dfa118d189d1db7cc262ef8c62fa5aa1d57109be97bb25b0441",
-      "excerpt": "FourFourTwo names four phases: attacking, defensive, and the two transitions, attack to defence and defence to attack.",
+      "excerpt": "The article names four phases: attacking, defensive, and the transitions each way, covering almost all open play.",
       "verdict": "supported",
-      "claimId": "four-phases-list"
+      "claimId": "four-phases-list",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-fourfourtwo-watch-like-analyst",
       "url": "https://www.fourfourtwo.com/features/how-watch-football-analyst",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "b6837e6df6d87daa9c2647ed1f76ac2a202c6b353f650d6345fafab37dd1ec6a",
+      "fetchedAt": "2026-11-30T04:54:44Z",
+      "excerptSha256": "079255a14bdca3067ddafe398420c14902142fe6818cb2230ce04a3c9e7ab031",
       "excerpt": "Right after a team regains possession it is in the defence-to-attack transitional phase, the article explains.",
       "verdict": "supported",
-      "claimId": "four-phases-won-ball"
+      "claimId": "four-phases-won-ball",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-premier-league-counter-pressing-explained",
       "url": "https://www.premierleague.com/news/4244321",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "1688641bc4686db9a837c10b8b8e92b6188a9955f6179a9b8b8f0499a687cef9",
-      "excerpt": "Players press the ball-carrier at once after a turnover to regain it immediately, often before the opponent reaches its in-possession shape.",
+      "fetchedAt": "2026-11-30T04:54:51Z",
+      "excerptSha256": "f9bea8d71088e4e3894a96002bff1585459355ba0801e0a602bca459df321dbd",
+      "excerpt": "Counter-pressing hunts the ball as soon as it is lost, aiming to regain it fast before opponents settle.",
       "verdict": "supported",
-      "claimId": "counter-press-aim"
+      "claimId": "counter-press-aim",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-premier-league-counter-pressing-explained",
       "url": "https://www.premierleague.com/news/4244321",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:51Z",
       "excerptSha256": "da7024eef0be3fb7273c1c68041db9c1a96f3d72f25db8bc99dfcee120da6fca",
-      "excerpt": "Counter-pressing begins the instant possession is lost, which the article calls the moment of defensive transition.",
+      "excerpt": "The article places counter-pressing at the instant possession is lost, which it calls the defensive transition.",
       "verdict": "supported",
-      "claimId": "counter-press-moment"
+      "claimId": "counter-press-moment",
+      "read": "automated-fetch"
     },
     {
-      "sourceId": "src-mastermindsite-how-i-watch",
-      "url": "https://themastermindsite.com/2022/02/19/how-i-watch-football-matches-for-tactical-analyses/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "5721030f3b71a6e7f1f4404e7562e2ce1da6ae51e46e9801617d3e2014fdd057",
-      "excerpt": "The analyst says watching both teams at once misses too much, so he follows one team at a time, guided by a plan.",
+      "sourceId": "src-breakingthelines-watch-space",
+      "url": "https://breakingthelines.com/@btl/why-football-fans-are-learning-to-watch-space-not-just-the-ball",
+      "fetchedAt": "2026-11-30T04:54:52Z",
+      "excerptSha256": "f12c8131e3df985ef4efc603d0f88875f10b3bdcf8c633e3f858553ba2810b2f",
+      "excerpt": "After a turnover, look past the player who lost it to the teammates left between ball and own goal.",
       "verdict": "supported",
-      "claimId": "watch-one-team"
+      "claimId": "watch-one-team",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-fourfourtwo-watch-like-analyst",
       "url": "https://www.fourfourtwo.com/features/how-watch-football-analyst",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "a4dd8809368e41e2d5a521b991c95c005c8d5f1d650278f0fbfa06c9be030747",
-      "excerpt": "Watch a recording twice: first as a fan for the story, then to study it in depth with pause and rewind.",
+      "fetchedAt": "2026-11-30T04:54:44Z",
+      "excerptSha256": "10a7b18a805e5d5c87a9bae812bd86ef147a0456a8e7c639c14a36d8cd66d1bb",
+      "excerpt": "Record a match and watch twice: first as a fan, then a deeper study using pause and rewind.",
       "verdict": "supported",
-      "claimId": "watch-twice-second"
+      "claimId": "watch-twice-second",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-asa-day-in-life-analyst",
       "url": "https://www.americansocceranalysis.com/home/2020/3/18/a-day-in-the-life-of-a-performance-analyst",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:54Z",
       "excerptSha256": "28850b901c30f8e94b17961a8decc8c11f62996988820f47d532d56a33607039",
-      "excerpt": "The analyst prepares a pre-match scouting report covering the opponent’s key players, shape, strengths, weaknesses and set pieces.",
+      "excerpt": "The analyst's pre-match report covers the opponent's key players, shape, strengths and weaknesses, and set pieces.",
       "verdict": "supported",
-      "claimId": "dossier-contents"
+      "claimId": "dossier-contents",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-brentford-head-of-analysis-2021",
       "url": "https://www.brentfordfc.com/en/news/brentford-fc-recruiting-head-of-analysis-576528",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:55Z",
       "excerptSha256": "1ad126c17932bb6fb3937c746c4fb7f92759b53b61237dfe34a13e2d113e5327",
-      "excerpt": "Brentford’s advert says the analysis department gives coaches opposition analysis and live input to assistant coaches during games.",
+      "excerpt": "Brentford's advert says the analysis role supplies opposition analysis to coaches and live input during games.",
       "verdict": "supported",
-      "claimId": "dossier-job"
+      "claimId": "dossier-job",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-worldrugby-postmatch-analysis",
       "url": "https://passport.world.rugby/coaching/developing-your-performance-analysis-skills/match-day-analysis/post-match/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:58Z",
       "excerptSha256": "ecd43e7b2be1e4940499588cf8c5d0c91c6e299cb404fb88ed1979f34617a8fe",
-      "excerpt": "A hot debrief is a review right after the game, using evidence-based statistics to calm heightened post-match emotion.",
+      "excerpt": "A hot debrief is a review right after the game, giving an evidence-based statistical look that calms emotion.",
       "verdict": "supported",
-      "claimId": "hot-debrief"
+      "claimId": "hot-debrief",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-worldrugby-postmatch-analysis",
       "url": "https://passport.world.rugby/coaching/developing-your-performance-analysis-skills/match-day-analysis/post-match/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:54:58Z",
       "excerptSha256": "2c5010609ee82541bdf5c7860f2defe4e946aa14942c38ad646b873961935592",
-      "excerpt": "After the match the analyst shares footage with coaches and players and codes the match in more detail for review.",
+      "excerpt": "Post-match, the analyst codes the match in more detail and shares footage and reports with coaches and players.",
       "verdict": "supported",
-      "claimId": "post-match-work"
+      "claimId": "post-match-work",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-hudl-marshall-head-of-recruitment",
       "url": "https://www.hudl.com/blog/john-marshall-interview-the-head-of-recruitment-role",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "6b865a5d5d064dbf2bb063c935d80f11168329c5486aba59602fa20f2c023d02",
-      "excerpt": "Wolves’ recruitment head describes reports built from Wyscout video, plenty of live scouting and a data analyst’s numbers.",
+      "fetchedAt": "2026-11-30T04:55:00Z",
+      "excerptSha256": "c2d6b06bcd30fb99d7d798538c6f6cf396419d32437f55d6e188b0d5bd958a74",
+      "excerpt": "Wolves' recruitment head describes reports built on Wyscout video, plenty of live scouting, and a data analyst's numbers.",
       "verdict": "supported",
-      "claimId": "scout-sources"
+      "claimId": "scout-sources",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-hudl-marshall-head-of-recruitment",
       "url": "https://www.hudl.com/blog/john-marshall-interview-the-head-of-recruitment-role",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "759678966d68cbe7b0063e3866701df7c6fb5411ac1af78be51c1f7200abc3af",
-      "excerpt": "Beyond talent, targets must fit the playing style and the physical and technical profile, and character is studied closely.",
+      "fetchedAt": "2026-11-30T04:55:00Z",
+      "excerptSha256": "7354cb410a9dd100a1d620ff66efa7f84efba82dad163695adc8d3da7dc35dab",
+      "excerpt": "Beyond talent, targets must suit the playing style, physical and technical profile, with close study of character.",
       "verdict": "supported",
-      "claimId": "scout-fit-beyond-talent"
+      "claimId": "scout-fit-beyond-talent",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-statsbomb-open-events-spec-v4",
       "url": "https://github.com/statsbomb/open-data/blob/master/doc/Open%20Data%20Events%20v4.0.0.pdf",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "6a7d180639f65f3777a3bd294eceb9fca9bdbaa432f900e92830c73b461cf6f9",
-      "excerpt": "The spec documents StatsBomb event data: typed on-the-ball events such as passes and shots, each with a pitch location.",
+      "fetchedAt": "2026-11-30T04:55:03Z",
+      "excerptSha256": "918eda26ac6420d71a8f22e395af6a2f8674d5429bc4071c1e9721bb439fa445",
+      "excerpt": "The spec describes event records by type, such as shots and passes, each carrying a pitch location.",
       "verdict": "supported",
-      "claimId": "event-data-records"
+      "claimId": "event-data-records",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-skillcorner-opendata",
       "url": "https://github.com/SkillCorner/opendata",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "2e7930bb9876efc6e29c9522308363f3dc30951cf632dec795c7951e0191b242",
-      "excerpt": "SkillCorner tracking stores, for every video frame at 10 fps, the positions of the ball and of the players.",
+      "fetchedAt": "2026-11-30T04:55:05Z",
+      "excerptSha256": "7a5dceca2c8f37e8375ed1724cec47519bae68122db8c03e9f079a9ff85e3585",
+      "excerpt": "Each tracking frame, ten per second, lists every detected player with x and y coordinates alongside the ball.",
       "verdict": "supported",
-      "claimId": "tracking-data-offball"
+      "claimId": "tracking-data-offball",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-theanalyst-what-is-xg",
       "url": "https://theanalyst.com/articles/what-is-expected-goals-xg",
-      "fetchedAt": "2026-11-29T21:58:09Z",
+      "fetchedAt": "2026-11-30T04:55:06Z",
       "excerptSha256": "9df76aa5f97d552616c401dc18ebf79b016ef1da84e089c0b4b091857531cf57",
-      "excerpt": "Opta’s xG rates a chance’s scoring likelihood from zero to one, using about a million similar past shots.",
+      "excerpt": "xG rates chance quality as the likelihood a shot is scored, using similar past shots, on a zero-to-one scale.",
       "verdict": "supported",
-      "claimId": "xg-measures"
+      "claimId": "xg-measures",
+      "read": "automated-fetch"
     },
     {
       "sourceId": "src-theanalyst-what-is-xg",
       "url": "https://theanalyst.com/articles/what-is-expected-goals-xg",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "952f9dfc6b6cd3e3f1e3410f4f6b6d6aa2c37715660c8e6f112f0fc02e1dd8d4",
-      "excerpt": "An xG of 0.1 means a player would score about one in ten such shots, roughly 10 percent of the time.",
+      "fetchedAt": "2026-11-30T04:55:06Z",
+      "excerptSha256": "aef5ea2190ecef1dc66e05cb3e2519a9eb8897b8123d18a0fa1fda2e2cd7a785",
+      "excerpt": "A chance rated 0.1 xG would on average yield one goal from ten such shots, ten percent.",
       "verdict": "supported",
-      "claimId": "xg-point-one"
+      "claimId": "xg-point-one",
+      "read": "automated-fetch"
     },
     {
+      "claimId": "pfsa/courses",
       "sourceId": "src-pfsa-course-list",
       "url": "https://thepfsa.co.uk/football-scouting-courses/",
-      "fetchedAt": "2026-11-29T21:58:09Z",
-      "excerptSha256": "7857cf553bc3801188b2cc6da957e2b6d02044fb17cb67d961831e566050f8a3",
-      "excerpt": "All eight course names in the file appear on the PFSA scouting courses page as Level 2, Level 3 or women’s-football course titles.",
-      "verdict": "supported",
-      "claimId": "pfsa/courses"
+      "read": "not-read",
+      "verdict": "unsupported"
     }
   ]
 }

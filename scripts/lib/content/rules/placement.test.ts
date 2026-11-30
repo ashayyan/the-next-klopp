@@ -579,9 +579,20 @@ describe("placement-verified", () => {
     }
   });
 
-  it("fails the committed suspect pfsa/courses entry, which does not say a person read the page", () => {
-    const committed = JSON.parse(readFileSync(join(ROOT, RECORD_FILE), "utf8")) as Doc;
-    const suspect = committed.claims.find((c: Doc) => c.claimId === "pfsa/courses");
+  it("fails the old suspect pfsa/courses entry, which does not say a person read the page", () => {
+    // The shape of the entry the record carried before 07-09 re-recorded it (commit 481aab5): a
+    // supported claim with a fetch time and no `read`, on a source whose terms forbid robots. Kept
+    // inline so the guard stays tested after the committed record says `not-read`.
+    const suspect: Doc = {
+      sourceId: "src-pfsa-course-list",
+      url: "https://thepfsa.co.uk/football-scouting-courses/",
+      fetchedAt: "2026-11-29T21:58:09Z",
+      excerptSha256: "7857cf553bc3801188b2cc6da957e2b6d02044fb17cb67d961831e566050f8a3",
+      excerpt:
+        "All eight course names in the file appear on the PFSA scouting courses page as Level 2, Level 3 or women’s-football course titles.",
+      verdict: "supported",
+      claimId: "pfsa/courses",
+    };
     const r = withRecord((rec) => {
       rec.claims = rec.claims.map((c: Doc) => (c.claimId === "pfsa/courses" ? suspect : c));
     });
