@@ -62,7 +62,9 @@ function Announcer({ store }: PlaybackBarProps) {
 export function PlaybackBar({ store }: PlaybackBarProps) {
   const speedId = useId();
   const t = useStore(store, (s) => s.t);
-  const duration = useStore(store, (s) => s.duration);
+  // The scrubber and the readout span the played part: the whole scene, or its window.
+  const from = useStore(store, (s) => s.from);
+  const to = useStore(store, (s) => s.to);
   const speed = useStore(store, (s) => s.speed);
   const stepPrev = useStore(store, (s) => s.stepPrev);
   const stepNext = useStore(store, (s) => s.stepNext);
@@ -94,16 +96,16 @@ export function PlaybackBar({ store }: PlaybackBarProps) {
         <input
           type="range"
           aria-label="Sequence time"
-          aria-valuetext={`${seconds(t)} seconds of ${seconds(duration)}`}
-          min={0}
-          max={duration}
+          aria-valuetext={`${seconds(t)} seconds of ${seconds(to)}`}
+          min={from}
+          max={to}
           step={0.04}
           value={t}
           onChange={(e) => seek(Number(e.target.value))}
           className={`order-5 min-h-11 min-w-11 basis-[calc(100%-9rem)] accent-accent md:order-4 md:basis-0 md:flex-1 ${focusRing}`}
         />
         <output className="order-4 font-mono text-sm tabular-nums md:order-5">
-          {`${seconds(t)} s / ${seconds(duration)} s`}
+          {`${seconds(t)} s / ${seconds(to)} s`}
         </output>
         <div className="order-6 flex items-center gap-2 md:ml-2">
           <label htmlFor={speedId} className="text-sm">

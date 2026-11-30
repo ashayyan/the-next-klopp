@@ -24,6 +24,7 @@ import {
   createPlaybackStore,
   defaultMotion,
   type PlaybackState,
+  type PlaybackWindow,
 } from "../../scene/playback/store.ts";
 import type { Scene } from "../../scene/schema.ts";
 import { parseScene } from "../../scene/validate.ts";
@@ -38,9 +39,9 @@ import type { InteractionComponentProps } from "../types.ts";
  */
 export const END_TOLERANCE_S = 0.05;
 
-/** True once the clock stands on the last frame (or within one scrubber step of it). */
-export function reachedEnd(state: Pick<PlaybackState, "t" | "duration" | "ended">): boolean {
-  return state.duration > 0 && (state.ended || state.t >= state.duration - END_TOLERANCE_S);
+/** True once the clock stands on the end of the played part (or within one scrubber step of it). */
+export function reachedEnd(state: Pick<PlaybackState, "t" | "from" | "to" | "ended">): boolean {
+  return state.to > state.from && (state.ended || state.t >= state.to - END_TOLERANCE_S);
 }
 
 /** The motion the clock starts in: Stepped when the system asks for reduced motion. */
@@ -128,12 +129,22 @@ export function SceneLoader({
   return <>{children(parsed.scene)}</>;
 }
 
-/** One clock per scene, never autoplaying; its animation loop stops on unmount. */
-export function useSceneClock(scene: Scene, motion?: MotionMode): StoreApi<PlaybackState> {
-  const store = useMemo(
-    () => createPlaybackStore(scene, { motion: motion ?? startingMotion() }),
-    [scene, motion],
-  );
+/**
+ * One clock per scene, never autoplaying; its animation loop stops on unmount. `window` is
+ * `[from, to]` in scene seconds: only that part plays.
+ */
+export function useSceneClock(
+  scene: Scene,
+  motion?: MotionMode,
+  window?: readonly [number, number],
+): StoreApi<PlaybackState> {
+  const from = window?.[0];
+  const to = window?.[1];
+  const store = useMemo(() => {
+    const played: PlaybackWindow | undefined =
+      from !== undefined && to !== undefined ? { from, to } : undefined;
+    return createPlaybackStore(scene, { motion: motion ?? startingMotion(), window: played });
+  }, [scene, motion, from, to]);
   useEffect(() => startPlaybackLoop(store), [store]);
   return store;
 }
@@ -141,13 +152,15 @@ export function useSceneClock(scene: Scene, motion?: MotionMode): StoreApi<Playb
 function PlaybackReady({
   scene,
   phases,
+  window,
   onDone,
 }: {
   scene: Scene;
   phases?: readonly ScenePhase[];
+  window?: readonly [number, number];
   onDone: () => void;
 }) {
-  const store = useSceneClock(scene);
+  const store = useSceneClock(scene, undefined, window);
   // The Captions setting, read by the route loader before the first render; on outside a frame.
   const captions = useLessonFrame()?.captions ?? true;
   const motion = useStore(store, (s) => s.motion);
@@ -192,7 +205,9 @@ export default function ScenePlayback({
 }: InteractionComponentProps<ScenePlaybackProps>) {
   return (
     <SceneLoader sceneRef={props.scene} onUnavailable={onDone}>
-      {(scene) => <PlaybackReady scene={scene} phases={props.phases} onDone={onDone} />}
+      {(scene) => (
+        <PlaybackReady scene={scene} phases={props.phases} window={props.window} onDone={onDone} />
+      )}
     </SceneLoader>
   );
 }
