@@ -63,3 +63,6 @@ scratch_tmp_review/
 
 # learner brief with personal profile: keep local, never public
 NEW_PROJECT_INPUT.md
+
+# Local GSD tool scratch (screenshots, caches); never commit
+.gsd/

@@ -4,6 +4,7 @@
 // title (SourceChip passes it), so the dialog is named by it. Links come only from the registry
 // `url`, a validated http(s) URL, and open in a new tab with no opener (threat T-05-30).
 import { Link } from "../../ui/Link.tsx";
+import { isAllowedUrl } from "../url.ts";
 import { formatIsoDate, typeInWords } from "./claimFormat.ts";
 
 export interface PopoverEntry {
@@ -54,7 +55,7 @@ export function SourcePopover({ entry, problem, data }: SourcePopoverProps) {
         ) : null}
         {data ? <Row term="Data">{data}</Row> : null}
       </dl>
-      {entry.url ? (
+      {entry.url && isAllowedUrl(entry.url) ? (
         <Link
           variant="standalone"
           href={entry.url}
