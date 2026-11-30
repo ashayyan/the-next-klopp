@@ -6,7 +6,9 @@
 // the region has mounted it renders nothing; outside a frame (MDX on its own) it renders in place.
 // `scene="<dataset>/<version>/<file>"` draws a still of a published scene (`at` "end", the
 // default, or "start"): loaded through loadDataRef, schema-checked before drawing (threat T-05-31),
-// with its Notation legend in the frame's legend region.
+// with its Notation legend in the frame's legend region. `scene="authored:<id>"` draws a Law
+// illustration from content/scenes (08-17, D-06, ADR 0024): in place of the data credit it shows the
+// muted Label "Illustration, not match data." directly above the legend, at every width.
 import { type ReactNode, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { parseScene } from "../../scene/validate.ts";
@@ -16,7 +18,7 @@ import { SceneStill, type StillAt } from "./SceneStill.tsx";
 import { TapRevealStill } from "./TapReveal.tsx";
 
 export interface VisualProps {
-  /** A published scene file, `<dataset>/<version>/<file>`. */
+  /** A published scene file, `<dataset>/<version>/<file>`, or an authored Law illustration, `authored:<id>`. */
   scene?: string;
   at?: StillAt;
   /**
@@ -30,6 +32,18 @@ export interface VisualProps {
 /** Copy for a scene whose file did not load or did not pass the scene schema. */
 export const SCENE_UNAVAILABLE =
   "The scene didn’t load: the data file is missing or invalid. Run npm run data, then reload this page.";
+
+/** The honest label of an authored scene: it is a picture of a Law, not a moment of a match (D-06). */
+export const ILLUSTRATION_LABEL = "Illustration, not match data.";
+
+/** The Label line of an authored scene; it goes directly above the scene's legend (UI-SPEC E15). */
+export function IllustrationLabel() {
+  return (
+    <p data-illustration-label className="text-label text-ink-muted">
+      {ILLUSTRATION_LABEL}
+    </p>
+  );
+}
 
 function SceneFromData({
   scene: ref,
@@ -60,7 +74,12 @@ function SceneFromData({
   return reveal ? (
     <TapRevealStill scene={parsed.scene} itemId={reveal} placeLegend={placeLegend} />
   ) : (
-    <SceneStill scene={parsed.scene} at={at} placeLegend={placeLegend} />
+    <SceneStill
+      scene={parsed.scene}
+      at={at}
+      placeLegend={placeLegend}
+      illustration={parsed.scene.kind === "authored" ? <IllustrationLabel /> : undefined}
+    />
   );
 }
 

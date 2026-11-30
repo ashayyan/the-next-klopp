@@ -26,6 +26,7 @@ import { SceneStill, stillTime } from "./SceneStill.tsx";
 import { SourceChip } from "./SourceChip.tsx";
 import { SourcePopover } from "./SourcePopover.tsx";
 import { Stat, StatView, statProblem } from "./Stat.tsx";
+import { ILLUSTRATION_LABEL, IllustrationLabel } from "./Visual.tsx";
 
 const SOURCES: Record<string, SourceSummary> = {
   "src-ifab": {
@@ -359,6 +360,68 @@ describe("Visual scene still", () => {
     expect(html).toContain("<svg");
     expect(text(html)).toContain("Licence: CC-BY-4.0");
     expect(text(html)).toContain("Notation");
+  });
+});
+
+describe("Visual authored scene (08-17, D-06)", () => {
+  const raw = JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, "..", "..", "..", "content", "scenes", "kick-off-positions.json"),
+      "utf8",
+    ),
+  );
+  const parsed = parseScene(raw);
+  if (!parsed.ok) throw new Error("authored scene does not parse");
+  const scene = parsed.scene;
+
+  it("shows the Label line instead of a data credit, directly above the legend", () => {
+    const html = render(<SceneStill scene={scene} at="end" illustration={<IllustrationLabel />} />);
+    const words = text(html);
+    expect(ILLUSTRATION_LABEL).toBe("Illustration, not match data.");
+    expect(words).toContain("Illustration, not match data.");
+    expect(words).not.toContain("Licence:");
+    expect(words).not.toContain("Source:");
+    expect(html).toContain("data-illustration-label");
+    // The Label is the last thing before the legend: nothing sits between them.
+    const label = html.indexOf("data-illustration-label");
+    expect(label).toBeGreaterThan(html.indexOf("</svg>"));
+    expect(label).toBeLessThan(html.indexOf("Notation"));
+  });
+
+  it("places the Label with the legend, inside the frame's legend region", () => {
+    const html = render(
+      <SceneStill
+        scene={scene}
+        at="end"
+        illustration={<IllustrationLabel />}
+        placeLegend={(legend) => <aside data-legend-region>{legend}</aside>}
+      />,
+    );
+    expect(html).toContain('<aside data-legend-region="true"><p data-illustration-label="true"');
+  });
+
+  it("a catalog scene still shows its data credit and no Label", () => {
+    const catalog = JSON.parse(
+      readFileSync(
+        join(
+          import.meta.dirname,
+          "..",
+          "..",
+          "..",
+          "public",
+          "data",
+          "wyscout",
+          "v1-809b8aff1fda",
+          "scene-wyscout-2499754-sane-goal.json",
+        ),
+        "utf8",
+      ),
+    );
+    const open = parseScene(catalog);
+    if (!open.ok) throw new Error("catalog scene does not parse");
+    const html = render(<SceneStill scene={open.scene} at="end" />);
+    expect(text(html)).toContain("Licence: CC-BY-4.0");
+    expect(text(html)).not.toContain("Illustration, not match data.");
   });
 });
 

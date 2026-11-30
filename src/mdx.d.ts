@@ -97,6 +97,17 @@ declare module "virtual:tnk-chapters/*" {
   export default chapters;
 }
 
+// Authored Law illustrations (08-17, D-06, ADR 0024): one lazy module per scene a lesson names as
+// `authored:<id>`, and the loader map only src/scene/authored.ts imports (dynamically).
+declare module "virtual:tnk-scene/*" {
+  const scene: unknown;
+  export default scene;
+}
+declare module "virtual:tnk-authored-scenes" {
+  /** One lazy loader per authored scene an included lesson names. */
+  export const scenes: Record<string, () => Promise<{ default: unknown }>>;
+}
+
 // The Watch Gym missions (08-08, D-26): only the lazy /watch-gym routes import it (through
 // src/watch-gym/missions.ts), so the shell carries the id list and no mission text.
 declare module "virtual:tnk-watch-gym" {

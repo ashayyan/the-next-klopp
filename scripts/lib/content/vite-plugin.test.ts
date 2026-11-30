@@ -1,21 +1,33 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LessonSpec } from "../../../src/schemas/lesson.ts";
 import {
+  AUTHORED_SCENES_VIRTUAL_ID,
   announcedOnly,
+  authoredSceneRefs,
   buildChaptersModule,
   buildDatasets,
   buildMissionEntries,
   buildModuleData,
   CHAPTERS_VIRTUAL_PREFIX,
   DATA_FILES,
+  discoverAuthoredSceneIds,
   discoverChapterTracks,
   discoverLessons,
   discoverMissions,
   doiUrl,
   includedMissions,
+  isAuthoredSceneFile,
   isChaptersFile,
   isDataFile,
   isLessonFile,
@@ -31,6 +43,7 @@ import {
   missionClip,
   orderMissions,
   otherTrackActivities,
+  readAuthoredScene,
   readChaptersFile,
   readDataFiles,
   readLessonClaims,
@@ -43,6 +56,7 @@ import {
   renderModule,
   renderSpecModule,
   renderWatchGymModule,
+  SCENE_VIRTUAL_PREFIX,
   SPEC_VIRTUAL_PREFIX,
   selectMissions,
   summaryOf,
@@ -1046,5 +1060,108 @@ describe("Track chapters (08-10, D-02, ADR 0022)", () => {
     expect(at("content/tracks/t04-watch-gym/activities.json")).toBe(true);
     expect(at("content/tracks/t04-watch-gym/part-a/activities.json")).toBe(false);
     expect(at("content/tracks/t04-watch-gym/chapters.json")).toBe(false);
+  });
+});
+
+describe("Authored scenes (08-17, D-06, ADR 0024)", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  /** The plugin hooks of a root, for a build (study) or for Vitest. */
+  function hooksOf(base: string, test: boolean) {
+    const plugin = lessonsPlugin();
+    (plugin.configResolved as (config: unknown) => void)({
+      root: base,
+      command: "build",
+      mode: test ? "test" : "production",
+    });
+    const resolveId = plugin.resolveId as (id: string) => string | null;
+    const load = plugin.load as (id: string) => string | null;
+    return {
+      resolve: (id: string) => resolveId.call({}, id),
+      load: (id: string) => load.call({}, resolveId.call({}, id) ?? "") ?? "",
+    };
+  }
+
+  /** A temporary root with a scene file and one shipped lesson that names `named` (or none). */
+  function treeWith(named: string | null): string {
+    const base = root();
+    mkdirSync(join(base, "content", "scenes"), { recursive: true });
+    copyFileSync(
+      join(repo, "content", "scenes", "kick-off-positions.json"),
+      join(base, "content", "scenes", "kick-off-positions.json"),
+    );
+    const dir = ["content", "tracks", "t01-the-game", "part-a", "l-shows"];
+    lesson(base, dir, spec({ id: "l-shows", status: "shipped" }));
+    writeFileSync(
+      join(base, ...dir, "lesson.mdx"),
+      named === null ? "" : `<Step id="hook"><Visual scene="authored:${named}" /></Step>\n`,
+    );
+    return base;
+  }
+
+  it("finds every authored:<id> a text names, once each, and no other string", () => {
+    expect(
+      authoredSceneRefs(
+        '<Visual scene="authored:kick-off-positions" /> "scene": "authored:kick-off-positions" authored:a-b',
+      ),
+    ).toEqual(["kick-off-positions", "a-b"]);
+    expect(authoredSceneRefs("wyscout/v1-abc/scene.json, authored scenes, authored: x")).toEqual(
+      [],
+    );
+  });
+
+  it("the real scene file passes the Scene schema and integrity rules, kind authored", () => {
+    const scene = readAuthoredScene(repo, "kick-off-positions") as { kind: string };
+    expect(scene.kind).toBe("authored");
+    expect(discoverAuthoredSceneIds(repo)).toContain("kick-off-positions");
+  });
+
+  it("returns the scene module for a scene an included lesson names", () => {
+    const { load } = hooksOf(treeWith("kick-off-positions"), false);
+    const code = load(`${SCENE_VIRTUAL_PREFIX}kick-off-positions`);
+    expect(code.startsWith("export default ")).toBe(true);
+    expect(JSON.parse(code.slice("export default ".length).trim().replace(/;$/, "")).id).toBe(
+      "kick-off-positions",
+    );
+  });
+
+  it("throws for an unknown id and for a scene no included lesson names (no chunk, T-08-41)", () => {
+    const named = hooksOf(treeWith("kick-off-positions"), false);
+    expect(() => named.load(`${SCENE_VIRTUAL_PREFIX}no-such-scene`)).toThrow(
+      /no included authored scene "no-such-scene"/,
+    );
+    const unnamed = hooksOf(treeWith(null), false);
+    expect(() => unnamed.load(`${SCENE_VIRTUAL_PREFIX}kick-off-positions`)).toThrow(
+      /no included authored scene "kick-off-positions"/,
+    );
+  });
+
+  it("leaves a scene out of the loader map unless an included lesson names it; Vitest takes every scene", () => {
+    const loaderMap = (base: string, test: boolean) =>
+      hooksOf(base, test).load(AUTHORED_SCENES_VIRTUAL_ID);
+    expect(loaderMap(treeWith("kick-off-positions"), false)).toContain(
+      `"kick-off-positions": () => import("${SCENE_VIRTUAL_PREFIX}kick-off-positions")`,
+    );
+    expect(loaderMap(treeWith(null), false)).toBe("export const scenes = {\n\n};\n");
+    expect(loaderMap(treeWith(null), true)).toContain("kick-off-positions");
+  });
+
+  it("stops the build on a scene that breaks the Scene schema, naming the file", () => {
+    const base = treeWith("kick-off-positions");
+    writeFileSync(join(base, "content", "scenes", "kick-off-positions.json"), '{"id":"x"}');
+    expect(() => readAuthoredScene(base, "kick-off-positions")).toThrow(
+      /content\/scenes\/kick-off-positions\.json: /,
+    );
+  });
+
+  it("knows a scene file, and no other file of content/", () => {
+    const at = (rel: string) => isAuthoredSceneFile(repo, join(repo, ...rel.split("/")));
+    expect(at("content/scenes/kick-off-positions.json")).toBe(true);
+    expect(at("content/scenes/deeper/x.json")).toBe(false);
+    expect(at("content/glossary.json")).toBe(false);
+  });
+
+  it("creates no public/data/authored folder (ADR 0024)", () => {
+    expect(existsSync(join(repo, "public", "data", "authored"))).toBe(false);
   });
 });

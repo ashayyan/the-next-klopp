@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
+import { parseScene } from "../../../src/scene/validate.ts";
 import {
   type Activities,
   type Activity,
@@ -90,6 +91,21 @@ const RESOLVED_WATCH_GYM_ID = `\0${WATCH_GYM_VIRTUAL_ID}`;
  */
 export const CHAPTERS_VIRTUAL_PREFIX = "virtual:tnk-chapters/";
 const RESOLVED_CHAPTERS_PREFIX = `\0${CHAPTERS_VIRTUAL_PREFIX}`;
+/**
+ * One lazy module per authored scene (08-17, D-06, ADR 0024): `virtual:tnk-scene/<id>` default-exports
+ * the scene of content/scenes/<id>.json. A study or Vercel build gives a scene a module only when an
+ * included lesson names it as `authored:<id>`, so an unreferenced scene never gets a chunk.
+ */
+export const SCENE_VIRTUAL_PREFIX = "virtual:tnk-scene/";
+const RESOLVED_SCENE_PREFIX = `\0${SCENE_VIRTUAL_PREFIX}`;
+/**
+ * The loader map of those modules: `virtual:tnk-authored-scenes` exports one lazy loader per
+ * referenced scene. Only `src/scene/authored.ts` imports it, and only by dynamic import.
+ */
+export const AUTHORED_SCENES_VIRTUAL_ID = "virtual:tnk-authored-scenes";
+const RESOLVED_AUTHORED_SCENES_ID = `\0${AUTHORED_SCENES_VIRTUAL_ID}`;
+/** The folder of the authored scenes, root-relative; no `public/data/authored` exists (ADR 0024). */
+export const AUTHORED_SCENES_DIR = "content/scenes";
 /** The chapter list whose order puts missions in curriculum order (08-10); absent until it exists. */
 export const MISSION_CHAPTERS_FILE = "content/tracks/t01-the-game/chapters.json";
 /** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
@@ -887,6 +903,102 @@ export function isChaptersFile(root: string, file: string): boolean {
   return /^content\/tracks\/[^/]+\/chapters\.json$/.test(rel);
 }
 
+// ---- Authored scenes (08-17) ---------------------------------------------------------------------
+
+/** The ids of every `authored:<id>` named in a text (lesson.json props or lesson.mdx), in order, once each. */
+export function authoredSceneRefs(text: string): string[] {
+  const ids: string[] = [];
+  for (const m of text.matchAll(/authored:([a-z0-9]+(?:-[a-z0-9]+)*)/g)) {
+    const id = m[1];
+    if (id !== undefined && !ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
+/** The ids of the scene files under {@link AUTHORED_SCENES_DIR} (file name without `.json`), in name order. */
+export function discoverAuthoredSceneIds(root: string): string[] {
+  const base = join(root, ...AUTHORED_SCENES_DIR.split("/"));
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".json"))
+    .map((d) => d.name.slice(0, -".json".length))
+    .sort();
+}
+
+/**
+ * The authored scene ids the included lessons name, read from each lesson's own files with the same
+ * pattern the validator uses, in first-use order. A name with no scene file is left to the
+ * `authored-scenes` rule.
+ */
+export function referencedSceneIds(root: string, included: readonly DiscoveredLesson[]): string[] {
+  const ids: string[] = [];
+  for (const lesson of included) {
+    const dir = join(root, ...lesson.dir.split("/").filter(Boolean));
+    for (const name of ["lesson.json", "lesson.mdx"]) {
+      const file = join(dir, name);
+      if (!existsSync(file)) continue;
+      for (const id of authoredSceneRefs(readFileSync(file, "utf8"))) {
+        if (!ids.includes(id)) ids.push(id);
+      }
+    }
+  }
+  return ids;
+}
+
+/**
+ * The scenes a build gives a module: every scene file in tests, else only the ones an included lesson
+ * names (T-08-41: no chunk for a scene no lesson shows).
+ */
+export function includedSceneIds(
+  root: string,
+  included: readonly DiscoveredLesson[],
+  mode: SelectMode,
+): string[] {
+  const existing = discoverAuthoredSceneIds(root);
+  if (mode.test) return existing;
+  const named = new Set(referencedSceneIds(root, included));
+  return existing.filter((id) => named.has(id));
+}
+
+/**
+ * One authored scene, read and checked with the Scene schema and integrity rules. A file that is not
+ * JSON or breaks them stops the build and the dev server, naming the file (T-08-41).
+ */
+export function readAuthoredScene(root: string, id: string): unknown {
+  const rel = `${AUTHORED_SCENES_DIR}/${id}.json`;
+  const raw = readJsonFile(root, rel);
+  const parsed = parseScene(raw);
+  if (!parsed.ok) {
+    const first = parsed.issues[0];
+    throw new Error(
+      `/${rel}: ${first ? `${first.path || "/"}: ${first.message}` : "invalid scene"}`,
+    );
+  }
+  return raw;
+}
+
+/** The module behind `virtual:tnk-authored-scenes`: one lazy loader per scene id, nothing else. */
+export function renderAuthoredScenesModule(ids: readonly string[]): string {
+  const loaders = ids
+    .map(
+      (id) =>
+        `  ${JSON.stringify(id)}: () => import(${JSON.stringify(`${SCENE_VIRTUAL_PREFIX}${id}`)}),`,
+    )
+    .join("\n");
+  return `export const scenes = {\n${loaders}\n};\n`;
+}
+
+/** The module behind `virtual:tnk-scene/<id>`: the scene, one default export. */
+export function renderSceneModule(scene: unknown): string {
+  return `export default ${JSON.stringify(scene)};\n`;
+}
+
+/** True for a scene file of {@link AUTHORED_SCENES_DIR}. */
+export function isAuthoredSceneFile(root: string, file: string): boolean {
+  const rel = relative(root, file).replaceAll("\\", "/");
+  return /^content\/scenes\/[^/]+\.json$/.test(rel);
+}
+
 // ---- Watch Gym missions (08-08) ------------------------------------------------------------------
 
 export interface DiscoveredMission {
@@ -1207,16 +1319,24 @@ export function lessonsPlugin(): Plugin {
           MISSION_CHAPTERS_FILE,
         ].map((rel) => join(root, ...rel.split("/"))),
       );
+      server.watcher.add(join(root, ...AUTHORED_SCENES_DIR.split("/")));
       const refresh = (file: string) => {
         const data = isDataFile(root, file);
         const placement = isPlacementFile(root, file);
         // A chapters file edit changes the mission order and the chapters module, as a mission does.
         const mission = isMissionFile(root, file) || isChaptersFile(root, file);
-        if (!data && !placement && !mission && !isLessonFile(root, file)) return;
+        // A scene edit rebuilds the loader map and the scene modules; a lesson edit may add or drop a name.
+        const scene = isAuthoredSceneFile(root, file);
+        if (!data && !placement && !mission && !scene && !isLessonFile(root, file)) return;
         if (data) files = null;
         // A lesson edit moves "You'll meet this in", so the start module is rebuilt with it. A mission
         // edit changes the shell's id list and the mission module.
-        for (const id of [RESOLVED_ID, RESOLVED_START_ID, RESOLVED_WATCH_GYM_ID]) {
+        for (const id of [
+          RESOLVED_ID,
+          RESOLVED_START_ID,
+          RESOLVED_WATCH_GYM_ID,
+          RESOLVED_AUTHORED_SCENES_ID,
+        ]) {
           const mod = server.moduleGraph.getModuleById(id);
           if (mod) server.moduleGraph.invalidateModule(mod);
         }
@@ -1224,7 +1344,8 @@ export function lessonsPlugin(): Plugin {
           if (
             id.startsWith(RESOLVED_SPEC_PREFIX) ||
             id.startsWith(RESOLVED_META_PREFIX) ||
-            id.startsWith(RESOLVED_CHAPTERS_PREFIX)
+            id.startsWith(RESOLVED_CHAPTERS_PREFIX) ||
+            id.startsWith(RESOLVED_SCENE_PREFIX)
           ) {
             server.moduleGraph.invalidateModule(mod);
           }
@@ -1238,16 +1359,32 @@ export function lessonsPlugin(): Plugin {
     resolveId(id) {
       if (id === START_VIRTUAL_ID) return RESOLVED_START_ID;
       if (id === WATCH_GYM_VIRTUAL_ID) return RESOLVED_WATCH_GYM_ID;
+      if (id === AUTHORED_SCENES_VIRTUAL_ID) return RESOLVED_AUTHORED_SCENES_ID;
       if (
         id.startsWith(SPEC_VIRTUAL_PREFIX) ||
         id.startsWith(META_VIRTUAL_PREFIX) ||
-        id.startsWith(CHAPTERS_VIRTUAL_PREFIX)
+        id.startsWith(CHAPTERS_VIRTUAL_PREFIX) ||
+        id.startsWith(SCENE_VIRTUAL_PREFIX)
       ) {
         return `\0${id}`;
       }
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },
     load(id) {
+      if (id === RESOLVED_AUTHORED_SCENES_ID) {
+        const included = selectLessons(discoverLessons(root), mode);
+        return renderAuthoredScenesModule(includedSceneIds(root, included, mode));
+      }
+      if (id.startsWith(RESOLVED_SCENE_PREFIX)) {
+        // Only a scene an included lesson names has a module; any other id fails the build, so an
+        // unreferenced scene never gets a chunk (T-08-41).
+        const sceneId = id.slice(RESOLVED_SCENE_PREFIX.length);
+        const included = selectLessons(discoverLessons(root), mode);
+        if (!includedSceneIds(root, included, mode).includes(sceneId)) {
+          throw new Error(`tnk-lessons: no included authored scene "${sceneId}"`);
+        }
+        return renderSceneModule(readAuthoredScene(root, sceneId));
+      }
       if (id === RESOLVED_WATCH_GYM_ID) {
         // Selection at build time (T-08-17): a mission this build leaves out is not in the module.
         files ??= readDataFiles(root);

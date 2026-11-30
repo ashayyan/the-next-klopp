@@ -1,5 +1,6 @@
 // Runtime reads of versioned pipeline outputs for lessons (05-09): a data-bound `<Stat>` and a
-// `<Visual scene>` name a file as `<dataset>/<version>/<file>`, optionally `#<JSON Pointer>`.
+// `<Visual scene>` name a file as `<dataset>/<version>/<file>`, optionally `#<JSON Pointer>`. A scene
+// may also be named `authored:<id>`, a Law illustration that useDataRef loads from its own lazy module.
 // Only refs matching the lesson spec's data-ref pattern are fetched, always under `/data/`, and the
 // response must be JSON (a missing file on a SPA host answers 200 with the HTML page). Never throws:
 // every failure is a status the component can draw (threat T-05-31).
@@ -94,6 +95,11 @@ export async function loadDataRef(ref: string, fetchImpl: FetchLike): Promise<Da
 const fileCache = new Map<string, Promise<DataResult>>();
 
 function cachedLoad(ref: string): Promise<DataResult> {
+  // `authored:<id>` (08-17, ADR 0024) is a Law illustration from content/scenes, not a file under
+  // /data/. Its loader is a dynamic import, so the shell never carries the scene schema.
+  if (ref.startsWith("authored:")) {
+    return import("../scene/authored.ts").then((m) => m.loadAuthoredRef(ref));
+  }
   const parts = splitDataRef(ref);
   if (!parts) return Promise.resolve({ status: "invalid", message: `“${ref}” is not a data ref.` });
   let pending = fileCache.get(parts.file);
