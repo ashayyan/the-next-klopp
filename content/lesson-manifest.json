@@ -1022,6 +1022,253 @@
       ]
     },
     {
+      "id": "pitch-areas",
+      "title": "What are the boxes on a pitch for?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/pitch-areas",
+      "route": "/learn/pitch-areas",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-box-inside-box",
+          "screen": "hook-box-inside-box",
+          "stage": "hook",
+          "heading": "Why a box inside a box?",
+          "line": 1,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-box-sizes",
+          "screen": "see-box-sizes",
+          "stage": "see",
+          "heading": "Two boxes, two sizes",
+          "line": 11,
+          "words": 40,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-penalty-kick-rules",
+          "screen": "see-penalty-kick-rules",
+          "stage": "see",
+          "heading": "The penalty arc keeps players back",
+          "line": 25,
+          "words": 49,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-explore-areas",
+          "screen": "touch-explore-areas",
+          "stage": "touch",
+          "heading": "Tap each area and mark",
+          "line": 41,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-explorer",
+            "props": {
+              "markings": ["penalty-area", "goal-area", "penalty-mark", "penalty-arc"],
+              "start": "penalty-area",
+              "prompt": "Tap an area or a mark on the pitch, or step through them, and read its size."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-goal-kick-area",
+          "screen": "predict-goal-kick-area",
+          "stage": "predict",
+          "heading": "Which area clears at a goal kick?",
+          "line": 49,
+          "words": 31,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "At a goal kick, which area must opponents be outside until the ball is in play?",
+              "options": [
+                {
+                  "id": "goal-area",
+                  "label": "The goal area"
+                },
+                {
+                  "id": "penalty-area",
+                  "label": "The penalty area"
+                },
+                {
+                  "id": "centre-circle",
+                  "label": "The centre circle"
+                }
+              ],
+              "answer": "penalty-area",
+              "revealText": "Law 16 asks opponents to be outside the penalty area until the goal kick is in play. That box reaches 16.5 m into the field."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-goal-kick-area",
+          "screen": "reveal-goal-kick-area",
+          "stage": "reveal",
+          "heading": "The big box clears",
+          "line": 57,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-goal-kick-area"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-shot-from-the-box",
+          "screen": "do-shot-from-the-box",
+          "stage": "do",
+          "heading": "A real goal from inside the box",
+          "line": 65,
+          "words": 42,
+          "visualWords": 0,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "window": [15.9, 18.97],
+              "phases": [
+                {
+                  "fromEvent": 8,
+                  "name": "Into the box",
+                  "nickname": "Into box",
+                  "text": "The ball is played to the spot Sané shoots from, inside the penalty area."
+                },
+                {
+                  "fromEvent": 9,
+                  "name": "Shot",
+                  "nickname": "Shot",
+                  "text": "Sané shoots from inside the penalty area and scores."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-goal-area-depth",
+          "screen": "lock-in-goal-area-depth",
+          "stage": "lock-in",
+          "heading": "The goal area",
+          "line": 75,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-area-depth"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-penalty-area-depth",
+          "screen": "lock-in-penalty-area-depth",
+          "stage": "lock-in",
+          "heading": "The penalty area",
+          "line": 83,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-area-depth"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-penalty-arc",
+          "screen": "lock-in-penalty-arc",
+          "stage": "lock-in",
+          "heading": "The penalty arc",
+          "line": 91,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-arc-radius"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-goal-kick",
+          "screen": "lock-in-goal-kick",
+          "stage": "lock-in",
+          "heading": "The goal kick",
+          "line": 99,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-kick-opponents"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-restarts",
+          "screen": "connect-restarts",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 107,
+          "words": 14,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-goal-area-depth",
+          "type": "choice",
+          "answer": "five-five",
+          "answerLabel": "5.5 m"
+        },
+        {
+          "id": "q-penalty-area-depth",
+          "type": "choice",
+          "answer": "sixteen-five",
+          "answerLabel": "16.5 m"
+        },
+        {
+          "id": "q-penalty-arc-radius",
+          "type": "choice",
+          "answer": "nine-fifteen",
+          "answerLabel": "9.15 m"
+        },
+        {
+          "id": "q-goal-kick-opponents",
+          "type": "choice",
+          "answer": "outside-penalty-area",
+          "answerLabel": "Outside the penalty area"
+        }
+      ]
+    },
+    {
       "id": "pitch-dimensions",
       "title": "How big is a pitch?",
       "status": "shipped",

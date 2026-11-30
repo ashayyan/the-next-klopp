@@ -1,0 +1,249 @@
+{
+  "id": "pitch-areas",
+  "version": 1,
+  "title": "What are the boxes on a pitch for?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["pitch-areas"],
+  "prerequisites": ["pitch-markings"],
+  "durationMin": 8,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08-12",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-box-inside-box",
+      "stage": "hook",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-box-sizes",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-penalty-kick-rules",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "touch-explore-areas",
+      "stage": "touch",
+      "interaction": {
+        "id": "pitch-explorer",
+        "props": {
+          "markings": ["penalty-area", "goal-area", "penalty-mark", "penalty-arc"],
+          "start": "penalty-area",
+          "prompt": "Tap an area or a mark on the pitch, or step through them, and read its size."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-goal-kick-area",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "At a goal kick, which area must opponents be outside until the ball is in play?",
+          "options": [
+            {
+              "id": "goal-area",
+              "label": "The goal area"
+            },
+            {
+              "id": "penalty-area",
+              "label": "The penalty area"
+            },
+            {
+              "id": "centre-circle",
+              "label": "The centre circle"
+            }
+          ],
+          "answer": "penalty-area",
+          "revealText": "Law 16 asks opponents to be outside the penalty area until the goal kick is in play. That box reaches 16.5 m into the field."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-goal-kick-area",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-goal-kick-area"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-shot-from-the-box",
+      "stage": "do",
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+          "window": [15.9, 18.97],
+          "phases": [
+            {
+              "fromEvent": 8,
+              "name": "Into the box",
+              "nickname": "Into box",
+              "text": "The ball is played to the spot Sané shoots from, inside the penalty area."
+            },
+            {
+              "fromEvent": 9,
+              "name": "Shot",
+              "nickname": "Shot",
+              "text": "Sané shoots from inside the penalty area and scores."
+            }
+          ]
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "lock-in-goal-area-depth",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-goal-area-depth"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-penalty-area-depth",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-penalty-area-depth"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-penalty-arc",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-penalty-arc-radius"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-goal-kick",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-goal-kick-opponents"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-restarts",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-goal-area-depth",
+      "type": "choice",
+      "question": "How far into the field does the goal area reach?",
+      "options": [
+        {
+          "id": "five-five",
+          "label": "5.5 m"
+        },
+        {
+          "id": "eleven",
+          "label": "11 m"
+        },
+        {
+          "id": "sixteen-five",
+          "label": "16.5 m"
+        }
+      ],
+      "answer": "five-five",
+      "explanation": "Law 1 draws the goal area 5.5 m out from the inside of each goalpost, extending 5.5 m into the field. The 16.5 m figure is the penalty area."
+    },
+    {
+      "id": "q-penalty-area-depth",
+      "type": "choice",
+      "question": "How far into the field does the penalty area reach?",
+      "options": [
+        {
+          "id": "five-five",
+          "label": "5.5 m"
+        },
+        {
+          "id": "nine-fifteen",
+          "label": "9.15 m"
+        },
+        {
+          "id": "sixteen-five",
+          "label": "16.5 m"
+        }
+      ],
+      "answer": "sixteen-five",
+      "explanation": "Law 1 draws the penalty area 16.5 m out from the inside of each goalpost, and it extends 16.5 m into the field."
+    },
+    {
+      "id": "q-penalty-arc-radius",
+      "type": "choice",
+      "question": "What is the radius of the penalty arc?",
+      "options": [
+        {
+          "id": "nine-fifteen",
+          "label": "9.15 m"
+        },
+        {
+          "id": "eleven",
+          "label": "11 m"
+        },
+        {
+          "id": "sixteen-five",
+          "label": "16.5 m"
+        }
+      ],
+      "answer": "nine-fifteen",
+      "explanation": "Law 1 gives the arc around each penalty mark a radius of 9.15 m, outside the penalty area. The 11 m figure is the mark's distance from the goalposts."
+    },
+    {
+      "id": "q-goal-kick-opponents",
+      "type": "choice",
+      "question": "At a goal kick, where must opponents be until the ball is in play?",
+      "options": [
+        {
+          "id": "outside-penalty-area",
+          "label": "Outside the penalty area"
+        },
+        {
+          "id": "outside-goal-area",
+          "label": "Outside the goal area"
+        },
+        {
+          "id": "outside-centre-circle",
+          "label": "Outside the centre circle"
+        }
+      ],
+      "answer": "outside-penalty-area",
+      "explanation": "Law 16 asks opponents to be outside the penalty area until the goal kick is in play."
+    }
+  ],
+  "sources": ["src-ifab-laws-2026-27", "src-nature-pappalardo-wyscout-events"],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}
