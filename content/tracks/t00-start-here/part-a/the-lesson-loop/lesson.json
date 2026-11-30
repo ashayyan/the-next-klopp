@@ -238,6 +238,10 @@
       "review": false
     }
   ],
-  "sources": [],
+  "sources": [
+    "src-dunlosky-learning-techniques-2013",
+    "src-cepeda-distributed-practice-2006",
+    "src-richland-pretesting-2009"
+  ],
   "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
 }

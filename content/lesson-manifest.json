@@ -1251,7 +1251,7 @@
           "stage": "see",
           "heading": "Each stage has one job",
           "line": 9,
-          "words": 35,
+          "words": 60,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -1261,7 +1261,7 @@
           "screen": "touch-step-around",
           "stage": "touch",
           "heading": "Step around the loop",
-          "line": 17,
+          "line": 19,
           "words": 23,
           "visualWords": 0,
           "interaction": {
@@ -1320,7 +1320,7 @@
           "screen": "predict-after-guess",
           "stage": "predict",
           "heading": "Which stage comes after you guess?",
-          "line": 25,
+          "line": 27,
           "words": 16,
           "visualWords": 0,
           "interaction": {
@@ -1353,8 +1353,8 @@
           "screen": "reveal-after-guess",
           "stage": "reveal",
           "heading": "The answer comes right after the guess",
-          "line": 33,
-          "words": 24,
+          "line": 35,
+          "words": 43,
           "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
@@ -1370,7 +1370,7 @@
           "screen": "do-order-stages",
           "stage": "do",
           "heading": "Put the eight stages in order",
-          "line": 41,
+          "line": 45,
           "words": 13,
           "visualWords": 0,
           "interaction": {
@@ -1430,7 +1430,7 @@
           "screen": "lock-in-why-guess",
           "stage": "lock-in",
           "heading": "Why guess before the answer?",
-          "line": 49,
+          "line": 53,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -1446,7 +1446,7 @@
           "screen": "lock-in-why-spacing",
           "stage": "lock-in",
           "heading": "Why do questions come back?",
-          "line": 57,
+          "line": 61,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -1462,7 +1462,7 @@
           "screen": "connect-first-lesson",
           "stage": "connect",
           "heading": "Next: the first lesson",
-          "line": 65,
+          "line": 69,
           "words": 9,
           "visualWords": 0,
           "interaction": null,
