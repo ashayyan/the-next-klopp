@@ -99,7 +99,7 @@ test.describe("pitch-size start and steppers", () => {
 });
 
 test.describe("pitch-size zones and legend", () => {
-  test("pitch-size: the two zones carry their chips and the legend names the handle and the zone", async ({
+  test("pitch-size: the two zones carry their chips and the legend names the handle and each zone", async ({
     page,
   }) => {
     const root = await open(page);
@@ -112,7 +112,20 @@ test.describe("pitch-size zones and legend", () => {
     await expect(legend.locator('[data-legend-entry="corner-handle"]')).toContainText(
       "Pitch corner (drag it)",
     );
-    await expect(legend.locator('[data-legend-entry="zone"]')).toContainText("Zone");
+    // One legend entry per zone, each with its own edge dash (ADR 0021); no generic Zone entry.
+    await expect(legend.locator('[data-legend-entry="zone-law1"]')).toContainText("Law 1 zone");
+    await expect(legend.locator('[data-legend-entry="zone-international"]')).toContainText(
+      "International zone",
+    );
+    await expect(legend.locator('[data-legend-entry="zone"]')).toHaveCount(0);
+    await expect(root.locator('[data-zone="law1"] polygon')).toHaveAttribute(
+      "stroke-dasharray",
+      "4 3",
+    );
+    await expect(root.locator('[data-zone="international"] polygon')).toHaveAttribute(
+      "stroke-dasharray",
+      "8 3 2 3",
+    );
     // No answer or highlight glyph on a pitch-size screen (ADR 0016).
     await expect(page.locator('[data-glyph="answer-yours"], [data-glyph="highlight"]')).toHaveCount(
       0,
