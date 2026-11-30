@@ -65,6 +65,9 @@ Each row names the plan and task that proves it (07-NN Tn) and the file or comma
 | T0-04 | `role-cards.json` schema, roles once each, group per role | unit | `npx vitest run scripts/lib/content/rules.test.ts` | 07-06 T1, T2 | ✅ green |
 | T0-04 | Org chart focusable, list parity, `?role=` deep link | e2e | `npm run e2e -- -g "role map"` | 07-12 T1, T2, T3 | ✅ green |
 | T0-05 | `loop-steps` model and oracle | unit + e2e | `npx vitest run src/interactions/loop-steps` | 07-17 T1, T2, T3; 07-19 T2; 07-20 T1 | ✅ green |
+| T0-02 | Placement ships; PFSA list is its own unit with its own status, frozen ids and leak gate (ADR 0020) | unit | `npx vitest run scripts/lib/content/rules/pfsa.test.ts scripts/lib/content/start.test.ts scripts/lib/content/start-load.test.ts scripts/check-frozen.test.ts scripts/content/freeze.test.ts scripts/check-bundle.test.ts` | 401d0bb, 173b2df, f97f934, 72d186e; audit 2026-11-30 (`start-load.test.ts`) | ✅ green |
+| T0-02 | Record trust: `read` field, `not-read`, `automated_access: no` needs a manual check, lifted-quote guard (ADR 0017) | unit | `npx vitest run scripts/content/verify-content.test.ts scripts/lib/content/rules/placement.test.ts scripts/lib/content/rules/shippable.test.ts` | 2406e30, 2c66ee3, 239bacc, 72d186e | ✅ green |
+| T0-02 | Unshipping keeps frozen ids (ADR 0018); unsuitable sources refused (ADR 0019); source link only for http(s) | unit | `npx vitest run scripts/check-frozen.test.ts scripts/lib/content/rules/suitable.test.ts src/content/mdx/SourcePopover.test.tsx` | 227b188, ea99a25, ec6d44e | ✅ green |
 | All | Bundle budgets, no fixture leak, lazy routes | gate | `npm run build:vercel`; `npm run guard:bundle` | 07-13 T1, 07-20 T1, 07-21 T1 | ✅ green |
 | All | Palette rows and tokens | gate | `npm run palette`; `npm run tokens:check` | 07-04 T3, 07-08 T3, 07-21 T1 | ✅ green |
 | All | Every new screen state: axe WCAG 2.2 AA and at most one `[data-primary]`, 375/768/1440, both themes | e2e | `npm run e2e -- tests/walker/accessibility.spec.ts` | 07-21 T3 | ✅ green |
@@ -106,3 +109,17 @@ Each row names the plan and task that proves it (07-NN Tn) and the file or comma
 - [x] The Nyquist flag is set in the frontmatter
 
 **Approval:** approved 2026-11-30 (07-21 phase gate green on the phase branch)
+
+---
+
+## Validation Audit 2026-11-30
+
+Re-audit after the review fixes, the PFSA split (401d0bb) and placement shipping (72d186e). Every requirement row maps to a test that runs green: `npx vitest run`, `npm run validate`, `npm run typecheck`, `npm run lint`.
+Gap found: the `virtual:tnk-start` load hook was untested end to end, so a wiring slip that tied the PFSA list to placement's status (not its own) would pass the `buildStartData` tests. Filled by `scripts/lib/content/start-load.test.ts` (3 tests, real repo content, expectations derived from each file's own status).
+Caveat, not a gap: `scripts/content/selection.test.ts` runs a nested `vite build` and failed once in a full parallel run; it passes alone. T0-02 stays Pending in REQUIREMENTS.md until the learner's PFSA browser check and a fresh Opus record; the automated map is complete either way.
+
+| Metric | Count |
+|---|---|
+| Gaps found | 1 |
+| Resolved | 1 |
+| Escalated | 0 |
