@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "track": "t01-the-game",
+  "chapterCount": 6,
+  "chapters": [
+    {
+      "id": "fx-wrap-chapter",
+      "title": "Fixture wrap-up chapter",
+      "concepts": ["pitch-dimensions", "pitch-areas"],
+      "lessons": ["fx-pitch-tools", "fx-pitch-answers"],
+      "end": {
+        "missionId": "fx-wg-tap",
+        "task": {
+          "prompt": "In two sentences, say where Sané is when he takes the shot and how you can tell."
+        },
+        "scout": {
+          "prompt": "A winger gets the ball near the penalty area. Which pitch lines help a scout say exactly where he is?",
+          "modelAnswer": [
+            {
+              "text": "The penalty area reaches 16.5 m into the pitch from the goal line, so a scout can say a shot came from inside the box.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "The goal area reaches 5.5 m into the pitch from the goal line, right in front of goal.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "A scout names the third of the pitch a player is in, defensive, middle or attacking, rather than only following the ball.",
+              "sources": ["src-mastermindsite-how-i-watch"]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -40,12 +40,14 @@ import {
   type MissionCatalogLike,
   type ModuleData,
   matchFacts,
+  mergeFixtureChapters,
   missionClip,
   orderMissions,
   otherTrackActivities,
   readAuthoredScene,
   readChaptersFile,
   readDataFiles,
+  readFixtureChaptersFile,
   readLessonClaims,
   readLessonMeta,
   readLessonStepHeadings,
@@ -1051,6 +1053,162 @@ describe("Track chapters (08-10, D-02, ADR 0022)", () => {
     expect(at("content/tracks/t01-the-game/chapters.json")).toBe(true);
     expect(at("content/tracks/t01-the-game/part-a/x/lesson.json")).toBe(false);
     expect(at("content/tracks/t01-the-game/activities.json")).toBe(false);
+  });
+
+  describe("wrap-ups in the module (08-22, D-21, T-08-22, T-08-54)", () => {
+    const END = {
+      missionId: "wg-mission",
+      task: { prompt: "Say it in two sentences." },
+      scout: {
+        prompt: "What would a scout look for?",
+        modelAnswer: [
+          { text: "Point one.", sources: ["src-a"] },
+          { text: "Point two.", sources: ["src-b", "src-a"] },
+        ],
+      },
+    };
+    const withEnd = (id: string, lessons: string[]) => ({ ...chapter(id, lessons), end: END });
+    /** The file as the plugin reads it, parsed by the real schema. */
+    const fileOf = (chapters: unknown[]) =>
+      readChaptersFile(treeWith(chapterFile(chapters)), "t01-the-game");
+    const wrapOf = (missions: string[], calls: string[][] = []) => ({
+      missionIds: new Set(missions),
+      sourcesOf: (ids: readonly string[]) => {
+        calls.push([...ids]);
+        return Object.fromEntries(ids.map((id) => [id, { id, title: `Title ${id}` } as never]));
+      },
+    });
+
+    it("carries the end block and its sources when every lesson and the mission are in the build", () => {
+      const calls: string[][] = [];
+      const built = buildChaptersModule(
+        fileOf([withEnd("one", ["a", "b"])]),
+        new Set(["a", "b"]),
+        wrapOf(["wg-mission"], calls),
+      );
+      expect(built.chapters[0]?.end).toEqual(END);
+      expect(Object.keys(built.sources).sort()).toEqual(["src-a", "src-b"]);
+      expect(calls).toEqual([["src-a", "src-b"]]);
+    });
+
+    it("leaves the end block out while a lesson of the chapter is not in the build", () => {
+      const calls: string[][] = [];
+      const built = buildChaptersModule(
+        fileOf([withEnd("one", ["a", "draft-b"])]),
+        new Set(["a"]),
+        wrapOf(["wg-mission"], calls),
+      );
+      expect(built.chapters[0]?.lessons).toEqual(["a"]);
+      expect(built.chapters[0]?.end).toBeUndefined();
+      expect(built.sources).toEqual({});
+      expect(calls).toEqual([]);
+      const code = renderChaptersModule(built);
+      expect(code).not.toContain("Point one.");
+      expect(code).not.toContain("wg-mission");
+    });
+
+    it("leaves the end block out while its mission is not in the build, or when no wrap options are given", () => {
+      const file = fileOf([withEnd("one", ["a"])]);
+      expect(
+        buildChaptersModule(file, new Set(["a"]), wrapOf(["another-mission"])).chapters[0]?.end,
+      ).toBeUndefined();
+      const plain = buildChaptersModule(file, new Set(["a"]));
+      expect(plain.chapters[0]?.end).toBeUndefined();
+      expect(plain.sources).toEqual({});
+    });
+
+    it("reads no registry for a build with no wrap-up (a tree without data files still loads)", () => {
+      const base = treeWith(chapterFile([chapter("the-pitch", ["shipped-one"])]), [
+        { id: "shipped-one", status: "shipped" },
+      ]);
+      const code = loadModule(base, `${CHAPTERS_VIRTUAL_PREFIX}t01-the-game`);
+      expect(code).toContain('"sources":{}');
+    });
+
+    it("adds the fixture chapters after the last real one, numbered on from it, and never over a real one", () => {
+      const real = buildChaptersModule(
+        fileOf([chapter("one", ["a"]), chapter("two", ["draft-b"])]),
+        new Set(["a"]),
+      );
+      expect(real.chapters.map((c) => c.number)).toEqual([1, 2]);
+      const merged = mergeFixtureChapters(
+        real,
+        fileOf([withEnd("fx-chapter", ["fx-a"])]),
+        new Set(["fx-a"]),
+        wrapOf(["wg-mission"]),
+      );
+      expect(merged.chapters.map((c) => [c.id, c.number])).toEqual([
+        ["one", 1],
+        ["two", 2],
+        ["fx-chapter", 3],
+      ]);
+      expect(merged.chapters[2]?.end).toEqual(END);
+      expect(Object.keys(merged.sources).sort()).toEqual(["src-a", "src-b"]);
+    });
+
+    it("reads no fixture chapters file from a tree that has none", () => {
+      const base = treeWith(chapterFile([chapter("a", ["a"])]));
+      expect(readFixtureChaptersFile(base, "t01-the-game")).toBeNull();
+    });
+
+    describe("the real fixture chapter", () => {
+      const repo = join(import.meta.dirname, "..", "..", "..");
+      const modulePath = `${CHAPTERS_VIRTUAL_PREFIX}t01-the-game`;
+
+      /** The real chapters module of this repo for a build with or without fixtures. */
+      function realModule(includeFixtures: boolean): string {
+        const before = process.env.VITE_INCLUDE_FIXTURES;
+        if (includeFixtures) process.env.VITE_INCLUDE_FIXTURES = "1";
+        else delete process.env.VITE_INCLUDE_FIXTURES;
+        try {
+          return loadModule(repo, modulePath);
+        } finally {
+          if (before === undefined) delete process.env.VITE_INCLUDE_FIXTURES;
+          else process.env.VITE_INCLUDE_FIXTURES = before;
+        }
+      }
+
+      it("parses, lists two fixture lessons and ends on a fixture mission whose sources are in the registry", () => {
+        const file = readFixtureChaptersFile(repo, "t01-the-game");
+        expect(file).not.toBeNull();
+        const fx = file?.chapters[0];
+        expect(fx?.id).toBe("fx-wrap-chapter");
+        const lessons = new Set(
+          discoverLessons(repo)
+            .filter((l) => l.fixture)
+            .map((l) => l.spec.id),
+        );
+        for (const id of fx?.lessons ?? []) expect(lessons.has(id)).toBe(true);
+        const missions = discoverMissions(repo).filter((m) => m.fixture);
+        expect(missions.map((m) => m.mission.id)).toContain(fx?.end?.missionId);
+        const registry = readDataFiles(repo).registry.map((e) => e.id);
+        for (const point of fx?.end?.scout.modelAnswer ?? []) {
+          for (const source of point.sources) expect(registry).toContain(source);
+        }
+        expect(fx?.end?.task.prompt.split(/\s+/).length ?? 0).toBeLessThanOrEqual(25);
+        expect(fx?.end?.scout.prompt.split(/\s+/).length ?? 0).toBeLessThanOrEqual(30);
+      });
+
+      it("is in the fixtures build with its wrap-up and its sources", () => {
+        const code = realModule(true);
+        expect(code).toContain("fx-wrap-chapter");
+        expect(code).toContain("fx-wg-tap");
+        expect(code).toContain("src-ifab-laws-2026-27");
+      });
+
+      it("never reaches a study or Vercel build (T-08-54)", () => {
+        const code = realModule(false);
+        expect(code).not.toContain("fx-");
+        expect(code).not.toContain("Fixture wrap-up chapter");
+      });
+    });
+
+    it("knows the fixture chapters file as a chapters file", () => {
+      const repo = join(import.meta.dirname, "..", "..", "..");
+      const at = (rel: string) => isChaptersFile(repo, join(repo, ...rel.split("/")));
+      expect(at("content/_fixtures/chapters/t01-the-game.json")).toBe(true);
+      expect(at("content/_fixtures/chapters/notes.txt")).toBe(false);
+    });
   });
 
   it("knows an activities file of any track as a data file, and none deeper in a track", () => {

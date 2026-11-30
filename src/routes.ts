@@ -11,7 +11,7 @@ export interface BuildRoutesOptions {
 // `/dev/directions` and `/dev/directions/:id/:screen`, `/dev/gallery` and `/dev/gallery/:primitiveId`
 // (dev only) and the catch-all not-found route. `/tracks`, `/tracks/:trackId`,
 // `/tracks/:trackId/:chapterId` and `/whats-new` are the browse pages (05-17); `/progress` (06-03) holds
-// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session; `/start/placement/:partId` (07-05) is one placement part of Start here; `/roles` (07-12) is the Role Map; `/goals` (07-14) is the learner's goals page; `/watch-gym` (08-13) is the Watch Gym list and `/watch-gym/own-clip` (08-18) is the learner's own-clip practice page, declared before `/watch-gym/:missionId` (08-08), one Watch Gym clip.
+// the learner's data and backup; `/review` (06-12) is today's capped review queue; `/session` (06-16) is the one-tap short session; `/start/placement/:partId` (07-05) is one placement part of Start here; `/roles` (07-12) is the Role Map; `/goals` (07-14) is the learner's goals page; `/watch-gym` (08-13) is the Watch Gym list and `/watch-gym/own-clip` (08-18) is the learner's own-clip practice page, declared before `/watch-gym/:missionId` (08-08), one Watch Gym clip; `/tracks/:trackId/:partId/chapters/:chapterEndId/wrap` (08-22) is a chapter's wrap-up.
 // Every route gets the same `ErrorBoundary` (05-UI-SPEC "Not-found and app error"), so a thrown
 // error or a failed lazy chunk never leaves the learner on a blank page.
 export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
@@ -58,6 +58,15 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
       path: "/tracks/:trackId/:chapterId",
       lazy: async () => {
         const mod = await import("./routes/tracks/ChapterPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
+    },
+    {
+      path: "/tracks/:trackId/:partId/chapters/:chapterEndId/wrap",
+      // The chapter wrap-up (08-22, D-21). The loader reads the chapters chunk, the finished wrap-ups, the
+      // saved notes and the mission chunk, so the saved text is there with the first render.
+      lazy: async () => {
+        const mod = await import("./routes/tracks/WrapPage.tsx");
         return { loader: mod.loader, Component: mod.default };
       },
     },

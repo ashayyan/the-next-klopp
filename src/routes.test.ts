@@ -10,6 +10,7 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/tracks/:trackId/:partId/chapters/:chapterEndId/wrap",
       "/progress",
       "/review",
       "/session",
@@ -41,6 +42,7 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/tracks/:trackId/:partId/chapters/:chapterEndId/wrap",
       "/progress",
       "/review",
       "/session",
@@ -99,6 +101,16 @@ describe("buildRoutes", () => {
     const mod = await lazy();
     expect(mod.Component).toBeTypeOf("function");
     expect(mod.loader).toBeUndefined();
+  });
+
+  it("gives the chapter wrap-up route a lazy page and a loader (08-22)", async () => {
+    const route = buildRoutes({ includeDev: false }).find(
+      (r) => r.path === "/tracks/:trackId/:partId/chapters/:chapterEndId/wrap",
+    );
+    const lazy = route?.lazy as () => Promise<{ Component?: unknown; loader?: unknown }>;
+    const mod = await lazy();
+    expect(mod.Component).toBeTypeOf("function");
+    expect(mod.loader).toBeTypeOf("function");
   });
 
   it("gives the home route a loader that reads the progress snapshot", async () => {

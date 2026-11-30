@@ -15,7 +15,7 @@ import {
   type Activity,
   activitiesSchema,
 } from "../../../src/schemas/activities.ts";
-import { type Chapters, chaptersSchema } from "../../../src/schemas/chapters.ts";
+import { type ChapterEnd, type Chapters, chaptersSchema } from "../../../src/schemas/chapters.ts";
 import {
   type Glossary,
   type GlossaryVisual,
@@ -831,6 +831,11 @@ export interface ChapterEntry {
   concepts: string[];
   /** The included lessons of the chapter, in file order; empty for the "Coming next" chapter. */
   lessons: string[];
+  /**
+   * The wrap-up (D-21, D-22), present only when every lesson of the chapter and its mission are in
+   * this build (08-22, T-08-22); a chapter still being built carries none, so no wrap-up text leaks.
+   */
+  end?: ChapterEnd;
 }
 
 /** What one chapters module holds: only chapters with an included lesson, plus the first empty one. */
@@ -839,6 +844,16 @@ export interface ChaptersModule {
   /** How many chapters the track will have ("Chapter {n} of 6"). */
   chapterCount: number;
   chapters: ChapterEntry[];
+  /** The registry entries the included wrap-ups cite, keyed by the id as cited (08-22). */
+  sources: Record<string, SourceSummary>;
+}
+
+/** What the module needs to decide which wrap-ups a build carries (08-22). */
+export interface ChapterWrapOptions {
+  /** The Watch Gym missions this build includes. */
+  missionIds: ReadonlySet<string>;
+  /** The registry entries for the cited ids; read lazily, so a build with no wrap-up reads no registry. */
+  sourcesOf: (ids: readonly string[]) => Record<string, SourceSummary>;
 }
 
 /** The file of a track's chapters, root-relative. */
@@ -876,20 +891,72 @@ export function readChaptersFile(root: string, trackId: string): Chapters {
 export function buildChaptersModule(
   file: Pick<Chapters, "track" | "chapterCount" | "chapters">,
   included: ReadonlySet<string>,
+  wrap?: ChapterWrapOptions,
 ): ChaptersModule {
   const chapters: ChapterEntry[] = [];
+  const cited: string[] = [];
   let comingNext = false;
   file.chapters.forEach((chapter, index) => {
     const lessons = chapter.lessons.filter((id) => included.has(id));
     const entry = { id: chapter.id, number: index + 1, title: chapter.title };
     if (lessons.length > 0) {
-      chapters.push({ ...entry, concepts: [...chapter.concepts], lessons });
+      const built: ChapterEntry = { ...entry, concepts: [...chapter.concepts], lessons };
+      // The wrap-up ships with its chapter: every lesson of the chapter and the mission are in (T-08-22).
+      if (
+        wrap !== undefined &&
+        chapter.end !== undefined &&
+        lessons.length === chapter.lessons.length &&
+        wrap.missionIds.has(chapter.end.missionId)
+      ) {
+        built.end = structuredClone(chapter.end);
+        for (const point of chapter.end.scout.modelAnswer) cited.push(...point.sources);
+      }
+      chapters.push(built);
     } else if (!comingNext) {
       comingNext = true;
       chapters.push({ ...entry, concepts: [], lessons: [] });
     }
   });
-  return { track: file.track, chapterCount: file.chapterCount, chapters };
+  const sources = wrap !== undefined && cited.length > 0 ? wrap.sourcesOf([...new Set(cited)]) : {};
+  return { track: file.track, chapterCount: file.chapterCount, chapters, sources };
+}
+
+/** Where the walker's fixture chapter files live: `<track>.json`, same shape as a track's chapters file (08-22). */
+export const FIXTURE_CHAPTERS_DIR = "content/_fixtures/chapters";
+
+/**
+ * The fixture chapters file of a track, or null when it has none. Only the fixtures build reads it,
+ * so the walker can test the wrap-up before a real chapter ships (T-08-54). A file that breaks the
+ * schema stops the build, naming the file.
+ */
+export function readFixtureChaptersFile(root: string, trackId: string): Chapters | null {
+  const rel = `${FIXTURE_CHAPTERS_DIR}/${trackId}.json`;
+  if (!existsSync(join(root, ...rel.split("/")))) return null;
+  const parsed = chaptersSchema.safeParse(readJsonFile(root, rel));
+  if (!parsed.success) throw new Error(`/${rel}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
+/**
+ * The fixtures build's chapters module: the real module plus the fixture chapters after the last one
+ * (numbered on from it), listing fixture lessons. A fixture chapter never replaces a real one.
+ */
+export function mergeFixtureChapters(
+  real: ChaptersModule,
+  fixture: Pick<Chapters, "track" | "chapterCount" | "chapters">,
+  fixtureLessons: ReadonlySet<string>,
+  wrap?: ChapterWrapOptions,
+): ChaptersModule {
+  const extra = buildChaptersModule(fixture, fixtureLessons, wrap);
+  let next = real.chapters.reduce((top, c) => Math.max(top, c.number), 0);
+  const added = extra.chapters
+    .filter((c) => c.lessons.length > 0)
+    .map((c) => ({ ...c, number: ++next }));
+  return {
+    ...real,
+    chapters: [...real.chapters, ...added],
+    sources: { ...extra.sources, ...real.sources },
+  };
 }
 
 /** The module behind `virtual:tnk-chapters/<track>`: one default export, no named exports. */
@@ -900,7 +967,10 @@ export function renderChaptersModule(module: ChaptersModule): string {
 /** True for the chapters file of any track. */
 export function isChaptersFile(root: string, file: string): boolean {
   const rel = relative(root, file).replaceAll("\\", "/");
-  return /^content\/tracks\/[^/]+\/chapters\.json$/.test(rel);
+  return (
+    /^content\/tracks\/[^/]+\/chapters\.json$/.test(rel) ||
+    /^content\/_fixtures\/chapters\/[^/]+\.json$/.test(rel)
+  );
 }
 
 // ---- Authored scenes (08-17) ---------------------------------------------------------------------
@@ -1404,13 +1474,32 @@ export function lessonsPlugin(): Plugin {
         if (!discoverChapterTracks(root).includes(trackId)) {
           throw new Error(`tnk-lessons: no chapters file for track "${trackId}"`);
         }
-        const included = selectLessons(discoverLessons(root), mode).filter((l) => !l.fixture);
-        return renderChaptersModule(
-          buildChaptersModule(
-            readChaptersFile(root, trackId),
-            new Set(included.map((l) => l.spec.id)),
-          ),
+        const picked = selectLessons(discoverLessons(root), mode);
+        const included = picked.filter((l) => !l.fixture);
+        const wrap: ChapterWrapOptions = {
+          missionIds: new Set(includedMissions(root, mode).map((m) => m.mission.id)),
+          sourcesOf: (ids) => {
+            files ??= readDataFiles(root);
+            return buildSourcesSlice(files.registry, files.aliases, ids);
+          },
+        };
+        const real = buildChaptersModule(
+          readChaptersFile(root, trackId),
+          new Set(included.map((l) => l.spec.id)),
+          wrap,
         );
+        // Only the fixtures build reads the fixture chapter (T-08-54): the study and Vercel builds never do.
+        const fixtureFile = mode.includeFixtures ? readFixtureChaptersFile(root, trackId) : null;
+        const merged =
+          fixtureFile === null
+            ? real
+            : mergeFixtureChapters(
+                real,
+                fixtureFile,
+                new Set(picked.filter((l) => l.fixture).map((l) => l.spec.id)),
+                wrap,
+              );
+        return renderChaptersModule(merged);
       }
       if (id.startsWith(RESOLVED_SPEC_PREFIX)) {
         // Only an included lesson has a spec module; any other id fails the build (no chunk, no leak).
