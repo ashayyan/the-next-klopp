@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 12
+current_plan: 13
 status: executing
-stopped_at: Completed 08-10-PLAN.md
-last_updated: "2026-11-30T12:57:19.058Z"
+stopped_at: Completed 08-11-PLAN.md
+last_updated: "2026-11-30T13:23:21.026Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 4f118af100bd363b816c68c01908c6ee61286c18
+state_head: c971905b48037fc38280b64c23f95139b67fda86
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 127
+  completed_plans: 128
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 12
+Current Plan: 13
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -181,6 +181,7 @@ Progress: [███████░░░] 70%
 | Phase 08 P09 | 40min | 3 tasks | 22 files |
 | Phase 08 P32 | 10 min | 2 tasks | 7 files |
 | Phase 8 P10 | 60min | 3 tasks | 16 files |
+| Phase 08 P11 | 40min | 3 tasks | 23 files |
 
 ## Accumulated Context
 
@@ -400,6 +401,10 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-09: pitch-explorer reads LAW1 only (goalHeight 2.44 added from law1-goal-size); taps hit-tested in the pure model; Text version is a separate radio-list fallback
 - [Phase 08]: 08-32: Levels 2-5 fixtures are flat files outside level-1/, reuse only published Sane-scene facts; nextClip ties keep curriculum order
 - [Phase 8]: 08-10: chapters module numbers each chapter from the file and keeps only the first empty chapter by title; ADR 0022 separates study chapter from the spec Part field
+- [Phase 08]: 08-11: pick-zone draws the full 6 x 4 tap-pitch grid; a tapped answer cell is correct; the Text version lists rows, columns or cells by the answer's shape
+- [Phase 08]: 08-11: pick-player uses a derived frame (each team-A player at their last touch); the answer key diamond sits beside the answer disc
+- [Phase 08]: 08-11: reveal moment = pick-player at, else the first window event starting at the answer; InkTrace follows that event's line
+- [Phase 08]: 08-11: page mode shows Back to Watch Gym once every clip has an attempt; watch-gym-clip registers fallback same (panel carries its own Text version)
 
 ### Pending Todos
 
@@ -435,6 +440,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T12:57:17.714Z
-Stopped at: Completed 08-10-PLAN.md
+Last session: 2026-11-30T13:23:19.704Z
+Stopped at: Completed 08-11-PLAN.md
 Resume file: None
