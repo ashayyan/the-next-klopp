@@ -132,6 +132,12 @@ export interface BundleOptions {
    */
   leakIds?: readonly string[];
   /**
+   * Text of a content file that is not shipped (ADR 0020: the course names of a draft
+   * content/pfsa/pfsa.json). Matched in every form a title may take; inside a code chunk it is a
+   * content leak. Built by check-bundle.ts from the file's own status.
+   */
+  leakTexts?: readonly string[];
+  /**
    * True for the fixtures build (`--allow-fixtures`): the seed and clock hooks are expected there,
    * so FIXTURES_ONLY_MARKERS are not checked. DEV_ONLY_MARKERS still are.
    */
@@ -229,6 +235,15 @@ export function checkBundle(
               rule: "content-leak",
               path,
               detail: `contains the title of a lesson that is not shipped: "${title}"`,
+            });
+          }
+        }
+        for (const text of options.leakTexts ?? []) {
+          if (text.length > 0 && titleForms(text).some((form) => f.text?.includes(form))) {
+            out.push({
+              rule: "content-leak",
+              path,
+              detail: `contains text of a content file that is not shipped: "${text}"`,
             });
           }
         }
