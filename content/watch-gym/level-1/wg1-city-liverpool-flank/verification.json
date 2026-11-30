@@ -1,0 +1,60 @@
+{
+  "file": "content/watch-gym/level-1/wg1-city-liverpool-flank/mission.json",
+  "contentSha256": "b5221f860e700cc003937a7e88a56d9245761f7d061bbba57798b509f498d8ca",
+  "author": "gsd-executor/08-15",
+  "verifier": "gsd-verifier/08-21",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T16:10:36Z",
+  "claims": [
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "ec418b341039d87d063409720785a067e633df49544d08ea07ffc70cdec3b40d",
+      "excerpt": "England file lists match 2499754, City 5-0 Liverpool; the 0 to 11.48 s window lies inside the scene; credit and CC BY match the catalog.",
+      "verdict": "supported",
+      "claimId": "match-facts",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "07d4f59d74931465a8268ba7803c2cf3379094f0fc90eb17292edb7aef51fb4b",
+      "excerpt": "The clip ends on the frame where De Bruyne owns the ball, so following the ball until he receives it is possible.",
+      "verdict": "supported",
+      "claimId": "watch-items/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "71d23bcc5b882e150e668ed87824991e95dd1b6b4c84da627f2d1df158be6a06",
+      "excerpt": "Raw y rises towards the attacking side's right, so y near zero is its left touchline, which is how the lane grid counts.",
+      "verdict": "supported",
+      "claimId": "watch-items/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "d34e90a09eb51b99906d3a88fe9a866c698faa0acf9e167b5ac030673a74678b",
+      "excerpt": "At De Bruyne's reception the ball is 23.6 m across, inside the 17 to 34 m row called left of centre.",
+      "verdict": "supported",
+      "claimId": "debruyne-lane/question",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "582be3aba84caa222c0ab2a6048cd11490fbe2ea23ace02fca3e7cc6cccd9525",
+      "excerpt": "Mangala's pass ends with De Bruyne about 24 m from City's left touchline, in the second lane from the left.",
+      "verdict": "supported",
+      "claimId": "debruyne-lane/reveal",
+      "read": "automated-fetch"
+    }
+  ]
+}

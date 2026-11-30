@@ -1,0 +1,60 @@
+{
+  "file": "content/watch-gym/level-1/wg1-city-liverpool-scorer/mission.json",
+  "contentSha256": "375959f8a2b57ff85e4a90613c12e12b02a021d158f0eb5ea1dd69d5084a34ba",
+  "author": "gsd-executor/08-15",
+  "verifier": "gsd-verifier/08-21",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T16:10:36Z",
+  "claims": [
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "ec418b341039d87d063409720785a067e633df49544d08ea07ffc70cdec3b40d",
+      "excerpt": "England file lists match 2499754, City 5-0 Liverpool; the 5.28 to 18.97 s window lies inside the scene; credit and CC BY match the catalog.",
+      "verdict": "supported",
+      "claimId": "match-facts",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "e9518cb7b2906aaaef7ff56f13f8680387913736c2ce7ab423021c512e01ffca",
+      "excerpt": "In the window the ball goes from City's own half to the shot near Liverpool's goal.",
+      "verdict": "supported",
+      "claimId": "watch-items/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "75bc4870aff726cd96578c0ae69d2b40916610a3ec707c5c37124a1f1eec7dd5",
+      "excerpt": "Sané is the last player on the ball in the window.",
+      "verdict": "supported",
+      "claimId": "watch-items/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "af1320015c56ebb7026f6deba0f84d149a3e916c0b47d55cdc7b2a847bd95d08",
+      "excerpt": "The scene's only shot is Sané's at 18.37 s, inside the window, so picking him there is reachable.",
+      "verdict": "supported",
+      "claimId": "shooter/question",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "8a53f71a1d3570446a454d7e9766df0b67a39b49b94809d60c07db4b62e6a99f",
+      "excerpt": "The 2.4 s runs from Mendy's cross to the shot; the data has no reception time and the clip shows arrival at the shot.",
+      "verdict": "unsupported",
+      "claimId": "shooter/reveal",
+      "read": "automated-fetch"
+    }
+  ]
+}
