@@ -74,3 +74,9 @@
   3. `legend.spec.ts:36` failed once more (the known 07-16 race above); it passed in the next two full runs.
 - **Also seen once, with only the tour shippable:** `answers.spec.ts:107` (30 s timeout on the Continue click) and `pitch-size.spec.ts:192` (Shift+ArrowRight read too early). Both passed in an isolated re-run and in the next full run (247 passed). Timing flakes under parallel load; not investigated.
 - **Next step:** fix the Play variant and win back route headroom, then set the-lesson-loop `shippable` (its record stays valid while its content hash is unchanged) and re-walk. Then T0-01 and T0-05 can be marked complete.
+
+## 07-19 final ship: the-lesson-loop shippable (RESOLVED)
+
+- **Resolved:** 2026-11-30 (commits bea2eb2, bfdbe03, a2447df). Play/Pause in `loop-steps` is no longer a second primary button; `ReplicaFrame` is lazy, so lesson routes measure 297.7 to 298.4 KB gzip (the tour route 299.7 KB, the tightest, 0.3 KB under budget). Full `npm run e2e`: 254 passed. The one-primary, route-budget and the earlier items above are closed.
+- **Still open, unchanged:** the `legend.spec.ts:36` race (07-16): it did not fire in this run. The timing flakes `answers.spec.ts:107` and `pitch-size.spec.ts:192` did not fire either.
+- **Watch:** the tour route (`how-the-app-works`) has 0.3 KB of headroom under the 300 KB budget. Any growth in the shared lesson chunk fails it. Do not raise the budget; split further.

@@ -242,3 +242,45 @@ Details for the authoring fix are in `deferred-items.md`, "07-19 re-run".
 - FOUND: both `verification.json` files, each with 1 x gsd-verifier/07-19
 - FOUND: commits a0f1bca and df04e9a on HEAD
 - how-the-app-works reads `"status": "shippable"`; the-lesson-loop reads `"status": "draft"`, with the reason above
+
+## Final ship (engineer pass, 2026-11-30)
+
+**Outcome: both Track 0 lessons are `shippable`. T0-01 and T0-05 are complete in REQUIREMENTS.md (already checked; `requirements.mark-complete` reported both as already complete).**
+
+No lesson content changed. Only the-lesson-loop's `status` field moved from `draft` to `shippable`, and the manifest was regenerated (`validate --write`, Biome-formatted). The content hash is unchanged, so `npm run validate` still accepts the Opus record from `a0f1bca` ("6 lessons checked, no problems").
+
+| Fix | Change | Commit |
+|-----|--------|--------|
+| Two primary buttons on `touch-step-around` | The loop-steps Play/Pause button keeps its accent fill, as the scene `PlaybackBar` does (DESIGN.md lists playback as an accent use), but it is a plain `<button>` with no `data-variant="primary"`. The step's Continue is the one primary. | `bea2eb2` |
+| Lesson routes at 300.0 to 300.2 KB | `ReplicaFrame` in the MDX component map is now `lazy`, inside `Suspense`. The fallback is an empty `<Visual>`, so the screen is laid out as a visual screen before and after the chunk arrives. Only a lesson that uses `<ReplicaFrame>` loads the replica chunk. | `bfdbe03` |
+| Status | the-lesson-loop `shippable`, manifest regenerated | `a2447df` |
+
+**Gzip, walker perf spec, fixtures build, both Track 0 lessons shippable (budgets 220 KB shell, 300 KB lesson routes):**
+
+| Route | Before (07-19 re-run) | After |
+|-------|-----------------------|-------|
+| shell `/` | 210.4 | 211.2 |
+| shell `/tracks` | 208.7 | 209.5 |
+| `pitch-dimensions` | 300.2 | 298.4 |
+| `fx-pitch-answers` | 300.2 | 298.4 |
+| `fx-a-goal-in-ten-actions` | 300.0 | 298.2 |
+| `the-lesson-loop` | 300.0 | 298.2 |
+| `fx-pitch-tools` | n/a | 297.7 |
+| `how-the-app-works` | 298.5 (tour only) | 299.7 |
+
+The shell numbers differ by under 1 KB because the loop lesson is now in the shipped start data (the "before" shell numbers were measured with only the tour). The tour route is the tightest, at 299.7 KB: it is the one route that loads the replica chunk, and the lazy split costs it a little chunk overhead. Margin is 0.3 KB. No budget was changed. Next headroom is in the tour route itself, not the other lesson routes.
+
+**Verify (committed state):**
+
+- `npm run validate`: 6 lessons, no problems
+- `npx vitest run`: 196 files, 3175 passed, 11 skipped
+- `npm run typecheck`: passed
+- `npm run lint`: passed
+- `npm run e2e` (full): 254 passed, 0 failed (the known legend race did not fire)
+- `npm run build:vercel`: "bundle ok: 121 files"
+- `track-zero.spec.ts` needed no change: it already reads the shipped Track 0 set from the manifest.
+
+### Self-Check (final ship): PASSED
+
+- FOUND: commits bea2eb2, bfdbe03, a2447df on HEAD
+- the-lesson-loop reads `"status": "shippable"`; how-the-app-works reads `"status": "shippable"`
