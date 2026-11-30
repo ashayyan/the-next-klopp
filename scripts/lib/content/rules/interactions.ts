@@ -94,6 +94,39 @@ export function loopStepsIssue(p: { stages: { stage: string; line: string }[] })
   );
 }
 
+interface LoopStepsRefs {
+  source: string;
+  scene?: string;
+  stages: { stage: string; stepId: string }[];
+}
+
+/**
+ * The references of a `loop-steps` step (WR-C-08): `source` is a lesson of this build, each `stepId` is a
+ * step of it with the same stage, and `scene` is a data ref this step lists. A dangling one would only
+ * fail on the learner's screen.
+ */
+export function loopStepsRefIssue(
+  step: LessonStep,
+  p: LoopStepsRefs,
+  lessons: readonly LessonInput[],
+): string | null {
+  const source = lessons.find((l) => l.spec?.id === p.source)?.spec;
+  if (!source) return `source “${p.source}” is not a lesson of this build`;
+  for (const entry of p.stages) {
+    const target = source.steps.find((s) => s.id === entry.stepId);
+    if (!target) {
+      return `stage “${entry.stage}” names step “${entry.stepId}”, which is not a step of “${p.source}”`;
+    }
+    if (target.stage !== entry.stage) {
+      return `stage “${entry.stage}” names step “${entry.stepId}”, which is a “${target.stage}” screen of “${p.source}”`;
+    }
+  }
+  if (p.scene !== undefined && !(step.dataRefs ?? []).includes(p.scene)) {
+    return `scene “${p.scene}” is not in the dataRefs of step “${step.id}”`;
+  }
+  return null;
+}
+
 /** A reveal step reads the guess of `from`, which must be the predict step right before it. */
 function revealFromIssue(spec: LessonSpec, index: number, from: string): string | null {
   const previous = spec.steps[index - 1];
@@ -170,7 +203,10 @@ function contextIssue(
     return orderSequenceWordIssue(props as { items: { id: string; label: string }[] });
   }
   if (id === "loop-steps") {
-    return loopStepsIssue(props as { stages: { stage: string; line: string }[] });
+    return (
+      loopStepsIssue(props as { stages: { stage: string; line: string }[] }) ??
+      loopStepsRefIssue(step, props as LoopStepsRefs, ctx.lessons)
+    );
   }
   if (id === "pitch-size") {
     const p = props as { prompt?: string };

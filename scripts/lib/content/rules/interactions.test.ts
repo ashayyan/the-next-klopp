@@ -10,8 +10,8 @@ import type {
   LessonSpec,
   TapPitchItem,
 } from "../../../../src/schemas/lesson.ts";
-import { loadLesson, loadSharedInputs } from "../context.ts";
-import { formatIssue, runRules } from "./index.ts";
+import { loadContext, loadLesson, loadSharedInputs } from "../context.ts";
+import { formatIssue, type LessonInput, runRules } from "./index.ts";
 import { interactionsRules, orderSequenceWordIssue, quizWordIssue } from "./interactions.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
@@ -96,6 +96,60 @@ describe("the real fixture lesson", () => {
     const ctx = { ...loadSharedInputs(ROOT), lessons: [lesson] };
     expect(runRules(ctx, interactionsRules).map(formatIssue)).toEqual([]);
     expect((lesson.spec as LessonSpec).steps.some((s) => s.interaction)).toBe(true);
+  });
+});
+
+describe("loop-steps references (WR-C-08)", () => {
+  const LOOP = "content/tracks/t00-start-here/part-a/the-lesson-loop";
+  const real = loadContext(ROOT);
+  const loop = real.lessons.find((l) => l.dir === LOOP);
+
+  /** The real loop lesson with its loop-steps props edited, run through the interaction rules. */
+  function lines(edit: (props: Record<string, unknown>) => void): string[] {
+    const spec = structuredClone(loop?.spec) as LessonSpec;
+    const step = spec.steps.find((s) => s.interaction?.id === "loop-steps");
+    edit((step?.interaction?.props ?? {}) as Record<string, unknown>);
+    const next = { ...loop, spec } as LessonInput;
+    const ctx = { ...real, lessons: real.lessons.map((l) => (l.dir === LOOP ? next : l)) };
+    return runRules(ctx, interactionsRules).map((i) => i.message);
+  }
+
+  const stagesOf = (p: Record<string, unknown>, i: number): { stepId: string } => {
+    const entry = (p.stages as { stepId: string }[])[i];
+    if (!entry) throw new Error(`no stage ${i}`);
+    return entry;
+  };
+
+  it("passes the shipped lesson", () => {
+    expect(lines(() => {})).toEqual([]);
+  });
+
+  it("refuses a source that is not a lesson, a step that is not in the source, and a stage that differs", () => {
+    expect(
+      lines((p) => {
+        p.source = "no-such-lesson";
+      })[0],
+    ).toContain("source “no-such-lesson” is not a lesson of this build");
+    expect(
+      lines((p) => {
+        stagesOf(p, 1).stepId = "no-such-step";
+      })[0],
+    ).toContain("names step “no-such-step”, which is not a step of");
+    expect(
+      lines((p) => {
+        stagesOf(p, 1).stepId = stagesOf(p, 0).stepId;
+      })[0],
+    ).toContain("screen of");
+  });
+
+  it("refuses a scene the step does not list", () => {
+    expect(
+      lines((p) => {
+        p.scene = "wyscout/v1-000000000000/scene-not-listed.json";
+      })[0],
+    ).toContain(
+      "scene “wyscout/v1-000000000000/scene-not-listed.json” is not in the dataRefs of step",
+    );
   });
 });
 
