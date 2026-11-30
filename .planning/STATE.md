@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 26
+current_plan: 27
 status: executing
-stopped_at: Completed 08-23-PLAN.md
-last_updated: "2026-11-30T18:25:54.557Z"
+stopped_at: Completed 08-24-PLAN.md
+last_updated: "2026-11-30T18:39:31.153Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 90a47320d068e787c916416e3807d8b4ac22b30d
+state_head: 37b91e33b3d8f375651d91907a2dc58cdc29eecb
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 141
+  completed_plans: 142
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 26
+Current Plan: 27
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -195,6 +195,7 @@ Progress: [███████░░░] 70%
 | Phase 08 P22 | 75min | 3 tasks | 17 files |
 | Phase 8 P31 | 40 min | 2 tasks | 18 files |
 | Phase 8 P23 | 95min | 2 tasks | 16 files |
+| Phase 8 P24 | 13 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -436,6 +437,9 @@ Recent decisions affecting current work:
 - [Phase 8]: 08-31: a clip is offered whenever the build has a mission and nothing is due (nextClip falls back to the least recently played); One more clip in a session opens /watch-gym/<next>?low=1; walker hook ?tnk-clips=none keeps the Phase 6 session kinds walkable in a build with missions
 - [Phase 8]: 08-23: the /session clip stage keeps its scene-time readout (clip playback position, not a session clock)
 - [Phase 8]: 08-23: app bar confusion button is icon-only until 1024 px so the four nav links never overlap the wordmark at 768 px
+- [Phase 8]: 08-24: pitch-markings record 8/8 supported and shippable; pitch-areas 8/8 supported but held draft over quiz q-penalty-arc-radius ('distance from the goalposts' should be 'from the midpoint between the goalposts')
+- [Phase 8]: 08-24: one-question-clips 8/10 supported; see-event-data/fact-1 unsupported (Wyscout set holds seven competitions, not PL only) and the Bradbury side not read (PubMed challenge); stays draft
+- [Phase 8]: 08-24: chapters/the-pitch 4/5 supported; scout-answer/3 unsupported (one analyst's thirds method generalised to scouts; no Law 1 line marks thirds); wrap-up needs a fix and a fresh record before 08-26
 
 ### Pending Todos
 
@@ -471,6 +475,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T18:25:53.199Z
-Stopped at: Completed 08-23-PLAN.md
+Last session: 2026-11-30T18:39:29.893Z
+Stopped at: Completed 08-24-PLAN.md
 Resume file: None
