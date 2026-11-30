@@ -101,10 +101,41 @@ export function createAutosave(options: AutosaveOptions): Autosave {
   };
 }
 
+/** The two event targets the page-hide flush listens on (the window and the document). */
+export interface HideTargets {
+  window: {
+    addEventListener: (type: "pagehide", run: () => void) => void;
+    removeEventListener: (type: "pagehide", run: () => void) => void;
+  };
+  document: {
+    visibilityState: string;
+    addEventListener: (type: "visibilitychange", run: () => void) => void;
+    removeEventListener: (type: "visibilitychange", run: () => void) => void;
+  };
+}
+
+/**
+ * Flush a waiting save when the page is hidden or closes (tab close, window close, hard reload, switching
+ * away), not only when the route unmounts (WR-B-02). The IndexedDB write started here normally finishes
+ * as the page goes; it is best effort. Returns the function that removes both listeners.
+ */
+export function flushOnHide(autosave: Pick<Autosave, "flush">, targets: HideTargets): () => void {
+  const onPageHide = () => autosave.flush();
+  const onVisibility = () => {
+    if (targets.document.visibilityState === "hidden") autosave.flush();
+  };
+  targets.window.addEventListener("pagehide", onPageHide);
+  targets.document.addEventListener("visibilitychange", onVisibility);
+  return () => {
+    targets.window.removeEventListener("pagehide", onPageHide);
+    targets.document.removeEventListener("visibilitychange", onVisibility);
+  };
+}
+
 /**
  * The hook the page uses. `save` and the callbacks are read through refs, so the scheduler is built
- * once and always saves the latest value. A waiting save is flushed when the page closes, so typed text
- * is not lost by leaving within 600 ms.
+ * once and always saves the latest value. A waiting save is flushed when the route unmounts and when
+ * the page is hidden or closes (`flushOnHide`), so typed text is not lost by leaving within 600 ms.
  */
 export function useAutosave(options: Omit<AutosaveOptions, "clock">): Autosave {
   const latest = useRef(options);
@@ -119,6 +150,12 @@ export function useAutosave(options: Omit<AutosaveOptions, "clock">): Autosave {
       }),
     [options.idleMs],
   );
-  useEffect(() => () => autosave.flush(), [autosave]);
+  useEffect(() => {
+    const stop = flushOnHide(autosave, { window, document });
+    return () => {
+      stop();
+      autosave.flush();
+    };
+  }, [autosave]);
   return autosave;
 }

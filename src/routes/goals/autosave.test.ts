@@ -3,7 +3,7 @@
 // or on blur, once; a choice saves at once; the first success of a visit is flagged; a failed save is
 // reported and the next change still saves.
 import { describe, expect, it } from "vitest";
-import { type Clock, createAutosave, IDLE_MS } from "./autosave.ts";
+import { type Clock, createAutosave, flushOnHide, IDLE_MS } from "./autosave.ts";
 
 function fakeClock() {
   let now = 0;
@@ -182,5 +182,54 @@ describe("createAutosave", () => {
     await autosave.settled();
     expect(saves).toHaveLength(0);
     expect(autosave.pending()).toBe(false);
+  });
+});
+
+describe("flushOnHide (WR-B-02)", () => {
+  function targets(state = "visible") {
+    const listeners = new Map<string, () => void>();
+    const target = {
+      visibilityState: state,
+      addEventListener: (type: string, run: () => void) => {
+        listeners.set(type, run);
+      },
+      removeEventListener: (type: string) => {
+        listeners.delete(type);
+      },
+    };
+    return { listeners, target };
+  }
+
+  it("saves a waiting text change on pagehide, before the 600 ms are up", async () => {
+    const { autosave, saves } = setup();
+    const { listeners, target } = targets();
+    flushOnHide(autosave, { window: target, document: target });
+    autosave.type();
+    listeners.get("pagehide")?.();
+    await autosave.settled();
+    expect(saves).toHaveLength(1);
+  });
+
+  it("saves on visibilitychange only when the page became hidden", async () => {
+    const { autosave, saves } = setup();
+    const { listeners, target } = targets("visible");
+    flushOnHide(autosave, { window: target, document: target });
+    autosave.type();
+    listeners.get("visibilitychange")?.();
+    await autosave.settled();
+    expect(saves).toHaveLength(0);
+    target.visibilityState = "hidden";
+    listeners.get("visibilitychange")?.();
+    await autosave.settled();
+    expect(saves).toHaveLength(1);
+  });
+
+  it("removes both listeners", () => {
+    const { autosave } = setup();
+    const { listeners, target } = targets();
+    const stop = flushOnHide(autosave, { window: target, document: target });
+    expect(listeners.size).toBe(2);
+    stop();
+    expect(listeners.size).toBe(0);
   });
 });
