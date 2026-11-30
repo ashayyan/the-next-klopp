@@ -58,14 +58,14 @@
         "id": "predict-then-reveal",
         "props": {
           "phase": "predict",
-          "question": "A competition allows five substitutes. At most how many substitution opportunities does each team get?",
+          "question": "A top-division match allows five substitutes. Half-time changes do not count. At most how many substitution opportunities does each team get?",
           "options": [
             { "id": "five", "label": "Five, one for each substitute" },
             { "id": "three", "label": "Three at most" },
             { "id": "one", "label": "Just one" }
           ],
           "answer": "three",
-          "revealText": "Where five substitutes are allowed, each team gets at most three substitution opportunities."
+          "revealText": "In top-division first-team matches and senior international matches that allow five substitutes, each team gets at most three substitution opportunities. Changes at half-time do not use one."
         }
       },
       "dataRefs": []
@@ -175,10 +175,6 @@
       "explanation": "Under the Law 3 procedure the replaced player must be off the field within ten seconds of the board, unless safety or injury prevents it."
     }
   ],
-  "sources": [
-    "src-ifab-laws-2026-27",
-    "src-pl-laws-2026-27",
-    "src-nature-pappalardo-wyscout-events"
-  ],
+  "sources": ["src-ifab-laws-2026-27", "src-nature-pappalardo-wyscout-events"],
   "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
 }

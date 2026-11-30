@@ -117,7 +117,7 @@
     {
       "id": "substitution-opportunity",
       "term": "Substitution opportunity",
-      "definition": "A window in which a team may make changes. Where five substitutes are allowed, each team gets at most three such opportunities.",
+      "definition": "A window in which a team may make changes. In top-division and senior international matches with five substitutes, each team gets at most three, not counting half-time.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "players-and-substitutions"
     },

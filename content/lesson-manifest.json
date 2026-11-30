@@ -2064,13 +2064,13 @@
           "stage": "predict",
           "heading": "How many windows for five changes?",
           "line": 63,
-          "words": 19,
+          "words": 25,
           "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
             "props": {
               "phase": "predict",
-              "question": "A competition allows five substitutes. At most how many substitution opportunities does each team get?",
+              "question": "A top-division match allows five substitutes. Half-time changes do not count. At most how many substitution opportunities does each team get?",
               "options": [
                 {
                   "id": "five",
@@ -2086,7 +2086,7 @@
                 }
               ],
               "answer": "three",
-              "revealText": "Where five substitutes are allowed, each team gets at most three substitution opportunities."
+              "revealText": "In top-division first-team matches and senior international matches that allow five substitutes, each team gets at most three substitution opportunities. Changes at half-time do not use one."
             }
           },
           "dataRefs": []
@@ -2097,7 +2097,7 @@
           "stage": "reveal",
           "heading": "At most three windows",
           "line": 71,
-          "words": 17,
+          "words": 32,
           "visualWords": 0,
           "interaction": {
             "id": "predict-then-reveal",
