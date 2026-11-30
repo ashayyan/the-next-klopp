@@ -1,54 +1,54 @@
 {
   "lessonId": "pitch-areas",
   "lessonVersion": 1,
-  "contentSha256": "88870bdfe1cf7fdc4353e08aa033202c39066cdd44d214b8c5489189f4c73371",
+  "contentSha256": "d047c806c2dad7aa3f73c6dde7e65e69911fffe6f1657a86f689fd88f63cfb3b",
   "author": "gsd-executor/08-12",
-  "verifier": "gsd-verifier/08-24",
+  "verifier": "gsd-verifier/08-24-reverify",
   "verifierModel": "claude-opus-5-5",
-  "verifiedAt": "2026-11-30T18:37:26Z",
+  "verifiedAt": "2026-11-30T18:52:19Z",
   "claims": [
     {
       "claimId": "see-box-sizes/rule-1",
       "sourceId": "src-ifab-laws-2026-27",
       "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
-      "fetchedAt": "2026-11-30T18:27:39Z",
-      "excerptSha256": "e9a09e431af59e96278963dc8edaa6e98860d72a1b18666c4c6d22fa6c696130",
-      "excerpt": "Law 1.5 and 1.6, PDF p.48: goal-area lines 5.5 m from each post's inside, 5.5 m deep; penalty-area lines 16.5 m out, 16.5 m deep.",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "b1d07dde4f73bfaeee5df3a813baeb2329e6eeeb16f740d88595a36f5929974c",
+      "excerpt": "Law 1.5 and 1.6, PDF p.48: goal-area lines 5.5 m from each post's inside run 5.5 m in; penalty-area lines 16.5 m, 16.5 m in.",
       "verdict": "supported"
     },
     {
       "claimId": "see-penalty-kick-rules/rule-1",
       "sourceId": "src-ifab-laws-2026-27",
       "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
-      "fetchedAt": "2026-11-30T18:27:39Z",
+      "fetchedAt": "2026-11-30T18:46:47Z",
       "excerptSha256": "009139a070420e899c2efce2256790f94ea17d59434d4e0949d6168ae11f83d5",
-      "excerpt": "Law 1.6, PDF p.48: an arc of radius 9.15 m around each penalty mark is drawn outside the penalty area.",
+      "excerpt": "Law 1.6, PDF p.48: a 9.15 m radius arc around each penalty mark is drawn outside the penalty area.",
       "verdict": "supported"
     },
     {
       "claimId": "see-penalty-kick-rules/fact-1",
       "sourceId": "src-ifab-laws-2026-27",
       "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
-      "fetchedAt": "2026-11-30T18:27:39Z",
-      "excerptSha256": "1b9786f0f00bd12f6d02a4e2418105db70784862bd2b3a811c7dc354f5090f6c",
-      "excerpt": "Law 14.1, PDF p.135: players other than kicker and keeper stay 9.15 m from the mark, behind it, outside the area.",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "9acf0acc8e419fd098776bddf271329145941ae5bab3b1d0c96013955967a6f3",
+      "excerpt": "Law 14.1, PDF p.135: all but kicker and keeper stand 9.15 m or more from the mark, behind it, outside the area.",
       "verdict": "supported"
     },
     {
       "claimId": "reveal-goal-kick-area/fact-1",
       "sourceId": "src-ifab-laws-2026-27",
       "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
-      "fetchedAt": "2026-11-30T18:27:39Z",
-      "excerptSha256": "02cde107b08f3dec25db9e9d16dd8cb87d74ef0cdac8de6bb1b4a909794b3d92",
-      "excerpt": "Law 16.1, PDF p.145: at a goal kick opponents stay outside the penalty area until the ball is in play.",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "21b77e2719419ce90dc0861f886c4bc28f16f9120c649f772d5d100a3a0cd886",
+      "excerpt": "Law 16.1, PDF p.145: opponents stay outside the penalty area until the goal kick is kicked and clearly moves.",
       "verdict": "supported"
     },
     {
       "claimId": "reveal-goal-kick-area/fact-2",
       "sourceId": "src-ifab-laws-2026-27",
       "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
-      "fetchedAt": "2026-11-30T18:27:39Z",
-      "excerptSha256": "e3d1f877b0562040d5cc884dbfd2a5795c8eef886edde458a3a35d87eaf98482",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "956a7b3ebd391dd01e8af6680710d66ddb8309c7aa81afb8dec7ca46c3f2e14b",
       "excerpt": "Law 1.6, PDF p.48: the penalty-area side lines run 16.5 m into the field of play.",
       "verdict": "supported"
     },
@@ -57,9 +57,9 @@
       "sourceId": "src-nature-pappalardo-wyscout-events",
       "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
       "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
-      "fetchedAt": "2026-11-30T18:36:06Z",
-      "excerptSha256": "26d011e1c2843d54c8095823554aad16de89a2e524bbb1876c93136d07ebac2c",
-      "excerpt": "Scene /events/9/start/x is 99.5 m, shown 99.5 m; City attack left to right, so x runs from the goal they defend.",
+      "fetchedAt": "2026-11-30T18:48:57Z",
+      "excerptSha256": "0cf52fd601cdb6118844d482f324b3ffb32dfda3bbc82859170a08d892e38389",
+      "excerpt": "Scene /events/9/start/x is 99.5, shown 99.5 m; City attack left to right in period 2, so x counts from the goal they defend.",
       "verdict": "supported"
     },
     {
@@ -67,18 +67,18 @@
       "sourceId": "src-nature-pappalardo-wyscout-events",
       "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
       "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
-      "fetchedAt": "2026-11-30T18:36:06Z",
-      "excerptSha256": "f3917a90f3d48d6197755fcc09cc2421127e3647dd7a9094a143c129d2dfc1c3",
-      "excerpt": "Scene /events/9/start/y is 24.84 m, shown 24.8 m; with x 99.5 the shot lies inside the penalty area.",
+      "fetchedAt": "2026-11-30T18:48:57Z",
+      "excerptSha256": "0cf52fd601cdb6118844d482f324b3ffb32dfda3bbc82859170a08d892e38389",
+      "excerpt": "Scene /events/9/start/y is 24.84, shown 24.8 m; with x 99.5 it is inside the box (x from 88.5, y 13.84 to 54.16).",
       "verdict": "supported"
     },
     {
       "claimId": "do-shot-from-the-box/fact-1",
       "sourceId": "src-nature-pappalardo-wyscout-events",
       "url": "https://www.nature.com/articles/s41597-019-0247-7",
-      "fetchedAt": "2026-11-30T18:35:09Z",
-      "excerptSha256": "f242aa80c1b60e329f74123ed6ff72cf1d54d31edd1c476e47d02ebe119d36a7",
-      "excerpt": "Europe PMC copy (PMC6817871) of this DOI: Pappalardo and six co-authors, one at Wyscout, publish the events set. Nature page unfetched: robots.txt bars Claude.",
+      "fetchedAt": "2026-11-30T18:47:46Z",
+      "excerptSha256": "ef2d731aedb69e6ee83603ea508bea0eb8da5a0ecc6318ad5d8429969e6827d8",
+      "excerpt": "Read via Europe PMC copy PMC6817871 (nature.com not fetched, robots.txt): Pappalardo and six co-authors, one at Wyscout, CC BY 4.0.",
       "verdict": "supported"
     }
   ]
