@@ -1,0 +1,120 @@
+{
+  "valid": [
+    {
+      "name": "draft-list",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "source": "src-pfsa-course-list",
+        "courses": [
+          {
+            "id": "level-2-talent-identification",
+            "name": "Level 2 Talent Identification",
+            "track": "t21-scouting-1"
+          },
+          {
+            "id": "level-1-none",
+            "name": "Introduction Into Football Scouting"
+          }
+        ]
+      }
+    },
+    {
+      "name": "shipped-list",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "shipped",
+        "author": "gsd-executor/07-02",
+        "source": "src-pfsa-course-list",
+        "courses": [
+          {
+            "id": "level-2-talent-identification",
+            "name": "Level 2 Talent Identification",
+            "track": "t21-scouting-1"
+          },
+          {
+            "id": "level-1-none",
+            "name": "Introduction Into Football Scouting"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty-course-list",
+      "reason": "the PFSA list holds at least one course",
+      "expect_path": "/courses",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "source": "src-pfsa-course-list",
+        "courses": []
+      }
+    },
+    {
+      "name": "bad-status",
+      "reason": "status is draft or shipped",
+      "expect_path": "/status",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "verified",
+        "author": "gsd-executor/07-02",
+        "source": "src-pfsa-course-list",
+        "courses": [
+          {
+            "id": "level-2-talent-identification",
+            "name": "Level 2 Talent Identification",
+            "track": "t21-scouting-1"
+          },
+          {
+            "id": "level-1-none",
+            "name": "Introduction Into Football Scouting"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing-source",
+      "reason": "the list cites the registry id of the PFSA course page",
+      "expect_path": "/source",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "courses": [
+          {
+            "id": "level-2-talent-identification",
+            "name": "Level 2 Talent Identification",
+            "track": "t21-scouting-1"
+          },
+          {
+            "id": "level-1-none",
+            "name": "Introduction Into Football Scouting"
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra-course-key",
+      "reason": "a course has an id, a name and an optional track only",
+      "expect_path": "/courses/0/level",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "source": "src-pfsa-course-list",
+        "courses": [
+          {
+            "id": "level-2-talent-identification",
+            "name": "Level 2 Talent Identification",
+            "track": "t21-scouting-1",
+            "level": 2
+          }
+        ]
+      }
+    }
+  ]
+}

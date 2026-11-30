@@ -1,9 +1,11 @@
 // The claims of a checked content file (D-25, 07-02): what a separate verifier must read against
-// a source. One claim per placement item (id = the item id) and one for the PFSA course names
+// a source. One claim per placement item (id = the item id); for the PFSA course list
+// (content/pfsa/pfsa.json, its own unit since ADR 0020) one claim for the course names
 // (`pfsa/courses`); for role cards, one claim per stated or typical line (`<roleId>/<field>/<n>`,
-// 07-06). Shared by the validator (placement-verified: the record must cover exactly
+// 07-06). Shared by the validator (placement-verified, pfsa-verified: the record must cover exactly
 // these ids) and by the verifier helper (scripts/content/verify-content.ts: the worksheet).
 // Pure. Erasable TypeScript only.
+import type { Pfsa } from "../../../src/schemas/pfsa.ts";
 import type { Placement, PlacementItem } from "../../../src/schemas/placement.ts";
 import type { RoleCards, RoleLine } from "../../../src/schemas/roleCards.ts";
 import type { Claim } from "./claims.ts";
@@ -55,14 +57,18 @@ function itemClaim(item: PlacementItem): ContentClaim {
   };
 }
 
-/** Every claim of a placement file: its items in file order, then the PFSA course names. */
+/** Every claim of a placement file: its items in file order. The PFSA list has its own record (ADR 0020). */
 export function placementClaims(data: Placement): ContentClaim[] {
+  return data.parts.flatMap((p) => p.items.map(itemClaim));
+}
+
+/** The one claim of the PFSA course list (content/pfsa/pfsa.json): the course names the page lists. */
+export function pfsaClaims(data: Pfsa): ContentClaim[] {
   return [
-    ...data.parts.flatMap((p) => p.items.map(itemClaim)),
     {
       claimId: PFSA_CLAIM_ID,
-      text: `The PFSA public course page lists these course names: ${data.pfsa.courses.map((c) => c.name).join("; ")}.`,
-      sourceIds: [data.pfsa.source],
+      text: `The PFSA public course page lists these course names: ${data.courses.map((c) => c.name).join("; ")}.`,
+      sourceIds: [data.source],
     },
   ];
 }

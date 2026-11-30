@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://the-next-klopp.example/schemas/placement.schema.json",
   "title": "Placement questions",
-  "$comment": "Placement v1 (T0-02, D-25): content/placement/placement.json, the 24 single-response questions of the placement diagnostic in 4 parts, plus the PFSA course list (names only, D-26). Item and part ids are frozen once placement ships: additive only. The items reuse the lesson choice and tap-pitch shapes with two more keys, concept and sources. The exact counts (4 parts in order, 6 items each, 3 options, 3 concepts with 2 items per part), the concept-map and registry checks and the word limits are checked by the content validator (placement-items, placement-concepts, placement-verified), not by JSON Schema. Item ids unique across parts: JSON Schema can only reject identical items (uniqueItems); the Zod mirror and the validator reject any repeated id.",
+  "$comment": "Placement v1 (T0-02, D-25): content/placement/placement.json, the 24 single-response questions of the placement diagnostic in 4 parts. The PFSA course list is its own content unit, content/pfsa/pfsa.json (pfsa.schema.json, docs/decisions/0020), so the placement questions ship on their own items. Item and part ids are frozen once placement ships: additive only. The items reuse the lesson choice and tap-pitch shapes with two more keys, concept and sources. The exact counts (4 parts in order, 6 items each, 3 options, 3 concepts with 2 items per part), the concept-map and registry checks and the word limits are checked by the content validator (placement-items, placement-concepts, placement-verified), not by JSON Schema. Item ids unique across parts: JSON Schema can only reject identical items (uniqueItems); the Zod mirror and the validator reject any repeated id.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "status", "author", "parts", "pfsa"],
+  "required": ["schemaVersion", "status", "author", "parts"],
   "properties": {
     "schemaVersion": { "const": 1 },
     "status": { "enum": ["draft", "shipped"] },
@@ -14,20 +14,6 @@
       "type": "array",
       "maxItems": 8,
       "items": { "$ref": "#/$defs/part" }
-    },
-    "pfsa": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["source", "courses"],
-      "properties": {
-        "source": { "$ref": "common.schema.json#/$defs/kebabId" },
-        "courses": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 12,
-          "items": { "$ref": "#/$defs/course" }
-        }
-      }
     }
   },
   "$defs": {
@@ -36,16 +22,6 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "$ref": "common.schema.json#/$defs/kebabId" }
-    },
-    "course": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "name"],
-      "properties": {
-        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "track": { "$ref": "common.schema.json#/$defs/kebabId" }
-      }
     },
     "part": {
       "type": "object",

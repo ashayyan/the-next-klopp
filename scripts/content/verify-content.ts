@@ -1,6 +1,6 @@
 // Verifier helper for a checked content file (D-25, 07-02), on the pattern of verify-lesson.ts: the
 // separate verifier reads the claims of a checked content file (content/placement/placement.json,
-// content/roles/role-cards.json) and writes its verification.json beside it.
+// content/roles/role-cards.json, content/pfsa/pfsa.json) and writes its verification.json beside it.
 //   node scripts/content/verify-content.ts --worksheet <kind> [--root <dir>]
 //     Writes test-results/verify/<kind>.worksheet.json: every claim (id, text, sources with
 //     registry url, licence and excerpt ids), the current content hash and a verdicts template.
@@ -38,12 +38,18 @@ import { VERIFICATION_VERDICTS } from "../../src/schemas/lesson.ts";
 import {
   asLessonClaim,
   type ContentClaim,
+  pfsaClaims,
   placementClaims,
   roleCardsClaims,
   roleTitles,
 } from "../lib/content/contentClaims.ts";
 import { type ContentKind, contentFileSha256 } from "../lib/content/contentHash.ts";
-import { loadPlacement, loadRoleCards, loadSharedInputs } from "../lib/content/context.ts";
+import {
+  loadPfsa,
+  loadPlacement,
+  loadRoleCards,
+  loadSharedInputs,
+} from "../lib/content/context.ts";
 import { resolveSource } from "../lib/content/rules/claims.ts";
 import type { RuleContext } from "../lib/content/rules/index.ts";
 import {
@@ -58,8 +64,8 @@ import {
 import { excerptSha256 } from "../research/lib/excerpt-hash.ts";
 
 const USAGE = [
-  "usage: node scripts/content/verify-content.ts --worksheet <placement|role-cards> [--root <dir>]",
-  "       node scripts/content/verify-content.ts --record <placement|role-cards> --verdicts <file> --verifier <id> --model <model> [--manual-check <sourceId,...>] [--root <dir>]",
+  "usage: node scripts/content/verify-content.ts --worksheet <placement|role-cards|pfsa> [--root <dir>]",
+  "       node scripts/content/verify-content.ts --record <placement|role-cards|pfsa> --verdicts <file> --verifier <id> --model <model> [--manual-check <sourceId,...>] [--root <dir>]",
 ].join("\n");
 
 export const WORKSHEET_DIR = "test-results/verify";
@@ -116,6 +122,25 @@ export const EXTRACTORS: Partial<Record<ContentKind, Extractor>> = {
         status: data.status,
         contentSha256: contentFileSha256("role-cards", data),
         claims: roleCardsClaims(data, roleTitles(loadSharedInputs(root).roles)),
+      };
+    },
+  },
+  // The PFSA course list (ADR 0020): its page forbids robots, so its record needs --manual-check.
+  pfsa: {
+    file: "content/pfsa/pfsa.json",
+    recordFile: "content/pfsa/verification.json",
+    load(root) {
+      const pfsa = loadPfsa(root);
+      if (pfsa === null) return "content/pfsa/pfsa.json not found.";
+      if (pfsa.data === null) {
+        return "content/pfsa/pfsa.json breaks its schema; run npm run validate first.";
+      }
+      const data = pfsa.data;
+      return {
+        author: data.author,
+        status: data.status,
+        contentSha256: contentFileSha256("pfsa", data),
+        claims: pfsaClaims(data),
       };
     },
   },

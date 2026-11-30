@@ -2,7 +2,8 @@
 // shippable.test.ts: the base is the `placement-verified` fixture's placement.json (a full, valid
 // 24-item file), each row clones it, breaks it in exactly one way, runs only the three placement
 // rules and asserts the printed lines in the 07-UI-SPEC terminal wording. Every row also asserts
-// that no line comes from another placement rule.
+// that no line comes from another placement rule. The PFSA course list has its own file and rules
+// since ADR 0020 (pfsa.test.ts); the cases here prove the placement record no longer carries it.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -49,6 +50,18 @@ interface Options {
   record?: (d: Doc, text: string) => unknown;
   /** Edits the shared concept map. */
   conceptMap?: (ids: string[]) => string[];
+  /** Replaces licence fields of registry entries in memory, by source id. */
+  licence?: Record<string, Record<string, { value: string }>>;
+}
+
+/** The shared registry with some licence fields replaced in memory. */
+function registryWith(licence: Options["licence"]) {
+  if (licence === undefined) return shared.registry;
+  return shared.registry.map((entry) =>
+    Object.hasOwn(licence, entry.id)
+      ? { ...entry, license: { ...(entry.license as object), ...licence[entry.id] } }
+      : entry,
+  );
 }
 
 function run(options: Options = {}) {
@@ -77,14 +90,25 @@ function run(options: Options = {}) {
     recordText === null ? null : { file: RECORD_FILE, text: recordText },
   );
   const lines = runRules(
-    { ...shared, conceptMap: conceptMap as typeof shared.conceptMap, lessons: [], placement },
+    {
+      ...shared,
+      registry: registryWith(options.licence),
+      conceptMap: conceptMap as typeof shared.conceptMap,
+      lessons: [],
+      placement,
+    },
     PLACEMENT_RULES,
   ).map(formatIssue);
   return { lines, text, recordText };
 }
 
-/** The PFSA course page's terms forbid robots: the helper records it as read by hand (--manual-check). */
-const BY_HAND = "src-pfsa-course-list";
+/**
+ * No placement source forbids robots today, so the robots cases set this one to
+ * `automated_access: no` in memory; the record then says it was read by hand (--manual-check).
+ */
+const BY_HAND = "src-theanalyst-what-is-xg";
+/** The licence of a source a robot may not read and nobody may copy, as the PFSA page's is. */
+const HAND_ONLY = { automated_access: { value: "no" }, derivative: { value: "no" } };
 
 /** A valid record for the (edited) copy, as the verifier helper would write it. */
 function goodRecord(d: Doc, over: Doc = {}) {
@@ -322,17 +346,6 @@ describe("placement-items", () => {
     expect(r.lines[0]).toContain("for 10 questions");
   });
 
-  it("names a PFSA source the registry does not hold", () => {
-    const r = run({
-      edit: (d) => {
-        d.pfsa.source = "src-no-such-pfsa";
-      },
-    });
-    expect(r.lines).toEqual([
-      `${FILE}:${lineOf(r.text, "pfsa")} placement-items: Placement PFSA list cites “src-no-such-pfsa”, which is not in research/SOURCE_REGISTRY.json. Add it to the registry first.`,
-    ]);
-  });
-
   it("reports a file that breaks the schema, or is not JSON, once", () => {
     const noAuthor = run({
       edit: (d) => {
@@ -356,6 +369,23 @@ describe("placement-items", () => {
     });
     expect(duplicate.lines).toHaveLength(1);
     expect(duplicate.lines[0]).toContain("item ids must be unique across parts");
+  });
+
+  it("refuses a PFSA list inside the placement file: it lives in content/pfsa/pfsa.json (ADR 0020)", () => {
+    const r = run({
+      edit: (d) => {
+        d.pfsa = {
+          source: "src-pfsa-course-list",
+          courses: [{ id: "level-2-x", name: "Level 2 X" }],
+        };
+      },
+    });
+    expect(r.lines).toHaveLength(1);
+    expect(r.lines[0]).toMatch(
+      new RegExp(
+        `^${FILE}:1 placement-items: ${FILE} does not match schemas/placement.schema.json: `,
+      ),
+    );
   });
 
   it("prints nothing when the file is absent", () => {
@@ -484,7 +514,7 @@ describe("placement-verified", () => {
     ]);
   });
 
-  it("wants a supported claim for every item and for pfsa/courses", () => {
+  it("wants a supported claim for every item, and holds no pfsa/courses claim (ADR 0020)", () => {
     const unsupported = withRecord((rec) => {
       rec.claims.find((c: Doc) => c.claimId === "xg-measures").verdict = "unsupported";
     });
@@ -497,11 +527,18 @@ describe("placement-verified", () => {
     expect(noItem.lines).toEqual([
       `${FILE}:${lineOf(noItem.text, "xg-measures")} placement-verified: ${problem("has an unverified claim “xg-measures”")}`,
     ]);
-    const noPfsa = withRecord((rec) => {
-      rec.claims = rec.claims.filter((c: Doc) => c.claimId !== "pfsa/courses");
+    // The PFSA list has its own record: a pfsa/courses entry left in the placement record is stale.
+    const oldPfsa = withRecord((rec) => {
+      rec.claims.push({
+        claimId: "pfsa/courses",
+        sourceId: "src-pfsa-course-list",
+        url: "https://thepfsa.co.uk/football-scouting-courses/",
+        read: "not-read",
+        verdict: "unsupported",
+      });
     });
-    expect(noPfsa.lines).toEqual([
-      `${FILE}:${lineOf(noPfsa.text, "pfsa")} placement-verified: ${problem("has an unverified claim “pfsa/courses”")}`,
+    expect(oldPfsa.lines).toEqual([
+      `${RECORD_FILE}:${lineOf(oldPfsa.recordText as string, "pfsa/courses")} placement-verified: ${problem("has a stale claim “pfsa/courses” in verification.json")}`,
     ]);
     const stale = withRecord((rec) => {
       rec.claims.push({ ...rec.claims[0], claimId: "removed-item" });
@@ -547,13 +584,16 @@ describe("placement-verified", () => {
     expect(long.lines[0]).toContain(
       "placement-verified: The excerpt for “xg-measures” has 26 words",
     );
-    // pfsa/courses cites a page whose terms forbid copying: its excerpt may not be the passage itself.
-    const quote = "The Level 2 courses of the course list.";
-    const lifted = withRecord((rec) => {
-      const claim = rec.claims.find((c: Doc) => c.claimId === "pfsa/courses");
-      claim.excerpt = quote;
-      claim.excerptSha256 = excerptSha256(quote);
-    });
+    // A source whose terms forbid copying: its excerpt may not be the passage itself.
+    const quote = "xG rates the quality of a chance from similar past shots.";
+    const lifted = withRecord(
+      (rec) => {
+        const claim = rec.claims.find((c: Doc) => c.claimId === "xg-measures");
+        claim.excerpt = quote;
+        claim.excerptSha256 = excerptSha256(quote);
+      },
+      { licence: { [BY_HAND]: HAND_ONLY } },
+    );
     expect(lifted.lines).toHaveLength(1);
     expect(lifted.lines[0]).toContain("word for word");
   });
@@ -568,37 +608,18 @@ describe("placement-verified", () => {
         c.read = "automated-fetch";
       },
     ]) {
-      const r = withRecord((rec) =>
-        edit(rec.claims.find((c: Doc) => c.claimId === "pfsa/courses")),
+      const r = withRecord(
+        (rec) => edit(rec.claims.find((c: Doc) => c.claimId === "xg-measures")),
+        { licence: { [BY_HAND]: HAND_ONLY } },
       );
       expect(r.lines).toEqual([
-        `${RECORD_FILE}:${lineOf(r.recordText as string, "pfsa/courses")} placement-verified: ${problem(
-          `has a claim “pfsa/courses” recorded as an automated fetch of “src-pfsa-course-list”, ${fetched}; a person must read it in a browser and the verifier must record it with --manual-check`,
+        `${RECORD_FILE}:${lineOf(r.recordText as string, "xg-measures")} placement-verified: ${problem(
+          `has a claim “xg-measures” recorded as an automated fetch of “${BY_HAND}”, ${fetched}; a person must read it in a browser and the verifier must record it with --manual-check`,
         )}`,
       ]);
     }
-  });
-
-  it("fails the old suspect pfsa/courses entry, which does not say a person read the page", () => {
-    // The shape of the entry the record carried before 07-09 re-recorded it (commit 481aab5): a
-    // supported claim with a fetch time and no `read`, on a source whose terms forbid robots. Kept
-    // inline so the guard stays tested after the committed record says `not-read`.
-    const suspect: Doc = {
-      sourceId: "src-pfsa-course-list",
-      url: "https://thepfsa.co.uk/football-scouting-courses/",
-      fetchedAt: "2026-11-29T21:58:09Z",
-      excerptSha256: "7857cf553bc3801188b2cc6da957e2b6d02044fb17cb67d961831e566050f8a3",
-      excerpt:
-        "All eight course names in the file appear on the PFSA scouting courses page as Level 2, Level 3 or women’s-football course titles.",
-      verdict: "supported",
-      claimId: "pfsa/courses",
-    };
-    const r = withRecord((rec) => {
-      rec.claims = rec.claims.map((c: Doc) => (c.claimId === "pfsa/courses" ? suspect : c));
-    });
-    expect(
-      r.lines.some((l) => l.includes("pfsa/courses") && l.includes("forbid automated access")),
-    ).toBe(true);
+    // Read by hand, the same claim passes.
+    expect(withRecord(undefined, { licence: { [BY_HAND]: HAND_ONLY } }).lines).toEqual([]);
   });
 
   it("takes a claim nobody read without a made-up fetch time, and keeps the file from shipping", () => {
@@ -620,22 +641,6 @@ describe("placement-verified", () => {
         "has a claim “xg-measures” that no verifier has read; a person must check “src-theanalyst-what-is-xg” by hand",
       )}`,
     ]);
-    // A not-read pfsa/courses needs no --manual-check: nobody fetched the page.
-    const pfsa = withRecord((rec) => {
-      rec.claims = rec.claims.map((c: Doc) =>
-        c.claimId === "pfsa/courses"
-          ? {
-              claimId: c.claimId,
-              sourceId: c.sourceId,
-              url: c.url,
-              read: "not-read",
-              verdict: "unsupported",
-            }
-          : c,
-      );
-    });
-    expect(pfsa.lines).toHaveLength(1);
-    expect(pfsa.lines[0]).toContain("that no verifier has read");
   });
 
   it("only gates a shipped file", () => {

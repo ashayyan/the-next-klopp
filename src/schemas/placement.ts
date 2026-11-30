@@ -1,6 +1,7 @@
 // Placement contract (T0-02, D-25): a hand-written Zod 4 mirror of schemas/placement.schema.json.
 // content/placement/placement.json holds the 24 single-response questions of the placement
-// diagnostic in 4 parts, plus the PFSA course list of D-26 (names only). Item ids and part ids are
+// diagnostic in 4 parts. The PFSA course list of D-26 is its own content unit (./pfsa.ts,
+// content/pfsa/pfsa.json, docs/decisions/0020), so placement ships on its items. Item ids and part ids are
 // frozen once placement ships: a learner's stored attempts and exports key on them. The exact
 // counts (4 parts, 6 items each, 3 options, 3 concepts with 2 items per part), the registry check
 // on `sources`, the concept-map check on `concept` and the word limits are validator rules
@@ -43,13 +44,6 @@ export const placementPartSchema = z.strictObject({
   items: z.array(placementItemSchema).max(12),
 });
 
-/** A PFSA course by name only (D-26), with the later track it leads to where one exists. */
-export const pfsaCourseSchema = z.strictObject({
-  id: kebabId,
-  name: text(80),
-  track: kebabId.optional(),
-});
-
 export const placementSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
@@ -57,10 +51,6 @@ export const placementSchema = z
     status: z.enum(["draft", "shipped"]),
     author: text(120),
     parts: z.array(placementPartSchema).max(8),
-    pfsa: z.strictObject({
-      source: kebabId,
-      courses: z.array(pfsaCourseSchema).min(1).max(12),
-    }),
   })
   // Ids are unique across the whole file; JSON Schema cannot say so, the Zod mirror and the validator do.
   .refine(
@@ -73,5 +63,4 @@ export const placementSchema = z
 
 export type PlacementItem = z.infer<typeof placementItemSchema>;
 export type PlacementPart = z.infer<typeof placementPartSchema>;
-export type PfsaCourse = z.infer<typeof pfsaCourseSchema>;
 export type Placement = z.infer<typeof placementSchema>;

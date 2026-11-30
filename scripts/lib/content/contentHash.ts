@@ -9,8 +9,8 @@
 import { createHash } from "node:crypto";
 import { canonicalJson } from "./hash.ts";
 
-/** The checked content files that carry a verification record; 07-06 adds `role-cards`. */
-export type ContentKind = "placement" | "role-cards";
+/** The checked content files that carry a verification record; 07-06 adds `role-cards`, ADR 0020 `pfsa`. */
+export type ContentKind = "placement" | "role-cards" | "pfsa";
 
 /** The first line of the hashed text; a new recipe gets a new tag. */
 const HASH_TAG = "tnk-content-v1";

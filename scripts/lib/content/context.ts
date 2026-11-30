@@ -13,6 +13,7 @@ import {
 } from "../../../src/schemas/contentVerification.ts";
 import { glossarySchema } from "../../../src/schemas/glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/schemas/lesson.ts";
+import { pfsaSchema } from "../../../src/schemas/pfsa.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
 import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import { DenyManifestSchema } from "../globs.ts";
@@ -24,6 +25,7 @@ import type {
   GlossaryInput,
   LessonInput,
   ParseError,
+  PfsaInput,
   PlacementInput,
   RoleCardsInput,
   RuleContext,
@@ -266,6 +268,37 @@ export function loadRoleCards(root: string, rel: string = ROLE_CARDS_PATH): Role
   );
 }
 
+/** The PFSA course list of the once-only PFSA question (D-26), its own unit since ADR 0020. */
+export const PFSA_PATH = "content/pfsa/pfsa.json";
+
+/** A PFSA input from its texts, on the pattern of parsePlacement. */
+export function parsePfsa(
+  file: string,
+  text: string,
+  verification: { file: string; text: string } | null = null,
+): PfsaInput {
+  let data: PfsaInput["data"] = null;
+  try {
+    const parsed = pfsaSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file, text, data, verification: parseRecord(verification) };
+}
+
+/**
+ * The PFSA course list (default content/pfsa/pfsa.json) with the verification.json beside it, or
+ * `null` when the file is absent.
+ */
+export function loadPfsa(root: string, rel: string = PFSA_PATH): PfsaInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  const recordFile = rel.replace(/[^/]+$/, VERIFICATION_FILE);
+  const recordText = readText(root, recordFile);
+  return parsePfsa(rel, text, recordText === null ? null : { file: recordFile, text: recordText });
+}
+
 /** The Track 0 activities (T0-01, D-36). */
 export const ACTIVITIES_PATH = "content/tracks/t00-start-here/activities.json";
 
@@ -359,6 +392,7 @@ export function loadSharedInputs(root: string): RuleContext {
     whatsNew: loadWhatsNew(root),
     glossary: loadGlossary(root),
     placement: loadPlacement(root),
+    pfsa: loadPfsa(root),
     roleCards: loadRoleCards(root),
     activities: loadActivities(root),
   };

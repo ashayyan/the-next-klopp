@@ -559,50 +559,5 @@
         }
       ]
     }
-  ],
-  "pfsa": {
-    "source": "src-pfsa-course-list",
-    "courses": [
-      {
-        "id": "level-2-talent-identification",
-        "name": "Level 2 Talent Identification",
-        "track": "t21-scouting-1"
-      },
-      {
-        "id": "level-2-opposition-analysis",
-        "name": "Level 2 Opposition Analysis",
-        "track": "t13-performance-analysis"
-      },
-      {
-        "id": "level-3-advanced-reporting",
-        "name": "Level 3 Advanced Reporting",
-        "track": "t21-scouting-1"
-      },
-      {
-        "id": "level-2-technical-scouting",
-        "name": "Level 2 Technical Scouting",
-        "track": "t21-scouting-1"
-      },
-      {
-        "id": "level-2-data-analysis",
-        "name": "Level 2 Data Analysis",
-        "track": "t15-football-data"
-      },
-      {
-        "id": "level-2-performance-analysis",
-        "name": "Level 2 Performance Analysis",
-        "track": "t13-performance-analysis"
-      },
-      {
-        "id": "level-3-performance-analysis",
-        "name": "Level 3 Performance Analysis",
-        "track": "t13-performance-analysis"
-      },
-      {
-        "id": "analysis-and-recruitment-in-womens-football",
-        "name": "Analysis and Recruitment In Women's Football",
-        "track": "t21-scouting-1"
-      }
-    ]
-  }
+  ]
 }

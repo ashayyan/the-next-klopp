@@ -1,4 +1,5 @@
-// The data behind `virtual:tnk-start` (07-05): the placement questions, the PFSA course list, the
+// The data behind `virtual:tnk-start` (07-05): the placement questions, the PFSA course list (its own
+// file and status since ADR 0020: a build carries it only when content/pfsa/pfsa.json is selected), the
 // titles of the placement concepts, the lesson or track each one leads to and the registry entries
 // the Start Here chips show. The lazy /start routes import it; the shell chunk never does, so no
 // placement string reaches home (RESEARCH Pitfall 8). Pure and Vite-free, so it is unit-tested on its
@@ -7,6 +8,7 @@
 
 import { TRACKS } from "../../../src/content/tracks.ts";
 import { GOALS_SOURCE_IDS, GUESS_SOURCE_ID } from "../../../src/placement/sourceIds.ts";
+import type { Pfsa } from "../../../src/schemas/pfsa.ts";
 import type { Placement, PlacementPart } from "../../../src/schemas/placement.ts";
 import type { RoleCards } from "../../../src/schemas/roleCards.ts";
 import {
@@ -43,10 +45,14 @@ export interface RoleLessonRef {
   route: string;
 }
 
+/** The PFSA list as the build carries it: the cited source and the courses, never the status or author. */
+export type StartPfsa = Pick<Pfsa, "source" | "courses">;
+
 export interface StartModuleData {
   /** The parts and their items, or null when this build leaves placement out. */
   placement: { parts: PlacementPart[] } | null;
-  pfsa: Placement["pfsa"] | null;
+  /** The PFSA course list, or null when this build leaves it out (a draft file in the study build). */
+  pfsa: StartPfsa | null;
   /** The concepts of the placement items, keyed by id. */
   concepts: Record<string, StartConcept>;
   /** Per placement concept: the title of the lesson that teaches it, else its track title. */
@@ -80,6 +86,10 @@ export interface StartInput {
   placement: Placement | null;
   /** False when `selectContent` leaves the file out of this build (a draft in the study build). */
   selected: boolean;
+  /** The parsed content/pfsa/pfsa.json, or null when the tree has none (ADR 0020). */
+  pfsa?: Pfsa | null;
+  /** False when `selectContent` leaves the PFSA list out of this build (a draft file in the study build). */
+  pfsaSelected?: boolean;
   conceptMap: { concepts: readonly TitledConcept[] };
   registry: readonly RegistryEntryLike[];
   aliases: AliasesLike;
@@ -156,15 +166,29 @@ function roleCardSources(cards: RoleCards | null): string[] {
   return lines.flatMap((line) => ("notStated" in line ? [] : line.sources));
 }
 
+/**
+ * The PFSA list of the build: only when its own file is selected (ADR 0020). The placement status
+ * plays no part, so a draft list never ships beside shipped questions and the other way round.
+ */
+function buildPfsa(input: StartInput): StartPfsa | null {
+  const file = input.pfsa ?? null;
+  if (file === null || input.pfsaSelected === false) return null;
+  return { source: file.source, courses: file.courses };
+}
+
 export function buildStartData(input: StartInput): StartModuleData {
   const { placement } = input;
   const roleData = buildRoleData(input);
   const roleSources = roleCardSources(roleData.roleCards);
+  const pfsa = buildPfsa(input);
+  const pfsaSources = pfsa === null ? [] : [pfsa.source];
   if (placement === null || !input.selected) {
     return {
       ...EMPTY,
       ...roleData,
+      pfsa,
       sources: buildSourcesSlice(input.registry, input.aliases, [
+        ...pfsaSources,
         ...roleSources,
         ...GOALS_SOURCE_IDS,
       ]),
@@ -203,14 +227,14 @@ export function buildStartData(input: StartInput): StartModuleData {
 
   const cited = [
     GUESS_SOURCE_ID,
-    placement.pfsa.source,
+    ...pfsaSources,
     ...placement.parts.flatMap((part) => part.items.flatMap((item) => item.sources)),
     ...roleSources,
     ...GOALS_SOURCE_IDS,
   ];
   return {
     placement: { parts: placement.parts },
-    pfsa: placement.pfsa,
+    pfsa,
     concepts,
     meetIn,
     sources: buildSourcesSlice(input.registry, input.aliases, cited),

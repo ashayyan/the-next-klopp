@@ -1,8 +1,8 @@
 // The generic fixture test: every folder under content/_fixtures/invalid/ is one failing lesson
 // (or a set of lesson subfolders for a cross-lesson rule) plus expected.txt, the exact validator
 // output lines. A folder may carry its own verification.json (next to each lesson), whats-new.json,
-// glossary.json, placement.json, role-cards.json and activities.json; without one the What’s new
-// feed and the glossary are empty and there is no placement, role-cards or activities file. A new rule needs only a new folder.
+// glossary.json, placement.json, pfsa.json, role-cards.json and activities.json; without one the
+// What’s new feed and the glossary are empty and there is no placement, PFSA, role-cards or activities file. A new rule needs only a new folder.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -12,6 +12,7 @@ import {
   loadContext,
   loadGlossary,
   loadLesson,
+  loadPfsa,
   loadPlacement,
   loadRoleCards,
   loadSharedInputs,
@@ -70,6 +71,8 @@ describe("invalid fixtures", () => {
       };
       // A fixture without its own placement.json has no placement file: the real one is not under test.
       const placement = loadPlacement(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/placement.json`);
+      // Likewise a fixture without its own pfsa.json has no PFSA course list.
+      const pfsa = loadPfsa(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/pfsa.json`);
       // Likewise a fixture without its own role-cards.json has no role cards.
       const roleCards = loadRoleCards(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/role-cards.json`);
       // And a fixture without its own activities.json has no activities file.
@@ -81,6 +84,7 @@ describe("invalid fixtures", () => {
         whatsNew,
         glossary,
         placement,
+        pfsa,
         roleCards,
         activities,
       }).map(formatIssue);

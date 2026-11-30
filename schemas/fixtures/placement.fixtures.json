@@ -6,21 +6,7 @@
         "schemaVersion": 1,
         "status": "draft",
         "author": "gsd-executor/07-02",
-        "parts": [],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        "parts": []
       }
     },
     {
@@ -74,21 +60,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -117,21 +89,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     }
   ],
@@ -173,21 +131,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -228,21 +172,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -282,21 +212,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -337,21 +253,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -368,21 +270,7 @@
             "title": "The bench",
             "items": []
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -424,21 +312,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -755,21 +629,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -801,21 +661,7 @@
               }
             ]
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
+        ]
       }
     },
     {
@@ -832,42 +678,7 @@
             "title": "The game",
             "items": []
           }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": [
-            {
-              "id": "level-2-talent-identification",
-              "name": "Level 2 Talent Identification",
-              "track": "t21-scouting-1"
-            },
-            {
-              "id": "level-1-none",
-              "name": "Introduction Into Football Scouting"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "empty-course-list",
-      "reason": "the PFSA list holds at least one course",
-      "expect_path": "/pfsa/courses",
-      "doc": {
-        "schemaVersion": 1,
-        "status": "draft",
-        "author": "gsd-executor/07-02",
-        "parts": [
-          {
-            "id": "the-game",
-            "title": "The game",
-            "items": []
-          }
-        ],
-        "pfsa": {
-          "source": "src-pfsa-course-list",
-          "courses": []
-        }
+        ]
       }
     },
     {
@@ -883,7 +694,18 @@
             "title": "The game",
             "items": []
           }
-        ],
+        ]
+      }
+    },
+    {
+      "name": "pfsa-key",
+      "reason": "the PFSA course list lives in content/pfsa/pfsa.json, not in the placement file",
+      "expect_path": "/pfsa",
+      "doc": {
+        "schemaVersion": 1,
+        "status": "draft",
+        "author": "gsd-executor/07-02",
+        "parts": [],
         "pfsa": {
           "source": "src-pfsa-course-list",
           "courses": [

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/pfsa-verified/pfsa.json:3 pfsa-verified: The PFSA course list is marked shipped but has no verification.json. Run the PFSA verifier, then validate again.

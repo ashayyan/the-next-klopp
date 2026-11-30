@@ -7,6 +7,7 @@ import { contentFileSha256 } from "./contentHash.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 const placement = JSON.parse(readFileSync(join(ROOT, "content/placement/placement.json"), "utf8"));
+const pfsa = JSON.parse(readFileSync(join(ROOT, "content/pfsa/pfsa.json"), "utf8"));
 
 describe("contentFileSha256", () => {
   it("is a 64-character hex digest", () => {
@@ -15,7 +16,7 @@ describe("contentFileSha256", () => {
 
   it("is stable across key order and whitespace", () => {
     const reordered = JSON.parse(
-      JSON.stringify({ pfsa: placement.pfsa, parts: placement.parts, ...placement }, null, 4),
+      JSON.stringify({ parts: placement.parts, author: placement.author, ...placement }, null, 4),
     );
     const reversed = Object.fromEntries(Object.entries(placement).reverse());
     expect(contentFileSha256("placement", reordered)).toBe(
@@ -40,7 +41,7 @@ describe("contentFileSha256", () => {
     );
   });
 
-  it("changes when the author, a source or a course name changes", () => {
+  it("changes when the author or a source changes", () => {
     const base = contentFileSha256("placement", placement);
     for (const edit of [
       (d: typeof placement) => {
@@ -49,9 +50,6 @@ describe("contentFileSha256", () => {
       (d: typeof placement) => {
         d.parts[1].items[0].sources = ["src-ifab-offside"];
       },
-      (d: typeof placement) => {
-        d.pfsa.courses[0].name = "Level 2 Something Else";
-      },
     ]) {
       const d = structuredClone(placement);
       edit(d);
@@ -59,9 +57,30 @@ describe("contentFileSha256", () => {
     }
   });
 
+  it("hashes the PFSA list on its own (ADR 0020): a course name, the source or the author moves it, status does not", () => {
+    const base = contentFileSha256("pfsa", pfsa);
+    expect(contentFileSha256("pfsa", { ...pfsa, status: "shipped" })).toBe(base);
+    for (const edit of [
+      (d: typeof pfsa) => {
+        d.courses[0].name = "Level 2 Something Else";
+      },
+      (d: typeof pfsa) => {
+        d.source = "src-ifab-offside";
+      },
+      (d: typeof pfsa) => {
+        d.author = "someone-else";
+      },
+    ]) {
+      const d = structuredClone(pfsa);
+      edit(d);
+      expect(contentFileSha256("pfsa", d)).not.toBe(base);
+    }
+  });
+
   it("separates the kinds", () => {
     expect(contentFileSha256("placement", placement)).not.toBe(
       contentFileSha256("role-cards", placement),
     );
+    expect(contentFileSha256("pfsa", pfsa)).not.toBe(contentFileSha256("placement", pfsa));
   });
 });

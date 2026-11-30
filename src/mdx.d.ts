@@ -83,7 +83,7 @@ declare module "virtual:tnk-start" {
   /** A concept a placement item tests, with the track it sits in. */
   export type StartConcept = import("../scripts/lib/content/start.ts").StartConcept;
   export type StartPart = import("./schemas/placement.ts").PlacementPart;
-  export type StartPfsa = import("./schemas/placement.ts").Placement["pfsa"];
+  export type StartPfsa = import("../scripts/lib/content/start.ts").StartPfsa;
   export type StartSource = import("../scripts/lib/content/curriculum.ts").SourceSummary;
   export type StartRole = import("../scripts/lib/content/start.ts").StartRole;
   export type StartRoleLesson = import("../scripts/lib/content/start.ts").RoleLessonRef;
@@ -91,7 +91,7 @@ declare module "virtual:tnk-start" {
 
   /** The four parts with their items, or null when this build leaves placement out. */
   export const placement: { parts: StartPart[] } | null;
-  /** The PFSA course names (D-26), or null with the placement file. */
+  /** The PFSA course names (D-26), or null when this build leaves content/pfsa/pfsa.json out (a draft; ADR 0020). */
   export const pfsa: StartPfsa | null;
   /** The concepts of the placement items, keyed by id. */
   export const concepts: Record<string, StartConcept>;

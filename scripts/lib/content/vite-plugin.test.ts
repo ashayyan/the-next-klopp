@@ -12,6 +12,7 @@ import {
   doiUrl,
   isDataFile,
   isLessonFile,
+  isPlacementFile,
   licenceName,
   localDate,
   type ModuleData,
@@ -19,6 +20,7 @@ import {
   readLessonClaims,
   readLessonStepHeadings,
   readLessonTermIds,
+  readPfsaFile,
   renderModule,
   renderSpecModule,
   SPEC_VIRTUAL_PREFIX,
@@ -530,5 +532,31 @@ describe("isLessonFile", () => {
     [join(base, "src", "lesson.mdx"), false],
   ])("%s -> %s", (file, expected) => {
     expect(isLessonFile(base, file)).toBe(expected);
+  });
+});
+
+describe("the PFSA course list file (ADR 0020)", () => {
+  it("is behind the start module, so editing it rebuilds that module in dev", () => {
+    const base = join(tmpdir(), "tnk root");
+    expect(isPlacementFile(base, join(base, "content", "pfsa", "pfsa.json"))).toBe(true);
+    expect(isPlacementFile(base, join(base, "content", "pfsa", "verification.json"))).toBe(false);
+  });
+
+  it("is read with its own status, absent in a tree without it, and stops the build when broken", () => {
+    const dir = root();
+    expect(readPfsaFile(dir)).toBeNull();
+    mkdirSync(join(dir, "content", "pfsa"), { recursive: true });
+    const file = join(dir, "content", "pfsa", "pfsa.json");
+    const list = {
+      schemaVersion: 1,
+      status: "draft",
+      author: "gsd-executor/07-02",
+      source: "src-pfsa-course-list",
+      courses: [{ id: "level-2-x", name: "Level 2 X" }],
+    };
+    writeFileSync(file, JSON.stringify(list), "utf8");
+    expect(readPfsaFile(dir)?.status).toBe("draft");
+    writeFileSync(file, JSON.stringify({ ...list, courses: [] }), "utf8");
+    expect(() => readPfsaFile(dir)).toThrow("/content/pfsa/pfsa.json");
   });
 });

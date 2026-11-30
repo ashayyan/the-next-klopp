@@ -23,6 +23,7 @@ import {
   type WhatsNew,
   whatsNewSchema,
 } from "../../../src/schemas/lesson.ts";
+import { type Pfsa, pfsaSchema } from "../../../src/schemas/pfsa.ts";
 import { type Placement, placementSchema } from "../../../src/schemas/placement.ts";
 import { type RoleCards, roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import { type Claim, extractClaims, stepCitationOrder } from "./claims.ts";
@@ -61,6 +62,8 @@ export const PLACEMENT_FILE = "content/placement/placement.json";
 /** The role cards of the Role Map (07-12) and the role titles; also behind {@link START_VIRTUAL_ID}. */
 export const ROLE_CARDS_FILE = "content/roles/role-cards.json";
 export const ROLES_FILE = "research/roles.json";
+/** The PFSA course list (D-26), its own unit with its own status since ADR 0020; also behind {@link START_VIRTUAL_ID}. */
+export const PFSA_FILE = "content/pfsa/pfsa.json";
 /** The Track 0 activities (07-16): a few lines, listed on the Track 0 page; part of `virtual:tnk-lessons`. */
 export const ACTIVITIES_FILE = "content/tracks/t00-start-here/activities.json";
 /** The track whose page lists the activities. */
@@ -312,6 +315,17 @@ export function readPlacementFile(root: string): Placement | null {
   if (!existsSync(join(root, ...PLACEMENT_FILE.split("/")))) return null;
   const parsed = placementSchema.safeParse(readJsonFile(root, PLACEMENT_FILE));
   if (!parsed.success) throw new Error(`/${PLACEMENT_FILE}: ${firstIssue(parsed.error.issues)}`);
+  return parsed.data;
+}
+
+/**
+ * content/pfsa/pfsa.json, or `null` when the tree has none. A file that breaks its schema stops the
+ * build and the dev server, naming the file, as the placement file does.
+ */
+export function readPfsaFile(root: string): Pfsa | null {
+  if (!existsSync(join(root, ...PFSA_FILE.split("/")))) return null;
+  const parsed = pfsaSchema.safeParse(readJsonFile(root, PFSA_FILE));
+  if (!parsed.success) throw new Error(`/${PFSA_FILE}: ${firstIssue(parsed.error.issues)}`);
   return parsed.data;
 }
 
@@ -595,10 +609,12 @@ export function isDataFile(root: string, file: string): boolean {
   return DATA_FILES.includes(rel) || rel === ACTIVITIES_FILE;
 }
 
-/** True for a file behind `virtual:tnk-start` besides the lessons: the placement questions, the role cards, the role titles. */
+/** True for a file behind `virtual:tnk-start` besides the lessons: the placement questions, the PFSA list, the role cards, the role titles. */
 export function isPlacementFile(root: string, file: string): boolean {
   const rel = relative(root, file).replaceAll("\\", "/");
-  return rel === PLACEMENT_FILE || rel === ROLE_CARDS_FILE || rel === ROLES_FILE;
+  return (
+    rel === PLACEMENT_FILE || rel === PFSA_FILE || rel === ROLE_CARDS_FILE || rel === ROLES_FILE
+  );
 }
 
 // True for a `lesson.json` or `lesson.mdx` anywhere under content/, the files the module reads.
@@ -624,9 +640,14 @@ export function lessonsPlugin(): Plugin {
     configureServer(server) {
       // Adding, editing or deleting a lesson or a data file changes the module: rebuild and reload.
       server.watcher.add(
-        [...DATA_FILES, ACTIVITIES_FILE, PLACEMENT_FILE, ROLE_CARDS_FILE, ROLES_FILE].map((rel) =>
-          join(root, ...rel.split("/")),
-        ),
+        [
+          ...DATA_FILES,
+          ACTIVITIES_FILE,
+          PLACEMENT_FILE,
+          PFSA_FILE,
+          ROLE_CARDS_FILE,
+          ROLES_FILE,
+        ].map((rel) => join(root, ...rel.split("/"))),
       );
       const refresh = (file: string) => {
         const data = isDataFile(root, file);
@@ -663,15 +684,19 @@ export function lessonsPlugin(): Plugin {
         return renderSpecModule(lesson);
       }
       if (id === RESOLVED_START_ID) {
-        // The placement questions: left out of the study and Vercel builds unless shipped (T-07-12).
+        // The placement questions and, on its own status, the PFSA list: left out of the study and
+        // Vercel builds unless shipped (T-07-12, ADR 0020).
         const included = selectLessons(discoverLessons(root), mode);
         files ??= readDataFiles(root);
         const placement = readPlacementFile(root);
+        const pfsa = readPfsaFile(root);
         const roleCards = readRoleCardsFile(root);
         return renderStartModule(
           buildStartData({
             placement,
             selected: placement !== null && selectContent(placement.status, mode),
+            pfsa,
+            pfsaSelected: pfsa !== null && selectContent(pfsa.status, mode),
             roleCards,
             roleCardsSelected: roleCards !== null && selectContent(roleCards.status, mode),
             roleTitles: readRoleTitles(root),

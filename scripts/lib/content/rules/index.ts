@@ -8,6 +8,7 @@ import type { Activities } from "../../../../src/schemas/activities.ts";
 import type { ContentVerification } from "../../../../src/schemas/contentVerification.ts";
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
+import type { Pfsa } from "../../../../src/schemas/pfsa.ts";
 import type { Placement } from "../../../../src/schemas/placement.ts";
 import type { RoleCards } from "../../../../src/schemas/roleCards.ts";
 import type { DenyManifest } from "../../globs.ts";
@@ -22,6 +23,7 @@ import { interactionsRules } from "./interactions.ts";
 import { lockInRules } from "./lock-in.ts";
 import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
+import { pfsaRules } from "./pfsa.ts";
 import { placementRules } from "./placement.ts";
 import { prereqRules } from "./prereq.ts";
 import { roleCardsRules } from "./role-cards.ts";
@@ -100,6 +102,15 @@ export interface PlacementVerificationFile {
   record: ContentVerification | null;
 }
 
+/** content/pfsa/pfsa.json (D-26, ADR 0020): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface PfsaInput {
+  file: string;
+  text: string;
+  data: Pfsa | null;
+  /** The verification.json beside the file, or `null` when there is none. */
+  verification: PlacementVerificationFile | null;
+}
+
 /** content/roles/role-cards.json (T0-04): `data` is `null` when the file is not valid JSON or breaks the schema. */
 export interface RoleCardsInput {
   file: string;
@@ -152,6 +163,8 @@ export interface RuleContext {
   glossary: GlossaryInput | null;
   /** content/placement/placement.json, or `null` when absent. */
   placement: PlacementInput | null;
+  /** content/pfsa/pfsa.json, or `null` when absent (the PFSA course list, ADR 0020). */
+  pfsa: PfsaInput | null;
   /** content/roles/role-cards.json, or `null` when absent. */
   roleCards: RoleCardsInput | null;
   /** content/tracks/t00-start-here/activities.json, or `null` when absent. */
@@ -185,6 +198,7 @@ export const RULES: readonly RuleEntry[] = [
   ...lockInRules,
   ...glossaryRules,
   ...placementRules,
+  ...pfsaRules,
   ...roleCardsRules,
   ...activitiesRules,
 ];

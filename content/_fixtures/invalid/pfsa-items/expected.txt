@@ -1,0 +1,1 @@
+content/_fixtures/invalid/pfsa-items/pfsa.json:5 pfsa-items: The PFSA course list cites “src-no-such-pfsa-page”, which is not in research/SOURCE_REGISTRY.json. Add it to the registry first.

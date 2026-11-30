@@ -9,6 +9,7 @@ import { activitiesSchema } from "./activities.ts";
 import { contentVerificationSchema } from "./contentVerification.ts";
 import { glossarySchema } from "./glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
+import { pfsaSchema } from "./pfsa.ts";
 import { placementSchema } from "./placement.ts";
 import { roleCardsSchema } from "./roleCards.ts";
 
@@ -173,6 +174,7 @@ export const contractSchemas = {
   "whats-new": whatsNewSchema,
   glossary: glossarySchema,
   placement: placementSchema,
+  pfsa: pfsaSchema,
   "role-cards": roleCardsSchema,
   activities: activitiesSchema,
   "content-verification": contentVerificationSchema,

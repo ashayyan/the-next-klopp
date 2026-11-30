@@ -1,10 +1,12 @@
 // @vitest-environment node
 // The data behind virtual:tnk-start: the real placement file against the real concept map and
-// registry. A draft file that is not selected leaves the module empty.
+// registry. A draft file that is not selected leaves the module empty. The PFSA course list is its
+// own file with its own status (ADR 0020): it is in the module only when it is selected itself.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GOALS_SOURCE_IDS } from "../../../src/placement/sourceIds.ts";
+import { pfsaSchema } from "../../../src/schemas/pfsa.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
 import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import type { AliasesLike, RegistryEntryLike } from "./curriculum.ts";
@@ -19,6 +21,7 @@ const root = join(import.meta.dirname, "..", "..", "..");
 const json = (path: string): unknown => JSON.parse(readFileSync(join(root, path), "utf8"));
 
 const placement = placementSchema.parse(json("content/placement/placement.json"));
+const pfsa = pfsaSchema.parse(json("content/pfsa/pfsa.json"));
 const conceptMap = json("research/concept-map.json") as { concepts: readonly TitledConcept[] };
 const registry = json("research/SOURCE_REGISTRY.json") as RegistryEntryLike[];
 const aliases = json("research/SOURCE_ALIASES.json") as AliasesLike;
@@ -104,6 +107,47 @@ describe("buildStartData", () => {
       for (const item of part.items)
         for (const id of item.sources) expect(sources[id]).toBeDefined();
     }
+  });
+});
+
+describe("buildStartData PFSA list (ADR 0020)", () => {
+  const withPfsa = (selected: boolean, pfsaSelected: boolean) => ({
+    ...input([], selected),
+    pfsa,
+    pfsaSelected,
+  });
+
+  it("carries the list only when its own file is selected, whatever placement does", () => {
+    const shown = { source: pfsa.source, courses: pfsa.courses };
+    expect(buildStartData(withPfsa(true, true)).pfsa).toEqual(shown);
+    expect(buildStartData(withPfsa(false, true)).pfsa).toEqual(shown);
+    // Placement shipped, the PFSA list a draft: the question is hidden, the items still ship.
+    const hidden = buildStartData(withPfsa(true, false));
+    expect(hidden.pfsa).toBeNull();
+    expect(hidden.placement?.parts).toHaveLength(4);
+    expect(buildStartData(withPfsa(false, false)).pfsa).toBeNull();
+    expect(buildStartData(input()).pfsa).toBeNull();
+  });
+
+  it("never carries the status or the author of the list", () => {
+    expect(Object.keys(buildStartData(withPfsa(true, true)).pfsa ?? {}).sort()).toEqual([
+      "courses",
+      "source",
+    ]);
+  });
+
+  it("puts the PFSA source in the slice only with the list", () => {
+    for (const selected of [true, false]) {
+      expect(buildStartData(withPfsa(selected, true)).sources[pfsa.source]).toBeDefined();
+      expect(buildStartData(withPfsa(selected, false)).sources[pfsa.source]).toBeUndefined();
+    }
+  });
+
+  it("writes no course name into the module while the list is left out", () => {
+    const text = renderStartModule(buildStartData(withPfsa(true, false)));
+    for (const course of pfsa.courses) expect(text).not.toContain(course.name);
+    const shown = renderStartModule(buildStartData(withPfsa(true, true)));
+    for (const course of pfsa.courses) expect(shown).toContain(course.name);
   });
 });
 

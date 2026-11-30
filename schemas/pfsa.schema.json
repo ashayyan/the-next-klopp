@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-next-klopp.example/schemas/pfsa.schema.json",
+  "title": "PFSA course list",
+  "$comment": "PFSA course list v1 (D-26, docs/decisions/0020): content/pfsa/pfsa.json, the course names of the PFSA public course page that the once-only PFSA question offers on the placement map and on /goals. It is its own content unit with its own verification.json beside it, so the placement questions ship or not on their own items, and the question shows only in a build that carries this file. Course ids are kept in stored answers, so they are frozen once the file ships: additive only. The registry check on source and the verification gate live in the content validator (pfsa-items, pfsa-verified), not in JSON Schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "status", "author", "source", "courses"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "status": { "enum": ["draft", "shipped"] },
+    "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "source": { "$ref": "common.schema.json#/$defs/kebabId" },
+    "courses": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/course" }
+    }
+  },
+  "$defs": {
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "track": { "$ref": "common.schema.json#/$defs/kebabId" }
+      }
+    }
+  }
+}

@@ -2,8 +2,8 @@
 // `gambling-promotion`: the cited page carries a paid link to a casino or bookmaker) is never
 // cited or linked by shipped content, even when what it says is true. The learner is Saudi-based
 // and the "Sources" link sends them to the page, so the page itself must be fit to open. The rule
-// reads every place content cites a source: lesson specs and MDX claims, the placement items and
-// its PFSA list, glossary entries and role cards. Erasable TypeScript only.
+// reads every place content cites a source: lesson specs and MDX claims, the placement items, the
+// PFSA course list (content/pfsa/pfsa.json), glossary entries and role cards. Erasable TypeScript only.
 import type { RegistryEntryLike } from "../curriculum.ts";
 import { lessonClaims, resolveSource } from "./claims.ts";
 import { lineIn } from "./ids.ts";
@@ -78,12 +78,12 @@ function contentFiles(ctx: RuleContext): Issue[] {
   const files = [ctx.placement, ctx.glossary, ctx.roleCards];
   for (const input of files) {
     if (input === null || input.data === null) continue;
-    const ids = sourcesIn(input.data);
-    if (input === ctx.placement) {
-      const pfsa = ctx.placement?.data?.pfsa.source;
-      if (typeof pfsa === "string") ids.push(pfsa);
-    }
-    issues.push(...check(ids, ctx, input.file, input.text));
+    issues.push(...check(sourcesIn(input.data), ctx, input.file, input.text));
+  }
+  // The PFSA list cites one `source`, not a `sources` array.
+  const pfsa = ctx.pfsa;
+  if (pfsa != null && pfsa.data != null) {
+    issues.push(...check([pfsa.data.source], ctx, pfsa.file, pfsa.text));
   }
   return issues;
 }

@@ -1,6 +1,7 @@
 // The content-file verifier helper CLI (D-25, 07-02), spawned on a temp tree: the worksheet lists
-// every claim of the placement file (24 items plus the PFSA course names) or of the role cards (one
-// per stated or typical line, none for a notStated field) and the current hash;
+// every claim of the placement file (its 24 items), of the PFSA course list (the one claim
+// pfsa/courses, its own unit since ADR 0020) or of the role cards (one per stated or typical line,
+// none for a notStated field) and the current hash;
 // --record writes a schema-valid record with hashed passages and no passage text; it refuses
 // self-verification, a non-Opus model, a different claim set, a source or URL that does not match
 // the claim, a contested verdict, an over-long excerpt, a verbatim quote the licence forbids and an
@@ -36,6 +37,7 @@ beforeEach(() => {
   mkdirSync(join(tmp, "research"), { recursive: true });
   mkdirSync(join(tmp, "content", "placement"), { recursive: true });
   mkdirSync(join(tmp, "content", "roles"), { recursive: true });
+  mkdirSync(join(tmp, "content", "pfsa"), { recursive: true });
   for (const f of ["SOURCE_REGISTRY.json", "SOURCE_ALIASES.json", "roles.json"]) {
     cpSync(join(ROOT, "research", f), join(tmp, "research", f));
   }
@@ -43,6 +45,7 @@ beforeEach(() => {
     join(ROOT, "content", "placement", "placement.json"),
     join(tmp, "content", "placement", "placement.json"),
   );
+  cpSync(join(ROOT, "content", "pfsa", "pfsa.json"), join(tmp, "content", "pfsa", "pfsa.json"));
   cpSync(
     join(ROOT, "content", "roles", "role-cards.json"),
     join(tmp, "content", "roles", "role-cards.json"),
@@ -61,9 +64,11 @@ function cli(...args: string[]) {
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
 
-const sheetPath = join("test-results", "verify", "placement.worksheet.json");
-const recordPath = () => join(tmp, "content", "placement", "verification.json");
+type Kind = "placement" | "pfsa";
+const sheetPath = (kind: Kind) => join("test-results", "verify", `${kind}.worksheet.json`);
+const recordPath = (kind: Kind = "placement") => join(tmp, "content", kind, "verification.json");
 const placementPath = () => join(tmp, "content", "placement", "placement.json");
+const pfsaPath = () => join(tmp, "content", "pfsa", "pfsa.json");
 
 interface Template {
   claimId: string;
@@ -71,9 +76,9 @@ interface Template {
   url: string;
 }
 
-function sheet() {
-  expect(cli("--worksheet", "placement").code).toBe(0);
-  return JSON.parse(readFileSync(join(tmp, sheetPath), "utf8")) as {
+function sheet(kind: Kind = "placement") {
+  expect(cli("--worksheet", kind).code).toBe(0);
+  return JSON.parse(readFileSync(join(tmp, sheetPath(kind)), "utf8")) as {
     contentSha256: string;
     author: string;
     claims: { claimId: string; text: string; sourceIds: string[]; sources: { url: string }[] }[];
@@ -85,8 +90,9 @@ function sheet() {
 function verdicts(
   patch: Record<string, Record<string, unknown>> = {},
   drop: string[] = [],
+  kind: Kind = "placement",
 ): string {
-  const list = sheet()
+  const list = sheet(kind)
     .verdictsTemplate.filter((t) => !drop.includes(t.claimId))
     .map((t) => ({
       claimId: t.claimId,
@@ -103,18 +109,20 @@ function verdicts(
   return file;
 }
 
-// The PFSA course page forbids automated access, so every record names it as read by hand.
+// The PFSA course page forbids automated access, so a PFSA record names it as read by hand. No
+// placement source forbids robots, so a placement record needs no --manual-check (ADR 0020).
 const BY_HAND = "src-pfsa-course-list";
 
 function record(
   file: string,
   verifier: string,
   model: string,
-  manualCheck: string | null = BY_HAND,
+  manualCheck: string | null = null,
+  kind: Kind = "placement",
 ) {
   return cli(
     "--record",
-    "placement",
+    kind,
     "--verdicts",
     file,
     "--verifier",
@@ -140,14 +148,14 @@ function setLicence(sourceId: string, derivative: string) {
 }
 
 describe("verify-content --worksheet", () => {
-  it("lists 24 items and the PFSA course names with sources, registry urls and the hash", () => {
+  it("lists the 24 items, and no PFSA claim, with sources, registry urls and the hash", () => {
     const s = sheet();
     const placement = JSON.parse(readFileSync(placementPath(), "utf8"));
     expect(s.contentSha256).toBe(contentFileSha256("placement", placement));
     expect(s.author).toBe(AUTHOR);
-    expect(s.claims).toHaveLength(25);
-    expect(s.claims.at(-1)?.claimId).toBe("pfsa/courses");
-    expect(s.claims.at(-1)?.sourceIds).toEqual(["src-pfsa-course-list"]);
+    expect(s.claims).toHaveLength(24);
+    expect(s.claims.map((c) => c.claimId)).not.toContain("pfsa/courses");
+    expect(s.claims.at(-1)?.claimId).toBe("xg-point-one");
     const first = s.claims[0];
     expect(first?.claimId).toBe("pl-standard-pitch-size");
     expect(first?.text).toContain("105 m by 68 m");
@@ -157,7 +165,19 @@ describe("verify-content --worksheet", () => {
     // The vertices of a zone and the wrong options reach the verifier (WR-C-05).
     expect(tap?.text).toContain("with corners (");
     expect(s.claims.find((c) => c.claimId === "xg-measures")?.text).toContain("Options shown: ");
-    expect(s.verdictsTemplate).toHaveLength(25);
+    expect(s.verdictsTemplate).toHaveLength(24);
+  });
+
+  it("lists the one PFSA claim with its source, registry url and the PFSA hash (ADR 0020)", () => {
+    const s = sheet("pfsa");
+    expect(s.contentSha256).toBe(
+      contentFileSha256("pfsa", JSON.parse(readFileSync(pfsaPath(), "utf8"))),
+    );
+    expect(s.author).toBe(AUTHOR);
+    expect(s.claims.map((c) => c.claimId)).toEqual(["pfsa/courses"]);
+    expect(s.claims[0]?.sourceIds).toEqual([BY_HAND]);
+    expect(s.claims[0]?.text).toContain("Level 2 Talent Identification");
+    expect(s.verdictsTemplate).toHaveLength(1);
   });
 
   it("exits 2 for an unknown content file, a bad flag or a missing file", () => {
@@ -171,29 +191,52 @@ describe("verify-content --worksheet", () => {
 
 describe("verify-content --record, sources that forbid automated access (WR-C-01)", () => {
   it("shows the automated-access term of each source on the worksheet", () => {
-    const pfsa = sheet().claims.find((c) => c.claimId === "pfsa/courses");
+    const pfsa = sheet("pfsa").claims.find((c) => c.claimId === "pfsa/courses");
     expect(pfsa?.sources[0]).toMatchObject({ automatedAccess: "no" });
   });
 
   it("refuses a source whose terms say no, until --manual-check names it", () => {
-    const refused = record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5", null);
+    const refused = record(
+      verdicts({}, [], "pfsa"),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      null,
+      "pfsa",
+    );
     expect(refused.code).toBe(1);
     expect(refused.err).toContain("forbids automated access");
     expect(refused.err).toContain("--manual-check src-pfsa-course-list");
-    expect(existsSync(recordPath())).toBe(false);
-    expect(record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5").code).toBe(0);
+    expect(existsSync(recordPath("pfsa"))).toBe(false);
+    const ok = record(
+      verdicts({}, [], "pfsa"),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      BY_HAND,
+      "pfsa",
+    );
+    expect(ok.code).toBe(0);
   });
 
   it("refuses any other source set to no, and a --manual-check for a different source", () => {
+    expect(record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5").code).toBe(0);
+    rmSync(recordPath());
     setAutomatedAccess("src-theanalyst-what-is-xg", "no");
     const other = record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5");
     expect(other.code).toBe(1);
     expect(other.err).toContain("src-theanalyst-what-is-xg");
+    const wrong = record(
+      verdicts({}, [], "pfsa"),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      "src-theanalyst-what-is-xg",
+      "pfsa",
+    );
+    expect(wrong.code).toBe(1);
     const both = record(
       verdicts(),
       "gsd-verifier/07-09",
       "claude-opus-5-5",
-      "src-pfsa-course-list,src-theanalyst-what-is-xg",
+      "src-theanalyst-what-is-xg",
     );
     expect(both.code).toBe(0);
   });
@@ -202,34 +245,43 @@ describe("verify-content --record, sources that forbid automated access (WR-C-01
 describe("verify-content --record, how each source was read (WR-C-01 follow-up)", () => {
   const readRecord = () =>
     contentVerificationSchema.parse(JSON.parse(readFileSync(recordPath(), "utf8")));
-  const notRead = (claimId: string) => {
-    const t = sheet().verdictsTemplate.find((x) => x.claimId === claimId) as Template;
+  const readPfsaRecord = () =>
+    contentVerificationSchema.parse(JSON.parse(readFileSync(recordPath("pfsa"), "utf8")));
+  const notRead = (claimId: string, kind: Kind) => {
+    const t = sheet(kind).verdictsTemplate.find((x) => x.claimId === claimId) as Template;
     return { claimId, sourceId: t.sourceId, url: t.url, read: "not-read" };
   };
   /** A verdicts file where `ids` are not-read entries and every other claim is read. */
-  function withNotRead(ids: string[]): string {
-    const file = verdicts();
+  function withNotRead(ids: string[], kind: Kind = "placement"): string {
+    const file = verdicts({}, [], kind);
     const list = JSON.parse(readFileSync(file, "utf8")) as { claimId: string }[];
-    const next = list.map((v) => (ids.includes(v.claimId) ? notRead(v.claimId) : v));
+    const next = list.map((v) => (ids.includes(v.claimId) ? notRead(v.claimId, kind) : v));
     writeFileSync(file, JSON.stringify(next), "utf8");
     return file;
   }
 
   it("keeps --manual-check in the record: a hand check is told apart from a fetch", () => {
+    const pfsa = verdicts({}, [], "pfsa");
+    expect(record(pfsa, "gsd-verifier/07-09", "claude-opus-5-5", BY_HAND, "pfsa").code).toBe(0);
+    expect(readPfsaRecord().claims.map((c) => c.read)).toEqual(["manual-check"]);
     expect(record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5").code).toBe(0);
     const rec = readRecord();
-    expect(rec.claims.find((c) => c.claimId === "pfsa/courses")?.read).toBe("manual-check");
-    const others = rec.claims.filter((c) => c.claimId !== "pfsa/courses");
-    expect(others.length).toBe(24);
-    for (const c of others) expect(c.read).toBe("automated-fetch");
+    expect(rec.claims.length).toBe(24);
+    for (const c of rec.claims) expect(c.read).toBe("automated-fetch");
   });
 
   it("records a claim nobody could read as not-read, with no fetch time, passage hash or excerpt", () => {
-    const r = record(withNotRead(["pfsa/courses"]), "gsd-verifier/07-09", "claude-opus-5-5", null);
+    const r = record(
+      withNotRead(["pfsa/courses"], "pfsa"),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      null,
+      "pfsa",
+    );
     expect(r.err).toBe("");
     expect(r.code).toBe(0);
     expect(r.out).toContain("1 not read and needing a manual check");
-    const pfsa = readRecord().claims.find((c) => c.claimId === "pfsa/courses");
+    const pfsa = readPfsaRecord().claims.find((c) => c.claimId === "pfsa/courses");
     expect(pfsa).toEqual({
       claimId: "pfsa/courses",
       sourceId: "src-pfsa-course-list",
@@ -240,19 +292,44 @@ describe("verify-content --record, how each source was read (WR-C-01 follow-up)"
   });
 
   it("refuses a not-read claim whose source --manual-check says a person read", () => {
-    const r = record(withNotRead(["pfsa/courses"]), "gsd-verifier/07-09", "claude-opus-5-5");
+    const r = record(
+      withNotRead(["pfsa/courses"], "pfsa"),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      BY_HAND,
+      "pfsa",
+    );
     expect(r.code).toBe(1);
     expect(r.err).toContain("marked not-read, but --manual-check");
+    expect(existsSync(recordPath("pfsa"))).toBe(false);
+  });
+
+  it("writes the PFSA record next to its own file and refuses a pfsa/courses verdict in the placement record", () => {
+    const ok = record(
+      verdicts({}, [], "pfsa"),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+      BY_HAND,
+      "pfsa",
+    );
+    expect(ok.code).toBe(0);
+    const rec = readPfsaRecord();
+    expect(rec.file).toBe("content/pfsa/pfsa.json");
+    expect(rec.contentSha256).toBe(
+      contentFileSha256("pfsa", JSON.parse(readFileSync(pfsaPath(), "utf8"))),
+    );
     expect(existsSync(recordPath())).toBe(false);
+    const mixed = record(
+      verdicts({ "xg-measures": { claimId: "pfsa/courses" } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(mixed.code).toBe(1);
+    expect(mixed.err).toContain("Claim “pfsa/courses” is not in the placement file");
   });
 
   it("refuses --manual-check for a source no read verdict cites", () => {
-    const r = record(
-      verdicts(),
-      "gsd-verifier/07-09",
-      "claude-opus-5-5",
-      "src-pfsa-course-list,src-youtube-terms",
-    );
+    const r = record(verdicts(), "gsd-verifier/07-09", "claude-opus-5-5", "src-youtube-terms");
     expect(r.code).toBe(1);
     expect(r.err).toContain("--manual-check names “src-youtube-terms”");
     expect(existsSync(recordPath())).toBe(false);
@@ -298,7 +375,7 @@ describe("verify-content --record", () => {
       verifierModel: "claude-opus-5-5",
       verifiedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
     });
-    expect(rec.claims).toHaveLength(25);
+    expect(rec.claims).toHaveLength(24);
     expect(rec.claims[0]?.claimId).toBe("pl-standard-pitch-size");
     const first = rec.claims[0];
     expect(first !== undefined && "excerptSha256" in first ? first.excerptSha256 : null).toBe(

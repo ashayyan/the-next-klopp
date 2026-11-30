@@ -23,7 +23,10 @@ export const PARTS: readonly StartPart[] = placement?.parts ?? [];
 /** True when this build carries the placement questions. */
 export const HAS_PLACEMENT = PARTS.length > 0;
 
-/** The PFSA course names of the build, or null without placement. */
+/**
+ * The PFSA course names of the build, or null when the build leaves the PFSA list out: its own file
+ * and status (ADR 0020), so the question hides while the list is a draft, even with placement shipped.
+ */
 export const PFSA = pfsa;
 
 /** Every item of every part, in order. */

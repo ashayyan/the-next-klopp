@@ -6,13 +6,15 @@
 // `placement-concepts` holds the shape of the slate (3 concepts with 2 questions in each part, 12
 // distinct concepts in all) and skips a part whose question count is wrong, so each case prints
 // only its own rule. `placement-verified` gates status `shipped`: a verification.json from a
-// verifier who is not the author, for the content as it is now, covering every item and the PFSA
-// course names, every claim supported, Opus as verifier (QA-01 pattern, T-07-04).
+// verifier who is not the author, for the content as it is now, covering every item, every claim
+// supported, Opus as verifier (QA-01 pattern, T-07-04). The PFSA course names have their own file,
+// record and rules since ADR 0020 (./pfsa.ts), so a source only a person may read holds back only
+// the PFSA question, never the placement items.
 // Erasable TypeScript only.
 import { isNotRead } from "../../../../src/schemas/contentVerification.ts";
 import { PART_IDS, type Placement, placementSchema } from "../../../../src/schemas/placement.ts";
 import { countWords } from "../../words.ts";
-import { asLessonClaim, PFSA_CLAIM_ID, placementClaims } from "../contentClaims.ts";
+import { asLessonClaim, placementClaims } from "../contentClaims.ts";
 import { contentFileSha256 } from "../contentHash.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, PlacementInput, RuleContext, RuleEntry } from "./index.ts";
@@ -160,13 +162,6 @@ function placementItems(ctx: RuleContext): Issue[] {
       );
     }
   });
-
-  if (!known(data.pfsa.source)) {
-    add(
-      at("pfsa"),
-      `Placement PFSA list cites “${data.pfsa.source}”, which is not in research/SOURCE_REGISTRY.json. Add it to the registry first.`,
-    );
-  }
   return issues;
 }
 
@@ -263,7 +258,7 @@ function placementVerified(ctx: RuleContext): Issue[] {
     if (recorded.has(claim.claimId)) continue;
     gate(
       placement.file,
-      lineIn(placement.text, claim.claimId === PFSA_CLAIM_ID ? "pfsa" : claim.claimId),
+      lineIn(placement.text, claim.claimId),
       `has an unverified claim “${claim.claimId}”`,
     );
   }

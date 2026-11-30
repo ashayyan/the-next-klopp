@@ -1,5 +1,5 @@
 // source-suitable (ADR 0019): a registry entry marked `unsuitable` is never cited by a lesson, the
-// placement file (items and PFSA list), the glossary or the role cards. Each case marks one
+// placement items, the PFSA course list (content/pfsa/pfsa.json, ADR 0020), the glossary or the role cards. Each case marks one
 // registry entry unsuitable in memory, or points one citation at the real unsuitable entry, and
 // runs only this rule. The last cases pin the committed registry and the committed content.
 import { join } from "node:path";
@@ -37,7 +37,15 @@ function lesson(patch: Partial<LessonSpec>, body = "Plain words only."): LessonI
 
 function run(ctx: Partial<RuleContext>): string[] {
   return runRules(
-    { ...shared, lessons: [], placement: null, glossary: null, roleCards: null, ...ctx },
+    {
+      ...shared,
+      lessons: [],
+      placement: null,
+      pfsa: null,
+      glossary: null,
+      roleCards: null,
+      ...ctx,
+    },
     SUITABLE_RULES,
   ).map(formatIssue);
 }
@@ -98,14 +106,14 @@ describe("source-suitable", () => {
     expect(out[0]).toMatch(/^content\/placement\/placement\.json:\d+ source-suitable: /);
   });
 
-  it("fails a placement PFSA list that cites a marked source", () => {
-    const data = structuredClone(shared.placement?.data);
-    if (shared.placement === null || data == null) throw new Error("no placement file");
-    data.pfsa.source = CASINO;
+  it("fails a PFSA course list that cites a marked source", () => {
+    const data = structuredClone(shared.pfsa?.data);
+    if (shared.pfsa === null || data == null) throw new Error("no PFSA file");
+    data.source = CASINO;
     const text = JSON.stringify(data, null, 2);
-    const out = run({ placement: { ...shared.placement, data, text } });
+    const out = run({ pfsa: { ...shared.pfsa, data, text } });
     expect(out).toHaveLength(1);
-    expect(out[0]).toContain("source-suitable");
+    expect(out[0]).toMatch(/^content\/pfsa\/pfsa\.json:\d+ source-suitable: /);
   });
 
   it("fails a glossary entry that cites a marked source", () => {
