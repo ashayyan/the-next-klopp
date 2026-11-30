@@ -6,7 +6,7 @@
   "title": "Who takes the shot?",
   "concepts": ["scoring-a-goal"],
   "chapterId": "the-match-and-its-officials",
-  "status": "draft",
+  "status": "shippable",
   "author": "gsd-executor/08-15",
   "media": {
     "reconstruction": {

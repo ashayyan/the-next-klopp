@@ -6,7 +6,7 @@
   "title": "Where did Sané shoot from?",
   "concepts": ["pitch-areas"],
   "chapterId": "the-pitch",
-  "status": "draft",
+  "status": "shippable",
   "author": "gsd-executor/08-15",
   "media": {
     "reconstruction": {
