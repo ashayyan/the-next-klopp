@@ -13,6 +13,7 @@ const state = vi.hoisted(() => ({
   whatsNew: { schemaVersion: 1, entries: [] as unknown[] },
   buildDate: "2026-11-28",
   activities: { entries: [] as unknown[], conceptOrder: [] as string[] },
+  chapters: null as unknown,
 }));
 
 vi.mock("../../content/lessons.ts", () => ({
@@ -37,8 +38,9 @@ vi.mock("../../content/lessons.ts", () => ({
   appTour: null,
 }));
 
+import type { ChaptersLoad } from "../../content/chapters.ts";
 import type { ListProgress } from "../../progress/listProgress.ts";
-import { ChapterPageView } from "./ChapterPage.tsx";
+import { ChapterPageView, groupByChapter } from "./ChapterPage.tsx";
 import { type PlacementBadge, TrackPageView } from "./TrackPage.tsx";
 import { TracksPageView } from "./TracksPage.tsx";
 
@@ -54,7 +56,9 @@ const render = (path = "/tracks", progress?: ListProgress, placement: PlacementB
         />
         <Route
           path="/tracks/:trackId/:chapterId"
-          element={<ChapterPageView progress={progress} />}
+          element={
+            <ChapterPageView progress={progress} chapters={state.chapters as ChaptersLoad | null} />
+          }
         />
       </Routes>
     </MemoryRouter>,
@@ -82,6 +86,7 @@ const lesson = (id: string, track: string, chapter: string, extra: object = {}) 
 });
 
 beforeEach(() => {
+  state.chapters = null;
   state.curriculum = {
     tracks: [
       { id: "t00-start-here", number: 0, title: "Start here", parts: [part("A", 3), part("B", 2)] },
@@ -619,5 +624,138 @@ describe("list progress", () => {
     const group = html.slice(html.indexOf(">Test fixtures</h2>"));
     expect(group).toContain("Finished</span>");
     expect(group).toContain("1 of 2 cards secure");
+  });
+});
+
+// Track 1 chapters on the part page (08-10, D-02, D-04, UI-SPEC E2): the chapters module is handed to
+// the view as a prop, as the route loader does.
+describe("ChapterPage with chapters", () => {
+  const at = (track: string, chapter: string) => render(`/tracks/${track}/${chapter}`);
+  const entry = (id: string, number: number, title: string, lessons: string[]) => ({
+    id,
+    number,
+    title,
+    concepts: lessons.length > 0 ? [`${id}-concept`] : [],
+    lessons,
+  });
+  const loaded = (chapters: ReturnType<typeof entry>[]) => ({
+    kind: "loaded" as const,
+    chapters: { track: "t01-the-game", chapterCount: 6, chapters },
+  });
+
+  beforeEach(() => {
+    state.lessons = [
+      lesson("pitch-dimensions", "t01-the-game", "part-a", {
+        title: "How big is a pitch?",
+        durationMin: 7,
+      }),
+      lesson("pitch-lines", "t01-the-game", "part-a", { title: "The lines", durationMin: 5 }),
+      lesson("loose-one", "t01-the-game", "part-a", { title: "Loose lesson", durationMin: 4 }),
+    ];
+    state.order = ["pitch-dimensions", "pitch-lines", "loose-one"];
+    state.chapters = loaded([
+      entry("the-pitch", 1, "The pitch", ["pitch-dimensions", "pitch-lines"]),
+    ]);
+  });
+
+  it("shows 'Chapter {n}: {title}' as an h2 with the label line and the rows in chapter order", () => {
+    state.order = ["loose-one", "pitch-lines", "pitch-dimensions"];
+    const html = at("t01-the-game", "part-a");
+    expect(count(html, "<h1")).toBe(1);
+    expect(html).toMatch(/<h2[^>]*>Chapter 1: The pitch<\/h2>/);
+    expect(html).toContain("2 lessons, about 12 min.");
+    // The chapter lists its lessons in chapters.json order, not the study order of the build.
+    expect(html.indexOf("How big is a pitch?")).toBeLessThan(html.indexOf("The lines"));
+    expect(html).toMatch(/<a[^>]*href="\/learn\/pitch-dimensions"/);
+    expect(count(html, "<section")).toBe(1);
+  });
+
+  it("says '1 lesson' for a chapter with one lesson", () => {
+    state.chapters = loaded([entry("the-pitch", 1, "The pitch", ["pitch-dimensions"])]);
+    expect(at("t01-the-game", "part-a")).toContain("1 lesson, about 7 min.");
+  });
+
+  it("puts lessons of the part that sit in no chapter after the sections, as plain rows of links", () => {
+    const html = at("t01-the-game", "part-a");
+    expect(html.indexOf("Loose lesson")).toBeGreaterThan(html.indexOf("The lines"));
+    expect(html).toMatch(/<a[^>]*href="\/learn\/loose-one"/);
+    expect(html).not.toMatch(/<h2[^>]*>[^<]*Loose/);
+  });
+
+  it("shows 'Coming next' on the first chapter with no lesson only: its h2, the neutral badge, no rows", () => {
+    state.chapters = loaded([
+      entry("the-pitch", 1, "The pitch", ["pitch-dimensions", "pitch-lines"]),
+      entry("the-ball", 2, "The ball", []),
+    ]);
+    const html = at("t01-the-game", "part-a");
+    const next = html.slice(html.indexOf('data-chapter="the-ball"'));
+    expect(next).toMatch(/<h2[^>]*>Chapter 2: The ball<\/h2>/);
+    expect(next).toContain('data-badge="neutral"');
+    expect(next.slice(0, next.indexOf("</section>"))).toContain("Coming next");
+    expect(next.slice(0, next.indexOf("</section>"))).not.toContain("<ol");
+    expect(next.slice(0, next.indexOf("</section>"))).not.toContain("<a");
+    expect(count(html, "Coming next")).toBe(1);
+    // Nothing counts down or promises a date.
+    expect(html).not.toMatch(/\bin \d+ (days|weeks)\b|\bsoon\b|\bby \w+ \d{4}\b/i);
+  });
+
+  it("leaves a chapter of another part out of this part's page, and lists no chapter without rows", () => {
+    state.lessons = [lesson("other", "t01-the-game", "part-b", { title: "Part B lesson" })];
+    state.order = ["other"];
+    state.chapters = loaded([entry("the-pitch", 1, "The pitch", ["pitch-dimensions"])]);
+    const html = at("t01-the-game", "part-a");
+    expect(html).not.toContain("Chapter 1: The pitch");
+    expect(html).toContain("This part is coming next");
+  });
+
+  it("separates the sections with a rule and 32 px, without cards or grids", () => {
+    state.chapters = loaded([
+      entry("the-pitch", 1, "The pitch", ["pitch-dimensions"]),
+      entry("the-ball", 2, "The ball", ["pitch-lines"]),
+    ]);
+    const main = at("t01-the-game", "part-a");
+    expect(count(main, "<section")).toBe(2);
+    expect(main).toContain("mt-8 border-t border-control-border pt-8");
+    const sections = main.slice(main.indexOf("<section"), main.indexOf("</main>"));
+    expect(sections).not.toMatch(/\bgrid\b|rounded-(md|lg|xl)|shadow/);
+  });
+
+  it("shows the error panel when the chapters module did not load, with one h1 and a way back", () => {
+    state.chapters = { kind: "failed" };
+    const html = at("t01-the-game", "part-a");
+    expect(count(html, "<h1")).toBe(1);
+    expect(html).toContain("The chapter list didn’t load");
+    expect(html).toContain(
+      "Reload the page. If it happens again, run npm run validate and read its message.",
+    );
+    expect(html).not.toContain("<section data-chapter");
+    expect(html).toMatch(/<a[^>]*href="\/tracks\/t01-the-game"[^>]*>Back to The game<\/a>/);
+  });
+
+  it("renders the plain list for a track without a chapters file, exactly as before", () => {
+    state.chapters = null;
+    state.lessons = [lesson("what-is-football", "t00-start-here", "part-a", { durationMin: 7 })];
+    state.order = ["what-is-football"];
+    const html = at("t00-start-here", "part-a");
+    expect(html).toContain("1 lesson. About 7 min in total.");
+    expect(html).not.toContain("<section");
+    expect(html).not.toMatch(/<h2/);
+    expect(count(html, "data-row-list")).toBe(1);
+  });
+
+  it("groups lessons by chapter: unknown ids drop out, nothing is listed twice", () => {
+    const rows = [
+      lesson("a", "t01-the-game", "part-a"),
+      lesson("b", "t01-the-game", "part-a"),
+    ] as unknown as Parameters<typeof groupByChapter>[1];
+    const { sections, rest } = groupByChapter(
+      [entry("one", 1, "One", ["a", "gone"]), entry("two", 2, "Two", [])],
+      rows,
+    );
+    expect(sections.map((s) => [s.chapter.id, s.rows.map((r) => r.id)])).toEqual([
+      ["one", ["a"]],
+      ["two", []],
+    ]);
+    expect(rest.map((r) => r.id)).toEqual(["b"]);
   });
 });

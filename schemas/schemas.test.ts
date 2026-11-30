@@ -139,3 +139,43 @@ describe.each(schemaNames)("%s schema", (name) => {
     ).toContain(want);
   });
 });
+
+// Rules JSON Schema cannot state for a property of an object (the schema's $comment says so): the
+// Zod mirror of the track chapters file rejects a repeated chapter id and a lesson in two chapters.
+describe("chapters schema: rules only the Zod mirror holds", () => {
+  const chapter = (id: string, lessons: string[]) => ({
+    id,
+    title: "A chapter",
+    concepts: ["a-concept"],
+    lessons,
+  });
+  const file = (chapters: unknown[]) => ({
+    schemaVersion: 1,
+    track: "t01-the-game",
+    chapterCount: 6,
+    chapters,
+  });
+  const chaptersMirror = mirrors.chapters;
+
+  it("rejects a duplicate chapter id", () => {
+    const result = chaptersMirror?.safeParse(
+      file([chapter("the-pitch", ["a"]), chapter("the-pitch", ["b"])]),
+    );
+    expect(result?.success).toBe(false);
+    expect(zodPaths(result?.error?.issues ?? [])).toContain("/chapters");
+  });
+
+  it("rejects a lesson listed in two chapters", () => {
+    const result = chaptersMirror?.safeParse(
+      file([chapter("the-pitch", ["a"]), chapter("the-ball", ["a"])]),
+    );
+    expect(result?.success).toBe(false);
+  });
+
+  it("accepts distinct chapters with distinct lessons", () => {
+    expect(
+      chaptersMirror?.safeParse(file([chapter("the-pitch", ["a"]), chapter("the-ball", ["b"])]))
+        .success,
+    ).toBe(true);
+  });
+});
