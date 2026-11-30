@@ -709,6 +709,39 @@
           "required": ["key", "value"],
           "properties": {
             "key": {
+              "const": "chapterEnds"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "done"],
+              "properties": {
+                "version": {
+                  "const": 1
+                },
+                "done": {
+                  "type": "object",
+                  "maxProperties": 64,
+                  "propertyNames": {
+                    "$ref": "#/$defs/kebab"
+                  },
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/utcDateTime"
+                  }
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
               "type": "string",
               "pattern": "^badge:[a-z0-9]+(?:-[a-z0-9]+)*$"
             },
