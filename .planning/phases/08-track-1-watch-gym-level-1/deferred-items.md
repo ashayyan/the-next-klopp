@@ -29,3 +29,11 @@
 - The intro-lesson line on `/watch-gym` is walked only as "follows the build" until `one-question-clips` ships (08-20); add shown and hidden-once-finished walker cases then.
 - When 08-15 adds draft missions to the fixtures build, update `ORDER` in `tests/walker/watch-gym-list.spec.ts` and the three `wg-*` profiles.
 - Resolved: the 08-06 and 08-08 `SceneEventList` window notes (commit `76ff209`).
+
+## From 08-17
+- `scripts/lib/content/rules.test.ts` fixtures `watch-gym-clip` and `watch-gym-verified` fail on HEAD (before 08-17): `expected.txt` holds line numbers 121 and 11, the files at HEAD give 109 and 9. The commit hook's formatter collapsed the fixture JSON arrays after 08-15 wrote the expected lines. Neither fixture is touched by 08-17; the fix is to regenerate those two `expected.txt` lines (109 and 9).
+- Under a full `npx vitest run`, `src/routes.test.ts` (lazy routes) and `scripts/content/verify-content.test.ts` ("refuses any other source set to no") hit the 5 s timeout; both pass when run alone (known load flake).
+- `npm run build:vercel` still fails `check-bundle` only for the known draft ids `pitch-areas` and `pitch-markings` (08-13 item); 08-17 adds no new leaked id and no `kick-off-positions` text reaches `dist/`.
+- `SceneLegend` has a `lead` slot now (the Illustration label) but still no `lawGlyphs` / `boardGlyphs` pass-through: the `kick-off-positions` scene draws none of the ADR 0023 marks. The first plan that draws `offside-line`, `arm-zone` or `start-ghost` adds it.
+- A scene with one frame never reaches the end in `scene-playback` (`reachedEnd` needs `to > from`); `kick-off-positions` has two identical frames (t 0 and 3) so it can be used either way, but new authored stills should use `<Visual>`.
+- The `<Rule premierLeague>` card's date line and "Read the official text" link still point at the Law source (the League sources carry no `effective_date`); the verifier (08-21) should read the claim as supported by both sources.
