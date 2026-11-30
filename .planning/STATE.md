@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 20
+current_plan: 21
 status: executing
-stopped_at: Completed 08-18-PLAN.md
-last_updated: "2026-11-30T15:31:54.620Z"
+stopped_at: Completed 08-19-PLAN.md
+last_updated: "2026-11-30T15:49:47.471Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: b40c7e60c5e364bb09efe33a6a3f50bb0bed57e2
+state_head: e26d7fe3628d41f6b1aa6663a99644dacf3fe07c
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 135
+  completed_plans: 136
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 20
+Current Plan: 21
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -189,6 +189,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P16 | 45min | 3 tasks | 8 files |
 | Phase 8 P17 | 55min | 3 tasks | 33 files |
 | Phase 8 P18 | 40min | 3 tasks | 18 files |
+| Phase 08 P19 | 40min | 3 tasks | 30 files |
 
 ## Accumulated Context
 
@@ -421,6 +422,7 @@ Recent decisions affecting current work:
 - [Phase 8]: 08-17: authored scenes live in content/scenes/<id>.json, one lazy virtual:tnk-scene/<id> module per scene an included lesson names, referenced as authored:<id> (ADR 0024); label 'Illustration, not match data.' keyed on kind authored
 - [Phase 8]: 08-17: <Rule premierLeague> keeps source as the dated Law and lists the League source second; rule-dates checks the first source only
 - [Phase 8]: 08-18: ClipSource interface in clipSource.ts; a local <video> reaches the one PlaybackBar through a playback store that follows the source; own-clip questions use an ungraded PitchPanel with a placeholder answer never drawn or stored
+- [Phase 08]: 08-19: a chapter carries an optional author and its wrap-up record is per chapter (kind chapters/<id>, hash over id, title, lessons, author, end); freeze lists shipped chapters
 
 ### Pending Todos
 
@@ -456,6 +458,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T15:31:52.771Z
-Stopped at: Completed 08-18-PLAN.md
+Last session: 2026-11-30T15:49:45.474Z
+Stopped at: Completed 08-19-PLAN.md
 Resume file: None
