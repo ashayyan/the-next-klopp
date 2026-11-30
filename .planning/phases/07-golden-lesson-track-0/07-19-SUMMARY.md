@@ -109,6 +109,35 @@ None to the plan's steps. The plan's failure branch was taken: the claim gap and
 - Authoring fix needed for the Cepeda Fact and `q-why-spacing`: re-cite to Dunlosky, or reword to what the abstract states. After that, a fresh Opus verifier re-records.
 - Fixes needed before the tour can ship: replica dialog keyboard contrast, per-lesson spec split for the 300 KB route budget, and the track-zero spec's post-ship branch. Details are in `deferred-items.md`.
 
+## Gap closure (author pass, 2026-11-30)
+
+An author/engineer executor (not a verifier) fixed the gaps above. It wrote no verification records and set no lesson shippable in a commit. Both Track 0 lessons are still `draft`. A fresh Opus verifier must re-run 07-19.
+
+| Gap | Fix | Commit |
+|-----|-----|--------|
+| Cepeda Fact and `q-why-spacing` unsupported | The OpenAlex abstracts for both DOIs were read on 2026-11-30 (both registry entries have `automated_access: yes`). The Cepeda Fact now says only what its abstract states: "A review of verbal recall experiments found the best gap between sessions grows the longer you must remember". The `q-why-spacing` explanation now rests on Dunlosky 2013, whose abstract rates distributed practice as high utility because it helps learners of different ages: "An expert review of ten study techniques rated spread-out practice as highly useful for learners of many ages." Two words were cut from the step body to stay inside the 60-word screen limit. Everything is paraphrased; no passage was copied. | `855ba99` |
+| Replica confusion dialog overlapped the page (keyboard pass, 3 widths) | The `open-confusion` replica now renders the real popover into a note area under the practice bar. That area takes the open popup's height plus its 8 px gap, so the popover covers only the copy's empty panel. `Popover` and `ConfusionButton` gain an additive `stayBelow` option, so the popup never flips above the bar. Axe still runs on the open popover; nothing is excluded. | `67c90f6` |
+| Lesson route 300.1 KB of 300 | `virtual:tnk-lessons` now lists lessons as summaries: steps keep id, stage and item interaction; quiz items keep id, type and review flag. Each lesson's full spec is its own chunk (`virtual:tnk-lesson-spec/<id>`, `loadLesson()`). The lesson route loader reads only the open lesson's spec. Review and the short session load only the specs of the cards in their queue. No budget was changed. | `392a928` |
+
+**Budget (walker perf spec, fixtures build, tour set shippable locally, median of 3):**
+
+| Route | Before | After | Budget |
+|-------|--------|-------|--------|
+| shell `/` | 212.7 KB | 210.4 KB | 220 |
+| shell `/tracks` | 211.0 KB | 208.7 KB | 220 |
+| `pitch-dimensions` | 300.2 KB | 299.4 KB | 300 |
+| `fx-a-goal-in-ten-actions` | 300.2 KB | 299.2 KB | 300 |
+| `fx-pitch-answers` | 300.0 KB | 299.5 KB | 300 |
+| `how-the-app-works` | 299.8 KB | 298.5 KB | 300 |
+
+"Before" was measured after the dialog fix, which is why it is 0.1 KB above the verifier's 300.1. The margin is still under 1 KB. The next headroom is the app-tour replica chunk (`replicas`, about 1.7 KB with `RecapCard`): every lesson route loads it through the MDX component map, even lessons with no replica. Lazy-loading `ReplicaFrame` would remove it. This was not done here.
+
+**Walker with the tour shippable (local only, reverted afterwards):** `npm run e2e` gave 246 passed and 1 failed. The only failure is `tests/walker/track-zero.spec.ts:37` ("before the lessons ship the page keeps the coming-next panel"). That is the expected state change. All three keyboard passes and every perf budget now pass. After the revert, the manifest was byte-identical to HEAD.
+
+**Verify at draft (committed state):** `npm run validate`: no problems. `npx vitest run`: 196 files, 3175 passed, 11 skipped. `npm run typecheck`: passed. `npm run lint`: passed. `npm run e2e`: 240 passed. Lesson routes measured 298.2 to 299.0 KB; the shell measured 209.9 KB at `/`. `npm run build:vercel`: "bundle ok: 120 files".
+
+**Left for the 07-19 re-run:** `track-zero.spec.ts:37` expects no Track 0 lesson in the build. It must change when the re-run ships the tour, and only to match the new intended state (the post-ship branch), never to loosen it.
+
 ## Self-Check: PASSED
 
 - FOUND: content/tracks/t00-start-here/part-a/how-the-app-works/verification.json (1 x gsd-verifier/07-19)
