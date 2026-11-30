@@ -25,7 +25,6 @@ export const WHY_MAX = 280;
 export const WHY_COUNTER_FROM = 240;
 
 export const PLAN_HEADING = "A study plan (optional)";
-export const PLAN_WHEN_WORD = "When";
 export const PLAN_WHEN_LABEL = "When or where";
 export const PLAN_WHEN_MAX = 60;
 export const PLAN_WILL_WORD = "I will";
