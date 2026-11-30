@@ -151,6 +151,31 @@ Gates after this pass:
 
 **To ship placement:** (1) re-cite `watch-one-team` away from the casino-linking page, or accept the page knowingly; (2) the learner reads the PFSA page; (3) a fresh Opus verifier re-records, using `--manual-check src-pfsa-course-list`; (4) flip the status to `shipped`.
 
+## Casino-link flag fixed: `watch-one-team` re-cited, unsuitable sources blocked (ea99a25), 2026-11-30
+
+The suitability flag above is closed on the author side.
+
+- **Re-cite.** `watch-one-team` now cites `src-premier-league-counter-pressing-explained` (Premier League site, Coaches' Voice feature). Its robots.txt (`User-agent: *`) does not disallow the news path; its Terms of Use, read on 2026-11-30, have no clause on robots or automated access and allow private, personal use. The page was fetched once with an honest `Claude-User` agent (HTTP 200, no challenge). No casino, betting or sponsored link is on the page. The first source tried, `src-mastermindsite-how-i-watch`, answered with a crawler challenge (403), so it was dropped and nothing was bypassed.
+- **Item text trimmed to the new page.** The page says that committing players forward to counter-press leaves space behind the back line, and that a beaten press leaves the defence open to counter-attacks. The item now asks where a counter-pressing team is open if the press is beaten; the answer (b) is "In the space left behind its back line". The wrong options are "Nowhere, because a press always wins the ball back" (contradicted by the page) and "Only at set pieces" (not what it describes). Item id, concept (`watch-one-phase`) and answer position (b) are unchanged.
+- **Registry.** `src-breakingthelines-watch-space` is marked `unsuitable: "gambling-promotion"` (new optional field, ADR 0019). The licence fields of the Premier League entry are set from its terms (`automated_access: conditional`), so it leaves the unknown-licence gaps list (`gaps.json`, `GAPS.md` and the research summary re-rendered).
+- **New rule `source-suitable`.** It fails validation when a lesson spec or claim, a placement item or its PFSA list, a glossary entry or a role card cites an unsuitable source, also through an alias. Unit tests in `suitable.test.ts` cover each place, and `content/_fixtures/invalid/source-suitable` is the invalid fixture the rules test requires. The committed content passes.
+- **No verification record written; placement stays `draft`.** The committed `verification.json` is for the old item text, so its content hash is stale. It only matters when the file is flipped to `shipped`.
+
+Things left for a person:
+
+1. A fresh Opus verifier must re-read the new `watch-one-team` against the Premier League page and re-record, with the PFSA page read by the learner first (`--manual-check src-pfsa-course-list`).
+2. The Premier League page footer lists the league's commercial partners, one of them a brewer. It is site chrome, not promotion inside the article, and the rule does not cover alcohol. The learner may decide to mark it unsuitable too (same field, another reason).
+3. The Premier League Terms of Use bar framing or deep-linking to its content without written approval. The "Sources" line is an outbound link, as for every other Premier League source already in the registry. The learner may want to ask the league if that matters to them.
+4. The research documents (concept map, findings) still list the casino page as background for `watch-one-player`, `watch-one-unit` and others. They are not shipped content, so the rule does not read them; a lesson built from them must choose another source.
+
+Gates after this pass:
+
+- `npm run validate`: no problems.
+- `npx vitest run`: 200 files, 3264 passed, 11 skipped. `npm run research:check`: 241 passed.
+- `npm run typecheck` and `npm run lint`: clean.
+- `npm run build:vercel`: "bundle ok: 125 files". `content:freeze --check` and `check-frozen`: current.
+- Placement walker on port 4174: 41 passed. No server left running.
+
 ## Info findings not fixed
 
 IN-A-02, IN-A-03, IN-B-02, IN-B-03, IN-C-01, IN-C-02, IN-C-05, IN-C-06: not trivial or not safe in this pass (IN-C-01 changes the hash material and stales every record; IN-C-02 touches frozen ids; IN-C-05 and IN-C-06 are larger changes).
