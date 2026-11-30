@@ -137,6 +137,11 @@ export interface ChaptersInput {
   file: string;
   text: string;
   data: Chapters | null;
+  /**
+   * The wrap-up record of each chapter by chapter id (08-19): <chapters folder>/verification/<id>.json.
+   * A chapter with no key has no record; a hand-built input may leave the whole map out.
+   */
+  verification?: Record<string, PlacementVerificationFile>;
 }
 
 /**

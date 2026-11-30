@@ -343,7 +343,11 @@ export function discoverActivities(root: string): ActivitiesInput[] {
 export const CHAPTERS_PATH = "content/tracks/t01-the-game/chapters.json";
 
 /** A chapters input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
-export function parseChapters(file: string, text: string): ChaptersInput {
+export function parseChapters(
+  file: string,
+  text: string,
+  verification: Record<string, { file: string; text: string }> = {},
+): ChaptersInput {
   let data: ChaptersInput["data"] = null;
   try {
     const parsed = chaptersSchema.safeParse(JSON.parse(text));
@@ -351,13 +355,38 @@ export function parseChapters(file: string, text: string): ChaptersInput {
   } catch {
     data = null;
   }
-  return { file, text, data };
+  const records: NonNullable<ChaptersInput["verification"]> = {};
+  for (const [id, found] of Object.entries(verification)) {
+    const record = parseRecord(found);
+    if (record !== null) records[id] = record;
+  }
+  return { file, text, data, verification: records };
 }
+
+/** The folder beside a chapters file that holds one wrap-up record per chapter (08-19). */
+export const CHAPTER_RECORDS_DIR = "verification";
 
 /** The Track 1 chapters file (default content/tracks/t01-the-game/chapters.json), or `null` when absent. */
 export function loadChapters(root: string, rel: string = CHAPTERS_PATH): ChaptersInput | null {
   const text = readText(root, rel);
-  return text === null ? null : parseChapters(rel, text);
+  if (text === null) return null;
+  // One record per chapter: <folder of the chapters file>/verification/<chapterId>.json.
+  const folder = rel.slice(0, rel.lastIndexOf("/") + 1);
+  const records: Record<string, { file: string; text: string }> = {};
+  try {
+    const ids = (JSON.parse(text) as { chapters?: unknown })?.chapters;
+    for (const entry of Array.isArray(ids) ? ids : []) {
+      const id = (entry as { id?: unknown } | null)?.id;
+      // An id with a slash or dot never names a file here; the schema check reports it.
+      if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) continue;
+      const recordFile = `${folder}${CHAPTER_RECORDS_DIR}/${id}.json`;
+      const recordText = readText(root, recordFile);
+      if (recordText !== null) records[id] = { file: recordFile, text: recordText };
+    }
+  } catch {
+    // Text that is not JSON has no chapters; the `chapters` rule reports it.
+  }
+  return parseChapters(rel, text, records);
 }
 
 /** The Watch Gym missions (WG-04, D-24): one folder per mission, one level folder per level. */

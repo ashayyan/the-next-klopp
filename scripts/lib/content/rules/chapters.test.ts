@@ -5,7 +5,10 @@
 // cases themselves are the folders content/_fixtures/invalid/chapters and chapter-end.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { chapterClaims } from "../contentClaims.ts";
+import { chapterSha256 } from "../contentHash.ts";
 import { CHAPTERS_PATH, loadContext, parseChapters } from "../context.ts";
+import { resolveSource } from "./claims.ts";
 import { formatIssue, type LessonInput, type MissionInput, RULES, runRules } from "./index.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
@@ -227,7 +230,8 @@ describe("chapter-end rule", () => {
   });
 
   it("does not ask for a wrap-up while the chapter is not complete", () => {
-    expect(run(base, { missions })).toEqual([]);
+    // The real file's wrap-up names a real mission, so the tree's own missions are the ones to hand.
+    expect(run(base, { missions: real.missions })).toEqual([]);
     const doc = complete();
     doc.chapters[0].concepts.push("pitch-areas");
     expect(lines(doc, { missions })).toEqual([]);
@@ -338,5 +342,230 @@ describe("chapter-end rule", () => {
     const doc = withEnd({ missionId: "no-such" });
     doc.chapters[0].concepts.push("pitch-areas");
     expect(lines(doc, { missions })).toHaveLength(1);
+  });
+});
+
+// The trust path of a chapter wrap-up (08-19, D-22, ADR 0017): a chapter whose lessons are all shippable
+// or shipped and that has an end block needs a current record from a verifier who is not its author,
+// on Opus, for that chapter alone, covering the task, the scout prompt and every model-answer point.
+describe("chapters-verified rule", () => {
+  const VERIFIED = RULES.filter((r) => r.id === "chapters-verified");
+  const RECORD = "content/tracks/t01-the-game/verification/the-pitch.json";
+  const FILE = `${CHAPTERS_PATH}#the-pitch`;
+  const TAIL = "A separate verifier must record it first.";
+  const AUTHOR = "gsd-executor/08-19";
+
+  /** The complete chapter of the file: its one lesson is shipped, it has an end block and an author. */
+  function chapterDoc(change: (d: Doc) => void = () => {}): Doc {
+    const doc = complete(structuredClone(END));
+    doc.chapters[0].author = AUTHOR;
+    change(doc);
+    return doc;
+  }
+
+  /** A record that passes: one supported claim per claim of the chapter, as the verifier helper writes it. */
+  function goodRecord(doc: Doc, change: (r: Doc) => void = () => {}): Doc {
+    const chapter = doc.chapters[0];
+    const record: Doc = {
+      file: FILE,
+      contentSha256: chapterSha256(chapter),
+      author: chapter.author,
+      verifier: "gsd-verifier/08-21",
+      verifierModel: "claude-opus-5-5",
+      verifiedAt: "2026-11-29T12:00:00Z",
+      claims: chapterClaims(chapter).map((c) => ({
+        claimId: c.claimId,
+        sourceId: c.sourceIds[0],
+        url: resolveSource(c.sourceIds[0] as string, real)?.url,
+        read: "automated-fetch",
+        fetchedAt: "2026-11-29T10:00:00Z",
+        excerptSha256: "a".repeat(64),
+        excerpt: "A short note of our own.",
+        verdict: "supported",
+      })),
+    };
+    change(record);
+    return record;
+  }
+
+  function lines(doc: Doc, record: Doc | null, extra: Partial<typeof real> = {}): string[] {
+    const chapters = parseChapters(
+      CHAPTERS_PATH,
+      JSON.stringify(doc, null, 2),
+      record === null
+        ? {}
+        : { "the-pitch": { file: RECORD, text: JSON.stringify(record, null, 2) } },
+    );
+    return runRules({ ...real, chapters, ...extra }, VERIFIED).map(formatIssue);
+  }
+
+  it("prints nothing for the real tree and when the tree has no chapters file", () => {
+    expect(runRules(real, VERIFIED)).toEqual([]);
+    expect(runRules({ ...real, chapters: null }, VERIFIED)).toEqual([]);
+  });
+
+  it("names a chapter with all lessons shipped and no record, in the UI-SPEC wording", () => {
+    const doc = chapterDoc();
+    expect(lines(doc, null)).toEqual([
+      `${CHAPTERS_PATH}:${at(doc, "the-pitch")} chapters-verified: Chapter “the-pitch” wrap-up has no current verification record. ${TAIL}`,
+    ]);
+  });
+
+  it("needs no record while a lesson is still a draft, or when there is no end block", () => {
+    const draft = lessonWith("pitch-draft", { status: "draft" });
+    const doc = chapterDoc((d) => {
+      d.chapters[0].lessons.push("pitch-draft");
+      d.chapters[0].concepts.push("pitch-areas");
+    });
+    expect(lines(doc, null, { lessons: [...real.lessons, draft] })).toEqual([]);
+    const noEnd = complete();
+    noEnd.chapters[0].author = AUTHOR;
+    expect(lines(noEnd, null)).toEqual([]);
+  });
+
+  it("asks for a record once every lesson is shippable", () => {
+    const shippable = lessonWith("pitch-ready", { status: "shippable" });
+    const doc = chapterDoc((d) => {
+      d.chapters[0].lessons = ["pitch-ready"];
+    });
+    expect(lines(doc, null, { lessons: [...real.lessons, shippable] })).toHaveLength(1);
+  });
+
+  it("lets a current record by another verifier on Opus through", () => {
+    const doc = chapterDoc();
+    expect(lines(doc, goodRecord(doc))).toEqual([]);
+  });
+
+  it("keeps the record current when another chapter is added or edited", () => {
+    const doc = chapterDoc();
+    const record = goodRecord(doc);
+    const next = structuredClone(doc);
+    next.chapters.push({
+      id: "the-ball",
+      title: "The ball",
+      concepts: ["pitch-areas"],
+      lessons: ["pitch-areas"],
+      end: { ...structuredClone(END), task: { prompt: "A different task." } },
+    });
+    const mine = (out: string[]) => out.filter((l) => l.includes("Chapter “the-pitch”"));
+    expect(mine(lines(next, record))).toEqual([]);
+    next.chapters[1].end.task.prompt = "Yet another task.";
+    expect(mine(lines(next, record))).toEqual([]);
+  });
+
+  it("reports a record that is not valid, once", () => {
+    const out = lines(chapterDoc(), { file: FILE });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toContain("has a verification.json that is not a valid record");
+  });
+
+  it("stales the record when the chapter changes after it was verified, whichever part", () => {
+    const record = goodRecord(chapterDoc());
+    for (const change of [
+      (d: Doc) => {
+        d.chapters[0].end.task.prompt = "Write one more sentence.";
+      },
+      (d: Doc) => {
+        d.chapters[0].end.scout.modelAnswer[0].text = "The pitch is a rectangle, always.";
+      },
+      (d: Doc) => {
+        d.chapters[0].end.scout.modelAnswer[0].sources = ["src-ifab-offside"];
+      },
+      (d: Doc) => {
+        d.chapters[0].title = "Pitch";
+      },
+    ]) {
+      const out = lines(chapterDoc(change), record);
+      expect(out.some((l) => l.includes("wrap-up changed after it was verified"))).toBe(true);
+    }
+  });
+
+  it("names a verifier who is the author or shares the author role", () => {
+    for (const verifier of [AUTHOR, "gsd-executor/08-21"]) {
+      const doc = chapterDoc();
+      const out = lines(
+        doc,
+        goodRecord(doc, (r) => {
+          r.verifier = verifier;
+        }),
+      );
+      expect(out).toHaveLength(1);
+      expect(out[0]).toContain("wrap-up was verified by its own author");
+      expect(out[0]).toContain(RECORD);
+    }
+  });
+
+  it("names a verifier model that is not Opus", () => {
+    const doc = chapterDoc();
+    const out = lines(
+      doc,
+      goodRecord(doc, (r) => {
+        r.verifierModel = "claude-sonnet-5-5";
+      }),
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]).toContain("wrap-up was not verified by Opus");
+  });
+
+  it("names a record that is for another chapter, and a chapter with no author", () => {
+    const doc = chapterDoc();
+    const other = `${CHAPTERS_PATH}#the-ball`;
+    const wrongFile = goodRecord(doc, (r) => {
+      r.file = other;
+    });
+    expect(lines(doc, wrongFile).join("\n")).toContain(`has a record for “${other}”`);
+    const anon = chapterDoc((d) => {
+      delete d.chapters[0].author;
+    });
+    const anonRecord = goodRecord(anon, (r) => {
+      r.author = AUTHOR;
+    });
+    expect(lines(anon, anonRecord).join("\n")).toContain(
+      "names no author, so a verifier cannot be told apart from it",
+    );
+  });
+
+  it("names an unverified claim, a stale claim, an unsupported claim and a claim nobody read", () => {
+    const doc = chapterDoc();
+    const dropped = goodRecord(doc, (r) => {
+      r.claims = r.claims.filter((c: Doc) => c.claimId !== "scout-answer/2");
+    });
+    expect(lines(doc, dropped).join("\n")).toContain("has an unverified claim “scout-answer/2”");
+    const extra = goodRecord(doc, (r) => {
+      r.claims.push({ ...r.claims[0], claimId: "scout-answer/9" });
+    });
+    expect(lines(doc, extra).join("\n")).toContain(
+      "has a stale claim “scout-answer/9” in its record",
+    );
+    const unsupported = goodRecord(doc, (r) => {
+      r.claims[2].verdict = "unsupported";
+    });
+    expect(lines(doc, unsupported).join("\n")).toContain(
+      "has an unsupported claim “scout-answer/1”",
+    );
+    const notRead = goodRecord(doc, (r) => {
+      const c = r.claims[1];
+      r.claims[1] = {
+        claimId: c.claimId,
+        sourceId: c.sourceId,
+        url: c.url,
+        read: "not-read",
+        verdict: "unsupported",
+      };
+    });
+    expect(lines(doc, notRead).join("\n")).toContain(
+      "a claim “scout-prompt” that no verifier has read",
+    );
+  });
+
+  it("names a claim recorded against a source the claim does not cite", () => {
+    const doc = chapterDoc();
+    const record = goodRecord(doc, (r) => {
+      r.claims[2].sourceId = "src-mastermindsite-how-i-watch";
+      r.claims[2].url = resolveSource("src-mastermindsite-how-i-watch", real)?.url;
+    });
+    expect(lines(doc, record).join("\n")).toContain(
+      "records source “src-mastermindsite-how-i-watch” for “scout-answer/1”",
+    );
   });
 });

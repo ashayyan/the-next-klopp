@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "track": "t01-the-game",
+  "chapterCount": 2,
+  "chapters": [
+    {
+      "id": "fx-chapter",
+      "title": "Fixture chapter",
+      "concepts": ["scoring-a-goal"],
+      "lessons": ["fx-invalid-chapters-verified"],
+      "author": "gsd-executor/phase-08-fixture",
+      "end": {
+        "missionId": "fx-invalid-chapters-verified-clip",
+        "task": {
+          "prompt": "Write two sentences about how a goal is scored."
+        },
+        "scout": {
+          "prompt": "Watch one goal and say which action began the move.",
+          "modelAnswer": [
+            {
+              "text": "A goal counts when the whole ball crosses the line between the posts.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "The move starts with the first action of the team that wins the ball.",
+              "sources": ["src-ifab-laws-2026-27"]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

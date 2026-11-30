@@ -12,14 +12,32 @@
 //                the `source-suitable` rule, which also reads this file, ADR 0019). A chapter whose
 //                lessons are all shipped and whose concepts are all taught must have a wrap-up, and
 //                its mission must be shipped.
+//   chapters-verified (08-19, D-22, ADR 0017) a chapter whose lessons are all shippable or shipped and
+//                that has an end block needs a verification record, content/tracks/t01-the-game/
+//                verification/<chapterId>.json, from a verifier who is not its author, on Opus, current for
+//                that chapter alone (an edit to another chapter does not stale it), covering every claim
+//                (the task, the scout prompt, each model-answer point), each supported and read. A chapter
+//                with a draft lesson needs no record yet.
 // The entries are read from the raw JSON, not from the parsed data, so a problem is reported by name
 // ("Missing: task prompt") instead of as a schema failure. A file that breaks its schema in any other
 // way is reported once, by `chapters`. Messages are the 08-UI-SPEC terminal copy. Fixtures other than
 // the invalid-rule folders are not lessons of the track. Erasable TypeScript only.
 import { chaptersSchema } from "../../../../src/schemas/chapters.ts";
+import { isNotRead } from "../../../../src/schemas/contentVerification.ts";
+import { asLessonClaim, chapterClaims } from "../contentClaims.ts";
+import { chapterSha256 } from "../contentHash.ts";
 import { resolveSource } from "./claims.ts";
 import { isStudyLesson } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
+import {
+  bindingProblems,
+  contentReadProblem,
+  excerptProblems,
+  OPUS,
+  recordTimeProblems,
+  registryExcerptSha,
+  sameActor,
+} from "./shippable.ts";
 
 const TRACK = "t01-the-game";
 const FILE_HINT = "content/tracks/t01-the-game/chapters.json";
@@ -366,9 +384,126 @@ function chapterEnd(ctx: RuleContext): Issue[] {
   return issues;
 }
 
+// --- The trust path of a chapter wrap-up (08-19, D-22, ADR 0017) --------------------------------
+
+const VERIFIED_ID = "chapters-verified";
+
+/** The `file` a chapter's record must name. */
+const recordTarget = (chapterId: string): string => `${FILE_HINT}#${chapterId}`;
+
+/**
+ * Gate on a chapter whose lessons are all `shippable` or `shipped` and that has an end block: a
+ * verification record from a verifier who is not the author, for the wrap-up as it is now, on Opus,
+ * covering every claim, each supported and read (the watch-gym-verified pattern). A chapter with a draft
+ * lesson needs no record yet. Messages read
+ * `Chapter “<id>” wrap-up <problem>. A separate verifier must record it first.`
+ */
+function chaptersVerified(ctx: RuleContext): Issue[] {
+  const input = ctx.chapters;
+  if (input === null || input.data === null) return [];
+  const lessons = scopedLessons(ctx);
+  const issues: Issue[] = [];
+  for (const chapter of input.data.chapters) {
+    if (chapter.end === undefined || chapter.lessons.length === 0) continue;
+    const ready = chapter.lessons.every((id) => {
+      const status = lessons.get(id)?.spec?.status;
+      return status === "shippable" || status === "shipped";
+    });
+    if (!ready) continue;
+
+    const chapterLine = lineOf(input.text, chapter.id);
+    const gate = (file: string, line: number, problem: string) =>
+      issues.push({
+        file,
+        line,
+        ruleId: VERIFIED_ID,
+        message: `Chapter “${chapter.id}” wrap-up ${problem}. A separate verifier must record it first.`,
+      });
+
+    const found = input.verification?.[chapter.id] ?? null;
+    if (found === null) {
+      gate(input.file, chapterLine, "has no current verification record");
+      continue;
+    }
+    const record = found.record;
+    if (record === null) {
+      gate(found.file, 1, "has a verification.json that is not a valid record");
+      continue;
+    }
+    const at = (needle: string) => lineOf(found.text, needle);
+
+    if (record.file !== recordTarget(chapter.id)) {
+      gate(found.file, at("file"), `has a record for “${record.file}”`);
+    }
+    if (chapter.author === undefined) {
+      gate(input.file, chapterLine, "names no author, so a verifier cannot be told apart from it");
+    } else if (
+      sameActor(record.verifier, chapter.author) ||
+      sameActor(record.verifier, record.author)
+    ) {
+      gate(found.file, at("verifier"), "was verified by its own author");
+    }
+    if (record.contentSha256 !== chapterSha256(chapter)) {
+      gate(input.file, chapterLine, "changed after it was verified");
+    }
+    if (!OPUS.test(record.verifierModel)) {
+      gate(found.file, at("verifierModel"), "was not verified by Opus");
+    }
+    for (const t of recordTimeProblems(record)) {
+      gate(found.file, t.claimId === null ? at("verifiedAt") : at(t.claimId), t.message);
+    }
+
+    const claims = chapterClaims(chapter);
+    const recorded = new Map(record.claims.map((c) => [c.claimId, c]));
+    for (const claim of claims) {
+      if (!recorded.has(claim.claimId)) {
+        gate(input.file, chapterLine, `has an unverified claim “${claim.claimId}”`);
+      }
+    }
+    const byId = new Map(claims.map((c) => [c.claimId, c]));
+    for (const rec of record.claims) {
+      const claim = byId.get(rec.claimId);
+      if (claim === undefined) {
+        gate(found.file, at(rec.claimId), `has a stale claim “${rec.claimId}” in its record`);
+        continue;
+      }
+      // How the source was read: not at all, or by a fetch its terms forbid (ADR 0017).
+      const readProblem = contentReadProblem(rec, ctx);
+      if (readProblem !== null) gate(found.file, at(rec.claimId), `has ${readProblem}`);
+      if (rec.verdict !== "supported" && !isNotRead(rec)) {
+        gate(
+          found.file,
+          at(rec.claimId),
+          `has ${rec.verdict === "unsupported" ? "an unsupported" : "a contested"} claim “${rec.claimId}”`,
+        );
+      }
+      for (const problem of bindingProblems(asLessonClaim(claim), rec, ctx)) {
+        gate(found.file, at(rec.claimId), problem);
+      }
+      if (isNotRead(rec)) continue;
+      // The 25-word cap and the quoting licence hold for a record however it was written.
+      for (const message of excerptProblems(rec, ctx)) {
+        issues.push({ file: found.file, line: at(rec.claimId), ruleId: VERIFIED_ID, message });
+      }
+      if (
+        rec.excerptId !== undefined &&
+        registryExcerptSha(rec.sourceId, rec.excerptId, ctx) !== rec.excerptSha256
+      ) {
+        gate(
+          found.file,
+          at(rec.claimId),
+          `has an excerpt for “${rec.claimId}” that does not match registry excerpt “${rec.excerptId}”`,
+        );
+      }
+    }
+  }
+  return issues;
+}
+
 const none = (): Issue[] => [];
 
 export const chaptersRules: readonly RuleEntry[] = [
   { id: "chapters", run: none, runOnce: chapters },
   { id: "chapter-end", run: none, runOnce: chapterEnd },
+  { id: VERIFIED_ID, run: none, runOnce: chaptersVerified },
 ];
