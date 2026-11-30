@@ -150,3 +150,15 @@ Ready for 08-22. Before 08-23 ships the Watch Gym, the scorer reveal needs its f
 
 - All five `verification.json` files exist.
 - Commits `c399a12` and `12a8ccb` are ancestors of HEAD; `commits: 2` measured from the ledger (`3d453e0..HEAD`).
+
+## Authoring fix (orchestrator loop)
+
+All files stay `draft`; no `verification.json` touched. Records are stale and need fresh separate-verifier runs before shipping.
+
+1. **wg1-city-liverpool-scorer** (`a61475e`): reveal now says the shot comes "about 2.4 seconds after Mendy's cross". Id, answer and window unchanged.
+2. **players-and-substitutions** (`a1f3aac`): the three-opportunities claim carries the Law 3.2 scope (top-division first teams and senior international matches with five substitutes; half-time changes use none) in the predict question, the predict reveal, the `reveal-opportunities` Fact and glossary `substitution-opportunity` (27 words, under the 30 limit). Presentation note applied: `premierLeague` badge dropped from the late-exit Rule (IFAB Law 3.5); `src-pl-laws-2026-27` removed from the lesson's source list since nothing cites it now. Manifest regenerated.
+3. **referee-team** (`795e3c0`): "direct red card" became "red card (including a clearly wrong second yellow)".
+4. **referee-team `see-var-accuracy`** (`795e3c0`): `src-walker-var-review-plos-2026` (automated_access yes, CC BY 4.0, not gambling-related) measures how often Premier League pitch-side reviews change the call, not decision accuracy. No registered source measures accuracy against the League's 82 to 96 per cent figure, so the fallback applied: question is now "Has VAR changed the game?", side 2 cites Walker et al. (250 reviews in 1,520 matches, about 95 per cent changed) and Rogerson is out of the lesson (spec source list updated). Rogerson stays in the registry. Not fetched: no source was fetched in this fix.
+5. **Presentation notes applied** in `795e3c0`: `do-var-sane-goal` phase 3 now "would decide ... would check"; glossary `on-field-review` says "usually for subjective decisions".
+
+Checks: `node scripts/validate-content.ts` and `npm run validate -- --write` end with no problems (11 lessons).
