@@ -53,12 +53,6 @@
       "number": 8
     },
     {
-      "id": "throwing-10",
-      "type": "player",
-      "team": "throwing",
-      "number": 10
-    },
-    {
       "id": "opponents-3",
       "type": "player",
       "team": "opponents",
@@ -83,12 +77,6 @@
       "number": 9
     },
     {
-      "id": "opponents-8",
-      "type": "player",
-      "team": "opponents",
-      "number": 8
-    },
-    {
       "id": "ball",
       "type": "ball"
     }
@@ -98,24 +86,20 @@
       "t": 0,
       "positions": {
         "throwing-7": {
-          "x": 37,
-          "y": -0.4
+          "x": 35.6,
+          "y": -0.6
         },
         "throwing-2": {
-          "x": 29,
-          "y": 10
+          "x": 28,
+          "y": 9
         },
         "throwing-4": {
-          "x": 41,
-          "y": 14
+          "x": 45,
+          "y": 21
         },
         "throwing-8": {
-          "x": 48,
-          "y": 7
-        },
-        "throwing-10": {
-          "x": 46,
-          "y": 22
+          "x": 54,
+          "y": 27
         },
         "opponents-3": {
           "x": 33,
@@ -126,16 +110,12 @@
           "y": 2.4
         },
         "opponents-5": {
-          "x": 43,
+          "x": 42,
           "y": 10
         },
         "opponents-9": {
           "x": 51,
-          "y": 15
-        },
-        "opponents-8": {
-          "x": 45,
-          "y": 28
+          "y": 19
         },
         "ball": {
           "x": 38,
@@ -147,24 +127,20 @@
       "t": 3,
       "positions": {
         "throwing-7": {
-          "x": 37,
-          "y": -0.4
+          "x": 35.6,
+          "y": -0.6
         },
         "throwing-2": {
-          "x": 29,
-          "y": 10
+          "x": 28,
+          "y": 9
         },
         "throwing-4": {
-          "x": 41,
-          "y": 14
+          "x": 45,
+          "y": 21
         },
         "throwing-8": {
-          "x": 48,
-          "y": 7
-        },
-        "throwing-10": {
-          "x": 46,
-          "y": 22
+          "x": 54,
+          "y": 27
         },
         "opponents-3": {
           "x": 33,
@@ -175,16 +151,12 @@
           "y": 2.4
         },
         "opponents-5": {
-          "x": 43,
+          "x": 42,
           "y": 10
         },
         "opponents-9": {
           "x": 51,
-          "y": 15
-        },
-        "opponents-8": {
-          "x": 45,
-          "y": 28
+          "y": 19
         },
         "ball": {
           "x": 38,
@@ -251,17 +223,20 @@
           "x": 36,
           "y": 0
         }
-      ],
-      "label": "Opponents stay 2 m away"
+      ]
     },
     {
-      "id": "point-throw-in",
-      "type": "point",
+      "id": "note-opponents-stay-out",
+      "type": "note",
+      "text": "Opponents stay 2 m away",
       "at": {
-        "x": 38,
-        "y": 0
+        "x": 62,
+        "y": 14
       },
-      "label": "Throw-in"
+      "anchor": {
+        "x": 39.4,
+        "y": 1.4
+      }
     }
   ],
   "source": {

@@ -243,17 +243,20 @@
           "x": 0,
           "y": 54.16
         }
-      ],
-      "label": "Opponents stay outside this area"
+      ]
     },
     {
-      "id": "point-goal-kick",
-      "type": "point",
+      "id": "note-opponents-stay-outside",
+      "type": "note",
+      "text": "Opponents stay outside",
       "at": {
-        "x": 4,
-        "y": 31
+        "x": 46,
+        "y": 20
       },
-      "label": "Goal kick"
+      "anchor": {
+        "x": 16.5,
+        "y": 20
+      }
     }
   ],
   "source": {
