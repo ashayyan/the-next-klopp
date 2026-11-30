@@ -17,8 +17,8 @@
 // way is reported once, by `chapters`. Messages are the 08-UI-SPEC terminal copy. Fixtures other than
 // the invalid-rule folders are not lessons of the track. Erasable TypeScript only.
 import { chaptersSchema } from "../../../../src/schemas/chapters.ts";
-import { INVALID_FIXTURES_DIR } from "../discover.ts";
 import { resolveSource } from "./claims.ts";
+import { isStudyLesson } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
 const TRACK = "t01-the-game";
@@ -54,10 +54,6 @@ export function schemaProblem(text: string): string {
   const where = first?.path.join(".") ?? "";
   return `${where === "" ? "(root)" : where}: ${first?.message ?? "invalid"}`;
 }
-
-/** A lesson that counts as a Track 1 lesson of the tree: a real lesson, or one of an invalid-rule folder. */
-const inScope = (lesson: LessonInput): boolean =>
-  lesson.spec !== null && (!lesson.fixture || lesson.dir.startsWith(`${INVALID_FIXTURES_DIR}/`));
 
 interface RawChapter {
   id: string;
@@ -106,11 +102,11 @@ function lineOf(text: string, needle: string, fallback = 1): number {
   return at === -1 ? fallback : at + 1;
 }
 
-/** The lessons in scope (see {@link inScope}), by id. */
+/** The study lessons (see {@link isStudyLesson}) with a spec, by id. */
 function scopedLessons(ctx: RuleContext): Map<string, LessonInput> {
   const out = new Map<string, LessonInput>();
   for (const lesson of ctx.lessons) {
-    if (inScope(lesson) && lesson.spec) out.set(lesson.spec.id, lesson);
+    if (isStudyLesson(lesson) && lesson.spec) out.set(lesson.spec.id, lesson);
   }
   return out;
 }
