@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The goals page parts as static markup and as plain rules (07-14, UI-SPEC E9): the plan preview, the
 // character counter, the role lists (order, the second list without the target, the empty choices), what
-// is stored (empty is absent, a plan needs its action) and what a forged stored row reads as.
+// is stored (empty is absent, a plan holds either field) and what a forged stored row reads as.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GOALS_SOURCE_IDS } from "../../placement/sourceIds.ts";
@@ -181,8 +181,17 @@ describe("what is stored", () => {
     });
   });
 
-  it("does not store a plan that has no action yet", () => {
-    expect(goalsOf({ ...EMPTY_FORM, when: "after dinner" })).toEqual({ version: 1 });
+  it("stores the when text even before an action is chosen (CR-A-01)", () => {
+    const value = goalsOf({ ...EMPTY_FORM, when: " after dinner " });
+    expect(value).toEqual({ version: 1, plan: { when: "after dinner" } });
+    expect(goalsValueSchema.safeParse(value).success).toBe(true);
+    expect(formOf(value, []).when).toBe("after dinner");
+  });
+
+  it("keeps the when text when the action goes back to not chosen (CR-A-01)", () => {
+    const stored = goalsOf({ ...EMPTY_FORM, when: "after dinner", action: "do-reviews" });
+    const cleared = goalsOf({ ...formOf(stored, []), action: "" });
+    expect(cleared).toEqual({ version: 1, plan: { when: "after dinner" } });
   });
 
   it("drops a second role equal to the target and always passes the stored schema", () => {

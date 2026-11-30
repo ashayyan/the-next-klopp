@@ -678,7 +678,7 @@
                 "plan": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["when", "action"],
+                  "required": ["when"],
                   "properties": {
                     "when": {
                       "type": "string",

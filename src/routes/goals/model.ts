@@ -65,20 +65,21 @@ export function formOf(goals: GoalsValue, roles: readonly RoleLike[]): GoalsForm
 }
 
 /**
- * The value to store. Text is trimmed and an empty field is absent. The plan is stored once its
- * action is chosen (the stored plan needs one); "When or where" may still be empty then and the
- * preview waits for both fields.
+ * The value to store. Text is trimmed and an empty field is absent. The plan is stored as soon as
+ * either field is set, so "When or where" typed before an action is chosen is never lost (CR-A-01);
+ * the preview still waits for both fields.
  */
 export function goalsOf(form: GoalsForm): GoalsValue {
   const why = form.why.trim().slice(0, WHY_MAX);
   const second = form.second !== "" && form.second !== form.primary ? form.second : "";
+  const when = form.when.trim().slice(0, PLAN_WHEN_MAX);
   return {
     version: 1,
     ...(form.primary !== "" ? { primaryRole: form.primary } : {}),
     ...(second !== "" ? { secondRole: second } : {}),
     ...(why !== "" ? { why } : {}),
-    ...(form.action !== ""
-      ? { plan: { when: form.when.trim().slice(0, PLAN_WHEN_MAX), action: form.action } }
+    ...(when !== "" || form.action !== ""
+      ? { plan: { when, ...(form.action !== "" ? { action: form.action } : {}) } }
       : {}),
   };
 }

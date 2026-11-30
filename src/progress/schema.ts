@@ -112,7 +112,7 @@ export const goalsValueSchema = z
     plan: z
       .strictObject({
         when: z.string().max(60),
-        action: z.enum(GOAL_PLAN_ACTIONS),
+        action: z.enum(GOAL_PLAN_ACTIONS).optional(),
       })
       .optional(),
   })

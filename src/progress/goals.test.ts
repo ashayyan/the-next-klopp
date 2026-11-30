@@ -59,6 +59,13 @@ describe("writeGoals", () => {
     expect(await readGoals(store)).toEqual({ version: 1 });
   });
 
+  it("stores a plan that has a when text and no action yet (CR-A-01)", async () => {
+    const store = await testStore();
+    const value = { version: 1 as const, plan: { when: "after dinner" } };
+    expect(await writeGoals(value, store)).toBe(true);
+    expect(await readGoals(store)).toEqual(value);
+  });
+
   it("refuses equal roles, a why of 281 characters, a when of 61 characters and an unknown action, and writes nothing", async () => {
     const store = await testStore();
     const bad = [
