@@ -34,7 +34,7 @@
       {
         "name": "attempts",
         "schema": "++id,lessonId,kind,at,*skills",
-        "rowCount": 2
+        "rowCount": 4
       },
       {
         "name": "studyDays",
@@ -79,6 +79,21 @@
         "rows": [
           {
             "kind": "watch-gym",
+            "skills": ["pitch-areas"],
+            "ms": 20000,
+            "at": "2026-12-01T09:00:00.000Z",
+            "itemId": "shot-spot",
+            "correct": false,
+            "payload": {
+              "clipId": "wg1-city-liverpool-shot-spot"
+            },
+            "id": 1,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
             "skills": ["one-question-clips"],
             "ms": 20000,
             "at": "2026-12-02T09:00:00.000Z",
@@ -87,7 +102,7 @@
             "payload": {
               "clipId": "fx-wg-player"
             },
-            "id": 1,
+            "id": 2,
             "$types": {
               "skills": "arrayNonindexKeys"
             }
@@ -102,7 +117,22 @@
             "payload": {
               "clipId": "fx-wg-tap"
             },
-            "id": 2,
+            "id": 3,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["one-question-clips"],
+            "ms": 20000,
+            "at": "2026-12-04T09:00:00.000Z",
+            "itemId": "walker-lane",
+            "correct": false,
+            "payload": {
+              "clipId": "fx-wg-zone"
+            },
+            "id": 4,
             "$types": {
               "skills": "arrayNonindexKeys"
             }
@@ -114,9 +144,9 @@
         "inbound": true,
         "rows": [
           {
-            "day": "2026-12-03",
-            "units": 2,
-            "minutes": 4,
+            "day": "2026-12-04",
+            "units": 4,
+            "minutes": 8,
             "lowEnergy": false
           }
         ]

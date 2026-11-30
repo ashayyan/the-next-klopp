@@ -19,7 +19,7 @@ import { type LessonProgressRow, progressExportSchema } from "../schema.ts";
 import { sessionContent } from "../session.ts";
 import { testStore } from "../testing.ts";
 import { buildProfile, writeOrCheckProfile } from "./build.ts";
-import { FIXTURE_MISSIONS } from "./watchGym.ts";
+import { BUILD_MISSIONS } from "./watchGym.ts";
 
 const DAY = "2026-12-10";
 
@@ -92,8 +92,8 @@ describe("walker profile low-energy-clip", () => {
     const lesson = lessonOf("fx-pitch-answers");
     expect(lesson.effort).toBe("low");
     expect(lesson.durationMin).toBeLessThanOrEqual(5);
-    const clip = nextClip(FIXTURE_MISSIONS, new Map());
-    expect(clip).toBe("fx-wg-player");
+    const clip = nextClip(BUILD_MISSIONS, new Map());
+    expect(clip).toBe("wg1-city-liverpool-shot-spot");
     expect(
       sessionContent({
         due: [],
@@ -105,6 +105,6 @@ describe("walker profile low-energy-clip", () => {
         },
         learned: [],
       }),
-    ).toEqual({ kind: "clip", missionId: "fx-wg-player" });
+    ).toEqual({ kind: "clip", missionId: "wg1-city-liverpool-shot-spot" });
   });
 });

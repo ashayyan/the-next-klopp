@@ -359,10 +359,20 @@ test.describe("Watch Gym player", () => {
   test("after each reveal: Next clip opens the next unplayed clip, and the last one leads Back to Watch Gym", async ({
     page,
   }) => {
-    // The fixtures build orders its three Level 1 fixtures by id: player, tap, zone.
-    const order = ["fx-wg-player", "fx-wg-tap", "fx-wg-zone"];
-    await open(page, `/watch-gym/${order[1]}`);
-    for (const [i, id] of [order[1], order[0], order[2]].entries()) {
+    // The fixtures build lists six Level 1 missions (08-23): shot-spot, then the fixtures player, tap,
+    // zone (they sort by id), then the real flank and scorer missions. Start at tap; each Next clip is
+    // the first clip in that order not played yet: shot-spot, player, zone, flank, scorer.
+    const order = [
+      "wg1-city-liverpool-shot-spot",
+      "fx-wg-player",
+      "fx-wg-tap",
+      "fx-wg-zone",
+      "wg1-city-liverpool-flank",
+      "wg1-city-liverpool-scorer",
+    ];
+    const walked = [order[2], order[0], order[1], order[3], order[4], order[5]];
+    await open(page, `/watch-gym/${order[2]}`);
+    for (const [i, id] of walked.entries()) {
       await expect(page).toHaveURL(new RegExp(`/watch-gym/${id}$`));
       await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
       await expect(page.locator("[data-reveal]")).toHaveCount(0);
@@ -372,9 +382,9 @@ test.describe("Watch Gym player", () => {
       const primary = page.locator("[data-primary]");
       await expect(primary, "one primary after the reveal").toHaveCount(1);
       await expect(page.getByRole("button", { name: "Watch it again" })).toBeVisible();
-      if (i < 2) {
+      if (i < walked.length - 1) {
         // Not the clip in order after this one: the first clip not played yet.
-        const next = i === 0 ? order[0] : order[2];
+        const next = walked[i + 1];
         await expect(primary).toHaveText("Next clip");
         await expect(primary).toHaveAttribute("data-next-clip", next ?? "");
         await expect(page.getByRole("link", { name: "That’s enough" })).toHaveAttribute(

@@ -1,16 +1,32 @@
-// Test support for the Watch Gym list profiles (08-13): the `watch-gym` attempt rows of the three
-// fixture missions, built through the real `toAttemptRow` so a profile never drifts from the rows the
-// player writes. Never imported by app code.
-import { readFileSync } from "node:fs";
+// Test support for the Watch Gym list profiles (08-13, 08-23): the `watch-gym` attempt rows of the
+// Level 1 missions in the fixtures build, built through the real `toAttemptRow` so a profile never
+// drifts from the rows the player writes. Never imported by app code.
+import { existsSync, readFileSync } from "node:fs";
 import { type Mission, missionSchema } from "../../schemas/watchGym.ts";
 import { toAttemptRow } from "../../watch-gym/attempt.ts";
 import type { AttemptRow } from "../schema.ts";
 
-/** The fixture missions in curriculum order (ids sort; none has a chapter). */
+/** The three fixture missions (08-08, 08-11), ids in sort order; none has a chapter. */
 export const FIXTURE_MISSIONS = ["fx-wg-player", "fx-wg-tap", "fx-wg-zone"] as const;
 
+/**
+ * Every Level 1 mission the fixtures build lists, in the list's order (08-23): the real missions
+ * that are shippable or shipped join the three fixtures. The list orders by chapter order, then id,
+ * and a mission whose chapter is not in the build comes last: shot-spot (the-pitch) first, then the
+ * fixtures, then flank and scorer (their chapters are not in this build).
+ */
+export const BUILD_MISSIONS = [
+  "wg1-city-liverpool-shot-spot",
+  "fx-wg-player",
+  "fx-wg-tap",
+  "fx-wg-zone",
+  "wg1-city-liverpool-flank",
+  "wg1-city-liverpool-scorer",
+] as const;
+
 function missionOf(id: string): Mission {
-  const file = `content/_fixtures/watch-gym/level-1/${id}/mission.json`;
+  const fixture = `content/_fixtures/watch-gym/level-1/${id}/mission.json`;
+  const file = existsSync(fixture) ? fixture : `content/watch-gym/level-1/${id}/mission.json`;
   return missionSchema.parse(JSON.parse(readFileSync(file, "utf8")));
 }
 

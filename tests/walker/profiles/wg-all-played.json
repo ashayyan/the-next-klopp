@@ -34,7 +34,7 @@
       {
         "name": "attempts",
         "schema": "++id,lessonId,kind,at,*skills",
-        "rowCount": 3
+        "rowCount": 6
       },
       {
         "name": "studyDays",
@@ -79,6 +79,21 @@
         "rows": [
           {
             "kind": "watch-gym",
+            "skills": ["pitch-areas"],
+            "ms": 20000,
+            "at": "2026-12-06T09:00:00.000Z",
+            "itemId": "shot-spot",
+            "correct": false,
+            "payload": {
+              "clipId": "wg1-city-liverpool-shot-spot"
+            },
+            "id": 1,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
             "skills": ["one-question-clips"],
             "ms": 20000,
             "at": "2026-12-04T09:00:00.000Z",
@@ -87,7 +102,7 @@
             "payload": {
               "clipId": "fx-wg-player"
             },
-            "id": 1,
+            "id": 2,
             "$types": {
               "skills": "arrayNonindexKeys"
             }
@@ -102,7 +117,7 @@
             "payload": {
               "clipId": "fx-wg-tap"
             },
-            "id": 2,
+            "id": 3,
             "$types": {
               "skills": "arrayNonindexKeys"
             }
@@ -117,7 +132,37 @@
             "payload": {
               "clipId": "fx-wg-zone"
             },
-            "id": 3,
+            "id": 4,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["one-question-clips", "answer-on-the-pitch-panel"],
+            "ms": 20000,
+            "at": "2026-12-07T09:00:00.000Z",
+            "itemId": "debruyne-lane",
+            "correct": false,
+            "payload": {
+              "clipId": "wg1-city-liverpool-flank"
+            },
+            "id": 5,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["scoring-a-goal"],
+            "ms": 20000,
+            "at": "2026-12-08T09:00:00.000Z",
+            "itemId": "shooter",
+            "correct": false,
+            "payload": {
+              "clipId": "wg1-city-liverpool-scorer"
+            },
+            "id": 6,
             "$types": {
               "skills": "arrayNonindexKeys"
             }
@@ -129,9 +174,9 @@
         "inbound": true,
         "rows": [
           {
-            "day": "2026-12-05",
-            "units": 3,
-            "minutes": 6,
+            "day": "2026-12-08",
+            "units": 6,
+            "minutes": 12,
             "lowEnergy": false
           }
         ]

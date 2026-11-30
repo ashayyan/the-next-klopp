@@ -899,7 +899,7 @@ describe("Watch Gym missions (08-08, D-26)", () => {
     const walkerLoad = loader(true);
     expect(walkerLoad(WATCH_GYM_VIRTUAL_ID)).toContain("Where does Sané shoot from?");
     expect(walkerLoad("virtual:tnk-lessons")).toContain(
-      'export const missionIds = ["fx-wg-player","fx-wg-tap","fx-wg-zone"];',
+      'export const missionIds = ["wg1-city-liverpool-shot-spot","fx-wg-player","fx-wg-tap","fx-wg-zone","wg1-city-liverpool-flank","wg1-city-liverpool-scorer"];',
     );
   });
 
