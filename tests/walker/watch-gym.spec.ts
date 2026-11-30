@@ -149,7 +149,9 @@ test.describe("Watch Gym player", () => {
     await expect(reveal.locator("[data-reveal-gap]")).toHaveCount(0);
     await expect(reveal).toBeFocused();
     await expect(reveal.locator("[data-source-chip]")).toHaveCount(1);
-    await expect(page.locator("[data-primary]")).toHaveCount(0);
+    // After the reveal the one primary is "Next clip" (item 7), never "Check answer" again.
+    await expect(page.locator("[data-primary]")).toHaveCount(1);
+    await expect(page.locator("[data-primary]")).toHaveText("Next clip");
     await expect(page.locator(`${PANEL} [data-legend-entry="answer-key"]`)).toHaveCount(1);
     await expect(page.locator("[data-save-error]")).toHaveCount(0);
   });
@@ -342,6 +344,61 @@ test.describe("Watch Gym player", () => {
       return marks.length >= 3 ? out : [`only ${marks.length} marks`];
     });
     expect(outside).toEqual([]);
+  });
+
+  test("after each reveal: Next clip opens the next unplayed clip, and the last one leads Back to Watch Gym", async ({
+    page,
+  }) => {
+    // The fixtures build orders its three Level 1 fixtures by id: player, tap, zone.
+    const order = ["fx-wg-player", "fx-wg-tap", "fx-wg-zone"];
+    await open(page, `/watch-gym/${order[1]}`);
+    for (const [i, id] of [order[1], order[0], order[2]].entries()) {
+      await expect(page).toHaveURL(new RegExp(`/watch-gym/${id}$`));
+      await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+      await expect(page.locator("[data-reveal]")).toHaveCount(0);
+      await play(page);
+      await page.getByRole("button", { name: "Show the answer" }).click();
+      await expect(page.locator("[data-reveal]")).toBeFocused();
+      const primary = page.locator("[data-primary]");
+      await expect(primary, "one primary after the reveal").toHaveCount(1);
+      await expect(page.getByRole("button", { name: "Watch it again" })).toBeVisible();
+      if (i < 2) {
+        // Not the clip in order after this one: the first clip not played yet.
+        const next = i === 0 ? order[0] : order[2];
+        await expect(primary).toHaveText("Next clip");
+        await expect(primary).toHaveAttribute("data-next-clip", next ?? "");
+        await expect(page.getByRole("link", { name: "That’s enough" })).toHaveAttribute(
+          "href",
+          "/watch-gym",
+        );
+        await expect(page.locator("[data-every-clip-played]")).toHaveCount(0);
+        await primary.click();
+      } else {
+        await expect(primary).toHaveText("Back to Watch Gym");
+        await expect(page.locator("[data-every-clip-played]")).toHaveText(
+          "You’ve played every Level 1 clip. Play any of them again from the list.",
+        );
+        await expect(page.getByRole("link", { name: "That’s enough" })).toHaveCount(0);
+      }
+    }
+  });
+
+  test("Watch it again replays the window from its start and lifts the reveal trace", async ({
+    page,
+  }) => {
+    await open(page);
+    await play(page);
+    await tapPanel(page, SPOT);
+    await page.locator("[data-primary]").click();
+    const readout = page.locator(READOUT);
+    await expect(readout).toHaveText("18.4 s / 19.0 s");
+    await expect(page.locator("[data-reveal-trace]")).toHaveCount(1);
+    await page.getByRole("button", { name: "Watch it again" }).click();
+    await expect(page.locator("[data-reveal-trace]")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Pause sequence" })).toBeVisible();
+    await expect(readout).toHaveText("19.0 s / 19.0 s", { timeout: 20_000 });
+    // The reveal stays: the answer is not asked again.
+    await expect(page.locator("[data-reveal]")).toHaveAttribute("data-reveal", "correct");
   });
 
   test("keyboard only: Tab reaches Play, and the bar keys step and scrub inside the window", async ({

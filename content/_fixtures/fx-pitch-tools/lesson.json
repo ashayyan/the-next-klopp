@@ -91,6 +91,12 @@
       "dataRefs": []
     },
     {
+      "id": "do-watch-a-clip",
+      "stage": "do",
+      "interaction": { "id": "watch-gym-clip", "props": { "missionId": "fx-wg-zone" } },
+      "dataRefs": []
+    },
+    {
       "id": "lock-in-pitch",
       "stage": "lock-in",
       "interaction": { "id": "quiz-choice", "props": { "itemId": "q-pitch-length" } },

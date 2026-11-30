@@ -18,6 +18,7 @@ import {
   quizChoiceProps,
   scenePlaybackProps,
   tapPitchProps,
+  watchGymClipProps,
 } from "./schemas.ts";
 import type { InteractionComponentProps } from "./types.ts";
 
@@ -129,6 +130,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // Every control is a button or the slider, and the stage card is text: its own text version.
     fallback: "same",
     oracle: "tests/oracles/loop-steps.ts",
+  },
+  {
+    id: "watch-gym-clip",
+    props: watchGymClipProps,
+    component: lazyInteraction(() => import("./watch-gym-clip/WatchGymClip.tsx")),
+    // The embedded player carries its own "Text version" switch and lists: its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/watch-gym-clip.ts",
   },
 ];
 

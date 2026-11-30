@@ -770,11 +770,27 @@
           "dataRefs": []
         },
         {
+          "id": "do-watch-a-clip",
+          "screen": "do-watch-a-clip",
+          "stage": "do",
+          "heading": "Watch one clip",
+          "line": 59,
+          "words": 16,
+          "visualWords": 0,
+          "interaction": {
+            "id": "watch-gym-clip",
+            "props": {
+              "missionId": "fx-wg-zone"
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "lock-in-pitch",
           "screen": "lock-in-pitch",
           "stage": "lock-in",
           "heading": "How long is the pitch?",
-          "line": 59,
+          "line": 67,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -790,7 +806,7 @@
           "screen": "lock-in-width",
           "stage": "lock-in",
           "heading": "How wide is the pitch?",
-          "line": 67,
+          "line": 75,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -806,7 +822,7 @@
           "screen": "connect-the-grid",
           "stage": "connect",
           "heading": "One pitch for every provider",
-          "line": 75,
+          "line": 83,
           "words": 24,
           "visualWords": 0,
           "interaction": null,

@@ -14,6 +14,7 @@ import * as predictThenReveal from "./predict-then-reveal.ts";
 import * as quizChoice from "./quiz-choice.ts";
 import * as scenePlayback from "./scene-playback.ts";
 import * as tapPitch from "./tap-pitch.ts";
+import * as watchGymClip from "./watch-gym-clip.ts";
 
 export const ORACLES: Record<string, Oracle<unknown>> = {
   "quiz-choice": quizChoice,
@@ -28,4 +29,5 @@ export const ORACLES: Record<string, Oracle<unknown>> = {
   "pitch-explorer": pitchExplorer,
   "app-replica": appReplica,
   "loop-steps": loopSteps,
+  "watch-gym-clip": watchGymClip,
 };

@@ -31,36 +31,45 @@ export interface MissionPageData {
   mission: MissionEntry | null;
   /** True when an attempt for this clip is already stored. */
   played: boolean;
+  /** When each clip was last played (ISO instant of its latest attempt), for "Next clip". */
+  lastPlayed: Record<string, string>;
 }
 
-/** The clip ids with at least one stored Watch Gym attempt; empty when the store cannot be read. */
-async function playedClipIds(): Promise<Set<string>> {
+/**
+ * The latest attempt instant of every clip with a stored Watch Gym attempt; empty when the store
+ * cannot be read (nothing played).
+ */
+async function lastPlayedClips(): Promise<Record<string, string>> {
   try {
     const store = await getProgressStore();
-    const ids = new Set<string>();
+    const latest: Record<string, string> = {};
     for (const row of await store.attempts.toArray()) {
-      if (row.kind === "watch-gym") ids.add(row.payload.clipId);
+      if (row.kind !== "watch-gym") continue;
+      const id = row.payload.clipId;
+      const seen = latest[id];
+      if (seen === undefined || row.at > seen) latest[id] = row.at;
     }
-    return ids;
+    return latest;
   } catch {
-    return new Set();
+    return {};
   }
 }
 
 export async function loader({ params }: LoaderFunctionArgs) {
   const id = params.missionId;
   if (!isMissionId(id)) return redirect(UNKNOWN_MISSION_HREF);
-  const played = (await playedClipIds()).has(id);
+  const lastPlayed = await lastPlayedClips();
+  const played = Object.hasOwn(lastPlayed, id);
   try {
     const mission = missionById(await loadMissions(), id) ?? null;
-    return { mission, played } satisfies MissionPageData;
+    return { mission, played, lastPlayed } satisfies MissionPageData;
   } catch {
-    return { mission: null, played } satisfies MissionPageData;
+    return { mission: null, played, lastPlayed } satisfies MissionPageData;
   }
 }
 
 export default function MissionPage() {
-  const { mission, played } = useLoaderData() as MissionPageData;
+  const { mission, played, lastPlayed } = useLoaderData() as MissionPageData;
   const heading = useRef<HTMLHeadingElement>(null);
   const clip = mission?.clip ?? null;
   const title = clip ? clip.match.scoreline : (mission?.title ?? WATCH_GYM);
@@ -85,7 +94,13 @@ export default function MissionPage() {
           ) : null}
           <div className="mt-8">
             {mission ? (
-              <WatchGymPlayer mission={mission} mode="page" />
+              // Keyed by mission, so "Next clip" starts the next clip fresh.
+              <WatchGymPlayer
+                key={mission.id}
+                mission={mission}
+                mode="page"
+                lastPlayed={new Map(Object.entries(lastPlayed))}
+              />
             ) : (
               <StatusPanel tone="danger" heading={CLIP_ERROR_HEADING} body={CLIP_ERROR_BODY} />
             )}

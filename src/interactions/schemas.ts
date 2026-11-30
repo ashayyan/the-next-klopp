@@ -293,7 +293,15 @@ export const loopStepsProps = z.strictObject({
     .length(LESSON_STAGES.length),
 });
 
+/**
+ * `watch-gym-clip` (08-11, D-35, D-39): one Watch Gym mission embedded in a lesson step, by id. The
+ * validator (08-15) checks the mission exists, and that a shipped lesson names a shipped mission; an
+ * unknown id at run time shows the clip data error panel (T-08-25).
+ */
+export const watchGymClipProps = z.strictObject({ missionId: kebabId });
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
+export type WatchGymClipProps = z.infer<typeof watchGymClipProps>;
 export type TapPitchProps = z.infer<typeof tapPitchProps>;
 export type AppReplicaProps = z.infer<typeof appReplicaProps>;
 export type ArrangeShapeProps = z.infer<typeof arrangeShapeProps>;
@@ -325,6 +333,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "pitch-explorer": pitchExplorerProps,
   "app-replica": appReplicaProps,
   "loop-steps": loopStepsProps,
+  "watch-gym-clip": watchGymClipProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */
