@@ -193,7 +193,16 @@ describe("rows in static HTML", () => {
 });
 
 describe("props schema", () => {
-  it("takes 3 to 6 items with a correct order that lists each once", () => {
+  it("takes 3 to 8 items with a correct order that lists each once", () => {
+    const many = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `s${i}`, label: `Stage ${i}` }));
+    const ids = (n: number) => many(n).map((item) => item.id);
+    expect(
+      orderSequenceProps.safeParse({ prompt: "p", items: many(8), correctOrder: ids(8) }).success,
+    ).toBe(true);
+    expect(
+      orderSequenceProps.safeParse({ prompt: "p", items: many(9), correctOrder: ids(9) }).success,
+    ).toBe(false);
     expect(orderSequenceProps.safeParse(props).success).toBe(true);
     expect(
       orderSequenceProps.safeParse({ ...props, items: items.slice(0, 2), correctOrder: ["a", "b"] })

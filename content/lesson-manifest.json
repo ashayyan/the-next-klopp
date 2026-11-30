@@ -1221,6 +1221,267 @@
           "answerLabel": "105 m by 68 m"
         }
       ]
+    },
+    {
+      "id": "the-lesson-loop",
+      "title": "The Lesson Loop",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t00-start-here/part-a/the-lesson-loop",
+      "route": "/learn/the-lesson-loop",
+      "template": "concept",
+      "track": "t00-start-here",
+      "chapter": "part-a",
+      "durationMin": 5,
+      "steps": [
+        {
+          "id": "hook-every-lesson",
+          "screen": "hook-every-lesson",
+          "stage": "hook",
+          "heading": "Why does every lesson run the same way?",
+          "line": 1,
+          "words": 39,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-eight-stages",
+          "screen": "see-eight-stages",
+          "stage": "see",
+          "heading": "Each stage has one job",
+          "line": 9,
+          "words": 35,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-step-around",
+          "screen": "touch-step-around",
+          "stage": "touch",
+          "heading": "Step around the loop",
+          "line": 17,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "loop-steps",
+            "props": {
+              "source": "pitch-dimensions",
+              "stages": [
+                {
+                  "stage": "hook",
+                  "stepId": "hook-same-size",
+                  "line": "Look at the picture and answer a question a fan would ask, with no new words yet."
+                },
+                {
+                  "stage": "see",
+                  "stepId": "see-law-one-range",
+                  "line": "Read the Law 1 ranges beside the picture of the smallest and largest pitch."
+                },
+                {
+                  "stage": "touch",
+                  "stepId": "touch-drag-corner",
+                  "line": "Drag the corner of the pitch to change its length and width, and watch the readout."
+                },
+                {
+                  "stage": "predict",
+                  "stepId": "predict-where-105-sits",
+                  "line": "Pick where the Premier League size sits in the ranges before you see the answer."
+                },
+                {
+                  "stage": "reveal",
+                  "stepId": "reveal-where-105-sits",
+                  "line": "See the answer on the board, then compare it with your guess."
+                },
+                {
+                  "stage": "do",
+                  "stepId": "do-real-goal",
+                  "line": "Play back a real Premier League goal on the pitch, frame by frame."
+                },
+                {
+                  "stage": "lock-in",
+                  "stepId": "lock-in-touchline",
+                  "line": "Answer three questions from memory before you look back."
+                },
+                {
+                  "stage": "connect",
+                  "stepId": "connect-markings",
+                  "line": "Pick the next idea to study from the links."
+                }
+              ]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-after-guess",
+          "screen": "predict-after-guess",
+          "stage": "predict",
+          "heading": "Which stage comes after you guess?",
+          "line": 25,
+          "words": 16,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Which stage comes after you guess?",
+              "options": [
+                {
+                  "id": "reveal",
+                  "label": "Reveal"
+                },
+                {
+                  "id": "lock-in",
+                  "label": "Lock it in"
+                },
+                {
+                  "id": "connect",
+                  "label": "Connect it"
+                }
+              ],
+              "answer": "reveal",
+              "revealText": "Reveal comes straight after your guess. Predict and Reveal are one step on the rail."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-after-guess",
+          "screen": "reveal-after-guess",
+          "stage": "reveal",
+          "heading": "The answer comes right after the guess",
+          "line": 33,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-after-guess"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-order-stages",
+          "screen": "do-order-stages",
+          "stage": "do",
+          "heading": "Put the eight stages in order",
+          "line": 41,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put the eight Lesson Loop stages in order.",
+              "items": [
+                {
+                  "id": "hook",
+                  "label": "Hook"
+                },
+                {
+                  "id": "see",
+                  "label": "See it"
+                },
+                {
+                  "id": "touch",
+                  "label": "Touch it"
+                },
+                {
+                  "id": "predict",
+                  "label": "Predict"
+                },
+                {
+                  "id": "reveal",
+                  "label": "Reveal"
+                },
+                {
+                  "id": "do",
+                  "label": "Do it"
+                },
+                {
+                  "id": "lock-in",
+                  "label": "Lock it in"
+                },
+                {
+                  "id": "connect",
+                  "label": "Connect it"
+                }
+              ],
+              "correctOrder": [
+                "hook",
+                "see",
+                "touch",
+                "predict",
+                "reveal",
+                "do",
+                "lock-in",
+                "connect"
+              ]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-why-guess",
+          "screen": "lock-in-why-guess",
+          "stage": "lock-in",
+          "heading": "Why guess before the answer?",
+          "line": 49,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-why-guess"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-why-spacing",
+          "screen": "lock-in-why-spacing",
+          "stage": "lock-in",
+          "heading": "Why do questions come back?",
+          "line": 57,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-why-spacing"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-first-lesson",
+          "screen": "connect-first-lesson",
+          "stage": "connect",
+          "heading": "Next: the first lesson",
+          "line": 65,
+          "words": 9,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-why-guess",
+          "type": "choice",
+          "answer": "helps-later",
+          "answerLabel": "A guess, even a wrong one, helps later learning"
+        },
+        {
+          "id": "q-why-spacing",
+          "type": "choice",
+          "answer": "spaced-helps",
+          "answerLabel": "Studying spread over days helps you remember"
+        }
+      ]
     }
   ]
 }

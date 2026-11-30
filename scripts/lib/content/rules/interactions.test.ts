@@ -1,6 +1,6 @@
 // The interaction rules beyond the fixture folders: every quiz word limit of 05-UI-SPEC
 // "Typography" (question 25, option 12, explanation 30 words; 2-4 options) and the order-sequence
-// item limits (3-6 items, 10 words each), plus a clean pass for the real fixture lesson.
+// item limits (3-8 items, 10 words each), plus a clean pass for the real fixture lesson.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -71,17 +71,18 @@ describe("order-sequence item limits", () => {
   const items = (n: number, label = "An action") =>
     Array.from({ length: n }, (_, i) => ({ id: `i${i}`, label }));
 
-  it("passes 3 to 6 items of at most 10 words", () => {
+  it("passes 3 to 8 items of at most 10 words", () => {
     expect(orderSequenceWordIssue({ items: items(3) })).toBeNull();
     expect(orderSequenceWordIssue({ items: items(6, words(10)) })).toBeNull();
+    expect(orderSequenceWordIssue({ items: items(8) })).toBeNull();
   });
 
   it("names a list that is too short or too long, or an item over 10 words", () => {
     expect(orderSequenceWordIssue({ items: items(2) })).toBe(
-      "items has 2 entries; an order task takes 3 to 6",
+      "items has 2 entries; an order task takes 3 to 8",
     );
-    expect(orderSequenceWordIssue({ items: items(7) })).toBe(
-      "items has 7 entries; an order task takes 3 to 6",
+    expect(orderSequenceWordIssue({ items: items(9) })).toBe(
+      "items has 9 entries; an order task takes 3 to 8",
     );
     expect(orderSequenceWordIssue({ items: items(3, words(11)) })).toBe(
       "item “i0” has 11 words; the limit is 10",

@@ -10,6 +10,7 @@ import {
   arrangeShapeProps,
   converterProbeProps,
   dragPlayerProps,
+  loopStepsProps,
   orderSequenceProps,
   pitchSizeProps,
   predictThenRevealProps,
@@ -111,6 +112,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // One live control and a text line per callout: the main component is its own text version.
     fallback: "same",
     oracle: "tests/oracles/app-replica.ts",
+  },
+  {
+    id: "loop-steps",
+    props: loopStepsProps,
+    component: lazyInteraction(() => import("./loop-steps/LoopSteps.tsx")),
+    // Every control is a button or the slider, and the stage card is text: its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/loop-steps.ts",
   },
 ];
 

@@ -6,6 +6,7 @@ import * as appReplica from "./app-replica.ts";
 import * as arrangeShape from "./arrange-shape.ts";
 import * as converterProbe from "./converter-probe.ts";
 import * as dragPlayer from "./drag-player.ts";
+import * as loopSteps from "./loop-steps.ts";
 import * as orderSequence from "./order-sequence.ts";
 import * as pitchSize from "./pitch-size.ts";
 import * as predictThenReveal from "./predict-then-reveal.ts";
@@ -24,4 +25,5 @@ export const ORACLES: Record<string, Oracle<unknown>> = {
   "arrange-shape": arrangeShape,
   "pitch-size": pitchSize,
   "app-replica": appReplica,
+  "loop-steps": loopSteps,
 };

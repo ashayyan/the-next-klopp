@@ -14,6 +14,7 @@ import type {
   QuizItem,
   ScenePhase,
 } from "../../../../src/schemas/lesson.ts";
+import { LESSON_STAGES } from "../../../../src/schemas/lesson.ts";
 import { countWords } from "../../words.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 import { stepLineInSpec } from "./structure.ts";
@@ -25,7 +26,8 @@ export const LIMITS = {
   explanation: 30,
   orderItem: 10,
   orderMin: 3,
-  orderMax: 6,
+  orderMax: 8,
+  loopLine: 20,
   pitchSizePrompt: 25,
 } as const;
 
@@ -63,7 +65,7 @@ export function predictWordIssue(p: PredictLike): string | null {
   );
 }
 
-/** order-sequence (05-12): 3 to 6 items, each at most 10 words. */
+/** order-sequence (05-12, 07-17): 3 to 8 items, each at most 10 words. */
 export function orderSequenceWordIssue(p: {
   items: { id: string; label: string }[];
 }): string | null {
@@ -73,6 +75,22 @@ export function orderSequenceWordIssue(p: {
   }
   return (
     p.items.map((i) => over(`item “${i.id}”`, i.label, LIMITS.orderItem)).find((m) => m) ?? null
+  );
+}
+
+/**
+ * loop-steps (07-17): one entry per Lesson Loop stage, in the runtime's order, each line at most 20
+ * words (UI-SPEC E4 long-text). The stepIds are checked against the source lesson by stages.test.ts.
+ */
+export function loopStepsIssue(p: { stages: { stage: string; line: string }[] }): string | null {
+  const wrong = p.stages.findIndex((entry, i) => entry.stage !== LESSON_STAGES[i]);
+  if (wrong !== -1) {
+    return `stages[${wrong}] is “${p.stages[wrong]?.stage}”, but the Lesson Loop order is ${LESSON_STAGES.join(", ")}`;
+  }
+  return (
+    p.stages
+      .map((entry) => over(`the line of stage “${entry.stage}”`, entry.line, LIMITS.loopLine))
+      .find((m) => m !== null) ?? null
   );
 }
 
@@ -150,6 +168,9 @@ function contextIssue(
   }
   if (id === "order-sequence") {
     return orderSequenceWordIssue(props as { items: { id: string; label: string }[] });
+  }
+  if (id === "loop-steps") {
+    return loopStepsIssue(props as { stages: { stage: string; line: string }[] });
   }
   if (id === "pitch-size") {
     const p = props as { prompt?: string };

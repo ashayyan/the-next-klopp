@@ -4,7 +4,7 @@
 // runtime check (05-RESEARCH Pitfall 4). Word limits are validator checks, not refinements here, so
 // this file stays free of the word counter. Erasable TypeScript only.
 import { z } from "zod";
-import { dataRef, scenePhases } from "../schemas/lesson.ts";
+import { dataRef, LESSON_STAGES, scenePhases } from "../schemas/lesson.ts";
 import { REPLICA_FRAMES, REPLICA_TASKS, TASK_FRAME } from "./app-replica/frames.ts";
 
 const kebabId = z
@@ -98,15 +98,15 @@ export const predictThenRevealProps = z.discriminatedUnion("phase", [
 const orderItem = z.strictObject({ id: kebabId, label: text(120) });
 
 /**
- * `order-sequence`: a prompt and 3-6 items to put in order. `correctOrder` lists every item id once,
+ * `order-sequence`: a prompt and 3-8 items to put in order (8 for the eight Lesson Loop stages, 07-17). `correctOrder` lists every item id once,
  * in the right order; the start order is a seeded shuffle of it (never already correct). Word limits
  * (at most 10 words an item) are a validator check, like the other copy limits.
  */
 export const orderSequenceProps = z
   .strictObject({
     prompt: text(200),
-    items: z.array(orderItem).min(3).max(6),
-    correctOrder: z.array(kebabId).min(3).max(6),
+    items: z.array(orderItem).min(3).max(8),
+    correctOrder: z.array(kebabId).min(3).max(8),
   })
   .superRefine((p, ctx) => {
     const ids = p.items.map((i) => i.id);
@@ -234,6 +234,19 @@ export const appReplicaProps = z
     });
   });
 
+/**
+ * `loop-steps` (07-17, D-15): the Lesson Loop diagram. `stages` is one entry per Lesson Loop stage in
+ * order (the validator checks the order and the 20-word limit of each `line`); `stepId` names the step
+ * of the `source` lesson the stage card shows, and `scene` is the published scene its Do still draws.
+ */
+export const loopStepsProps = z.strictObject({
+  source: kebabId,
+  scene: dataRef.optional(),
+  stages: z
+    .array(z.strictObject({ stage: z.enum(LESSON_STAGES), stepId: kebabId, line: text(200) }))
+    .length(LESSON_STAGES.length),
+});
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
 export type TapPitchProps = z.infer<typeof tapPitchProps>;
 export type AppReplicaProps = z.infer<typeof appReplicaProps>;
@@ -243,6 +256,7 @@ export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
 export type ScenePlaybackProps = z.infer<typeof scenePlaybackProps>;
 export type DragPlayerProps = z.infer<typeof dragPlayerProps>;
 export type ConverterProbeProps = z.infer<typeof converterProbeProps>;
+export type LoopStepsProps = z.infer<typeof loopStepsProps>;
 export type PitchSizeProps = z.infer<typeof pitchSizeProps>;
 export type PitchZone = z.infer<typeof pitchZone>;
 export type PredictOption = z.infer<typeof predictOption>;
@@ -262,6 +276,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "arrange-shape": arrangeShapeProps,
   "pitch-size": pitchSizeProps,
   "app-replica": appReplicaProps,
+  "loop-steps": loopStepsProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */
