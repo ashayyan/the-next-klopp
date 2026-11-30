@@ -415,7 +415,65 @@ Plans:
   3. Learner watches a 10-30 second clip (an open-data reconstruction or their own local file), sees one question, answers it on a schematic pitch panel beside the clip, and sees the answer revealed; a single clip also runs as a one-tap low-energy session; a fixture mission for Levels 2-5 validates against the Watch Gym data model with no schema change.
   4. Chapters 1 and 2 each end with a Watch Gym mission, a small write/speak task and a "what would a scout look for here?" prompt.
   5. The `wyscout-moments` recipe is tested in CI and the learner data checkpoint is raised, so new clips can follow in 8.1.
-**Plans**: TBD
+**Plans:** 32 plans
+
+Plans:
+**Wave 1**
+- [ ] 08-01-PLAN.md — O(1) shell lesson index, growth test, ADR 0026 (wave 1)
+- [ ] 08-02-PLAN.md — CI walker shards behind the `build` gate, legend race fix, ADR 0025 (wave 1)
+- [ ] 08-03-PLAN.md — `wyscout-moments` recipe, moments list, synthetic pytest, wiring test (wave 1)
+- [ ] 08-04-PLAN.md — ADR 0023 glyphs (`dimension`, `offside-line`, `arm-zone`, `start-ghost`), Pitch `crop`, palette row (wave 1)
+- [ ] 08-05-PLAN.md — Progress: `watch-gym`/`chapter-end` unit kinds, `chapterEnds` row (wave 1)
+- [ ] 08-06-PLAN.md — Windowed scene clock and `scene-playback` `window` prop (wave 1)
+- [ ] 08-07-PLAN.md — Watch Gym data model: schema, Level 1 rules and fixtures, attempt mapping (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 08-08-PLAN.md — Watch Gym player tracer: mission route, clip window, tap-point panel, reveal, attempt (wave 2)
+- [ ] 08-09-PLAN.md — `pitch-explorer` interaction (T1-02) (wave 2)
+- [ ] 08-32-PLAN.md — WG-04 proof: Levels 2-5 fixtures and `nextClip`, split from 08-07 (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 08-10-PLAN.md — `chapters.json`, part page chapter sections, ADR 0022 (wave 3)
+- [ ] 08-11-PLAN.md — Panel kinds pick-zone and pick-player, Text version, player modes, `watch-gym-clip` interaction (wave 3)
+- [ ] 08-12-PLAN.md — Chapter 1 lessons `pitch-markings`, `pitch-areas` (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 08-13-PLAN.md — `/watch-gym` list and nav item (wave 4)
+- [ ] 08-14-PLAN.md — Per-track activities + Track 4 row; rules `chapters`, `chapter-end`, `prereq-shipped` (wave 4)
+- [ ] 08-15-PLAN.md — Missions on the published scene; mission records and freeze (wave 4)
+- [ ] 08-16-PLAN.md — Rule dates for Law 11 and VAR; Chapter 2 lessons `players-and-substitutions`, `referee-team` (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 08-17-PLAN.md — Authored-scene home, ADR 0024 (wave 5)
+- [ ] 08-18-PLAN.md — Local file playback and "Your own clip" page (wave 5)
+- [ ] 08-19-PLAN.md — Chapter 1 wrap-up block; chapter records and freeze (wave 5)
+- [ ] 08-20-PLAN.md — Watch Gym intro lesson `one-question-clips` (wave 5)
+- [ ] 08-21-PLAN.md — Opus verifier: missions and Chapter 2 part A (wave 5)
+- [ ] 08-31-PLAN.md — One clip as a low-energy session (WG-03), split from 08-13 (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 08-22-PLAN.md — Wrap-up page and wrap-up row (wave 6)
+- [ ] 08-23-PLAN.md — Ship Watch Gym Level 1 (wave 6)
+- [ ] 08-24-PLAN.md — Opus verifier: Chapter 1, its wrap-up and the intro lesson (wave 6)
+- [ ] 08-25-PLAN.md — Chapter 2 lessons `ball-in-and-out-of-play`, `kick-off-and-dropped-ball`, Chapter 2 entry (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 08-26-PLAN.md — Ship Chapter 1 and the intro lesson; announce Chapter 1 and Watch Gym (wave 7)
+- [ ] 08-27-PLAN.md — Opus verifier: rest of Chapter 2 and its wrap-up (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 08-28-PLAN.md — Ship Chapter 2 and announce it (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 08-29-PLAN.md — Phase gate, open-axis sweep, validation map (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 08-30-PLAN.md — Learner data checkpoint, non-blocking (wave 10)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- { statement: 'every new lesson step stays at or under 60 words (step-words)', verification: backstop }
+- { statement: 'a chapter entry appears only when every lesson and the wrap-up of that chapter pass every gate', verification: backstop }
+
 **UI hint**: yes
 **Research flag**: none new (depends on the Phase 2 clip-supply decision and Wave 1 findings).
 

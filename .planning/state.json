@@ -42,12 +42,22 @@
       "number": "8",
       "name": "Track 1 & Watch Gym Level 1",
       "status": "pending"
+    },
+    {
+      "number": "8.1",
+      "name": "Offside & Chapters 3-4",
+      "status": "pending"
+    },
+    {
+      "number": "8.2",
+      "name": "Board, timeline, Chapters 5-6 & close-out",
+      "status": "pending"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (plan phase 8)",
-    "reason": "Phase 8 of 10 — needs a plan"
+    "label": "Advance to the next step",
+    "reason": "Phase 8 of 10 · 70% · executing"
   },
-  "updated_at": "2026-11-30T09:35:05.732Z"
+  "updated_at": "2026-11-30T10:36:25.809Z"
 }

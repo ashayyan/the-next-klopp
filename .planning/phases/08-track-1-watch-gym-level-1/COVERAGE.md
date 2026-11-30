@@ -1,0 +1,1 @@
+No external API integration: Phase 8 builds validated local content, a browser player over the already-published Wyscout scene file and the learner's own local video (object URL, never uploaded), and a learner-run pipeline recipe over cached Wyscout open data; the app calls no external API, SDK or web service (the detector matched the phrase "wrap-up of the rest of Chapter 2").
