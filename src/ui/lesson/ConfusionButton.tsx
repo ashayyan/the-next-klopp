@@ -27,6 +27,8 @@ export interface ConfusionButtonProps {
   helperText?: string;
   /** Called when the popover opens or closes (the app tour's practice step is done once it opens). */
   onOpenChange?: (open: boolean) => void;
+  /** The popover opens below the trigger and never flips (the app tour holds room for it). */
+  stayBelow?: boolean;
 }
 
 /** Longest note, in characters; the schema and the server hold the same limit. */
@@ -57,6 +59,7 @@ function ConfusionView({
   notify,
   helperText,
   onOpenChange,
+  stayBelow,
 }: ViewProps) {
   const fieldId = useId();
   const helperId = useId();
@@ -110,6 +113,7 @@ function ConfusionView({
       }}
       portalContainer={portalContainer}
       initialFocus={initialFocus}
+      stayBelow={stayBelow}
       tooltip="I'm confused here"
       title="What's confusing here?"
       titleClassName={headingClassName ?? "text-heading font-semibold"}

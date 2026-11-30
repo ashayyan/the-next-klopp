@@ -118,14 +118,22 @@ export function PracticeBar({
   n,
   live,
   onOpenChange,
+  portalContainer,
 }: {
   n: number | null;
   /** The confusion control works (and the practice popover opens); otherwise it is still. */
   live: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** The copy's note area: the practice popover renders there, below the bar, never over the page. */
+  portalContainer?: HTMLElement | null;
 }) {
+  const held = portalContainer === undefined ? {} : { portalContainer, stayBelow: true };
   const confusion = (
-    <ConfusionButton helperText={PRACTICE_NOTE_LINE} {...(onOpenChange ? { onOpenChange } : {})} />
+    <ConfusionButton
+      helperText={PRACTICE_NOTE_LINE}
+      {...(onOpenChange ? { onOpenChange } : {})}
+      {...held}
+    />
   );
   return (
     <div data-replica-bar className="flex items-center justify-between gap-2">
@@ -240,22 +248,50 @@ export function RecapReplica({ callouts = true }: { callouts?: boolean }) {
   );
 }
 
+/**
+ * Room inside the copy for the practice popover: the popover renders into `container`, and the
+ * area under the bar is `height` px tall while it is open (the popup's own height), so the open
+ * popover covers only the copy's empty panel, never the callouts or the lesson's own controls.
+ */
+export interface NoteArea {
+  ref: (el: HTMLDivElement | null) => void;
+  container: HTMLElement | null;
+  height: number;
+}
+
 export interface AppBarReplicaProps {
   /** The confusion control works; its popover shows the practice line and saves nothing. */
   live?: boolean;
   onOpenChange?: (open: boolean) => void;
   callouts?: boolean;
+  /** Where the live popover renders (see `NoteArea`); without it the popover goes to <body>. */
+  noteArea?: NoteArea;
 }
 
 /** The lesson bar in a demo state with the real "I'm confused here" control. */
-export function AppBarReplica({ live = false, onOpenChange, callouts = true }: AppBarReplicaProps) {
+export function AppBarReplica({
+  live = false,
+  onOpenChange,
+  callouts = true,
+  noteArea,
+}: AppBarReplicaProps) {
+  const held = live && noteArea ? noteArea : null;
   return (
     <PracticeFrame frame="app-bar" callouts={callouts}>
       <PracticeBar
         n={callouts ? 1 : null}
         live={live}
         {...(onOpenChange ? { onOpenChange } : {})}
+        {...(held ? { portalContainer: held.container } : {})}
       />
+      {held ? (
+        <div
+          ref={held.ref}
+          data-replica-note-area=""
+          className="relative -mt-4"
+          style={{ height: held.height }}
+        />
+      ) : null}
     </PracticeFrame>
   );
 }
