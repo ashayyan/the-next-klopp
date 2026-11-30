@@ -952,7 +952,7 @@ describe("Track chapters (08-10, D-02, ADR 0022)", () => {
     return load.call({}, resolveId.call({}, id) ?? "") ?? "";
   }
 
-  it("reads the real Track 1 file: Chapter 1 'The pitch' lists the pitch-dimensions lesson", () => {
+  it("reads the real Track 1 file: Chapter 1 'The pitch' lists its three lessons (08-19)", () => {
     const repo = join(import.meta.dirname, "..", "..", "..");
     expect(discoverChapterTracks(repo)).toEqual(["t01-the-game"]);
     const file = readChaptersFile(repo, "t01-the-game");
@@ -961,7 +961,7 @@ describe("Track chapters (08-10, D-02, ADR 0022)", () => {
       id: "the-pitch",
       title: "The pitch",
       concepts: ["pitch-dimensions", "pitch-markings", "pitch-areas"],
-      lessons: ["pitch-dimensions"],
+      lessons: ["pitch-dimensions", "pitch-markings", "pitch-areas"],
     });
   });
 

@@ -44,6 +44,8 @@ function run(ctx: Partial<RuleContext>): string[] {
       pfsa: null,
       glossary: null,
       roleCards: null,
+      // The real chapters file cites the same fine source, so a case that counts issues leaves it out.
+      chapters: null,
       ...ctx,
     },
     SUITABLE_RULES,
