@@ -42,13 +42,30 @@ export function quizOptionClassName(state: QuizOptionState, className?: string):
   return `${BASE} ${look}${state === "disabled" ? " text-ink-muted disabled:opacity-100!" : ""}${className ? ` ${className}` : ""}`;
 }
 
-/** The inside of an option row: the marker (selected, check or cross) and the label with its feedback. */
+/**
+ * The inside of an option row: the marker and the label with its feedback. Every row is a single
+ * choice, so the marker is a radio ring drawn at rest (shape plus `--control-border`, 3:1 against the
+ * page), filled with the accent disc when selected; after the reveal it becomes the check or cross.
+ * The ring is the visible cue that the row is a choice before anything is tapped (07-UI-REVIEW fix 1).
+ */
 export function QuizOptionFace({ label, state }: { label: ReactNode; state: QuizOptionState }) {
   const revealed = state === "correct" || state === "incorrect";
   return (
     <>
-      <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
-        {state === "selected" ? <span className="size-3 rounded-sm bg-accent" /> : null}
+      <span
+        aria-hidden="true"
+        data-choice-mark={revealed ? undefined : state === "selected" ? "checked" : "unchecked"}
+        className="inline-flex size-5 shrink-0 items-center justify-center"
+      >
+        {revealed ? null : (
+          <span
+            className={`inline-flex size-5 items-center justify-center rounded-full border-2 ${
+              state === "selected" ? "border-accent" : "border-control-border"
+            }`}
+          >
+            {state === "selected" ? <span className="size-2.5 rounded-full bg-accent" /> : null}
+          </span>
+        )}
         {state === "correct" ? <CheckIcon className="size-4" /> : null}
         {state === "incorrect" ? <CrossIcon className="size-4" /> : null}
       </span>

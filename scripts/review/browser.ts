@@ -535,12 +535,25 @@ function collectPage(): PageData {
           children: kids.map((c) => {
             const cs = getComputedStyle(c);
             const r = c.getBoundingClientRect();
+            // A choice row by semantics only: its own role, or a label around exactly one control.
+            // Base UI pairs its role control with a hidden native input, so roles are counted first.
+            const ROLES = '[role="radio"], [role="checkbox"]';
+            const INPUTS = 'input[type="radio"], input[type="checkbox"]';
+            const roles = c.querySelectorAll(ROLES).length;
+            const choice =
+              c.matches(ROLES) ||
+              c.matches(INPUTS) ||
+              (c.tagName === "LABEL" &&
+                (roles === 1 || (roles === 0 && c.querySelectorAll(INPUTS).length === 1)));
             return {
               radius: cs.borderTopLeftRadius,
               shadow: cs.boxShadow,
               background: cs.backgroundColor,
               width: r.width,
               height: r.height,
+              choice,
+              left: r.left + window.scrollX,
+              top: r.top + window.scrollY,
             };
           }),
         });

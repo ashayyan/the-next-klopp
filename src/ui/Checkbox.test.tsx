@@ -30,6 +30,12 @@ describe("Checkbox and CheckboxGroup", () => {
     expect(html).toContain(`id="${forId}"`);
   });
 
+  it("draws the empty box at rest with the control border, so a row reads as a choice", () => {
+    const html = markup([]);
+    expect(html.match(/rounded-sm border-2 border-control-border/g)).toHaveLength(2);
+    expect(html.match(/role="checkbox"/g)).toHaveLength(2);
+  });
+
   it("the checked state uses the accent token and never the danger colour", () => {
     const html = markup(["none"]);
     expect(html).toContain("group-data-checked:bg-accent");

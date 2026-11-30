@@ -533,6 +533,17 @@ describe("QuizOption", () => {
     expect(html).toContain(">Not quite — here is the answer<");
   });
 
+  it("draws the unchecked radio ring at rest, with no accent", () => {
+    for (const state of ["idle", "hover", "focus", "disabled"] as const) {
+      const html = render(state);
+      expect(html, state).toContain('data-choice-mark="unchecked"');
+      expect(html, state).toContain("rounded-full border-2 border-control-border");
+      expect(html, state).not.toContain("bg-accent");
+    }
+    expect(render("selected")).toContain('data-choice-mark="checked"');
+    expect(render("correct")).not.toContain("data-choice-mark");
+  });
+
   it("marks a selected option with the accent marker and aria-pressed", () => {
     const html = render("selected");
     expect(html).toContain("bg-accent");

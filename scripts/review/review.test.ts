@@ -38,6 +38,7 @@ import {
   evalTransitionAll,
   exitCodeFor,
   type FocusStop,
+  isChoiceColumn,
   listSourceFiles,
   loadActiveTokens,
   parseArgs,
@@ -863,6 +864,53 @@ describe("warn checks", () => {
     expect(evalCardGrid([container(sizes)]).violated).toBe(false);
     const flat = card({ radius: "0px", background: "rgba(0, 0, 0, 0)" });
     expect(evalCardGrid([container([flat, flat, flat])]).violated).toBe(false);
+  });
+
+  it("card-grid exempts a single column of radio or checkbox rows, narrowly", () => {
+    const row = (top: number, over: Partial<CardChild> = {}): CardChild => ({
+      radius: "4px",
+      shadow: "none",
+      background: "rgba(0, 0, 0, 0)",
+      width: 600,
+      height: 48,
+      choice: true,
+      left: 40,
+      top,
+      ...over,
+    });
+    const container = (children: CardChild[]) => ({ selector: "div", box: at, children });
+    // A radio list: four full-width rows, one under the other, 8 px apart.
+    const column = [row(100), row(156), row(212), row(268)];
+    expect(isChoiceColumn(column)).toBe(true);
+    expect(evalCardGrid([container(column)]).violated).toBe(false);
+
+    // A real card grid still fails: three equal boxed cards side by side, no choice role.
+    const cardAt = (left: number): CardChild => ({
+      radius: "6px",
+      shadow: "none",
+      background: "rgb(255, 255, 255)",
+      width: 300,
+      height: 200,
+      left,
+      top: 120,
+    });
+    const grid = evalCardGrid([container([cardAt(40), cardAt(360), cardAt(680)])]);
+    expect(grid.violated).toBe(true);
+    expect(toResult("card-grid", ctx, grid).status).toBe("warn");
+
+    // The same boxed cards stacked in one column still fail: the exemption needs the choice role.
+    const stacked = [0, 1, 2].map((i) => ({ ...cardAt(40), top: 120 + i * 216 }));
+    expect(evalCardGrid([container(stacked)]).violated).toBe(true);
+
+    // Radio cards laid out as a grid (side by side) still fail.
+    const radioRow = [row(100, { left: 40 }), row(100, { left: 660 }), row(100, { left: 1280 })];
+    expect(evalCardGrid([container(radioRow)]).violated).toBe(true);
+
+    // One non-choice box in the run, or a row whose position is unknown, ends the exemption.
+    expect(
+      evalCardGrid([container([row(100), row(156), row(212, { choice: false })])]).violated,
+    ).toBe(true);
+    expect(isChoiceColumn([row(100), row(156), { ...row(212), top: undefined }])).toBe(false);
   });
 
   it("arrow-suffix flags a trailing right arrow and always yields a warning", () => {

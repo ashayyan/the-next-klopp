@@ -955,6 +955,14 @@ export interface CardChild {
   background: string;
   width: number;
   height: number;
+  /**
+   * The child is one choice of a radio or checkbox list by semantics: its own role is `radio` or
+   * `checkbox`, or it is a `label` holding exactly one such control. Absent means false.
+   */
+  choice?: boolean;
+  /** Left and top edge in page pixels, so a single column can be told from a row or a grid. */
+  left?: number;
+  top?: number;
 }
 
 export interface CardContainer {
@@ -972,7 +980,31 @@ const isBoxy = (c: CardChild): boolean => {
   );
 };
 
-/** Three or more equal boxes (radius, shadow, background, size within 2 px) in one row or grid. */
+/**
+ * A run that is a genuine choice list, not a card grid: every box is a radio or checkbox row by
+ * semantics and the boxes stack in one column (same left edge within 2 px, each on its own row).
+ * Choice rows laid out side by side, or boxes with no choice role, are not exempt.
+ */
+export function isChoiceColumn(run: readonly CardChild[]): boolean {
+  if (run.length === 0) return false;
+  const placed: { left: number; top: number; height: number }[] = [];
+  for (const c of run) {
+    if (c.choice !== true || c.left === undefined || c.top === undefined) return false;
+    placed.push({ left: c.left, top: c.top, height: c.height });
+  }
+  placed.sort((a, b) => a.top - b.top);
+  const firstLeft = placed[0]?.left ?? 0;
+  return placed.every(
+    (p, i) =>
+      Math.abs(p.left - firstLeft) <= 2 &&
+      (i === 0 || p.top >= (placed[i - 1]?.top ?? 0) + (placed[i - 1]?.height ?? 0) - 2),
+  );
+}
+
+/**
+ * Three or more equal boxes (radius, shadow, background, size within 2 px) in one row or grid. A
+ * single column of radio or checkbox rows (`isChoiceColumn`) is a choice list and is not counted.
+ */
 export function evalCardGrid(containers: readonly CardContainer[]): Outcome {
   const offenders: Offender[] = [];
   for (const c of containers) {
@@ -986,7 +1018,7 @@ export function evalCardGrid(containers: readonly CardContainer[]): Outcome {
           Math.abs(o.width - first.width) <= 2 &&
           Math.abs(o.height - first.height) <= 2,
       );
-      if (same.length >= 3) {
+      if (same.length >= 3 && !isChoiceColumn(same)) {
         offenders.push({
           selector: c.selector,
           text: "",
