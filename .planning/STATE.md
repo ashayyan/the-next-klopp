@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 28
+current_plan: 29
 status: executing
-stopped_at: Completed 08-25-PLAN.md
-last_updated: "2026-11-30T19:49:50.356Z"
+stopped_at: Completed 08-26-PLAN.md
+last_updated: "2026-11-30T21:10:06.397Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 07650d96633c1da6334178d741eb50575a00e4a4
+state_head: 1668bc520a886b0ed50fc47d5ef5154e029e6ec7
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 143
+  completed_plans: 144
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 28
+Current Plan: 29
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -197,6 +197,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P23 | 95min | 2 tasks | 16 files |
 | Phase 8 P24 | 13 min | 2 tasks | 4 files |
 | Phase 08 P25 | 65min | 3 tasks | 17 files |
+| Phase 8 P26 | 85min | 2 tasks | 25 files |
 
 ## Accumulated Context
 
@@ -442,6 +443,8 @@ Recent decisions affecting current work:
 - [Phase 8]: 08-24: one-question-clips 8/10 supported; see-event-data/fact-1 unsupported (Wyscout set holds seven competitions, not PL only) and the Bradbury side not read (PubMed challenge); stays draft
 - [Phase 8]: 08-24: chapters/the-pitch 4/5 supported; scout-answer/3 unsupported (one analyst's thirds method generalised to scouts; no Law 1 line marks thirds); wrap-up needs a fix and a fresh record before 08-26
 - [Phase 8]: 08-25: Chapter 2 wrap-up mission is the scorer mission, so it sorts second in the Level 1 list; both new lessons stay draft pending separate Opus verification in 08-27 and 08-28
+- [Phase 8]: 08-26: an interaction's own source chip is numbered through src/interactions/citations.ts, not by a lesson text cite
+- [Phase 8]: 08-26: check-bundle ignores a concept: prop value, so a shipped connect row may name a draft lesson's concept
 
 ### Pending Todos
 
@@ -477,6 +480,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T19:49:49.010Z
-Stopped at: Completed 08-25-PLAN.md
+Last session: 2026-11-30T21:10:04.930Z
+Stopped at: Completed 08-26-PLAN.md
 Resume file: None
