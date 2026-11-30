@@ -89,7 +89,7 @@
 
 ### Track 0 — Start Here
 
-- [ ] **T0-01**: Learner can take a short app tour explaining how lessons, reviews and low-energy mode work
+- [x] **T0-01**: Learner can take a short app tour explaining how lessons, reviews and low-energy mode work
 - [x] **T0-02**: Learner can take a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), produces a provisional known / shaky / new map with no score, and asks once about specialist PFSA courses
 - [x] **T0-03**: Learner can set personal goals on a goals page
 - [x] **T0-04**: Learner can explore a Role Map overview with a role card for each senior role in brief §7.1
@@ -218,7 +218,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | PROG-06 | Phase 6 | Complete |
 | GOLD-01 | Phase 7 | Complete |
 | GOLD-02 | Phase 7 | Complete |
-| T0-01 | Phase 7 | Pending |
+| T0-01 | Phase 7 | Complete |
 | T0-02 | Phase 7 | Complete |
 | T0-03 | Phase 7 | Complete |
 | T0-04 | Phase 7 | Complete |
