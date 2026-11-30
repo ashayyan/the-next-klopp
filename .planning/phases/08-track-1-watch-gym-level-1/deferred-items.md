@@ -52,3 +52,8 @@
 ## From 08-21
 - `scripts/content/verify-lesson.ts` has no `read: "not-read"` path (only `verify-content.ts` has one, ADR 0017), and the lesson record schema has no `read` field. The Rogerson side of the `referee-team` VAR debate (DOI page: HTTP 403 crawler challenge) is therefore recorded as `unsupported` with the 403 response as the hashed passage and an excerpt that says it was not read. A tooling plan can add the not-read path and `read` field to lesson records; until then a person must read the abstract by hand and re-record.
 - Authoring fixes the 08-21 verifier found (the verifier edits no content): `wg1-city-liverpool-scorer` reveal timing, `players-and-substitutions` three-opportunity scope (step, predict reveal and glossary `substitution-opportunity`), `referee-team` "direct red card" and the Rogerson side; plus the presentation notes in `08-21-SUMMARY.md`. Each item stays draft until fixed and re-verified.
+
+## From the 08-21 fix loop (orchestrator)
+- All three Level 1 missions and both Chapter 2 part A lessons are now supported after two author fixes and re-verification (`gsd-verifier/08-21-reverify`).
+- referee-team VAR debate: both sides come from one League article (one speaker, Scholes on side 2). Supported, but an independent second source would make the debate stronger. Milestone audit flag.
+- `verify-lesson.ts` has no `--manual-check` / `read` path (ADR 0017 parity gap); a tooling follow-up should add it.
