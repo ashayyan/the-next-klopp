@@ -8,3 +8,7 @@
 ## From 08-04
 - `SceneLegend` does not pass the new `lawGlyphs` / `boardGlyphs` props yet; the first interaction plan that draws ADR 0023 marks must add them.
 - REQUIREMENTS: 08-04 marked T1-02 complete early; orchestrator reverted to Pending (08-09, 08-12, 08-26 still deliver it).
+
+## From 08-06
+- `SceneEventList` (text alternative) ignores `window` and lists every event; the Watch Gym player (08-08/08-11) must filter it to the clip window so the text matches the clip.
+- The windowed oracle branch is only typechecked until the first windowed step runs in the walker.
