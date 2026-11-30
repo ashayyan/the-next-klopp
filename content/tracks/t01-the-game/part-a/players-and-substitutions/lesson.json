@@ -1,0 +1,184 @@
+{
+  "id": "players-and-substitutions",
+  "version": 1,
+  "title": "How many players, and how many changes?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["players-and-substitutions"],
+  "prerequisites": [],
+  "durationMin": 8,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08-16",
+  "roles": ["assistant-coach", "head-coach", "head-of-performance"],
+  "competencies": ["team-selection", "in-game-adjustment"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-how-few",
+      "stage": "hook",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-team-size",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-substitutes",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-ten-seconds",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "touch-order-substitution",
+      "stage": "touch",
+      "interaction": {
+        "id": "order-sequence",
+        "props": {
+          "prompt": "Put a normal substitution in order.",
+          "items": [
+            { "id": "board-up", "label": "The substitution board goes up" },
+            { "id": "player-leaves", "label": "The replaced player leaves the field" },
+            { "id": "substitute-enters", "label": "The substitute comes on" }
+          ],
+          "correctOrder": ["board-up", "player-leaves", "substitute-enters"]
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-opportunities",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "A competition allows five substitutes. At most how many substitution opportunities does each team get?",
+          "options": [
+            { "id": "five", "label": "Five, one for each substitute" },
+            { "id": "three", "label": "Three at most" },
+            { "id": "one", "label": "Just one" }
+          ],
+          "answer": "three",
+          "revealText": "Where five substitutes are allowed, each team gets at most three substitution opportunities."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-opportunities",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-opportunities"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-players-in-the-move",
+      "stage": "do",
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+          "phases": [
+            {
+              "fromEvent": 0,
+              "name": "Build-up",
+              "nickname": "Build-up",
+              "text": "Mangala, Danilo, Stones and Walker pass among themselves."
+            },
+            {
+              "fromEvent": 5,
+              "name": "Progression",
+              "nickname": "Progress",
+              "text": "Mangala finds De Bruyne, who passes to Sané."
+            },
+            {
+              "fromEvent": 7,
+              "name": "The finish",
+              "nickname": "Finish",
+              "text": "Sané and Mendy combine, then Sané shoots and scores."
+            }
+          ]
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "lock-in-minimum-players",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-minimum-players" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-substitutes-count",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-substitutes-count" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-ten-seconds",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-ten-seconds" } },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-referee-team",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-minimum-players",
+      "type": "choice",
+      "question": "What is the fewest players a team can have for a match to start or continue?",
+      "options": [
+        { "id": "seven", "label": "Seven" },
+        { "id": "nine", "label": "Nine" },
+        { "id": "eleven", "label": "Eleven" }
+      ],
+      "answer": "seven",
+      "explanation": "Law 3: a match cannot start or continue if either team has fewer than seven players."
+    },
+    {
+      "id": "q-substitutes-count",
+      "type": "choice",
+      "question": "How many substitutes may official competitions use?",
+      "options": [
+        { "id": "up-to-three", "label": "Up to three" },
+        { "id": "up-to-five", "label": "Up to five" },
+        { "id": "any-number", "label": "As many as the manager wants" }
+      ],
+      "answer": "up-to-five",
+      "explanation": "Law 3 allows up to five substitutes in official competitions. FIFA, the confederation or the national association sets the number."
+    },
+    {
+      "id": "q-ten-seconds",
+      "type": "choice",
+      "question": "How long does a replaced player have to leave the field after the substitution board goes up?",
+      "options": [
+        { "id": "ten-seconds", "label": "Ten seconds" },
+        { "id": "thirty-seconds", "label": "Thirty seconds" },
+        { "id": "one-minute", "label": "One minute" }
+      ],
+      "answer": "ten-seconds",
+      "explanation": "Under the Law 3 procedure the replaced player must be off the field within ten seconds of the board, unless safety or injury prevents it."
+    }
+  ],
+  "sources": [
+    "src-ifab-laws-2026-27",
+    "src-pl-laws-2026-27",
+    "src-nature-pappalardo-wyscout-events"
+  ],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

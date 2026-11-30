@@ -1725,6 +1725,260 @@
       ]
     },
     {
+      "id": "players-and-substitutions",
+      "title": "How many players, and how many changes?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/players-and-substitutions",
+      "route": "/learn/players-and-substitutions",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-how-few",
+          "screen": "hook-how-few",
+          "stage": "hook",
+          "heading": "How few players can a team have?",
+          "line": 1,
+          "words": 34,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-team-size",
+          "screen": "see-team-size",
+          "stage": "see",
+          "heading": "A team needs at least seven",
+          "line": 11,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-substitutes",
+          "screen": "see-substitutes",
+          "stage": "see",
+          "heading": "Substitutes come from the bench",
+          "line": 25,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-ten-seconds",
+          "screen": "see-ten-seconds",
+          "stage": "see",
+          "heading": "A replaced player must leave quickly",
+          "line": 35,
+          "words": 46,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-order-substitution",
+          "screen": "touch-order-substitution",
+          "stage": "touch",
+          "heading": "Put a substitution in order",
+          "line": 51,
+          "words": 20,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put a normal substitution in order.",
+              "items": [
+                {
+                  "id": "board-up",
+                  "label": "The substitution board goes up"
+                },
+                {
+                  "id": "player-leaves",
+                  "label": "The replaced player leaves the field"
+                },
+                {
+                  "id": "substitute-enters",
+                  "label": "The substitute comes on"
+                }
+              ],
+              "correctOrder": ["board-up", "player-leaves", "substitute-enters"]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-opportunities",
+          "screen": "predict-opportunities",
+          "stage": "predict",
+          "heading": "How many windows for five changes?",
+          "line": 59,
+          "words": 19,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "A competition allows five substitutes. At most how many substitution opportunities does each team get?",
+              "options": [
+                {
+                  "id": "five",
+                  "label": "Five, one for each substitute"
+                },
+                {
+                  "id": "three",
+                  "label": "Three at most"
+                },
+                {
+                  "id": "one",
+                  "label": "Just one"
+                }
+              ],
+              "answer": "three",
+              "revealText": "Where five substitutes are allowed, each team gets at most three substitution opportunities."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-opportunities",
+          "screen": "reveal-opportunities",
+          "stage": "reveal",
+          "heading": "At most three windows",
+          "line": 67,
+          "words": 17,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-opportunities"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-players-in-the-move",
+          "screen": "do-players-in-the-move",
+          "stage": "do",
+          "heading": "The players in a real goal",
+          "line": 75,
+          "words": 25,
+          "visualWords": 8,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "phases": [
+                {
+                  "fromEvent": 0,
+                  "name": "Build-up",
+                  "nickname": "Build-up",
+                  "text": "Mangala, Danilo, Stones and Walker pass among themselves."
+                },
+                {
+                  "fromEvent": 5,
+                  "name": "Progression",
+                  "nickname": "Progress",
+                  "text": "Mangala finds De Bruyne, who passes to Sané."
+                },
+                {
+                  "fromEvent": 7,
+                  "name": "The finish",
+                  "nickname": "Finish",
+                  "text": "Sané and Mendy combine, then Sané shoots and scores."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-minimum-players",
+          "screen": "lock-in-minimum-players",
+          "stage": "lock-in",
+          "heading": "The smallest team that can play",
+          "line": 89,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-minimum-players"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-substitutes-count",
+          "screen": "lock-in-substitutes-count",
+          "stage": "lock-in",
+          "heading": "How many substitutes",
+          "line": 97,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-substitutes-count"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-ten-seconds",
+          "screen": "lock-in-ten-seconds",
+          "stage": "lock-in",
+          "heading": "Leaving the field",
+          "line": 105,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-ten-seconds"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-referee-team",
+          "screen": "connect-referee-team",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 113,
+          "words": 6,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-minimum-players",
+          "type": "choice",
+          "answer": "seven",
+          "answerLabel": "Seven"
+        },
+        {
+          "id": "q-substitutes-count",
+          "type": "choice",
+          "answer": "up-to-five",
+          "answerLabel": "Up to five"
+        },
+        {
+          "id": "q-ten-seconds",
+          "type": "choice",
+          "answer": "ten-seconds",
+          "answerLabel": "Ten seconds"
+        }
+      ]
+    },
+    {
       "id": "referee-team",
       "title": "Who runs a match?",
       "status": "draft",

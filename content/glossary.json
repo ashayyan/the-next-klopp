@@ -106,6 +106,20 @@
       "definition": "A review for subjective decisions such as foul intensity, offside interference or handball. The referee looks again before taking the final decision.",
       "sources": ["src-ifab-var-protocol"],
       "concept": "var-basics"
+    },
+    {
+      "id": "substitution",
+      "term": "Substitution",
+      "definition": "A change of players. A substitute replaces a player on the pitch; official competitions may allow up to five substitutes.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "players-and-substitutions"
+    },
+    {
+      "id": "substitution-opportunity",
+      "term": "Substitution opportunity",
+      "definition": "A window in which a team may make changes. Where five substitutes are allowed, each team gets at most three such opportunities.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "players-and-substitutions"
     }
   ]
 }
