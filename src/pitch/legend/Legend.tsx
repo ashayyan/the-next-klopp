@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import type { Scene } from "../../scene/schema.ts";
 import { type AnswerGlyphId, answerGlyphsFor } from "../glyphs/answerRegistry.ts";
+import { type BoardGlyphId, boardGlyphsFor } from "../glyphs/boardRegistry.ts";
+import { type LawGlyphId, lawGlyphsFor } from "../glyphs/lawRegistry.ts";
 import { GLYPHS, type GlyphEntry, type GlyphId } from "../glyphs/registry.ts";
 import { type SizeGlyphId, sizeGlyphsFor } from "../glyphs/sizeRegistry.ts";
 import { describeDiscText, glyphIdsForScene, sampleDiscText } from "./glyphIds.ts";
@@ -22,6 +24,16 @@ export interface LegendProps {
    * order of the size registry. Only the ids given are listed.
    */
   sizeGlyphs?: readonly SizeGlyphId[];
+  /**
+   * Law notation ids drawn on the pitch (ADR 0023), listed after the size entries in the order of
+   * the law registry. Only the ids given are listed.
+   */
+  lawGlyphs?: readonly LawGlyphId[];
+  /**
+   * Board notation ids drawn on the pitch (ADR 0023), listed after the law entries in the order of
+   * the board registry. Only the ids given are listed.
+   */
+  boardGlyphs?: readonly BoardGlyphId[];
   /**
    * Legend state on first render. Default: expanded from 768 px and collapsed under it, so a phone
    * keeps the pitch and the task in view; the collapsed legend still names every swatch.
@@ -72,6 +84,8 @@ export function Legend({
   extraGlyphs = [],
   answerGlyphs = [],
   sizeGlyphs = [],
+  lawGlyphs = [],
+  boardGlyphs = [],
   initialExpanded,
   sticky = true,
   columnsClassName = DEFAULT_COLUMNS,
@@ -86,6 +100,8 @@ export function Legend({
   const sceneEntries = GLYPHS.filter((g) => ids.includes(g.id));
   const answerEntries = answerGlyphsFor(answerGlyphs);
   const sizeEntries = sizeGlyphsFor(sizeGlyphs);
+  const lawEntries = lawGlyphsFor(lawGlyphs);
+  const boardEntries = boardGlyphsFor(boardGlyphs);
   const entries: readonly {
     id: string;
     label: string;
@@ -103,6 +119,8 @@ export function Legend({
     })),
     ...answerEntries.map((entry) => ({ ...entry, text: null })),
     ...sizeEntries.map((entry) => ({ ...entry, text: null })),
+    ...lawEntries.map((entry) => ({ ...entry, text: null })),
+    ...boardEntries.map((entry) => ({ ...entry, text: null })),
   ];
 
   return (
