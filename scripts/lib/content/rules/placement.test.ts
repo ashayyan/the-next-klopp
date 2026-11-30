@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Placement } from "../../../../src/schemas/placement.ts";
+import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { placementClaims } from "../contentClaims.ts";
 import { contentFileSha256 } from "../contentHash.ts";
 import { INVALID_FIXTURES_DIR, loadSharedInputs, parsePlacement } from "../context.ts";
@@ -517,6 +518,25 @@ describe("placement-verified", () => {
         "has an excerpt for “pl-standard-pitch-size” that does not match registry excerpt “rule-k17-pitch-size”",
       )}`,
     ]);
+  });
+
+  it("applies the excerpt rules to a record: 25 words, and no quote from a source that forbids it (WR-C-03)", () => {
+    const long = withRecord((rec) => {
+      rec.claims.find((c: Doc) => c.claimId === "xg-measures").excerpt = words(26);
+    });
+    expect(long.lines).toHaveLength(1);
+    expect(long.lines[0]).toContain(
+      "placement-verified: The excerpt for “xg-measures” has 26 words",
+    );
+    // pfsa/courses cites a page whose terms forbid copying: its excerpt may not be the passage itself.
+    const quote = "The Level 2 courses of the course list.";
+    const lifted = withRecord((rec) => {
+      const claim = rec.claims.find((c: Doc) => c.claimId === "pfsa/courses");
+      claim.excerpt = quote;
+      claim.excerptSha256 = excerptSha256(quote);
+    });
+    expect(lifted.lines).toHaveLength(1);
+    expect(lifted.lines[0]).toContain("word for word");
   });
 
   it("only gates a shipped file", () => {

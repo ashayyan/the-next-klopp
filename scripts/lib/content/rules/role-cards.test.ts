@@ -402,6 +402,21 @@ describe("role-cards-verified", () => {
     }
   });
 
+  it("applies the 25-word excerpt cap to a record (WR-C-03)", () => {
+    const r = run(
+      shipped({
+        record: (d) => {
+          const rec = goodRecord(d);
+          (rec.claims[0] as Doc).excerpt = Array.from({ length: 26 }, (_, i) => `w${i}`).join(" ");
+          return rec;
+        },
+      }),
+    );
+    expect(r.lines).toHaveLength(1);
+    expect(r.lines[0]).toContain("role-cards-verified: The excerpt for");
+    expect(r.lines[0]).toContain("has 26 words");
+  });
+
   it("refuses a record by the file's own author", () => {
     const r = run(
       shipped({ record: (d) => goodRecord(d, { verifier: "gsd-executor/07-06-verify" }) }),

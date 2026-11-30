@@ -28,6 +28,7 @@ import { lineIn } from "./ids.ts";
 import type { Issue, RoleCardsInput, RuleContext, RuleEntry } from "./index.ts";
 import {
   bindingProblems,
+  excerptProblems,
   OPUS,
   recordTimeProblems,
   registryExcerptSha,
@@ -327,6 +328,15 @@ function roleCardsVerified(ctx: RuleContext): Issue[] {
     }
     for (const problem of bindingProblems(asLessonClaim(claim), rec, ctx)) {
       gate(found.file, at(rec.claimId), problem);
+    }
+    // The 25-word cap and the quoting licence hold for a record however it was written (WR-C-03).
+    for (const message of excerptProblems(rec, ctx)) {
+      issues.push({
+        file: found.file,
+        line: at(rec.claimId),
+        ruleId: "role-cards-verified",
+        message,
+      });
     }
     if (
       rec.excerptId !== undefined &&
