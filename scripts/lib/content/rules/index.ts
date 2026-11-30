@@ -5,6 +5,7 @@
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
 import type { Activities } from "../../../../src/schemas/activities.ts";
+import type { Chapters } from "../../../../src/schemas/chapters.ts";
 import type { ContentVerification } from "../../../../src/schemas/contentVerification.ts";
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
@@ -16,6 +17,7 @@ import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
 import { activitiesRules } from "./activities.ts";
+import { chaptersRules } from "./chapters.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
 import { glossaryRules } from "./glossary.ts";
@@ -129,6 +131,13 @@ export interface ActivitiesInput {
   data: Activities | null;
 }
 
+/** content/tracks/t01-the-game/chapters.json (D-02, ADR 0022): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface ChaptersInput {
+  file: string;
+  text: string;
+  data: Chapters | null;
+}
+
 /**
  * One Watch Gym mission file (WG-04, D-24): content/watch-gym/level-<n>/<id>/mission.json, or a
  * fixture under content/_fixtures/watch-gym/. `data` is `null` when the file is not valid JSON or
@@ -192,6 +201,8 @@ export interface RuleContext {
   roleCards: RoleCardsInput | null;
   /** Every content/tracks/<track>/activities.json of the tree (empty when there is none). */
   activities: ActivitiesInput[];
+  /** content/tracks/t01-the-game/chapters.json, or `null` when absent. */
+  chapters: ChaptersInput | null;
   /** Every Watch Gym mission file of the tree (empty when there are none). */
   missions: MissionInput[];
   /**
@@ -231,6 +242,7 @@ export const RULES: readonly RuleEntry[] = [
   ...pfsaRules,
   ...roleCardsRules,
   ...activitiesRules,
+  ...chaptersRules, // chapters and chapter-end (08-14)
   ...watchGymRules,
 ];
 

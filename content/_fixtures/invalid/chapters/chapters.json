@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "track": "t01-the-game",
+  "chapterCount": 2,
+  "chapters": [
+    {
+      "id": "fx-chapter",
+      "title": "Fixture chapter",
+      "concepts": ["scoring-a-goal", "formation-notation", "formation-vs-structure"],
+      "lessons": ["fx-invalid-chapters", "fx-no-such-lesson"]
+    }
+  ]
+}

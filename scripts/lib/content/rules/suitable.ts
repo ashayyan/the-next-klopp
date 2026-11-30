@@ -3,7 +3,7 @@
 // cited or linked by shipped content, even when what it says is true. The learner is Saudi-based
 // and the "Sources" link sends them to the page, so the page itself must be fit to open. The rule
 // reads every place content cites a source: lesson specs and MDX claims, the placement items, the
-// PFSA course list (content/pfsa/pfsa.json), glossary entries, role cards and Watch Gym missions. Erasable TypeScript only.
+// PFSA course list (content/pfsa/pfsa.json), glossary entries, role cards, chapter wrap-ups and Watch Gym missions. Erasable TypeScript only.
 import type { RegistryEntryLike } from "../curriculum.ts";
 import { lessonClaims, resolveSource } from "./claims.ts";
 import { lineIn } from "./ids.ts";
@@ -75,7 +75,8 @@ function lessonSources(lesson: LessonInput, ctx: RuleContext): Issue[] {
 
 function contentFiles(ctx: RuleContext): Issue[] {
   const issues: Issue[] = [];
-  const files = [ctx.placement, ctx.glossary, ctx.roleCards];
+  // The chapter wrap-up model answers cite `sources` too (08-14, T-08-32).
+  const files = [ctx.placement, ctx.glossary, ctx.roleCards, ctx.chapters];
   for (const input of files) {
     if (input === null || input.data === null) continue;
     issues.push(...check(sourcesIn(input.data), ctx, input.file, input.text));

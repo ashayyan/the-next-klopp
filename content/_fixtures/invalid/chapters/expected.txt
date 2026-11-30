@@ -1,0 +1,1 @@
+content/_fixtures/invalid/chapters/chapters.json:10 chapters: Chapter “fx-chapter” lists lesson “fx-no-such-lesson”, which does not exist. Fix the id in content/tracks/t01-the-game/chapters.json.

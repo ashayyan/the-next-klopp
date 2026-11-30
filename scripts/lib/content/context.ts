@@ -7,6 +7,7 @@ import { join } from "node:path";
 import type { Root } from "mdast";
 import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
 import { activitiesSchema } from "../../../src/schemas/activities.ts";
+import { chaptersSchema } from "../../../src/schemas/chapters.ts";
 import {
   type ContentVerification,
   contentVerificationSchema,
@@ -24,6 +25,7 @@ import { parseLesson } from "./parse.ts";
 import type {
   ActivitiesInput,
   CatalogSceneInfo,
+  ChaptersInput,
   GlossaryInput,
   LessonInput,
   MissionInput,
@@ -336,6 +338,27 @@ export function discoverActivities(root: string): ActivitiesInput[] {
   return found;
 }
 
+/** The Track 1 chapters (D-02, ADR 0022). */
+export const CHAPTERS_PATH = "content/tracks/t01-the-game/chapters.json";
+
+/** A chapters input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
+export function parseChapters(file: string, text: string): ChaptersInput {
+  let data: ChaptersInput["data"] = null;
+  try {
+    const parsed = chaptersSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file, text, data };
+}
+
+/** The Track 1 chapters file (default content/tracks/t01-the-game/chapters.json), or `null` when absent. */
+export function loadChapters(root: string, rel: string = CHAPTERS_PATH): ChaptersInput | null {
+  const text = readText(root, rel);
+  return text === null ? null : parseChapters(rel, text);
+}
+
 /** The Watch Gym missions (WG-04, D-24): one folder per mission, one level folder per level. */
 export const WATCH_GYM_DIRS = ["content/watch-gym/level-1", "content/_fixtures/watch-gym/level-1"];
 export const MISSION_FILE = "mission.json";
@@ -471,6 +494,7 @@ export function loadSharedInputs(root: string): RuleContext {
     pfsa: loadPfsa(root),
     roleCards: loadRoleCards(root),
     activities: discoverActivities(root),
+    chapters: loadChapters(root),
     missions: loadMissions(root),
     catalogScenes: readCatalogScenes(root, catalog),
   };
