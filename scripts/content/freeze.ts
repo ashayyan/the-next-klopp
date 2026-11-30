@@ -1,14 +1,25 @@
 // Frozen-id lock generator (CONT-06): `npm run content:freeze`.
 //   node scripts/content/freeze.ts [--root <dir>] [--check]
 // Writes content/frozen.lock.json: for every `shipped` lesson under content/tracks, its lesson id,
-// step ids, quiz item ids and data refs (dataset version included). Fixtures (content/_fixtures)
-// are never frozen. `--check` exits 1 when the committed lock differs from a fresh one.
+// step ids, quiz item ids and data refs (dataset version included). When the placement file
+// (content/placement/placement.json) or the role cards file
+// (content/roles/role-cards.json) is shipped, its part and item ids or its role card ids are
+// frozen too (D-25); a draft file adds nothing. Fixtures (content/_fixtures) are never frozen.
+// `--check` exits 1 when the committed lock differs from a fresh one.
 // Reads lessons with JSON.parse only. Erasable TypeScript only.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type FrozenLock, LOCK_PATH, specLite } from "../check-frozen.ts";
+import {
+  type FrozenLock,
+  LOCK_PATH,
+  PLACEMENT_PATH,
+  placementLite,
+  ROLE_CARDS_PATH,
+  roleCardsLite,
+  specLite,
+} from "../check-frozen.ts";
 import { discoverLessonDirs } from "../lib/content/discover.ts";
 
 const USAGE = "usage: node scripts/content/freeze.ts [--root <dir>] [--check]";
@@ -22,6 +33,17 @@ function trackSpecFiles(root: string): string[] {
   return discoverLessonDirs(root)
     .filter((l) => !l.fixture)
     .map((l) => join(root, ...l.dir.split("/"), "lesson.json"));
+}
+
+/** A content JSON file as parsed data, or `null` when it is absent. Throws when it is not JSON. */
+function readContentJson(root: string, rel: string): unknown {
+  const file = join(root, ...rel.split("/"));
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    throw new Error(`${file} is not valid JSON`);
+  }
 }
 
 /** The lock for the shipped lessons of a content tree. Throws on a spec that is not valid JSON. */
@@ -43,7 +65,14 @@ export function buildLock(root: string): FrozenLock {
     const entry = lessons[id];
     if (entry !== undefined) sorted[id] = entry;
   }
-  return { schemaVersion: 1, lessons: sorted };
+  const lock: FrozenLock = { schemaVersion: 1, lessons: sorted };
+  const placement = placementLite(readContentJson(root, PLACEMENT_PATH));
+  if (placement !== null && placement.status === "shipped") {
+    lock.placement = { parts: placement.parts, items: placement.items };
+  }
+  const cards = roleCardsLite(readContentJson(root, ROLE_CARDS_PATH));
+  if (cards !== null && cards.status === "shipped") lock.roleCards = cards.ids;
+  return lock;
 }
 
 export function renderLock(lock: FrozenLock): string {

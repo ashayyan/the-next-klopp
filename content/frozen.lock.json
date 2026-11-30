@@ -24,5 +24,56 @@
         "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
       ]
     }
-  }
+  },
+  "placement": {
+    "parts": [
+      "the-game",
+      "space-and-phases",
+      "watching-and-analysis",
+      "scouting-and-data"
+    ],
+    "items": [
+      "pl-standard-pitch-size",
+      "law1-touchline-range",
+      "offside-zone-tap",
+      "offside-level-onside",
+      "formation-first-number",
+      "formation-adds-to-ten",
+      "half-space-where",
+      "half-space-tap",
+      "four-phases-list",
+      "four-phases-won-ball",
+      "counter-press-aim",
+      "counter-press-moment",
+      "watch-one-team",
+      "watch-twice-second",
+      "dossier-contents",
+      "dossier-job",
+      "hot-debrief",
+      "post-match-work",
+      "scout-sources",
+      "scout-fit-beyond-talent",
+      "event-data-records",
+      "tracking-data-offball",
+      "xg-measures",
+      "xg-point-one"
+    ]
+  },
+  "roleCards": [
+    "sporting-director",
+    "head-coach",
+    "head-of-performance-analysis",
+    "head-of-data-science",
+    "head-of-recruitment",
+    "academy-director",
+    "club-ceo",
+    "head-of-performance",
+    "assistant-coach",
+    "set-piece-coach",
+    "loan-manager",
+    "chief-scout",
+    "first-team-analyst",
+    "recruitment-analyst",
+    "data-engineer"
+  ]
 }
