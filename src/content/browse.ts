@@ -4,6 +4,7 @@
 // A fixture lesson never counts toward a track or part; it appears only in the Tracks page's
 // "Test fixtures" group, in the fixtures build.
 import type { CurriculumPart, CurriculumTrack } from "./lessons.ts";
+import { TRACK_ZERO } from "./tracks.ts";
 
 /** The fields of a lesson the browse pages read. */
 export interface BrowseLesson {
@@ -151,8 +152,8 @@ export function newestFirst<E extends { date: string }>(entries: readonly E[]): 
     .map(({ entry }) => entry);
 }
 
-/** The track whose page lists activities beside its lessons (D-36). */
-export const TRACK_ZERO = "t00-start-here";
+/** The track whose page lists activities beside its lessons (D-36); one id in `tracks.ts`. */
+export { TRACK_ZERO };
 
 /** The fields of an activity the Track 0 page reads. */
 export interface BrowseActivity {

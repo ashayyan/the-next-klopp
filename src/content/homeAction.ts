@@ -11,7 +11,7 @@ import { type NextAction, type NextActionLesson, nextAction } from "./nextAction
 import { resolveSaved } from "./runtime/resume.ts";
 import { RAIL_LABEL, railStepFor } from "./runtime/stages.ts";
 import { timeLeftMin } from "./runtime/time.ts";
-import { TRACKS } from "./tracks.ts";
+import { TRACK_ZERO, TRACKS } from "./tracks.ts";
 
 /** The fields of a lesson entry home reads. */
 export interface HomeLesson extends NextActionLesson {
@@ -47,9 +47,6 @@ export interface HomeActionInput<L extends HomeLesson> {
   /** True once any placement part was opened (hand-read from the stored row, 07-18). Absent means yes. */
   placementStarted?: boolean;
 }
-
-/** The track the tour and the Lesson Loop lesson belong to. */
-const TRACK_ZERO = "t00-start-here";
 
 export type HomeAction<L extends HomeLesson = HomeLesson> =
   | {
