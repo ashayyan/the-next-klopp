@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 4
+current_plan: 5
 status: executing
-stopped_at: Completed 08-03-PLAN.md
-last_updated: "2026-11-30T11:25:38.922Z"
+stopped_at: Completed 08-04-PLAN.md
+last_updated: "2026-11-30T11:34:31.901Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: fb09c8f6fed074230bc6621fd4d2beb281cc9eb2
+state_head: 24b12cf7a42be0d61efb2bf872dde70cfcc6ba85
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 119
+  completed_plans: 120
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 4
+Current Plan: 5
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -173,6 +173,7 @@ Progress: [███████░░░] 70%
 | Phase 08 P01 | 25 min | 3 tasks | 21 files |
 | Phase 08 P02 | 12 min | 2 tasks | 7 files |
 | Phase 8 P03 | 29 min | 3 tasks | 8 files |
+| Phase 08 P04 | 20min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -380,6 +381,8 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-01: New per-lesson fields go into LessonMeta and are read via loadLessonMeta/metaScope; never add per-lesson payload to summaryOf
 - [Phase 08]: Walker CI runs as 4 Playwright shards (walker matrix); required build job keeps its key and gates on needs.walker.result (ADR 0025)
 - [Phase 8]: wyscout-moments: minute is whole minutes elapsed on the match clock (2H starts at 45); spanMin and occurrence are explicit opt-ins; restarts anchored as first or nth event of a half
+- [Phase 08]: 08-04: Pitch crop keeps run-off at a real stage end, no run-off at a cut end; invalid crop throws
+- [Phase 08]: 08-04: ADR 0023 adds dimension, offside-line, arm-zone, start-ghost with own registries and legend words; no colour token added
 
 ### Pending Todos
 
@@ -415,6 +418,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:25:37.680Z
-Stopped at: Completed 08-03-PLAN.md
+Last session: 2026-11-30T11:34:30.625Z
+Stopped at: Completed 08-04-PLAN.md
 Resume file: None
