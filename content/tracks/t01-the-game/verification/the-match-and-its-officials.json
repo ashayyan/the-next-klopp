@@ -1,0 +1,60 @@
+{
+  "file": "content/tracks/t01-the-game/chapters.json#the-match-and-its-officials",
+  "contentSha256": "f59c89dadafda4e2875a11d48d3782bf19d5d0c3c01ce7d15a43bb92237cf168",
+  "author": "gsd-executor/08-25",
+  "verifier": "gsd-verifier/08-27",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T21:18:17Z",
+  "claims": [
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "21d9858acbbc1aee8b039e6760b8adf10c9623cdbe080b55a660ae2663e2025a",
+      "excerpt": "Law 10.1 (p.103) sets what a goal needs; Law 8.1 (p.97) says the scorers' opponents kick off. The task is answerable from both.",
+      "verdict": "supported",
+      "claimId": "task",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "2d7e3d249840ebc8dd5efbd9f90041b836528beec561cc2187a64b94f39e73be",
+      "excerpt": "Law 17.1, PDF p.149: rules on where the corner ball is placed and how far opponents stand, so the prompt is answerable.",
+      "verdict": "supported",
+      "claimId": "scout-prompt",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "2219ab51be327be3e5f901fcb0a0f35be9ef4b8cca79452ed2ae06bfa4e5bd91",
+      "excerpt": "Law 1.7 (p.48): corner area is a 1 m quarter circle at each flagpost; Law 17.1: ball placed in the one nearest the crossing.",
+      "verdict": "supported",
+      "claimId": "scout-answer/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "2d7e3d249840ebc8dd5efbd9f90041b836528beec561cc2187a64b94f39e73be",
+      "excerpt": "Law 17.1, PDF p.149: opponents remain at least 9.15 m from the corner arc until the ball is in play.",
+      "verdict": "supported",
+      "claimId": "scout-answer/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "2d7e3d249840ebc8dd5efbd9f90041b836528beec561cc2187a64b94f39e73be",
+      "excerpt": "Law 17.1, PDF p.149: in play once kicked and clearly moving; the ball need not leave the corner area.",
+      "verdict": "supported",
+      "claimId": "scout-answer/3",
+      "read": "automated-fetch"
+    }
+  ]
+}
