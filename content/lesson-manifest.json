@@ -840,7 +840,7 @@
           "screen": "see-one-thing",
           "stage": "see",
           "heading": "Home shows one thing to do",
-          "line": 9,
+          "line": 11,
           "words": 28,
           "visualWords": 0,
           "interaction": null,
@@ -851,7 +851,7 @@
           "screen": "touch-short-session",
           "stage": "touch",
           "heading": "Try the short session button",
-          "line": 17,
+          "line": 21,
           "words": 25,
           "visualWords": 0,
           "interaction": {
@@ -868,7 +868,7 @@
           "screen": "predict-after-two-weeks",
           "stage": "predict",
           "heading": "After two weeks away, what does home show?",
-          "line": 25,
+          "line": 29,
           "words": 18,
           "visualWords": 0,
           "interaction": {
@@ -901,7 +901,7 @@
           "screen": "reveal-welcome-back",
           "stage": "reveal",
           "heading": "Welcome back, one step",
-          "line": 33,
+          "line": 37,
           "words": 4,
           "visualWords": 0,
           "interaction": {
@@ -918,7 +918,7 @@
           "screen": "do-find-confusion",
           "stage": "do",
           "heading": "Find “I'm confused here”",
-          "line": 39,
+          "line": 45,
           "words": 28,
           "visualWords": 0,
           "interaction": {
@@ -935,7 +935,7 @@
           "screen": "lock-in-short-session",
           "stage": "lock-in",
           "heading": "How long is a short session?",
-          "line": 47,
+          "line": 53,
           "words": 13,
           "visualWords": 0,
           "interaction": {
@@ -951,7 +951,7 @@
           "screen": "lock-in-progress-kept",
           "stage": "lock-in",
           "heading": "Where is your progress kept?",
-          "line": 55,
+          "line": 61,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -967,7 +967,7 @@
           "screen": "connect-lesson-loop",
           "stage": "connect",
           "heading": "Next: the Lesson Loop",
-          "line": 63,
+          "line": 69,
           "words": 8,
           "visualWords": 0,
           "interaction": null,

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/unknown-component--replica-frame/lesson.mdx:23 unknown-component: <ReplicaFrame frame="settings"> is not a practice copy. Use frame="home", "short-session", "recap", "app-bar".

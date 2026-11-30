@@ -10,6 +10,7 @@ import { ConnectRow } from "./ConnectRow.tsx";
 import { Contested } from "./Contested.tsx";
 import { Fact } from "./Fact.tsx";
 import { Num } from "./Num.tsx";
+import { ReplicaFrame } from "./ReplicaFrame.tsx";
 import { Rule } from "./Rule.tsx";
 import { SizeStill } from "./SizeStill.tsx";
 import { Stat } from "./Stat.tsx";
@@ -108,6 +109,7 @@ export const lessonComponents: MDXComponents = {
   Step,
   Visual,
   SizeStill,
+  ReplicaFrame,
   ConnectRow,
   Fact,
   Stat,

@@ -1,0 +1,1 @@
+content/_fixtures/invalid/unknown-component--replica-callouts/lesson.mdx:23 unknown-component: <ReplicaFrame callouts="maybe"> is not a callouts mode. Use callouts="on", "off".
