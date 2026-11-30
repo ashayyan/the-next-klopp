@@ -1,11 +1,11 @@
 {
   "lessonId": "referee-team",
   "lessonVersion": 1,
-  "contentSha256": "b8c857c7068fd6dfe32320fbf512851d2780300745b172387499d4877eb6e073",
+  "contentSha256": "9ebd3ab84c22f85147c585eed69fc4aeffcab1a2791b8014cb0a246d5cce9f6f",
   "author": "gsd-executor/08-16",
   "verifier": "gsd-verifier/08-21-reverify",
   "verifierModel": "claude-opus-5-5",
-  "verifiedAt": "2026-11-30T16:27:35Z",
+  "verifiedAt": "2026-11-30T16:30:43Z",
   "claims": [
     {
       "claimId": "see-referee-final/rule-1",
@@ -90,12 +90,12 @@
     },
     {
       "claimId": "see-var-accuracy/contested-1.side-2",
-      "sourceId": "src-walker-var-review-plos-2026",
-      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0345704",
-      "fetchedAt": "2026-11-30T16:25:19Z",
-      "excerptSha256": "8a6f77436210c876db0382be6710cd20c07d81da97876aaccab422efb1b42b5a",
-      "excerpt": "Numbers match the abstract, but a monitor overturn rate, which the authors call expected, is no opposing answer to whether VAR changed the game.",
-      "verdict": "unsupported"
+      "sourceId": "src-pl-var-accuracy-2024",
+      "url": "https://www.premierleague.com/en/news/3886013",
+      "fetchedAt": "2026-11-30T16:25:17Z",
+      "excerptSha256": "0ae93e187fa7d65138c6a5b57da91bb0aa90a23bbc0f1b88ca22c5e13e7d8175",
+      "excerpt": "Same article, Scholes: too many VAR checks take too long and hurt the flow of the game; speed must improve.",
+      "verdict": "supported"
     },
     {
       "claimId": "reveal-review-kind/fact-1",
