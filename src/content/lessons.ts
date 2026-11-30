@@ -19,7 +19,6 @@ import {
   activities as moduleActivities,
   appTour as moduleAppTour,
   buildDate as moduleBuildDate,
-  citations as moduleCitations,
   conceptSummaries as moduleConceptSummaries,
   curriculum as moduleCurriculum,
   datasets as moduleDatasets,
@@ -28,11 +27,11 @@ import {
   ruleSources as moduleRuleSources,
   sources as moduleSources,
   specs as moduleSpecs,
-  stepHeadings as moduleStepHeadings,
   whatsNew as moduleWhatsNew,
   type SourceSummary,
   type WhatsNew,
 } from "virtual:tnk-lessons";
+import { headingIn, lessonMetaNow } from "./lessonMeta.ts";
 
 export type {
   ActivitiesSlice,
@@ -62,12 +61,12 @@ export const activities: ActivitiesSlice = moduleActivities;
 /** The app tour lesson when this build includes it, else `null` (the shell footer link, D-14). */
 export const appTour: { id: string; title: string } | null = moduleAppTour;
 
-/** The heading text of one screen as the lesson shows it, or undefined when the screen has none. */
+/**
+ * The heading text of one screen as the lesson shows it, or undefined when the screen has none or
+ * the lesson's meta has not loaded (a route loader reads it first: `loadLessonMeta`, 08-01).
+ */
 export function stepHeading(lessonId: string, stepId: string): string | undefined {
-  const steps = Object.hasOwn(moduleStepHeadings, lessonId)
-    ? moduleStepHeadings[lessonId]
-    : undefined;
-  return steps && Object.hasOwn(steps, stepId) ? steps[stepId] : undefined;
+  return headingIn(lessonMetaNow(lessonId), stepId);
 }
 
 export function findLesson(id: string): LessonSummary | undefined {
@@ -103,12 +102,6 @@ export async function loadLessons(ids: Iterable<string>): Promise<LessonEntry[]>
 
 export function trackById(id: string): CurriculumTrack | undefined {
   return curriculum.tracks.find((track) => track.id === id);
-}
-
-/** The sources cited on one screen, in source-line order (empty for a screen with no claim). */
-export function citationsFor(lessonId: string, stepId: string): readonly string[] {
-  const steps = Object.hasOwn(moduleCitations, lessonId) ? moduleCitations[lessonId] : undefined;
-  return steps && Object.hasOwn(steps, stepId) ? (steps[stepId] ?? []) : [];
 }
 
 /** The published dataset behind a `data:<dataset>/<version>` key or a "<dataset>/<version>" id. */

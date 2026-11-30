@@ -57,6 +57,14 @@ const RESOLVED_START_ID = `\0${START_VIRTUAL_ID}`;
  */
 export const SPEC_VIRTUAL_PREFIX = "virtual:tnk-lesson-spec/";
 const RESOLVED_SPEC_PREFIX = `\0${SPEC_VIRTUAL_PREFIX}`;
+/**
+ * One more module per included lesson (08-01, ADR 0026): `virtual:tnk-lesson-meta/<id>` default-exports
+ * what only that lesson's own pages read (its step headings, the sources of each screen, its glossary
+ * terms, its concept summary). The shell keeps one lazy loader per lesson in `metas`, so adding a
+ * lesson adds an index entry to the shell and nothing else.
+ */
+export const META_VIRTUAL_PREFIX = "virtual:tnk-lesson-meta/";
+const RESOLVED_META_PREFIX = `\0${META_VIRTUAL_PREFIX}`;
 /** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
 export const PLACEMENT_FILE = "content/placement/placement.json";
 /** The role cards of the Role Map (07-12) and the role titles; also behind {@link START_VIRTUAL_ID}. */
@@ -143,11 +151,6 @@ export interface ModuleData {
   order: string[];
   whatsNew: WhatsNew;
   buildDate: string;
-  /**
-   * Per lesson and step, the cited registry ids in order of first appearance (aliases resolved):
-   * the chip numbers and the source line of that step (05-09).
-   */
-  citations: Record<string, Record<string, string[]>>;
   /** Per lesson, the registry id of its first `<Rule>`: the regulation template's title date line. */
   ruleSources: Record<string, string>;
   /** The published datasets cited by data-bound stats, keyed `<dataset>/<version>` (data credits). */
@@ -158,17 +161,26 @@ export interface ModuleData {
    */
   glossary: Record<string, GlossarySlice>;
   /**
-   * Per lesson and step, the heading text of that screen (06-15): the recap on home names the exact
-   * screen the learner left, with the heading it has today. A step without a heading has no entry.
-   */
-  stepHeadings: Record<string, Record<string, string>>;
-  /**
    * The Track 0 activities and the concept-map order of that track's concepts, so the Track 0 page
    * lists lessons and activities in curriculum order without the concept map (07-16, D-36).
    */
   activities: ActivitiesSlice;
   /** The app tour lesson when this build includes it, else `null` (the footer link, D-14). */
   appTour: { id: string; title: string } | null;
+}
+
+/** What one lesson's own pages read, in its `virtual:tnk-lesson-meta/<id>` module (08-01, ADR 0026). */
+export interface LessonMeta {
+  /**
+   * The heading text of each screen (06-15): the recap on home names the exact screen the learner
+   * left, with the heading it has today. A step without a heading has no entry.
+   */
+  stepHeadings: Record<string, string>;
+  /**
+   * Per step, the cited registry ids in order of first appearance (aliases resolved): the chip
+   * numbers and the source line of that step (05-09).
+   */
+  citations: Record<string, string[]>;
 }
 
 /** The Track 0 activity entries with the concept ids of the track in concept-map order. */
@@ -407,15 +419,20 @@ export function readLessonStepHeadings(
   for (const lesson of included) {
     const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
     if (!existsSync(file)) continue;
-    const headings: Record<string, string> = {};
-    for (const step of extractSteps(parseLesson(file, readFileSync(file, "utf8")))) {
-      if (step.id !== "" && step.heading !== null && step.heading !== "") {
-        headings[step.id] = step.heading;
-      }
-    }
-    out[lesson.spec.id] = headings;
+    out[lesson.spec.id] = headingsOf(parseLesson(file, readFileSync(file, "utf8")));
   }
   return out;
+}
+
+/** The heading of every screen of a parsed lesson that has one, keyed by step id. */
+function headingsOf(tree: ReturnType<typeof parseLesson>): Record<string, string> {
+  const headings: Record<string, string> = {};
+  for (const step of extractSteps(tree)) {
+    if (step.id !== "" && step.heading !== null && step.heading !== "") {
+      headings[step.id] = step.heading;
+    }
+  }
+  return headings;
 }
 
 /** The glossary entries named by `termIds`, in glossary order; an unknown id is left out. */
@@ -487,7 +504,6 @@ export function buildModuleData(
   buildDate: string,
   claims: Readonly<Record<string, readonly Claim[]>> = {},
   termIds: readonly string[] = [],
-  stepHeadings: Readonly<Record<string, Record<string, string>>> = {},
 ): ModuleData {
   const specs = included.map((l) => l.spec);
   const citations: Record<string, Record<string, string[]>> = {};
@@ -505,7 +521,6 @@ export function buildModuleData(
   const termSources = Object.values(glossary).flatMap((entry) => entry.sources);
   return {
     glossary,
-    citations,
     ruleSources,
     datasets: buildDatasets(files.catalog, cited),
     curriculum: buildCurriculum(files.conceptMap),
@@ -518,7 +533,6 @@ export function buildModuleData(
     order: studyOrder(files.conceptMap, specs),
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
-    stepHeadings: { ...stepHeadings },
     appTour: tourOf(included),
     activities: {
       entries: files.activities.activities,
@@ -545,21 +559,26 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
         `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${SPEC_VIRTUAL_PREFIX}${l.spec.id}`)}),`,
     )
     .join("\n");
+  const metas = included
+    .map(
+      (l) =>
+        `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${META_VIRTUAL_PREFIX}${l.spec.id}`)}),`,
+    )
+    .join("\n");
   return [
     `export const lessons = ${JSON.stringify(lessons)};`,
     `export const loaders = {\n${loaders}\n};`,
     `export const specs = {\n${specs}\n};`,
+    `export const metas = {\n${metas}\n};`,
     `export const curriculum = ${JSON.stringify(data.curriculum)};`,
     `export const sources = ${JSON.stringify(data.sources)};`,
     `export const conceptSummaries = ${JSON.stringify(data.conceptSummaries)};`,
     `export const order = ${JSON.stringify(data.order)};`,
     `export const whatsNew = ${JSON.stringify(data.whatsNew)};`,
     `export const buildDate = ${JSON.stringify(data.buildDate)};`,
-    `export const citations = ${JSON.stringify(data.citations)};`,
     `export const ruleSources = ${JSON.stringify(data.ruleSources)};`,
     `export const datasets = ${JSON.stringify(data.datasets)};`,
     `export const glossary = ${JSON.stringify(data.glossary)};`,
-    `export const stepHeadings = ${JSON.stringify(data.stepHeadings)};`,
     `export const activities = ${JSON.stringify(data.activities)};`,
     `export const appTour = ${JSON.stringify(data.appTour)};`,
     "",
@@ -601,6 +620,38 @@ export function summaryOf(l: DiscoveredLesson) {
 export function renderSpecModule(lesson: DiscoveredLesson): string {
   const entry = { ...lesson.spec, fixture: lesson.fixture, dir: lesson.dir };
   return `export default ${JSON.stringify(entry)};\n`;
+}
+
+/**
+ * The meta of one included lesson from its parsed MDX: the heading of each screen and the cited
+ * registry ids of each screen (the claim list the validator reads, aliases resolved).
+ */
+export function buildLessonMeta(
+  files: Pick<DataFiles, "aliases">,
+  claims: readonly Claim[],
+  stepHeadings: Readonly<Record<string, string>> = {},
+): LessonMeta {
+  return {
+    stepHeadings: { ...stepHeadings },
+    citations: stepCitationOrder(claims, files.aliases.aliases, { data: true }),
+  };
+}
+
+/** Reads one lesson's MDX once and builds its meta; a lesson without an MDX file has an empty one. */
+export function readLessonMeta(
+  root: string,
+  files: Pick<DataFiles, "aliases">,
+  lesson: DiscoveredLesson,
+): LessonMeta {
+  const file = join(root, ...lesson.dir.split("/").filter(Boolean), "lesson.mdx");
+  if (!existsSync(file)) return buildLessonMeta(files, []);
+  const tree = parseLesson(file, readFileSync(file, "utf8"));
+  return buildLessonMeta(files, extractClaims(tree), headingsOf(tree));
+}
+
+/** The module behind `virtual:tnk-lesson-meta/<id>`: one default export, no named exports. */
+export function renderMetaModule(meta: LessonMeta): string {
+  return `export default ${JSON.stringify(meta)};\n`;
 }
 
 /** True for one of {@link DATA_FILES}. */
@@ -660,7 +711,9 @@ export function lessonsPlugin(): Plugin {
           if (mod) server.moduleGraph.invalidateModule(mod);
         }
         for (const [id, mod] of server.moduleGraph.idToModuleMap) {
-          if (id.startsWith(RESOLVED_SPEC_PREFIX)) server.moduleGraph.invalidateModule(mod);
+          if (id.startsWith(RESOLVED_SPEC_PREFIX) || id.startsWith(RESOLVED_META_PREFIX)) {
+            server.moduleGraph.invalidateModule(mod);
+          }
         }
         server.ws.send({ type: "full-reload" });
       };
@@ -670,7 +723,9 @@ export function lessonsPlugin(): Plugin {
     },
     resolveId(id) {
       if (id === START_VIRTUAL_ID) return RESOLVED_START_ID;
-      if (id.startsWith(SPEC_VIRTUAL_PREFIX)) return `\0${id}`;
+      if (id.startsWith(SPEC_VIRTUAL_PREFIX) || id.startsWith(META_VIRTUAL_PREFIX)) {
+        return `\0${id}`;
+      }
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },
     load(id) {
@@ -682,6 +737,17 @@ export function lessonsPlugin(): Plugin {
         );
         if (!lesson) throw new Error(`tnk-lessons: no included lesson "${lessonId}"`);
         return renderSpecModule(lesson);
+      }
+      if (id.startsWith(RESOLVED_META_PREFIX)) {
+        // Only an included lesson has a meta module; any other id fails the build, so a draft's
+        // headings and sources never get a chunk (T-08-01).
+        const lessonId = id.slice(RESOLVED_META_PREFIX.length);
+        const lesson = selectLessons(discoverLessons(root), mode).find(
+          (l) => l.spec.id === lessonId,
+        );
+        if (!lesson) throw new Error(`tnk-lessons: no included lesson "${lessonId}"`);
+        files ??= readDataFiles(root);
+        return renderMetaModule(readLessonMeta(root, files, lesson));
       }
       if (id === RESOLVED_START_ID) {
         // The placement questions and, on its own status, the PFSA list: left out of the study and
@@ -729,7 +795,6 @@ export function lessonsPlugin(): Plugin {
           localDate(),
           readLessonClaims(root, included),
           readLessonTermIds(root, included),
-          readLessonStepHeadings(root, included),
         ),
       );
     },

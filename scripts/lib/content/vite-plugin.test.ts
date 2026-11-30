@@ -13,14 +13,18 @@ import {
   isDataFile,
   isLessonFile,
   isPlacementFile,
+  lessonsPlugin,
   licenceName,
   localDate,
+  META_VIRTUAL_PREFIX,
   type ModuleData,
   readDataFiles,
   readLessonClaims,
+  readLessonMeta,
   readLessonStepHeadings,
   readLessonTermIds,
   readPfsaFile,
+  renderMetaModule,
   renderModule,
   renderSpecModule,
   SPEC_VIRTUAL_PREFIX,
@@ -134,11 +138,9 @@ const data: ModuleData = {
   order: [],
   whatsNew: { schemaVersion: 1, entries: [] },
   buildDate: "2026-11-28",
-  citations: {},
   ruleSources: {},
   datasets: {},
   glossary: {},
-  stepHeadings: {},
   activities: { entries: [], conceptOrder: [] },
   appTour: null,
 };
@@ -160,17 +162,16 @@ describe("renderModule", () => {
         "export const lessons = [];",
         "export const loaders = {\n\n};",
         "export const specs = {\n\n};",
+        "export const metas = {\n\n};",
         'export const curriculum = {"tracks":[]};',
         "export const sources = {};",
         "export const conceptSummaries = {};",
         "export const order = [];",
         'export const whatsNew = {"schemaVersion":1,"entries":[]};',
         'export const buildDate = "2026-11-28";',
-        "export const citations = {};",
         "export const ruleSources = {};",
         "export const datasets = {};",
         "export const glossary = {};",
-        "export const stepHeadings = {};",
         'export const activities = {"entries":[],"conceptOrder":[]};',
         "export const appTour = null;",
         "",
@@ -240,6 +241,69 @@ describe("lesson summaries and spec modules (07-19 gap closure)", () => {
   });
 });
 
+describe("lesson meta modules (08-01, ADR 0026)", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  /** The plugin's resolveId and load hooks for a build of the repo, with or without the fixtures. */
+  function hooks(includeFixtures: boolean) {
+    const before = process.env.VITE_INCLUDE_FIXTURES;
+    if (includeFixtures) process.env.VITE_INCLUDE_FIXTURES = "1";
+    else delete process.env.VITE_INCLUDE_FIXTURES;
+    const plugin = lessonsPlugin();
+    const configResolved = plugin.configResolved as (config: unknown) => void;
+    configResolved({ root: repo, command: "build", mode: "production" });
+    if (before === undefined) delete process.env.VITE_INCLUDE_FIXTURES;
+    else process.env.VITE_INCLUDE_FIXTURES = before;
+    const resolveId = plugin.resolveId as (id: string) => string | null;
+    const load = plugin.load as (id: string) => string | null;
+    return {
+      resolve: (id: string) => resolveId.call({}, id),
+      load: (id: string) => load.call({}, id),
+    };
+  }
+
+  it("lists one lazy meta loader per included lesson in the shell", () => {
+    const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
+    const code = renderModule(included, data);
+    expect(code).toContain(
+      `"fx-pitch-tools": () => import(${JSON.stringify(`${META_VIRTUAL_PREFIX}fx-pitch-tools`)}),`,
+    );
+  });
+
+  it("renders a fixture lesson's meta module with its headings and screen citations", () => {
+    const { resolve, load } = hooks(true);
+    const id = resolve(`${META_VIRTUAL_PREFIX}fx-pitch-tools`);
+    expect(id).toBe(`\0${META_VIRTUAL_PREFIX}fx-pitch-tools`);
+    const code = load(id ?? "") ?? "";
+    expect(code.startsWith("export default ")).toBe(true);
+    expect(code).not.toMatch(/export const /);
+    const meta = JSON.parse(code.slice("export default ".length).trim().replace(/;$/, ""));
+    expect(meta.stepHeadings["hook-the-grid"]).toBe("The pitch is a grid");
+    expect(meta.citations).toBeTypeOf("object");
+  });
+
+  it("refuses the meta of a lesson the build leaves out, so it never gets a chunk (T-08-01)", () => {
+    const { resolve, load } = hooks(false);
+    expect(() => load(resolve(`${META_VIRTUAL_PREFIX}fx-pitch-tools`) ?? "")).toThrow(
+      /no included lesson "fx-pitch-tools"/,
+    );
+    expect(() => load(resolve(`${META_VIRTUAL_PREFIX}no-such-lesson`) ?? "")).toThrow(
+      /no included lesson "no-such-lesson"/,
+    );
+  });
+
+  it("keeps every step heading out of the shell module", () => {
+    const included = discoverLessons(repo).filter((l) => l.fixture || l.spec.status === "shipped");
+    const files = readDataFiles(repo);
+    const shell = renderModule(included, buildModuleData(files, included, "2026-11-28"));
+    const headings = Object.values(readLessonStepHeadings(repo, included)).flatMap((steps) =>
+      Object.values(steps),
+    );
+    expect(headings.length).toBeGreaterThan(10);
+    for (const heading of headings) expect(shell, heading).not.toContain(JSON.stringify(heading));
+  });
+});
+
 describe("readDataFiles", () => {
   it("stops on a What's new file that breaks its schema, naming the file", () => {
     const base = root();
@@ -289,7 +353,9 @@ describe("readDataFiles", () => {
     const included = discoverLessons(repo).filter((l) => l.fixture);
     const files = readDataFiles(repo);
     const out = buildModuleData(files, included, "2026-11-28", readLessonClaims(repo, included));
-    const steps = out.citations["fx-a-goal-in-ten-actions"] ?? {};
+    const goal = included.find((l) => l.spec.id === "fx-a-goal-in-ten-actions");
+    if (!goal) throw new Error("fixture missing");
+    const steps = readLessonMeta(repo, files, goal).citations;
     expect(steps["connect-shapes"]).toContain("src-planetfootball-formations-whiteboard");
     expect(steps["do-the-goal-rule"]).toEqual(["src-ifab-laws-2026-27"]);
     expect(out.ruleSources["fx-a-goal-in-ten-actions"]).toBe("src-ifab-laws-2026-27");
@@ -325,18 +391,17 @@ describe("step headings slice", () => {
     }
   });
 
-  it("is part of the module data and the rendered module", () => {
+  it("is part of the lesson's own meta module, never the shell (08-01)", () => {
     const included = discoverLessons(repo).filter((l) => l.spec.id === "fx-pitch-tools");
-    const out = buildModuleData(
-      readDataFiles(repo),
-      included,
-      "2026-11-28",
-      {},
-      [],
-      readLessonStepHeadings(repo, included),
-    );
-    expect(out.stepHeadings["fx-pitch-tools"]?.["see-the-pitch"]).toBe("Read a spot on the pitch");
-    expect(renderModule(included, out)).toContain("export const stepHeadings = {");
+    const files = readDataFiles(repo);
+    const [tools] = included;
+    if (!tools) throw new Error("fixture missing");
+    const meta = readLessonMeta(repo, files, tools);
+    expect(meta.stepHeadings["see-the-pitch"]).toBe("Read a spot on the pitch");
+    expect(renderMetaModule(meta)).toContain('"see-the-pitch":"Read a spot on the pitch"');
+    const shell = renderModule(included, buildModuleData(files, included, "2026-11-28"));
+    expect(shell).not.toContain("Read a spot on the pitch");
+    expect(shell).not.toContain("stepHeadings");
   });
 
   it("leaves out a lesson with no MDX file and defaults to an empty record", () => {
@@ -347,8 +412,7 @@ describe("step headings slice", () => {
       dir: "/content/no-mdx",
     };
     expect(readLessonStepHeadings(base, [lesson])).toEqual({});
-    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
-    expect(out.stepHeadings).toEqual({});
+    expect(readLessonMeta(base, readDataFiles(repo), lesson).stepHeadings).toEqual({});
   });
 });
 

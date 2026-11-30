@@ -22,6 +22,9 @@ declare module "virtual:tnk-lessons" {
   /** One glossary entry a lesson marks: term, definition, registry ids and optional visual. */
   export type GlossarySummary = import("../scripts/lib/content/vite-plugin.ts").GlossarySlice;
 
+  /** What one lesson's own pages read (08-01, ADR 0026): its step headings and screen citations. */
+  export type LessonMeta = import("../scripts/lib/content/vite-plugin.ts").LessonMeta;
+
   /** One Track 0 activity: a page that is not a lesson (placement, goals, Role Map). */
   export type ActivityEntry = import("./schemas/activities.ts").Activity;
   /** The Track 0 activities and that track's concept ids in concept-map order. */
@@ -47,6 +50,8 @@ declare module "virtual:tnk-lessons" {
   export const loaders: Record<string, () => Promise<{ default: MDXContent }>>;
   /** One lazy loader per included lesson id for its full spec (its own small chunk). */
   export const specs: Record<string, () => Promise<{ default: LessonEntry }>>;
+  /** One lazy loader per included lesson id for its meta (`virtual:tnk-lesson-meta/<id>`, 08-01). */
+  export const metas: Record<string, () => Promise<{ default: LessonMeta }>>;
   /** Track titles, numbers and per-part concept counts (never the concept map itself). */
   export const curriculum: Curriculum;
   /** Registry entries cited by included lessons only, keyed by the id as cited (aliases resolved). */
@@ -58,23 +63,22 @@ declare module "virtual:tnk-lessons" {
   export const whatsNew: WhatsNew;
   /** YYYY-MM-DD, local date of the build. */
   export const buildDate: string;
-  /**
-   * Per lesson id and step id: the cited registry ids in order of first appearance (aliases
-   * resolved). A chip's number is its source's position here plus one; the source line lists them.
-   */
-  export const citations: Record<string, Record<string, string[]>>;
   /** Per lesson id, the registry id of its first `<Rule>` (the regulation title date line). */
   export const ruleSources: Record<string, string>;
   /** Published datasets cited by included lessons, keyed "<dataset>/<version>". */
   export const datasets: Record<string, DatasetSummary>;
   /** Glossary entries an included lesson marks with `<Term id>`, keyed by id. */
   export const glossary: Record<string, GlossarySummary>;
-  /** Per lesson id and step id: the heading text of that screen (home's recap names it). */
-  export const stepHeadings: Record<string, Record<string, string>>;
   /** The Track 0 activities (07-16, D-36). */
   export const activities: ActivitiesSlice;
   /** The app tour lesson when this build includes it, else null: the footer link (07-16, D-14). */
   export const appTour: { id: string; title: string } | null;
+}
+
+// One lesson's meta (08-01, ADR 0026): only the shell's `metas` loaders import it.
+declare module "virtual:tnk-lesson-meta/*" {
+  const meta: import("../scripts/lib/content/vite-plugin.ts").LessonMeta;
+  export default meta;
 }
 
 // The Start Here module (07-05): placement questions, PFSA list, concept words and sources. Only the

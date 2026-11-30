@@ -1,7 +1,8 @@
 // `/learn/:lessonId`: the lesson frame (src/content/runtime/LessonFrame.tsx) around the lesson's
 // MDX, which loads lazily as its own chunk. The lesson's full spec (steps and quiz) is its own small
 // chunk too, read by the route loader before the first render, so the route never carries the other
-// lessons' specs (07-19 gap closure: the lesson route budget). While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
+// lessons' specs (07-19 gap closure: the lesson route budget). So is the lesson's meta (its step
+// headings and the sources of each screen, 08-01): the shell holds only an index of the lessons. While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
 // unknown lesson id shows the not-found layout below.
 import {
   type LoaderFunctionArgs,
@@ -9,6 +10,7 @@ import {
   useLoaderData,
   useParams,
 } from "react-router";
+import { type LessonMeta, loadLessonMeta, loadLessonMetas } from "../../content/lessonMeta.ts";
 import {
   findLesson,
   type LessonEntry,
@@ -89,6 +91,7 @@ function UnknownLesson({ id }: { id: string }) {
  */
 export async function loader({ params }: LoaderFunctionArgs): Promise<{
   lesson: LessonEntry | null;
+  meta: LessonMeta | null;
   saved: LessonProgressRow | null;
   focus: boolean;
   captions: boolean;
@@ -98,15 +101,29 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<{
   const lessonId = params.lessonId ?? "";
   // A lesson this build does not have has no spec loader (the not-found layout); a spec chunk that
   // fails to load rejects, and the router's error boundary handles it like a failed route chunk.
-  const [lesson, saved, focus, captions, cardsBefore] = await Promise.all([
+  const [lesson, meta, saved, focus, captions, cardsBefore] = await Promise.all([
     loadLesson(lessonId),
+    loadLessonMeta(lessonId),
     getSavedLesson(lessonId),
     getSetting("focus"),
     getSetting("captions"),
     countLessonCards(lessonId),
   ]);
-  const quickCheck = saved || !lesson ? null : await quickCheckFor(lessonId);
-  return { lesson: lesson ?? null, saved, focus, captions, cardsBefore, quickCheck };
+  const [quickCheck] = await Promise.all([
+    saved || !lesson ? null : quickCheckFor(lessonId),
+    // A screen that shows another lesson's step (the loop lesson's stage cards) names it on first paint.
+    lesson ? loadLessonMetas(linkedLessonIds(lesson)) : undefined,
+  ]);
+  return { lesson: lesson ?? null, meta, saved, focus, captions, cardsBefore, quickCheck };
+}
+
+/** The other lessons a lesson's interactions point at through a `source` lesson id (loop-steps). */
+export function linkedLessonIds(lesson: Pick<LessonEntry, "id" | "steps">): string[] {
+  const ids = lesson.steps.flatMap((step) => {
+    const source = step.interaction?.props.source;
+    return typeof source === "string" && source !== lesson.id ? [source] : [];
+  });
+  return [...new Set(ids)];
 }
 
 /**
@@ -152,7 +169,7 @@ export function shouldRevalidate({
 }
 
 function KnownLesson({ lesson }: { lesson: LessonEntry }) {
-  const { saved, focus, captions, cardsBefore, quickCheck } = useLoaderData() as Awaited<
+  const { meta, saved, focus, captions, cardsBefore, quickCheck } = useLoaderData() as Awaited<
     ReturnType<typeof loader>
   >;
   const { trackTitle, letter } = lessonPlace(lesson);
@@ -168,6 +185,7 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
       captions={captions}
       cardsBefore={cardsBefore}
       quickCheck={quickCheck}
+      meta={meta}
       context={`${trackTitle}, part ${letter}`}
       breadcrumb={lessonBreadcrumb(lesson, trackTitle, letter)}
       trackTitle={trackTitle}

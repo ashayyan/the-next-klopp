@@ -26,7 +26,8 @@ import { Breadcrumb, type BreadcrumbItem, inAppClick } from "../../ui/shell/Brea
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
-import { citationsFor, firstRuleSource, type LessonEntry } from "../lessons.ts";
+import { citationsIn, type LessonMeta, useLessonMeta } from "../lessonMeta.ts";
+import { firstRuleSource, type LessonEntry } from "../lessons.ts";
 import { allLockInReviewFree } from "../lockIn.ts";
 import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
 import { lessonComponents } from "../mdx/components.tsx";
@@ -136,6 +137,11 @@ export interface LessonFrameProps {
   cardsBefore?: number;
   /** The first lock-in screen to offer "Skip to the quick check" at, read by the route loader (D-22). */
   quickCheck?: string | null;
+  /**
+   * The lesson's meta (step headings, screen citations), read by the route loader before the first
+   * render (08-01). Without it the frame reads it lazily: chips number once the chunk arrives.
+   */
+  meta?: LessonMeta | null;
 }
 
 export const FOCUS_ON_ANNOUNCEMENT = "Focus mode on. Only the current step is shown.";
@@ -155,7 +161,10 @@ export function LessonFrame({
   captions = true,
   cardsBefore = 0,
   quickCheck = null,
+  meta: loadedMeta,
 }: LessonFrameProps) {
+  const lazyMeta = useLessonMeta(loadedMeta ? undefined : lesson.id);
+  const meta = loadedMeta ?? lazyMeta;
   const navigate = useNavigate();
   const route = useLocation().pathname;
   const [searchParams, setSearchParams] = useSearchParams();
@@ -334,9 +343,9 @@ export function LessonFrame({
   const claimScope = useMemo<ClaimScope>(
     () => ({
       ...DEFAULT_CLAIM_SCOPE,
-      citations: stepId === undefined ? [] : citationsFor(lesson.id, stepId),
+      citations: stepId === undefined ? [] : citationsIn(meta, stepId),
     }),
-    [lesson.id, stepId],
+    [meta, stepId],
   );
 
   // Every rendered screen is a checkpoint (D-09), including the first screen of a visit. The done set

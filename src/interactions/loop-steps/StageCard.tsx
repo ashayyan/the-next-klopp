@@ -1,12 +1,12 @@
 // The stage card of `loop-steps` (07-17, D-15, 07-UI-SPEC "Loop lesson"): the golden lesson's real
 // step for the stage on show, live-rendered, never a screenshot, so both themes follow the tokens.
-// It shows the step's heading (Body 600, from the build's step headings), one line of what the
+// It shows the step's heading (Body 600, from that lesson's meta chunk, 08-01), one line of what the
 // learner does there (at most 20 words, a validator check) and a static 240 px visual: the
 // pitch-size board for See it, Touch it and Reveal, a scene still for Do it, none for the rest.
 // A step the build does not know (a lesson left out of the build) shows its line alone (T-07-40).
 
 import { useDataRef } from "../../content/data.ts";
-import { stepHeading } from "../../content/lessons.ts";
+import { headingIn, useLessonMeta } from "../../content/lessonMeta.ts";
 import { SceneStill } from "../../content/mdx/SceneStill.tsx";
 import { SCENE_UNAVAILABLE } from "../../content/mdx/Visual.tsx";
 import { parseScene } from "../../scene/validate.ts";
@@ -62,9 +62,11 @@ function Thumb({ stage, scene }: { stage: LessonStage; scene: string | undefined
 }
 
 export function StageCard({ props, stage }: { props: LoopStepsProps; stage: number }) {
+  // The lesson route loader reads the source lesson's meta first, so the heading is there on first paint.
+  const meta = useLessonMeta(props.source);
   const entry = props.stages[stage];
   if (!entry) return null;
-  const heading = stepHeading(props.source, entry.stepId);
+  const heading = headingIn(meta, entry.stepId);
   const thumb = <Thumb stage={entry.stage} scene={props.scene} />;
   return (
     <div
