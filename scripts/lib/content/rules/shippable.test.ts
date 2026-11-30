@@ -90,6 +90,43 @@ describe("shippable gate", () => {
   });
 });
 
+describe("app-meta exemption from the roles check (07-15, RESEARCH Pitfall 5)", () => {
+  const ROLES_LINE = "has no roles or competencies";
+  const rolesLines = (issues: string[]) => issues.filter((i) => i.includes(ROLES_LINE));
+  const untagged = { roles: [], competencies: [] };
+
+  it("skips the roles check when every concept is app-meta in the concept map", () => {
+    const app = shared.conceptMap.concepts.find((c) => c.id === "how-the-app-works");
+    expect(app?.roles).toEqual([]);
+    expect(app?.competencies).toEqual([]);
+    // The spec changed, so other lines (a stale hash) may appear; the roles line must not.
+    expect(rolesLines(run({ concepts: ["how-the-app-works"], ...untagged }, supported))).toEqual(
+      [],
+    );
+  });
+
+  it("keeps the roles check for a football lesson", () => {
+    expect(rolesLines(run({ ...untagged }, supported))).toHaveLength(1);
+  });
+
+  it("keeps the roles check when one app-meta concept sits next to a football concept", () => {
+    const issues = run(
+      { concepts: ["how-the-app-works", "scoring-a-goal"], ...untagged },
+      supported,
+    );
+    expect(rolesLines(issues)).toHaveLength(1);
+    expect(rolesLines(issues)[0]).toContain(
+      "has no roles or competencies. Add roles and competencies, then validate again.",
+    );
+  });
+
+  it("keeps the roles check for a concept the map does not list", () => {
+    expect(rolesLines(run({ concepts: ["no-such-concept"], ...untagged }, supported))).toHaveLength(
+      1,
+    );
+  });
+});
+
 describe("actor and model checks (IN-10)", () => {
   it("accepts only an anchored Opus model id", () => {
     expect(OPUS.test("claude-opus-5-5")).toBe(true);

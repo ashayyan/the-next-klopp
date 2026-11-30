@@ -114,6 +114,27 @@ export function needsOpus(claims: readonly Claim[]): boolean {
   return claims.some((c) => OPUS_COMPONENTS.has(c.component));
 }
 
+/**
+ * True unless the lesson is app-meta: every one of its concepts is in the concept map with an empty
+ * roles list and an empty competencies list (the app tour, 07-RESEARCH Pitfall 5). A football
+ * concept, a concept the map does not list, or one app-meta concept next to a football one keeps
+ * the roles check, so a lesson never passes the gate on tags it did not need.
+ */
+export function needsRoles(concepts: readonly string[], ctx: RuleContext): boolean {
+  const map = new Map(ctx.conceptMap.concepts.map((c) => [c.id, c]));
+  return !concepts.every((id) => {
+    const concept = map.get(id);
+    // A map entry without the two lists is not proven app-meta, so it keeps the check.
+    return (
+      concept !== undefined &&
+      Array.isArray(concept.roles) &&
+      concept.roles.length === 0 &&
+      Array.isArray(concept.competencies) &&
+      concept.competencies.length === 0
+    );
+  });
+}
+
 function shippable(lesson: LessonInput, ctx: RuleContext): Issue[] {
   const spec = lesson.spec;
   if (!spec || !GATED_STATUSES.has(spec.status)) return [];
@@ -141,7 +162,10 @@ function shippable(lesson: LessonInput, ctx: RuleContext): Issue[] {
     checkRecord(lesson, ctx, found.file, found.text, found.record, statusLine, gate);
   }
 
-  if (spec.roles.length === 0 || spec.competencies.length === 0) {
+  if (
+    needsRoles(spec.concepts, ctx) &&
+    (spec.roles.length === 0 || spec.competencies.length === 0)
+  ) {
     const line = lineIn(lesson.specText, spec.roles.length === 0 ? "roles" : "competencies");
     gate(lesson.specPath, line, "has no roles or competencies", "Add roles and competencies");
   }
