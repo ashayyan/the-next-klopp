@@ -46,7 +46,7 @@ import { QuickCheckNote, ResumeNote, SESSION_END_HREF, ShortSessionNote } from "
 import { resolveSaved } from "./resume.ts";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
-import { ctaLabel, finishIndex, railStepFor, screenAnnouncement } from "./stages.ts";
+import { ctaLabel, isFinishScreen, railStepFor, screenAnnouncement } from "./stages.ts";
 import { timeLeftLabel } from "./time.ts";
 
 /** What the route loader read for this lesson: where the learner left it. */
@@ -377,7 +377,7 @@ export function LessonFrame({
   });
   // A failed chunk leaves one way forward, "Reload page"; the step nav's own primary would be a second.
   const chunkFailed = peekLessonLoad(load).status === "error";
-  const last = index === finishIndex(steps, skipQuick);
+  const last = isFinishScreen(steps, index, skipQuick);
   // Regulation template: the first rule's date line also sits under the title (05-UI-SPEC).
   const regulationRule = lesson.template === "regulation" ? firstRuleSource(lesson.id) : undefined;
   // An interaction that cannot render (unknown id, invalid props) never strands the learner.

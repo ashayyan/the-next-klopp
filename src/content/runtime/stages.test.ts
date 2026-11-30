@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LESSON_STAGES, type LessonStage } from "../../schemas/lesson.ts";
 import { LESSON_LOOP_STEPS } from "../../ui/lesson/StepRail.tsx";
-import { ctaLabel, RAIL_LABEL, railStepFor, screenAnnouncement } from "./stages.ts";
+import { ctaLabel, isFinishScreen, RAIL_LABEL, railStepFor, screenAnnouncement } from "./stages.ts";
 
 describe("railStepFor", () => {
   it("maps the eight spec stages onto the seven rail positions (UI-SPEC mapping table)", () => {
@@ -72,5 +72,27 @@ describe("screenAnnouncement", () => {
       "Predict, screen 5 of 9: Sané finishes the move",
     );
     expect(screenAnnouncement("hook", 0, 9, "  One goal  ")).toBe("Hook, screen 1 of 9: One goal");
+  });
+});
+
+describe("isFinishScreen (WR-A-01)", () => {
+  const steps = [
+    { stage: "do" },
+    { stage: "lock-in" },
+    { stage: "lock-in" },
+    { stage: "connect" },
+  ] as const;
+
+  it("is only the last screen without skip=quick", () => {
+    expect(steps.map((_, i) => isFinishScreen(steps, i, false))).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
+  });
+
+  it("with skip=quick finishes on the last lock-in screen and on any screen after it", () => {
+    expect(steps.map((_, i) => isFinishScreen(steps, i, true))).toEqual([false, false, true, true]);
   });
 });

@@ -56,6 +56,19 @@ export function finishIndex(steps: readonly { stage: LessonStage }[], skipQuick:
   return lockIn === -1 ? steps.length - 1 : lockIn;
 }
 
+/**
+ * True on the finish screen and on any screen after it. With `?skip=quick` a learner can stand past the
+ * last lock-in screen (a typed `?step=`); that screen must finish the lesson, never wait for a next
+ * screen that the skip left out (WR-A-01).
+ */
+export function isFinishScreen(
+  steps: readonly { stage: LessonStage }[],
+  index: number,
+  skipQuick: boolean,
+): boolean {
+  return index >= finishIndex(steps, skipQuick);
+}
+
 /** The polite announcement after a screen change; `index` is 0-based. */
 export function screenAnnouncement(
   stage: LessonStage,
