@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 7
+current_plan: 8
 status: executing
-stopped_at: Completed 08-06-PLAN.md
-last_updated: "2026-11-30T11:44:10.524Z"
+stopped_at: Completed 08-07-PLAN.md
+last_updated: "2026-11-30T11:54:38.874Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: f9d02b7fb5ad04501d668a8895576475a5b55a2e
+state_head: f96b18f7688ca9249265eda758719aa40cd35ec2
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 122
+  completed_plans: 123
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 7
+Current Plan: 8
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -176,6 +176,7 @@ Progress: [███████░░░] 70%
 | Phase 08 P04 | 20min | 3 tasks | 18 files |
 | Phase 08 P05 | 8 min | 2 tasks | 12 files |
 | Phase 8 P06 | 10min | 2 tasks | 7 files |
+| Phase 08 P07 | 25min | 3 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -387,6 +388,8 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-04: ADR 0023 adds dimension, offside-line, arm-zone, start-ghost with own registries and legend words; no colour token added
 - [Phase 08]: 08-05: chapterEnds settings row keeps the first instant per chapter and is capped at 64 chapters; markChapterEnd refuses when the store cannot be read. No Dexie version change.
 - [Phase 8]: 08-06: window played part is from/to state fields; readout shows absolute scene seconds; empty-after-clamp window falls back to the whole scene
+- [Phase 8]: 08-07: Watch Gym reconstruction scene is the catalog scene id; Level 1 dataset limit (wyscout/dfl) is Level 1 only, league wording applies at every level
+- [Phase 8]: 08-07: OWN_CLIP_ID lives in src/watch-gym/ids.ts so the pure attempt mapping imports no zod; toAttemptRow takes {at, ms} as a fourth argument
 
 ### Pending Todos
 
@@ -422,6 +425,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T11:44:09.253Z
-Stopped at: Completed 08-06-PLAN.md
+Last session: 2026-11-30T11:54:37.599Z
+Stopped at: Completed 08-07-PLAN.md
 Resume file: None
