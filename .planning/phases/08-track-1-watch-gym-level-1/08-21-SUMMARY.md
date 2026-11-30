@@ -163,6 +163,11 @@ All files stay `draft`; no `verification.json` touched. Records are stale and ne
 
 Checks: `node scripts/validate-content.ts` and `npm run validate -- --write` end with no problems (11 lessons).
 
+### Authoring fix 2
+
+- **referee-team `see-var-accuracy`** (`bdfa0f2`): side 2 is now the League article's own "too slow, hurts the flow" view (`src-pl-var-accuracy-2024`, excerpt `too-slow`) against side 1's 82 to 96 per cent accuracy figure, so the sides answer "Has VAR changed the game?" from two positions. Body line: "Both views come from the same League article." Walker and Rogerson are no longer cited in the lesson (Walker removed from the spec source list). Needs a fresh record; stays draft.
+- **Registry** (`49c0e32`): `src-nature-pappalardo-wyscout-events` `automated_access` is now `no` (nature.com robots.txt disallows anthropic-ai, ClaudeBot, Claude-Web; the note points to the Europe PMC copy). Edited in `research/pitch-geometry/sources.json`, registry rebuilt and biome-formatted; `build-registry.ts --check` passes. Under ADR 0017 a verifier must now name this source with `--manual-check` in `verify-content.ts`.
+
 ## Re-verification
 
 A new separate verifier, `gsd-verifier/08-21-reverify` (claude-opus-5-5), wrote these records. It authored none of this content and is not the first 08-21 verifier. It used the same tools: `verify-content.ts --worksheet/--record` for the mission and `npm run content:verify -- --worksheet/--record` for the lessons. It edited no content. Verdict files are in git-ignored `test-results/verify/*.reverify.verdicts.json`.
