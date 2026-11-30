@@ -16,14 +16,17 @@ import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/s
 import { pfsaSchema } from "../../../src/schemas/pfsa.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
 import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
+import { missionSchema } from "../../../src/schemas/watchGym.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
 import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
 import { parseLesson } from "./parse.ts";
 import type {
   ActivitiesInput,
+  CatalogSceneInfo,
   GlossaryInput,
   LessonInput,
+  MissionInput,
   ParseError,
   PfsaInput,
   PlacementInput,
@@ -323,6 +326,69 @@ export function loadActivities(
   return text === null ? null : parseActivities(rel, text);
 }
 
+/** The Watch Gym missions (WG-04, D-24): one folder per mission, one level folder per level. */
+export const WATCH_GYM_DIRS = ["content/watch-gym/level-1", "content/_fixtures/watch-gym/level-1"];
+export const MISSION_FILE = "mission.json";
+
+/** A mission input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
+export function parseMission(file: string, text: string, fixture: boolean): MissionInput {
+  let data: MissionInput["data"] = null;
+  try {
+    const parsed = missionSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file, text, data, fixture };
+}
+
+/** One mission file (repo-relative path), or `null` when it is absent. */
+export function loadMissionFile(root: string, rel: string): MissionInput | null {
+  const text = readText(root, rel);
+  return text === null ? null : parseMission(rel, text, rel.startsWith("content/_fixtures/"));
+}
+
+/**
+ * Every mission of content/watch-gym/level-1/<id>/mission.json and of the fixtures under
+ * content/_fixtures/watch-gym/level-1/<id>/ (fixture by path); a folder without the file is skipped.
+ */
+export function loadMissions(root: string): MissionInput[] {
+  return WATCH_GYM_DIRS.flatMap((dir) =>
+    subdirs(abs(root, dir)).flatMap((name) => {
+      const mission = loadMissionFile(root, `${dir}/${name}/${MISSION_FILE}`);
+      return mission === null ? [] : [mission];
+    }),
+  );
+}
+
+/** Duration and players of every scene the catalog lists, keyed `<dataset>/<version>/<scene id>`. */
+function readCatalogScenes(root: string, catalog: unknown): Record<string, CatalogSceneInfo> {
+  const out: Record<string, CatalogSceneInfo> = {};
+  const datasets = (catalog as { datasets?: unknown } | null)?.datasets;
+  for (const raw of arrayOrEmpty(datasets)) {
+    const d = raw as { dataset?: unknown; version?: unknown; scenes?: unknown };
+    if (typeof d.dataset !== "string" || typeof d.version !== "string") continue;
+    for (const entry of arrayOrEmpty(d.scenes)) {
+      const e = entry as { id?: unknown; path?: unknown };
+      if (typeof e.id !== "string" || typeof e.path !== "string") continue;
+      const scene = readJson(root, `public/data/${e.path}`) as {
+        frames?: { t?: unknown }[];
+        entities?: { id?: unknown; type?: unknown }[];
+      } | null;
+      if (scene === null || !Array.isArray(scene.frames)) continue;
+      const last = scene.frames[scene.frames.length - 1]?.t;
+      out[`${d.dataset}/${d.version}/${e.id}`] = {
+        duration: typeof last === "number" ? last : 0,
+        players: arrayOrEmpty(scene.entities).flatMap((x) => {
+          const ent = x as { id?: unknown; type?: unknown };
+          return ent.type === "player" && typeof ent.id === "string" ? [ent.id] : [];
+        }),
+      };
+    }
+  }
+  return out;
+}
+
 function arrayOrEmpty(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
@@ -395,6 +461,8 @@ export function loadSharedInputs(root: string): RuleContext {
     pfsa: loadPfsa(root),
     roleCards: loadRoleCards(root),
     activities: loadActivities(root),
+    missions: loadMissions(root),
+    catalogScenes: readCatalogScenes(root, catalog),
   };
 }
 

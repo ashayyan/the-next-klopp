@@ -12,6 +12,7 @@ import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
 import { pfsaSchema } from "./pfsa.ts";
 import { placementSchema } from "./placement.ts";
 import { roleCardsSchema } from "./roleCards.ts";
+import { missionSchema } from "./watchGym.ts";
 
 // Shared helpers, mirroring schemas/common.schema.json $defs.
 // URLs and UTC date-times use the same patterns as the JSON Schema, never the built-in Zod URL check or the
@@ -177,6 +178,7 @@ export const contractSchemas = {
   pfsa: pfsaSchema,
   "role-cards": roleCardsSchema,
   activities: activitiesSchema,
+  "watch-gym": missionSchema,
   "content-verification": contentVerificationSchema,
   "progress-export": progressExportSchema,
 };

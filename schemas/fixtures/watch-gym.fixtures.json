@@ -1,0 +1,782 @@
+{
+  "valid": [
+    {
+      "name": "level-1-pick-zone",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "level-1-tap-point",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-tap",
+        "level": 1,
+        "format": "clip",
+        "title": "Where does Sané shoot from?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [8.5, 18.97]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [8.5, 18.97]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Watch the ball reach Sané.", "Notice who passes to him."],
+        "questions": [
+          {
+            "id": "shot-spot",
+            "prompt": "Where is Sané when he takes the shot?",
+            "askAt": "before",
+            "answer": {
+              "kind": "tap-point",
+              "x": 99.5,
+              "y": 24.84,
+              "tolerance": 4
+            },
+            "revealText": "Sané shoots from the corner of the six-yard box, about 5.5 m from the goal line, right after Mendy’s pass. The key allows 4 m either way.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "level-1-pick-player",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-player",
+        "level": 1,
+        "format": "clip",
+        "title": "Who passes to Sané before the shot?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [6, 18.97]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [6, 18.97]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Watch how City move up the pitch."],
+        "questions": [
+          {
+            "id": "last-pass",
+            "prompt": "Who plays the last pass to Sané before the shot?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-player",
+              "entity": "mendy",
+              "at": 18
+            },
+            "revealText": "Mendy plays the last pass to Sané, and Sané shoots about 2.4 seconds later.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "level-3-sequence-with-choice-blocks-and-local-media",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-choice",
+        "level": 3,
+        "format": "sequence",
+        "title": "Which unit moves first?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "local": {
+            "match": "Manchester City v Liverpool",
+            "date": "2017-09-09",
+            "minute": 48
+          },
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Watch one unit.", "Count who moves."],
+        "questions": [
+          {
+            "id": "first-mover",
+            "prompt": "Which line moves first?",
+            "askAt": 4.5,
+            "answer": {
+              "kind": "choice",
+              "options": [
+                {
+                  "id": "back",
+                  "label": "The back line"
+                },
+                {
+                  "id": "mid",
+                  "label": "The midfield"
+                }
+              ],
+              "answer": "mid"
+            },
+            "revealText": "The midfield moves first.",
+            "sources": ["src-wyscout-public-dataset"]
+          },
+          {
+            "id": "second-look",
+            "prompt": "Who gets the ball?",
+            "askAt": "before",
+            "answer": {
+              "kind": "tap-point",
+              "x": 50,
+              "y": 30,
+              "tolerance": 5
+            },
+            "revealText": "Here.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0.",
+        "blocks": [
+          {
+            "start": 0,
+            "end": 5,
+            "focus": "The midfield"
+          }
+        ],
+        "noteTemplate": ["I saw..."],
+        "chapterId": "part-a"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing-fallback",
+      "reason": "fallback is required (ADR 0008)",
+      "expect_path": "/fallback",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "zero-questions",
+      "reason": "at least one question",
+      "expect_path": "/questions",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "level-6",
+      "reason": "level is 1 to 5",
+      "expect_path": "/level",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 6,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "unknown-format",
+      "reason": "format is one of five",
+      "expect_path": "/format",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "reel",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "four-mission-items",
+      "reason": "at most three mission items",
+      "expect_path": "/mission",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["a", "b", "c", "d"],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "window-with-three-numbers",
+      "reason": "a window is two numbers",
+      "expect_path": "/fallback/window",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 5, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "cell-outside-the-grid",
+      "reason": "a cell is c0-r0 to c5-r3",
+      "expect_path": "/questions/0/answer/cells/0",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c6-r0", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "tap-tolerance-zero",
+      "reason": "tolerance is 1 to 20 m",
+      "expect_path": "/questions/0/answer/tolerance",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "tap-point",
+              "x": 50,
+              "y": 30,
+              "tolerance": 0
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "unknown-answer-key",
+      "reason": "answer objects are closed",
+      "expect_path": "/questions/0/answer/radius",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "tap-point",
+              "x": 50,
+              "y": 30,
+              "tolerance": 4,
+              "radius": 3
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "ask-at-not-before-or-a-time",
+      "reason": "askAt is before or a number of seconds",
+      "expect_path": "/questions/0/askAt",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "after",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "question-without-sources",
+      "reason": "every question cites a source",
+      "expect_path": "/questions/0/sources",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": []
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+      }
+    },
+    {
+      "name": "unknown-mission-key",
+      "reason": "additionalProperties is false",
+      "expect_path": "/video",
+      "doc": {
+        "schemaVersion": 1,
+        "id": "fx-wg-zone",
+        "level": 1,
+        "format": "clip",
+        "title": "Where is the ball when Walker takes it?",
+        "concepts": ["one-question-clips"],
+        "status": "draft",
+        "author": "gsd-executor/phase-08-fixture",
+        "media": {
+          "reconstruction": {
+            "dataset": "wyscout",
+            "version": "v1-809b8aff1fda",
+            "scene": "wyscout-2499754-sane-goal",
+            "window": [0, 12]
+          }
+        },
+        "fallback": {
+          "dataset": "wyscout",
+          "version": "v1-809b8aff1fda",
+          "scene": "wyscout-2499754-sane-goal",
+          "window": [0, 12]
+        },
+        "dataset": "wyscout",
+        "league": "Premier League",
+        "mission": ["Follow the ball from Mangala to Walker."],
+        "questions": [
+          {
+            "id": "walker-lane",
+            "prompt": "Across the pitch, where is the ball when Walker takes it from Stones?",
+            "askAt": "before",
+            "answer": {
+              "kind": "pick-zone",
+              "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+              "zoneName": "right of centre",
+              "attack": "plus-x"
+            },
+            "revealText": "The answer is the right of centre. Stones passes to Walker there, and Walker then plays the ball back across to Mangala.",
+            "sources": ["src-wyscout-public-dataset"]
+          }
+        ],
+        "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0.",
+        "video": "x.mp4"
+      }
+    }
+  ]
+}

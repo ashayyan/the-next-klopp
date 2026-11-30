@@ -11,6 +11,7 @@ import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/s
 import type { Pfsa } from "../../../../src/schemas/pfsa.ts";
 import type { Placement } from "../../../../src/schemas/placement.ts";
 import type { RoleCards } from "../../../../src/schemas/roleCards.ts";
+import type { Mission } from "../../../../src/schemas/watchGym.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
@@ -32,6 +33,7 @@ import { shippableRules } from "./shippable.ts";
 import { structureRules } from "./structure.ts";
 import { suitableRules } from "./suitable.ts";
 import { templateRules } from "./template.ts";
+import { watchGymRules } from "./watch-gym.ts";
 import { whatsNewRules } from "./whats-new.ts";
 import { wordsRules } from "./words.ts";
 
@@ -127,6 +129,27 @@ export interface ActivitiesInput {
   data: Activities | null;
 }
 
+/**
+ * One Watch Gym mission file (WG-04, D-24): content/watch-gym/level-<n>/<id>/mission.json, or a
+ * fixture under content/_fixtures/watch-gym/. `data` is `null` when the file is not valid JSON or
+ * breaks the schema; the rule reads `text` so a broken field is reported by name.
+ */
+export interface MissionInput {
+  file: string;
+  text: string;
+  data: Mission | null;
+  /** True for a file under content/_fixtures/ (the study and Vercel builds never load these). */
+  fixture: boolean;
+}
+
+/** What a rule needs to know about one published scene of the catalog (public/data/catalog.json). */
+export interface CatalogSceneInfo {
+  /** Seconds: the time of the last frame. */
+  duration: number;
+  /** Ids of the entities of type `player`. */
+  players: string[];
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -169,6 +192,13 @@ export interface RuleContext {
   roleCards: RoleCardsInput | null;
   /** content/tracks/t00-start-here/activities.json, or `null` when absent. */
   activities: ActivitiesInput | null;
+  /** Every Watch Gym mission file of the tree (empty when there are none). */
+  missions: MissionInput[];
+  /**
+   * The scene files of the catalog, keyed `<dataset>/<version>/<scene id>`; a scene whose file
+   * cannot be read has no key (the rule then skips the checks that need the file).
+   */
+  catalogScenes: Record<string, CatalogSceneInfo>;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -201,6 +231,7 @@ export const RULES: readonly RuleEntry[] = [
   ...pfsaRules,
   ...roleCardsRules,
   ...activitiesRules,
+  ...watchGymRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {
