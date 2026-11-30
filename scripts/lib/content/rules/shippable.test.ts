@@ -8,7 +8,7 @@ import type { LessonSpec, VerificationRecord } from "../../../../src/schemas/les
 import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { loadLesson, loadSharedInputs, loadVerification } from "../context.ts";
 import { formatIssue, type LessonInput, RULES, runRules, type VerificationFile } from "./index.ts";
-import { actorRole, OPUS, sameActor } from "./shippable.ts";
+import { actorRole, copiesPassage, OPUS, sameActor } from "./shippable.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 const shared = loadSharedInputs(ROOT);
@@ -268,5 +268,32 @@ describe("whats-new", () => {
     expect(
       run([base], { file: "content/whats-new.json", text: "{}", data: null } as never),
     ).toEqual([expect.stringContaining("breaks the What’s new schema")]);
+  });
+});
+
+describe("copiesPassage (WR-C-04)", () => {
+  // Test wording of our own, not source text.
+  const passage =
+    "An opening line. The plan is to press the ball carrier within two seconds of every turnover in midfield. A closing line.";
+
+  it("finds a run of 8 passage words inside an excerpt with other words around it", () => {
+    expect(
+      copiesPassage(
+        "Coaches say the plan is to press the ball carrier within two seconds, always.",
+        passage,
+      ),
+    ).toBe(true);
+  });
+
+  it("ignores case and punctuation", () => {
+    expect(copiesPassage("The Plan Is To Press, The Ball Carrier: Within Two!", passage)).toBe(
+      true,
+    );
+  });
+
+  it("does not flag a paraphrase", () => {
+    expect(
+      copiesPassage("Players close down whoever has the ball quickly after losing it.", passage),
+    ).toBe(false);
   });
 });

@@ -275,8 +275,8 @@ function plainWords(text: string): string[] {
   return text
     .normalize("NFC")
     .toLowerCase()
-    .replace(/[^p{L}p{N}s]/gu, " ")
-    .split(/s+/)
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
     .filter((w) => w !== "");
 }
 
