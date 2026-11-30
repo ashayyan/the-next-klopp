@@ -1,8 +1,9 @@
-// Track 0 and the shell footer (07-16, D-14, D-36). Since 07-19 shipped the tour, the fixtures
-// build holds it, so the Track 0 page lists its shipped lessons and the three activities as one
-// list in curriculum order instead of the Phase 5 "coming next" panel; the loop lesson joins the
-// list when it ships (07-20 walks the full five-row list). Every shell page ends with the three
-// footer links while a lesson page has none. Fixtures build on port 4174 only (never 5173). Titles
+// Track 0 and the shell footer (07-16, 07-20, D-14, D-36). Both Track 0 lessons are shipped, so the
+// Track 0 page lists them and the three activities as one list of five rows in curriculum order
+// instead of the Phase 5 "coming next" panel; the placement row shows In progress or Finished from
+// the profile, /progress lists the same two lessons, and the Track 0 badge is earned by finishing
+// both lessons and by nothing else. Every shell page ends with the three footer links while a
+// lesson page has none. Fixtures build on port 4174 only (never 5173). Titles
 // start "track zero:" so `npm run e2e -- -g "track zero"` runs them.
 import { expect, type Page, test } from "@playwright/test";
 import { walkedLessons } from "./manifest.ts";
@@ -80,6 +81,127 @@ test.describe("track zero: the Track 0 page", () => {
     await page.goto("/tracks/t99-none");
     await expect(page.locator("h1")).toHaveText("No track called “t99-none”");
     await expectFooter(page);
+  });
+});
+
+const NOW = "2026-12-10T06:00:00.000Z";
+const PLACEMENT_ROW = '[data-list-row="link"]:has(a[href="/start/placement"])';
+
+/** Seed the profile and the clock, then wait until the walker hooks have finished. */
+async function seed(page: Page, profile: string, route: string): Promise<void> {
+  await page.goto(`/?tnk-profile=${profile}&tnk-now=${NOW}`);
+  await page.waitForFunction(() => document.documentElement.dataset.walkerReady === "true");
+  await page.goto(route);
+  await expect(page.locator("main h1")).toBeVisible();
+}
+
+test.describe("track zero: five rows from the profile", () => {
+  test("track zero: the list is the two lessons and the three activities, in order, with no status on a fresh profile", async ({
+    page,
+  }) => {
+    await seed(page, "fresh", "/tracks/t00-start-here");
+    const rows = page.locator("[data-list-row]");
+    await expect(rows).toHaveCount(5);
+    const lines = [
+      "How this app worksAbout 5 min",
+      "Your goalsActivity.",
+      "Find your starting pointActivity, 4 parts of about 3 min.",
+      "Role MapActivity.",
+      "The Lesson LoopAbout 5 min",
+    ];
+    for (const [i, line] of lines.entries()) await expect(rows.nth(i)).toContainText(line);
+    await expect(page.locator(PLACEMENT_ROW)).not.toContainText("In progress");
+    await expect(page.locator(PLACEMENT_ROW)).not.toContainText("Finished");
+  });
+
+  test("track zero: the placement row says In progress after part 1 was opened", async ({
+    page,
+  }) => {
+    await seed(page, "placement-mid", "/tracks/t00-start-here");
+    await expect(page.locator(PLACEMENT_ROW)).toContainText("In progress");
+    await expect(page.locator("[data-list-row]")).toHaveCount(5);
+  });
+
+  test("track zero: the placement row says Finished after all four parts", async ({ page }) => {
+    await seed(page, "placement-all", "/tracks/t00-start-here");
+    await expect(page.locator(PLACEMENT_ROW)).toContainText("Finished");
+    await expectNoAxeViolations(page, "/tracks/t00-start-here placement finished");
+  });
+});
+
+test.describe("track zero: progress and the badge", () => {
+  const BLOCK = '[data-track-block="t00-start-here"]';
+
+  test("track zero: /progress lists the same two lessons and no badge before they are finished", async ({
+    page,
+  }) => {
+    await seed(page, "fresh", "/progress");
+    const block = page.locator(BLOCK);
+    await expect(block.getByRole("heading", { level: 3, name: "Start here" })).toBeVisible();
+    await expect(block.locator("[data-track-finished]")).toHaveText("0 of 2 lessons finished.");
+    await expect(block.locator('[data-badge="done"]')).toHaveCount(0);
+  });
+
+  test("track zero: doing or skipping every activity changes nothing about the badge", async ({
+    page,
+  }) => {
+    // placement-all has all four parts finished and the PFSA answered; no Track 0 lesson is finished.
+    await seed(page, "placement-all", "/progress");
+    const block = page.locator(BLOCK);
+    await expect(block.locator("[data-track-finished]")).toHaveText("0 of 2 lessons finished.");
+    await expect(block.locator('[data-badge="done"]')).toHaveCount(0);
+  });
+
+  test("track zero: one lesson finished is 1 of 2 and no badge", async ({ page }) => {
+    await seed(page, "tour-done", "/progress");
+    const block = page.locator(BLOCK);
+    await expect(block.locator("[data-track-finished]")).toHaveText("1 of 2 lessons finished.");
+    await expect(block.locator('[data-badge="done"]')).toHaveCount(0);
+  });
+
+  test("track zero: finishing both lessons earns Track finished", async ({ page }) => {
+    // tour-done plus a finished row for the loop lesson, written the way the app writes it.
+    await seed(page, "tour-done", "/progress");
+    const loop = walkedLessons().find((l) => l.id === "the-lesson-loop");
+    const last = loop?.steps[loop.steps.length - 1];
+    expect(last, "the loop lesson is in the build").toBeTruthy();
+    await page.evaluate(
+      ({ id, steps, stepId, stage }) =>
+        new Promise<void>((resolve, reject) => {
+          const open = indexedDB.open("tnk");
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction("lessonProgress", "readwrite");
+            const at = "2026-12-10T05:00:00.000Z";
+            tx.objectStore("lessonProgress").put({
+              lessonId: id,
+              lessonVersion: 1,
+              stepId,
+              stage,
+              doneStepIds: steps,
+              startedAt: at,
+              updatedAt: at,
+              finishedAt: at,
+            });
+            tx.oncomplete = () => {
+              db.close();
+              resolve();
+            };
+            tx.onerror = () => reject(tx.error);
+          };
+        }),
+      {
+        id: "the-lesson-loop",
+        steps: (loop?.steps ?? []).map((st) => st.id),
+        stepId: last?.id ?? "",
+        stage: last?.stage ?? "hook",
+      },
+    );
+    await page.goto("/progress");
+    const block = page.locator(BLOCK);
+    await expect(block.locator("[data-track-finished]")).toHaveText("2 of 2 lessons finished.");
+    await expect(block.locator('[data-badge="done"]')).toHaveText("Track finished");
   });
 });
 
