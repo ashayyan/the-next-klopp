@@ -39,7 +39,7 @@ def ev(
     player: int,
     name: str,
     sub: str,
-    sub_id: str,
+    sub_id: str | int,
     sec: float,
     positions: list[tuple[int, int]],
     event_name_id: int,
@@ -64,9 +64,40 @@ def ev(
     }
 
 
-def match_events(*, include_opponent: bool = True, include_first_half: bool = False) -> list[dict[str, Any]]:
-    """The match's events in order. ``include_first_half`` adds same-team 1H events before 2H."""
+def set_piece_events() -> list[dict[str, Any]]:
+    """First-half set pieces and the second-half kick-off, for the ``wyscout-moments`` recipe tests.
+
+    Sub-event ids are ints (as in the public dataset) so kloppy turns the set pieces into passes.
+    Alpha City: a kick-off at 3 s and a corner in minute 9. Beta United: two throw-ins in minute 20.
+    The second-half kick-off (Alpha City) sits at 2 s, minute 45 on the match clock.
+    """
+    return [
+        ev(4001, HOME_ID, 2001, "Pass", "Simple pass", "85", 3.0, [(50, 50), (40, 50)], 8, [1801], period="1H"),
+        ev(4002, HOME_ID, 2002, "Pass", "Simple pass", "85", 5.5, [(40, 50), (55, 45)], 8, [1801], period="1H"),
+        ev(4101, HOME_ID, 2003, "Free Kick", "Corner", 30, 545.0, [(100, 0), (88, 35)], 3, [1801], period="1H"),
+        ev(4102, HOME_ID, 2004, "Pass", "Head pass", "82", 548.0, [(88, 35), (92, 48)], 8, [1801], period="1H"),
+        ev(4201, AWAY_ID, 3001, "Free Kick", "Throw in", 36, 1210.0, [(60, 0), (68, 20)], 3, [1801], period="1H"),
+        ev(4202, AWAY_ID, 3002, "Free Kick", "Throw in", 36, 1255.0, [(62, 100), (70, 80)], 3, [1801], period="1H"),
+    ]
+
+
+def match_events(
+    *,
+    include_opponent: bool = True,
+    include_first_half: bool = False,
+    with_set_pieces: bool = False,
+) -> list[dict[str, Any]]:
+    """The match's events in order. ``include_first_half`` adds same-team 1H events before 2H.
+
+    ``with_set_pieces`` adds the first-half set pieces and a second-half kick-off (do not combine it
+    with ``include_first_half``, whose 1H event sits at 2400 s).
+    """
     events: list[dict[str, Any]] = []
+    if with_set_pieces:
+        events += set_piece_events()
+        events.append(
+            ev(4301, HOME_ID, 2002, "Pass", "Simple pass", "85", 2.0, [(50, 50), (42, 50)], 8, [1801])
+        )
     if include_first_half:
         events.append(
             ev(4998, HOME_ID, 2001, "Pass", "Simple pass", "85", 2400.0, [(30, 50), (40, 50)], 8, [1801], period="1H")

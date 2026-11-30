@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "about": "Moments of Premier League 2017/18 for the wyscout-moments recipe. Minute counts whole minutes elapsed on the match clock (second half starts at 45), so a goal shown as 77' is minute 76.",
+  "moments": [
+    {
+      "id": "city-liverpool-sane-goal",
+      "home": "Manchester City",
+      "away": "Liverpool",
+      "date": "2017-09-09",
+      "matchId": 2499754,
+      "period": 2,
+      "minute": 76,
+      "spanMin": 2,
+      "kind": "goal",
+      "team": "Manchester City",
+      "before_s": 16,
+      "after_s": 4,
+      "label": "Manchester City goal in the second half, the move already published as the Sane scene",
+      "purpose": "watch-gym"
+    }
+  ]
+}
