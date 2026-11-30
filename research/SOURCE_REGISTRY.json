@@ -457,8 +457,9 @@
       "off-ball focus prompts",
       "look behind the ball after a turnover"
     ],
-    "notes": "Popular piece, no named author on the page. Concrete spotlight exercises; no evidence base. The page opens with a passing mention of a casino site.",
-    "status": "active"
+    "notes": "Popular piece, no named author on the page. Concrete spotlight exercises; no evidence base. Unsuitable to cite or link: the first paragraph carries a paid link (rel=sponsored) to an online casino, found on 2026-11-30, and the learner is Saudi-based. Do not cite it in lessons, placement, glossary or role cards.",
+    "status": "active",
+    "unsuitable": "gambling-promotion"
   },
   {
     "id": "src-brentford-head-of-analysis-2021",
@@ -6252,8 +6253,8 @@
         "note": "Public page"
       },
       "automated_access": {
-        "value": "unknown",
-        "note": "Terms not checked"
+        "value": "conditional",
+        "note": "Website Terms of Use read 2026-11-30: no clause on robots or automated access; private, personal use allowed; no commercial use, no database of downloaded material, no framing or deep-linking without approval. robots.txt (User-agent *) does not disallow the news path. One user-directed page read only; never bulk fetch"
       },
       "redistribute": {
         "value": "no",

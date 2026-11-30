@@ -106,7 +106,6 @@ As of 2026-11-28.
 | src-pl-var-faqs | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-planetfootball-formations-whiteboard | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-chelsea-2004-05 | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
-| src-premier-league-counter-pressing-explained | t03-phases-of-play | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-hall-of-fame-wenger | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-history | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |
 | src-premier-league-klopp-liverpool-2019-20 | t01-the-game | Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape |

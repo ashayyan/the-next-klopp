@@ -707,11 +707,6 @@
       "note": "Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape"
     },
     {
-      "source_id": "src-premier-league-counter-pressing-explained",
-      "needed_by": ["t03-phases-of-play"],
-      "note": "Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape"
-    },
-    {
       "source_id": "src-premier-league-hall-of-fame-wenger",
       "needed_by": ["t01-the-game"],
       "note": "Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape"

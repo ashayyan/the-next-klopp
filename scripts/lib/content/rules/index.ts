@@ -28,6 +28,7 @@ import { roleCardsRules } from "./role-cards.ts";
 import { safetyRules } from "./safety.ts";
 import { shippableRules } from "./shippable.ts";
 import { structureRules } from "./structure.ts";
+import { suitableRules } from "./suitable.ts";
 import { templateRules } from "./template.ts";
 import { whatsNewRules } from "./whats-new.ts";
 import { wordsRules } from "./words.ts";
@@ -177,6 +178,7 @@ export const RULES: readonly RuleEntry[] = [
   ...shippableRules,
   ...whatsNewRules,
   ...claimsRules,
+  ...suitableRules,
   ...dataRules,
   ...numbersRules,
   ...interactionsRules,

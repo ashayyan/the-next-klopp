@@ -278,25 +278,25 @@
         {
           "id": "watch-one-team",
           "type": "choice",
-          "question": "A team has just lost the ball. Where do you look to judge how well it can stop the counter?",
+          "question": "A team counter-presses after losing the ball. Where is it open to a counter if the press is beaten?",
           "options": [
             {
               "id": "a",
-              "label": "At the player who gave the ball away"
+              "label": "Nowhere, because a press always wins the ball back"
             },
             {
               "id": "b",
-              "label": "Behind the ball, at its players still between ball and goal"
+              "label": "In the space left behind its back line"
             },
             {
               "id": "c",
-              "label": "At the ball, as the opponent breaks"
+              "label": "Only at set pieces"
             }
           ],
           "answer": "b",
-          "explanation": "Right after a turnover, the players left behind the ball show how well the team can stop the counter.",
+          "explanation": "Committing players forward leaves space behind the back line, which a beaten press exposes to counter-attacks.",
           "concept": "watch-one-phase",
-          "sources": ["src-breakingthelines-watch-space"]
+          "sources": ["src-premier-league-counter-pressing-explained"]
         },
         {
           "id": "watch-twice-second",

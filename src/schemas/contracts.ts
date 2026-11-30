@@ -90,6 +90,8 @@ export const sourceSchema = z
     notes: z.string(),
     status: z.enum(["active", "removed", "unverified"]),
     removed_reason: nonEmpty.optional(),
+    /** Why shipped content must not cite or link this source (for example gambling-promotion); see the source-suitable rule. */
+    unsuitable: kebabId.optional(),
     excerpts: z.array(excerptSchema).optional(),
   })
   .refine((s) => s.status !== "removed" || s.removed_reason !== undefined, {
