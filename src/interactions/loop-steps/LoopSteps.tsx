@@ -292,14 +292,18 @@ export default function LoopSteps({ props, onDone }: InteractionComponentProps<L
                 Next stage
                 <ChevronIcon />
               </Button>
-              <Button
-                variant="primary"
+              {/* Playback, not the screen's primary action: like the scene PlaybackBar it is an accent
+                  fill with no data-variant="primary", so the step's Continue stays the one primary. */}
+              <button
+                type="button"
+                data-fill-edge="always"
                 disabled={!playing && stage === LAST_STAGE}
                 onClick={() => dispatch({ type: playing ? "pause" : "play" })}
+                className="inline-flex min-h-11 min-w-11 cursor-pointer select-none items-center justify-center gap-2 rounded-md border-2 border-transparent bg-accent px-6 text-label font-semibold text-accent-ink outline-offset-2 transition-[opacity,transform,translate] duration-(--duration-ui) ease-(--ease-ui) hov:bg-accent-strong act:translate-y-px fv:outline-2 fv:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {playing ? <PauseIcon /> : <PlayIcon />}
                 {playing ? "Pause" : "Play"}
-              </Button>
+              </button>
               <Segmented<"0.5" | "1">
                 label="Speed"
                 options={SPEED_OPTIONS}
