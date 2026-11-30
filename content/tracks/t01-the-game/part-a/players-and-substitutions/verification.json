@@ -1,0 +1,65 @@
+{
+  "lessonId": "players-and-substitutions",
+  "lessonVersion": 1,
+  "contentSha256": "3844be750040f2cc2d4fa3f10a7aaf6ad8ce1ddbef8d364e63f63cb4b8ed3971",
+  "author": "gsd-executor/08-16",
+  "verifier": "gsd-verifier/08-21",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T16:15:20Z",
+  "claims": [
+    {
+      "claimId": "see-team-size/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T16:12:09Z",
+      "excerptSha256": "c1cf7e91632311c06f13de978e40fbcaa072c4653cea13cb74cf75d641c3e8ff",
+      "excerpt": "Law 3.1, PDF p.59: each team has at most eleven players including a goalkeeper; play cannot start or go on below seven.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-substitutes/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T16:12:09Z",
+      "excerptSha256": "2e7dab5f2a699551fcd54a40df7f315c5555de914878930d83d0e04a15b98f8a",
+      "excerpt": "Law 3.2, PDF p.59: in official competitions FIFA, the confederation or the national association sets the number of substitutes, five at most.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-ten-seconds/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T16:12:09Z",
+      "excerptSha256": "6cd79f1824bc138fcdcb1a2dee3eb71a570c7efe4a3d553c2c3dbf2542e19b8d",
+      "excerpt": "Law 3.3, PDF p.61: the replaced player has ten seconds from the board or signal to leave, except for safety, security or injury.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-ten-seconds/rule-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T16:12:09Z",
+      "excerptSha256": "852f0e93cd85ab0450f348f1609a03946eed0ab9afb01258d1a66cd76b954c03",
+      "excerpt": "Law 3.5, PDF p.62-63: after a late exit the substitute enters only at the first stoppage once a minute has passed since the restart.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-opportunities/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T16:12:09Z",
+      "excerptSha256": "357e22a3a4b197bab73c6b51cf5524126544feb1fddf638eea0f712bed80e634",
+      "excerpt": "Law 3.2 limits teams to three opportunities only for top-division first teams and senior internationals using five substitutes; half-time changes come extra.",
+      "verdict": "unsupported"
+    },
+    {
+      "claimId": "do-players-in-the-move/fact-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-30T16:12:14Z",
+      "excerptSha256": "24eaf90f05c977cf70d0ab90cdb57e211c2f443e80ac12868b8609f3cfb0f787",
+      "excerpt": "Scientific Data 6, 236 (2019) by Pappalardo and six co-authors describes event data collected and provided by Wyscout.",
+      "verdict": "supported"
+    }
+  ]
+}
