@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 14
+current_plan: 15
 status: executing
-stopped_at: Completed 08-12-PLAN.md
-last_updated: "2026-11-30T13:43:37.577Z"
+stopped_at: Completed 08-13-PLAN.md
+last_updated: "2026-11-30T13:56:31.073Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 577322b9d5ab620973a4882a43a4cfd9f9c9b336
+state_head: 1747e72236d3456ea1091c0816720ef382439b92
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 129
+  completed_plans: 130
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 14
+Current Plan: 15
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -183,6 +183,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P10 | 60min | 3 tasks | 16 files |
 | Phase 08 P11 | 40min | 3 tasks | 23 files |
 | Phase 8 P12 | 25min | 3 tasks | 6 files |
+| Phase 8 P13 | 20min | 2 tasks | 25 files |
 
 ## Accumulated Context
 
@@ -407,6 +408,7 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-11: reveal moment = pick-player at, else the first window event starting at the answer; InkTrace follows that event's line
 - [Phase 08]: 08-11: page mode shows Back to Watch Gym once every clip has an attempt; watch-gym-clip registers fallback same (panel carries its own Text version)
 - [Phase 8]: 08-12: pitch-markings and pitch-areas stay draft; pitch-markings predicts the penalty mark on the pitch, pitch-areas predicts the goal-kick area, and the Law 16 Fact sits in the reveal
+- [Phase 8]: 08-13: the intro-lesson line shows only when one-question-clips is in the build and unfinished; clip text version and text alternative list only in-window events
 
 ### Pending Todos
 
@@ -442,6 +444,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T13:43:36.175Z
-Stopped at: Completed 08-12-PLAN.md
+Last session: 2026-11-30T13:56:29.734Z
+Stopped at: Completed 08-13-PLAN.md
 Resume file: None

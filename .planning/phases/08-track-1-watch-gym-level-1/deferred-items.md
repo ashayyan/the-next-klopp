@@ -23,3 +23,9 @@
 - `SceneLegend` still does not pass `lawGlyphs` / `boardGlyphs`: pitch-explorer draws only the `dimension` size glyph, which the legend already lists. The first plan that draws `offside-line`, `arm-zone` or `start-ghost` must add the pass-through.
 - Lessons using `pitch-explorer` (08-12) must list `src-ifab-laws-2026-27` in `sources` so the readout's Rule resolves.
 - Chip placement on the penalty arc, penalty mark and goal at 375 px is left to `review:screens` and the independent reviewer.
+
+## From 08-13
+- `npm run build:vercel` fails `scripts/check-bundle.ts` with `content-leak` for the ids `pitch-areas` and `pitch-markings` in `assets/lesson-*.js` and `assets/t01-the-game-*.js`. Cause: the shipped `pitch-dimensions` lesson's "Where this leads" row names two draft lessons (08-12). Not touched by 08-13; the owner of the lesson content (08-12 follow-up or the ship gate) must drop or gate those references before the Vercel build.
+- The intro-lesson line on `/watch-gym` is walked only as "follows the build" until `one-question-clips` ships (08-20); add shown and hidden-once-finished walker cases then.
+- When 08-15 adds draft missions to the fixtures build, update `ORDER` in `tests/walker/watch-gym-list.spec.ts` and the three `wg-*` profiles.
+- Resolved: the 08-06 and 08-08 `SceneEventList` window notes (commit `76ff209`).
