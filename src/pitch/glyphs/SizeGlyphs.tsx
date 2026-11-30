@@ -10,12 +10,17 @@
 // The two zones share the zone colour (one meaning: where the corner may sit) and differ by their
 // edge dash, their chip and their own legend entry, never by colour alone (ADR 0021).
 //
-// Only --label-bg, --highlight, --ink and --pitch-line are used here. The handle uses the highlight
+//   dimension      a measurement (ADR 0023): a 1 px --ink-muted line with 6 px end ticks and a chip that holds
+//                  the value. The value is passed in as text and never computed here.
+//
+// Only --label-bg, --highlight, --ink, --ink-muted and --pitch-line are used here. The handle uses the highlight
 // colour as its edge only: a `pitch-size` screen draws no highlight ring and no answer-yours ring.
 // Every pixel size lives in this file and goes through `unitsPerPx`, never in a class name.
 import { usePitch } from "../Pitch.tsx";
+import { canonicalToScreen, type Orientation, screenToCanonical } from "../view.ts";
 import { unitsPerPx } from "./glyphSize.ts";
-import { ZoneShape } from "./MarkGlyphs.tsx";
+import { Chip, ZoneShape } from "./MarkGlyphs.tsx";
+import { chipSizePx, placeChip } from "./placement.ts";
 import { SwatchFrame } from "./Swatch.tsx";
 
 /** The handle square in screen pixels (07-UI-SPEC: "22 px square"). */
@@ -98,6 +103,92 @@ export function SizeBoundShape({ length, width }: { length: number; width: numbe
   );
 }
 
+/** The end ticks of a dimension line, in screen pixels (08-UI-SPEC: "6 px end ticks"). */
+export const DIMENSION_TICK_PX = 6;
+
+/**
+ * The drawing of a dimension in user units: a 1 px --ink-muted line from `from` to `to`, a tick of
+ * 6 screen pixels across each end (perpendicular to the line), and the value chip centred on
+ * (`chip.x`, `chip.y`). `u` is user units per screen pixel.
+ */
+export function DimensionShape({
+  from,
+  to,
+  value,
+  chip,
+  u,
+  orientation,
+}: {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  value: string;
+  chip: { x: number; y: number };
+  u: number;
+  orientation: Orientation;
+}) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy);
+  // A zero-length measurement still draws its ticks, across the x axis.
+  const nx = len === 0 ? 0 : -dy / len;
+  const ny = len === 0 ? 1 : dx / len;
+  const half = (DIMENSION_TICK_PX / 2) * u;
+  const stroke = {
+    stroke: "var(--ink-muted)",
+    strokeWidth: 1,
+    vectorEffect: "non-scaling-stroke",
+  } as const;
+  return (
+    <g data-glyph="dimension">
+      <line data-part="dimension-line" x1={from.x} y1={from.y} x2={to.x} y2={to.y} {...stroke} />
+      {[from, to].map((end, i) => (
+        <line
+          key={i === 0 ? "from" : "to"}
+          data-part="dimension-tick"
+          x1={end.x - nx * half}
+          y1={end.y - ny * half}
+          x2={end.x + nx * half}
+          y2={end.y + ny * half}
+          {...stroke}
+        />
+      ))}
+      <Chip
+        x={chip.x}
+        y={chip.y}
+        text={value}
+        u={u}
+        orientation={orientation}
+        anchor="centre"
+        part="dimension-value"
+      />
+    </g>
+  );
+}
+
+/**
+ * A measurement between two canonical points with its value in a chip at the middle of the line
+ * (kept inside the pitch by the chip placement rule). `value` is text: the Law's own figure,
+ * for example "9.15 m"; this glyph never computes or rounds it.
+ */
+export function DimensionGlyph({
+  from,
+  to,
+  value,
+}: {
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  value: string;
+}) {
+  const { view, orientation } = usePitch();
+  const u = unitsPerPx(view.pxPerMetre);
+  const mid = canonicalToScreen(view, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
+  const centre = placeChip({ anchor: mid, ...chipSizePx(value), view });
+  const chip = screenToCanonical(view, centre.x, centre.y);
+  return (
+    <DimensionShape from={from} to={to} value={value} chip={chip} u={u} orientation={orientation} />
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Legend swatches, 32 x 20 px, one unit per pixel.
 
@@ -147,6 +238,21 @@ export function ZoneInternationalSwatch() {
   return (
     <SwatchFrame>
       <ZoneShape points={SWATCH_ZONE} dash={ZONE_DASH.international} kind="international" />
+    </SwatchFrame>
+  );
+}
+
+export function DimensionSwatch() {
+  return (
+    <SwatchFrame>
+      <DimensionShape
+        from={{ x: 3, y: 10 }}
+        to={{ x: 29, y: 10 }}
+        value="m"
+        chip={{ x: 16, y: 10 }}
+        u={1}
+        orientation="horizontal"
+      />
     </SwatchFrame>
   );
 }

@@ -2,7 +2,19 @@
 // can call them. The legend and the accessible description are derived from scene data, never
 // authored by hand, so what the legend lists is what the pitch draws.
 import type { Scene } from "../../scene/schema.ts";
+import type { AnswerGlyphId } from "../glyphs/answerRegistry.ts";
 import { GLYPH_IDS, type GlyphId } from "../glyphs/registry.ts";
+import type { SizeGlyphId } from "../glyphs/sizeRegistry.ts";
+
+/**
+ * Every id the legend can list that does not come from scene data: the answer notation (ADR 0014),
+ * the size and measure notation (ADR 0016, ADR 0023). Each has its own registry and its own legend
+ * word; a word is never shared between two ids.
+ */
+export type NotationGlyphId = AnswerGlyphId | SizeGlyphId;
+
+/** The measure glyph ADR 0023 adds to the size registry, listed here so the legend id set names it. */
+export const MEASURE_GLYPH_ID = "dimension" as const satisfies NotationGlyphId;
 
 /**
  * Glyph ids a scene can draw over its whole duration (all entities, events and annotations, not one
