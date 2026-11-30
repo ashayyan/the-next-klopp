@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 9
+current_plan: 10
 status: executing
-stopped_at: Completed 08-08-PLAN.md
-last_updated: "2026-11-30T12:14:31.751Z"
+stopped_at: Completed 08-09-PLAN.md
+last_updated: "2026-11-30T12:38:10.143Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: e7c3b8ff691e00d0ab38ed2b5ee363eec18f0442
+state_head: 605bfab550d047d0ea8fcfe9b7851e3c819063c8
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 124
+  completed_plans: 125
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 9
+Current Plan: 10
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -178,6 +178,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P06 | 10min | 2 tasks | 7 files |
 | Phase 08 P07 | 25min | 3 tasks | 19 files |
 | Phase 8 P08 | 20 min | 3 tasks | 21 files |
+| Phase 08 P09 | 40min | 3 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -394,6 +395,7 @@ Recent decisions affecting current work:
 - [Phase 8]: Watch Gym match facts (scoreline, date, season) are parsed at build time from the catalog scene label
 - [Phase 8]: Clip files are fetched as bytes and checked against the catalog sha256 before parsing
 - [Phase 8]: Unknown mission id redirects to /watch-gym?missing=1; 08-13 shows the status line
+- [Phase 08]: 08-09: pitch-explorer reads LAW1 only (goalHeight 2.44 added from law1-goal-size); taps hit-tested in the pure model; Text version is a separate radio-list fallback
 
 ### Pending Todos
 
@@ -429,6 +431,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T12:14:30.436Z
-Stopped at: Completed 08-08-PLAN.md
+Last session: 2026-11-30T12:38:08.833Z
+Stopped at: Completed 08-09-PLAN.md
 Resume file: None

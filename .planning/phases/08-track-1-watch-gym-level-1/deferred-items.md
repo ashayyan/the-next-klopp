@@ -18,3 +18,8 @@
 - The Watch Gym player has no Text version yet (08-11). When it adds one, the text alternative must list only events inside the mission window (08-06 note on `SceneEventList`).
 - Reveal item 6 "the `InkTrace` on the key event's glyph at the question moment, and the clock moves to that moment" and item 7 (Watch it again, Next clip, That's enough) are not in 08-08; later player plans own them.
 - `/watch-gym` (the list, 08-13) does not exist yet: the breadcrumb link and the unknown-id redirect (`/watch-gym?missing=1`) land on not-found until it ships; 08-13 reads `missing=1` and shows `UNKNOWN_MISSION_LINE` from `src/watch-gym/missions.ts`.
+
+## From 08-09
+- `SceneLegend` still does not pass `lawGlyphs` / `boardGlyphs`: pitch-explorer draws only the `dimension` size glyph, which the legend already lists. The first plan that draws `offside-line`, `arm-zone` or `start-ghost` must add the pass-through.
+- Lessons using `pitch-explorer` (08-12) must list `src-ifab-laws-2026-27` in `sources` so the readout's Rule resolves.
+- Chip placement on the penalty arc, penalty mark and goal at 375 px is left to `review:screens` and the independent reviewer.
