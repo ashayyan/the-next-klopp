@@ -145,10 +145,12 @@ function nearCorner(points: readonly Pt[]): Pt {
  */
 function CornerHandle({
   size,
+  snap,
   onMove,
   onEnd,
 }: {
   size: Size;
+  snap: number;
   onMove: (p: Pt) => void;
   onEnd: (p: Pt) => void;
 }) {
@@ -160,7 +162,7 @@ function CornerHandle({
     // The handle can travel anywhere in the frame; `constrain` narrows that to the Law 1 polygon.
     pitch: { length: FRAME.length, width: FRAME.width },
     runoff: 0,
-    constrain: (p) => constrainCorner(p),
+    constrain: (p) => constrainCorner(p, snap),
     onMove,
     onEnd,
   });
@@ -232,7 +234,7 @@ export interface PitchSizeBoardProps {
   /** The ADR 0014 answer-key diamond at the corner of the Premier League size. */
   answer?: boolean;
   /** The draggable corner; omitted in display mode. */
-  handle?: { onMove: (p: Pt) => void; onEnd: (p: Pt) => void };
+  handle?: { snap: number; onMove: (p: Pt) => void; onEnd: (p: Pt) => void };
   /** The accessible name of the board. */
   title: string;
   /** The orientation the board is drawn in; measured from its own width when omitted. */
@@ -313,7 +315,14 @@ export function PitchSizeBoard({
               <AnswerKeyGlyph at={{ x: PREMIER_LEAGUE.length, y: PREMIER_LEAGUE.width }} />
             </g>
           ) : null}
-          {handle ? <CornerHandle size={size} onMove={handle.onMove} onEnd={handle.onEnd} /> : null}
+          {handle ? (
+            <CornerHandle
+              size={size}
+              snap={handle.snap}
+              onMove={handle.onMove}
+              onEnd={handle.onEnd}
+            />
+          ) : null}
         </Pitch>
       </div>
       <SceneLegend
@@ -417,7 +426,7 @@ export default function PitchSize({ props, onDone }: InteractionComponentProps<P
       <PitchSizeBoard
         size={size}
         zones
-        handle={{ onMove: moveCorner, onEnd: releaseCorner }}
+        handle={{ snap, onMove: moveCorner, onEnd: releaseCorner }}
         title="Drag the corner to change the size"
         orientation={orientation}
       />
