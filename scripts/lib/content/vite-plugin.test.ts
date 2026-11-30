@@ -30,6 +30,7 @@ import {
   matchFacts,
   missionClip,
   orderMissions,
+  otherTrackActivities,
   readChaptersFile,
   readDataFiles,
   readLessonClaims,
@@ -153,7 +154,7 @@ const data: ModuleData = {
   order: [],
   whatsNew: { schemaVersion: 1, entries: [] },
   buildDate: "2026-11-28",
-  activities: { entries: [], conceptOrder: [] },
+  activities: { entries: [], conceptOrder: [], byTrack: {} },
   appTour: null,
   missionIds: [],
   chapterTracks: [],
@@ -182,7 +183,7 @@ describe("renderModule", () => {
         "export const order = [];",
         'export const whatsNew = {"schemaVersion":1,"entries":[]};',
         'export const buildDate = "2026-11-28";',
-        'export const activities = {"entries":[],"conceptOrder":[]};',
+        'export const activities = {"entries":[],"conceptOrder":[],"byTrack":{}};',
         "export const appTour = null;",
         "export const missionIds = [];",
         "export const chapterModules = {\n\n};",
@@ -499,6 +500,25 @@ describe("activities slice (07-16)", () => {
     ]);
   });
 
+  it("carries the Track 4 Watch Gym activity by track, without its concept", () => {
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
+    expect(out.activities.byTrack).toEqual({
+      "t04-watch-gym": [{ id: "watch-gym", title: "Watch Gym", route: "/watch-gym" }],
+    });
+    // A concept may share a lesson id (the content-leak gate), so none reaches the shell.
+    expect(JSON.stringify(out.activities.byTrack)).not.toContain("one-question-clips");
+    expect(out.activities.entries.map((a) => a.id)).not.toContain("watch-gym");
+  });
+
+  it("leaves a track with an empty activities list out of byTrack", () => {
+    expect(
+      otherTrackActivities({
+        "t00-start-here": { schemaVersion: 1, activities: [] },
+        "t02-x": { schemaVersion: 1, activities: [] },
+      }),
+    ).toEqual({});
+  });
+
   it("adds the concepts of an included Track 0 lesson, and never the id of one left out", () => {
     const files = readDataFiles(repo);
     const tour = {
@@ -538,6 +558,29 @@ describe("activities slice (07-16)", () => {
   it("is small: the slice stays under 1 KB of JSON", () => {
     const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
     expect(JSON.stringify(out.activities).length).toBeLessThan(1024);
+  });
+
+  it("stops on a Track 4 activities file that breaks its schema, naming the file", () => {
+    const base = root();
+    for (const rel of DATA_FILES) mkdirSync(join(base, rel, ".."), { recursive: true });
+    writeFileSync(join(base, "research", "concept-map.json"), '{"concepts":[]}');
+    writeFileSync(join(base, "research", "SOURCE_REGISTRY.json"), "[]");
+    writeFileSync(join(base, "research", "SOURCE_ALIASES.json"), '{"aliases":{}}');
+    writeFileSync(
+      join(base, "content", "whats-new.json"),
+      JSON.stringify({ schemaVersion: 1, entries: [] }),
+    );
+    mkdirSync(join(base, "content", "tracks", "t04-watch-gym"), { recursive: true });
+    writeFileSync(
+      join(base, "content", "tracks", "t04-watch-gym", "activities.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        activities: [{ id: "x", title: "X", route: "/board", concept: "y" }],
+      }),
+    );
+    expect(() => readDataFiles(base)).toThrow(
+      /^\/content\/tracks\/t04-watch-gym\/activities\.json: /,
+    );
   });
 
   it("stops on an activities file that breaks its schema, naming the file", () => {
@@ -994,5 +1037,14 @@ describe("Track chapters (08-10, D-02, ADR 0022)", () => {
     expect(at("content/tracks/t01-the-game/chapters.json")).toBe(true);
     expect(at("content/tracks/t01-the-game/part-a/x/lesson.json")).toBe(false);
     expect(at("content/tracks/t01-the-game/activities.json")).toBe(false);
+  });
+
+  it("knows an activities file of any track as a data file, and none deeper in a track", () => {
+    const repo = join(import.meta.dirname, "..", "..", "..");
+    const at = (rel: string) => isDataFile(repo, join(repo, ...rel.split("/")));
+    expect(at("content/tracks/t00-start-here/activities.json")).toBe(true);
+    expect(at("content/tracks/t04-watch-gym/activities.json")).toBe(true);
+    expect(at("content/tracks/t04-watch-gym/part-a/activities.json")).toBe(false);
+    expect(at("content/tracks/t04-watch-gym/chapters.json")).toBe(false);
   });
 });

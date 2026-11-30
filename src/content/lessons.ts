@@ -25,6 +25,7 @@ import {
   specs as moduleSpecs,
   whatsNew as moduleWhatsNew,
   type SourceSummary,
+  type TrackActivity,
   type WhatsNew,
 } from "virtual:tnk-lessons";
 import { headingIn, lessonMetaNow, loadedConceptSummaries } from "./lessonMeta.ts";
@@ -41,6 +42,7 @@ export type {
   LessonStepSpec,
   LessonSummary,
   SourceSummary,
+  TrackActivity,
   WhatsNew,
 };
 
@@ -56,7 +58,7 @@ export const conceptSummaries: Readonly<Record<string, string>> = loadedConceptS
 export const order: readonly string[] = moduleOrder;
 export const whatsNew: WhatsNew = moduleWhatsNew;
 export const buildDate: string = moduleBuildDate;
-/** The Track 0 activities and the concept-map order of that track's concepts (07-16). */
+/** The Track 0 activities and the concept-map order of that track's concepts (07-16), and the activities of other tracks (08-14). */
 export const activities: ActivitiesSlice = moduleActivities;
 /** The app tour lesson when this build includes it, else `null` (the shell footer link, D-14). */
 export const appTour: { id: string; title: string } | null = moduleAppTour;

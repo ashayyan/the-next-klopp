@@ -32,6 +32,7 @@ declare module "virtual:tnk-lessons" {
   export type ActivityEntry = import("./schemas/activities.ts").Activity;
   /** The Track 0 activities and that track's concept ids in concept-map order. */
   export type ActivitiesSlice = import("../scripts/lib/content/vite-plugin.ts").ActivitiesSlice;
+  export type TrackActivity = import("../scripts/lib/content/vite-plugin.ts").TrackActivity;
 
   /** A lesson this build includes, in full. `dir` is root-relative with forward slashes. */
   export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };

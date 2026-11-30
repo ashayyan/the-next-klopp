@@ -191,7 +191,7 @@ describe("renderModule with curriculum data", () => {
       order: [],
       whatsNew: { schemaVersion: 1, entries: [] },
       buildDate: "2026-11-28",
-      activities: { entries: [], conceptOrder: [] },
+      activities: { entries: [], conceptOrder: [], byTrack: {} },
       appTour: null,
       missionIds: [],
       chapterTracks: [],

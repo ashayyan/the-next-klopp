@@ -12,7 +12,11 @@ const state = vi.hoisted(() => ({
   curriculum: { tracks: [] as unknown[] },
   whatsNew: { schemaVersion: 1, entries: [] as unknown[] },
   buildDate: "2026-11-28",
-  activities: { entries: [] as unknown[], conceptOrder: [] as string[] },
+  activities: {
+    entries: [] as unknown[],
+    conceptOrder: [] as string[],
+    byTrack: {} as Record<string, unknown[]>,
+  },
   chapters: null as unknown,
 }));
 
@@ -124,6 +128,7 @@ beforeEach(() => {
       "role-map",
       "the-lesson-loop",
     ],
+    byTrack: {},
   };
 });
 
@@ -380,8 +385,59 @@ describe("Track 0 page (07-16, D-36)", () => {
   });
 
   it("lists the lessons alone when the build has no activities", () => {
-    state.activities = { entries: [], conceptOrder: [] };
+    state.activities = { entries: [], conceptOrder: [], byTrack: {} };
     expect(hrefs(at())).toEqual(["/learn/the-lesson-loop", "/learn/how-the-app-works"]);
+  });
+});
+
+describe("Track 4 page activities (08-14, D-34)", () => {
+  const at = () => render("/tracks/t04-watch-gym");
+  const hrefs = (html: string) =>
+    [...html.matchAll(/data-list-row="link"[^>]*><a href="([^"]+)"/g)].map((m) => m[1]);
+  const watchGym = { id: "watch-gym", title: "Watch Gym", route: "/watch-gym" };
+  const intro = lesson("one-question-clips", "t04-watch-gym", "part-a", {
+    title: "One question per clip",
+  });
+
+  beforeEach(() => {
+    state.curriculum = {
+      tracks: [
+        { id: "t00-start-here", number: 0, title: "Start here", parts: [part("A", 3)] },
+        { id: "t04-watch-gym", number: 4, title: "Watch Gym", parts: [part("A", 3)] },
+      ],
+    };
+    state.activities = { ...state.activities, byTrack: { "t04-watch-gym": [watchGym] } };
+  });
+
+  it("lists the Watch Gym row under the intro lesson's part row, to /watch-gym", () => {
+    state.lessons = [intro];
+    const html = at();
+    expect(hrefs(html)).toEqual(["/tracks/t04-watch-gym/part-a", "/watch-gym"]);
+    expect(html).toContain(">Watch Gym<");
+    expect(html).toContain("Activity, one clip at a time.");
+    expect(count(html, "data-row-list")).toBe(1);
+  });
+
+  it("lists the row under the coming-next panel while the track has no lesson", () => {
+    state.lessons = [];
+    const html = at();
+    expect(html).toContain("This track is coming next");
+    expect(hrefs(html)).toEqual(["/watch-gym"]);
+    expect(html).toContain("Activity, one clip at a time.");
+  });
+
+  it("shows no activity row on a track without a file, and none on the Track 0 page", () => {
+    state.lessons = [intro, lesson("the-lesson-loop", "t00-start-here", "part-a")];
+    state.activities = { ...state.activities, byTrack: {} };
+    // The app bar's own Watch Gym link is not a list row.
+    expect(hrefs(at())).toEqual(["/tracks/t04-watch-gym/part-a"]);
+    state.activities = { ...state.activities, byTrack: { "t04-watch-gym": [watchGym] } };
+    expect(hrefs(render("/tracks/t00-start-here"))).not.toContain("/watch-gym");
+  });
+
+  it("leaves the Track 0 rows and the track count as they were", () => {
+    state.lessons = [intro, lesson("the-lesson-loop", "t00-start-here", "part-a")];
+    expect(at()).toContain("Track 4. 3 concepts in 1 part.");
   });
 });
 

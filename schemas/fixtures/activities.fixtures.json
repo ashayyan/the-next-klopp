@@ -25,12 +25,26 @@
           { "id": "role-map", "title": "Role Map", "route": "/roles", "concept": "role-map" }
         ]
       }
+    },
+    {
+      "name": "the-track-4-watch-gym-activity",
+      "doc": {
+        "schemaVersion": 1,
+        "activities": [
+          {
+            "id": "watch-gym",
+            "title": "Watch Gym",
+            "route": "/watch-gym",
+            "concept": "one-question-clips"
+          }
+        ]
+      }
     }
   ],
   "invalid": [
     {
-      "name": "route-not-one-of-three",
-      "reason": "route is one of /start/placement, /goals, /roles",
+      "name": "route-not-one-of-four",
+      "reason": "route is one of /start/placement, /goals, /roles, /watch-gym",
       "expect_path": "/activities/0/route",
       "doc": {
         "schemaVersion": 1,

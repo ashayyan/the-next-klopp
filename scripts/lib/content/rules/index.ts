@@ -122,7 +122,7 @@ export interface RoleCardsInput {
   verification: PlacementVerificationFile | null;
 }
 
-/** content/tracks/t00-start-here/activities.json (T0-01, D-36): `data` is `null` when the file is not valid JSON or breaks the schema. */
+/** One content/tracks/<track>/activities.json (T0-01, D-36; any track since 08-14): `data` is `null` when the file is not valid JSON or breaks the schema. */
 export interface ActivitiesInput {
   file: string;
   text: string;
@@ -190,8 +190,8 @@ export interface RuleContext {
   pfsa: PfsaInput | null;
   /** content/roles/role-cards.json, or `null` when absent. */
   roleCards: RoleCardsInput | null;
-  /** content/tracks/t00-start-here/activities.json, or `null` when absent. */
-  activities: ActivitiesInput | null;
+  /** Every content/tracks/<track>/activities.json of the tree (empty when there is none). */
+  activities: ActivitiesInput[];
   /** Every Watch Gym mission file of the tree (empty when there are none). */
   missions: MissionInput[];
   /**

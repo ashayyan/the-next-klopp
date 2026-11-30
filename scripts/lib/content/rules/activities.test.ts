@@ -20,7 +20,7 @@ type Doc = Record<string, any>;
 function lines(doc: unknown): string[] {
   const text = typeof doc === "string" ? doc : JSON.stringify(doc, null, 2);
   const activities = parseActivities(ACTIVITIES_PATH, text);
-  return runRules({ ...shared, lessons: [], activities }, RULE).map(formatIssue);
+  return runRules({ ...shared, lessons: [], activities: [activities] }, RULE).map(formatIssue);
 }
 
 /** The base file with its first activity changed. */
@@ -36,7 +36,7 @@ describe("activities rule", () => {
   });
 
   it("prints nothing when the build has no activities file", () => {
-    expect(runRules({ ...shared, lessons: [], activities: null }, RULE)).toEqual([]);
+    expect(runRules({ ...shared, lessons: [], activities: [] }, RULE)).toEqual([]);
   });
 
   it("names a concept that is not in the concept map", () => {
@@ -47,7 +47,7 @@ describe("activities rule", () => {
     ]);
   });
 
-  it("names a route outside the three", () => {
+  it("names a route outside the closed list", () => {
     const text = JSON.stringify(withFirst({ route: "/tracks" }), null, 2);
     const at = text.split("\n").findIndex((l) => l.includes('"id": "placement"')) + 1;
     expect(lines(text)).toEqual([
@@ -77,6 +77,29 @@ describe("activities rule", () => {
     const out = lines(doc);
     expect(out).toHaveLength(1);
     expect(out[0]).toContain("activity ids must be unique");
+  });
+
+  it("checks the Track 4 file too, and calls it Track 4", () => {
+    const path = "content/tracks/t04-watch-gym/activities.json";
+    const text = readFileSync(join(ROOT, ...path.split("/")), "utf8");
+    const real = parseActivities(path, text);
+    expect(runRules({ ...shared, lessons: [], activities: [real] }, RULE)).toEqual([]);
+    const bad = JSON.parse(text);
+    bad.activities[0].route = "/watch-gym/own-clip";
+    const out = runRules(
+      { ...shared, lessons: [], activities: [parseActivities(path, JSON.stringify(bad, null, 2))] },
+      RULE,
+    ).map(formatIssue);
+    expect(out).toEqual([
+      `${path}:5 activities: Track 4 activity “watch-gym” points at /watch-gym/own-clip, which is not a route. Fix the route in activities.json.`,
+    ]);
+  });
+
+  it("finds every track's file in the tree: Track 0 and Track 4", () => {
+    expect(shared.activities.map((a) => a.file)).toEqual([
+      "content/tracks/t00-start-here/activities.json",
+      "content/tracks/t04-watch-gym/activities.json",
+    ]);
   });
 
   it("reports text that is not JSON", () => {

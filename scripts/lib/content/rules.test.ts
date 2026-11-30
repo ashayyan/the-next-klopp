@@ -89,7 +89,7 @@ describe("invalid fixtures", () => {
         placement,
         pfsa,
         roleCards,
-        activities,
+        activities: activities === null ? [] : [activities],
         missions: mission === null ? [] : [mission],
       }).map(formatIssue);
       const expected = readFileSync(join(INVALID, folder, "expected.txt"), "utf8")

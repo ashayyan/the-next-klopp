@@ -77,6 +77,32 @@ test.describe("chapters: the Track 1 part page", () => {
     expect(overflow, "no horizontal scroll at 320").toBeLessThanOrEqual(0);
   });
 
+  test("chapters: the Track 4 page shows one Watch Gym row that opens /watch-gym", async ({
+    page,
+  }) => {
+    await page.goto("/tracks/t04-watch-gym");
+    await expect(page.locator("h1")).toHaveCount(1);
+    const row = page.locator('main [data-list-row="link"] a[href="/watch-gym"]');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Watch Gym");
+    await expect(row).toContainText("Activity, one clip at a time.");
+    await row.click();
+    await expect(page).toHaveURL(/\/watch-gym$/);
+    await expect(page.locator("h1")).toHaveText("Watch Gym");
+  });
+
+  test("chapters: axe on the Track 4 page at 375 px", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/tracks/t04-watch-gym");
+    await expect(page.locator('main a[href="/watch-gym"]')).toBeVisible();
+    await expectNoAxeViolations(page, "Track 4 page at 375");
+  });
+
+  test("chapters: Track 0 lists no Watch Gym row", async ({ page }) => {
+    await page.goto("/tracks/t00-start-here");
+    await expect(page.locator('main a[href="/watch-gym"]')).toHaveCount(0);
+  });
+
   for (const theme of THEMES) {
     test.describe(theme, () => {
       test.use({ colorScheme: theme });

@@ -1,6 +1,7 @@
-// Activities rule (T0-01, D-36). The Track 0 activities are content, not code: the file
-// content/tracks/t00-start-here/activities.json is checked once per validation (`runOnce`),
-// whatever the lessons. Each activity opens one of three routes and belongs to one concept of
+// Activities rule (T0-01, D-36; any track since 08-14, D-34). The activities of a track are content,
+// not code: each file content/tracks/<track>/activities.json (Track 0 Start here, Track 4 Watch Gym)
+// is checked once per validation (`runOnce`), whatever the lessons. Each activity opens one of the
+// routes of the closed enum and belongs to one concept of
 // research/concept-map.json; messages are the 07-UI-SPEC terminal copy. The entries are read from
 // the raw JSON, not from the parsed data, so a route outside the closed enum is reported by name
 // ("points at /x, which is not a route") instead of as a schema failure. A file that breaks its
@@ -9,7 +10,11 @@ import { ACTIVITY_ROUTES, activitiesSchema } from "../../../../src/schemas/activ
 import { lineIn } from "./ids.ts";
 import type { Issue, RuleContext, RuleEntry } from "./index.ts";
 
-const FILE = "content/tracks/t00-start-here/activities.json";
+/** "Track 4" for content/tracks/t04-watch-gym/activities.json; a file outside a track folder reads as Track 0. */
+export function trackLabel(file: string): string {
+  const m = /\/tracks\/t(\d+)-/.exec(`/${file}`);
+  return `Track ${m === null ? 0 : Number(m[1])}`;
+}
 
 /** The first problem of a file that does not parse as an activities file, in plain words. */
 export function schemaProblem(text: string): string {
@@ -54,36 +59,37 @@ function rawEntries(text: string): { id: string; route?: string; concept?: strin
 }
 
 function activities(ctx: RuleContext): Issue[] {
-  const input = ctx.activities;
-  if (input === null) return [];
   const issues: Issue[] = [];
-  const add = (line: number, message: string) =>
-    issues.push({ file: input.file, line, ruleId: "activities", message });
-
   const concepts = new Set(ctx.conceptMap.concepts.map((c) => c.id));
-  for (const entry of rawEntries(input.text)) {
-    const line = lineIn(input.text, entry.id);
-    if (
-      entry.route !== undefined &&
-      !(ACTIVITY_ROUTES as readonly string[]).includes(entry.route)
-    ) {
+  for (const input of ctx.activities) {
+    const label = trackLabel(input.file);
+    const add = (line: number, message: string) =>
+      issues.push({ file: input.file, line, ruleId: "activities", message });
+    const before = issues.length;
+    for (const entry of rawEntries(input.text)) {
+      const line = lineIn(input.text, entry.id);
+      if (
+        entry.route !== undefined &&
+        !(ACTIVITY_ROUTES as readonly string[]).includes(entry.route)
+      ) {
+        add(
+          line,
+          `${label} activity “${entry.id}” points at ${entry.route}, which is not a route. Fix the route in activities.json.`,
+        );
+      }
+      if (entry.concept !== undefined && !concepts.has(entry.concept)) {
+        add(
+          line,
+          `${label} activity “${entry.id}” tags “${entry.concept}”, which is not in research/concept-map.json. Fix the id.`,
+        );
+      }
+    }
+    if (issues.length === before && input.data === null) {
       add(
-        line,
-        `Track 0 activity “${entry.id}” points at ${entry.route}, which is not a route. Fix the route in activities.json.`,
+        1,
+        `${input.file} does not match schemas/activities.schema.json: ${schemaProblem(input.text)}. Fix the file, then validate again.`,
       );
     }
-    if (entry.concept !== undefined && !concepts.has(entry.concept)) {
-      add(
-        line,
-        `Track 0 activity “${entry.id}” tags “${entry.concept}”, which is not in research/concept-map.json. Fix the id.`,
-      );
-    }
-  }
-  if (issues.length === 0 && input.data === null) {
-    add(
-      1,
-      `${FILE} does not match schemas/activities.schema.json: ${schemaProblem(input.text)}. Fix the file, then validate again.`,
-    );
   }
   return issues;
 }

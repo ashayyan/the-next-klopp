@@ -302,7 +302,7 @@ export function loadPfsa(root: string, rel: string = PFSA_PATH): PfsaInput | nul
   return parsePfsa(rel, text, recordText === null ? null : { file: recordFile, text: recordText });
 }
 
-/** The Track 0 activities (T0-01, D-36). */
+/** The Track 0 activities (T0-01, D-36); other tracks keep theirs at content/tracks/<track>/activities.json (08-14, D-34). */
 export const ACTIVITIES_PATH = "content/tracks/t00-start-here/activities.json";
 
 /** An activities input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
@@ -317,13 +317,23 @@ export function parseActivities(file: string, text: string): ActivitiesInput {
   return { file, text, data };
 }
 
-/** The Track 0 activities (default content/tracks/t00-start-here/activities.json), or `null` when absent. */
+/** One activities file (default content/tracks/t00-start-here/activities.json), or `null` when absent. */
 export function loadActivities(
   root: string,
   rel: string = ACTIVITIES_PATH,
 ): ActivitiesInput | null {
   const text = readText(root, rel);
   return text === null ? null : parseActivities(rel, text);
+}
+
+/** Every track's activities file under content/tracks/<track>/activities.json, in track-folder order; none when there is no file. */
+export function discoverActivities(root: string): ActivitiesInput[] {
+  const found: ActivitiesInput[] = [];
+  for (const track of subdirs(abs(root, "content/tracks"))) {
+    const input = loadActivities(root, `content/tracks/${track}/activities.json`);
+    if (input !== null) found.push(input);
+  }
+  return found;
 }
 
 /** The Watch Gym missions (WG-04, D-24): one folder per mission, one level folder per level. */
@@ -460,7 +470,7 @@ export function loadSharedInputs(root: string): RuleContext {
     placement: loadPlacement(root),
     pfsa: loadPfsa(root),
     roleCards: loadRoleCards(root),
-    activities: loadActivities(root),
+    activities: discoverActivities(root),
     missions: loadMissions(root),
     catalogScenes: readCatalogScenes(root, catalog),
   };

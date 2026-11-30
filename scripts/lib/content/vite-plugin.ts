@@ -99,9 +99,13 @@ export const ROLE_CARDS_FILE = "content/roles/role-cards.json";
 export const ROLES_FILE = "research/roles.json";
 /** The PFSA course list (D-26), its own unit with its own status since ADR 0020; also behind {@link START_VIRTUAL_ID}. */
 export const PFSA_FILE = "content/pfsa/pfsa.json";
-/** The Track 0 activities (07-16): a few lines, listed on the Track 0 page; part of `virtual:tnk-lessons`. */
-export const ACTIVITIES_FILE = "content/tracks/t00-start-here/activities.json";
-/** The track whose page lists the activities. */
+/**
+ * The activities of each track (07-16, 08-14): a few lines in content/tracks/<track>/activities.json,
+ * listed on that track's page; part of `virtual:tnk-lessons`. Track 0 lists them with its lessons in
+ * curriculum order; any other track lists them as rows under its parts.
+ */
+export const ACTIVITIES_FILE_RE = /^content\/tracks\/([^/]+)\/activities\.json$/;
+/** The track whose activities sit among its lessons in concept-map order (Start here). */
 export const ACTIVITIES_TRACK = "t00-start-here";
 /**
  * The app tour lesson the shell footer links to (07-16, D-14). Its id lives here, at build time, and
@@ -229,10 +233,17 @@ export interface LessonMeta {
   linkedHeadings: Record<string, Record<string, string>>;
 }
 
-/** The Track 0 activity entries with the concept ids of the track in concept-map order. */
+/** What a non-Track-0 track page needs of an activity: no concept, so no lesson id reaches the shell. */
+export type TrackActivity = Omit<Activity, "concept">;
+
+/**
+ * The Track 0 activity entries with the concept ids of the track in concept-map order, and the
+ * activities of every other track by track id (08-14; a track without a file has no key).
+ */
 export interface ActivitiesSlice {
   entries: Activity[];
   conceptOrder: string[];
+  byTrack: Record<string, TrackActivity[]>;
 }
 
 /** What a glossary card needs: the term, its definition, its registry ids and its visual. */
@@ -315,7 +326,22 @@ export interface DataFiles {
   whatsNew: WhatsNew;
   catalog: CatalogLike;
   glossary: Glossary;
-  activities: Activities;
+  /** Each track's activities file, keyed by track id (the folder name); a track without one has no key. */
+  activities: Record<string, Activities>;
+}
+
+/** The folders of content/tracks/ that have an activities.json, as repo-relative paths keyed by track id. */
+export function activityFiles(root: string): Record<string, string> {
+  const base = join(root, "content", "tracks");
+  if (!existsSync(base)) return {};
+  const out: Record<string, string> = {};
+  for (const d of readdirSync(base, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const rel = `content/tracks/${d.name}/activities.json`;
+    if (existsSync(join(root, ...rel.split("/")))) out[d.name] = rel;
+  }
+  return out;
 }
 
 function readJsonFile(root: string, rel: string): unknown {
@@ -342,15 +368,15 @@ export function readDataFiles(root: string): DataFiles {
     }
     glossary = parsed.data;
   }
-  // content/tracks/t00-start-here/activities.json must pass `activitiesSchema` or the build stops.
-  // A tree without it (a temporary --root) has no activities.
-  let activities: Activities = { schemaVersion: 1, activities: [] };
-  if (existsSync(join(root, ...ACTIVITIES_FILE.split("/")))) {
-    const parsed = activitiesSchema.safeParse(readJsonFile(root, ACTIVITIES_FILE));
+  // Every content/tracks/<track>/activities.json must pass `activitiesSchema` or the build stops.
+  // A tree without any (a temporary --root) has no activities.
+  const activities: Record<string, Activities> = {};
+  for (const [track, rel] of Object.entries(activityFiles(root))) {
+    const parsed = activitiesSchema.safeParse(readJsonFile(root, rel));
     if (!parsed.success) {
-      throw new Error(`/${ACTIVITIES_FILE}: ${firstIssue(parsed.error.issues)}`);
+      throw new Error(`/${rel}: ${firstIssue(parsed.error.issues)}`);
     }
-    activities = parsed.data;
+    activities[track] = parsed.data;
   }
   return {
     glossary,
@@ -527,12 +553,24 @@ export function activityConceptOrder(
   included: readonly DiscoveredLesson[],
 ): string[] {
   const used = new Set([
-    ...files.activities.activities.map((a) => a.concept),
+    ...(files.activities[ACTIVITIES_TRACK]?.activities ?? []).map((a) => a.concept),
     ...included.filter((l) => l.spec.track === ACTIVITIES_TRACK).flatMap((l) => l.spec.concepts),
   ]);
   return files.conceptMap.concepts
     .filter((c) => c.track === ACTIVITIES_TRACK && used.has(c.id))
     .map((c) => c.id);
+}
+
+/** The activities of every track but Track 0, without their concepts (a concept may share a lesson id). */
+export function otherTrackActivities(
+  all: Readonly<Record<string, Activities>>,
+): Record<string, TrackActivity[]> {
+  const out: Record<string, TrackActivity[]> = {};
+  for (const [track, file] of Object.entries(all)) {
+    if (track === ACTIVITIES_TRACK || file.activities.length === 0) continue;
+    out[track] = file.activities.map(({ concept: _concept, ...rest }) => rest);
+  }
+  return out;
 }
 
 /** The tour lesson of an included set, as the footer needs it; `null` when the build leaves it out. */
@@ -565,8 +603,9 @@ export function buildModuleData(
     missionIds: [...missionIds],
     chapterTracks: [...chapterTracks],
     activities: {
-      entries: files.activities.activities,
+      entries: files.activities[ACTIVITIES_TRACK]?.activities ?? [],
       conceptOrder: activityConceptOrder(files, included),
+      byTrack: otherTrackActivities(files.activities),
     },
   };
 }
@@ -1124,7 +1163,7 @@ export function isMissionFile(root: string, file: string): boolean {
 /** True for one of {@link DATA_FILES}. */
 export function isDataFile(root: string, file: string): boolean {
   const rel = relative(root, file).replaceAll("\\", "/");
-  return DATA_FILES.includes(rel) || rel === ACTIVITIES_FILE;
+  return DATA_FILES.includes(rel) || ACTIVITIES_FILE_RE.test(rel);
 }
 
 /** True for a file behind `virtual:tnk-start` besides the lessons: the placement questions, the PFSA list, the role cards, the role titles. */
@@ -1160,7 +1199,7 @@ export function lessonsPlugin(): Plugin {
       server.watcher.add(
         [
           ...DATA_FILES,
-          ACTIVITIES_FILE,
+          ...Object.values(activityFiles(root)),
           PLACEMENT_FILE,
           PFSA_FILE,
           ROLE_CARDS_FILE,
