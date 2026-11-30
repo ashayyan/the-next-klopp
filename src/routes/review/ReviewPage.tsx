@@ -14,6 +14,7 @@ import type { CardRow } from "../../progress/schema.ts";
 import { getSetting } from "../../progress/settings.ts";
 import { Link } from "../../ui/Link.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 import { ReviewCard } from "./ReviewCard.tsx";
@@ -163,6 +164,7 @@ export default function ReviewPage() {
           ) : null}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

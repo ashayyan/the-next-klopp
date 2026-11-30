@@ -22,6 +22,7 @@ import { Button } from "../ui/Button.tsx";
 import { Link } from "../ui/Link.tsx";
 import { AppBar } from "../ui/shell/AppBar.tsx";
 import { inAppClick } from "../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../ui/shell/usePageTitle.ts";
 import { RecapCard } from "./home/RecapCard.tsx";
 import { BlockedPanel, UnavailableLine, useStoreStatus } from "./storageStatus.tsx";
@@ -234,6 +235,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
           ) : null}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

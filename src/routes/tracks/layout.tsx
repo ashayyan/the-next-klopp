@@ -3,6 +3,7 @@
 // it is escaped and never becomes markup or a path (threat T-05-46).
 import { useRef } from "react";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 
@@ -36,6 +37,7 @@ export function NotFoundLayout({ pageTitle, heading, body, primary }: NotFoundLa
           primary={primary}
         />
       </main>
+      <ShellFooter />
     </>
   );
 }

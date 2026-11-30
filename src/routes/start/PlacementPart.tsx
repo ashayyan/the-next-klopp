@@ -65,6 +65,7 @@ import {
 import { Switch } from "../../ui/Switch.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_MAIN } from "../tracks/layout.tsx";
 import { type Confidence, ConfidenceRow } from "./ConfidenceRow.tsx";
@@ -596,6 +597,7 @@ function PartView({ part, number, initial }: PartViewProps) {
           ) : null}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

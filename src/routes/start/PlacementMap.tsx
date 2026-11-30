@@ -33,6 +33,7 @@ import { Button } from "../../ui/Button.tsx";
 import { Link } from "../../ui/Link.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_MAIN } from "../tracks/layout.tsx";
 import { ConceptRow } from "./ConceptRow.tsx";
@@ -277,6 +278,7 @@ export default function PlacementMap() {
           )}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

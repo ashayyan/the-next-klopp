@@ -10,6 +10,7 @@ import { lessons, whatsNew } from "../content/lessons.ts";
 import { Link } from "../ui/Link.tsx";
 import { AppBar } from "../ui/shell/AppBar.tsx";
 import { inAppClick } from "../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../ui/shell/ShellFooter.tsx";
 import { StatusPanel } from "../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../ui/shell/usePageTitle.ts";
 import { SHELL_H1, SHELL_MAIN } from "./tracks/layout.tsx";
@@ -79,6 +80,7 @@ export default function WhatsNewPage() {
           )}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

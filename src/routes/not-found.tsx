@@ -4,6 +4,7 @@
 import { useRef } from "react";
 import { useLocation } from "react-router";
 import { AppBar } from "../ui/shell/AppBar.tsx";
+import { ShellFooter } from "../ui/shell/ShellFooter.tsx";
 import { StatusPanel } from "../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../ui/shell/usePageTitle.ts";
 
@@ -29,6 +30,7 @@ export default function NotFoundPage() {
           links={[{ label: "Browse the tracks", to: "/tracks" }]}
         />
       </main>
+      <ShellFooter />
     </>
   );
 }

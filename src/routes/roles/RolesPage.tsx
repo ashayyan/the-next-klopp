@@ -31,6 +31,7 @@ import {
 import type { RoleCard as RoleCardData } from "../../schemas/roleCards.ts";
 import { Switch } from "../../ui/Switch.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
@@ -192,6 +193,7 @@ export default function RolesPage() {
         </p>
         <div className="mt-8">{renderBody()}</div>
       </main>
+      <ShellFooter />
     </>
   );
 }

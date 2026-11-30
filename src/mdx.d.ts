@@ -60,6 +60,8 @@ declare module "virtual:tnk-lessons" {
   export const stepHeadings: Record<string, Record<string, string>>;
   /** The Track 0 activities (07-16, D-36). */
   export const activities: ActivitiesSlice;
+  /** The app tour lesson when this build includes it, else null: the footer link (07-16, D-14). */
+  export const appTour: { id: string; title: string } | null;
 }
 
 // The Start Here module (07-05): placement questions, PFSA list, concept words and sources. Only the

@@ -18,6 +18,7 @@ import {
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { RowList } from "../../ui/shell/ListRow.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { LessonRow } from "./LessonRow.tsx";
@@ -119,6 +120,7 @@ function ChapterView({
           )}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

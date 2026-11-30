@@ -199,6 +199,7 @@ describe("renderModule with curriculum data", () => {
       glossary: {},
       stepHeadings: {},
       activities: { entries: [], conceptOrder: [] },
+      appTour: null,
     });
     for (const name of [
       "lessons",
@@ -215,6 +216,7 @@ describe("renderModule with curriculum data", () => {
       "glossary",
       "stepHeadings",
       "activities",
+      "appTour",
     ]) {
       expect(code).toContain(`export const ${name} = `);
     }

@@ -34,6 +34,7 @@ vi.mock("../../content/lessons.ts", () => ({
   get activities() {
     return state.activities;
   },
+  appTour: null,
 }));
 
 import type { ListProgress } from "../../progress/listProgress.ts";
@@ -147,7 +148,8 @@ describe("TracksPage", () => {
   it("lists the other tracks under 'Coming next' as plain rows: no link, not focusable", () => {
     const html = render();
     expect(html).toContain(">Coming next</h2>");
-    const coming = html.slice(html.indexOf(">Coming next</h2>"));
+    // The group ends where the shell footer starts: its links are not rows of this group.
+    const coming = html.slice(html.indexOf(">Coming next</h2>"), html.indexOf("<footer"));
     expect(coming).toContain("The game");
     expect(coming).toContain("Track 1");
     expect(coming).toContain("The language of space");

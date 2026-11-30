@@ -25,6 +25,8 @@ vi.mock("../content/lessons.ts", () => ({
     return state.conceptSummaries;
   },
   stepHeading: (_lessonId: string, stepId: string) => state.headings[stepId],
+  // The shell footer reads the tour lesson of the build; these tests build without it.
+  appTour: null,
 }));
 
 import { HomeView } from "./home.tsx";

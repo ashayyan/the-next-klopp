@@ -23,6 +23,7 @@ import { Link } from "../../ui/Link.tsx";
 import { Select } from "../../ui/Select.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { useHasToasts, useToast } from "../../ui/Toast.tsx";
 import { PfsaCourses } from "../start/PfsaCourses.tsx";
@@ -283,6 +284,7 @@ function GoalsView({ notify }: GoalsViewProps) {
           </div>
         </StartScope>
       </main>
+      <ShellFooter />
     </>
   );
 }

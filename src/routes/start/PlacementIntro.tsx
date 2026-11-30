@@ -34,6 +34,7 @@ import { Badge } from "../../ui/lesson/Badge.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 import { ListRow, RowList } from "../../ui/shell/ListRow.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { SHELL_MAIN } from "../tracks/layout.tsx";
 import { StartScope } from "./StartScope.tsx";
@@ -168,6 +169,7 @@ export default function PlacementIntro() {
           )}
         </div>
       </main>
+      <ShellFooter />
     </>
   );
 }

@@ -32,6 +32,7 @@ import { Button } from "../../ui/Button.tsx";
 import { Link } from "../../ui/Link.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
+import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { ReviewCard } from "../review/ReviewCard.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
@@ -260,6 +261,7 @@ export default function SessionPage() {
       <main id="content" tabIndex={-1} className={SHELL_MAIN}>
         <div className="mx-auto max-w-180">{body}</div>
       </main>
+      <ShellFooter />
     </>
   );
 }

@@ -20,6 +20,7 @@ import {
   readLessonStepHeadings,
   readLessonTermIds,
   renderModule,
+  tourOf,
 } from "./vite-plugin.ts";
 
 const temps: string[] = [];
@@ -134,6 +135,7 @@ const data: ModuleData = {
   glossary: {},
   stepHeadings: {},
   activities: { entries: [], conceptOrder: [] },
+  appTour: null,
 };
 
 describe("renderModule", () => {
@@ -164,6 +166,7 @@ describe("renderModule", () => {
         "export const glossary = {};",
         "export const stepHeadings = {};",
         'export const activities = {"entries":[],"conceptOrder":[]};',
+        "export const appTour = null;",
         "",
       ].join("\n"),
     );
@@ -285,14 +288,50 @@ describe("step headings slice", () => {
 describe("activities slice (07-16)", () => {
   const repo = join(import.meta.dirname, "..", "..", "..");
 
-  it("carries the three Track 0 activities and the track's concepts in concept-map order", () => {
+  it("carries the three Track 0 activities and their concepts in concept-map order", () => {
     const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
     expect(out.activities.entries.map((a) => a.id)).toEqual(["placement", "goals", "role-map"]);
-    const order = out.activities.conceptOrder;
-    expect(order).toHaveLength(12);
-    expect(order.indexOf("how-the-app-works")).toBeLessThan(order.indexOf("personal-goals-page"));
-    expect(order.indexOf("placement-diagnostic")).toBeLessThan(order.indexOf("role-map"));
-    expect(order.indexOf("role-map")).toBeLessThan(order.indexOf("the-lesson-loop"));
+    expect(out.activities.conceptOrder).toEqual([
+      "personal-goals-page",
+      "placement-diagnostic",
+      "role-map",
+    ]);
+  });
+
+  it("adds the concepts of an included Track 0 lesson, and never the id of one left out", () => {
+    const files = readDataFiles(repo);
+    const tour = {
+      spec: spec({
+        id: "how-the-app-works",
+        track: "t00-start-here",
+        concepts: ["how-the-app-works"],
+      }),
+      fixture: false,
+      dir: "/content/tracks/t00-start-here/part-a/how-the-app-works",
+    };
+    const withTour = buildModuleData(files, [tour], "2026-11-28").activities.conceptOrder;
+    expect(withTour).toEqual([
+      "how-the-app-works",
+      "personal-goals-page",
+      "placement-diagnostic",
+      "role-map",
+    ]);
+    const without = buildModuleData(files, [], "2026-11-28");
+    expect(JSON.stringify(without.activities)).not.toContain("how-the-app-works");
+    expect(JSON.stringify(without.activities)).not.toContain("the-lesson-loop");
+    expect(without.appTour).toBeNull();
+  });
+
+  it("names the app tour for the footer only when the build includes it", () => {
+    const included = [
+      {
+        spec: spec({ id: "how-the-app-works", title: "How this app works" }),
+        fixture: false,
+        dir: "/content/x",
+      },
+    ];
+    expect(tourOf(included)).toEqual({ id: "how-the-app-works", title: "How this app works" });
+    expect(tourOf([])).toBeNull();
   });
 
   it("is small: the slice stays under 1 KB of JSON", () => {

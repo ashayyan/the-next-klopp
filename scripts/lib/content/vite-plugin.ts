@@ -57,6 +57,12 @@ export const ROLES_FILE = "research/roles.json";
 export const ACTIVITIES_FILE = "content/tracks/t00-start-here/activities.json";
 /** The track whose page lists the activities. */
 export const ACTIVITIES_TRACK = "t00-start-here";
+/**
+ * The app tour lesson the shell footer links to (07-16, D-14). Its id lives here, at build time, and
+ * reaches the client only through `appTour` when the lesson is in the build: a bundle that leaves the
+ * lesson out must not carry its id or title (the content-leak gate).
+ */
+export const APP_TOUR_LESSON = "how-the-app-works";
 
 export interface DiscoveredLesson {
   /** The parsed, schema-valid lesson.json (lesson spec v1). */
@@ -150,6 +156,8 @@ export interface ModuleData {
    * lists lessons and activities in curriculum order without the concept map (07-16, D-36).
    */
   activities: ActivitiesSlice;
+  /** The app tour lesson when this build includes it, else `null` (the footer link, D-14). */
+  appTour: { id: string; title: string } | null;
 }
 
 /** The Track 0 activity entries with the concept ids of the track in concept-map order. */
@@ -424,6 +432,33 @@ export function announcedOnly(feed: WhatsNew, included: readonly DiscoveredLesso
   };
 }
 
+/**
+ * The concept ids that place a row on the Track 0 page, in concept-map order: the concepts of the
+ * activities and of the included lessons of the track, and no other. A concept of a lesson this build
+ * leaves out shares its id with that lesson (the tour's concept is `how-the-app-works`), so listing
+ * it would put the id of a lesson that is not in the build into the bundle (the content-leak gate).
+ */
+export function activityConceptOrder(
+  files: Pick<DataFiles, "conceptMap" | "activities">,
+  included: readonly DiscoveredLesson[],
+): string[] {
+  const used = new Set([
+    ...files.activities.activities.map((a) => a.concept),
+    ...included.filter((l) => l.spec.track === ACTIVITIES_TRACK).flatMap((l) => l.spec.concepts),
+  ]);
+  return files.conceptMap.concepts
+    .filter((c) => c.track === ACTIVITIES_TRACK && used.has(c.id))
+    .map((c) => c.id);
+}
+
+/** The tour lesson of an included set, as the footer needs it; `null` when the build leaves it out. */
+export function tourOf(
+  included: readonly DiscoveredLesson[],
+): { id: string; title: string } | null {
+  const tour = included.find((l) => l.spec.id === APP_TOUR_LESSON);
+  return tour ? { id: tour.spec.id, title: tour.spec.title } : null;
+}
+
 export function buildModuleData(
   files: DataFiles,
   included: readonly DiscoveredLesson[],
@@ -462,11 +497,10 @@ export function buildModuleData(
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
     stepHeadings: { ...stepHeadings },
+    appTour: tourOf(included),
     activities: {
       entries: files.activities.activities,
-      conceptOrder: files.conceptMap.concepts
-        .filter((c) => c.track === ACTIVITIES_TRACK)
-        .map((c) => c.id),
+      conceptOrder: activityConceptOrder(files, included),
     },
   };
 }
@@ -498,6 +532,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const glossary = ${JSON.stringify(data.glossary)};`,
     `export const stepHeadings = ${JSON.stringify(data.stepHeadings)};`,
     `export const activities = ${JSON.stringify(data.activities)};`,
+    `export const appTour = ${JSON.stringify(data.appTour)};`,
     "",
   ].join("\n");
 }
