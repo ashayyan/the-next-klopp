@@ -275,6 +275,14 @@ describe("verify-content --record", () => {
     expect(existsSync(recordPath())).toBe(false);
   });
 
+  it("refuses a record that breaks its schema in plain words, not a stack trace (IN-C-03)", () => {
+    const r = record(verdicts(), "x".repeat(121), "claude-opus-5-5");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("verify-content: refused: the record breaks its schema at verifier");
+    expect(r.err).not.toContain("ZodError");
+    expect(existsSync(recordPath())).toBe(false);
+  });
+
   it("refuses a contested verdict", () => {
     const r = record(
       verdicts({ "xg-measures": { verdict: "contested" } }),

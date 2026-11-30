@@ -363,7 +363,7 @@ function record(
       verdict: v.verdict,
       ...(v.excerptId !== undefined ? { excerptId: v.excerptId } : {}),
     }));
-  const rec = contentVerificationSchema.parse({
+  const parsed = contentVerificationSchema.safeParse({
     file: extractor.file,
     contentSha256: loaded.contentSha256,
     author: loaded.author,
@@ -372,6 +372,14 @@ function record(
     verifiedAt: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
     claims,
   });
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    console.error(
+      `verify-content: refused: the record breaks its schema at ${first?.path.join(".") || "(root)"}: ${first?.message ?? "invalid"}.`,
+    );
+    return 1;
+  }
+  const rec = parsed.data;
   writeFileSync(
     join(root, ...extractor.recordFile.split("/")),
     `${JSON.stringify(rec, null, 2)}\n`,
