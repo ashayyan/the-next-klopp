@@ -36,7 +36,7 @@
     {
       "number": "7",
       "name": "Golden Lesson & Track 0",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "8",
@@ -46,8 +46,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 7 of 8 · 75% · ready to verify"
+    "label": "Advance to the next step (plan phase 8)",
+    "reason": "Phase 8 of 8 — needs a plan"
   },
-  "updated_at": "2026-11-30T03:48:36.400Z"
+  "updated_at": "2026-11-30T08:51:48.067Z"
 }

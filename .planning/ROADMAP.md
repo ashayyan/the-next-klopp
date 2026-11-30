@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Design Direction & System** - 2-3 rendered directions, learner pick, DESIGN.md, tokens, component gallery, screenshot-review gate (completed 2026-11-28)
 - [x] **Phase 5: Content Engine, App Shell & Deploy** - Lesson-as-data engine, validator, claim components, Playwright walker, quality gates, shell, protected Vercel deploy (completed 2026-11-29)
 - [x] **Phase 6: Learner Experience & Progress** - Lesson Loop runtime, glossary, focus mode, confusion button, accessibility, local progress, capped FSRS queue, low-energy and welcome-back (completed 2026-11-29)
-- [ ] **Phase 7: Golden Lesson & Track 0** - Tracer lesson through every layer, polished golden lesson, app tour, placement diagnostic, goals page, Role Map
+- [x] **Phase 7: Golden Lesson & Track 0** - Tracer lesson through every layer, polished golden lesson, app tour, placement diagnostic, goals page, Role Map (completed 2026-11-30)
 - [ ] **Phase 8: Track 1 & Watch Gym Level 1** - Laws, pitch geometry, positions, Tactics Board v1, tactics timeline, Watch Gym clips answered on a pitch panel
 
 ## Phase Details
@@ -350,7 +350,7 @@ Plans:
   3. Learner takes an app tour that explains how lessons, reviews and low-energy mode work, and sees the learning loop explained visually.
   4. Learner takes a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), ends with a provisional known / shaky / new map and no score, and sets personal goals on a goals page. (The once-only PFSA question moved to Phase 8 as T0-06 on 2026-11-30: it ships only after the learner checks the PFSA page by hand.)
   5. Learner explores a Role Map overview with one role card for each senior role in brief section 7.1.
-**Plans**: 21/21 plans executed in 10 waves
+**Plans**: 21/21 plans complete in 10 waves
 
 Plans:
 **Wave 1**
@@ -430,5 +430,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 
 | 4. Design Direction & System | 17/17 | Complete    | 2026-11-28 |
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
 | 6. Learner Experience & Progress | 17/17 | Complete    | 2026-11-29 |
-| 7. Golden Lesson & Track 0 | 21/21 | In Progress | - |
+| 7. Golden Lesson & Track 0 | 21/21 | Complete    | 2026-11-30 |
 | 8. Track 1 & Watch Gym Level 1 | 0/TBD | Not started | - |
