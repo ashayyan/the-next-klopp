@@ -11,6 +11,22 @@ export type { MissionClip, MissionEntry };
 /** The ids of the included missions in curriculum order (shell). */
 export const missionIds: readonly string[] = moduleMissionIds;
 
+let walkerClipIds: readonly string[] | null = null;
+
+/**
+ * Only the fixtures-build walker hook (`?tnk-clips=none`, 08-31) calls this: it makes a short session
+ * see no mission, so the Phase 6 session kinds (a low-effort lesson, early reviews, nothing to offer)
+ * stay walkable in a build that has missions. Study builds never call it; `null` restores the build's list.
+ */
+export function setClipIdsForWalker(ids: readonly string[] | null): void {
+  walkerClipIds = ids;
+}
+
+/** The mission ids a short session may play a clip from (D-36): the build's list unless the walker hook set one. */
+export function sessionClipIds(): readonly string[] {
+  return walkerClipIds ?? missionIds;
+}
+
 /** The status line `/watch-gym` shows after an unknown id in the address bar (UI-SPEC). */
 export const UNKNOWN_MISSION_LINE = "This clip isn’t in the Watch Gym. Pick one from the list.";
 /** Where an unknown mission id goes: the list, which shows {@link UNKNOWN_MISSION_LINE}. */

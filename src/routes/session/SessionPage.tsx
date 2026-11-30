@@ -44,7 +44,7 @@ import {
   loadMissions,
   type MissionEntry,
   missionById,
-  missionIds,
+  sessionClipIds,
 } from "../../watch-gym/missions.ts";
 import { lastPlayedClips } from "../../watch-gym/played.ts";
 import { nextClip } from "../../watch-gym/select.ts";
@@ -100,8 +100,9 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<SessionDa
       });
     const due = dueToday(shown, today);
     // Which clip a session would play: read only when nothing is due (a due card always wins, D-36).
-    const lastPlayed = due.length === 0 && missionIds.length > 0 ? await lastPlayedClips() : {};
-    const clip = nextClip(missionIds, new Map(Object.entries(lastPlayed)));
+    const clipIds = sessionClipIds();
+    const lastPlayed = due.length === 0 && clipIds.length > 0 ? await lastPlayedClips() : {};
+    const clip = nextClip(clipIds, new Map(Object.entries(lastPlayed)));
     const next = nextLesson({ lessons, order, conceptSummaries }, await finishedLessonIds());
     const content = sessionContent({
       due: scored(due),

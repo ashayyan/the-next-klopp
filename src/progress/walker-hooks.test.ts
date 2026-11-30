@@ -2,6 +2,7 @@
 // WR-C01: the walker hooks seed progress and freeze the clock, so they only act on a walker port.
 // On any other origin (the learner's 5173 and 4173) a fixtures build ignores ?tnk-profile and ?tnk-now.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sessionClipIds, setClipIdsForWalker } from "../watch-gym/missions.ts";
 import { now, setNowForWalker } from "./clock.ts";
 import { applyWalkerHooks, WALKER_PORTS } from "./walker-hooks.ts";
 
@@ -30,6 +31,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   setNowForWalker(null);
+  setClipIdsForWalker(null);
 });
 
 describe("walker hooks origin guard", () => {
@@ -54,5 +56,23 @@ describe("walker hooks origin guard", () => {
     expect(applyImport).toHaveBeenCalledTimes(1);
     expect(now().toISOString()).toBe("2026-01-01T00:00:00.000Z");
     expect(dataset.walkerReady).toBe("true");
+  });
+});
+
+describe("walker hook tnk-clips (08-31)", () => {
+  it("none hides every mission from the short session, all brings the build's list back", async () => {
+    const build = sessionClipIds();
+    await applyWalkerHooks(locationOn("4174", "?tnk-clips=none"));
+    expect(sessionClipIds()).toEqual([]);
+    await applyWalkerHooks(locationOn("4174", "?tnk-clips=all"));
+    expect(sessionClipIds()).toEqual(build);
+  });
+
+  it("is off on the learner's ports and ignores an invalid value", async () => {
+    setClipIdsForWalker(["m1"]);
+    await applyWalkerHooks(locationOn("5173", "?tnk-clips=none"));
+    expect(sessionClipIds()).toEqual(["m1"]);
+    await applyWalkerHooks(locationOn("4174", "?tnk-clips=maybe"));
+    expect(sessionClipIds()).toEqual(["m1"]);
   });
 });

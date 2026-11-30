@@ -22,7 +22,7 @@ import {
   order as buildOrder,
   conceptSummaries,
 } from "../content/lessons.ts";
-import { missionIds as buildMissionIds } from "../watch-gym/missions.ts";
+import { sessionClipIds } from "../watch-gym/missions.ts";
 import { nextClip } from "../watch-gym/select.ts";
 import { now as clockNow } from "./clock.ts";
 import { dayKey } from "./days.ts";
@@ -207,7 +207,7 @@ export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeS
     let session: SessionKind | null = null;
     try {
       const cards = await store.cards.toArray();
-      const order = input.missionIds ?? buildMissionIds;
+      const order = input.missionIds ?? sessionClipIds();
       const clip =
         order.length === 0 ? null : nextClip(order, lastPlayedOf(await store.attempts.toArray()));
       session = sessionOffer(cards, progress, available, today, clip);
