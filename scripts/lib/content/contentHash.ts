@@ -9,8 +9,11 @@
 import { createHash } from "node:crypto";
 import { canonicalJson } from "./hash.ts";
 
-/** The checked content files that carry a verification record; 07-06 adds `role-cards`, ADR 0020 `pfsa`. */
-export type ContentKind = "placement" | "role-cards" | "pfsa";
+/**
+ * The checked content files that carry a verification record; 07-06 adds `role-cards`, ADR 0020 `pfsa`,
+ * 08-15 `watch-gym` (one record per Watch Gym mission file, content/watch-gym/level-<n>/<id>/).
+ */
+export type ContentKind = "placement" | "role-cards" | "pfsa" | "watch-gym";
 
 /** The first line of the hashed text; a new recipe gets a new tag. */
 const HASH_TAG = "tnk-content-v1";

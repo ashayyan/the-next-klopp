@@ -8,6 +8,12 @@ import { contentFileSha256 } from "./contentHash.ts";
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 const placement = JSON.parse(readFileSync(join(ROOT, "content/placement/placement.json"), "utf8"));
 const pfsa = JSON.parse(readFileSync(join(ROOT, "content/pfsa/pfsa.json"), "utf8"));
+const mission = JSON.parse(
+  readFileSync(
+    join(ROOT, "content/watch-gym/level-1/wg1-city-liverpool-shot-spot/mission.json"),
+    "utf8",
+  ),
+);
 
 describe("contentFileSha256", () => {
   it("is a 64-character hex digest", () => {
@@ -75,6 +81,31 @@ describe("contentFileSha256", () => {
       edit(d);
       expect(contentFileSha256("pfsa", d)).not.toBe(base);
     }
+  });
+
+  it("hashes a Watch Gym mission (08-15): status is ignored, any other edit moves it", () => {
+    const base = contentFileSha256("watch-gym", mission);
+    expect(base).toMatch(/^[a-f0-9]{64}$/);
+    expect(contentFileSha256("watch-gym", { ...mission, status: "shipped" })).toBe(base);
+    for (const edit of [
+      (d: typeof mission) => {
+        d.questions[0].answer.x = 99;
+      },
+      (d: typeof mission) => {
+        d.questions[0].revealText = "Another reveal.";
+      },
+      (d: typeof mission) => {
+        d.mission[0] = "Watch something else.";
+      },
+      (d: typeof mission) => {
+        d.author = "someone-else";
+      },
+    ]) {
+      const d = structuredClone(mission);
+      edit(d);
+      expect(contentFileSha256("watch-gym", d)).not.toBe(base);
+    }
+    expect(contentFileSha256("placement", mission)).not.toBe(base);
   });
 
   it("separates the kinds", () => {

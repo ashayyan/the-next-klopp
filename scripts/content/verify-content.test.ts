@@ -661,3 +661,147 @@ describe("verify-content role-cards", () => {
     expect(cli("--worksheet", "role-cards").code).toBe(2);
   });
 });
+
+// A Watch Gym mission is a checked file of its own (08-15, D-26): the kind is watch-gym/<mission id>,
+// the worksheet lists the match facts, the watch items and per question the question with its answer
+// key and the reveal text, and the record sits beside the mission.
+describe("verify-content watch-gym missions", () => {
+  const ID = "wg1-city-liverpool-shot-spot";
+  const KIND = `watch-gym/${ID}`;
+  const dir = () => join(tmp, "content", "watch-gym", "level-1", ID);
+  const missionFile = () => join(dir(), "mission.json");
+  const missionRecord = () => join(dir(), "verification.json");
+  const missionSheet = () =>
+    join(tmp, "test-results", "verify", "watch-gym", `${ID}.worksheet.json`);
+
+  beforeEach(() => {
+    mkdirSync(dir(), { recursive: true });
+    cpSync(join(ROOT, "content", "watch-gym", "level-1", ID, "mission.json"), missionFile());
+  });
+
+  function missionVerdicts(drop: string[] = []): string {
+    expect(cli("--worksheet", KIND).code).toBe(0);
+    const sheetJson = JSON.parse(readFileSync(missionSheet(), "utf8")) as {
+      verdictsTemplate: Template[];
+    };
+    const list = sheetJson.verdictsTemplate
+      .filter((t) => !drop.includes(t.claimId))
+      .map((t) => ({
+        claimId: t.claimId,
+        sourceId: t.sourceId,
+        url: t.url,
+        fetchedAt: "2026-11-29T10:00:00Z",
+        passage: PASSAGE,
+        excerpt: EXCERPT,
+        verdict: "supported",
+      }));
+    const file = join(tmp, "test-results", "mission-verdicts.json");
+    writeFileSync(file, JSON.stringify(list), "utf8");
+    return file;
+  }
+
+  function missionRecordRun(file: string, verifier: string, model: string) {
+    return cli("--record", KIND, "--verdicts", file, "--verifier", verifier, "--model", model);
+  }
+
+  it("lists the match facts, the watch items, the question with its key and the reveal as claims", () => {
+    const r = cli("--worksheet", KIND);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("5 claims");
+    const mission = JSON.parse(readFileSync(missionFile(), "utf8"));
+    const s = JSON.parse(readFileSync(missionSheet(), "utf8")) as {
+      kind: string;
+      file: string;
+      author: string;
+      contentSha256: string;
+      claims: { claimId: string; text: string; sourceIds: string[]; sources: { url: string }[] }[];
+    };
+    expect(s.kind).toBe(KIND);
+    expect(s.file).toBe(`content/watch-gym/level-1/${ID}/mission.json`);
+    expect(s.author).toBe(mission.author);
+    expect(s.contentSha256).toBe(contentFileSha256("watch-gym", mission));
+    expect(s.claims.map((c) => c.claimId)).toEqual([
+      "match-facts",
+      "watch-items/1",
+      "watch-items/2",
+      "shot-spot/question",
+      "shot-spot/reveal",
+    ]);
+    const byId = new Map(s.claims.map((c) => [c.claimId, c]));
+    expect(byId.get("shot-spot/question")?.text).toContain(mission.questions[0].prompt);
+    expect(byId.get("shot-spot/question")?.text).toContain("x = 99.5 m, y = 24.84 m");
+    expect(byId.get("shot-spot/question")?.text).toContain("within 4 m");
+    expect(byId.get("shot-spot/reveal")?.text).toContain(mission.questions[0].revealText);
+    expect(byId.get("match-facts")?.text).toContain("Manchester City 5-0 Liverpool");
+    expect(byId.get("match-facts")?.text).toContain("Licence CC BY 4.0");
+    expect(byId.get("watch-items/1")?.text).toContain(mission.mission[0]);
+    for (const c of s.claims) expect(c.sources.every((x) => x.url !== null)).toBe(true);
+  });
+
+  it("keeps the hash when only status changes, and moves it when the reveal changes", () => {
+    const sha = () => {
+      expect(cli("--worksheet", KIND).code).toBe(0);
+      return (JSON.parse(readFileSync(missionSheet(), "utf8")) as { contentSha256: string })
+        .contentSha256;
+    };
+    const base = sha();
+    const mission = JSON.parse(readFileSync(missionFile(), "utf8"));
+    writeFileSync(missionFile(), JSON.stringify({ ...mission, status: "shipped" }), "utf8");
+    expect(sha()).toBe(base);
+    mission.questions[0].revealText = "A different reveal.";
+    writeFileSync(missionFile(), JSON.stringify(mission), "utf8");
+    expect(sha()).not.toBe(base);
+  });
+
+  it("exits 2 for a bad mission id, a path trick and a mission that does not exist", () => {
+    expect(cli("--worksheet", "watch-gym/Not_Kebab").code).toBe(2);
+    expect(cli("--worksheet", "watch-gym/../placement").code).toBe(2);
+    const missing = cli("--worksheet", "watch-gym/no-such-mission");
+    expect(missing.code).toBe(2);
+    expect(missing.err).toContain("not found");
+  });
+
+  it("writes a schema-valid record beside the mission and no passage text", () => {
+    const r = missionRecordRun(missionVerdicts(), "gsd-verifier/08-21", "claude-opus-5-5");
+    expect(r.err).toBe("");
+    expect(r.code).toBe(0);
+    const text = readFileSync(missionRecord(), "utf8");
+    expect(text).not.toContain("passage");
+    const rec = contentVerificationSchema.parse(JSON.parse(text));
+    const mission = JSON.parse(readFileSync(missionFile(), "utf8"));
+    expect(rec).toMatchObject({
+      file: `content/watch-gym/level-1/${ID}/mission.json`,
+      contentSha256: contentFileSha256("watch-gym", mission),
+      author: mission.author,
+      verifier: "gsd-verifier/08-21",
+      verifierModel: "claude-opus-5-5",
+    });
+    expect(rec.claims).toHaveLength(5);
+    expect(rec.claims[0]?.read).toBe("automated-fetch");
+  });
+
+  it("refuses a verifier who is the author or shares the author's role, and a model other than Opus", () => {
+    const file = missionVerdicts();
+    const mission = JSON.parse(readFileSync(missionFile(), "utf8"));
+    for (const verifier of [mission.author, "gsd-executor/08-21"]) {
+      const r = missionRecordRun(file, verifier, "claude-opus-5-5");
+      expect(r.code).toBe(1);
+      expect(r.err).toContain("author");
+    }
+    const model = missionRecordRun(file, "gsd-verifier/08-21", "claude-sonnet-5-5");
+    expect(model.code).toBe(1);
+    expect(model.err).toContain("must be Opus");
+    expect(existsSync(missionRecord())).toBe(false);
+  });
+
+  it("refuses a claim set that misses a claim, and a claim the mission does not hold", () => {
+    const missing = missionRecordRun(
+      missionVerdicts(["shot-spot/reveal"]),
+      "gsd-verifier/08-21",
+      "claude-opus-5-5",
+    );
+    expect(missing.code).toBe(1);
+    expect(missing.err).toContain("“shot-spot/reveal” has no verdict");
+    expect(existsSync(missionRecord())).toBe(false);
+  });
+});
