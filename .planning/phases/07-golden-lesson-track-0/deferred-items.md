@@ -41,3 +41,9 @@
 
 - **Seen:** 2026-11-30, one `npx vitest run` of the whole suite: `src/routes.test.ts > buildRoutes > resolves every lazy route to a component function` failed once, next to the expected `selection.test.ts` failure (fixed in d9a5dbc). The failure text was not captured.
 - **Not reproduced:** the focused run of `src/routes.test.ts` and the next full run (183 files, 2983 passed, 11 skipped) both passed. Same family as the 07-03/07-04 flake above (heavy parallel builds in `selection.test.ts`). Not investigated; no code in this plan touches routes.
+
+## 07-16 flaky legend walker test (not reproduced on demand, unrelated to the footer)
+
+- **Seen:** 2026-11-30, one full `npm run e2e` run: `tests/walker/legend.spec.ts:36 the Notation legend > a collapsed legend still names every swatch and opens with its button` failed once with `expect(await entries.count()).toBeGreaterThan(0)` receiving 0 (line 44). The same test passed on the next two isolated runs and in the next full run.
+- **Suspected cause:** the test reads `[data-legend-entry]` right after `data-expanded="false"` is asserted, without waiting for the entries; a race on the lazy legend render. It is a lesson page (no footer, no Track 0 code).
+- **Not fixed here:** the spec is outside 07-16. A fix would wait for the entries (`await expect(entries.first()).toBeAttached()`) before counting; that does not weaken the check.
