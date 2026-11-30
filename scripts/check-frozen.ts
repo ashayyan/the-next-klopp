@@ -4,9 +4,10 @@
 // content/frozen.lock.json lists, for every `shipped` lesson, its step ids, quiz item ids and data
 // refs. Once frozen, an entry can only grow: a removal, a rename or a data version change fails.
 // It also lists the part and item ids of a shipped content/placement/placement.json and the ids of a
-// shipped content/roles/role-cards.json (D-25), and the course ids of a shipped
-// content/pfsa/pfsa.json (ADR 0020): stored answers point at them, so they only grow too. Those
-// sections are optional: written when a file ships, and kept when a shipped file goes back to draft
+// shipped content/roles/role-cards.json (D-25), the course ids of a shipped
+// content/pfsa/pfsa.json (ADR 0020), and, per shipped Watch Gym mission under content/watch-gym
+// (08-15, D-26), the mission id and its question ids: stored answers point at them, so they only
+// grow too. Those sections are optional: written when a file ships, and kept when a shipped file goes back to draft
 // (its stored answers still point at the ids; docs/decisions/0018).
 // Three comparisons: the base lock against the head lock; the head lock against the head specs
 // (stops "delete from the lock and the spec"); the head specs against the head lock (a shipped
@@ -25,6 +26,9 @@ const TRACKS_DIR = "content/tracks";
 export const PLACEMENT_PATH = "content/placement/placement.json";
 export const ROLE_CARDS_PATH = "content/roles/role-cards.json";
 export const PFSA_PATH = "content/pfsa/pfsa.json";
+/** Watch Gym missions (08-15): content/watch-gym/level-<n>/<id>/mission.json; fixtures never count. */
+export const MISSIONS_DIR = "content/watch-gym";
+const MISSION_PATH = /^content\/watch-gym\/level-[1-5]\/[^/]+\/mission\.json$/;
 
 export interface FrozenEntry {
   steps: string[];
@@ -45,6 +49,8 @@ export interface FrozenLock {
   roleCards?: string[];
   /** The course ids of the shipped PFSA list (ADR 0020): a stored PFSA answer keeps them. */
   pfsa?: string[];
+  /** Each shipped mission id with its question ids (08-15, D-26): a stored Watch Gym attempt keeps them. */
+  missions?: Record<string, string[]>;
 }
 
 /**
@@ -61,6 +67,11 @@ export interface HeadContent {
   /** The course ids of the PFSA list; left out or `null` when there is none. */
   pfsa?: string[] | null;
   pfsaShipped?: boolean;
+  /**
+   * Every mission file of the tree at any status, by mission id (08-15). Left out when the tree
+   * cannot list missions; the lock-to-file comparison for missions then does not run.
+   */
+  missions?: Record<string, { shipped: boolean; questions: string[] }>;
 }
 
 /** What check-frozen needs from one lesson spec. */
@@ -142,6 +153,20 @@ export function pfsaLite(value: unknown): { status: string; ids: string[] } | nu
   return { status: typeof v.status === "string" ? v.status : "", ids: idsOf(v.courses) };
 }
 
+/** The id, status and question ids of a parsed mission file, in file order. */
+export function missionLite(
+  value: unknown,
+): { id: string; status: string; questions: string[] } | null {
+  if (typeof value !== "object" || value === null) return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.id !== "string") return null;
+  return {
+    id: v.id,
+    status: typeof v.status === "string" ? v.status : "",
+    questions: idsOf(v.questions),
+  };
+}
+
 function readJson(tree: { read(path: string): string | null }, path: string): unknown {
   const text = tree.read(path);
   if (text === null) return null;
@@ -154,11 +179,14 @@ function readJson(tree: { read(path: string): string | null }, path: string): un
 }
 
 /** The frozen-id view of the placement and role card files of a tree, at any status. */
-export function contentLite(tree: { read(path: string): string | null }): HeadContent {
+export function contentLite(tree: {
+  read(path: string): string | null;
+  missionPaths?(): string[];
+}): HeadContent {
   const placement = placementLite(readJson(tree, PLACEMENT_PATH));
   const cards = roleCardsLite(readJson(tree, ROLE_CARDS_PATH));
   const pfsa = pfsaLite(readJson(tree, PFSA_PATH));
-  return {
+  const content: HeadContent = {
     placement: placement !== null ? { parts: placement.parts, items: placement.items } : null,
     roleCards: cards !== null ? cards.ids : null,
     placementShipped: placement?.status === "shipped",
@@ -166,6 +194,17 @@ export function contentLite(tree: { read(path: string): string | null }): HeadCo
     pfsa: pfsa !== null ? pfsa.ids : null,
     pfsaShipped: pfsa?.status === "shipped",
   };
+  if (tree.missionPaths !== undefined) {
+    const missions: NonNullable<HeadContent["missions"]> = {};
+    for (const path of tree.missionPaths().sort()) {
+      const lite = missionLite(readJson(tree, path.trim()));
+      if (lite !== null && missions[lite.id] === undefined) {
+        missions[lite.id] = { shipped: lite.status === "shipped", questions: lite.questions };
+      }
+    }
+    content.missions = missions;
+  }
+  return content;
 }
 
 /** Parses a lock file. Throws an Error with a plain message when the shape is wrong. */
@@ -208,6 +247,12 @@ export function parseLock(text: string): FrozenLock {
   if (Array.isArray(rawCards)) lock.roleCards = stringList(rawCards);
   const rawPfsa = (raw as { pfsa?: unknown }).pfsa;
   if (Array.isArray(rawPfsa)) lock.pfsa = stringList(rawPfsa);
+  const rawMissions = (raw as { missions?: unknown }).missions;
+  if (typeof rawMissions === "object" && rawMissions !== null && !Array.isArray(rawMissions)) {
+    const missions: Record<string, string[]> = {};
+    for (const [id, questions] of Object.entries(rawMissions)) missions[id] = stringList(questions);
+    lock.missions = missions;
+  }
   return lock;
 }
 
@@ -220,6 +265,9 @@ export function countEntries(lock: FrozenLock): number {
   if (lock.placement) n += lock.placement.parts.length + lock.placement.items.length;
   if (lock.roleCards) n += lock.roleCards.length;
   if (lock.pfsa) n += lock.pfsa.length;
+  if (lock.missions) {
+    for (const questions of Object.values(lock.missions)) n += 1 + questions.length;
+  }
   return n;
 }
 
@@ -277,6 +325,29 @@ function removedLine(kind: string, id: string): string {
 /** One line per frozen id of `kind` that `now` no longer holds. */
 function diffFlat(kind: string, frozen: readonly string[], now: readonly string[]): string[] {
   return frozen.filter((id) => !now.includes(id)).map((id) => removedLine(kind, id));
+}
+
+/** A removed or renamed mission id or question id of the frozen missions section (08-15, ADR 0018). */
+function diffMissions(
+  frozen: Record<string, string[]>,
+  now: Record<string, string[]> | undefined,
+): string[] {
+  const out: string[] = [];
+  for (const id of Object.keys(frozen).sort()) {
+    const questions = now?.[id];
+    if (questions === undefined) {
+      out.push(removedLine("mission", id));
+      continue;
+    }
+    for (const q of frozen[id] ?? []) {
+      if (!questions.includes(q)) {
+        out.push(
+          `frozen: question id “${q}” of mission “${id}” was removed or renamed. Shipped ids only grow; restore it.`,
+        );
+      }
+    }
+  }
+  return out;
 }
 
 function diffPlacement(frozen: FrozenPlacement, now: FrozenPlacement | undefined): string[] {
@@ -341,6 +412,7 @@ export function findFrozenViolations(
     found.push(...diffFlat("role card", baseLock.roleCards, headLock.roleCards ?? []));
   }
   if (baseLock?.pfsa) found.push(...diffFlat("PFSA course", baseLock.pfsa, headLock.pfsa ?? []));
+  if (baseLock?.missions) found.push(...diffMissions(baseLock.missions, headLock.missions));
   if (headContent !== undefined) {
     if (headLock.placement) {
       found.push(...diffPlacement(headLock.placement, headContent.placement ?? undefined));
@@ -350,6 +422,18 @@ export function findFrozenViolations(
     }
     if (headLock.pfsa) {
       found.push(...diffFlat("PFSA course", headLock.pfsa, headContent.pfsa ?? []));
+    }
+    if (headContent.missions !== undefined) {
+      const now: Record<string, string[]> = {};
+      for (const [id, m] of Object.entries(headContent.missions)) now[id] = m.questions;
+      if (headLock.missions) found.push(...diffMissions(headLock.missions, now));
+      for (const id of Object.keys(headContent.missions).sort()) {
+        if (headContent.missions[id]?.shipped && headLock.missions?.[id] === undefined) {
+          found.push(
+            `check-frozen: mission “${id}” is shipped but its ids are not in ${LOCK_PATH}. Run npm run content:freeze, then commit the lock.`,
+          );
+        }
+      }
     }
     const placementShipped = headContent.placementShipped ?? headContent.placement !== null;
     const roleCardsShipped = headContent.roleCardsShipped ?? headContent.roleCards !== null;
@@ -387,6 +471,8 @@ function git(args: string[]): { status: number; stdout: string; stderr: string }
 export interface Tree {
   read(path: string): string | null;
   lessonSpecPaths(): string[];
+  /** The mission.json files under content/watch-gym (08-15); a tree that leaves it out has no missions. */
+  missionPaths?(): string[];
 }
 
 /** git's words for a path that is not in the commit or the index (as opposed to a git failure). */
@@ -413,10 +499,22 @@ function gitList(args: string[]): string[] {
   return r.stdout.split("\n").filter(isSpecPath);
 }
 
+function gitMissionList(args: string[]): string[] {
+  const r = git(args);
+  if (r.status !== 0) {
+    throw new Error(`git ${args[0]} failed: ${r.stderr.trim() || `exit ${r.status}`}`);
+  }
+  return r.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => MISSION_PATH.test(line));
+}
+
 function commitTree(rev: string): Tree {
   return {
     read: (path) => gitShow(`${rev}:${path}`),
     lessonSpecPaths: () => gitList(["ls-tree", "-r", "--name-only", rev, "--", TRACKS_DIR]),
+    missionPaths: () => gitMissionList(["ls-tree", "-r", "--name-only", rev, "--", MISSIONS_DIR]),
   };
 }
 
@@ -424,6 +522,7 @@ function indexTree(): Tree {
   return {
     read: (path) => gitShow(`:${path}`),
     lessonSpecPaths: () => gitList(["ls-files", "--", TRACKS_DIR]),
+    missionPaths: () => gitMissionList(["ls-files", "--", MISSIONS_DIR]),
   };
 }
 
@@ -480,9 +579,16 @@ function compare(baseTree: Tree | null, headTree: Tree): number {
     console.error(`check-frozen: ${(error as Error).message}`);
     return 2;
   }
+  let headContent: HeadContent;
+  try {
+    headContent = contentLite(headTree);
+  } catch (error) {
+    console.error(`check-frozen: ${(error as Error).message}`);
+    return 2;
+  }
   const violations = [
     ...head.duplicates,
-    ...findFrozenViolations(baseLock, headLock, head.specs, contentLite(headTree)),
+    ...findFrozenViolations(baseLock, headLock, head.specs, headContent),
   ];
   if (violations.length > 0) {
     for (const line of violations) console.error(line);

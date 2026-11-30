@@ -364,7 +364,12 @@ export const WATCH_GYM_DIRS = ["content/watch-gym/level-1", "content/_fixtures/w
 export const MISSION_FILE = "mission.json";
 
 /** A mission input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
-export function parseMission(file: string, text: string, fixture: boolean): MissionInput {
+export function parseMission(
+  file: string,
+  text: string,
+  fixture: boolean,
+  verification: { file: string; text: string } | null = null,
+): MissionInput {
   let data: MissionInput["data"] = null;
   try {
     const parsed = missionSchema.safeParse(JSON.parse(text));
@@ -372,13 +377,21 @@ export function parseMission(file: string, text: string, fixture: boolean): Miss
   } catch {
     data = null;
   }
-  return { file, text, data, fixture };
+  return { file, text, data, fixture, verification: parseRecord(verification) };
 }
 
-/** One mission file (repo-relative path), or `null` when it is absent. */
+/** One mission file (repo-relative path) with the verification.json beside it, or `null` when it is absent. */
 export function loadMissionFile(root: string, rel: string): MissionInput | null {
   const text = readText(root, rel);
-  return text === null ? null : parseMission(rel, text, rel.startsWith("content/_fixtures/"));
+  if (text === null) return null;
+  const recordFile = rel.replace(/[^/]+$/, VERIFICATION_FILE);
+  const recordText = readText(root, recordFile);
+  return parseMission(
+    rel,
+    text,
+    rel.startsWith("content/_fixtures/"),
+    recordText === null ? null : { file: recordFile, text: recordText },
+  );
 }
 
 /**

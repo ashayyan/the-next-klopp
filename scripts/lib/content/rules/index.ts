@@ -149,6 +149,11 @@ export interface MissionInput {
   data: Mission | null;
   /** True for a file under content/_fixtures/ (the study and Vercel builds never load these). */
   fixture: boolean;
+  /**
+   * The verification.json beside the mission (08-15, D-26), or `null` when there is none. Left out by
+   * callers that build a mission by hand; the `watch-gym-verified` rule reads a left-out value as none.
+   */
+  verification?: PlacementVerificationFile | null;
 }
 
 /** What a rule needs to know about one published scene of the catalog (public/data/catalog.json). */

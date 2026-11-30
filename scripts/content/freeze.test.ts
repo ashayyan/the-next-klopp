@@ -180,6 +180,69 @@ describe("buildLock placement and role cards (D-25)", () => {
   });
 });
 
+describe("buildLock Watch Gym missions (08-15, D-26)", () => {
+  const mission = (id: string, status: string, questions: string[] = ["q-a", "q-b"]) => ({
+    id,
+    status,
+    questions: questions.map((q) => ({ id: q })),
+  });
+
+  it("freezes the mission id and question ids of shipped missions only, never drafts or fixtures", () => {
+    const root = tree();
+    put(
+      root,
+      "content/watch-gym/level-1/wg1-two/mission.json",
+      mission("wg1-two", "shipped", ["q-z"]),
+    );
+    put(root, "content/watch-gym/level-1/wg1-one/mission.json", mission("wg1-one", "shipped"));
+    put(root, "content/watch-gym/level-1/wg1-draft/mission.json", mission("wg1-draft", "draft"));
+    put(
+      root,
+      "content/watch-gym/level-1/wg1-ready/mission.json",
+      mission("wg1-ready", "shippable"),
+    );
+    put(
+      root,
+      "content/_fixtures/watch-gym/level-1/fx-wg/mission.json",
+      mission("fx-wg", "shipped"),
+    );
+    const lock = buildLock(root);
+    expect(lock.missions).toEqual({ "wg1-one": ["q-a", "q-b"], "wg1-two": ["q-z"] });
+    expect(Object.keys(lock.missions ?? {})).toEqual(["wg1-one", "wg1-two"]);
+  });
+
+  it("adds no section when no mission is shipped", () => {
+    const root = tree();
+    put(root, "content/watch-gym/level-1/wg1-draft/mission.json", mission("wg1-draft", "draft"));
+    const lock = buildLock(root);
+    expect("missions" in lock).toBe(false);
+    expect(lock).toEqual({ schemaVersion: 1, lessons: {} });
+  });
+
+  it("keeps the frozen ids of a shipped mission that goes back to draft (ADR 0018)", () => {
+    const root = tree();
+    put(root, "content/watch-gym/level-1/wg1-one/mission.json", mission("wg1-one", "shipped"));
+    expect(main(["--root", root])).toBe(0);
+    const frozen = readFileSync(join(root, "content", "frozen.lock.json"), "utf8");
+    put(root, "content/watch-gym/level-1/wg1-one/mission.json", mission("wg1-one", "draft"));
+    expect(buildLock(root).missions).toEqual({ "wg1-one": ["q-a", "q-b"] });
+    expect(main(["--root", root, "--check"])).toBe(0);
+    expect(readFileSync(join(root, "content", "frozen.lock.json"), "utf8")).toBe(frozen);
+  });
+
+  it("gives the same text on a second run and --check agrees; --check fails when a mission ships without a fresh lock", () => {
+    const root = tree();
+    put(root, "content/watch-gym/level-1/wg1-one/mission.json", mission("wg1-one", "draft"));
+    expect(main(["--root", root])).toBe(0);
+    expect(main(["--root", root, "--check"])).toBe(0);
+    put(root, "content/watch-gym/level-1/wg1-one/mission.json", mission("wg1-one", "shipped"));
+    expect(main(["--root", root, "--check"])).toBe(1);
+    expect(main(["--root", root])).toBe(0);
+    expect(main(["--root", root, "--check"])).toBe(0);
+    expect(renderLock(buildLock(root))).toBe(renderLock(buildLock(root)));
+  });
+});
+
 describe("freeze CLI", () => {
   it("writes the lock and --check then agrees", () => {
     const root = tree();

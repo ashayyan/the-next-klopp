@@ -4,18 +4,21 @@
 // step ids, quiz item ids and data refs (dataset version included). When the placement file
 // (content/placement/placement.json), the role cards file (content/roles/role-cards.json) or the
 // PFSA course list (content/pfsa/pfsa.json, ADR 0020) is shipped, its part and item ids, its role
-// card ids or its course ids are frozen too (D-25); a draft file adds nothing, unless the lock already froze it: a shipped file that
+// card ids or its course ids are frozen too (D-25); so is each shipped Watch Gym mission under
+// content/watch-gym (mission id and question ids, 08-15, D-26); a draft file adds nothing, unless the lock already froze it: a shipped file that
 // goes back to draft keeps its ids frozen (docs/decisions/0018). Fixtures (content/_fixtures) are
 // never frozen.
 // `--check` exits 1 when the committed lock differs from a fresh one.
 // Reads lessons with JSON.parse only. Erasable TypeScript only.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type FrozenLock,
   LOCK_PATH,
+  MISSIONS_DIR,
+  missionLite,
   PFSA_PATH,
   PLACEMENT_PATH,
   parseLock,
@@ -38,6 +41,28 @@ function trackSpecFiles(root: string): string[] {
   return discoverLessonDirs(root)
     .filter((l) => !l.fixture)
     .map((l) => join(root, ...l.dir.split("/"), "lesson.json"));
+}
+
+/**
+ * The mission files of content/watch-gym/level-<n>/<id>/mission.json, repo-relative, in a stable
+ * order. Fixtures live under content/_fixtures and are never frozen.
+ */
+function missionFiles(root: string): string[] {
+  const base = join(root, ...MISSIONS_DIR.split("/"));
+  if (!existsSync(base)) return [];
+  const dirs = (abs: string) =>
+    readdirSync(abs, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort();
+  const out: string[] = [];
+  for (const level of dirs(base).filter((name) => /^level-[1-5]$/.test(name))) {
+    for (const id of dirs(join(base, level))) {
+      const rel = `${MISSIONS_DIR}/${level}/${id}/mission.json`;
+      if (existsSync(join(root, ...rel.split("/")))) out.push(rel);
+    }
+  }
+  return out;
 }
 
 /** A content JSON file as parsed data, or `null` when it is absent. Throws when it is not JSON. */
@@ -98,6 +123,20 @@ export function buildLock(root: string): FrozenLock {
   const pfsa = pfsaLite(readContentJson(root, PFSA_PATH));
   if (pfsa !== null && (pfsa.status === "shipped" || before?.pfsa !== undefined)) {
     lock.pfsa = pfsa.ids;
+  }
+  // Missions: each shipped one, and each the committed lock already froze (shipped, then back to draft).
+  const missions: Record<string, string[]> = {};
+  for (const rel of missionFiles(root)) {
+    const lite = missionLite(readContentJson(root, rel));
+    if (lite === null) continue;
+    if (lite.status === "shipped" || before?.missions?.[lite.id] !== undefined) {
+      missions[lite.id] = lite.questions;
+    }
+  }
+  if (Object.keys(missions).length > 0) {
+    const sorted: Record<string, string[]> = {};
+    for (const id of Object.keys(missions).sort()) sorted[id] = missions[id] ?? [];
+    lock.missions = sorted;
   }
   return lock;
 }

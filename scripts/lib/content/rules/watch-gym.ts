@@ -10,11 +10,27 @@
 // missing fallback is reported by name ("has no reconstruction fallback") instead of as a schema
 // failure. A file that breaks its schema in any other way is reported once, here. Source
 // suitability (ADR 0019) is the `source-suitable` rule, which also reads the missions.
+// 08-15 adds the trust path: `watch-gym-verified` (a shippable or shipped mission needs a current record
+// by a separate Opus verifier, the placement-verified pattern) and `watch-gym-clip` (a lesson step that
+// plays a mission names a Level 1 mission that exists, and a shipped lesson a shipped one).
 // Erasable TypeScript only.
+import { isNotRead } from "../../../../src/schemas/contentVerification.ts";
 import { missionSchema, OWN_CLIP_ID } from "../../../../src/schemas/watchGym.ts";
+import { asLessonClaim, missionClaims } from "../contentClaims.ts";
+import { contentFileSha256 } from "../contentHash.ts";
 import { resolveSource } from "./claims.ts";
 import { lineIn } from "./ids.ts";
-import type { Issue, MissionInput, RuleContext, RuleEntry } from "./index.ts";
+import type { Issue, LessonInput, MissionInput, RuleContext, RuleEntry } from "./index.ts";
+import {
+  bindingProblems,
+  contentReadProblem,
+  excerptProblems,
+  OPUS,
+  recordTimeProblems,
+  registryExcerptSha,
+  sameActor,
+} from "./shippable.ts";
+import { stepLineInSpec } from "./structure.ts";
 
 const RULE_ID = "watch-gym";
 
@@ -351,6 +367,177 @@ function watchGym(ctx: RuleContext): Issue[] {
   return issues;
 }
 
+// --- The trust path of a mission (08-15, D-26, ADR 0017) ---------------------------------------
+
+const VERIFIED_ID = "watch-gym-verified";
+const CLIP_ID = "watch-gym-clip";
+
+/** The repo path a record of this mission must name, wherever the mission file was read from. */
+function recordTarget(level: number, id: string): string {
+  return `content/watch-gym/level-${level}/${id}/mission.json`;
+}
+
+/**
+ * Gate on a `shippable` or `shipped` mission: a verification.json from a verifier who is not the
+ * author, for the mission as it is now (any edit but `status` stales it), on Opus, covering every
+ * claim, every claim supported and read (QA-01 pattern, T-08-34). A draft or in-review mission needs
+ * no record. Messages read `Mission “<id>” is <status> but <problem>. A separate verifier must record it first.`
+ */
+function watchGymVerified(ctx: RuleContext): Issue[] {
+  const issues: Issue[] = [];
+  for (const input of ctx.missions) {
+    const data = input.data;
+    if (data === null || (data.status !== "shippable" && data.status !== "shipped")) continue;
+    const gate = (file: string, line: number, problem: string) =>
+      issues.push({
+        file,
+        line,
+        ruleId: VERIFIED_ID,
+        message: `Mission “${data.id}” is ${data.status} but ${problem}. A separate verifier must record it first.`,
+      });
+    const statusLine = lineIn(input.text, "status");
+
+    const found = input.verification ?? null;
+    if (found === null) {
+      gate(input.file, statusLine, "has no current verification record");
+      continue;
+    }
+    const record = found.record;
+    if (record === null) {
+      gate(found.file, 1, "its verification.json is not a valid record");
+      continue;
+    }
+    const at = (needle: string) => lineIn(found.text, needle);
+
+    if (record.file !== recordTarget(data.level, data.id)) {
+      gate(found.file, at("file"), `its verification.json is for “${record.file}”`);
+    }
+    if (sameActor(record.verifier, data.author) || sameActor(record.verifier, record.author)) {
+      gate(found.file, at("verifier"), "was verified by its own author");
+    }
+    if (record.contentSha256 !== contentFileSha256("watch-gym", data)) {
+      gate(input.file, statusLine, "changed after it was verified");
+    }
+    if (!OPUS.test(record.verifierModel)) {
+      gate(found.file, at("verifierModel"), "was not verified by Opus");
+    }
+    for (const t of recordTimeProblems(record)) {
+      gate(found.file, t.claimId === null ? at("verifiedAt") : at(t.claimId), t.message);
+    }
+
+    const claims = missionClaims(data);
+    const recorded = new Map(record.claims.map((c) => [c.claimId, c]));
+    for (const claim of claims) {
+      if (recorded.has(claim.claimId)) continue;
+      gate(
+        input.file,
+        lineIn(input.text, claim.claimId.split("/")[0] ?? claim.claimId),
+        `has an unverified claim “${claim.claimId}”`,
+      );
+    }
+    const byId = new Map(claims.map((c) => [c.claimId, c]));
+    for (const rec of record.claims) {
+      const claim = byId.get(rec.claimId);
+      if (claim === undefined) {
+        gate(
+          found.file,
+          at(rec.claimId),
+          `has a stale claim “${rec.claimId}” in verification.json`,
+        );
+        continue;
+      }
+      // How the source was read: not at all, or by a fetch its terms forbid (ADR 0017).
+      const readProblem = contentReadProblem(rec, ctx);
+      if (readProblem !== null) gate(found.file, at(rec.claimId), `has ${readProblem}`);
+      if (rec.verdict !== "supported" && !isNotRead(rec)) {
+        gate(
+          found.file,
+          at(rec.claimId),
+          `has ${rec.verdict === "unsupported" ? "an unsupported" : "a contested"} claim “${rec.claimId}”`,
+        );
+      }
+      for (const problem of bindingProblems(asLessonClaim(claim), rec, ctx)) {
+        gate(found.file, at(rec.claimId), problem);
+      }
+      if (isNotRead(rec)) continue;
+      // The 25-word cap and the quoting licence hold for a record however it was written.
+      for (const message of excerptProblems(rec, ctx)) {
+        issues.push({ file: found.file, line: at(rec.claimId), ruleId: VERIFIED_ID, message });
+      }
+      if (
+        rec.excerptId !== undefined &&
+        registryExcerptSha(rec.sourceId, rec.excerptId, ctx) !== rec.excerptSha256
+      ) {
+        gate(
+          found.file,
+          at(rec.claimId),
+          `has an excerpt for “${rec.claimId}” that does not match registry excerpt “${rec.excerptId}”`,
+        );
+      }
+    }
+  }
+  return issues;
+}
+
+interface MissionFact {
+  level: number | null;
+  status: string | null;
+}
+
+/** Level and status of each mission by id, from the raw JSON, so a mission that breaks its schema still counts as there. */
+function missionFacts(ctx: RuleContext): Map<string, MissionFact> {
+  const facts = new Map<string, MissionFact>();
+  for (const input of ctx.missions) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(input.text);
+    } catch {
+      continue;
+    }
+    if (!isObj(raw)) continue;
+    const id = str(raw.id);
+    if (id === undefined || facts.has(id)) continue;
+    facts.set(id, { level: num(raw.level) ?? null, status: str(raw.status) ?? null });
+  }
+  return facts;
+}
+
+/**
+ * A step that plays a mission (interaction `watch-gym-clip`) names a Level 1 mission that exists,
+ * and a shipped lesson names a shipped one, so no learner opens a clip the study build left out.
+ */
+function watchGymClip(lesson: LessonInput, ctx: RuleContext): Issue[] {
+  const spec = lesson.spec;
+  if (!spec) return [];
+  const facts = missionFacts(ctx);
+  const issues: Issue[] = [];
+  for (const step of spec.steps) {
+    if (step.interaction?.id !== "watch-gym-clip") continue;
+    const props = step.interaction.props;
+    const missionId = isObj(props) ? str(props.missionId) : undefined;
+    // A props problem (no missionId) is the interaction-props rule to report.
+    if (missionId === undefined) continue;
+    const line = stepLineInSpec(lesson.specText, step.id);
+    const add = (message: string) =>
+      issues.push({ file: lesson.specPath, line, ruleId: CLIP_ID, message });
+    const fact = facts.get(missionId);
+    if (fact === undefined || fact.level !== 1) {
+      add(
+        `Step “${step.id}” plays mission “${missionId}”, which is not a Level 1 mission. Name a mission from content/watch-gym/level-1.`,
+      );
+    } else if (spec.status === "shipped" && fact.status !== "shipped") {
+      add(
+        `Lesson “${spec.id}” is shipped but its step “${step.id}” plays mission “${missionId}”, which is ${fact.status ?? "not shipped"}. Ship the mission first, or name a shipped one.`,
+      );
+    }
+  }
+  return issues;
+}
+
 const none = (): Issue[] => [];
 
-export const watchGymRules: readonly RuleEntry[] = [{ id: RULE_ID, run: none, runOnce: watchGym }];
+export const watchGymRules: readonly RuleEntry[] = [
+  { id: RULE_ID, run: none, runOnce: watchGym },
+  { id: VERIFIED_ID, run: none, runOnce: watchGymVerified },
+  { id: CLIP_ID, run: watchGymClip },
+];
