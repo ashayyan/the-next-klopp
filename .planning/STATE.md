@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
 current_plan: 21
-status: executing
-stopped_at: Completed 07-20-PLAN.md
-last_updated: "2026-11-30T03:09:02.309Z"
+status: verifying
+stopped_at: Completed 07-21-PLAN.md
+last_updated: "2026-11-30T03:48:41.851Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: a55568e9a41817869808d2e99ef208b65e033032
+state_head: b4a52ca1e2067ea523fcac01b9f41b5fce78ff8a
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 115
+  completed_plans: 116
   percent: 75
 ---
 
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
 Current Plan: 21
 Total Plans in Phase: 21
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
 
 Progress: [████████░░] 75%
@@ -168,6 +168,7 @@ Progress: [████████░░] 75%
 | Phase 07 P18 | 1.5h | 2 tasks | 19 files |
 | Phase 07 P19 | 25min | 2 tasks | 3 files |
 | Phase 07 P20 | 3h | 3 tasks | 35 files |
+| Phase 07 P21 | 3h | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -370,6 +371,7 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-19 re-run: fresh verifier supported all three the-lesson-loop Facts; how-the-app-works ships; the-lesson-loop stays draft (loop-steps Play is a second primary button; lesson routes 300.0-300.2 KB of 300 with it in the build); budget not raised
 - [Phase 07]: 07-20: all-done, low-lesson and no-session profiles hold both Track 0 lessons finished (the shipped low-effort tour is the next lesson of any profile that has not finished it); home and review specs expect the tour by profile, no assertion removed
 - [Phase 07]: 07-20: frozen lock gains optional placement (parts, items) and roleCards sections for shipped files; guard:frozen fails a removed or renamed id
+- [Phase 07]: 07-21: loop-steps Play is the quiet button so Continue is the one accent button; card-grid warnings on option lists carried to a follow-up (review rule unchanged)
 
 ### Pending Todos
 
@@ -401,6 +403,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T03:09:01.300Z
-Stopped at: Completed 07-20-PLAN.md
+Last session: 2026-11-30T03:48:40.833Z
+Stopped at: Completed 07-21-PLAN.md
 Resume file: None
