@@ -118,15 +118,22 @@ function GoalsView({ notify }: GoalsViewProps) {
 
   useEffect(() => {
     let live = true;
-    void Promise.all([readGoals(), readPlacement()]).then(([goals, placement]) => {
-      if (!live) return;
-      const next = formOf(goals, ROLES);
-      formRef.current = next;
-      setForm(next);
-      setSelection(fromAnswer(placement.pfsa, PFSA?.courses ?? []));
-      setAnswered(placement.pfsa !== undefined && placement.pfsa.skipped !== true);
-      setLoaded(true);
-    });
+    void Promise.all([readGoals(), readPlacement()])
+      .then(([goals, placement]) => {
+        if (!live) return;
+        const next = formOf(goals, ROLES);
+        formRef.current = next;
+        setForm(next);
+        setSelection(fromAnswer(placement.pfsa, PFSA?.courses ?? []));
+        setAnswered(placement.pfsa !== undefined && placement.pfsa.skipped !== true);
+      })
+      .catch(() => {
+        // Both reads are meant never to throw. If one does anyway the page opens with empty fields
+        // rather than staying disabled for good (WR-B-05); a failed write then shows the save error.
+      })
+      .finally(() => {
+        if (live) setLoaded(true);
+      });
     return () => {
       live = false;
     };

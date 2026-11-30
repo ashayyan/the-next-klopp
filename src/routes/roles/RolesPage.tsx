@@ -68,9 +68,12 @@ export default function RolesPage() {
 
   useEffect(() => {
     let live = true;
-    void readGoals().then((read) => {
-      if (live) setGoals(read);
-    });
+    // readGoals never throws; if it ever does, the Role Map opens with no target set (WR-B-05).
+    void readGoals()
+      .catch((): GoalsValue => ({ version: 1 }))
+      .then((read) => {
+        if (live) setGoals(read);
+      });
     return () => {
       live = false;
     };
