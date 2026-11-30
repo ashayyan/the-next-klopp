@@ -7,7 +7,13 @@ import { Legend } from "../legend/Legend.tsx";
 import { Pitch } from "../Pitch.tsx";
 import { ANSWER_GLYPH_IDS } from "./answerRegistry.ts";
 import { GLYPH_IDS } from "./registry.ts";
-import { CornerHandleGlyph, SizeBoundShape } from "./SizeGlyphs.tsx";
+import {
+  CornerHandleGlyph,
+  SizeBoundShape,
+  ZONE_DASH,
+  ZoneInternationalSwatch,
+  ZoneLaw1Swatch,
+} from "./SizeGlyphs.tsx";
 import { SIZE_GLYPH_IDS, SIZE_GLYPHS, sizeGlyph, sizeGlyphsFor } from "./sizeRegistry.ts";
 
 function onPitch(node: React.ReactNode): string {
@@ -27,9 +33,31 @@ function glyphMarkup(markup: string, id: string): string {
 }
 
 describe("size registry (ADR 0016)", () => {
-  it("holds corner-handle then size-bound, with the legend words of the UI-SPEC", () => {
-    expect(SIZE_GLYPH_IDS).toEqual(["corner-handle", "size-bound"]);
-    expect(SIZE_GLYPHS.map((g) => g.label)).toEqual(["Pitch corner (drag it)", "Law 1 limit"]);
+  it("holds corner-handle, the two zones (ADR 0021) and size-bound, with their legend words", () => {
+    expect(SIZE_GLYPH_IDS).toEqual([
+      "corner-handle",
+      "zone-law1",
+      "zone-international",
+      "size-bound",
+    ]);
+    expect(SIZE_GLYPHS.map((g) => g.label)).toEqual([
+      "Pitch corner (drag it)",
+      "Law 1 zone",
+      "International zone",
+      "Law 1 limit",
+    ]);
+  });
+
+  it("draws the two zones with the zone colour and different edge dashes, one swatch each", () => {
+    const law1 = renderToStaticMarkup(<ZoneLaw1Swatch />);
+    const intl = renderToStaticMarkup(<ZoneInternationalSwatch />);
+    for (const html of [law1, intl]) {
+      expect(html).toContain(`fill="var(--zone-fill)"`);
+      expect(html).toContain(`stroke="var(--zone-line)"`);
+    }
+    expect(law1).toContain(`stroke-dasharray="${ZONE_DASH.law1}"`);
+    expect(intl).toContain(`stroke-dasharray="${ZONE_DASH.international}"`);
+    expect(ZONE_DASH.law1).not.toBe(ZONE_DASH.international);
   });
 
   it("never reuses a scene or answer glyph id", () => {

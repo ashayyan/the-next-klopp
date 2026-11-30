@@ -68,6 +68,11 @@ describe("OrgChart", () => {
     for (const title of Object.values(GROUP_TITLE)) expect(html).toContain(title);
   });
 
+  it("draws one Inkworks ink trace, round the selected node only (ADR 0021)", () => {
+    expect(count(html, "data-ink-trace=")).toBe(1);
+    expect(html).toContain('data-ink-trace="sporting-director"');
+  });
+
   it("draws solid lines only for stated reporting lines and a legend with both swatches", () => {
     expect(count(html, 'data-line="stated"')).toBe(2);
     expect(count(html, 'data-line="typical"')).toBe(5);

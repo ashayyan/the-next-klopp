@@ -14,6 +14,7 @@
 // gives it no separate text version.
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
+import { circlePath, InkTrace } from "../../inkworks/InkTrace.tsx";
 import { PauseIcon, PlayIcon } from "../../scene/playback/icons.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { ChevronIcon } from "../../ui/icons/index.tsx";
@@ -210,6 +211,10 @@ function LoopDiagram({ layout, stage }: { layout: LoopLayout; stage: number }) {
         >
           <circle r={CURRENT_RADIUS} className="fill-ink" />
         </g>
+      ) : null}
+      {/* The Inkworks layer (ADR 0021): an ink ring drawn in round the stage the driver reached. */}
+      {current ? (
+        <InkTrace d={circlePath(current.x, current.y, CURRENT_RADIUS + 3)} phase={String(stage)} />
       ) : null}
     </svg>
   );

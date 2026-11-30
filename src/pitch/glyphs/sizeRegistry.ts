@@ -1,12 +1,17 @@
-// The pitch-size vocabulary (ADR 0016). These two glyphs come from the `pitch-size` interaction's
+// The pitch-size vocabulary (ADR 0016, zones split by ADR 0021). These glyphs come from the `pitch-size` interaction's
 // state, not from scene data, so they have their own registry beside the scene one (`registry.ts`)
 // and the answer one (`answerRegistry.ts`): the scene registry is derived from scene data and its
 // tests require the glyph-sheet scene to contain every id. The legend takes all three lists. The
 // words change only through a decision record. The order of SIZE_GLYPHS is the legend order.
 import type { ComponentType } from "react";
-import { CornerHandleSwatch, SizeBoundSwatch } from "./SizeGlyphs.tsx";
+import {
+  CornerHandleSwatch,
+  SizeBoundSwatch,
+  ZoneInternationalSwatch,
+  ZoneLaw1Swatch,
+} from "./SizeGlyphs.tsx";
 
-export type SizeGlyphId = "corner-handle" | "size-bound";
+export type SizeGlyphId = "corner-handle" | "zone-law1" | "zone-international" | "size-bound";
 
 export interface SizeGlyphEntry {
   id: SizeGlyphId;
@@ -24,6 +29,18 @@ export const SIZE_GLYPHS: readonly SizeGlyphEntry[] = [
     label: "Pitch corner (drag it)",
     description: "Square handle: drag it, or use the arrow keys, to change the pitch size.",
     sample: CornerHandleSwatch,
+  },
+  {
+    id: "zone-law1",
+    label: "Law 1 zone",
+    description: "Shaded, short dashed edge: the corner can sit anywhere here under Law 1.",
+    sample: ZoneLaw1Swatch,
+  },
+  {
+    id: "zone-international",
+    label: "International zone",
+    description: "Shaded, dash-dot edge: the smaller range for international matches.",
+    sample: ZoneInternationalSwatch,
   },
   {
     id: "size-bound",

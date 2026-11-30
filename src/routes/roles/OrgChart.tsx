@@ -5,6 +5,7 @@
 // roles carry a 2 px ink top border and the description "Full card"; supporting roles "Short card".
 // Nodes are buttons in focus order (tier by tier, column by column); Enter or Space selects.
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { InkTrace, rectPath } from "../../inkworks/InkTrace.tsx";
 import {
   FULL_CARD,
   GROUP_TITLE,
@@ -76,6 +77,9 @@ export function OrgChart({ cards, selectedId, targetId, onSelect }: OrgChartProp
   const barBottom = geo.bar.y + geo.bar.h;
   // Dashed lines first, so a solid line is never hidden under a dashed one.
   const edges = [...geo.edges].sort((a, b) => Number(a.stated) - Number(b.stated));
+  // The Inkworks layer (ADR 0021): the selected role is the chart's one driver value; an ink outline
+  // is drawn in round its node each time the selection changes.
+  const picked = geo.rects[selectedId];
 
   return (
     <div data-org-chart="">
@@ -107,6 +111,12 @@ export function OrgChart({ cards, selectedId, targetId, onSelect }: OrgChartProp
               className={edge.stated ? "stroke-ink" : "stroke-control-border"}
             />
           ))}
+          {picked ? (
+            <InkTrace
+              d={rectPath(picked.x - 4, picked.y - 4, picked.w + 8, picked.h + 8)}
+              phase={selectedId}
+            />
+          ) : null}
         </svg>
 
         {ROLE_GROUP_IDS.map((group, col) => (

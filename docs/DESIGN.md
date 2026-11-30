@@ -949,6 +949,8 @@ The `pitch-size` interaction and the `<SizeStill>` still use two more glyph word
 | Id | Legend label | Drawing |
 |----|--------------|---------|
 | `corner-handle` | Pitch corner (drag it) | A 22 px square, radius 2 px, `--label-bg` fill, 2 px `--highlight` edge, a 1.5 px `--ink` diagonal that points the way the pitch grows. A 44 px invisible hit area; the keyboard focus ring is the two-tone ring of a draggable player |
+| `zone-law1` | Law 1 zone | The Law 1 corner zone: `--zone-fill` at `--zone-fill-opacity` and a 1.5 px `--zone-line` edge in short dashes (`4 3`), with the chip "Law 1: the corner can sit here" (ADR 0021) |
+| `zone-international` | International zone | The international corner zone: the same fill, a 1.5 px `--zone-line` edge in dash-dot (`8 3 2 3`), with the chip "International matches". The two zones differ by dash, chip and legend entry, never by colour alone (ADR 0021) |
 | `size-bound` | Law 1 limit | A 1.5 px dashed `--pitch-line` rectangle from the pitch origin corner to the size it marks, with a label chip ("Smallest: 90 m by 45 m") |
 
 - The pitch sits in a fixed frame (the `Pitch` `frame` prop, 120 m by 90 m plus run-off) that never rescales while the field changes size; the field is anchored at the frame's origin corner.

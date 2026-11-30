@@ -49,6 +49,17 @@ describe("SizeStill", () => {
     expect(markup).toContain("Pitch, 90 by 45 metres");
   });
 
+  it("ranges: one legend entry per zone, each with its own dash, and no generic Zone entry", () => {
+    const markup = html("ranges");
+    expect(markup).toContain('data-legend-entry="zone-law1"');
+    expect(markup).toContain('data-legend-entry="zone-international"');
+    expect(markup).not.toContain('data-legend-entry="zone"');
+    expect(pitchOf(markup)).toContain('data-zone="law1"');
+    expect(pitchOf(markup)).toContain('data-zone="international"');
+    expect(pitchOf(markup)).toContain('stroke-dasharray="4 3"');
+    expect(pitchOf(markup)).toContain('stroke-dasharray="8 3 2 3"');
+  });
+
   it("answer: the two zones and one answer-key diamond, drawn in, no corner handle", () => {
     const markup = html("answer");
     expect(count(pitchOf(markup), 'data-glyph="zone"')).toBe(2);

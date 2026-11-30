@@ -399,7 +399,7 @@ describe("section 4: Pitch Standard", () => {
   const idsIn = (text: string): string[] =>
     text
       .split("\n")
-      .map((l) => /^\| `([a-z-]+)` \|/.exec(l)?.[1])
+      .map((l) => /^\| `([a-z][a-z0-9-]*)` \|/.exec(l)?.[1])
       .filter((id): id is string => id !== undefined);
   const answerAt = s4.indexOf("### Answer notation");
   const sizeNotationAt = s4.indexOf("### Size notation");

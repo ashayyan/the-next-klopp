@@ -4,13 +4,13 @@
 // lesson's stage card draw it alone; the `pitch-size` interaction (PitchSize.tsx) draws it with its
 // draggable corner. Kept apart from the interaction so a lesson that only shows a still never loads
 // the steppers, the drag code or the readout (07-UI-REVIEW post-review fixes, route budget).
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { AnswerKeyGlyph } from "../../pitch/glyphs/AnswerGlyphs.tsx";
 import { unitsPerPx } from "../../pitch/glyphs/glyphSize.ts";
 import { Chip, ZoneShape } from "../../pitch/glyphs/MarkGlyphs.tsx";
 import { chipSizePx, placeChip } from "../../pitch/glyphs/placement.ts";
-import { SizeBoundShape } from "../../pitch/glyphs/SizeGlyphs.tsx";
+import { SizeBoundShape, ZONE_DASH } from "../../pitch/glyphs/SizeGlyphs.tsx";
 import { Pitch, usePitch } from "../../pitch/Pitch.tsx";
 import {
   autoOrientation,
@@ -26,9 +26,32 @@ import {
   LAW1_POLYGON,
   type Outline,
   PREMIER_LEAGUE,
+  readout,
   type PitchSize as Size,
   ZONE_CHIPS,
 } from "./model.ts";
+
+// The Inkworks layer (ADR 0021) is its own chunk, loaded only when a board is drawn.
+const InkTrace = lazy(() => import("../../inkworks/InkTrace.tsx"));
+
+/**
+ * The Inkworks trace on the live target: the field outline, inked in again each time the size
+ * crosses a Law 1, international or Rule K.17 threshold (honest phases, ADR 0012 rule 3).
+ */
+function FieldTrace({ size }: { size: Size }) {
+  const { view } = usePitch();
+  const v = readout(size);
+  const phase = [v.law1.allowed, v.international.allowed, v.k17.matches].map(Number).join("");
+  return (
+    <Suspense fallback={null}>
+      <InkTrace
+        d={`M0 0H${size.length}V${size.width}H0Z`}
+        phase={phase}
+        u={unitsPerPx(view.pxPerMetre)}
+      />
+    </Suspense>
+  );
+}
 
 /** Clear space between a chip and the corner it belongs to, in screen pixels. */
 const CHIP_GAP_PX = 4;
@@ -147,8 +170,12 @@ export function PitchSizeBoard({
         >
           {zones ? (
             <g data-layer="zones">
-              <ZoneShape points={LAW1_POLYGON} />
-              <ZoneShape points={INTERNATIONAL_RECT} />
+              <ZoneShape points={LAW1_POLYGON} dash={ZONE_DASH.law1} kind="law1" />
+              <ZoneShape
+                points={INTERNATIONAL_RECT}
+                dash={ZONE_DASH.international}
+                kind="international"
+              />
               <PlacedChip
                 corner={farCorner(LAW1_POLYGON)}
                 toward={lawCentre}
@@ -177,6 +204,7 @@ export function PitchSizeBoard({
               />
             </g>
           ))}
+          <FieldTrace size={size} />
           {children}
           {answer ? (
             <g
@@ -191,10 +219,10 @@ export function PitchSizeBoard({
       </div>
       <SceneLegend
         scene={null}
-        extraGlyphs={zones ? ["zone"] : undefined}
         answerGlyphs={answer ? ["answer-key"] : undefined}
         sizeGlyphs={[
           ...(handle != null ? (["corner-handle"] as const) : []),
+          ...(zones ? (["zone-law1", "zone-international"] as const) : []),
           ...(outlines.length > 0 ? (["size-bound"] as const) : []),
         ]}
       />

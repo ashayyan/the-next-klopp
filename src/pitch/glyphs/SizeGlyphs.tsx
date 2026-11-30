@@ -4,18 +4,26 @@
 //   corner-handle  22 px square, radius 2 px, --label-bg fill, 2 px --highlight edge, a 1.5 px ink
 //                  diagonal that points the way the pitch grows
 //   size-bound     1.5 px dashed --pitch-line rectangle anchored at the pitch origin corner
+//   zone-law1      the Law 1 corner zone: --zone-fill, short-dashed (4 3) --zone-line edge
+//   zone-international  the international corner zone: --zone-fill, dash-dot (8 3 2 3) edge
+//
+// The two zones share the zone colour (one meaning: where the corner may sit) and differ by their
+// edge dash, their chip and their own legend entry, never by colour alone (ADR 0021).
 //
 // Only --label-bg, --highlight, --ink and --pitch-line are used here. The handle uses the highlight
 // colour as its edge only: a `pitch-size` screen draws no highlight ring and no answer-yours ring.
 // Every pixel size lives in this file and goes through `unitsPerPx`, never in a class name.
 import { usePitch } from "../Pitch.tsx";
 import { unitsPerPx } from "./glyphSize.ts";
+import { ZoneShape } from "./MarkGlyphs.tsx";
 import { SwatchFrame } from "./Swatch.tsx";
 
 /** The handle square in screen pixels (07-UI-SPEC: "22 px square"). */
 export const CORNER_HANDLE_PX = 22;
 /** The dashed outline: 5 px dash, 4 px gap, 1.5 px line. */
 const BOUND_DASH = "5 4";
+/** Edge dashes of the two corner zones (ADR 0021): short dashes for Law 1, dash-dot for international. */
+export const ZONE_DASH = { law1: "4 3", international: "8 3 2 3" } as const;
 
 /**
  * The drawing of the corner handle in user units. `u` is user units per screen pixel and `px` the
@@ -116,6 +124,29 @@ export function SizeBoundSwatch() {
           strokeDasharray={BOUND_DASH}
         />
       </g>
+    </SwatchFrame>
+  );
+}
+
+const SWATCH_ZONE = [
+  { x: 4, y: 3 },
+  { x: 28, y: 3 },
+  { x: 28, y: 17 },
+  { x: 4, y: 17 },
+];
+
+export function ZoneLaw1Swatch() {
+  return (
+    <SwatchFrame>
+      <ZoneShape points={SWATCH_ZONE} dash={ZONE_DASH.law1} kind="law1" />
+    </SwatchFrame>
+  );
+}
+
+export function ZoneInternationalSwatch() {
+  return (
+    <SwatchFrame>
+      <ZoneShape points={SWATCH_ZONE} dash={ZONE_DASH.international} kind="international" />
     </SwatchFrame>
   );
 }
