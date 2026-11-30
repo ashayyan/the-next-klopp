@@ -122,7 +122,7 @@
               "fromEvent": 9,
               "name": "The goal",
               "nickname": "Goal",
-              "text": "The scene ends in a goal. The referee decides first, then the VAR checks."
+              "text": "The scene ends in a goal. The referee would decide first, then the VAR would check."
             }
           ]
         }
@@ -195,7 +195,7 @@
     "src-ifab-var-protocol",
     "src-pl-laws-2026-27",
     "src-pl-var-accuracy-2024",
-    "src-rogerson-var-meta-analysis",
+    "src-walker-var-review-plos-2026",
     "src-nature-pappalardo-wyscout-events"
   ],
   "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]

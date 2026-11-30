@@ -2276,7 +2276,7 @@
           "stage": "see",
           "heading": "When can the VAR help?",
           "line": 41,
-          "words": 38,
+          "words": 43,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
@@ -2307,9 +2307,9 @@
           "id": "see-var-accuracy",
           "screen": "see-var-accuracy",
           "stage": "see",
-          "heading": "Does VAR get more decisions right?",
+          "heading": "Has VAR changed the game?",
           "line": 79,
-          "words": 50,
+          "words": 51,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
@@ -2428,7 +2428,7 @@
                   "fromEvent": 9,
                   "name": "The goal",
                   "nickname": "Goal",
-                  "text": "The scene ends in a goal. The referee decides first, then the VAR checks."
+                  "text": "The scene ends in a goal. The referee would decide first, then the VAR would check."
                 }
               ]
             }

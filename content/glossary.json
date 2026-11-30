@@ -103,7 +103,7 @@
     {
       "id": "on-field-review",
       "term": "On-field review",
-      "definition": "A review for subjective decisions such as foul intensity, offside interference or handball. The referee looks again before taking the final decision.",
+      "definition": "A review, usually for subjective decisions such as foul intensity, offside interference or handball. The referee looks again before taking the final decision.",
       "sources": ["src-ifab-var-protocol"],
       "concept": "var-basics"
     },
