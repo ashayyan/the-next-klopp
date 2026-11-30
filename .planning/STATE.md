@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 11
+current_plan: 12
 status: executing
-stopped_at: Completed 08-32-PLAN.md
-last_updated: "2026-11-30T12:41:28.972Z"
+stopped_at: Completed 08-10-PLAN.md
+last_updated: "2026-11-30T12:57:19.058Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 1d4a5530f57e505d9bd50ade52c7cb51e34f9c28
+state_head: 4f118af100bd363b816c68c01908c6ee61286c18
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 126
+  completed_plans: 127
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 11
+Current Plan: 12
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -180,6 +180,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P08 | 20 min | 3 tasks | 21 files |
 | Phase 08 P09 | 40min | 3 tasks | 22 files |
 | Phase 08 P32 | 10 min | 2 tasks | 7 files |
+| Phase 8 P10 | 60min | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -398,6 +399,7 @@ Recent decisions affecting current work:
 - [Phase 8]: Unknown mission id redirects to /watch-gym?missing=1; 08-13 shows the status line
 - [Phase 08]: 08-09: pitch-explorer reads LAW1 only (goalHeight 2.44 added from law1-goal-size); taps hit-tested in the pure model; Text version is a separate radio-list fallback
 - [Phase 08]: 08-32: Levels 2-5 fixtures are flat files outside level-1/, reuse only published Sane-scene facts; nextClip ties keep curriculum order
+- [Phase 8]: 08-10: chapters module numbers each chapter from the file and keeps only the first empty chapter by title; ADR 0022 separates study chapter from the spec Part field
 
 ### Pending Todos
 
@@ -433,6 +435,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T12:41:27.682Z
-Stopped at: Completed 08-32-PLAN.md
+Last session: 2026-11-30T12:57:17.714Z
+Stopped at: Completed 08-10-PLAN.md
 Resume file: None
