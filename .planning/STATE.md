@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 29
+current_plan: 30
 status: executing
-stopped_at: Completed 08-26-PLAN.md
-last_updated: "2026-11-30T21:10:06.397Z"
+stopped_at: Completed 08-27-PLAN.md
+last_updated: "2026-11-30T21:20:33.589Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 1668bc520a886b0ed50fc47d5ef5154e029e6ec7
+state_head: fc50c19893a41009757892c462e31396a05ce082
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 144
+  completed_plans: 145
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 29
+Current Plan: 30
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -198,6 +198,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P24 | 13 min | 2 tasks | 4 files |
 | Phase 08 P25 | 65min | 3 tasks | 17 files |
 | Phase 8 P26 | 85min | 2 tasks | 25 files |
+| Phase 8 P27 | 9 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -445,6 +446,7 @@ Recent decisions affecting current work:
 - [Phase 8]: 08-25: Chapter 2 wrap-up mission is the scorer mission, so it sorts second in the Level 1 list; both new lessons stay draft pending separate Opus verification in 08-27 and 08-28
 - [Phase 8]: 08-26: an interaction's own source chip is numbered through src/interactions/citations.ts, not by a lesson text cite
 - [Phase 8]: 08-26: check-bundle ignores a concept: prop value, so a shipped connect row may name a draft lesson's concept
+- [Phase 8]: 08-27: kick-off-and-dropped-ball (13/13) and the Chapter 2 wrap-up (5/5) have clean Opus records; ball-in-and-out-of-play (6/6 supported) stays draft until its 'Only the whole ball over a line puts it out' reveal text and body sentence match Law 9.1 and are re-recorded
 
 ### Pending Todos
 
@@ -480,6 +482,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T21:10:04.930Z
-Stopped at: Completed 08-26-PLAN.md
+Last session: 2026-11-30T21:20:32.169Z
+Stopped at: Completed 08-27-PLAN.md
 Resume file: None

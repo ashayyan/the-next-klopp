@@ -100,3 +100,8 @@
 - 08-24 presentation notes B, C, E and the PMC11505547 discussion note stay open (none blocks); the lessons are frozen now, so edits are additive with a fresh record.
 - Load flakes seen again, all pass alone: `own-clip.spec.ts` (contrast rule ran; keyboard-only Select), fx-a-goal-in-ten-actions reduced-motion drag, and the vitest 5000 ms timeouts in `src/routes.test.ts`, `scripts/content/verify-content.test.ts`, `scripts/guard.test.ts`.
 - `review:screens` has no profile with `the-pitch` finished; the finished wrap-up is reviewed by a click sequence.
+
+## From 08-27 (separate verifier, Chapter 2 rest)
+- `ball-in-and-out-of-play` has a fully supported record (6 of 6), but it stays draft over one text issue. The `predict-bar-rebound` revealText and the `reveal-bar-rebound` body sentence say "Only the whole ball over a line puts it out". Law 9.1 also puts the ball out when the referee stops play, and in some cases when it touches a match official. The exact fix is in `08-27-SUMMARY.md` (fix 1). After the author edit, a fresh separate verifier must re-record the lesson.
+- `kick-off-and-dropped-ball` (13 of 13) and `chapters/the-match-and-its-officials` (5 of 5) have clean records.
+- Optional presentation note A: the `throw-in-positions` thrower stands 2.47 m from the throw-in point.
