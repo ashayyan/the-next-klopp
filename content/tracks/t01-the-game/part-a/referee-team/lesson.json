@@ -1,0 +1,202 @@
+{
+  "id": "referee-team",
+  "version": 1,
+  "title": "Who runs a match?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["referee-team", "var-basics"],
+  "prerequisites": [],
+  "durationMin": 11,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08-16",
+  "roles": ["assistant-coach", "first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading", "in-game-adjustment"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-who-decides",
+      "stage": "hook",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-referee-final",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-other-officials",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-var-categories",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-pl-corner-review",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-var-procedure",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-var-accuracy",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "touch-order-var-check",
+      "stage": "touch",
+      "interaction": {
+        "id": "order-sequence",
+        "props": {
+          "prompt": "Put a VAR check in the order it happens.",
+          "items": [
+            { "id": "referee-decides", "label": "The referee makes a decision" },
+            { "id": "var-checks", "label": "The VAR checks the situation" },
+            { "id": "var-recommends", "label": "The VAR recommends a review" },
+            { "id": "referee-final", "label": "The referee takes the final decision" }
+          ],
+          "correctOrder": ["referee-decides", "var-checks", "var-recommends", "referee-final"]
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-review-kind",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "The VAR spots a possible handball in the build-up to a goal. Which review fits best?",
+          "options": [
+            { "id": "var-only", "label": "A VAR-only review" },
+            { "id": "on-field", "label": "An on-field review" },
+            { "id": "no-review", "label": "No review: handball is never checked" }
+          ],
+          "answer": "on-field",
+          "revealText": "Handball is a subjective decision, so an on-field review fits. A VAR-only review fits factual decisions such as offside position."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-review-kind",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-review-kind"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-var-sane-goal",
+      "stage": "do",
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+          "phases": [
+            {
+              "fromEvent": 0,
+              "name": "Build-up",
+              "nickname": "Build-up",
+              "text": "An attacking-team offence in the build-up can undo a goal."
+            },
+            {
+              "fromEvent": 5,
+              "name": "Progression",
+              "nickname": "Progress",
+              "text": "On a close pass, offside position is a factual check, usually VAR-only."
+            },
+            {
+              "fromEvent": 9,
+              "name": "The goal",
+              "nickname": "Goal",
+              "text": "The scene ends in a goal. The referee decides first, then the VAR checks."
+            }
+          ]
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "lock-in-referee-final",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-referee-final" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-clear-obvious",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-clear-obvious" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-pl-corner",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-pl-corner" } },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-officials",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-referee-final",
+      "type": "choice",
+      "question": "Who takes the final decision on facts connected with play, such as whether a goal is scored?",
+      "options": [
+        { "id": "referee", "label": "The referee" },
+        { "id": "var", "label": "The VAR" },
+        { "id": "fourth-official", "label": "The fourth official" }
+      ],
+      "answer": "referee",
+      "explanation": "Under Law 5 the referee's decisions on facts connected with play are final. The other match officials assist."
+    },
+    {
+      "id": "q-clear-obvious",
+      "type": "choice",
+      "question": "When does a review change the referee's original decision?",
+      "options": [
+        { "id": "clear-obvious", "label": "When it shows a clear and obvious error" },
+        { "id": "var-prefers", "label": "When the VAR prefers another call" },
+        { "id": "close-call", "label": "Whenever the call was close" }
+      ],
+      "answer": "clear-obvious",
+      "explanation": "The original decision changes only if the review clearly shows a clear and obvious error."
+    },
+    {
+      "id": "q-pl-corner",
+      "type": "choice",
+      "question": "Does the Premier League use VAR to review wrongly awarded corners in 2026/27?",
+      "options": [
+        { "id": "yes", "label": "Yes, it adopts that option" },
+        { "id": "no", "label": "No, it does not adopt it" }
+      ],
+      "answer": "no",
+      "explanation": "IFAB allows corner review as a competition option, but the Premier League does not adopt it for 2026/27."
+    }
+  ],
+  "sources": [
+    "src-ifab-laws-2026-27",
+    "src-ifab-var-protocol",
+    "src-pl-laws-2026-27",
+    "src-pl-var-accuracy-2024",
+    "src-rogerson-var-meta-analysis",
+    "src-nature-pappalardo-wyscout-events"
+  ],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

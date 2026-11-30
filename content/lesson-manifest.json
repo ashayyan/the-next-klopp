@@ -1725,6 +1725,297 @@
       ]
     },
     {
+      "id": "referee-team",
+      "title": "Who runs a match?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/referee-team",
+      "route": "/learn/referee-team",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 11,
+      "steps": [
+        {
+          "id": "hook-who-decides",
+          "screen": "hook-who-decides",
+          "stage": "hook",
+          "heading": "Who runs a match?",
+          "line": 1,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-referee-final",
+          "screen": "see-referee-final",
+          "stage": "see",
+          "heading": "The referee has the last word",
+          "line": 11,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-other-officials",
+          "screen": "see-other-officials",
+          "stage": "see",
+          "heading": "The other officials assist",
+          "line": 25,
+          "words": 36,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-var-categories",
+          "screen": "see-var-categories",
+          "stage": "see",
+          "heading": "When can the VAR help?",
+          "line": 41,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-pl-corner-review",
+          "screen": "see-pl-corner-review",
+          "stage": "see",
+          "heading": "The Premier League skips corner review",
+          "line": 55,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-var-procedure",
+          "screen": "see-var-procedure",
+          "stage": "see",
+          "heading": "How a review works",
+          "line": 65,
+          "words": 39,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-var-accuracy",
+          "screen": "see-var-accuracy",
+          "stage": "see",
+          "heading": "Does VAR get more decisions right?",
+          "line": 75,
+          "words": 50,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-order-var-check",
+          "screen": "touch-order-var-check",
+          "stage": "touch",
+          "heading": "Put a VAR check in order",
+          "line": 89,
+          "words": 21,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put a VAR check in the order it happens.",
+              "items": [
+                {
+                  "id": "referee-decides",
+                  "label": "The referee makes a decision"
+                },
+                {
+                  "id": "var-checks",
+                  "label": "The VAR checks the situation"
+                },
+                {
+                  "id": "var-recommends",
+                  "label": "The VAR recommends a review"
+                },
+                {
+                  "id": "referee-final",
+                  "label": "The referee takes the final decision"
+                }
+              ],
+              "correctOrder": ["referee-decides", "var-checks", "var-recommends", "referee-final"]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-review-kind",
+          "screen": "predict-review-kind",
+          "stage": "predict",
+          "heading": "Which review fits a handball?",
+          "line": 97,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "The VAR spots a possible handball in the build-up to a goal. Which review fits best?",
+              "options": [
+                {
+                  "id": "var-only",
+                  "label": "A VAR-only review"
+                },
+                {
+                  "id": "on-field",
+                  "label": "An on-field review"
+                },
+                {
+                  "id": "no-review",
+                  "label": "No review: handball is never checked"
+                }
+              ],
+              "answer": "on-field",
+              "revealText": "Handball is a subjective decision, so an on-field review fits. A VAR-only review fits factual decisions such as offside position."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-review-kind",
+          "screen": "reveal-review-kind",
+          "stage": "reveal",
+          "heading": "An on-field review fits",
+          "line": 105,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-review-kind"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-var-sane-goal",
+          "screen": "do-var-sane-goal",
+          "stage": "do",
+          "heading": "Run the check on a real goal",
+          "line": 113,
+          "words": 40,
+          "visualWords": 8,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "phases": [
+                {
+                  "fromEvent": 0,
+                  "name": "Build-up",
+                  "nickname": "Build-up",
+                  "text": "An attacking-team offence in the build-up can undo a goal."
+                },
+                {
+                  "fromEvent": 5,
+                  "name": "Progression",
+                  "nickname": "Progress",
+                  "text": "On a close pass, offside position is a factual check, usually VAR-only."
+                },
+                {
+                  "fromEvent": 9,
+                  "name": "The goal",
+                  "nickname": "Goal",
+                  "text": "The scene ends in a goal. The referee decides first, then the VAR checks."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-referee-final",
+          "screen": "lock-in-referee-final",
+          "stage": "lock-in",
+          "heading": "The final decision",
+          "line": 127,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-referee-final"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-clear-obvious",
+          "screen": "lock-in-clear-obvious",
+          "stage": "lock-in",
+          "heading": "When a review changes a call",
+          "line": 135,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-clear-obvious"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-pl-corner",
+          "screen": "lock-in-pl-corner",
+          "stage": "lock-in",
+          "heading": "The Premier League and corners",
+          "line": 143,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-pl-corner"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-officials",
+          "screen": "connect-officials",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 151,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-referee-final",
+          "type": "choice",
+          "answer": "referee",
+          "answerLabel": "The referee"
+        },
+        {
+          "id": "q-clear-obvious",
+          "type": "choice",
+          "answer": "clear-obvious",
+          "answerLabel": "When it shows a clear and obvious error"
+        },
+        {
+          "id": "q-pl-corner",
+          "type": "choice",
+          "answer": "no",
+          "answerLabel": "No, it does not adopt it"
+        }
+      ]
+    },
+    {
       "id": "the-lesson-loop",
       "title": "The Lesson Loop",
       "status": "shipped",
