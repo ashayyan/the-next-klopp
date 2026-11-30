@@ -1,7 +1,15 @@
 // Components lesson MDX can use without importing them: the map is handed to MDXProvider, so a
 // lesson file holds no import (05-CONTEXT "Lesson file format and layout").
 import type { MDXComponents } from "mdx/types";
-import { Children, type ComponentProps, isValidElement, type ReactNode, useCallback } from "react";
+import {
+  Children,
+  type ComponentProps,
+  isValidElement,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+} from "react";
 import { Link as RouterLink, useInRouterContext } from "react-router";
 import { LINK_CLASS, Link } from "../../ui/Link.tsx";
 import { useLessonFrame } from "../runtime/context.ts";
@@ -10,7 +18,7 @@ import { ConnectRow } from "./ConnectRow.tsx";
 import { Contested } from "./Contested.tsx";
 import { Fact } from "./Fact.tsx";
 import { Num } from "./Num.tsx";
-import { ReplicaFrame } from "./ReplicaFrame.tsx";
+import type { ReplicaFrameProps } from "./ReplicaFrame.tsx";
 import { Rule } from "./Rule.tsx";
 import { SizeStill } from "./SizeStill.tsx";
 import { Stat } from "./Stat.tsx";
@@ -102,6 +110,21 @@ export function LessonLink({ href, children }: ComponentProps<"a">) {
     <Link href={href.trim()} rel="noopener noreferrer">
       {children}
     </Link>
+  );
+}
+
+// The app-tour replica (07-19): its code loads only on a lesson that uses `<ReplicaFrame>`, so no
+// other lesson route carries it. While it loads, an empty `<Visual>` registers the screen as a
+// visual screen, so the frame lays it out the same way before and after the chunk arrives.
+const LazyReplicaFrame = lazy(() =>
+  import("./ReplicaFrame.tsx").then((m) => ({ default: m.ReplicaFrame })),
+);
+
+function ReplicaFrame(props: ReplicaFrameProps) {
+  return (
+    <Suspense fallback={<Visual />}>
+      <LazyReplicaFrame {...props} />
+    </Suspense>
   );
 }
 
