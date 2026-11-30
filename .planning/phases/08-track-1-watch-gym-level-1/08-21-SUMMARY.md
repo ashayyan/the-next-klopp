@@ -162,3 +162,29 @@ All files stay `draft`; no `verification.json` touched. Records are stale and ne
 5. **Presentation notes applied** in `795e3c0`: `do-var-sane-goal` phase 3 now "would decide ... would check"; glossary `on-field-review` says "usually for subjective decisions".
 
 Checks: `node scripts/validate-content.ts` and `npm run validate -- --write` end with no problems (11 lessons).
+
+## Re-verification
+
+A new separate verifier, `gsd-verifier/08-21-reverify` (claude-opus-5-5), wrote these records. It authored none of this content and is not the first 08-21 verifier. It used the same tools: `verify-content.ts --worksheet/--record` for the mission and `npm run content:verify -- --worksheet/--record` for the lessons. It edited no content. Verdict files are in git-ignored `test-results/verify/*.reverify.verdicts.json`.
+
+| Item | Claims | Supported | Unsupported | Commit |
+|------|--------|-----------|-------------|--------|
+| wg1-city-liverpool-scorer | 5 | 5 | 0 | `7e77a85` |
+| players-and-substitutions | 6 | 6 | 0 | `d752f3b` |
+| referee-team | 14 | 13 | 1 (`see-var-accuracy/contested-1.side-2`) | `ccedba3` |
+
+**How each was read**
+- **Scorer mission:** no web fetch. The verifier checked the scene, the catalog and the raw Wyscout tables. The local `events.zip` and `matches.zip` hash-match the manifest inputs. Raw event 185704192 is `subEventName: "Cross"` by player 26136 (B. Mendy) at eventSec 1868.89. Shot 185704194 is by player 245364 (L. Sané) at 1871.28, with tag 101 (goal). The gap is 2.39 s, so "about 2.4 seconds after Mendy's cross" holds. The other four claims were unchanged and still hold.
+- **Lessons:** each page was fetched once on 2026-11-30, with HTTP 200 for all: the IFAB Laws 2026/27 PDF, the IFAB VAR protocol page, the PL 2026/27 laws article, the PL VAR news of 10 Feb 2024 and Walker et al. (PLOS ONE). The verifier read robots.txt for the PL, PLOS and IFAB hosts first; IFAB has no robots.txt (404). It also read the PL Terms: they allow personal download and have no robot clause.
+- **Nature credit line** (`do-players-in-the-move/fact-1`, `do-var-sane-goal/fact-2`): nature.com was not fetched because its robots.txt disallows `anthropic-ai`, `ClaudeBot` and `Claude-Web`. The verifier read the DOI's Europe PMC REST record instead (PMC6817871: Pappalardo and six co-authors, one of them at Wyscout; CC BY). The record keeps the registry URL, as the binding check requires, and its excerpt says how the line was read. Suggestion: update the registry `automated_access` note for `src-nature-pappalardo-wyscout-events` to say that robots.txt bars Claude agents.
+
+**Fixes confirmed**
+- Law 3.2 scope: the Fact, the predict question and revealText, and glossary `substitution-opportunity` now match PDF p.59 (top-division first teams and senior A internationals with five substitutes; half-time changes are extra).
+- Red card wording: now matches Law 5.4 (2026/27), "red card (including a clearly incorrect second caution)".
+- The late-exit Rule no longer carries the `premierLeague` badge. The presentation notes (do-step phase 3 "would", glossary `on-field-review` "usually") are in place.
+
+**Still unsupported: `referee-team` `see-var-accuracy/contested-1.side-2`**
+- The numbers are right. The Walker et al. abstract gives 1,520 matches (2021/22 to 2024/25), 250 pitch-side reviews and 95% overturned.
+- As a `<Contested>` side, it does not answer "Has VAR changed the game?" from a second position. It gives the overturn rate at the monitor. The authors say that rate "may be expected" because referees are sent there only for likely errors. It agrees with side 1, and the step body itself says "The two measure different things". A contested pair needs two opposing answers.
+- Suggested authoring fix: keep the question and give side 2 a real counter-position. One option is the same League article (`src-pl-var-accuracy-2024`, excerpt `too-slow`): Scholes says decisions take too long and the in-stadium experience is "nowhere near good enough". A better option is an independent source on the cost of VAR. Rogerson et al. (goals per match unchanged) would also work, but SAGE refuses automated fetches, so a person must read it in a browser first. Walker et al. can stay in the lesson as a plain `<Fact>` about pitch-side overturns.
+- `referee-team` stays draft until side 2 is fixed and re-recorded. `wg1-city-liverpool-scorer` and `players-and-substitutions` now have fully supported records.
