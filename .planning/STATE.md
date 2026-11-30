@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: Not started
+current_plan: 2
 status: executing
-stopped_at: Phase 8 UI-SPEC approved
-last_updated: "2026-11-30T10:36:25.756Z"
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-11-30T11:03:59.050Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 844a218e50d06fcc55132ecd6bb22957a64b4691
+state_head: de92ec28de858ac6780d58b18e8d7f1a46867f0d
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 116
+  completed_plans: 117
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: Not started
+Current Plan: 2
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -170,6 +170,7 @@ Progress: [███████░░░] 70%
 | Phase 07 P19 | 25min | 2 tasks | 3 files |
 | Phase 07 P20 | 3h | 3 tasks | 35 files |
 | Phase 07 P21 | 3h | 3 tasks | 10 files |
+| Phase 08 P01 | 25 min | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -373,6 +374,8 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-20: all-done, low-lesson and no-session profiles hold both Track 0 lessons finished (the shipped low-effort tour is the next lesson of any profile that has not finished it); home and review specs expect the tour by profile, no assertion removed
 - [Phase 07]: 07-20: frozen lock gains optional placement (parts, items) and roleCards sections for shipped files; guard:frozen fails a removed or renamed id
 - [Phase 07]: 07-21: loop-steps Play is the quiet button so Continue is the one accent button; card-grid warnings on option lists carried to a follow-up (review rule unchanged)
+- [Phase 08]: 08-01: Shell lesson index is O(1) (ADR 0026): per-lesson words live in lazy virtual:tnk-lesson-meta/<id> modules; the index keeps step and quiz ids (about 104 B gzip per real lesson, 62 B per clone in the growth test)
+- [Phase 08]: 08-01: New per-lesson fields go into LessonMeta and are read via loadLessonMeta/metaScope; never add per-lesson payload to summaryOf
 
 ### Pending Todos
 
@@ -408,6 +411,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T09:18:53.215Z
-Stopped at: Phase 8 UI-SPEC approved
-Resume file: .planning/phases/08-track-1-watch-gym-level-1/08-UI-SPEC.md
+Last session: 2026-11-30T11:03:57.857Z
+Stopped at: Completed 08-01-PLAN.md
+Resume file: None
