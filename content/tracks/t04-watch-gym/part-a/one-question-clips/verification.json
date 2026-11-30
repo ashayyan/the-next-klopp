@@ -1,0 +1,101 @@
+{
+  "lessonId": "one-question-clips",
+  "lessonVersion": 1,
+  "contentSha256": "e694bfab582986addc8d8f1fa33c617db5586a68fc4f9ab42b5ed14c3d940203",
+  "author": "gsd-executor/08-20",
+  "verifier": "gsd-verifier/08-24",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T18:37:43Z",
+  "claims": [
+    {
+      "claimId": "see-question-first/fact-1",
+      "sourceId": "src-mastermindsite-how-i-watch",
+      "url": "https://themastermindsite.com/2022/02/19/how-i-watch-football-matches-for-tactical-analyses/",
+      "fetchedAt": "2026-11-30T18:29:58Z",
+      "excerptSha256": "c4a80a72bcaa438d57f61695f89bd7176ea26ef3deeaf130e4da2f13e1ae4571",
+      "excerpt": "Desmond goes into each match with a planned focus, such as a player, a phase like possession or transition, or one team.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-question-first/fact-2",
+      "sourceId": "src-richland-pretesting-2009",
+      "url": "https://doi.org/10.1037/a0016496",
+      "fetchedAt": "2026-11-30T18:31:41Z",
+      "excerptSha256": "e90de5e6c5ff93a31c9dc7bde4c8510650024129fadb059d197195bf38ca643c",
+      "excerpt": "Abstract (OpenAlex record; PsycNet landing page served no abstract): in five experiments, failed pretest questions still raised later posttest scores.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-question-first/fact-3",
+      "sourceId": "src-jarmac-pan-pretesting-video",
+      "url": "https://sc-pan.github.io/pdf/PSSB_2020.pdf",
+      "fetchedAt": "2026-11-30T18:29:59Z",
+      "excerptSha256": "f8c4eea25d7cd414173fc0ad85875996031666c01dc78d47f5a432211f907fca",
+      "excerpt": "Abstract, PDF p.1: pretests with a 26-minute recorded lecture cut mind wandering versus algebra control; only lectures were tested, no sport.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-answer-on-pitch/fact-1",
+      "sourceId": "src-mdpi-pct-team-sports-meta",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11505547/",
+      "fetchedAt": "2026-11-30T18:30:47Z",
+      "excerptSha256": "9a4a36bd16c6d77f050a2d23ce25cd6e82b1e1d40f5998c915010bb0c67aa2f1",
+      "excerpt": "Section 3.4.2: transfer effects did not differ significantly between sport-specific action and verbal or keyboard responses (p = 0.429).",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-event-data/fact-1",
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T18:30:45Z",
+      "excerptSha256": "d7e381daa70f9447ccb4cf1978494d513a771cb3d80f7976943ae4be648a9cda",
+      "excerpt": "Collection record: one season of events for seven competitions, Premier League among them; it is not Premier League only and names no season.",
+      "verdict": "unsupported"
+    },
+    {
+      "claimId": "see-event-data/fact-2",
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T18:33:10Z",
+      "excerptSha256": "966531c7bd22ad0bc3e8dc05ac24e4cf397e3db5030dfde6f3bcb2f6cf99edcf",
+      "excerpt": "The collection's Events article (figshare 7770599) carries the licence CC BY 4.0; the collection record itself has no licence field.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-short-first/contested-1.side-1",
+      "sourceId": "src-acm-guo-mooc-video-engagement",
+      "url": "https://www.cs.rochester.edu/hci/pubs/pdfs/edX-MOOC-video-production-and-engagement_LAS-2014.pdf",
+      "fetchedAt": "2026-11-30T18:30:00Z",
+      "excerptSha256": "d0eafc5109cdfa09b85d63828e14b031edaa46c790375f5adfeaf7a66f87114f",
+      "excerpt": "PDF p.4: across edX lecture videos, median engagement time was at most six minutes whatever the video's length.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-short-first/contested-1.side-2",
+      "sourceId": "src-aps-bradbury-attention-span",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28145268/",
+      "fetchedAt": "2026-11-30T18:30:49Z",
+      "excerptSha256": "bb1af2d1849ed9fe60273960b1845c9268ce244c41012598cc5934cb879a75f2",
+      "excerpt": "Not read: PubMed answered with a cookie and proof-of-work challenge, no abstract. Not retried; a person must check this side.",
+      "verdict": "unsupported"
+    },
+    {
+      "claimId": "reveal-whose-side/fact-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-30T18:35:09Z",
+      "excerptSha256": "adaf7aab86d4dd37cc00aefc11ba40b14cbea8f7f5de8f4b7a14d14381389195",
+      "excerpt": "Europe PMC copy (PMC6817871): x and y run 0 to 100, a share of the field seen from the attacking team. Nature page unfetched (robots.txt).",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-watch-one-clip/fact-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-30T18:35:09Z",
+      "excerptSha256": "f242aa80c1b60e329f74123ed6ff72cf1d54d31edd1c476e47d02ebe119d36a7",
+      "excerpt": "Europe PMC copy (PMC6817871) of this DOI: Pappalardo and six co-authors, one at Wyscout, publish the events set. Nature page unfetched: robots.txt bars Claude.",
+      "verdict": "supported"
+    }
+  ]
+}
