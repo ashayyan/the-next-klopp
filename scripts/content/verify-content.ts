@@ -40,8 +40,10 @@ import { resolveSource } from "../lib/content/rules/claims.ts";
 import type { RuleContext } from "../lib/content/rules/index.ts";
 import {
   bindingProblems,
+  copiesPassage,
   excerptProblems,
   OPUS,
+  quoteAllowed,
   registryExcerptSha,
   sameActor,
 } from "../lib/content/rules/shippable.ts";
@@ -314,6 +316,11 @@ function refusals(
     }
     const hash = excerptSha256(v.passage);
     out.push(...excerptProblems({ ...v, excerptSha256: hash }, ctx));
+    if (!quoteAllowed(v.sourceId, ctx) && copiesPassage(v.excerpt, v.passage)) {
+      out.push(
+        `The excerpt for “${v.claimId}” copies a run of the passage word for word, and the licence of “${v.sourceId}” does not allow quoting it. Paraphrase it.`,
+      );
+    }
     if (v.excerptId !== undefined && registryExcerptSha(v.sourceId, v.excerptId, ctx) !== hash) {
       out.push(
         `The passage for “${v.claimId}” does not hash to registry excerpt “${v.excerptId}”. Fetch the same passage or drop excerptId.`,

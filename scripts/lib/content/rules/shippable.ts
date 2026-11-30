@@ -260,7 +260,44 @@ export function quoteAllowed(sourceId: string, ctx: RuleContext): boolean {
   return typeof value === "string" && QUOTABLE.has(value);
 }
 
-/** The excerpt problems of one record claim, as messages (shared with the verifier helper). */
+/** The words of a text, lower case and without punctuation, for comparing a paraphrase with a passage. */
+function plainWords(text: string): string[] {
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^p{L}p{N}s]/gu, " ")
+    .split(/s+/)
+    .filter((w) => w !== "");
+}
+
+/** Words in a row that make a copy rather than a coincidence. */
+export const VERBATIM_RUN = 8;
+
+/**
+ * True when `excerpt` holds a run of `run` words that also appears, in the same order, in `passage`
+ * (WR-C-04). The passage is only known when a record is written, so only the verifier helper can call
+ * this; the validator sees the hash of the passage and can only tell when the excerpt IS the passage.
+ */
+export function copiesPassage(
+  excerpt: string,
+  passage: string,
+  run: number = VERBATIM_RUN,
+): boolean {
+  const e = plainWords(excerpt);
+  const p = ` ${plainWords(passage).join(" ")} `;
+  if (e.length === 0) return false;
+  const size = Math.min(run, e.length);
+  for (let i = 0; i + size <= e.length; i += 1) {
+    if (p.includes(` ${e.slice(i, i + size).join(" ")} `)) return true;
+  }
+  return false;
+}
+
+/**
+ * The excerpt problems of one record claim, as messages (shared with the verifier helper). The quote
+ * check here sees only the hash of the passage, so it catches an excerpt that is the whole passage.
+ * A quote lifted from a longer passage is caught when the record is written (`copiesPassage`).
+ */
 export function excerptProblems(
   claim: { claimId: string; sourceId: string; excerpt: string; excerptSha256: string },
   ctx: RuleContext,

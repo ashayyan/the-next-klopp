@@ -305,6 +305,35 @@ describe("verify-content --record", () => {
     expect(existsSync(recordPath())).toBe(false);
   });
 
+  it("refuses a quote lifted from a longer passage when the licence forbids it (WR-C-04)", () => {
+    setLicence("src-theanalyst-what-is-xg", "no");
+    const page = `An intro line about nothing in particular. ${EXCERPT} A closing line about something else.`;
+    const lifted = record(
+      verdicts({ "xg-measures": { passage: page, excerpt: EXCERPT } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(lifted.code).toBe(1);
+    expect(lifted.err).toContain("copies a run of the passage word for word");
+    expect(existsSync(recordPath())).toBe(false);
+    const own = record(
+      verdicts({ "xg-measures": { passage: page, excerpt: "A short paraphrase in other words." } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(own.code).toBe(0);
+  });
+
+  it("allows the same lift when the licence allows quoting", () => {
+    const page = `An intro line about nothing in particular. ${EXCERPT} A closing line about something else.`;
+    const r = record(
+      verdicts({ "xg-measures": { passage: page, excerpt: EXCERPT } }),
+      "gsd-verifier/07-09",
+      "claude-opus-5-5",
+    );
+    expect(r.code).toBe(0);
+  });
+
   it("refuses an excerptId whose registry hash differs from the passage", () => {
     const r = record(
       verdicts({ "pl-standard-pitch-size": { excerptId: "rule-k17-pitch-size" } }),
