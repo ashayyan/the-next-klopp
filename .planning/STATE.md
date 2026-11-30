@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 17
+current_plan: 18
 status: executing
-stopped_at: Completed 07-16-PLAN.md
-last_updated: "2026-11-30T00:37:15.613Z"
+stopped_at: Completed 07-17-PLAN.md
+last_updated: "2026-11-30T00:57:28.078Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: f6a647f4287aa8039f6ecaa3cf08b292fc7fd845
+state_head: 1e327f971983cf81e5cf1c3828de689d1c4265b3
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 111
+  completed_plans: 112
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 17
+Current Plan: 18
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -164,6 +164,7 @@ Progress: [████████░░] 75%
 | Phase 7 P14 | 100min | 3 tasks | 20 files |
 | Phase 7 P15 | 75min | 3 tasks | 36 files |
 | Phase 7 P16 | 2h | 2 tasks | 60 files |
+| Phase 7 P17 | 1.5h | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -359,6 +360,7 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-15: shippable roles check is skipped only when every lesson concept is app-meta (empty roles and competencies) in the concept map
 - [Phase 7]: 07-16: the footer's tour link reads its id and title from build data (appTour), and the Track 0 concept order lists only concepts in use, so a build without the tour lesson carries neither its id nor its title (content-leak gate)
 - [Phase 7]: 07-16: footer guard core lives in src/ui/shell/footerGuard.ts (FOOTER_EXEMPT holds only route-error.tsx); the Track 0 page replaces the Parts list with lessons and activities in concept-map order
+- [Phase 7]: 07-17: loop-steps driver is a reducer over pure model transitions; the diagram's accessible name avoids the draft lesson title so the content-leak gate holds; Play is disabled at Connect it (never wraps)
 
 ### Pending Todos
 
@@ -389,6 +391,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T00:37:14.716Z
-Stopped at: Completed 07-16-PLAN.md
+Last session: 2026-11-30T00:57:27.168Z
+Stopped at: Completed 07-17-PLAN.md
 Resume file: None

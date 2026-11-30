@@ -93,7 +93,7 @@
 - [x] **T0-02**: Learner can take a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), produces a provisional known / shaky / new map with no score, and asks once about specialist PFSA courses
 - [x] **T0-03**: Learner can set personal goals on a goals page
 - [x] **T0-04**: Learner can explore a Role Map overview with a role card for each senior role in brief §7.1
-- [ ] **T0-05**: Learner sees the learning loop explained visually
+- [x] **T0-05**: Learner sees the learning loop explained visually
 
 ### Track 1 — The Game
 
@@ -222,7 +222,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | T0-02 | Phase 7 | Complete |
 | T0-03 | Phase 7 | Complete |
 | T0-04 | Phase 7 | Complete |
-| T0-05 | Phase 7 | Pending |
+| T0-05 | Phase 7 | Complete |
 | T1-01 | Phase 8 | Pending |
 | T1-02 | Phase 8 | Pending |
 | T1-03 | Phase 8 | Pending |
