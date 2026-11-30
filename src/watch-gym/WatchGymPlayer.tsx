@@ -9,11 +9,11 @@
 // card. A refused write keeps the answer and the reveal on screen and adds the save error line.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAnswerTimer } from "../interactions/answerTimer.ts";
-import { toleranceOf } from "../interactions/tap-pitch/grade.ts";
+import { outcomeOf, type PanelAnswer, revealCopy } from "./answers.ts";
 import { ClipStage } from "./ClipStage.tsx";
 import { MissionCard } from "./MissionCard.tsx";
 import type { MissionEntry } from "./missions.ts";
-import { missionAnswerToTapItem, type PanelAnswer, PitchPanel } from "./PitchPanel.tsx";
+import { PitchPanel } from "./PitchPanel.tsx";
 import { RevealPanel, revealLines } from "./RevealPanel.tsx";
 import { recordWatchGymAttempt, SAVE_FAILED } from "./record.ts";
 
@@ -28,7 +28,6 @@ export interface WatchGymPlayerProps {
 export function WatchGymPlayer({ mission, mode = "page" }: WatchGymPlayerProps) {
   // Level 1 asks one question (validator rule `watch-gym`).
   const question = mission.questions[0];
-  const item = question ? missionAnswerToTapItem(question) : null;
   // The panel takes answers once the clip has been played, stepped or scrubbed (UI-SPEC item 4).
   const [started, setStarted] = useState(false);
   const onStart = useCallback(() => setStarted(true), []);
@@ -46,16 +45,12 @@ export function WatchGymPlayer({ mission, mode = "page" }: WatchGymPlayerProps) 
   const check = (answer: PanelAnswer) => {
     if (checked) return;
     setChecked(answer);
-    const { tap, result } = answer;
-    void recordWatchGymAttempt(
-      mission,
-      question,
-      { kind: "tap", tap, errorM: result.errorM, correct: result.correct },
-      { ms: elapsed() },
-    ).then((saved) => setSaveFailed(!saved));
+    void recordWatchGymAttempt(mission, question, outcomeOf(answer), { ms: elapsed() }).then(
+      (saved) => setSaveFailed(!saved),
+    );
   };
 
-  const tolerance = item ? toleranceOf(item) : 0;
+  const copy = checked ? revealCopy(question, checked) : null;
   return (
     <div
       data-watch-gym-player={mode}
@@ -70,14 +65,10 @@ export function WatchGymPlayer({ mission, mode = "page" }: WatchGymPlayerProps) 
         <ClipStage clip={mission.clip} onStart={onStart} />
       </div>
       <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-2">
-        {item ? (
-          <PitchPanel item={item} started={started} checked={checked} onCheck={check} />
-        ) : null}
-        {checked ? (
+        <PitchPanel question={question} started={started} checked={checked} onCheck={check} />
+        {checked && copy ? (
           <RevealPanel
-            correct={checked.result.correct}
-            errorM={checked.result.errorM}
-            toleranceM={tolerance}
+            copy={copy}
             revealText={question.revealText}
             sourceIds={question.sources}
             sources={mission.sources}
@@ -90,9 +81,7 @@ export function WatchGymPlayer({ mission, mode = "page" }: WatchGymPlayerProps) 
           </p>
         ) : null}
         <p data-reveal-live="" aria-live="polite" className="sr-only">
-          {checked
-            ? revealLines(checked.result.correct, checked.result.errorM, tolerance).join(" ")
-            : ""}
+          {copy ? revealLines(copy).join(" ") : ""}
         </p>
       </div>
     </div>

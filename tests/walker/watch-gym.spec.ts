@@ -4,10 +4,12 @@
 // (window 8.5-18.97 s of the published Sané scene, tap-point answer at 99.5, 24.84, tolerance 4 m).
 // The keyboard answer path arrives with the Text version (08-11), which adds its own walker case.
 import { expect, type Page, test } from "@playwright/test";
+import { cellCentre } from "../../src/interactions/tap-pitch/cells.ts";
 import { installFrameCounter } from "./motion.ts";
 import { expectCalm, expectNoAxeViolations, KEYBOARD_VIEWPORTS } from "./passes.ts";
 
 const TAP = "/watch-gym/fx-wg-tap";
+const ZONE = "/watch-gym/fx-wg-zone";
 const CREDIT = "Data: Wyscout open data (Pappalardo et al. 2019), CC BY 4.0.";
 const READOUT = '[data-clip-stage="ready"] output';
 const PANEL = "[data-pitch-panel]";
@@ -34,8 +36,8 @@ async function tapPanel(page: Page, p: { x: number; y: number }) {
 }
 
 /** Open the mission and wait for the clip to be drawn. */
-async function open(page: Page) {
-  await page.goto(TAP);
+async function open(page: Page, path = TAP) {
+  await page.goto(path);
   await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
 }
 
@@ -121,6 +123,47 @@ test.describe("Watch Gym player", () => {
     );
     await expect(reveal.locator("[data-reveal-gap]")).toHaveText(/^About \d+ m from the spot\.$/);
     await expect(page.locator(`${PANEL} [data-legend-entry="gap"]`)).toHaveCount(1);
+    expect(
+      await page.locator("[data-reveal] .text-danger, [data-pitch-panel] .text-danger").count(),
+    ).toBe(0);
+    await expect(page.locator("[data-save-error]")).toHaveCount(0);
+  });
+
+  test("fx-wg-zone: a tap on a cell of the answer row is Correct and names the zone; another row is a common mix-up", async ({
+    page,
+  }) => {
+    await open(page, ZONE);
+    await expect(page.locator(PANEL)).toHaveAttribute("data-answer-kind", "pick-zone");
+    await play(page);
+    // The answer is the row "right of centre" (row 2) in City's frame (attack plus-x).
+    await tapPanel(page, cellCentre({ col: 1, row: 2 }, "plus-x"));
+    await expect(page.locator(PANEL)).toHaveAttribute("data-answer-state", "placed");
+    await expect(page.locator(`${PANEL} [data-part="picked-cell"]`)).toHaveCount(1);
+    await expect(page.locator(`${PANEL} [data-legend-entry="answer-yours"]`)).toHaveCount(1);
+    await page.locator("[data-primary]").click();
+    const reveal = page.locator("[data-reveal]");
+    await expect(reveal).toHaveAttribute("data-reveal", "correct");
+    await expect(reveal.locator("[data-reveal-verdict]")).toHaveText("Correct");
+    await expect(reveal.locator("[data-reveal-detail]")).toHaveText(
+      "The answer is the right of centre.",
+    );
+    await expect(reveal).toBeFocused();
+    await expect(page.locator(`${PANEL} [data-glyph="answer-key"][data-kind="zone"]`)).toHaveCount(
+      6,
+    );
+
+    await page.reload();
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await play(page);
+    await tapPanel(page, cellCentre({ col: 3, row: 0 }, "plus-x"));
+    await page.locator("[data-primary]").click();
+    await expect(reveal).toHaveAttribute("data-reveal", "miss");
+    await expect(reveal.locator("[data-reveal-verdict]")).toHaveText(
+      "Common mix-up — here is the answer",
+    );
+    await expect(reveal.locator("[data-reveal-detail]")).toHaveText(
+      "The answer is the right of centre.",
+    );
     expect(
       await page.locator("[data-reveal] .text-danger, [data-pitch-panel] .text-danger").count(),
     ).toBe(0);
