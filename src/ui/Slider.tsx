@@ -10,7 +10,10 @@ export interface SliderProps {
   defaultValue?: number;
   onValueChange?: (value: number) => void;
   disabled?: boolean;
-  /** Spoken value for a screen reader when the bare number is not enough ("3 of 8"). */
+  /**
+   * The value in words when the bare number is not enough ("3 of 8"): shown beside the label and
+   * spoken by a screen reader (07-UI-REVIEW fix 7).
+   */
   valueText?: (value: number) => string;
   /** Forced look for the gallery ("focus-visible"), written to `data-state` on the thumb. */
   state?: string;
@@ -50,7 +53,9 @@ export function Slider({
     >
       <div className="flex items-baseline justify-between gap-3">
         <BaseSlider.Label className="text-label font-semibold text-ink">{label}</BaseSlider.Label>
-        <BaseSlider.Value className="font-mono text-label tabular-nums text-ink" />
+        <BaseSlider.Value className="font-mono text-label tabular-nums text-ink">
+          {valueText ? (_formatted, values) => valueText(values[0] ?? min) : undefined}
+        </BaseSlider.Value>
       </div>
       <BaseSlider.Control className="flex min-h-11 w-full touch-none items-center select-none data-disabled:opacity-50">
         <BaseSlider.Track className="h-2 w-full rounded-sm bg-surface-panel shadow-[inset_0_0_0_1px_var(--control-border)]">

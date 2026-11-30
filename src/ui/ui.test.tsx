@@ -483,6 +483,13 @@ describe("Choice, Tabs and Slider", () => {
     expect(html).toContain("Sample size");
     expect(html).toContain("100");
   });
+
+  it("shows the value in words beside the label when valueText is given", () => {
+    const html = renderToStaticMarkup(
+      <Slider label="Stage" min={1} max={8} step={1} value={3} valueText={(v) => `${v} of 8`} />,
+    );
+    expect(html).toMatch(/<output[^>]*>3 of 8<\/output>/);
+  });
 });
 
 describe("GlossaryCard", () => {
