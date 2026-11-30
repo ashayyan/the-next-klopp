@@ -37,3 +37,8 @@
 - `SceneLegend` has a `lead` slot now (the Illustration label) but still no `lawGlyphs` / `boardGlyphs` pass-through: the `kick-off-positions` scene draws none of the ADR 0023 marks. The first plan that draws `offside-line`, `arm-zone` or `start-ghost` adds it.
 - A scene with one frame never reaches the end in `scene-playback` (`reachedEnd` needs `to > from`); `kick-off-positions` has two identical frames (t 0 and 3) so it can be used either way, but new authored stills should use `<Visual>`.
 - The `<Rule premierLeague>` card's date line and "Read the official text" link still point at the Law source (the League sources carry no `effective_date`); the verifier (08-21) should read the claim as supported by both sources.
+
+## From 08-19
+- Full `npx vitest run` again timed out (5 s) on `scripts/content/verify-content.test.ts` (three CLI-spawning cases) and `src/routes.test.ts` under load; both files pass when run alone (known load flake, 08-17 item).
+- `npm run build:vercel` still fails `check-bundle` only for the known draft ids `pitch-areas` and `pitch-markings`; 08-19 adds no new leaked id (no chapter end text, mission id or chapter author reaches `dist/`).
+- The chapter wrap-up record `content/tracks/t01-the-game/verification/the-pitch.json` is written by the independent verifier (08-21 or the chapter ship plan), never by the author. Until the three Chapter 1 lessons are all shippable the gate does not ask for it. The verifier reads the worksheet with `node scripts/content/verify-content.ts --worksheet chapters/the-pitch`; the `task` and `scout-prompt` claims cite the union of the model-answer sources. `src-mastermindsite-how-i-watch` has `automated_access: unknown`, so the verifier decides whether a hand check is needed.
