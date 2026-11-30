@@ -4,7 +4,7 @@
 // unknown one goes to the Watch Gym list with a status line. It then reads which clips were played
 // (the progress store) and loads the lazy mission chunk. It never throws: a store that cannot be
 // read is "nothing played", a chunk that fails to load is the clip data error panel.
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { type LoaderFunctionArgs, redirect, useLoaderData } from "react-router";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
@@ -51,6 +51,8 @@ export async function loader({ params }: LoaderFunctionArgs) {
 export default function MissionPage() {
   const { mission, played, lastPlayed } = useLoaderData() as MissionPageData;
   const heading = useRef<HTMLHeadingElement>(null);
+  // True while the learner's own file of this moment is playing (the context line says so).
+  const [ownFile, setOwnFile] = useState<string | null>(null);
   const clip = mission?.clip ?? null;
   const title = clip ? clip.match.scoreline : (mission?.title ?? WATCH_GYM);
   usePageTitle(title, { heading });
@@ -69,7 +71,7 @@ export default function MissionPage() {
           </h1>
           {mission && clip ? (
             <p data-clip-context="" className="mt-2 text-label text-ink-muted">
-              {contextLine(mission, clip)}
+              {contextLine(mission, clip, ownFile === mission.id)}
             </p>
           ) : null}
           <div className="mt-8">
@@ -80,6 +82,7 @@ export default function MissionPage() {
                 mission={mission}
                 mode="page"
                 lastPlayed={new Map(Object.entries(lastPlayed))}
+                onLocalChange={(name) => setOwnFile(name === null ? null : mission.id)}
               />
             ) : (
               <StatusPanel tone="danger" heading={CLIP_ERROR_HEADING} body={CLIP_ERROR_BODY} />

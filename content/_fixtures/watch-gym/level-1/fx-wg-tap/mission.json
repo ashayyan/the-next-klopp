@@ -13,6 +13,11 @@
       "version": "v1-809b8aff1fda",
       "scene": "wyscout-2499754-sane-goal",
       "window": [8.5, 18.97]
+    },
+    "local": {
+      "match": "Fixture recording of the Sané goal",
+      "date": "2017-09-09",
+      "minute": 0
     }
   },
   "fallback": {

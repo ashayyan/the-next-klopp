@@ -18,6 +18,12 @@
 // card; "Show the answer" writes a shown attempt (neither a tap nor a choiceId). A refused write
 // keeps the answer and the reveal on screen and adds the save error line. At the reveal the clip
 // clock moves to the question moment and the key event is traced (frozenFrame.ts revealMoment).
+//
+// A mission that declares `media.local` offers the learner's own recording of the moment (08-18, D-30,
+// UI-SPEC item 8): "Use your own file of this moment" opens a file, the clip stage then plays it in a
+// native <video> under the same playback bar, and "Use the reconstruction instead" goes back. The
+// panel, the check and the reveal do not change. An unplayable file shows the error line and the
+// mission keeps its reconstruction. The file is never uploaded, copied or stored.
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAnswerTimer } from "../interactions/answerTimer.ts";
@@ -29,6 +35,7 @@ import { outcomeOf, type PanelAnswer, revealCopy } from "./answers.ts";
 import { ClipStage } from "./ClipStage.tsx";
 import { useClipScene } from "./clipScene.ts";
 import { playerLabel, revealMoment } from "./frozenFrame.ts";
+import { LocalFileBlock, useLocalFile } from "./LocalClipPicker.tsx";
 import { MissionCard } from "./MissionCard.tsx";
 import { type MissionEntry, missionIds } from "./missions.ts";
 import { PitchPanel } from "./PitchPanel.tsx";
@@ -61,6 +68,8 @@ export interface WatchGymPlayerProps {
   onFinish?: () => void;
   /** Session mode: "One more clip". */
   onAnother?: () => void;
+  /** The learner's own file started or stopped playing: its name, or null (the page's context line). */
+  onLocalChange?: (name: string | null) => void;
 }
 
 /**
@@ -131,6 +140,7 @@ export function WatchGymPlayer({
   onRevealed,
   onFinish,
   onAnother,
+  onLocalChange,
 }: WatchGymPlayerProps) {
   // Level 1 asks one question (validator rule `watch-gym`).
   const question = mission.questions[0];
@@ -157,6 +167,31 @@ export function WatchGymPlayer({
     [checked, scene, clip, question],
   );
   const revealed = useRef(false);
+  // The learner's own file of this moment (D-30): its object URL lives and dies with this player.
+  const { local, choose, clear } = useLocalFile();
+  const [localFailed, setLocalFailed] = useState(false);
+  const onFile = useCallback(
+    (file: File) => {
+      setLocalFailed(false);
+      choose(file);
+    },
+    [choose],
+  );
+  const onLocalError = useCallback(() => {
+    clear();
+    setLocalFailed(true);
+  }, [clear]);
+  const onBack = useCallback(() => {
+    clear();
+    setLocalFailed(false);
+  }, [clear]);
+  const localChange = useRef(onLocalChange);
+  localChange.current = onLocalChange;
+  const localName = local?.name ?? null;
+  useEffect(() => {
+    localChange.current?.(localName);
+    return () => localChange.current?.(null);
+  }, [localName]);
 
   useEffect(() => {
     if (!checked) return;
@@ -248,7 +283,25 @@ export function WatchGymPlayer({
         />
       </div>
       <div className={embedded ? "min-w-0" : "min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1"}>
-        <ClipStage clip={clip} onStart={onStart} reveal={reveal} replay={replay} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <ClipStage
+            clip={clip}
+            onStart={onStart}
+            reveal={reveal}
+            replay={replay}
+            local={local}
+            onLocalError={onLocalError}
+          />
+          {mission.local ? (
+            <LocalFileBlock
+              hint={mission.local}
+              local={local}
+              failed={localFailed}
+              onFile={onFile}
+              onBack={onBack}
+            />
+          ) : null}
+        </div>
       </div>
       <div
         className={`flex min-w-0 flex-col gap-4${embedded ? "" : " lg:col-start-2 lg:row-start-2"}`}

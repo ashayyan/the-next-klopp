@@ -1050,6 +1050,8 @@ export interface MissionEntry {
   watch: string[];
   questions: MissionQuestion[];
   clip: MissionClip | null;
+  /** The recording of this moment the learner may open instead (media.local, D-30); never a file path. */
+  local?: { match: string; date: string; minute: number };
   /** The registry entries the questions cite, keyed by the id as cited. */
   sources: Record<string, SourceSummary>;
 }
@@ -1252,6 +1254,7 @@ export function buildMissionEntries(
       ),
     };
     if (mission.chapterId !== undefined) entry.chapterId = mission.chapterId;
+    if (mission.media.local !== undefined) entry.local = { ...mission.media.local };
     return entry;
   });
 }

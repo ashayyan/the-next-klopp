@@ -38,9 +38,15 @@ export function missionById(
 /**
  * The context line under the `h1`: "{League} {season}, {date}. Reconstruction from {source}." A clip
  * whose scene label names no date keeps the league alone. A non-PL clip names its own league (ADR 0008).
+ * With the learner's own file playing (`own`) the second sentence is "Your own file of this moment."
  */
-export function contextLine(mission: Pick<MissionEntry, "league">, clip: MissionClip): string {
+export function contextLine(
+  mission: Pick<MissionEntry, "league">,
+  clip: MissionClip,
+  own = false,
+): string {
   const { season, date } = clip.match;
   const when = season && date ? ` ${season}, ${formatLongDate(date)}` : "";
+  if (own) return `${mission.league}${when}. Your own file of this moment.`;
   return `${mission.league}${when}. Reconstruction from ${clip.sourceWords}.`;
 }
