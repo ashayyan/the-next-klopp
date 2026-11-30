@@ -1,0 +1,152 @@
+---
+phase: 08-track-1-watch-gym-level-1
+plan: "21"
+subsystem: content-verification
+tags: [verification, separate-verifier, opus, watch-gym, missions, referee-team, players-and-substitutions, law-3, law-5, var, adr-0017, wg-01]
+status: complete
+
+requires:
+  - phase: 08-track-1-watch-gym-level-1
+    provides: "08-15 three draft Level 1 missions and the watch-gym verify kind; 08-16 two draft Chapter 2 part A lessons; 08-17 Rule premierLeague badge"
+provides:
+  - "Separate-verifier Opus records (gsd-verifier/08-21, claude-opus-5-5) for wg1-city-liverpool-flank, wg1-city-liverpool-shot-spot, wg1-city-liverpool-scorer, players-and-substitutions and referee-team"
+  - "A list of authoring fixes for the four items that cannot ship yet"
+affects: [08-23, 08-24, 08-26, 08-28]
+
+actuals:
+  tokens: 9000
+  tasks: 2
+  commits: 2
+plan_head_before: 3d453e06392679b699889bfdc8f8f7b4fc6627d1
+plan_head_after: 12a8ccb8217dcf5ee1b9bbc118082f99cbad6328
+
+tech-stack:
+  added: []
+  patterns:
+    - "A mission is checked against the scene, the catalog and the hash-pinned raw Wyscout tables (manifest input sha256 equals the local events.zip and matches.zip), not a web fetch"
+    - "A lesson claim whose source refuses the fetch (403 crawler challenge) is recorded unsupported with the refusal as the hashed passage, because verify-lesson has no not-read path"
+
+key-files:
+  created:
+    - content/watch-gym/level-1/wg1-city-liverpool-flank/verification.json
+    - content/watch-gym/level-1/wg1-city-liverpool-shot-spot/verification.json
+    - content/watch-gym/level-1/wg1-city-liverpool-scorer/verification.json
+    - content/tracks/t01-the-game/part-a/players-and-substitutions/verification.json
+    - content/tracks/t01-the-game/part-a/referee-team/verification.json
+  modified:
+    - .planning/phases/08-track-1-watch-gym-level-1/deferred-items.md
+
+key-decisions:
+  - "Shot-spot media.local confirmed: matches_England.json gives wyId 2499754 Manchester City - Liverpool 5 - 0 on 2017-09-09 (competition 364); the shot's eventSec 1871.28 in 2H is 31:11, match clock 76:11, so minute 76 is right for a video clock (reports that round up would say 77')"
+  - "Scorer reveal unsupported: the 2.4 s runs from Mendy's cross (eventSec 1868.89) to the shot (1871.28); Wyscout holds no reception time and the reconstruction shows the ball arriving at the shot"
+  - "players-and-substitutions three-opportunity claim unsupported: Law 3.2 limits it to top-division first teams and senior A internationals using five substitutes, with half-time changes extra"
+  - "referee-team 'direct red card' unsupported: the 2026/27 Law 5.4 and VAR protocol name red card including a clearly incorrect second caution (the IFAB web page still shows the struck-through old wording)"
+  - "Rogerson meta-analysis side not read: doi.org redirected to journals.sagepub.com, which returned HTTP 403 'Just a moment...'; no retry, recorded unsupported"
+  - "Premier League pages (automated_access unknown) fetched once each after reading robots.txt (news paths allowed) and the Terms of Use (personal download allowed, no robot clause)"
+
+requirements-completed: [WG-01]
+
+coverage:
+  - id: D1
+    description: "Three Level 1 mission records by a separate Opus verifier, judged against the scene, catalog and raw match/event tables"
+    requirement: WG-01
+    verification:
+      - kind: command
+        ref: "node scripts/content/verify-content.ts --record watch-gym/<id> (exit 0 for all three); node scripts/validate-content.ts (11 lessons, no problems)"
+        status: pass
+    human_judgment: false
+  - id: D2
+    description: "Two Chapter 2 part A lesson records by a separate Opus verifier, each cited page fetched once where allowed"
+    requirement: WG-01
+    verification:
+      - kind: command
+        ref: "npm run content:verify -- --record <id> (exit 0 for both); node scripts/validate-content.ts (no problems)"
+        status: pass
+    human_judgment: false
+  - id: D3
+    description: "The Rogerson abstract (403) is read by a person before referee-team ships"
+    requirement: WG-01
+    verification: []
+    human_judgment: true
+    rationale: "The source refused the automated fetch; a person must read it in a browser and the record must be redone"
+---
+
+# Phase 8 Plan 21: separate-verifier records for the Level 1 missions and Chapter 2 part A Summary
+
+**Five Opus verification records by `gsd-verifier/08-21`: two missions fully supported, the scorer mission and both Chapter 2 part A lessons carry unsupported claims with authoring fixes listed below, so all four stay draft.**
+
+## Performance
+
+- **Start:** 2026-11-30T16:07:40Z. **End:** 2026-11-30T16:17Z. **Duration:** about 10 min.
+- **Tasks:** 2 (1 tracer, 1 auto). **Commits:** 2 plus this SUMMARY commit. **Files:** 5 records plus `deferred-items.md`.
+
+## Verdicts
+
+| Item | Claims | Supported | Unsupported |
+|------|--------|-----------|-------------|
+| wg1-city-liverpool-flank | 5 | 5 | 0 |
+| wg1-city-liverpool-shot-spot | 5 | 5 | 0 |
+| wg1-city-liverpool-scorer | 5 | 4 | 1 (`shooter/reveal`) |
+| players-and-substitutions | 6 | 5 | 1 (`reveal-opportunities/fact-1`) |
+| referee-team | 14 | 12 | 2 (`see-var-categories/rule-1`, `see-var-accuracy/contested-1.side-2`) |
+
+## How each was read
+
+- **Missions** (no web fetch, as the plan says): the scene `wyscout-2499754-sane-goal` (events, frames, entities, team attack `ltr` in period 2), `public/data/catalog.json` and the dataset manifest. The raw tables under `pipeline/data/raw/wyscout/` (git-ignored) hash-match the manifest inputs (`events.zip` 877e015b..., `matches.zip` c8f92bb7...), so the match label, date, competition, player ids and `eventSec` were read from them. Every window lies inside the scene (0 to 18.97 s). Answers are reachable: De Bruyne receives at (69.73, 23.62), inside row 1 (17 to 34 m, "left of centre"); the shot-spot key is the shot start (99.5, 24.84) with 4 m tolerance; Sané is the only shooter, at 18.37 s. Raw Wyscout y rises towards the attacking side's right (registry excerpt `coords-axes`), and the pipeline keeps origin top-left with y down, so y = 0 is City's left touchline.
+- **Lessons:** one plain fetch each at 16:12Z: IFAB Laws 2026/27 PDF (200), IFAB VAR protocol page (200), PL 2026/27 laws article (200), PL VAR news of 10 Feb 2024 (200), Nature Scientific Data article (200), Rogerson DOI (403 crawler challenge, not retried). Fetched pages live only in the session scratchpad; verdict files are in git-ignored `test-results/verify/`. Records hold hashes, paraphrased excerpts (25 words max) and verdicts only.
+- **Author notes checked:** shot-spot minute 76 and date confirmed (above). Law 3 "no more than eleven players" is supported by Law 3.1 (PDF p.59), so it no longer needs a registry excerpt to be true (the registry could add one). Both "Premier League rule" texts are now `<Rule premierLeague>` cards (08-17), not plain `<Fact>` sentences; their League source was read.
+
+## Issues and suggested authoring fixes (the verifier changed no content)
+
+1. **wg1-city-liverpool-scorer, `shooter/reveal` (unsupported).** "about 2.4 seconds after Mendy's pass reaches him" — the 2.4 s is from Mendy's cross to the shot; the data has no reception time, and the clip shows the ball arriving as Sané shoots. Fix: "Sané takes the shot about 2.4 seconds after Mendy plays the ball to him. The data marks this shot as a goal."
+2. **players-and-substitutions, `reveal-opportunities/fact-1` (unsupported).** Law 3.2 sets "at most three substitution opportunities" only for top-division first teams and senior A internationals that allow five substitutes, with half-time changes on top. Fix: "In top-division and senior international matches that allow five substitutes, each team gets at most three substitution opportunities, plus half-time." Make the same change in the `predict-opportunities` question and `revealText`, and in the glossary `substitution-opportunity` definition (not claim-checked, same flaw).
+3. **referee-team, `see-var-categories/rule-1` (unsupported).** "direct red card" is the old wording; Law 5.4 (2026/27, PDF p.77) and the protocol (p.154) say "red card (including a clearly incorrect second caution)", and the PL article says the League applies the second-yellow review. Fix: "...goal, penalty, red card (including a clearly wrong second yellow), mistaken identity and, as a competition option, a corner."
+4. **referee-team, `see-var-accuracy/contested-1.side-2` (not read, recorded unsupported).** The SAGE page refused the fetch. A person must read the Rogerson et al. 2024 abstract in a browser and the record must be redone; the registry excerpts `no-goal-effect` and `sample` already state the claim. Content note: this side measures goals per match, not decision accuracy, so it does not answer the step's question "Does VAR get more decisions right?". Better: use a source on decision accuracy for side 2 (for example `src-walker-var-review-plos-2026`), or reword the question to "Has VAR changed the game?".
+
+### Presentation notes (claims supported; fix when convenient)
+
+- **players-and-substitutions, `see-ten-seconds/rule-2`** carries the "Premier League rule" badge, but the late-exit one-minute wait is the IFAB Law 3.5 for everyone; the PL article lists it as a mandatory Law change. Suggest dropping `premierLeague` on that card. `see-pl-corner-review` is a real League difference and keeps it.
+- **referee-team, `do-var-sane-goal` phase 3** says "The referee decides first, then the VAR checks." on a 2017/18 goal (no VAR in the League then). The step opens "Imagine today's protocol", so it is not a false claim, but "would check" reads safer.
+- **Glossary `on-field-review`** says it is "a review for subjective decisions"; the protocol also allows one for a factual decision to "sell" it. Optional: "usually for subjective decisions".
+- Checked and fine (not claim-extracted): both `order-sequence` orders (Law 3.3; protocol principles 2 to 5), `predict-review-kind` reveal, all six quiz explanations, the do-step phase texts against the scene events, and the glossary lines `fourth-official`, `var`, `substitution`.
+- Checks the plan asked for: every `<Rule>` cites `src-ifab-laws-2026-27` (effective 2026-07-01); VAR accuracy is a `<Contested>` with two sourced sides; no text claims VAR was used in 2017/18.
+
+## Task Commits
+
+1. Task 1 (tracer): `c399a12` three mission records
+2. Task 2: `12a8ccb` two lesson records
+
+## Deviations from Plan
+
+**1. [Rule 3 - Blocking] The lesson verifier has no not-read path**
+- **Found during:** Task 2
+- **Issue:** ADR 0017's `read: "not-read"` exists only in `verify-content.ts`; `verify-lesson.ts` and the lesson record schema have no `read` field, so the 403 on the Rogerson source could not be recorded as not-read.
+- **Fix:** recorded the claim `unsupported` with the actual 403 response as the hashed passage and an excerpt that says it was not read; the shippable gate blocks it the same way. The tooling gap is logged in `deferred-items.md` (From 08-21). No code changed.
+- **Commit:** `12a8ccb`
+
+**2. [Note] Plan wording "PL differences are `<Fact>` with the badge"** — since 08-17 they are `<Rule premierLeague>` cards with the badge. Checked as built; the misplaced badge on `see-ten-seconds/rule-2` is listed above.
+
+**Total deviations:** 1 blocking workaround, 1 note. **Impact:** none on scope; the unread claim still blocks shipping.
+
+## Verification
+
+- `node scripts/validate-content.ts`: 11 lessons checked, no problems (after each task and in each commit hook).
+- Acceptance: 3 mission records; both lesson records present; `git diff --name-only 3d453e0..HEAD` lists only the five `verification.json` files (no `mission.json`, `lesson.json` or `lesson.mdx`); every record names verifier `gsd-verifier/08-21` (authors `gsd-executor/08-15` and `/08-16`) and model `claude-opus-5-5`; verdict files are git-ignored.
+- Tracer gate: verify re-run after Task 1 passed before Task 2 started.
+
+## Known Stubs
+
+None.
+
+## Threat Flags
+
+None. T-08-50: fresh Opus verifier, author never the verifier. T-08-51: no passage in any record; verdicts in `test-results/`, fetched pages only in the session scratchpad. T-08-52: no source with `automated_access: no` was cited; the 403 was not retried; the unknown-access PL pages were fetched once after robots.txt and the Terms were read. T-08-SC: no install.
+
+## Next
+
+Ready for 08-22. Before 08-23 ships the Watch Gym, the scorer reveal needs its fix and a fresh record; before 08-28 ships Chapter 2, the two lessons need fixes 2 to 4 and fresh records.
+
+## Self-Check: PASSED
+
+- All five `verification.json` files exist.
+- Commits `c399a12` and `12a8ccb` are ancestors of HEAD; `commits: 2` measured from the ledger (`3d453e0..HEAD`).

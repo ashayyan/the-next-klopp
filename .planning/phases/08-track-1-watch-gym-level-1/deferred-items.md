@@ -48,3 +48,7 @@
 - The `/watch-gym` intro-lesson line walker cases (shown, hidden once finished) from the 08-13 item can be added once `one-question-clips` is shippable; it is still draft after 08-20.
 - `review:screens` on `do-watch-one-clip` shows one `taste-copy` WARN (`copy-stat-strip`, a stat strip) from the embedded player's own copy at all widths; it is not a lesson-content finding and the step still reports `REVIEW: PASS`. The player owner (08-11) can look at it.
 - Full `npx vitest run scripts src/content src/routes.test.ts` hit the known `src/routes.test.ts` lazy-route timeout under load; it passes alone.
+
+## From 08-21
+- `scripts/content/verify-lesson.ts` has no `read: "not-read"` path (only `verify-content.ts` has one, ADR 0017), and the lesson record schema has no `read` field. The Rogerson side of the `referee-team` VAR debate (DOI page: HTTP 403 crawler challenge) is therefore recorded as `unsupported` with the 403 response as the hashed passage and an excerpt that says it was not read. A tooling plan can add the not-read path and `read` field to lesson records; until then a person must read the abstract by hand and re-record.
+- Authoring fixes the 08-21 verifier found (the verifier edits no content): `wg1-city-liverpool-scorer` reveal timing, `players-and-substitutions` three-opportunity scope (step, predict reveal and glossary `substitution-opportunity`), `referee-team` "direct red card" and the Rogerson side; plus the presentation notes in `08-21-SUMMARY.md`. Each item stays draft until fixed and re-verified.
