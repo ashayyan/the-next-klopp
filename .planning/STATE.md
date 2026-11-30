@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 17
+current_plan: 18
 status: executing
-stopped_at: Completed 08-15-PLAN.md
-last_updated: "2026-11-30T14:27:39.350Z"
+stopped_at: Completed 08-16-PLAN.md
+last_updated: "2026-11-30T14:52:52.480Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 1d2911510f19e179834135933227d9fbef437bd6
+state_head: b88977e5da0acfe6a6e09f837d941e8123327836
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 132
+  completed_plans: 133
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 17
+Current Plan: 18
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -186,6 +186,7 @@ Progress: [███████░░░] 70%
 | Phase 8 P13 | 20min | 2 tasks | 25 files |
 | Phase 8 P14 | 20 min | 3 tasks | 39 files |
 | Phase 08 P15 | 35 min | 3 tasks | 26 files |
+| Phase 8 P16 | 45min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -414,6 +415,7 @@ Recent decisions affecting current work:
 - [Phase 8]: 08-14: activities per track keep Track 0's slice shape and add byTrack without the concept field, so a concept equal to a lesson id never reaches the shell (content-leak gate)
 - [Phase 8]: 08-14: chapter-end requires a wrap-up only once a chapter's lessons are all shipped and its concepts all taught; source-suitable also reads chapters.json (T-08-32)
 - [Phase 08]: 08-15: Level 1 missions end on scene keyframes (flank 0-11.48, shot-spot 7.66-18.97, scorer 5.28-18.97); a mission is a checked content file of kind watch-gym/<id> with its own record, watch-gym-verified gate and a missions freeze section (id and question ids)
+- [Phase 8]: 08-16: effective_date 2026-07-01 added to src-ifab-offside and src-ifab-var-protocol (page header shows Laws of the game 2026/27); PL differences written as Fact with text prefix Premier League rule until a badge component exists
 
 ### Pending Todos
 
@@ -449,6 +451,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T14:27:37.961Z
-Stopped at: Completed 08-15-PLAN.md
+Last session: 2026-11-30T14:52:51.097Z
+Stopped at: Completed 08-16-PLAN.md
 Resume file: None
