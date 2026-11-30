@@ -452,3 +452,38 @@ for (const theme of THEMES) {
     }
   });
 }
+
+// The real Chapter 1 wrap-up ships with 08-26: its row sits on the part page and its address opens
+// the page with the shot-spot clip (mission wg1-city-liverpool-shot-spot, ending the-pitch).
+const REAL_WRAP = `${PART}/chapters/the-pitch/wrap`;
+
+test.describe("wrap: the shipped Chapter 1 wrap-up", () => {
+  test("wrap: the part page row opens Chapter 1's wrap-up", async ({ page }) => {
+    await seed(page);
+    await page.goto(PART);
+    const row = page.locator('section[data-chapter="the-pitch"] [data-wrap-row]');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText("Wrap-up: The pitch");
+    await row.getByRole("link").click();
+    await expect(page).toHaveURL(new RegExp(`${REAL_WRAP}$`));
+    await expect(page.getByRole("heading", { level: 1, name: "Wrap-up: The pitch" })).toBeVisible();
+  });
+
+  test("wrap: the address of the real wrap-up opens it with the shot-spot clip and its question", async ({
+    page,
+  }) => {
+    await seed(page);
+    await page.goto(REAL_WRAP);
+    await expect(page.getByRole("heading", { level: 1, name: "Wrap-up: The pitch" })).toBeVisible();
+    await expect(page.locator('[data-wrap-chapter="the-pitch"]')).toBeVisible();
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await expect(
+      page.getByText("Where on the pitch is Sané when he takes the shot?"),
+    ).toBeVisible();
+    await expect(page.locator('[data-wrap-part="clip"]')).toBeVisible();
+    await expect(page.locator('[data-wrap-part="explain"]')).toBeVisible();
+    await expect(page.locator('[data-wrap-part="scout"]')).toBeVisible();
+    await expect(page.getByRole("button", { name: "Finish the wrap-up" })).toBeEnabled();
+    await expectNoAxeViolations(page, "the real Chapter 1 wrap-up, fresh");
+  });
+});
