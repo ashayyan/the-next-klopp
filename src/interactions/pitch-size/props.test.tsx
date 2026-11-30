@@ -17,7 +17,17 @@ describe("pitch-size start", () => {
   it("does not open as done when the snap moves the start", () => {
     // 91 snaps to 90 on a step of 2 (and 45 to 46): the clamped size is the origin, so nothing moved yet.
     const props = pitchSizeProps.parse({ start: { length: 91, width: 45 }, snap: 2 });
-    const html = renderToStaticMarkup(<PitchSize props={props} onDone={() => {}} />);
+    const html = renderToStaticMarkup(
+      <PitchSize
+        props={props}
+        stepId="s"
+        quiz={[]}
+        steps={[]}
+        onDone={() => {}}
+        headingId="h"
+        visit={new Map()}
+      />,
+    );
     expect(html).not.toContain('data-done="true"');
   });
 });
