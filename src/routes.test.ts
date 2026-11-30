@@ -18,6 +18,7 @@ describe("buildRoutes", () => {
       "/start/placement/:partId",
       "/roles",
       "/goals",
+      "/watch-gym/:missionId",
       "/whats-new",
       "/dev",
       "/dev/pitch",
@@ -46,6 +47,7 @@ describe("buildRoutes", () => {
       "/start/placement/:partId",
       "/roles",
       "/goals",
+      "/watch-gym/:missionId",
       "/whats-new",
       "*",
     ]);
@@ -66,6 +68,20 @@ describe("buildRoutes", () => {
       const resolved = await lazy();
       expect(resolved.Component, `route ${route.path} Component`).toBeTypeOf("function");
     }
+  });
+
+  it("gives the Watch Gym clip route a loader that sends an unknown id to the list (T-08-18)", async () => {
+    const route = buildRoutes({ includeDev: false }).find(
+      (r) => r.path === "/watch-gym/:missionId",
+    );
+    const lazy = route?.lazy as () => Promise<{
+      loader?: (args: { params: Record<string, string> }) => Promise<unknown>;
+    }>;
+    const { loader } = await lazy();
+    expect(loader).toBeTypeOf("function");
+    const answer = await loader?.({ params: { missionId: "../no-such-clip" } });
+    expect(answer).toBeInstanceOf(Response);
+    expect((answer as Response).headers.get("Location")).toBe("/watch-gym?missing=1");
   });
 
   it("gives the home route a loader that reads the progress snapshot", async () => {

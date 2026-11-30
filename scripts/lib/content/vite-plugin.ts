@@ -6,7 +6,7 @@
 // citations, cited registry slice, glossary terms, concept summary) go to that lesson's lazy meta
 // module instead (08-01, ADR 0026), so the shell grows by an index entry per lesson.
 // Erasable TypeScript only.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 import {
@@ -28,7 +28,14 @@ import {
 import { type Pfsa, pfsaSchema } from "../../../src/schemas/pfsa.ts";
 import { type Placement, placementSchema } from "../../../src/schemas/placement.ts";
 import { type RoleCards, roleCardsSchema } from "../../../src/schemas/roleCards.ts";
+import {
+  type Mission,
+  type MissionQuestion,
+  missionSchema,
+  type Reconstruction,
+} from "../../../src/schemas/watchGym.ts";
 import { type Claim, extractClaims, stepCitationOrder } from "./claims.ts";
+import { MISSION_FILE, WATCH_GYM_DIRS } from "./context.ts";
 import {
   type AliasesLike,
   buildConceptSummaries,
@@ -67,6 +74,15 @@ const RESOLVED_SPEC_PREFIX = `\0${SPEC_VIRTUAL_PREFIX}`;
  */
 export const META_VIRTUAL_PREFIX = "virtual:tnk-lesson-meta/";
 const RESOLVED_META_PREFIX = `\0${META_VIRTUAL_PREFIX}`;
+/**
+ * The Watch Gym missions of this build (08-08, D-26, ADR 0011): one lazy module with every included
+ * Level 1 mission, imported only by the `/watch-gym/*` routes. The shell module carries only the
+ * ordered id list `missionIds`, so a mission adds an id to the shell and nothing else.
+ */
+export const WATCH_GYM_VIRTUAL_ID = "virtual:tnk-watch-gym";
+const RESOLVED_WATCH_GYM_ID = `\0${WATCH_GYM_VIRTUAL_ID}`;
+/** The chapter list whose order puts missions in curriculum order (08-10); absent until it exists. */
+export const MISSION_CHAPTERS_FILE = "content/tracks/t01-the-game/chapters.json";
 /** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
 export const PLACEMENT_FILE = "content/placement/placement.json";
 /** The role cards of the Role Map (07-12) and the role titles; also behind {@link START_VIRTUAL_ID}. */
@@ -162,6 +178,8 @@ export interface ModuleData {
   activities: ActivitiesSlice;
   /** The app tour lesson when this build includes it, else `null` (the footer link, D-14). */
   appTour: { id: string; title: string } | null;
+  /** The ids of the Watch Gym missions this build includes, in curriculum order (08-08). */
+  missionIds: string[];
 }
 
 /** What one lesson's own pages read, in its `virtual:tnk-lesson-meta/<id>` module (08-01, ADR 0026). */
@@ -523,6 +541,7 @@ export function buildModuleData(
   files: DataFiles,
   included: readonly DiscoveredLesson[],
   buildDate: string,
+  missionIds: readonly string[] = [],
 ): ModuleData {
   const specs = included.map((l) => l.spec);
   return {
@@ -531,6 +550,7 @@ export function buildModuleData(
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
     appTour: tourOf(included),
+    missionIds: [...missionIds],
     activities: {
       entries: files.activities.activities,
       conceptOrder: activityConceptOrder(files, included),
@@ -573,6 +593,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const buildDate = ${JSON.stringify(data.buildDate)};`,
     `export const activities = ${JSON.stringify(data.activities)};`,
     `export const appTour = ${JSON.stringify(data.appTour)};`,
+    `export const missionIds = ${JSON.stringify(data.missionIds)};`,
     "",
   ].join("\n");
 }
@@ -723,6 +744,279 @@ export function renderMetaModule(meta: LessonMeta): string {
   return `export default ${JSON.stringify(meta)};\n`;
 }
 
+// ---- Watch Gym missions (08-08) ------------------------------------------------------------------
+
+export interface DiscoveredMission {
+  mission: Mission;
+  fixture: boolean;
+  /** Root-relative file with forward slashes. */
+  file: string;
+}
+
+/** The match facts the player's `h1` and context line show, read from the catalog scene label. */
+export interface MatchFacts {
+  /** "Manchester City 5–0 Liverpool" (an en dash between the goals). */
+  scoreline: string;
+  /** ISO date of the match, or null when the label names none. */
+  date: string | null;
+  /** "2017/18" (seasons run August to July), or null without a date. */
+  season: string | null;
+}
+
+/** What the clip stage needs to fetch, check and credit the reconstruction (`null`: not published). */
+export interface MissionClip {
+  /** Path under /data/, from the catalog. */
+  path: string;
+  /** sha256 of the file in the catalog: a file that differs is not drawn. */
+  sha256: string;
+  window: [number, number];
+  match: MatchFacts;
+  /** "Wyscout event data": the reconstruction's source in words. */
+  sourceWords: string;
+  /** "Data: Wyscout open data (Pappalardo et al. 2019), CC BY 4.0." */
+  credit: string;
+  /** The licence in words, the last part of {@link MissionClip.credit} ("CC BY 4.0"). */
+  licence: string;
+  licenceUrl?: string;
+}
+
+/** One included mission as the player reads it from `virtual:tnk-watch-gym`. */
+export interface MissionEntry {
+  id: string;
+  level: number;
+  title: string;
+  status: string;
+  fixture: boolean;
+  concepts: string[];
+  chapterId?: string;
+  dataset: string;
+  league: string;
+  /** The "While it plays, watch:" items. */
+  watch: string[];
+  questions: MissionQuestion[];
+  clip: MissionClip | null;
+  /** The registry entries the questions cite, keyed by the id as cited. */
+  sources: Record<string, SourceSummary>;
+}
+
+/** The catalog fields the mission module reads besides the data credit. */
+export interface MissionCatalogLike {
+  datasets: {
+    dataset: string;
+    version?: string;
+    license?: string;
+    licenceUrl?: string;
+    attribution?: string;
+    files?: { path: string; sha256: string }[];
+    scenes?: { id: string; label: string; path: string }[];
+  }[];
+}
+
+/**
+ * Every mission.json under {@link WATCH_GYM_DIRS} (fixtures by path), parsed with the Zod schema. A
+ * file that is not JSON or breaks the schema stops the build and the dev server, naming the file.
+ */
+export function discoverMissions(root: string): DiscoveredMission[] {
+  const found: DiscoveredMission[] = [];
+  for (const dir of WATCH_GYM_DIRS) {
+    const base = join(root, ...dir.split("/"));
+    if (!existsSync(base)) continue;
+    const names = readdirSync(base, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort();
+    for (const name of names) {
+      const file = `${dir}/${name}/${MISSION_FILE}`;
+      const full = join(root, ...file.split("/"));
+      if (!existsSync(full)) continue;
+      let raw: unknown;
+      try {
+        raw = JSON.parse(readFileSync(full, "utf8"));
+      } catch (error) {
+        throw new Error(`/${file}: not valid JSON (${(error as Error).message})`);
+      }
+      const parsed = missionSchema.safeParse(raw);
+      if (!parsed.success) throw new Error(`/${file}: ${firstIssue(parsed.error.issues)}`);
+      found.push({ mission: parsed.data, fixture: file.startsWith("content/_fixtures/"), file });
+    }
+  }
+  return found;
+}
+
+/**
+ * The Level 1 missions a build includes, by the lesson rules (D-26): study and Vercel builds take
+ * `shipped` only and never a fixture; the fixtures build takes shipped, shippable and fixture
+ * missions; dev takes every non-fixture mission, plus fixtures with the flag. Levels 2-5 never.
+ */
+export function selectMissions(
+  all: readonly DiscoveredMission[],
+  mode: SelectMode,
+): DiscoveredMission[] {
+  const level1 = all.filter((m) => m.mission.level === 1);
+  const picked = selectLessons(
+    level1.map((m) => ({
+      spec: { id: m.mission.id, status: m.mission.status },
+      fixture: m.fixture,
+      m,
+    })),
+    mode,
+  );
+  return picked.map((p) => p.m);
+}
+
+/** The chapter ids of {@link MISSION_CHAPTERS_FILE} in file order; empty without a readable file. */
+export function readChapterOrder(root: string): string[] {
+  const file = join(root, ...MISSION_CHAPTERS_FILE.split("/"));
+  if (!existsSync(file)) return [];
+  try {
+    const chapters = (JSON.parse(readFileSync(file, "utf8")) as { chapters?: unknown }).chapters;
+    if (!Array.isArray(chapters)) return [];
+    return chapters.flatMap((c: { id?: unknown }) => (typeof c?.id === "string" ? [c.id] : []));
+  } catch {
+    return [];
+  }
+}
+
+/** Curriculum order: chapter order (a mission with no known chapter comes after), then id. */
+export function orderMissions<T extends { mission: Pick<Mission, "id" | "chapterId"> }>(
+  missions: readonly T[],
+  chapterOrder: readonly string[],
+): T[] {
+  const rank = (m: T) => {
+    const i = m.mission.chapterId === undefined ? -1 : chapterOrder.indexOf(m.mission.chapterId);
+    return i === -1 ? chapterOrder.length : i;
+  };
+  return [...missions].sort(
+    (a, b) =>
+      rank(a) - rank(b) || (a.mission.id < b.mission.id ? -1 : a.mission.id > b.mission.id ? 1 : 0),
+  );
+}
+
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/**
+ * The match facts of a pipeline scene label, "{home} {h}-{a} {away}, {d} {Mon} {yyyy}: {what}" (the
+ * wyscout recipes write it so). A label in another form keeps its text before ":" as the scoreline
+ * and has no date or season.
+ */
+export function matchFacts(label: string): MatchFacts {
+  const m = /^(.+?) (\d+)-(\d+) (.+?), (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})(?::|$)/.exec(label);
+  const month = m ? MONTHS_SHORT.indexOf(m[6] ?? "") : -1;
+  if (!m || month === -1) {
+    return { scoreline: (label.split(":")[0] ?? label).trim(), date: null, season: null };
+  }
+  const year = Number(m[7]);
+  const date = `${year}-${String(month + 1).padStart(2, "0")}-${String(Number(m[5])).padStart(2, "0")}`;
+  const start = month >= 7 ? year : year - 1;
+  return {
+    scoreline: `${m[1]} ${m[2]}–${m[3]} ${m[4]}`,
+    date,
+    season: `${start}/${String((start + 1) % 100).padStart(2, "0")}`,
+  };
+}
+
+/** The data provider of a dataset id in words. */
+const PROVIDERS: Readonly<Record<string, { name: string; data: string }>> = {
+  wyscout: { name: "Wyscout", data: "Wyscout event data" },
+  dfl: { name: "DFL", data: "DFL match data" },
+};
+
+/** "Pappalardo et al. 2019" from "Pappalardo, L. et al. … (2019) …", else null. */
+export function shortCitation(attribution: string): string | null {
+  const author = /^([^,\s]+),/.exec(attribution)?.[1];
+  const year = /\((\d{4})\)/.exec(attribution)?.[1];
+  return author && year ? `${author} et al. ${year}` : null;
+}
+
+/** The clip of a reconstruction, from the catalog; null when the scene is not published. */
+export function missionClip(
+  catalog: MissionCatalogLike,
+  recon: Reconstruction,
+): MissionClip | null {
+  const entry = catalog.datasets.find(
+    (d) => d.dataset === recon.dataset && d.version === recon.version,
+  );
+  const scene = entry?.scenes?.find((s) => s.id === recon.scene);
+  const file = scene ? entry?.files?.find((f) => f.path === scene.path) : undefined;
+  if (!entry || !scene || !file) return null;
+  const provider = PROVIDERS[recon.dataset] ?? {
+    name: recon.dataset,
+    data: `${recon.dataset} data`,
+  };
+  const cite = shortCitation(entry.attribution ?? "");
+  const licence = licenceName(entry.license ?? "Not stated");
+  const clip: MissionClip = {
+    path: scene.path,
+    sha256: file.sha256,
+    window: [recon.window[0], recon.window[1]],
+    match: matchFacts(scene.label),
+    sourceWords: provider.data,
+    credit: `Data: ${provider.name} open data${cite ? ` (${cite})` : ""}, ${licence}.`,
+    licence,
+  };
+  if (entry.licenceUrl) clip.licenceUrl = entry.licenceUrl;
+  return clip;
+}
+
+/** The entries of the mission module: what the player draws, with the cited sources resolved. */
+export function buildMissionEntries(
+  files: Pick<DataFiles, "registry" | "aliases"> & { catalog: MissionCatalogLike },
+  missions: readonly DiscoveredMission[],
+): MissionEntry[] {
+  return missions.map(({ mission, fixture }) => {
+    const entry: MissionEntry = {
+      id: mission.id,
+      level: mission.level,
+      title: mission.title,
+      status: mission.status,
+      fixture,
+      concepts: mission.concepts,
+      dataset: mission.dataset,
+      league: mission.league,
+      watch: mission.mission,
+      questions: mission.questions,
+      // The reconstruction plays; a mission with only a local file plays its fallback (ADR 0008).
+      clip: missionClip(files.catalog, mission.media.reconstruction ?? mission.fallback),
+      sources: buildSourcesSlice(
+        files.registry,
+        files.aliases,
+        mission.questions.flatMap((q) => q.sources),
+      ),
+    };
+    if (mission.chapterId !== undefined) entry.chapterId = mission.chapterId;
+    return entry;
+  });
+}
+
+/** The module behind `virtual:tnk-watch-gym`: one named export, the included missions in order. */
+export function renderWatchGymModule(entries: readonly MissionEntry[]): string {
+  return `export const missions = ${JSON.stringify(entries)};\n`;
+}
+
+/** The included missions of a tree in curriculum order. */
+export function includedMissions(root: string, mode: SelectMode): DiscoveredMission[] {
+  return orderMissions(selectMissions(discoverMissions(root), mode), readChapterOrder(root));
+}
+
+/** True for a mission.json under content/ (a mission or a mission fixture). */
+export function isMissionFile(root: string, file: string): boolean {
+  const rel = relative(root, file).replaceAll("\\", "/");
+  return /^content\/(?:_fixtures\/)?watch-gym\/.+\/mission\.json$/.test(rel);
+}
+
 /** True for one of {@link DATA_FILES}. */
 export function isDataFile(root: string, file: string): boolean {
   const rel = relative(root, file).replaceAll("\\", "/");
@@ -772,10 +1066,12 @@ export function lessonsPlugin(): Plugin {
       const refresh = (file: string) => {
         const data = isDataFile(root, file);
         const placement = isPlacementFile(root, file);
-        if (!data && !placement && !isLessonFile(root, file)) return;
+        const mission = isMissionFile(root, file);
+        if (!data && !placement && !mission && !isLessonFile(root, file)) return;
         if (data) files = null;
-        // A lesson edit moves "You'll meet this in", so the start module is rebuilt with it.
-        for (const id of [RESOLVED_ID, RESOLVED_START_ID]) {
+        // A lesson edit moves "You'll meet this in", so the start module is rebuilt with it. A mission
+        // edit changes the shell's id list and the mission module.
+        for (const id of [RESOLVED_ID, RESOLVED_START_ID, RESOLVED_WATCH_GYM_ID]) {
           const mod = server.moduleGraph.getModuleById(id);
           if (mod) server.moduleGraph.invalidateModule(mod);
         }
@@ -792,12 +1088,23 @@ export function lessonsPlugin(): Plugin {
     },
     resolveId(id) {
       if (id === START_VIRTUAL_ID) return RESOLVED_START_ID;
+      if (id === WATCH_GYM_VIRTUAL_ID) return RESOLVED_WATCH_GYM_ID;
       if (id.startsWith(SPEC_VIRTUAL_PREFIX) || id.startsWith(META_VIRTUAL_PREFIX)) {
         return `\0${id}`;
       }
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },
     load(id) {
+      if (id === RESOLVED_WATCH_GYM_ID) {
+        // Selection at build time (T-08-17): a mission this build leaves out is not in the module.
+        files ??= readDataFiles(root);
+        return renderWatchGymModule(
+          buildMissionEntries(
+            { ...files, catalog: files.catalog as MissionCatalogLike },
+            includedMissions(root, mode),
+          ),
+        );
+      }
       if (id.startsWith(RESOLVED_SPEC_PREFIX)) {
         // Only an included lesson has a spec module; any other id fails the build (no chunk, no leak).
         const lessonId = id.slice(RESOLVED_SPEC_PREFIX.length);
@@ -855,7 +1162,8 @@ export function lessonsPlugin(): Plugin {
       // Selection happens here, at build time: an excluded lesson gets no dynamic import, so no chunk.
       const included = selectLessons(discoverLessons(root), mode);
       files ??= readDataFiles(root);
-      return renderModule(included, buildModuleData(files, included, localDate()));
+      const missionIds = includedMissions(root, mode).map((m) => m.mission.id);
+      return renderModule(included, buildModuleData(files, included, localDate(), missionIds));
     },
   };
 }

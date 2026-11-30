@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -6,18 +6,26 @@ import type { LessonSpec } from "../../../src/schemas/lesson.ts";
 import {
   announcedOnly,
   buildDatasets,
+  buildMissionEntries,
   buildModuleData,
   DATA_FILES,
   discoverLessons,
+  discoverMissions,
   doiUrl,
+  includedMissions,
   isDataFile,
   isLessonFile,
+  isMissionFile,
   isPlacementFile,
   lessonsPlugin,
   licenceName,
   localDate,
   META_VIRTUAL_PREFIX,
+  type MissionCatalogLike,
   type ModuleData,
+  matchFacts,
+  missionClip,
+  orderMissions,
   readDataFiles,
   readLessonClaims,
   readLessonMeta,
@@ -27,9 +35,12 @@ import {
   renderMetaModule,
   renderModule,
   renderSpecModule,
+  renderWatchGymModule,
   SPEC_VIRTUAL_PREFIX,
+  selectMissions,
   summaryOf,
   tourOf,
+  WATCH_GYM_VIRTUAL_ID,
 } from "./vite-plugin.ts";
 
 const temps: string[] = [];
@@ -138,6 +149,7 @@ const data: ModuleData = {
   buildDate: "2026-11-28",
   activities: { entries: [], conceptOrder: [] },
   appTour: null,
+  missionIds: [],
 };
 
 describe("renderModule", () => {
@@ -165,6 +177,7 @@ describe("renderModule", () => {
         'export const buildDate = "2026-11-28";',
         'export const activities = {"entries":[],"conceptOrder":[]};',
         "export const appTour = null;",
+        "export const missionIds = [];",
         "",
       ].join("\n"),
     );
@@ -667,5 +680,166 @@ describe("the PFSA course list file (ADR 0020)", () => {
     expect(readPfsaFile(dir)?.status).toBe("draft");
     writeFileSync(file, JSON.stringify({ ...list, courses: [] }), "utf8");
     expect(() => readPfsaFile(dir)).toThrow("/content/pfsa/pfsa.json");
+  });
+});
+
+describe("Watch Gym missions (08-08, D-26)", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+  const study = { command: "build", includeFixtures: false, test: false } as const;
+  const fixtures = { command: "build", includeFixtures: true, test: false } as const;
+  const dev = { command: "serve", includeFixtures: false, test: false } as const;
+
+  /** A mission file under a temporary root; `overrides` replace top-level fields of fx-wg-tap. */
+  function writeMission(base: string, dir: string, overrides: Record<string, unknown> = {}) {
+    const tap = JSON.parse(
+      readFileSync(
+        join(repo, "content/_fixtures/watch-gym/level-1/fx-wg-tap/mission.json"),
+        "utf8",
+      ),
+    );
+    const mission = { ...tap, ...overrides };
+    const folder = join(base, ...dir.split("/"), String(mission.id));
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "mission.json"), JSON.stringify(mission));
+  }
+
+  it("finds the three Level 1 fixture missions, marked as fixtures", () => {
+    const found = discoverMissions(repo).filter((m) => m.fixture);
+    expect(found.map((m) => m.mission.id).sort()).toEqual([
+      "fx-wg-player",
+      "fx-wg-tap",
+      "fx-wg-zone",
+    ]);
+  });
+
+  it("stops on a mission that breaks the schema, naming the file and the first issue", () => {
+    const base = root();
+    writeMission(base, "content/watch-gym/level-1", { id: "bad-one", level: 9 });
+    expect(() => discoverMissions(base)).toThrow(
+      /^\/content\/watch-gym\/level-1\/bad-one\/mission\.json: \/level: /,
+    );
+  });
+
+  it("selects missions like lessons: study shipped only, fixtures build adds shippable and fixtures, Level 1 only", () => {
+    const base = root();
+    writeMission(base, "content/watch-gym/level-1", { id: "m-shipped", status: "shipped" });
+    writeMission(base, "content/watch-gym/level-1", { id: "m-shippable", status: "shippable" });
+    writeMission(base, "content/watch-gym/level-1", { id: "m-draft", status: "draft" });
+    writeMission(base, "content/watch-gym/level-1", {
+      id: "m-level-two",
+      status: "shipped",
+      level: 2,
+    });
+    writeMission(base, "content/_fixtures/watch-gym/level-1", { id: "fx-m", status: "draft" });
+    const all = discoverMissions(base);
+    const ids = (mode: Parameters<typeof selectMissions>[1]) =>
+      selectMissions(all, mode)
+        .map((m) => m.mission.id)
+        .sort();
+    expect(ids(study)).toEqual(["m-shipped"]);
+    expect(ids(fixtures)).toEqual(["fx-m", "m-shippable", "m-shipped"]);
+    expect(ids(dev)).toEqual(["m-draft", "m-shippable", "m-shipped"]);
+    expect(ids({ ...dev, includeFixtures: true })).toEqual([
+      "fx-m",
+      "m-draft",
+      "m-shippable",
+      "m-shipped",
+    ]);
+  });
+
+  it("orders missions by chapter order, then id; a mission with no known chapter comes last", () => {
+    const m = (id: string, chapterId?: string) => ({ mission: { id, chapterId } });
+    const ordered = orderMissions(
+      [m("b", "the-laws"), m("z"), m("a", "the-laws"), m("c", "the-pitch")],
+      ["the-pitch", "the-laws"],
+    );
+    expect(ordered.map((x) => x.mission.id)).toEqual(["c", "a", "b", "z"]);
+  });
+
+  it("reads the scoreline, date and season from a pipeline scene label", () => {
+    expect(matchFacts("Manchester City 5-0 Liverpool, 9 Sep 2017: Sané goal, second half")).toEqual(
+      { scoreline: "Manchester City 5–0 Liverpool", date: "2017-09-09", season: "2017/18" },
+    );
+    expect(matchFacts("Tottenham Hotspur 2-0 Manchester United, 31 Jan 2018: goal").season).toBe(
+      "2017/18",
+    );
+    expect(matchFacts("A hand-made scene: no match")).toEqual({
+      scoreline: "A hand-made scene",
+      date: null,
+      season: null,
+    });
+  });
+
+  it("resolves the clip of fx-wg-tap from the catalog with its hash, window and Wyscout credit", () => {
+    const files = readDataFiles(repo);
+    const catalog = files.catalog as MissionCatalogLike;
+    const tap = discoverMissions(repo).find((m) => m.mission.id === "fx-wg-tap");
+    const recon = tap?.mission.media.reconstruction;
+    if (!recon) throw new Error("fx-wg-tap has no reconstruction");
+    const clip = missionClip(catalog, recon);
+    expect(clip).toMatchObject({
+      path: "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      window: [8.5, 18.97],
+      sourceWords: "Wyscout event data",
+      credit: "Data: Wyscout open data (Pappalardo et al. 2019), CC BY 4.0.",
+      licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
+    });
+    expect(clip?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(missionClip(catalog, { ...recon, scene: "no-such-scene" })).toBeNull();
+  });
+
+  it("writes one module of entries with questions and the cited sources, never an absolute path", () => {
+    const files = readDataFiles(repo);
+    const entries = buildMissionEntries(
+      { ...files, catalog: files.catalog as MissionCatalogLike },
+      includedMissions(repo, fixtures),
+    );
+    const tap = entries.find((e) => e.id === "fx-wg-tap");
+    expect(tap?.watch).toEqual(["Watch the ball reach Sané.", "Notice who passes to him."]);
+    expect(tap?.questions[0]?.answer).toEqual({
+      kind: "tap-point",
+      x: 99.5,
+      y: 24.84,
+      tolerance: 4,
+    });
+    expect(Object.keys(tap?.sources ?? {})).toEqual(["src-wyscout-public-dataset"]);
+    const code = renderWatchGymModule(entries);
+    expect(code.startsWith("export const missions = ")).toBe(true);
+    expect(code).not.toMatch(/(?<![A-Za-z])[A-Za-z]:[\\/]/);
+  });
+
+  it("leaves every fixture mission out of the study build's module and shell id list (T-08-17)", () => {
+    const loader = (includeFixtures: boolean) => {
+      const before = process.env.VITE_INCLUDE_FIXTURES;
+      if (includeFixtures) process.env.VITE_INCLUDE_FIXTURES = "1";
+      else delete process.env.VITE_INCLUDE_FIXTURES;
+      const plugin = lessonsPlugin();
+      (plugin.configResolved as (config: unknown) => void)({
+        root: repo,
+        command: "build",
+        mode: "production",
+      });
+      if (before === undefined) delete process.env.VITE_INCLUDE_FIXTURES;
+      else process.env.VITE_INCLUDE_FIXTURES = before;
+      const resolveId = plugin.resolveId as (id: string) => string | null;
+      const load = plugin.load as (id: string) => string | null;
+      return (id: string) => load.call({}, resolveId.call({}, id) ?? "") ?? "";
+    };
+    const studyLoad = loader(false);
+    expect(studyLoad(WATCH_GYM_VIRTUAL_ID)).not.toContain("fx-wg-");
+    expect(studyLoad(WATCH_GYM_VIRTUAL_ID)).not.toContain("Where does Sané shoot from?");
+    expect(studyLoad("virtual:tnk-lessons")).not.toContain("fx-wg-");
+    const walkerLoad = loader(true);
+    expect(walkerLoad(WATCH_GYM_VIRTUAL_ID)).toContain("Where does Sané shoot from?");
+    expect(walkerLoad("virtual:tnk-lessons")).toContain(
+      'export const missionIds = ["fx-wg-player","fx-wg-tap","fx-wg-zone"];',
+    );
+  });
+
+  it("knows a mission file, and not the invalid fixture folder", () => {
+    const at = (rel: string) => isMissionFile(repo, join(repo, ...rel.split("/")));
+    expect(at("content/watch-gym/level-1/a/mission.json")).toBe(true);
+    expect(at("content/_fixtures/watch-gym/level-1/fx-wg-tap/mission.json")).toBe(true);
+    expect(at("content/_fixtures/invalid/watch-gym--level-1/mission.json")).toBe(false);
   });
 });

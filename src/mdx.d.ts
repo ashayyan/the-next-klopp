@@ -79,6 +79,17 @@ declare module "virtual:tnk-lessons" {
   export const activities: ActivitiesSlice;
   /** The app tour lesson when this build includes it, else null: the footer link (07-16, D-14). */
   export const appTour: { id: string; title: string } | null;
+  /** The Watch Gym missions this build includes, as ids in curriculum order (08-08); the rest is lazy. */
+  export const missionIds: string[];
+}
+
+// The Watch Gym missions (08-08, D-26): only the lazy /watch-gym routes import it (through
+// src/watch-gym/missions.ts), so the shell carries the id list and no mission text.
+declare module "virtual:tnk-watch-gym" {
+  export type MissionEntry = import("../scripts/lib/content/vite-plugin.ts").MissionEntry;
+  export type MissionClip = import("../scripts/lib/content/vite-plugin.ts").MissionClip;
+  /** The included Level 1 missions in curriculum order. */
+  export const missions: MissionEntry[];
 }
 
 // One lesson's meta (08-01, ADR 0026): only the shell's `metas` loaders import it.

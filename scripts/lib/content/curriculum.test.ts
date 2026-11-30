@@ -193,6 +193,7 @@ describe("renderModule with curriculum data", () => {
       buildDate: "2026-11-28",
       activities: { entries: [], conceptOrder: [] },
       appTour: null,
+      missionIds: [],
     });
     for (const name of [
       "lessons",
