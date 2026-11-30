@@ -4,8 +4,15 @@
 // unknown one goes to the Watch Gym list with a status line. It then reads which clips were played
 // (the progress store) and loads the lazy mission chunk. It never throws: a store that cannot be
 // read is "nothing played", a chunk that fails to load is the clip data error panel.
+//
+// `?low=1` (08-31, WG-03, "One clip, about 2 min" on the list) makes the clip a low-energy session:
+// the player runs in session mode (primary "Finish the session" to `/session?end=1`, quiet "One more
+// clip" to the next clip with `?low=1`), "That’s enough" is on screen all the time, and the answer
+// counts a `short-session` study unit, which sets studyDays.lowEnergy. Any other value of `low`
+// is ignored (T-08-30).
 import { useRef, useState } from "react";
-import { type LoaderFunctionArgs, redirect, useLoaderData } from "react-router";
+import { type LoaderFunctionArgs, redirect, useLoaderData, useNavigate } from "react-router";
+import { SESSION_END_HREF } from "../../content/runtime/ResumeNote.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
@@ -22,6 +29,7 @@ import {
 } from "../../watch-gym/missions.ts";
 import { lastPlayedClips } from "../../watch-gym/played.ts";
 import { WatchGymPlayer } from "../../watch-gym/WatchGymPlayer.tsx";
+import { EnoughLink } from "../session/EnoughLink.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
 
 export const WATCH_GYM = "Watch Gym";
@@ -33,23 +41,27 @@ export interface MissionPageData {
   played: boolean;
   /** When each clip was last played (ISO instant of its latest attempt), for "Next clip". */
   lastPlayed: Record<string, string>;
+  /** True when opened with `?low=1`: the clip is a low-energy session. */
+  low: boolean;
 }
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ params, request }: LoaderFunctionArgs) {
   const id = params.missionId;
   if (!isMissionId(id)) return redirect(UNKNOWN_MISSION_HREF);
+  const low = new URL(request.url).searchParams.get("low") === "1";
   const lastPlayed = await lastPlayedClips();
   const played = Object.hasOwn(lastPlayed, id);
   try {
     const mission = missionById(await loadMissions(), id) ?? null;
-    return { mission, played, lastPlayed } satisfies MissionPageData;
+    return { mission, played, lastPlayed, low } satisfies MissionPageData;
   } catch {
-    return { mission: null, played, lastPlayed } satisfies MissionPageData;
+    return { mission: null, played, lastPlayed, low } satisfies MissionPageData;
   }
 }
 
 export default function MissionPage() {
-  const { mission, played, lastPlayed } = useLoaderData() as MissionPageData;
+  const { mission, played, lastPlayed, low } = useLoaderData() as MissionPageData;
+  const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
   // True while the learner's own file of this moment is playing (the context line says so).
   const [ownFile, setOwnFile] = useState<string | null>(null);
@@ -74,14 +86,25 @@ export default function MissionPage() {
               {contextLine(mission, clip, ownFile === mission.id)}
             </p>
           ) : null}
+          {low && mission ? (
+            <div data-session-clip="" className="mt-4">
+              <EnoughLink />
+            </div>
+          ) : null}
           <div className="mt-8">
             {mission ? (
               // Keyed by mission, so "Next clip" starts the next clip fresh.
               <WatchGymPlayer
                 key={mission.id}
                 mission={mission}
-                mode="page"
+                mode={low ? "session" : "page"}
                 lastPlayed={new Map(Object.entries(lastPlayed))}
+                {...(low
+                  ? {
+                      onFinish: () => navigate(SESSION_END_HREF, { replace: true }),
+                      onAnother: (id: string) => navigate(`/watch-gym/${id}?low=1`),
+                    }
+                  : {})}
                 onLocalChange={(name) => setOwnFile(name === null ? null : mission.id)}
               />
             ) : (

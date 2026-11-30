@@ -3,7 +3,7 @@
 // out of the snapshot, so the recap cue can name it.
 import { describe, expect, it } from "vitest";
 import { setNowForWalker } from "./clock.ts";
-import { homeSnapshot, lastUnitOf, placementStartedOf } from "./homeSnapshot.ts";
+import { homeSnapshot, lastPlayedOf, lastUnitOf, placementStartedOf } from "./homeSnapshot.ts";
 import { recap } from "./recap.ts";
 import { recordStudyUnit } from "./studyDays.ts";
 import { testStore } from "./testing.ts";
@@ -162,5 +162,60 @@ describe("homeSnapshot placementStarted", () => {
     });
     expect(snap.status).toBe("unavailable");
     expect(snap.placementStarted).toBe(true);
+  });
+});
+
+describe("homeSnapshot nextClip (08-31, WG-03, T-08-74)", () => {
+  const attempt = (clipId: string, at: string) => ({ kind: "watch-gym", at, payload: { clipId } });
+
+  it("lastPlayedOf keeps the latest instant per clip and skips odd rows", () => {
+    const played = lastPlayedOf([
+      attempt("m1", "2026-12-01T09:00:00.000Z"),
+      attempt("m1", "2026-12-03T09:00:00.000Z"),
+      attempt("m1", "2026-12-02T09:00:00.000Z"),
+      { kind: "review", at: "2026-12-04T09:00:00.000Z", payload: { clipId: "m2" } },
+      { kind: "watch-gym", at: 5, payload: { clipId: "m3" } },
+      { kind: "watch-gym", at: "2026-12-04T09:00:00.000Z", payload: null },
+      { kind: "watch-gym", at: "2026-12-04T09:00:00.000Z", payload: { clipId: 7 } },
+      null,
+      "x",
+    ]);
+    expect([...played]).toEqual([["m1", "2026-12-03T09:00:00.000Z"]]);
+  });
+
+  it("offers a clip when nothing is due and the build has missions", async () => {
+    setNowForWalker(new Date("2026-12-10T06:00:00Z"));
+    const store = await testStore();
+    const snap = await homeSnapshot({ store, available: [], missionIds: ["m1", "m2"] });
+    expect(snap.session).toBe("clip");
+  });
+
+  it("still offers a clip when every mission was played (the least recent one)", async () => {
+    setNowForWalker(new Date("2026-12-10T06:00:00Z"));
+    const store = await testStore();
+    for (const [id, at] of [
+      ["m1", "2026-12-02T09:00:00.000Z"],
+      ["m2", "2026-12-01T09:00:00.000Z"],
+    ] as const) {
+      await store.attempts.add({
+        kind: "watch-gym",
+        itemId: "q",
+        correct: false,
+        skills: [],
+        ms: 0,
+        at,
+        payload: { clipId: id },
+      } as never);
+    }
+    const snap = await homeSnapshot({ store, available: [], missionIds: ["m1", "m2"] });
+    expect(snap.session).toBe("clip");
+  });
+
+  it("falls through to the Phase 6 order with no mission in the build", async () => {
+    setNowForWalker(new Date("2026-12-10T06:00:00Z"));
+    const store = await testStore();
+    const snap = await homeSnapshot({ store, available: [], missionIds: [] });
+    // Never a clip; what the build's next lesson and cards allow, as before 08-31.
+    expect(snap.session).not.toBe("clip");
   });
 });

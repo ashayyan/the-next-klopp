@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { ProgressStore } from "../progress/store.ts";
 import { testStore } from "../progress/testing.ts";
 import { type Mission, type MissionQuestion, missionSchema } from "../schemas/watchGym.ts";
-import { recordWatchGymAttempt } from "./record.ts";
+import { recordWatchGymAttempt, unitForClip } from "./record.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const tap: Mission = missionSchema.parse(
@@ -116,5 +116,36 @@ describe("recordWatchGymAttempt", () => {
     );
     expect(saved).toBe(false);
     expect(await store.attempts.count()).toBe(0);
+  });
+});
+
+describe("recordWatchGymAttempt unit kind (08-31, WG-03)", () => {
+  it("unitForClip picks short-session for a low-energy session and watch-gym otherwise", () => {
+    expect(unitForClip(true)).toBe("short-session");
+    expect(unitForClip(false)).toBe("watch-gym");
+  });
+
+  it("counts a low-energy clip as a short-session unit and sets lowEnergy, still no card", async () => {
+    const store = await testStore();
+    expect(
+      await recordWatchGymAttempt(
+        tap,
+        question,
+        { kind: "shown" },
+        { ms: 1000, at, unit: "short-session" },
+        store,
+      ),
+    ).toBe(true);
+    const [day] = await store.studyDays.toArray();
+    expect(day).toMatchObject({ units: 1, lowEnergy: true });
+    expect((await store.settings.get("lastUnit"))?.value).toMatchObject({ kind: "short-session" });
+    expect((await store.attempts.toArray())[0]).toMatchObject({ kind: "watch-gym" });
+    expect(await store.cards.count()).toBe(0);
+  });
+
+  it("leaves lowEnergy false for an ordinary clip", async () => {
+    const store = await testStore();
+    await recordWatchGymAttempt(tap, question, { kind: "shown" }, { ms: 1000, at }, store);
+    expect((await store.studyDays.toArray())[0]).toMatchObject({ lowEnergy: false });
   });
 });

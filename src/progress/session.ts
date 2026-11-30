@@ -1,7 +1,9 @@
 // What a short session offers (PROG-04, D-36). One content type per session, in this order: up to 6
-// review cards that are due, lowest retrievability first; else the next lesson when its spec says
-// `effort: "low"` and it takes 5 minutes or less; else up to 4 early reviews of learned cards. With
-// none of the three there is nothing to offer and home hides the button. Never a new hard lesson.
+// review cards that are due, lowest retrievability first; else one Watch Gym clip (08-31, WG-03: the
+// next unplayed clip, else the one played longest ago) when the build has any; else the next lesson
+// when its spec says `effort: "low"` and it takes 5 minutes or less; else up to 4 early reviews of
+// learned cards. With none of the four there is nothing to offer and home hides the button. Never a
+// new hard lesson.
 //
 // Pure and free of the schema, the store and the scheduler, so home reads it without growing the
 // shell (06-16): home passes every item with `r: 0` because it only needs to know whether anything
@@ -27,16 +29,23 @@ export interface SessionLesson {
   durationMin: number;
 }
 
-export type SessionKind = "due" | "lesson" | "early";
+export type SessionKind = "due" | "clip" | "lesson" | "early";
 
 export type SessionContent =
   | { kind: "due"; ids: string[] }
+  | { kind: "clip"; missionId: string }
   | { kind: "lesson"; lessonId: string }
   | { kind: "early"; ids: string[] };
 
 export interface SessionInput {
   /** Cards due today or earlier, in this build. */
   due: readonly Scored[];
+  /**
+   * The Watch Gym clip a short session would play (08-31): the next unplayed mission in curriculum
+   * order, else the one played longest ago (select.ts nextClip). Absent or null when the build has no
+   * mission, so the picker falls through to the Phase 6 order.
+   */
+  nextClip?: string | null;
   /** The lesson a "Start:" button would open next, or null. */
   nextLesson: SessionLesson | null;
   /** Cards already learned and not yet due, in this build. */
@@ -61,6 +70,7 @@ export function isLowEffort(lesson: SessionLesson): boolean {
 export function sessionContent(input: SessionInput): SessionContent | null {
   const due = lowestFirst(input.due, MAX_DUE);
   if (due.length > 0) return { kind: "due", ids: due };
+  if (input.nextClip) return { kind: "clip", missionId: input.nextClip };
   if (input.nextLesson && isLowEffort(input.nextLesson)) {
     return { kind: "lesson", lessonId: input.nextLesson.id };
   }

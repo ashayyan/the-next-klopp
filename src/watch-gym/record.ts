@@ -1,13 +1,14 @@
 // Saving one Watch Gym answer (08-08, D-33, UI-SPEC item 9): the attempts row of kind `watch-gym`
 // built by toAttemptRow and one `watch-gym` study unit, in one Dexie transaction, so either both are
-// written or neither. No review card and no review log is ever written: a clip never joins the
+// written or neither. The unit is `watch-gym`, or `short-session` when the clip is a low-energy
+// session (08-31, 08-RESEARCH Pattern 12), which sets studyDays.lowEnergy. No review card and no review log is ever written: a clip never joins the
 // review queue. The row is parsed with the progress schema before the write (T-08-19). Never throws:
 // any refusal (an invalid row, a store that cannot open, a failed write) resolves false, and the
 // player keeps the answer on screen and shows its save error line.
 import { now as clockNow } from "../progress/clock.ts";
 import { attemptRowSchema } from "../progress/schema.ts";
 import { getProgressStore, type ProgressStore } from "../progress/store.ts";
-import { recordStudyUnit } from "../progress/studyDays.ts";
+import { recordStudyUnit, type UnitKind } from "../progress/studyDays.ts";
 import type { MissionQuestion } from "../schemas/watchGym.ts";
 import { type AnswerOutcome, toAttemptRow } from "./attempt.ts";
 import type { MissionEntry } from "./missions.ts";
@@ -21,6 +22,16 @@ export interface RecordMeta {
   ms: number;
   /** The instant of the answer; the app clock by default. */
   at?: Date;
+  /**
+   * Which study unit the answer counts: `short-session` for a clip in a low-energy session (the
+   * `/session` page, or a clip opened with `?low=1`), else `watch-gym` (the default).
+   */
+  unit?: Extract<UnitKind, "watch-gym" | "short-session">;
+}
+
+/** The unit kind of a clip: a low-energy session counts `short-session`, any other clip `watch-gym`. */
+export function unitForClip(lowEnergy: boolean): "watch-gym" | "short-session" {
+  return lowEnergy ? "short-session" : "watch-gym";
 }
 
 /**
@@ -42,7 +53,7 @@ export async function recordWatchGymAttempt(
     const target = store ?? (await getProgressStore());
     await target.transaction(async (tx) => {
       await tx.attempts.add(parsed.data);
-      await recordStudyUnit("watch-gym", meta.ms, tx);
+      await recordStudyUnit(meta.unit ?? "watch-gym", meta.ms, tx);
     });
     return true;
   } catch {

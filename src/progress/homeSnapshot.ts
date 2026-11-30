@@ -12,7 +12,9 @@
 //
 // The short session (06-16, D-36) is decided here too, so home shows its button only when there is
 // something to offer: `sessionContent` runs over the same cards with no retrievability (home needs
-// the kind, not the order), and the scheduler is never loaded.
+// the kind, not the order), and the scheduler is never loaded. A Watch Gym clip is the session when
+// nothing is due and the build has a mission (08-31, WG-03): its id comes from the shell mission list
+// and the latest `watch-gym` attempt of each clip, both read by hand (no zod, no mission chunk).
 
 import { finishedIds, nextLesson, type SavedLesson } from "../content/homeAction.ts";
 import {
@@ -20,6 +22,8 @@ import {
   order as buildOrder,
   conceptSummaries,
 } from "../content/lessons.ts";
+import { missionIds as buildMissionIds } from "../watch-gym/missions.ts";
+import { nextClip } from "../watch-gym/select.ts";
 import { now as clockNow } from "./clock.ts";
 import { dayKey } from "./days.ts";
 import { type BuildLesson, dueToday, inBuild } from "./dueCards.ts";
@@ -77,6 +81,8 @@ export function emptySnapshot(status: StoreStatus = "ready", today?: string): Ho
 export interface HomeSnapshotInput {
   /** Lessons of this build; tests pass their own. */
   available?: readonly (BuildLesson & { id: string })[];
+  /** Watch Gym mission ids of this build, in curriculum order; tests pass their own. */
+  missionIds?: readonly string[];
   store?: ProgressStore;
 }
 
@@ -128,12 +134,31 @@ async function dueCount(
   return remainingReviews(store, available);
 }
 
-/** The kind of short session the cards and lessons allow today, or null (D-36). */
+/**
+ * The latest attempt instant of each Watch Gym clip, read from the raw rows (T-08-74). A row that
+ * does not have the expected shape is skipped; a clip id that is not a mission is ignored later by
+ * nextClip.
+ */
+export function lastPlayedOf(rows: readonly unknown[]): Map<string, string> {
+  const latest = new Map<string, string>();
+  for (const row of rows) {
+    const r = row as { kind?: unknown; at?: unknown; payload?: { clipId?: unknown } | null } | null;
+    if (r?.kind !== "watch-gym" || typeof r.at !== "string") continue;
+    const clipId = r.payload?.clipId;
+    if (typeof clipId !== "string") continue;
+    const seen = latest.get(clipId);
+    if (seen === undefined || r.at > seen) latest.set(clipId, r.at);
+  }
+  return latest;
+}
+
+/** The kind of short session the cards, clips and lessons allow today, or null (D-36). */
 function sessionOffer(
   cards: readonly CardRow[],
   progress: readonly SavedLesson[],
   available: readonly BuildLesson[],
   today: string,
+  clip: string | null,
 ): SessionKind | null {
   const shown = cards.filter((card) => inBuild(card, available));
   const next = nextLesson(
@@ -142,6 +167,7 @@ function sessionOffer(
   );
   const content = sessionContent({
     due: dueToday(shown, today).map((card) => ({ id: card.cardId, r: 0 })),
+    nextClip: clip,
     nextLesson: next
       ? { id: next.lesson.id, effort: next.lesson.effort, durationMin: next.lesson.durationMin }
       : null,
@@ -181,7 +207,10 @@ export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeS
     let session: SessionKind | null = null;
     try {
       const cards = await store.cards.toArray();
-      session = sessionOffer(cards, progress, available, today);
+      const order = input.missionIds ?? buildMissionIds;
+      const clip =
+        order.length === 0 ? null : nextClip(order, lastPlayedOf(await store.attempts.toArray()));
+      session = sessionOffer(cards, progress, available, today, clip);
       due = await dueCount(store, cards, available, today);
     } catch {
       // A failed queue read is "nothing due": home still shows a lesson to open.

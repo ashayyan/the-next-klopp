@@ -11,8 +11,11 @@
 //   to Watch Gym" with the every-clip-played line.
 // - `embedded` (a lesson step or a wrap-up page): one column, "Check answer" quiet so the page keeps
 //   its own primary, and after the reveal only "Watch it again"; `onRevealed` tells the host.
-// - `session` (a low-energy session, 08-31): after the reveal the session's own actions, primary
-//   "Finish the session" (`onFinish`) and quiet "One more clip" (`onAnother`).
+// - `session` (a low-energy session, 08-31: `/session` or a clip opened with `?low=1`): after the
+//   reveal the session's own actions, primary "Finish the session" (`onFinish`) and quiet "One more
+//   clip" (`onAnother`, given the id of the clip to play; absent when no other clip exists). The
+//   answer counts a `short-session` study unit, which sets studyDays.lowEnergy; any other mode counts
+//   `watch-gym`.
 //
 // Each check writes one `watch-gym` attempt and counts a `watch-gym` study unit (record.ts); no review
 // card; "Show the answer" writes a shown attempt (neither a tap nor a choiceId). A refused write
@@ -40,7 +43,7 @@ import { MissionCard } from "./MissionCard.tsx";
 import { type MissionEntry, missionIds } from "./missions.ts";
 import { PitchPanel } from "./PitchPanel.tsx";
 import { RevealPanel, revealLines } from "./RevealPanel.tsx";
-import { recordWatchGymAttempt, SAVE_FAILED } from "./record.ts";
+import { recordWatchGymAttempt, SAVE_FAILED, unitForClip } from "./record.ts";
 import { nextClip } from "./select.ts";
 
 export type PlayerMode = "page" | "embedded" | "session";
@@ -66,8 +69,8 @@ export interface WatchGymPlayerProps {
   onRevealed?: () => void;
   /** Session mode: "Finish the session". */
   onFinish?: () => void;
-  /** Session mode: "One more clip". */
-  onAnother?: () => void;
+  /** Session mode: "One more clip"; receives the id of the clip to play (the next one in `nextClip` order). */
+  onAnother?: (next: string) => void;
   /** The learner's own file started or stopped playing: its name, or null (the page's context line). */
   onLocalChange?: (name: string | null) => void;
 }
@@ -86,6 +89,22 @@ export function nextAfter(
   played.set(current, at);
   if (order.every((id) => played.has(id))) return null;
   return nextClip(order, played);
+}
+
+/**
+ * What "One more clip" opens in a session: `nextClip` over `order` counting this clip as just played,
+ * or null when no other clip exists (a one-mission build).
+ */
+export function anotherAfter(
+  current: string,
+  order: readonly string[],
+  lastPlayed: ReadonlyMap<string, string>,
+  at: string,
+): string | null {
+  const played = new Map(lastPlayed);
+  played.set(current, at);
+  const next = nextClip(order, played);
+  return next === null || next === current ? null : next;
 }
 
 /** The page's after-reveal actions: Watch it again, then Next clip (or Back to Watch Gym), That's enough. */
@@ -209,9 +228,11 @@ export function WatchGymPlayer({
     const at = clockNow();
     setChecked(answer);
     setCheckedAt(at.toISOString());
-    void recordWatchGymAttempt(mission, question, outcomeOf(answer), { ms: elapsed(), at }).then(
-      (saved) => setSaveFailed(!saved),
-    );
+    void recordWatchGymAttempt(mission, question, outcomeOf(answer), {
+      ms: elapsed(),
+      at,
+      unit: unitForClip(mode === "session"),
+    }).then((saved) => setSaveFailed(!saved));
   };
 
   const show = () => check({ kind: "shown" });
@@ -236,6 +257,9 @@ export function WatchGymPlayer({
         />
       );
     } else if (mode === "session") {
+      const another = onAnother
+        ? anotherAfter(mission.id, order, lastPlayed ?? new Map(), checkedAt)
+        : null;
       after = (
         <div data-after-reveal="session" className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button variant="quiet" onClick={onReplay}>
@@ -246,8 +270,8 @@ export function WatchGymPlayer({
               {FINISH_SESSION}
             </Button>
           ) : null}
-          {onAnother ? (
-            <Button variant="quiet" onClick={onAnother}>
+          {another !== null ? (
+            <Button variant="quiet" onClick={() => onAnother?.(another)}>
               {ONE_MORE_CLIP}
             </Button>
           ) : null}
