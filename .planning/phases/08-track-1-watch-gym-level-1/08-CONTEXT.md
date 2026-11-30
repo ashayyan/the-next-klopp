@@ -238,3 +238,11 @@ The learner delegated every grey area to Claude for this autonomous run ("pick t
 
 *Phase: 08-track-1-watch-gym-level-1*
 *Context gathered: 2026-11-30*
+
+## Scope split (2026-11-30, after research)
+
+08-RESEARCH.md measured about 40-46 plans for the whole of Track 1 and Watch Gym Level 1. Following its recommendation (Open Question 1), the work is split into three phases, each ending with a PR to main. All decisions above stay locked and apply to all three; Phases 8.1 and 8.2 read this file as their CONTEXT.
+
+- **Phase 8 (this phase):** budget and CI headroom (O(1) lesson index, walker shards), gap closing (rule dates, authored-scene home, windowed clock, unit kinds, activities), ADR 0022 chapters and ADR 0023 glyphs, Watch Gym schema and fixtures (WG-04), `wyscout-moments` recipe and learner data checkpoint, `pitch-explorer`, Watch Gym player, panel, routes and low-energy clip (WG-01..03), missions on the published scene, Chapter 1 and Chapter 2 with their chapter ends. Requirements: T1-02, WG-01..04.
+- **Phase 8.1:** `offside-line` (position and offence), Chapter 3, Chapter 4, re-pointing to new clips, T0-06 checkpoint. Requirements: T1-01, T1-03, T0-06.
+- **Phase 8.2:** formation library, Tactics Board v1 and `/board`, Chapter 5, timeline data, `tactics-timeline` and `/timeline`, Chapter 6, Milestone 1 close-out. Requirements: T1-04, T1-05, T1-06.

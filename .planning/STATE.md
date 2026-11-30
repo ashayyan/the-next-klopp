@@ -5,16 +5,16 @@ current_phase_name: Track 1 & Watch Gym Level 1
 current_plan: Not started
 status: planning
 stopped_at: Phase 8 UI-SPEC approved
-last_updated: "2026-11-30T09:18:54.429Z"
+last_updated: "2026-11-30T09:36:33.485Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 17015f8311c30127c1a6166d5da51d687a890a65
+state_head: 6e754d661845db7265de2960e484c4bb4434abcc
 progress:
-  total_phases: 8
+  total_phases: 10
   completed_phases: 7
   total_plans: 116
   completed_plans: 116
-  percent: 88
+  percent: 70
 ---
 
 # Project State
@@ -34,7 +34,7 @@ Total Plans in Phase: 21
 Status: Ready to plan
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
 
-Progress: [█████████░] 88%
+Progress: [███████░░░] 70%
 
 ## Performance Metrics
 
@@ -387,6 +387,10 @@ Recent decisions affecting current work:
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
 - fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
 - Track 0 not shippable: Cepeda Fact + q-why-spacing need re-cite/reword; replica confusion dialog keyboard contrast; per-lesson spec split for 300 KB route budget; track-zero spec post-ship branch (see deferred-items 07-19)
+
+### Roadmap Evolution
+
+- Phase 8 split: Phase 8 split into 8, 8.1, 8.2 after research (40-46 plans); each ends with a PR to main
 
 ## Deferred Verification
 
