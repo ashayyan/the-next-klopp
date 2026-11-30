@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import LessonPage from "../../routes/learn/LessonPage.tsx";
 import { Breadcrumb } from "../../ui/shell/Breadcrumb.tsx";
 import { pageTitle } from "../../ui/shell/usePageTitle.ts";
-import { findLesson } from "../lessons.ts";
+import { findLesson, loadLesson } from "../lessons.ts";
 import { Visual } from "../mdx/Visual.tsx";
 import { LessonComplete } from "./LessonComplete.tsx";
 import {
@@ -181,7 +181,7 @@ describe("focus mode: the first render", () => {
       [
         {
           path: "/learn/:lessonId",
-          loader: () => ({ saved: null, focus }),
+          loader: async () => ({ lesson: await loadLesson(LESSON_ID), saved: null, focus }),
           Component: LessonPage,
         },
       ],
@@ -230,7 +230,8 @@ describe("resume: the saved screen", () => {
       [
         {
           path: "/learn/:lessonId",
-          loader: () => ({
+          loader: async () => ({
+            lesson: await loadLesson(LESSON_ID),
             saved: { stepId: savedStepId, doneStepIds: ["gone-step"], ...extra },
           }),
           Component: LessonPage,
@@ -325,7 +326,11 @@ describe("skip to the quick check (D-22)", () => {
       [
         {
           path: "/learn/:lessonId",
-          loader: () => ({ saved: data.saved ?? null, quickCheck: data.quickCheck ?? null }),
+          loader: async () => ({
+            lesson: await loadLesson(LESSON_ID),
+            saved: data.saved ?? null,
+            quickCheck: data.quickCheck ?? null,
+          }),
           Component: LessonPage,
         },
       ],

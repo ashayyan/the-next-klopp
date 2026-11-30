@@ -1,6 +1,7 @@
 // `/learn/:lessonId`: the lesson frame (src/content/runtime/LessonFrame.tsx) around the lesson's
-// MDX, which loads lazily as its own chunk. The title, rail, breadcrumb and nav come from the eager
-// lesson list. While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
+// MDX, which loads lazily as its own chunk. The lesson's full spec (steps and quiz) is its own small
+// chunk too, read by the route loader before the first render, so the route never carries the other
+// lessons' specs (07-19 gap closure: the lesson route budget). While the chunk loads and if it fails, the frame shows the 05-UI-SPEC lines; an
 // unknown lesson id shows the not-found layout below.
 import {
   type LoaderFunctionArgs,
@@ -13,6 +14,7 @@ import {
   type LessonEntry,
   lessons,
   loaders,
+  loadLesson,
   order,
   trackById,
 } from "../../content/lessons.ts";
@@ -86,6 +88,7 @@ function UnknownLesson({ id }: { id: string }) {
  * (06-RESEARCH Pitfall 5). It never rejects: a failed read is "no saved screen" and "focus off".
  */
 export async function loader({ params }: LoaderFunctionArgs): Promise<{
+  lesson: LessonEntry | null;
   saved: LessonProgressRow | null;
   focus: boolean;
   captions: boolean;
@@ -93,14 +96,17 @@ export async function loader({ params }: LoaderFunctionArgs): Promise<{
   quickCheck: string | null;
 }> {
   const lessonId = params.lessonId ?? "";
-  const [saved, focus, captions, cardsBefore] = await Promise.all([
+  // A lesson this build does not have has no spec loader (the not-found layout); a spec chunk that
+  // fails to load rejects, and the router's error boundary handles it like a failed route chunk.
+  const [lesson, saved, focus, captions, cardsBefore] = await Promise.all([
+    loadLesson(lessonId),
     getSavedLesson(lessonId),
     getSetting("focus"),
     getSetting("captions"),
     countLessonCards(lessonId),
   ]);
-  const quickCheck = saved ? null : await quickCheckFor(lessonId);
-  return { saved, focus, captions, cardsBefore, quickCheck };
+  const quickCheck = saved || !lesson ? null : await quickCheckFor(lessonId);
+  return { lesson: lesson ?? null, saved, focus, captions, cardsBefore, quickCheck };
 }
 
 /**
@@ -172,10 +178,15 @@ function KnownLesson({ lesson }: { lesson: LessonEntry }) {
   );
 }
 
+/** A lesson the eager list has: its full spec came with the route loader. */
+function LoadedLesson({ id }: { id: string }) {
+  const { lesson } = useLoaderData() as Awaited<ReturnType<typeof loader>>;
+  if (!lesson || lesson.id !== id) return <UnknownLesson id={id} />;
+  return <KnownLesson lesson={lesson} />;
+}
+
 export default function LessonPage() {
   const { lessonId = "" } = useParams();
-  const lesson = findLesson(lessonId);
-
-  if (!lesson) return <UnknownLesson id={lessonId} />;
-  return <KnownLesson lesson={lesson} />;
+  if (!findLesson(lessonId)) return <UnknownLesson id={lessonId} />;
+  return <LoadedLesson id={lessonId} />;
 }

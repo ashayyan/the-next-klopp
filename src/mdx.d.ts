@@ -27,13 +27,26 @@ declare module "virtual:tnk-lessons" {
   /** The Track 0 activities and that track's concept ids in concept-map order. */
   export type ActivitiesSlice = import("../scripts/lib/content/vite-plugin.ts").ActivitiesSlice;
 
-  /** A lesson this build includes. `dir` is root-relative with forward slashes. */
+  /** A lesson this build includes, in full. `dir` is root-relative with forward slashes. */
   export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };
+  /**
+   * The eager list entry of an included lesson: every field of the spec, but each step only as its
+   * id, stage and (for an interaction that asks one quiz item) the interaction id and `itemId`, and
+   * each quiz item only as its id, type and `review` flag. The full spec loads through `specs`.
+   */
+  export type LessonSummary = Omit<LessonEntry, "steps" | "quiz"> & {
+    steps: (Pick<LessonStepSpec, "id" | "stage"> & {
+      interaction?: { id: string; props: { itemId: string } };
+    })[];
+    quiz: { id: string; type: LessonSpec["quiz"][number]["type"]; review?: boolean }[];
+  };
 
-  /** Lessons chosen at build time (drafts and fixtures never reach the study build). */
-  export const lessons: LessonEntry[];
+  /** Lessons chosen at build time (drafts and fixtures never reach the study build), as summaries. */
+  export const lessons: LessonSummary[];
   /** One lazy MDX loader per included lesson id. An excluded lesson has no loader and no chunk. */
   export const loaders: Record<string, () => Promise<{ default: MDXContent }>>;
+  /** One lazy loader per included lesson id for its full spec (its own small chunk). */
+  export const specs: Record<string, () => Promise<{ default: LessonEntry }>>;
   /** Track titles, numbers and per-part concept counts (never the concept map itself). */
   export const curriculum: Curriculum;
   /** Registry entries cited by included lessons only, keyed by the id as cited (aliases resolved). */

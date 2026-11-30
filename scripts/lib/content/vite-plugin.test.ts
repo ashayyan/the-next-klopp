@@ -20,6 +20,9 @@ import {
   readLessonStepHeadings,
   readLessonTermIds,
   renderModule,
+  renderSpecModule,
+  SPEC_VIRTUAL_PREFIX,
+  summaryOf,
   tourOf,
 } from "./vite-plugin.ts";
 
@@ -154,6 +157,7 @@ describe("renderModule", () => {
       [
         "export const lessons = [];",
         "export const loaders = {\n\n};",
+        "export const specs = {\n\n};",
         'export const curriculum = {"tracks":[]};',
         "export const sources = {};",
         "export const conceptSummaries = {};",
@@ -170,6 +174,67 @@ describe("renderModule", () => {
         "",
       ].join("\n"),
     );
+  });
+});
+
+describe("lesson summaries and spec modules (07-19 gap closure)", () => {
+  const full = spec({
+    id: "l-two",
+    status: "shipped",
+    steps: [
+      { id: "hook", stage: "hook", dataRefs: [] },
+      {
+        id: "touch",
+        stage: "touch",
+        interaction: { id: "pitch-size", props: { unit: "m" } },
+        dataRefs: ["data:x/v1"],
+      },
+      {
+        id: "lock",
+        stage: "lock-in",
+        interaction: { id: "quiz-choice", props: { itemId: "q1" } },
+        dataRefs: [],
+      },
+    ],
+    quiz: [
+      {
+        id: "q1",
+        type: "choice",
+        question: "Q?",
+        options: [
+          { id: "a", label: "A" },
+          { id: "b", label: "B" },
+        ],
+        answer: "a",
+        explanation: "Because.",
+        review: false,
+      },
+    ],
+  });
+  const included = { spec: full, fixture: false, dir: "/content/t/l-two" };
+
+  it("lists a lesson with steps cut to id, stage and item interaction, items to id, type and review", () => {
+    const summary = summaryOf(included);
+    expect(summary.steps).toEqual([
+      { id: "hook", stage: "hook" },
+      { id: "touch", stage: "touch" },
+      { id: "lock", stage: "lock-in", interaction: { id: "quiz-choice", props: { itemId: "q1" } } },
+    ]);
+    expect(summary.quiz).toEqual([{ id: "q1", type: "choice", review: false }]);
+    expect(summary).toMatchObject({ id: "l-two", fixture: false, dir: "/content/t/l-two" });
+    const code = renderModule([included], data);
+    expect(code).not.toContain("Because.");
+    expect(code).not.toContain("data:x/v1");
+    expect(code).toContain(
+      `"l-two": () => import(${JSON.stringify(`${SPEC_VIRTUAL_PREFIX}l-two`)}),`,
+    );
+  });
+
+  it("writes the full spec of one lesson into its own module", () => {
+    const code = renderSpecModule(included);
+    expect(code.startsWith("export default ")).toBe(true);
+    const parsed = JSON.parse(code.slice("export default ".length).trim().replace(/;$/, ""));
+    expect(parsed).toEqual({ ...full, fixture: false, dir: "/content/t/l-two" });
   });
 });
 

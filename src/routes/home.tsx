@@ -12,7 +12,7 @@ import { type HomeAction, homeAction } from "../content/homeAction.ts";
 import {
   appTour,
   conceptSummaries,
-  type LessonEntry,
+  type LessonSummary,
   lessons,
   order,
   stepHeading,
@@ -50,14 +50,14 @@ export interface HomeViewProps {
 }
 
 /** "Start here: how this app works" for a Track 0 lesson (D-14), "Start: {title}" for any other. */
-function nextLabel(lesson: LessonEntry): string {
+function nextLabel(lesson: LessonSummary): string {
   return lesson.track === "t00-start-here"
     ? `Start here: ${lesson.title.charAt(0).toLowerCase()}${lesson.title.slice(1)}`
     : `Start: ${lesson.title}`;
 }
 
 /** The one primary of a case: its label and where it goes. */
-function primaryOf(action: HomeAction<LessonEntry>): { label: string; to: string } {
+function primaryOf(action: HomeAction<LessonSummary>): { label: string; to: string } {
   switch (action.kind) {
     case "resume":
       return { label: `Resume: ${action.lesson.title}`, to: `/learn/${action.lesson.id}` };
@@ -79,7 +79,7 @@ interface PlainCase {
 }
 
 /** The words of the plain case: heading, context line and body, by case (06-UI-SPEC "Home /"). */
-function plainCase(action: HomeAction<LessonEntry>): PlainCase {
+function plainCase(action: HomeAction<LessonSummary>): PlainCase {
   switch (action.kind) {
     case "resume":
       return {

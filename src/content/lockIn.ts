@@ -2,7 +2,19 @@
 // whose stage is `lock-in`. The content validator counts them (`lock-in-count`) and the app counts the
 // same set for the progress rings and the lesson-complete line; only these (less the `review: false` items, see `reviewQuestions`) become review cards.
 // A do-stage quiz item is practice, not a lock-in question. Pure and type-only, so both sides import it.
-import type { LessonSpec } from "../schemas/lesson.ts";
+
+/**
+ * The parts of a lesson these functions read. A full spec fits, and so does the eager lesson summary
+ * (07-19 gap closure), which keeps each step's stage and item interaction and each item's type and
+ * `review` flag, so the progress rings count the same questions without loading every lesson.
+ */
+export interface LockInSpec {
+  steps: readonly {
+    stage: string;
+    interaction?: { id: string; props: object } | undefined;
+  }[];
+  quiz: readonly { id: string; type: string; review?: boolean | undefined }[];
+}
 
 /** The registered interactions that ask one quiz item, named by `props.itemId`. */
 const ITEM_INTERACTIONS: ReadonlySet<string> = new Set([
@@ -12,7 +24,7 @@ const ITEM_INTERACTIONS: ReadonlySet<string> = new Set([
 ]);
 
 /** Distinct quiz item ids asked by lock-in steps, in step order; ids missing from quiz[] are left out. */
-export function lockInQuestions(spec: Pick<LessonSpec, "steps" | "quiz">): string[] {
+export function lockInQuestions(spec: LockInSpec): string[] {
   const known = new Set(spec.quiz.map((q) => q.id));
   const asked: string[] = [];
   for (const step of spec.steps) {
@@ -31,7 +43,7 @@ export function lockInQuestions(spec: Pick<LessonSpec, "steps" | "quiz">): strin
  * track rows and the progress blocks count these; the validator's `lock-in-count` keeps counting
  * every lock-in question, so an opted-out item still counts as a question of the lesson.
  */
-export function reviewQuestions(spec: Pick<LessonSpec, "steps" | "quiz">): string[] {
+export function reviewQuestions(spec: LockInSpec): string[] {
   const optedOut = new Set(
     spec.quiz.filter((q) => q.type === "choice" && q.review === false).map((q) => q.id),
   );
@@ -39,7 +51,7 @@ export function reviewQuestions(spec: Pick<LessonSpec, "steps" | "quiz">): strin
 }
 
 /** True when the lesson asks lock-in questions and every one of them opts out of reviews. */
-export function allLockInReviewFree(spec: Pick<LessonSpec, "steps" | "quiz">): boolean {
+export function allLockInReviewFree(spec: LockInSpec): boolean {
   const asked = lockInQuestions(spec);
   return asked.length > 0 && reviewQuestions(spec).length === 0;
 }

@@ -4,7 +4,13 @@
 // page never shows how many cards were left out by the cap: it only knows today's queue (n).
 import { useMemo, useRef, useState } from "react";
 import { type LoaderFunctionArgs, useLoaderData, useNavigate } from "react-router";
-import { conceptSummaries, findLesson, lessons, order } from "../../content/lessons.ts";
+import {
+  conceptSummaries,
+  type LessonEntry,
+  lessons,
+  loadLessons,
+  order,
+} from "../../content/lessons.ts";
 import { nextAction } from "../../content/nextAction.ts";
 import type { AnswerReport } from "../../interactions/types.ts";
 import { recordReview } from "../../progress/answers.ts";
@@ -22,9 +28,14 @@ import { type NextStep, ReviewDone, type ReviewEnd } from "./ReviewDone.tsx";
 
 export const STOP_FOR_TODAY = "Stop for today";
 
-/** What the loader hands the page: today's queue and the lessons finished (for the next step). */
+/**
+ * What the loader hands the page: today's queue, the full specs of the lessons its cards come from
+ * (each lesson's own chunk, loaded only for the cards in the queue) and the lessons finished (for
+ * the next step).
+ */
 export interface ReviewData {
   cards: CardRow[];
+  lessons: LessonEntry[];
   answered: string[];
   finished: string[];
 }
@@ -42,9 +53,15 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<ReviewDat
   try {
     const [cap, finished] = await Promise.all([getSetting("reviewCap"), finishedLessonIds()]);
     const queue = await todayQueue({ cap, ...(limit === undefined ? {} : { limit }) });
-    return { cards: queue.cards, answered: queue.answered, finished: [...finished] };
+    const specs = await loadLessons(queue.cards.map((card) => card.lessonId));
+    return {
+      cards: queue.cards,
+      lessons: specs,
+      answered: queue.answered,
+      finished: [...finished],
+    };
   } catch {
-    return { cards: [], answered: [], finished: [] };
+    return { cards: [], lessons: [], answered: [], finished: [] };
   }
 }
 
@@ -61,15 +78,14 @@ export default function ReviewPage() {
   const visit = useRef(new Map<string, unknown>());
 
   // A card whose lesson or item is not in this build was already left out by the queue.
-  const entries = useMemo(
-    () =>
-      data.cards.flatMap((card) => {
-        const lesson = findLesson(card.lessonId);
-        const item = lesson?.quiz.find((q) => q.id === card.itemId);
-        return lesson && item ? [{ card, lesson, item }] : [];
-      }),
-    [data.cards],
-  );
+  const entries = useMemo(() => {
+    const byId = new Map(data.lessons.map((lesson) => [lesson.id, lesson]));
+    return data.cards.flatMap((card) => {
+      const lesson = byId.get(card.lessonId);
+      const item = lesson?.quiz.find((q) => q.id === card.itemId);
+      return lesson && item ? [{ card, lesson, item }] : [];
+    });
+  }, [data.cards, data.lessons]);
   const total = entries.length;
   const [answered, setAnswered] = useState(() => new Set(data.answered));
   const [index, setIndex] = useState(() => {

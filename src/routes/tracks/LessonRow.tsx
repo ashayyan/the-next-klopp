@@ -3,7 +3,7 @@
 // status badge, and for a started lesson the Finished or In progress badge with the compact ring.
 // Shared by the chapter page and the Track 0 page, so both list a lesson the same way.
 import { isNewLesson } from "../../content/browse.ts";
-import type { LessonEntry } from "../../content/lessons.ts";
+import type { LessonSummary } from "../../content/lessons.ts";
 import { buildDate, whatsNew } from "../../content/lessons.ts";
 import { devBadgeFor } from "../../content/runtime/badges.ts";
 import type { ListProgress } from "../../progress/listProgress.ts";
@@ -11,7 +11,7 @@ import { Badge } from "../../ui/lesson/Badge.tsx";
 import { ListRow } from "../../ui/shell/ListRow.tsx";
 import { lessonRowExtras } from "./rowProgress.tsx";
 
-export function LessonRow({ lesson, progress }: { lesson: LessonEntry; progress: ListProgress }) {
+export function LessonRow({ lesson, progress }: { lesson: LessonSummary; progress: ListProgress }) {
   const status = devBadgeFor(lesson.status, {
     dev: import.meta.env.DEV,
     fixture: lesson.fixture,

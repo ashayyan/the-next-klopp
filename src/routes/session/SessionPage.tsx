@@ -11,7 +11,14 @@ import { type ReactNode, useMemo, useRef } from "react";
 import { type LoaderFunctionArgs, useLoaderData, useNavigate } from "react-router";
 import { useStore } from "zustand";
 import { nextLesson } from "../../content/homeAction.ts";
-import { conceptSummaries, findLesson, lessons, order } from "../../content/lessons.ts";
+import {
+  conceptSummaries,
+  findLesson,
+  type LessonEntry,
+  lessons,
+  loadLessons,
+  order,
+} from "../../content/lessons.ts";
 import { SESSION_END_HREF as END_HREF, THAT_IS_ENOUGH } from "../../content/runtime/ResumeNote.tsx";
 import type { AnswerReport } from "../../interactions/types.ts";
 import { recordReview } from "../../progress/answers.ts";
@@ -46,7 +53,7 @@ export type SessionData =
   | { mode: "end" }
   | { mode: "empty" }
   | { mode: "lesson"; lessonId: string; title: string; minutes: number }
-  | { mode: "cards"; cards: CardRow[] };
+  | { mode: "cards"; cards: CardRow[]; lessons: LessonEntry[] };
 
 /** The cards of the build that a lesson and item exist for, scored by chance of recall today. */
 async function scoredCards(cards: readonly CardRow[], today: string): Promise<Map<string, number>> {
@@ -106,8 +113,10 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<SessionDa
       return card ? [card] : [];
     });
     if (cards.length === 0) return { mode: "empty" };
+    // The full specs of the cards' lessons only, each its own chunk (07-19 gap closure).
+    const specs = await loadLessons(cards.map((card) => card.lessonId));
     startSession(cards.map((card) => card.cardId));
-    return { mode: "cards", cards };
+    return { mode: "cards", cards, lessons: specs };
   } catch {
     return { mode: "empty" };
   }
@@ -143,7 +152,7 @@ export default function SessionPage() {
     () =>
       data.mode === "cards"
         ? data.cards.flatMap((card) => {
-            const lesson = findLesson(card.lessonId);
+            const lesson = data.lessons.find((l) => l.id === card.lessonId);
             const item = lesson?.quiz.find((q) => q.id === card.itemId);
             return lesson && item ? [{ card, lesson, item }] : [];
           })

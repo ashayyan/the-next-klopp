@@ -15,6 +15,7 @@ import {
   loaders as includedLoaders,
   type LessonEntry,
   type LessonStepSpec,
+  type LessonSummary,
   activities as moduleActivities,
   appTour as moduleAppTour,
   buildDate as moduleBuildDate,
@@ -26,6 +27,7 @@ import {
   order as moduleOrder,
   ruleSources as moduleRuleSources,
   sources as moduleSources,
+  specs as moduleSpecs,
   stepHeadings as moduleStepHeadings,
   whatsNew as moduleWhatsNew,
   type SourceSummary,
@@ -42,11 +44,13 @@ export type {
   GlossarySummary,
   LessonEntry,
   LessonStepSpec,
+  LessonSummary,
   SourceSummary,
   WhatsNew,
 };
 
-export const lessons: readonly LessonEntry[] = includedLessons;
+/** Every included lesson as a summary: steps as id and stage, quiz items as ids (see `loadLesson`). */
+export const lessons: readonly LessonSummary[] = includedLessons;
 export const loaders = includedLoaders;
 export const curriculum: Curriculum = moduleCurriculum;
 export const conceptSummaries: Readonly<Record<string, string>> = moduleConceptSummaries;
@@ -66,8 +70,35 @@ export function stepHeading(lessonId: string, stepId: string): string | undefine
   return steps && Object.hasOwn(steps, stepId) ? steps[stepId] : undefined;
 }
 
-export function findLesson(id: string): LessonEntry | undefined {
+export function findLesson(id: string): LessonSummary | undefined {
   return lessons.find((lesson) => lesson.id === id);
+}
+
+const specCache = new Map<string, Promise<LessonEntry>>();
+
+/**
+ * The full spec of one included lesson (its steps with their interactions, its quiz items), loaded
+ * as that lesson's own chunk, one promise per id. Resolves undefined for an id this build does not
+ * have; a failed chunk load rejects, and the next call tries again.
+ */
+export function loadLesson(id: string): Promise<LessonEntry | undefined> {
+  if (!Object.hasOwn(moduleSpecs, id)) return Promise.resolve(undefined);
+  let pending = specCache.get(id);
+  if (!pending) {
+    const load = moduleSpecs[id];
+    pending = (load ? load() : Promise.reject(new Error(`No spec loader for lesson ${id}`))).then(
+      (module) => module.default,
+    );
+    pending.catch(() => specCache.delete(id));
+    specCache.set(id, pending);
+  }
+  return pending;
+}
+
+/** The full specs of several lessons, in the order asked, without the ids this build does not have. */
+export async function loadLessons(ids: Iterable<string>): Promise<LessonEntry[]> {
+  const found = await Promise.all([...new Set(ids)].map((id) => loadLesson(id)));
+  return found.filter((lesson): lesson is LessonEntry => lesson !== undefined);
 }
 
 export function trackById(id: string): CurriculumTrack | undefined {

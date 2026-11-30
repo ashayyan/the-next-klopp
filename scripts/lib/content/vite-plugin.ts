@@ -48,6 +48,14 @@ const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 /** The second module (07-05): the placement questions and their sources, imported only by the lazy /start routes. */
 export const START_VIRTUAL_ID = "virtual:tnk-start";
 const RESOLVED_START_ID = `\0${START_VIRTUAL_ID}`;
+/**
+ * One module per included lesson (07-19 gap closure): `virtual:tnk-lesson-spec/<id>` default-exports
+ * that lesson's full spec. `virtual:tnk-lessons` lists every lesson as a summary (steps as id and
+ * stage, quiz items as ids) plus one lazy loader per lesson here, so a lesson route loads only the
+ * open lesson's steps and quiz, never every lesson's.
+ */
+export const SPEC_VIRTUAL_PREFIX = "virtual:tnk-lesson-spec/";
+const RESOLVED_SPEC_PREFIX = `\0${SPEC_VIRTUAL_PREFIX}`;
 /** The file behind {@link START_VIRTUAL_ID}; editing it rebuilds that module in dev. */
 export const PLACEMENT_FILE = "content/placement/placement.json";
 /** The role cards of the Role Map (07-12) and the role titles; also behind {@link START_VIRTUAL_ID}. */
@@ -510,16 +518,23 @@ export function buildModuleData(
  * path or string-built code (05-RESEARCH Pitfall 11, ADR 0006).
  */
 export function renderModule(included: readonly DiscoveredLesson[], data: ModuleData): string {
-  const lessons = included.map((l) => ({ ...l.spec, fixture: l.fixture, dir: l.dir }));
+  const lessons = included.map(summaryOf);
   const loaders = included
     .map(
       (l) =>
         `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${l.dir}/lesson.mdx`)}),`,
     )
     .join("\n");
+  const specs = included
+    .map(
+      (l) =>
+        `  ${JSON.stringify(l.spec.id)}: () => import(${JSON.stringify(`${SPEC_VIRTUAL_PREFIX}${l.spec.id}`)}),`,
+    )
+    .join("\n");
   return [
     `export const lessons = ${JSON.stringify(lessons)};`,
     `export const loaders = {\n${loaders}\n};`,
+    `export const specs = {\n${specs}\n};`,
     `export const curriculum = ${JSON.stringify(data.curriculum)};`,
     `export const sources = ${JSON.stringify(data.sources)};`,
     `export const conceptSummaries = ${JSON.stringify(data.conceptSummaries)};`,
@@ -535,6 +550,43 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const appTour = ${JSON.stringify(data.appTour)};`,
     "",
   ].join("\n");
+}
+
+/**
+ * The eager list entry of one lesson: every field but the steps and the quiz in full. A step keeps
+ * its id, its stage and, when its interaction asks one quiz item, that interaction's id and
+ * `itemId` (home's resume line, the quick-check offer, the lock-in count of the progress rings). A
+ * quiz item keeps its id, its type and its `review` flag (which review cards this build can show,
+ * which items opt out). The rest loads with the lesson, through `specs`.
+ */
+export function summaryOf(l: DiscoveredLesson) {
+  const { steps, quiz, ...rest } = l.spec;
+  return {
+    ...rest,
+    steps: steps.map((step) => {
+      const itemId = step.interaction?.props.itemId;
+      return {
+        id: step.id,
+        stage: step.stage,
+        ...(step.interaction && typeof itemId === "string"
+          ? { interaction: { id: step.interaction.id, props: { itemId } } }
+          : {}),
+      };
+    }),
+    quiz: quiz.map((item) => ({
+      id: item.id,
+      type: item.type,
+      ...("review" in item && item.review !== undefined ? { review: item.review } : {}),
+    })),
+    fixture: l.fixture,
+    dir: l.dir,
+  };
+}
+
+/** The module behind `virtual:tnk-lesson-spec/<id>`: the full spec of one included lesson. */
+export function renderSpecModule(lesson: DiscoveredLesson): string {
+  const entry = { ...lesson.spec, fixture: lesson.fixture, dir: lesson.dir };
+  return `export default ${JSON.stringify(entry)};\n`;
 }
 
 /** True for one of {@link DATA_FILES}. */
@@ -586,6 +638,9 @@ export function lessonsPlugin(): Plugin {
           const mod = server.moduleGraph.getModuleById(id);
           if (mod) server.moduleGraph.invalidateModule(mod);
         }
+        for (const [id, mod] of server.moduleGraph.idToModuleMap) {
+          if (id.startsWith(RESOLVED_SPEC_PREFIX)) server.moduleGraph.invalidateModule(mod);
+        }
         server.ws.send({ type: "full-reload" });
       };
       server.watcher.on("add", refresh);
@@ -594,9 +649,19 @@ export function lessonsPlugin(): Plugin {
     },
     resolveId(id) {
       if (id === START_VIRTUAL_ID) return RESOLVED_START_ID;
+      if (id.startsWith(SPEC_VIRTUAL_PREFIX)) return `\0${id}`;
       return id === VIRTUAL_ID ? RESOLVED_ID : null;
     },
     load(id) {
+      if (id.startsWith(RESOLVED_SPEC_PREFIX)) {
+        // Only an included lesson has a spec module; any other id fails the build (no chunk, no leak).
+        const lessonId = id.slice(RESOLVED_SPEC_PREFIX.length);
+        const lesson = selectLessons(discoverLessons(root), mode).find(
+          (l) => l.spec.id === lessonId,
+        );
+        if (!lesson) throw new Error(`tnk-lessons: no included lesson "${lessonId}"`);
+        return renderSpecModule(lesson);
+      }
       if (id === RESOLVED_START_ID) {
         // The placement questions: left out of the study and Vercel builds unless shipped (T-07-12).
         const included = selectLessons(discoverLessons(root), mode);
