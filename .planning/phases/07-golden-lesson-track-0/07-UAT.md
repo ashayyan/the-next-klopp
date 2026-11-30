@@ -23,9 +23,9 @@ mode: automated stand-ins where an agent may act (same pattern as 05- and 06-UAT
 
 ### 1. PFSA course list matches the PFSA page
 expected: The PFSA course page lists the courses in `content/pfsa/pfsa.json`; then a fresh Opus verifier records it with `--manual-check src-pfsa-course-list` and the list ships.
-result: deferred (learner-only)
+result: moved to Phase 8 (T0-06), learner-only
 reason: The PFSA site's terms ban robots, scraping and copying (registry `automated_access: no`). No agent may read the page, so no automated stand-in exists. ADR 0020 split the list into its own unit, so placement (24 items, fresh Opus record, shipped in 72d186e) does not wait on it. Until the learner checks the page, `content/pfsa/pfsa.json` stays draft, `/goals` and the placement map hide the PFSA question (`src/routes/goals/GoalsPage.tsx:258`), and `check-bundle` keeps every draft course name out of the study build.
-open: T0-02 stays Pending in REQUIREMENTS.md until this ships. Tracked in STATE.md as a learner to-do.
+open: On 2026-11-30 the learner chose to defer the check. The PFSA question is now requirement T0-06 in Phase 8; T0-02 (placement) is Complete.
 
 ### 2. Play pitch-dimensions, how-the-app-works and the-lesson-loop start to finish
 expected: Each finishes in its stated time, feels calm, and pitch-size drag, tap-pitch and loop-steps work by touch and keyboard.

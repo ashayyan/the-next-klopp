@@ -348,7 +348,7 @@ Plans:
   1. A tracer lesson passes through every layer (spec, MDX, data artifact, scene, interaction, citation, event, SRS card, feedback mirror, walker), and the walker proves it in CI.
   2. Learner plays the golden lesson start to finish in one short session; it passes every quality gate (separate-verifier fact check, taste-skill review at 3 widths, accessibility and performance, role tags, regulation date-stamps) and is recorded as the reference template for later lessons.
   3. Learner takes an app tour that explains how lessons, reviews and low-energy mode work, and sees the learning loop explained visually.
-  4. Learner takes a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), ends with a provisional known / shaky / new map and no score, asks once whether any specialist PFSA course was started, and sets personal goals on a goals page.
+  4. Learner takes a placement diagnostic in short resumable chunks that tests basics (including "not sure yet"), ends with a provisional known / shaky / new map and no score, and sets personal goals on a goals page. (The once-only PFSA question moved to Phase 8 as T0-06 on 2026-11-30: it ships only after the learner checks the PFSA page by hand.)
   5. Learner explores a Role Map overview with one role card for each senior role in brief section 7.1.
 **Plans**: 21/21 plans executed in 10 waves
 
@@ -405,13 +405,14 @@ Plans:
 **Goal:** As a learner, I want to study the laws, pitch, positions, formations and tactics history and then train my eye on short clips, so that I can start learning football properly and begin rebuilding how I watch matches.
 **Mode:** mvp
 **Depends on**: Phase 7 (golden lesson template, Track 0), Phase 3 (pitch recipe for reconstructions), Phase 6 (runtime)
-**Requirements**: T1-01, T1-02, T1-03, T1-04, T1-05, T1-06, WG-01, WG-02, WG-03, WG-04
+**Requirements**: T1-01, T1-02, T1-03, T1-04, T1-05, T1-06, WG-01, WG-02, WG-03, WG-04, T0-06
 **Success Criteria** (what must be TRUE):
   1. Learner studies the Laws of the Game visually, including an interactive offside demo pinned to the current IFAB edition and its date, and explores pitch geometry and markings on the Pitch Standard.
   2. Learner studies positions and numbering with Premier League examples, morphs between formations on Tactics Board v1 by dragging players and saves and loads scenes, and scrubs an interactive history-of-tactics timeline.
   3. Learner watches a 10-30 second clip (an open-data reconstruction or their own local file), sees one question, answers it on a schematic pitch panel beside the clip, and sees the answer revealed; a single clip also runs as a one-tap low-energy session; a fixture mission for Levels 2-5 validates against the Watch Gym data model with no schema change.
   4. Every Track 1 chapter ends with a Watch Gym mission, a small write/speak task and a "what would a scout look for here?" prompt.
   5. Every shipped Milestone 1 lesson (Track 0, Track 1, Watch Gym) passes the walker, the separate-verifier fact check and the screenshot review; the role-coverage report is generated, and the "What's new" page announces the milestone so the learner can start studying.
+  6. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build.
 **Plans**: TBD
 **UI hint**: yes
 **Research flag**: none new (depends on the Phase 2 clip-supply decision and Wave 1 findings).

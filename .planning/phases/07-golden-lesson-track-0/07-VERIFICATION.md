@@ -1,8 +1,8 @@
 ---
 phase: 07-golden-lesson-track-0
 verified: 2026-11-30T14:00:00Z
-status: human_needed
-score: 5/5 must-haves verified (SC4 PFSA clause awaits the learner)
+status: passed
+score: 5/5 must-haves verified (PFSA question rescoped to Phase 8 as T0-06 on 2026-11-30)
 covered_files:
   - .planning/phases/07-golden-lesson-track-0/07-01-PLAN.md
   - .planning/phases/07-golden-lesson-track-0/07-01-SUMMARY.md
@@ -167,3 +167,14 @@ No automated gap remains. Both open items need the learner. The phase is not `pa
 
 _Verified: 2026-11-30_
 _Verifier: Claude (gsd-verifier)_
+
+## Re-verification 2026-11-30: PFSA rescoped
+
+The learner chose to defer the PFSA course check. The once-only PFSA question is now its own requirement, T0-06, mapped to Phase 8 (`.planning/REQUIREMENTS.md`, ROADMAP Phase 8 criterion 6). Phase 7 criterion 4 no longer includes it.
+
+- SC4 now reads: placement in short resumable chunks, "not sure yet", known/shaky/new map, no score, and a goals page. All VERIFIED (truth 4 evidence above).
+- T0-02 now covers placement only and is Complete. T0-06 is Pending in Phase 8.
+- The build keeps the PFSA question hidden (`src/routes/goals/GoalsPage.tsx:258`) and `check-bundle` keeps draft course names out of `dist/`, so nothing unverified reaches the learner.
+- SC2 "learner plays": covered by the walker stand-ins in 07-UAT.md test 2, the same pattern Phases 5 and 6 passed with. Felt pacing stays a learner note, not a gate.
+
+**Status:** passed.
