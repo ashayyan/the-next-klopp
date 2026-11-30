@@ -22,6 +22,11 @@ declare module "virtual:tnk-lessons" {
   /** One glossary entry a lesson marks: term, definition, registry ids and optional visual. */
   export type GlossarySummary = import("../scripts/lib/content/vite-plugin.ts").GlossarySlice;
 
+  /** One Track 0 activity: a page that is not a lesson (placement, goals, Role Map). */
+  export type ActivityEntry = import("./schemas/activities.ts").Activity;
+  /** The Track 0 activities and that track's concept ids in concept-map order. */
+  export type ActivitiesSlice = import("../scripts/lib/content/vite-plugin.ts").ActivitiesSlice;
+
   /** A lesson this build includes. `dir` is root-relative with forward slashes. */
   export type LessonEntry = LessonSpec & { fixture: boolean; dir: string };
 
@@ -53,6 +58,8 @@ declare module "virtual:tnk-lessons" {
   export const glossary: Record<string, GlossarySummary>;
   /** Per lesson id and step id: the heading text of that screen (home's recap names it). */
   export const stepHeadings: Record<string, Record<string, string>>;
+  /** The Track 0 activities (07-16, D-36). */
+  export const activities: ActivitiesSlice;
 }
 
 // The Start Here module (07-05): placement questions, PFSA list, concept words and sources. Only the

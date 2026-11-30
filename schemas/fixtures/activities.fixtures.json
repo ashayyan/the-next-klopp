@@ -1,0 +1,107 @@
+{
+  "valid": [
+    {
+      "name": "empty",
+      "doc": { "schemaVersion": 1, "activities": [] }
+    },
+    {
+      "name": "the-three-track-0-activities",
+      "doc": {
+        "schemaVersion": 1,
+        "activities": [
+          {
+            "id": "placement",
+            "title": "Find your starting point",
+            "route": "/start/placement",
+            "concept": "placement-diagnostic",
+            "durationMin": 12
+          },
+          {
+            "id": "goals",
+            "title": "Your goals",
+            "route": "/goals",
+            "concept": "personal-goals-page"
+          },
+          { "id": "role-map", "title": "Role Map", "route": "/roles", "concept": "role-map" }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "route-not-one-of-three",
+      "reason": "route is one of /start/placement, /goals, /roles",
+      "expect_path": "/activities/0/route",
+      "doc": {
+        "schemaVersion": 1,
+        "activities": [
+          {
+            "id": "goals",
+            "title": "Your goals",
+            "route": "/learn/goals",
+            "concept": "personal-goals-page"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing-concept",
+      "reason": "every activity names its concept",
+      "expect_path": "/activities/0/concept",
+      "doc": {
+        "schemaVersion": 1,
+        "activities": [{ "id": "goals", "title": "Your goals", "route": "/goals" }]
+      }
+    },
+    {
+      "name": "duration-zero",
+      "reason": "durationMin is 1 to 60",
+      "expect_path": "/activities/0/durationMin",
+      "doc": {
+        "schemaVersion": 1,
+        "activities": [
+          {
+            "id": "goals",
+            "title": "Your goals",
+            "route": "/goals",
+            "concept": "personal-goals-page",
+            "durationMin": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra-key",
+      "reason": "no unknown keys",
+      "expect_path": "/activities/0/locked",
+      "doc": {
+        "schemaVersion": 1,
+        "activities": [
+          {
+            "id": "goals",
+            "title": "Your goals",
+            "route": "/goals",
+            "concept": "personal-goals-page",
+            "locked": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "title-too-long",
+      "reason": "title is at most 40 characters",
+      "expect_path": "/activities/0/title",
+      "doc": {
+        "schemaVersion": 1,
+        "activities": [
+          {
+            "id": "goals",
+            "title": "A title that is far longer than forty characters allows",
+            "route": "/goals",
+            "concept": "personal-goals-page"
+          }
+        ]
+      }
+    }
+  ]
+}

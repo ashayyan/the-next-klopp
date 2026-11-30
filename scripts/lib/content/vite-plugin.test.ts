@@ -133,6 +133,7 @@ const data: ModuleData = {
   datasets: {},
   glossary: {},
   stepHeadings: {},
+  activities: { entries: [], conceptOrder: [] },
 };
 
 describe("renderModule", () => {
@@ -162,6 +163,7 @@ describe("renderModule", () => {
         "export const datasets = {};",
         "export const glossary = {};",
         "export const stepHeadings = {};",
+        'export const activities = {"entries":[],"conceptOrder":[]};',
         "",
       ].join("\n"),
     );
@@ -277,6 +279,48 @@ describe("step headings slice", () => {
     expect(readLessonStepHeadings(base, [lesson])).toEqual({});
     const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
     expect(out.stepHeadings).toEqual({});
+  });
+});
+
+describe("activities slice (07-16)", () => {
+  const repo = join(import.meta.dirname, "..", "..", "..");
+
+  it("carries the three Track 0 activities and the track's concepts in concept-map order", () => {
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
+    expect(out.activities.entries.map((a) => a.id)).toEqual(["placement", "goals", "role-map"]);
+    const order = out.activities.conceptOrder;
+    expect(order).toHaveLength(12);
+    expect(order.indexOf("how-the-app-works")).toBeLessThan(order.indexOf("personal-goals-page"));
+    expect(order.indexOf("placement-diagnostic")).toBeLessThan(order.indexOf("role-map"));
+    expect(order.indexOf("role-map")).toBeLessThan(order.indexOf("the-lesson-loop"));
+  });
+
+  it("is small: the slice stays under 1 KB of JSON", () => {
+    const out = buildModuleData(readDataFiles(repo), [], "2026-11-28");
+    expect(JSON.stringify(out.activities).length).toBeLessThan(1024);
+  });
+
+  it("stops on an activities file that breaks its schema, naming the file", () => {
+    const base = root();
+    for (const rel of DATA_FILES) mkdirSync(join(base, rel, ".."), { recursive: true });
+    writeFileSync(join(base, "research", "concept-map.json"), '{"concepts":[]}');
+    writeFileSync(join(base, "research", "SOURCE_REGISTRY.json"), "[]");
+    writeFileSync(join(base, "research", "SOURCE_ALIASES.json"), '{"aliases":{}}');
+    writeFileSync(
+      join(base, "content", "whats-new.json"),
+      JSON.stringify({ schemaVersion: 1, entries: [] }),
+    );
+    mkdirSync(join(base, "content", "tracks", "t00-start-here"), { recursive: true });
+    writeFileSync(
+      join(base, "content", "tracks", "t00-start-here", "activities.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        activities: [{ id: "x", title: "X", route: "/nope", concept: "y" }],
+      }),
+    );
+    expect(() => readDataFiles(base)).toThrow(
+      /^\/content\/tracks\/t00-start-here\/activities\.json: /,
+    );
   });
 });
 

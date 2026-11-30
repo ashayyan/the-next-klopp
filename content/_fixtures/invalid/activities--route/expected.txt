@@ -1,0 +1,1 @@
+content/_fixtures/invalid/activities--route/activities.json:5 activities: Track 0 activity “goals” points at /goals/edit, which is not a route. Fix the route in activities.json.

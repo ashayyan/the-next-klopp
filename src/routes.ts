@@ -48,9 +48,11 @@ export function buildRoutes({ includeDev }: BuildRoutesOptions): RouteObject[] {
     },
     {
       path: "/tracks/:trackId",
-      lazy: async () => ({
-        Component: (await import("./routes/tracks/TrackPage.tsx")).default,
-      }),
+      // The loader reads the lesson progress and the placement row, for Track 0 only (07-16).
+      lazy: async () => {
+        const mod = await import("./routes/tracks/TrackPage.tsx");
+        return { loader: mod.loader, Component: mod.default };
+      },
     },
     {
       path: "/tracks/:trackId/:chapterId",

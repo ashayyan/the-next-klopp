@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { progressExportSchema } from "../progress/schema.ts";
 import { sceneSchema } from "../scene/schema.ts";
+import { activitiesSchema } from "./activities.ts";
 import { contentVerificationSchema } from "./contentVerification.ts";
 import { glossarySchema } from "./glossary.ts";
 import { lessonSchema, verificationSchema, whatsNewSchema } from "./lesson.ts";
@@ -171,6 +172,7 @@ export const contractSchemas = {
   glossary: glossarySchema,
   placement: placementSchema,
   "role-cards": roleCardsSchema,
+  activities: activitiesSchema,
   "content-verification": contentVerificationSchema,
   "progress-export": progressExportSchema,
 };

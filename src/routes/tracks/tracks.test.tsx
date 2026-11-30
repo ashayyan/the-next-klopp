@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   curriculum: { tracks: [] as unknown[] },
   whatsNew: { schemaVersion: 1, entries: [] as unknown[] },
   buildDate: "2026-11-28",
+  activities: { entries: [] as unknown[], conceptOrder: [] as string[] },
 }));
 
 vi.mock("../../content/lessons.ts", () => ({
@@ -30,20 +31,26 @@ vi.mock("../../content/lessons.ts", () => ({
   get buildDate() {
     return state.buildDate;
   },
+  get activities() {
+    return state.activities;
+  },
 }));
 
 import type { ListProgress } from "../../progress/listProgress.ts";
 import { ChapterPageView } from "./ChapterPage.tsx";
-import TrackPage from "./TrackPage.tsx";
+import { type PlacementBadge, TrackPageView } from "./TrackPage.tsx";
 import { TracksPageView } from "./TracksPage.tsx";
 
 // The default exports read the route loader; the views take the same data as a prop.
-const render = (path = "/tracks", progress?: ListProgress) =>
+const render = (path = "/tracks", progress?: ListProgress, placement: PlacementBadge = "none") =>
   renderToStaticMarkup(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/tracks" element={<TracksPageView progress={progress} />} />
-        <Route path="/tracks/:trackId" element={<TrackPage />} />
+        <Route
+          path="/tracks/:trackId"
+          element={<TrackPageView progress={progress} placement={placement} />}
+        />
         <Route
           path="/tracks/:trackId/:chapterId"
           element={<ChapterPageView progress={progress} />}
@@ -77,7 +84,7 @@ beforeEach(() => {
   state.curriculum = {
     tracks: [
       { id: "t00-start-here", number: 0, title: "Start here", parts: [part("A", 3), part("B", 2)] },
-      { id: "t01-the-game", number: 1, title: "The game", parts: [part("A", 4)] },
+      { id: "t01-the-game", number: 1, title: "The game", parts: [part("A", 4), part("B", 2)] },
       {
         id: "t02-language-of-space",
         number: 2,
@@ -92,6 +99,26 @@ beforeEach(() => {
   ];
   state.order = ["what-is-football", "the-pitch"];
   state.whatsNew = { schemaVersion: 1, entries: [] };
+  state.activities = {
+    entries: [
+      {
+        id: "placement",
+        title: "Find your starting point",
+        route: "/start/placement",
+        concept: "placement-diagnostic",
+        durationMin: 12,
+      },
+      { id: "goals", title: "Your goals", route: "/goals", concept: "personal-goals-page" },
+      { id: "role-map", title: "Role Map", route: "/roles", concept: "role-map" },
+    ],
+    conceptOrder: [
+      "how-the-app-works",
+      "personal-goals-page",
+      "placement-diagnostic",
+      "role-map",
+      "the-lesson-loop",
+    ],
+  };
 });
 
 describe("TracksPage", () => {
@@ -186,7 +213,7 @@ describe("TracksPage", () => {
 describe("TrackPage", () => {
   const at = (id: string) => render(`/tracks/${id}`);
 
-  it("shows the breadcrumb, the h1, the context line and the part rows", () => {
+  it("shows the breadcrumb, the h1 and the context line", () => {
     const html = at("t00-start-here");
     expect(html).toMatch(/<nav[^>]*aria-label="Breadcrumb"/);
     expect(html).toMatch(/<a[^>]*href="\/tracks"[^>]*>Tracks<\/a>/);
@@ -196,13 +223,17 @@ describe("TrackPage", () => {
   });
 
   it("makes a part with lessons a link row and a part without one a plain row with the Coming next badge", () => {
-    const html = at("t00-start-here");
-    expect(html).toMatch(/<a[^>]*href="\/tracks\/t00-start-here\/part-a"/);
+    state.lessons = [
+      lesson("l1", "t01-the-game", "part-a"),
+      lesson("l2", "t01-the-game", "part-a"),
+    ];
+    const html = at("t01-the-game");
+    expect(html).toMatch(/<a[^>]*href="\/tracks\/t01-the-game\/part-a"/);
     expect(html).toContain("2 lessons ready");
-    expect(count(html, "/tracks/t00-start-here/part-")).toBe(1);
+    expect(count(html, "/tracks/t01-the-game/part-")).toBe(1);
     const partB = html.slice(html.indexOf("Part B"));
     expect(partB).toContain("Coming next</span>");
-    expect(html).not.toMatch(/href="\/tracks\/t00-start-here\/part-b"/);
+    expect(html).not.toMatch(/href="\/tracks\/t01-the-game\/part-b"/);
   });
 
   it("says '1 concept in 1 part' for the smallest track", () => {
@@ -235,6 +266,115 @@ describe("TrackPage", () => {
     expect(html).toContain("This build has no track with that id. Pick one from the tracks list.");
     expect(html).toMatch(/data-variant="primary"[^>]*>Browse the tracks</);
     expect(at("%3Cimg%20src=x%3E")).not.toContain("<img");
+  });
+});
+
+describe("Track 0 page (07-16, D-36)", () => {
+  const at = (placement: PlacementBadge = "none", progress?: ListProgress) =>
+    render("/tracks/t00-start-here", progress, placement);
+  const hrefs = (html: string) =>
+    [...html.matchAll(/data-list-row="link"[^>]*><a href="([^"]+)"/g)].map((m) => m[1]);
+  const tour = (extra: object = {}) =>
+    lesson("how-the-app-works", "t00-start-here", "part-a", {
+      title: "How this app works",
+      concepts: ["how-the-app-works"],
+      ...extra,
+    });
+  const loop = lesson("the-lesson-loop", "t00-start-here", "part-a", {
+    title: "The lesson loop",
+    concepts: ["the-lesson-loop"],
+  });
+  beforeEach(() => {
+    state.lessons = [loop, tour()];
+    state.order = ["how-the-app-works", "the-lesson-loop"];
+  });
+
+  it("lists two lessons and three activities as one list in curriculum order", () => {
+    const html = at();
+    expect(count(html, 'data-list-row="link"')).toBe(5);
+    expect(hrefs(html)).toEqual([
+      "/learn/how-the-app-works",
+      "/goals",
+      "/start/placement",
+      "/roles",
+      "/learn/the-lesson-loop",
+    ]);
+    expect(count(html, "data-row-list")).toBe(1);
+  });
+
+  it("keeps the Phase 6 form of a lesson row and gives an activity row its two lines", () => {
+    const html = at();
+    expect(html).toContain("About 7 min");
+    expect(html).toContain(">Find your starting point<");
+    expect(html).toContain("Activity, 4 parts of about 3 min.");
+    expect(count(html, ">Activity.<")).toBe(2);
+    expect(html).toContain(">Your goals<");
+    expect(html).toContain(">Role Map<");
+  });
+
+  it("says nothing about the placement before any answer", () => {
+    const html = at("none");
+    expect(html).not.toContain("In progress");
+    expect(html).not.toContain("Finished");
+  });
+
+  it("shows In progress on the placement row after any answer, and Finished after all four parts", () => {
+    const row = (html: string) => {
+      const from = html.indexOf("/start/placement");
+      return html.slice(from, html.indexOf("</li>", from));
+    };
+    expect(row(at("in-progress"))).toContain("In progress</span>");
+    expect(row(at("finished"))).toContain("Finished</span>");
+    // Only the placement row carries the badge.
+    expect(count(at("in-progress"), "In progress")).toBe(1);
+    expect(count(at("finished"), "Finished")).toBe(1);
+  });
+
+  it("never lets an activity change a lesson row or the lesson count", () => {
+    const html = at("finished");
+    const lessonRows = html.slice(html.indexOf("/learn/how-the-app-works"), html.indexOf("/goals"));
+    expect(lessonRows).not.toContain("Finished");
+    expect(render()).toContain("Track 0. 2 lessons ready.");
+  });
+
+  it("shows a started lesson's badge on its row with the activities listed around it", () => {
+    const progress: ListProgress = {
+      lessonProgress: [
+        {
+          lessonId: "how-the-app-works",
+          lessonVersion: 1,
+          stepId: "hook",
+          stage: "hook",
+          doneStepIds: [],
+          startedAt: "2026-12-01T09:00:00.000Z",
+          updatedAt: "2026-12-01T09:10:00.000Z",
+        },
+      ],
+      cards: [],
+      badges: [],
+    };
+    const html = at("none", progress);
+    expect(html.slice(html.indexOf("/learn/how-the-app-works"), html.indexOf("/goals"))).toContain(
+      "In progress</span>",
+    );
+  });
+
+  it("keeps the coming-next panel before any Track 0 lesson is in the build, with no activity rows", () => {
+    state.lessons = [];
+    const html = at("in-progress");
+    expect(html).toContain("This track is coming next");
+    expect(html).not.toContain("data-list-row");
+    expect(html).not.toContain("Find your starting point");
+  });
+
+  it("counts a fixture lesson as no lesson", () => {
+    state.lessons = [lesson("fx-one", "t00-start-here", "part-a", { fixture: true })];
+    expect(at()).toContain("This track is coming next");
+  });
+
+  it("lists the lessons alone when the build has no activities", () => {
+    state.activities = { entries: [], conceptOrder: [] };
+    expect(hrefs(at())).toEqual(["/learn/the-lesson-loop", "/learn/how-the-app-works"]);
   });
 });
 

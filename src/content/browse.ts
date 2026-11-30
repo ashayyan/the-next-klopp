@@ -150,3 +150,70 @@ export function newestFirst<E extends { date: string }>(entries: readonly E[]): 
     )
     .map(({ entry }) => entry);
 }
+
+/** The track whose page lists activities beside its lessons (D-36). */
+export const TRACK_ZERO = "t00-start-here";
+
+/** The fields of an activity the Track 0 page reads. */
+export interface BrowseActivity {
+  id: string;
+  title: string;
+  route: string;
+  concept: string;
+  durationMin?: number;
+}
+
+/** One row of the Track 0 page: a lesson (a link to /learn) or an activity (a link to its page). */
+export type Track0Row<L, A> = { kind: "lesson"; lesson: L } | { kind: "activity"; activity: A };
+
+/**
+ * The rows of the Track 0 page in curriculum order: lessons of the track and its activities, sorted
+ * by where their concept sits in the concept map (`conceptOrder` lists the track's concept ids in
+ * that order; a lesson sits where its first concept does, as in the study order). A lesson comes
+ * before an activity at the same place; unknown concepts go last. Fixture lessons never count. With
+ * no Track 0 lesson in the build the list is empty, so the page keeps its "coming next" panel before
+ * the lessons ship (UI-SPEC E12 empty): an activity never makes the track look started, and it never
+ * changes the track badge, which counts shipped lessons only (D-32).
+ */
+export function track0Rows<
+  L extends BrowseLesson & { concepts: readonly string[] },
+  A extends BrowseActivity,
+>(
+  lessons: readonly L[],
+  activities: readonly A[],
+  conceptOrder: readonly string[],
+): Track0Row<L, A>[] {
+  const own = studyLessons(lessons).filter((lesson) => lesson.track === TRACK_ZERO);
+  if (own.length === 0) return [];
+  const at = (concept: string | undefined) => {
+    const i = concept === undefined ? -1 : conceptOrder.indexOf(concept);
+    return i === -1 ? Number.POSITIVE_INFINITY : i;
+  };
+  const rows: { at: number; rank: number; row: Track0Row<L, A> }[] = [
+    ...own.map((lesson) => ({
+      at: at(lesson.concepts[0]),
+      rank: 0,
+      row: { kind: "lesson" as const, lesson },
+    })),
+    ...activities.map((activity) => ({
+      at: at(activity.concept),
+      rank: 1,
+      row: { kind: "activity" as const, activity },
+    })),
+  ];
+  // Array.prototype.sort is stable, so equal places keep lesson-then-activity input order.
+  return rows
+    .sort((a, b) => (a.at === b.at ? a.rank - b.rank : a.at < b.at ? -1 : 1))
+    .map((r) => r.row);
+}
+
+/**
+ * Line 2 of an activity row (07-UI-SPEC "Track 0 page"): the placement says it has 4 parts of about
+ * 3 minutes, an activity with a length says "about {n} min", any other says only "Activity.".
+ */
+export function activityLine(activity: Pick<BrowseActivity, "id" | "durationMin">): string {
+  if (activity.id === "placement") return "Activity, 4 parts of about 3 min.";
+  return activity.durationMin === undefined
+    ? "Activity."
+    : `Activity, about ${activity.durationMin} min.`;
+}

@@ -3,7 +3,7 @@
 // the rule table needs no migration (RESEARCH anti-pattern). Pure: types only from the progress
 // schema, so home and the tests can read it without Dexie. Ids the build does not know (an import, an
 // older build) are ignored here and never rendered raw (T-07-50).
-import type { PlacementValue } from "../progress/schema.ts";
+import { PLACEMENT_PART_IDS, type PlacementValue } from "../progress/schema.ts";
 import { type Cell, type ConceptState, classifyConcept, misconception } from "./classify.ts";
 
 export type PartId = keyof PlacementValue["parts"];
@@ -25,6 +25,19 @@ export function partStatus(part: PartEntry | undefined): PartStatus {
 /** True once the learner finished the part at least once, even while a retake is under way. */
 export function finishedOnce(part: PartEntry | undefined): boolean {
   return part !== undefined && (part.status === "finished" || part.finishedAt !== undefined);
+}
+
+/** What the Track 0 page shows on the placement row: nothing, "In progress" or "Finished" (D-36). */
+export type PlacementOverall = "none" | "in-progress" | "finished";
+
+/**
+ * The placement row's badge on the Track 0 page: "finished" once each of the four parts was finished
+ * at least once, "in-progress" after any answer, otherwise "none". A part retaken later stays counted.
+ */
+export function placementOverall(value: PlacementValue): PlacementOverall {
+  if (PLACEMENT_PART_IDS.every((id) => finishedOnce(value.parts[id]))) return "finished";
+  const started = Object.keys(value.parts).length > 0 || Object.keys(value.latest).length > 0;
+  return started ? "in-progress" : "none";
 }
 
 /**

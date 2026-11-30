@@ -8,6 +8,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 import {
+  type Activities,
+  type Activity,
+  activitiesSchema,
+} from "../../../src/schemas/activities.ts";
+import {
   type Glossary,
   type GlossaryVisual,
   glossarySchema,
@@ -48,6 +53,10 @@ export const PLACEMENT_FILE = "content/placement/placement.json";
 /** The role cards of the Role Map (07-12) and the role titles; also behind {@link START_VIRTUAL_ID}. */
 export const ROLE_CARDS_FILE = "content/roles/role-cards.json";
 export const ROLES_FILE = "research/roles.json";
+/** The Track 0 activities (07-16): a few lines, listed on the Track 0 page; part of `virtual:tnk-lessons`. */
+export const ACTIVITIES_FILE = "content/tracks/t00-start-here/activities.json";
+/** The track whose page lists the activities. */
+export const ACTIVITIES_TRACK = "t00-start-here";
 
 export interface DiscoveredLesson {
   /** The parsed, schema-valid lesson.json (lesson spec v1). */
@@ -136,6 +145,17 @@ export interface ModuleData {
    * screen the learner left, with the heading it has today. A step without a heading has no entry.
    */
   stepHeadings: Record<string, Record<string, string>>;
+  /**
+   * The Track 0 activities and the concept-map order of that track's concepts, so the Track 0 page
+   * lists lessons and activities in curriculum order without the concept map (07-16, D-36).
+   */
+  activities: ActivitiesSlice;
+}
+
+/** The Track 0 activity entries with the concept ids of the track in concept-map order. */
+export interface ActivitiesSlice {
+  entries: Activity[];
+  conceptOrder: string[];
 }
 
 /** What a glossary card needs: the term, its definition, its registry ids and its visual. */
@@ -218,6 +238,7 @@ export interface DataFiles {
   whatsNew: WhatsNew;
   catalog: CatalogLike;
   glossary: Glossary;
+  activities: Activities;
 }
 
 function readJsonFile(root: string, rel: string): unknown {
@@ -244,8 +265,19 @@ export function readDataFiles(root: string): DataFiles {
     }
     glossary = parsed.data;
   }
+  // content/tracks/t00-start-here/activities.json must pass `activitiesSchema` or the build stops.
+  // A tree without it (a temporary --root) has no activities.
+  let activities: Activities = { schemaVersion: 1, activities: [] };
+  if (existsSync(join(root, ...ACTIVITIES_FILE.split("/")))) {
+    const parsed = activitiesSchema.safeParse(readJsonFile(root, ACTIVITIES_FILE));
+    if (!parsed.success) {
+      throw new Error(`/${ACTIVITIES_FILE}: ${firstIssue(parsed.error.issues)}`);
+    }
+    activities = parsed.data;
+  }
   return {
     glossary,
+    activities,
     conceptMap: readJsonFile(root, "research/concept-map.json") as ConceptMapLike,
     registry: readJsonFile(root, "research/SOURCE_REGISTRY.json") as RegistryEntryLike[],
     aliases: readJsonFile(root, "research/SOURCE_ALIASES.json") as AliasesLike,
@@ -430,6 +462,12 @@ export function buildModuleData(
     whatsNew: announcedOnly(files.whatsNew, included),
     buildDate,
     stepHeadings: { ...stepHeadings },
+    activities: {
+      entries: files.activities.activities,
+      conceptOrder: files.conceptMap.concepts
+        .filter((c) => c.track === ACTIVITIES_TRACK)
+        .map((c) => c.id),
+    },
   };
 }
 
@@ -459,6 +497,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
     `export const datasets = ${JSON.stringify(data.datasets)};`,
     `export const glossary = ${JSON.stringify(data.glossary)};`,
     `export const stepHeadings = ${JSON.stringify(data.stepHeadings)};`,
+    `export const activities = ${JSON.stringify(data.activities)};`,
     "",
   ].join("\n");
 }
@@ -466,7 +505,7 @@ export function renderModule(included: readonly DiscoveredLesson[], data: Module
 /** True for one of {@link DATA_FILES}. */
 export function isDataFile(root: string, file: string): boolean {
   const rel = relative(root, file).replaceAll("\\", "/");
-  return DATA_FILES.includes(rel);
+  return DATA_FILES.includes(rel) || rel === ACTIVITIES_FILE;
 }
 
 /** True for a file behind `virtual:tnk-start` besides the lessons: the placement questions, the role cards, the role titles. */
@@ -498,7 +537,7 @@ export function lessonsPlugin(): Plugin {
     configureServer(server) {
       // Adding, editing or deleting a lesson or a data file changes the module: rebuild and reload.
       server.watcher.add(
-        [...DATA_FILES, PLACEMENT_FILE, ROLE_CARDS_FILE, ROLES_FILE].map((rel) =>
+        [...DATA_FILES, ACTIVITIES_FILE, PLACEMENT_FILE, ROLE_CARDS_FILE, ROLES_FILE].map((rel) =>
           join(root, ...rel.split("/")),
         ),
       );

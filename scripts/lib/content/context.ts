@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Root } from "mdast";
 import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
+import { activitiesSchema } from "../../../src/schemas/activities.ts";
 import {
   type ContentVerification,
   contentVerificationSchema,
@@ -19,6 +20,7 @@ import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculu
 import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
 import { parseLesson } from "./parse.ts";
 import type {
+  ActivitiesInput,
   GlossaryInput,
   LessonInput,
   ParseError,
@@ -264,6 +266,30 @@ export function loadRoleCards(root: string, rel: string = ROLE_CARDS_PATH): Role
   );
 }
 
+/** The Track 0 activities (T0-01, D-36). */
+export const ACTIVITIES_PATH = "content/tracks/t00-start-here/activities.json";
+
+/** An activities input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
+export function parseActivities(file: string, text: string): ActivitiesInput {
+  let data: ActivitiesInput["data"] = null;
+  try {
+    const parsed = activitiesSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file, text, data };
+}
+
+/** The Track 0 activities (default content/tracks/t00-start-here/activities.json), or `null` when absent. */
+export function loadActivities(
+  root: string,
+  rel: string = ACTIVITIES_PATH,
+): ActivitiesInput | null {
+  const text = readText(root, rel);
+  return text === null ? null : parseActivities(rel, text);
+}
+
 function arrayOrEmpty(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
@@ -334,6 +360,7 @@ export function loadSharedInputs(root: string): RuleContext {
     glossary: loadGlossary(root),
     placement: loadPlacement(root),
     roleCards: loadRoleCards(root),
+    activities: loadActivities(root),
   };
 }
 

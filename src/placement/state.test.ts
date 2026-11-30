@@ -15,6 +15,7 @@ import {
   nextUnanswered,
   type PartItems,
   partStatus,
+  placementOverall,
 } from "./state.ts";
 
 const PART: PartItems = {
@@ -120,5 +121,60 @@ describe("conceptStates and effectiveState", () => {
       state: "new",
       overridden: false,
     });
+  });
+});
+
+describe("placementOverall (the Track 0 page badge, 07-16)", () => {
+  const PARTS = [
+    "the-game",
+    "space-and-phases",
+    "watching-and-analysis",
+    "scouting-and-data",
+  ] as const;
+
+  it("is none for a learner who has not answered", () => {
+    expect(placementOverall(emptyPlacement())).toBe("none");
+  });
+
+  it("is in-progress after any answer, even in one part", () => {
+    expect(placementOverall(answered(1))).toBe("in-progress");
+  });
+
+  it("stays in-progress while a part is unfinished, and when only some parts are finished", () => {
+    let value = finishedValue(answered(6), "the-game", LATER);
+    expect(placementOverall(value)).toBe("in-progress");
+    for (const id of PARTS.slice(1, 3)) {
+      value = finishedValue(
+        applyAnswer(value, { partId: id, itemId: "a1", cell: "S" }, AT),
+        id,
+        LATER,
+      );
+    }
+    expect(placementOverall(value)).toBe("in-progress");
+  });
+
+  it("is finished once all four parts were finished at least once", () => {
+    let value = emptyPlacement();
+    for (const id of PARTS) {
+      value = finishedValue(
+        applyAnswer(value, { partId: id, itemId: "a1", cell: "S" }, AT),
+        id,
+        LATER,
+      );
+    }
+    expect(placementOverall(value)).toBe("finished");
+  });
+
+  it("keeps finished while a part is retaken", () => {
+    let value = emptyPlacement();
+    for (const id of PARTS) {
+      value = finishedValue(
+        applyAnswer(value, { partId: id, itemId: "a1", cell: "S" }, AT),
+        id,
+        LATER,
+      );
+    }
+    value = applyAnswer(value, { partId: "the-game", itemId: "a2", cell: "G" }, AT);
+    expect(placementOverall(value)).toBe("finished");
   });
 });

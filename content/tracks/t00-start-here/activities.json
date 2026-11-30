@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "activities": [
+    {
+      "id": "placement",
+      "title": "Find your starting point",
+      "route": "/start/placement",
+      "concept": "placement-diagnostic",
+      "durationMin": 12
+    },
+    {
+      "id": "goals",
+      "title": "Your goals",
+      "route": "/goals",
+      "concept": "personal-goals-page"
+    },
+    {
+      "id": "role-map",
+      "title": "Role Map",
+      "route": "/roles",
+      "concept": "role-map"
+    }
+  ]
+}

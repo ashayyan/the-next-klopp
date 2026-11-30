@@ -4,6 +4,7 @@
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
+import type { Activities } from "../../../../src/schemas/activities.ts";
 import type { ContentVerification } from "../../../../src/schemas/contentVerification.ts";
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
@@ -12,6 +13,7 @@ import type { RoleCards } from "../../../../src/schemas/roleCards.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
+import { activitiesRules } from "./activities.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
 import { glossaryRules } from "./glossary.ts";
@@ -106,6 +108,13 @@ export interface RoleCardsInput {
   verification: PlacementVerificationFile | null;
 }
 
+/** content/tracks/t00-start-here/activities.json (T0-01, D-36): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface ActivitiesInput {
+  file: string;
+  text: string;
+  data: Activities | null;
+}
+
 export interface RuleContext {
   lessons: LessonInput[];
   registry: RegistryEntryLike[];
@@ -144,6 +153,8 @@ export interface RuleContext {
   placement: PlacementInput | null;
   /** content/roles/role-cards.json, or `null` when absent. */
   roleCards: RoleCardsInput | null;
+  /** content/tracks/t00-start-here/activities.json, or `null` when absent. */
+  activities: ActivitiesInput | null;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -173,6 +184,7 @@ export const RULES: readonly RuleEntry[] = [
   ...glossaryRules,
   ...placementRules,
   ...roleCardsRules,
+  ...activitiesRules,
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

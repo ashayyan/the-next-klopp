@@ -4,6 +4,8 @@
 // concept summaries, study order and What's new come from the same module, so the app never
 // bundles the research files.
 import {
+  type ActivitiesSlice,
+  type ActivityEntry,
   type Curriculum,
   type CurriculumPart,
   type CurriculumTrack,
@@ -13,6 +15,7 @@ import {
   loaders as includedLoaders,
   type LessonEntry,
   type LessonStepSpec,
+  activities as moduleActivities,
   buildDate as moduleBuildDate,
   citations as moduleCitations,
   conceptSummaries as moduleConceptSummaries,
@@ -29,6 +32,8 @@ import {
 } from "virtual:tnk-lessons";
 
 export type {
+  ActivitiesSlice,
+  ActivityEntry,
   Curriculum,
   CurriculumPart,
   CurriculumTrack,
@@ -47,6 +52,8 @@ export const conceptSummaries: Readonly<Record<string, string>> = moduleConceptS
 export const order: readonly string[] = moduleOrder;
 export const whatsNew: WhatsNew = moduleWhatsNew;
 export const buildDate: string = moduleBuildDate;
+/** The Track 0 activities and the concept-map order of that track's concepts (07-16). */
+export const activities: ActivitiesSlice = moduleActivities;
 
 /** The heading text of one screen as the lesson shows it, or undefined when the screen has none. */
 export function stepHeading(lessonId: string, stepId: string): string | undefined {
