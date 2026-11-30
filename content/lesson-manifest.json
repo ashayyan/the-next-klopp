@@ -1255,6 +1255,229 @@
       ]
     },
     {
+      "id": "pitch-markings",
+      "title": "What do the lines on a pitch mean?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/pitch-markings",
+      "route": "/learn/pitch-markings",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "steps": [
+        {
+          "id": "hook-lines-everywhere",
+          "screen": "hook-lines-everywhere",
+          "stage": "hook",
+          "heading": "Why so many lines and circles?",
+          "line": 1,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-lines-belong",
+          "screen": "see-lines-belong",
+          "stage": "see",
+          "heading": "A line belongs to its area",
+          "line": 11,
+          "words": 36,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-halfway-centre",
+          "screen": "see-halfway-centre",
+          "stage": "see",
+          "heading": "The halfway line and centre circle",
+          "line": 25,
+          "words": 45,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-explore-markings",
+          "screen": "touch-explore-markings",
+          "stage": "touch",
+          "heading": "Tap each marking",
+          "line": 39,
+          "words": 31,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-explorer",
+            "props": {
+              "markings": ["halfway-line", "centre-circle", "corner-arc", "goal"],
+              "start": "halfway-line",
+              "prompt": "Tap a marking on the pitch, or step through them, and read its size."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-penalty-mark",
+          "screen": "predict-penalty-mark",
+          "stage": "predict",
+          "heading": "Where is the penalty mark?",
+          "line": 47,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Where does the penalty mark sit at the right-hand end?",
+              "target": "pitch",
+              "options": [
+                {
+                  "id": "close",
+                  "label": "Close to goal",
+                  "zone": [97, 18, 105, 50]
+                },
+                {
+                  "id": "middle",
+                  "label": "Middle distance",
+                  "zone": [89, 18, 97, 50]
+                },
+                {
+                  "id": "far",
+                  "label": "Well out",
+                  "zone": [79, 18, 87, 50]
+                }
+              ],
+              "answer": "middle",
+              "revealText": "The penalty mark sits 11 m from the midpoint between the goalposts, in the middle zone."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-penalty-mark",
+          "screen": "reveal-penalty-mark",
+          "stage": "reveal",
+          "heading": "The mark sits in the middle zone",
+          "line": 55,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-penalty-mark"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-pass-over-halfway",
+          "screen": "do-pass-over-halfway",
+          "stage": "do",
+          "heading": "A real pass over the halfway line",
+          "line": 67,
+          "words": 58,
+          "visualWords": 0,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "window": [9, 12.5],
+              "phases": [
+                {
+                  "fromEvent": 5,
+                  "name": "Over halfway",
+                  "nickname": "Halfway",
+                  "text": "Mangala passes from inside City's own half to De Bruyne, past the halfway line."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-line-belongs",
+          "screen": "lock-in-line-belongs",
+          "stage": "lock-in",
+          "heading": "A ball on the line",
+          "line": 77,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-line-belongs"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-halfway-line",
+          "screen": "lock-in-halfway-line",
+          "stage": "lock-in",
+          "heading": "The halfway line",
+          "line": 85,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-halfway-line-joins"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-penalty-mark",
+          "screen": "lock-in-penalty-mark",
+          "stage": "lock-in",
+          "heading": "The penalty mark",
+          "line": 93,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-mark-distance"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-areas",
+          "screen": "connect-areas",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 101,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-line-belongs",
+          "type": "choice",
+          "answer": "inside",
+          "answerLabel": "Inside the area the line bounds"
+        },
+        {
+          "id": "q-halfway-line-joins",
+          "type": "choice",
+          "answer": "touchline-midpoints",
+          "answerLabel": "The midpoints of the two touchlines"
+        },
+        {
+          "id": "q-penalty-mark-distance",
+          "type": "choice",
+          "answer": "eleven",
+          "answerLabel": "11 m"
+        }
+      ]
+    },
+    {
       "id": "the-lesson-loop",
       "title": "The Lesson Loop",
       "status": "shipped",

@@ -40,6 +40,48 @@
       "definition": "The Law of the Game that covers the field of play: the pitch size, the lines marked on it and the goals.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "pitch-dimensions"
+    },
+    {
+      "id": "halfway-line",
+      "term": "Halfway line",
+      "definition": "The line across the middle of the pitch. It joins the midpoints of the two touchlines and splits the pitch into halves.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-markings"
+    },
+    {
+      "id": "centre-circle",
+      "term": "Centre circle",
+      "definition": "The circle drawn around the centre mark, at the midpoint of the halfway line. Its radius is 9.15 m.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-markings"
+    },
+    {
+      "id": "corner-arc",
+      "term": "Corner arc",
+      "definition": "The quarter circle with a radius of 1 m drawn around each corner flagpost, inside the pitch. A corner kick is taken from it.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-markings"
+    },
+    {
+      "id": "penalty-mark",
+      "term": "Penalty mark",
+      "definition": "The mark in front of each goal, 11 m from the midpoint between the goalposts. A penalty kick is taken from it.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-markings"
+    },
+    {
+      "id": "goal-area",
+      "term": "Goal area",
+      "definition": "The small box in front of each goal. It is drawn 5.5 m out from the inside of each goalpost and reaches 5.5 m into the pitch.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-areas"
+    },
+    {
+      "id": "penalty-arc",
+      "term": "Penalty arc",
+      "definition": "The arc drawn around each penalty mark, outside the penalty area. Its radius is 9.15 m.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "pitch-areas"
     }
   ]
 }
