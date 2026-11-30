@@ -200,6 +200,63 @@ test.describe("Watch Gym list", () => {
     await expect(page.locator(INTRO)).toHaveCount(ships ? 1 : 0);
   });
 
+  test("states: wg-fresh shows no Played badge and every row reads Not played yet", async ({
+    page,
+  }) => {
+    await openList(page, "wg-fresh");
+    await expect(page.locator(ROW)).toHaveCount(ORDER.length);
+    await expect(page.locator('[data-badge="done"]')).toHaveCount(0);
+    for (const row of await page.locator(`${ROW} a`).all()) {
+      await expect(row).toHaveAccessibleDescription("Not played yet");
+    }
+    await page.locator(PRIMARY).click();
+    await expect(page).toHaveURL(/\/watch-gym\/fx-wg-player\?low=1$/);
+  });
+
+  test("states: wg-some-played shows two Played badges with their rows and opens the clip left", async ({
+    page,
+  }) => {
+    await openList(page, "wg-some-played");
+    // The badges are in the first render of the rows (the loader read the attempts), never after it.
+    const rows = page.locator(ROW);
+    await expect(rows).toHaveCount(ORDER.length);
+    await expect(page.locator('[data-badge="done"]')).toHaveText(["Played", "Played"]);
+    await expect(rows.nth(0).locator('[data-badge="done"]')).toHaveText("Played");
+    await expect(rows.nth(1).locator('[data-badge="done"]')).toHaveText("Played");
+    await expect(rows.nth(2).locator('[data-badge="done"]')).toHaveCount(0);
+    await expect(rows.nth(2).locator("a")).toHaveAccessibleDescription("Not played yet");
+    await expect(rows.nth(0).locator("a")).not.toHaveAccessibleDescription("Not played yet");
+    await expectNoAxeViolations(page, "watch-gym list, some played");
+    await page.locator(PRIMARY).click();
+    await expect(page).toHaveURL(/\/watch-gym\/fx-wg-zone\?low=1$/);
+  });
+
+  test("states: wg-all-played shows three Played badges and opens the least recently played clip", async ({
+    page,
+  }) => {
+    await openList(page, "wg-all-played");
+    await expect(page.locator('[data-badge="done"]')).toHaveText(["Played", "Played", "Played"]);
+    await expect(page.locator(PRIMARY)).toHaveText(ONE_CLIP);
+    await page.locator(PRIMARY).click();
+    // fx-wg-tap was played longest ago (2026-12-02).
+    await expect(page).toHaveURL(/\/watch-gym\/fx-wg-tap\?low=1$/);
+  });
+
+  test("states: playing a clip in the page marks its row Played on return", async ({ page }) => {
+    await openList(page, "wg-fresh");
+    await expect(page.locator('[data-badge="done"]')).toHaveCount(0);
+    await page.locator(`${ROW} a`).nth(1).click();
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await page.getByRole("button", { name: "Play sequence" }).click();
+    await expect(page.locator("[data-pitch-panel]")).toHaveAttribute("data-panel-open", "true");
+    await page.getByRole("button", { name: "Show the answer" }).click();
+    await expect(page.locator("[data-reveal]")).toBeVisible();
+    await page.getByRole("link", { name: "Watch Gym", exact: true }).first().click();
+    await expect(page).toHaveURL(/\/watch-gym$/);
+    await expect(page.locator('[data-badge="done"]')).toHaveCount(1);
+    await expect(page.locator(ROW).nth(1).locator('[data-badge="done"]')).toHaveText("Played");
+  });
+
   for (const theme of THEMES) {
     test.describe(theme, () => {
       test.use({ colorScheme: theme });
