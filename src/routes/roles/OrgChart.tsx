@@ -123,7 +123,7 @@ export function OrgChart({ cards, selectedId, targetId, onSelect }: OrgChartProp
           <div
             key={group}
             data-column-head={group}
-            className="absolute truncate text-ink-muted text-label"
+            className="absolute truncate text-ink text-label"
             style={{ left: geo.headX[col], top: 0, width: geo.nodeW }}
           >
             {GROUP_TITLE[group]}
