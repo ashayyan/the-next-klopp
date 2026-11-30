@@ -157,6 +157,179 @@ test.describe("accessibility: axe on the Phase 6 screens", () => {
   }
 });
 
+/** Phase 7 (07-21, GOLD-02): one state of a new screen, set up by `show`, judged by axe and the one-primary rule. */
+interface Phase7State {
+  name: string;
+  /** Opens the screen and waits until it has rested. */
+  show: (page: Page) => Promise<void>;
+  /** A popover or dialog lies over page text, so axe cannot decide the contrast behind it. */
+  overlay?: boolean;
+}
+
+const PRIMARY = "[data-primary]:visible";
+const MAP_ROW = '[data-concept="formation-notation"] [data-concept-row]';
+const MAP_POPOVER = '[data-concept-popover="formation-notation"]';
+const PLACEMENT_FEEDBACK = "[data-placement-feedback]";
+const PLACEMENT_QUESTION = "[data-placement-question]";
+
+/** "Not sure yet" on `count` questions, moving on after each one. */
+async function notSureThrough(page: Page, count: number): Promise<void> {
+  for (let n = 0; n < count; n += 1) {
+    await page.locator("[data-not-sure]").click();
+    await expect(page.locator(PLACEMENT_FEEDBACK)).toBeVisible();
+    await page.locator(PRIMARY).click();
+  }
+}
+
+const PHASE7_STATES: readonly Phase7State[] = [
+  {
+    name: "/start/placement fresh",
+    show: async (page) => {
+      await open(page, "/start/placement", "fresh");
+      await expect(page.locator("main h1")).toHaveText("Find your starting point");
+    },
+  },
+  {
+    name: "/start/placement placement-mid",
+    show: async (page) => {
+      await open(page, "/start/placement", "placement-mid");
+      await expect(page.locator("main h1")).toHaveText("Find your starting point");
+    },
+  },
+  {
+    name: "a placement choice item",
+    show: async (page) => {
+      await open(page, "/start/placement/the-game", "fresh");
+      await expect(page.locator(PLACEMENT_QUESTION)).toBeVisible();
+    },
+  },
+  {
+    name: "a placement choice item with its feedback",
+    show: async (page) => {
+      await open(page, "/start/placement/the-game", "fresh");
+      await page.locator("[data-not-sure]").click();
+      await expect(page.locator(PLACEMENT_FEEDBACK)).toBeVisible();
+    },
+  },
+  {
+    name: "a placement pitch item",
+    show: async (page) => {
+      await open(page, "/start/placement/the-game", "fresh");
+      await expect(page.locator(PLACEMENT_QUESTION)).toBeVisible();
+      await notSureThrough(page, 2);
+      await expect(page.locator(PLACEMENT_QUESTION)).toBeVisible();
+      await expect(page.locator("[data-tap-pitch], [data-pitch]").first()).toBeVisible();
+    },
+  },
+  {
+    name: "/start/placement/map empty",
+    show: async (page) => {
+      await open(page, "/start/placement/map", "fresh");
+      await expect(page.locator("main h1")).toBeVisible();
+    },
+  },
+  {
+    name: "/start/placement/map placement-one-part with the PFSA card",
+    show: async (page) => {
+      await open(page, "/start/placement/map", "placement-one-part");
+      await expect(page.locator("[data-pfsa-card]")).toBeVisible();
+    },
+  },
+  {
+    name: "/start/placement/map placement-all",
+    show: async (page) => {
+      await open(page, "/start/placement/map", "placement-all");
+      await expect(page.locator("[data-pfsa-answer]")).toHaveCount(2);
+    },
+  },
+  {
+    name: "/start/placement/map with a concept popover open",
+    overlay: true,
+    show: async (page) => {
+      await open(page, "/start/placement/map", "placement-one-part");
+      await page.getByRole("button", { name: "Skip this question" }).click();
+      await expect(page.locator("[data-pfsa-card]")).toHaveCount(0);
+      await page.locator(MAP_ROW).click();
+      await expect(page.locator(MAP_POPOVER)).toBeVisible();
+    },
+  },
+  {
+    name: "/goals fresh",
+    show: async (page) => {
+      await open(page, "/goals", "fresh");
+      await expect(page.locator("[data-goals-loading]")).toHaveCount(0);
+    },
+  },
+  {
+    name: "/goals goals-filled",
+    show: async (page) => {
+      await open(page, "/goals", "goals-filled");
+      await expect(page.locator("[data-goals-loading]")).toHaveCount(0);
+    },
+  },
+  {
+    name: "/roles goals-set",
+    show: async (page) => {
+      await open(page, "/roles", "goals-set");
+      await expect(page.locator("[data-role-card]")).toBeVisible();
+    },
+  },
+  {
+    name: "/roles goals-set, list view",
+    show: async (page) => {
+      await open(page, "/roles", "goals-set");
+      const list = page.getByRole("switch", { name: "List view" });
+      // The list is the only view below 1024 px; the switch exists where the chart does.
+      if (await list.isVisible()) await list.click();
+      await expect(page.locator("[data-role-row]")).toHaveCount(15);
+    },
+  },
+  {
+    name: "/tracks/t00-start-here",
+    show: async (page) => {
+      await open(page, "/tracks/t00-start-here", "fresh");
+    },
+  },
+  {
+    name: "/tracks/t00-start-here placement-all",
+    show: async (page) => {
+      await open(page, "/tracks/t00-start-here", "placement-all");
+    },
+  },
+  {
+    name: "/ tour-done",
+    show: async (page) => {
+      await open(page, "/", "tour-done");
+    },
+  },
+];
+
+test.describe("accessibility: axe on the Phase 7 screens", () => {
+  test.describe.configure({ mode: "parallel" });
+  for (const theme of THEMES) {
+    test.describe(theme, () => {
+      test.use({ colorScheme: theme });
+      for (const width of WIDTHS) {
+        test(`a11y: axe on the Start Here screens at ${width} px, ${theme} theme`, async ({
+          page,
+        }) => {
+          test.setTimeout(240_000);
+          await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
+          for (const state of PHASE7_STATES) {
+            const where = `${state.name} at ${width} (${theme})`;
+            await state.show(page);
+            await expectNoAxeViolations(page, where, { overlay: state.overlay });
+            const primaries = await page.locator(PRIMARY).count();
+            expect(primaries, `${where}: at most one visible [data-primary]`).toBeLessThanOrEqual(
+              1,
+            );
+          }
+        });
+      }
+    });
+  }
+});
+
 test.describe("accessibility: keyboard only", () => {
   test("keyboard: fx-pitch-answers on the text versions, in visual order", async ({ page }) => {
     test.setTimeout(120_000);
