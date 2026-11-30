@@ -15,7 +15,13 @@ import { asLessonClaim, PFSA_CLAIM_ID, placementClaims } from "../contentClaims.
 import { contentFileSha256 } from "../contentHash.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, PlacementInput, RuleContext, RuleEntry } from "./index.ts";
-import { bindingProblems, OPUS, registryExcerptSha, sameActor } from "./shippable.ts";
+import {
+  bindingProblems,
+  OPUS,
+  recordTimeProblems,
+  registryExcerptSha,
+  sameActor,
+} from "./shippable.ts";
 
 /** Questions per part (D-16). */
 export const ITEMS_PER_PART = 6;
@@ -238,6 +244,10 @@ function placementVerified(ctx: RuleContext): Issue[] {
   }
   if (!OPUS.test(record.verifierModel)) {
     gate(found.file, at("verifierModel"), "was not verified by Opus");
+  }
+
+  for (const t of recordTimeProblems(record)) {
+    gate(found.file, t.claimId === null ? at("verifiedAt") : at(t.claimId), t.message);
   }
 
   const claims = placementClaims(data);

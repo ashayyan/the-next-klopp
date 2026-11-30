@@ -280,6 +280,34 @@ export function excerptProblems(
   return problems;
 }
 
+/** How far past "now" a record time may be: clocks differ a little between machines. */
+const CLOCK_SKEW_MS = 5 * 60_000;
+
+/**
+ * The time problems of a content record (WR-C-02): a source fetched after the verification was written,
+ * and a verification dated in the future. These cheap checks do not authenticate a record; they stop
+ * the careless forgery (docs/decisions/0017). `fetchedAt` and `verifiedAt` are schema-valid instants.
+ */
+export function recordTimeProblems(
+  record: { verifiedAt: string; claims: readonly { claimId: string; fetchedAt: string }[] },
+  now: number = Date.now(),
+): { claimId: string | null; message: string }[] {
+  const out: { claimId: string | null; message: string }[] = [];
+  const verified = Date.parse(record.verifiedAt);
+  if (verified > now + CLOCK_SKEW_MS) {
+    out.push({ claimId: null, message: "verification.json is dated in the future" });
+  }
+  for (const claim of record.claims) {
+    if (Date.parse(claim.fetchedAt) > verified) {
+      out.push({
+        claimId: claim.claimId,
+        message: `verification.json says “${claim.claimId}” was fetched after the verification was written`,
+      });
+    }
+  }
+  return out;
+}
+
 function excerptLength(lesson: LessonInput, ctx: RuleContext): Issue[] {
   const found = ctx.verification.get(lesson.dir) ?? null;
   if (found?.record == null) return [];

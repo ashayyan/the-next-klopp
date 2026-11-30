@@ -26,7 +26,13 @@ import {
 import { contentFileSha256 } from "../contentHash.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, RoleCardsInput, RuleContext, RuleEntry } from "./index.ts";
-import { bindingProblems, OPUS, registryExcerptSha, sameActor } from "./shippable.ts";
+import {
+  bindingProblems,
+  OPUS,
+  recordTimeProblems,
+  registryExcerptSha,
+  sameActor,
+} from "./shippable.ts";
 
 const FILE = "content/roles/role-cards.json";
 
@@ -287,6 +293,10 @@ function roleCardsVerified(ctx: RuleContext): Issue[] {
   }
   if (!OPUS.test(record.verifierModel)) {
     gate(found.file, at("verifierModel"), "were not verified by Opus");
+  }
+
+  for (const t of recordTimeProblems(record)) {
+    gate(found.file, t.claimId === null ? at("verifiedAt") : at(t.claimId), t.message);
   }
 
   const claims = roleCardsClaims(data, roleTitles(ctx.roles));

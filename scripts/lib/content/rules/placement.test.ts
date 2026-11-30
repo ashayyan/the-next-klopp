@@ -415,6 +415,22 @@ describe("placement-verified", () => {
     ]);
   });
 
+  it("refuses a record dated in the future, or one whose sources were fetched after it (WR-C-02)", () => {
+    const future = withRecord((rec) => {
+      rec.verifiedAt = "2099-01-01T00:00:00Z";
+    });
+    expect(future.lines).toEqual([
+      `${RECORD_FILE}:${lineOf(future.recordText as string, "verifiedAt")} placement-verified: ${problem("verification.json is dated in the future")}`,
+    ]);
+    const early = withRecord((rec) => {
+      rec.verifiedAt = "2026-11-29T09:00:00Z";
+    });
+    expect(early.lines.length).toBeGreaterThan(0);
+    for (const line of early.lines) {
+      expect(line).toContain("was fetched after the verification was written");
+    }
+  });
+
   it("refuses a record by the file's own author", () => {
     const r = withRecord((rec) => {
       rec.verifier = "gsd-executor/07-09";
