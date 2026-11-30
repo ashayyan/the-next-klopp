@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "wg1-city-liverpool-flank",
+  "level": 1,
+  "format": "clip",
+  "title": "Which lane is the ball in?",
+  "concepts": ["one-question-clips", "answer-on-the-pitch-panel"],
+  "status": "draft",
+  "author": "gsd-executor/08-15",
+  "media": {
+    "reconstruction": {
+      "dataset": "wyscout",
+      "version": "v1-809b8aff1fda",
+      "scene": "wyscout-2499754-sane-goal",
+      "window": [0, 11.48]
+    }
+  },
+  "fallback": {
+    "dataset": "wyscout",
+    "version": "v1-809b8aff1fda",
+    "scene": "wyscout-2499754-sane-goal",
+    "window": [0, 11.48]
+  },
+  "dataset": "wyscout",
+  "league": "Premier League",
+  "mission": [
+    "Follow the ball until De Bruyne receives it.",
+    "Lanes run from the attacking team’s left touchline."
+  ],
+  "questions": [
+    {
+      "id": "debruyne-lane",
+      "prompt": "Which lane is the ball in when De Bruyne receives it from Mangala?",
+      "askAt": "before",
+      "answer": {
+        "kind": "pick-zone",
+        "cells": ["c0-r1", "c1-r1", "c2-r1", "c3-r1", "c4-r1", "c5-r1"],
+        "zoneName": "left of centre",
+        "attack": "plus-x"
+      },
+      "revealText": "Mangala’s pass reaches De Bruyne about 24 m from City’s left touchline, which is the left of centre lane. Lanes are counted from the left touchline of the team that is attacking.",
+      "sources": ["src-wyscout-public-dataset", "src-nature-pappalardo-wyscout-events"]
+    }
+  ],
+  "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+}

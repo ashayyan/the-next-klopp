@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "wg1-city-liverpool-scorer",
+  "level": 1,
+  "format": "clip",
+  "title": "Who takes the shot?",
+  "concepts": ["scoring-a-goal"],
+  "chapterId": "the-match-and-its-officials",
+  "status": "draft",
+  "author": "gsd-executor/08-15",
+  "media": {
+    "reconstruction": {
+      "dataset": "wyscout",
+      "version": "v1-809b8aff1fda",
+      "scene": "wyscout-2499754-sane-goal",
+      "window": [5.28, 18.97]
+    }
+  },
+  "fallback": {
+    "dataset": "wyscout",
+    "version": "v1-809b8aff1fda",
+    "scene": "wyscout-2499754-sane-goal",
+    "window": [5.28, 18.97]
+  },
+  "dataset": "wyscout",
+  "league": "Premier League",
+  "mission": ["Follow the ball up the pitch.", "Watch who gets the ball last."],
+  "questions": [
+    {
+      "id": "shooter",
+      "prompt": "Who takes the shot at the end of this move?",
+      "askAt": "before",
+      "answer": { "kind": "pick-player", "entity": "sane", "at": 18.37 },
+      "revealText": "Sané takes the shot, about 2.4 seconds after Mendy’s pass reaches him. The data marks this shot as a goal.",
+      "sources": ["src-wyscout-public-dataset", "src-nature-pappalardo-wyscout-events"]
+    }
+  ],
+  "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+}
