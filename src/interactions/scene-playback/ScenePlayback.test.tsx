@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { describeScene } from "../../pitch/legend/glyphIds.ts";
+import { sceneInWindow } from "../../scene/playback/caption.ts";
 import { PlaybackBar } from "../../scene/playback/PlaybackBar.tsx";
 import { createPlaybackStore, defaultMotion } from "../../scene/playback/store.ts";
 import type { Scene } from "../../scene/schema.ts";
@@ -151,6 +153,42 @@ describe("the text version list", () => {
       <SceneEventList scene={scene} current="ev-carry" onShow={noop} />,
     );
     expect(marked.split("aria-current").length - 1).toBe(1);
+  });
+});
+
+describe("the text version list inside a window (08-13)", () => {
+  // Events at 0 (pass), 3 (carry) and 6.5 s (shot): the window 2 to 7 holds the carry and the shot.
+  const listed = (window?: readonly [number, number]) =>
+    renderToStaticMarkup(
+      <SceneEventList scene={scene} current={null} onShow={noop} window={window} />,
+    );
+
+  it("lists only the events inside the window", () => {
+    const html = listed([2, 7]);
+    expect(html.split("<li ").length - 1).toBe(2);
+    expect(html).toContain('data-event="ev-carry"');
+    expect(html).toContain('data-event="ev-shot"');
+    expect(html).not.toContain('data-event="ev-pass"');
+  });
+
+  it("keeps an event that starts exactly on a window end and drops the ones outside", () => {
+    const html = listed([3, 6.5]);
+    expect(html).toContain('data-event="ev-carry"');
+    expect(html).toContain('data-event="ev-shot"');
+    expect(html).not.toContain('data-event="ev-pass"');
+    expect(listed([0.5, 2.5]).split("<li ").length - 1).toBe(0);
+  });
+
+  it("lists every event without a window", () => {
+    expect(listed().split("<li ").length - 1).toBe(3);
+  });
+
+  it("describes a windowed clip by its in-window events only", () => {
+    const whole = describeScene(scene);
+    const part = describeScene(sceneInWindow(scene, [2, 7]));
+    expect(whole).toContain("1 pass");
+    expect(part).not.toContain("pass");
+    expect(part).toContain("1 shot");
   });
 });
 

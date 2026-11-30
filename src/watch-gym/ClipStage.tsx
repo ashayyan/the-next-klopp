@@ -19,6 +19,7 @@ import { describeScene } from "../pitch/legend/glyphIds.ts";
 import { Pitch, usePitch } from "../pitch/Pitch.tsx";
 import { autoOrientation, type Orientation } from "../pitch/view.ts";
 import { getFeedbackContext, setFeedbackContext } from "../progress/feedbackContext.ts";
+import { sceneInWindow } from "../scene/playback/caption.ts";
 import { PlaybackBar } from "../scene/playback/PlaybackBar.tsx";
 import { SceneCaption } from "../scene/playback/SceneCaption.tsx";
 import type { PlaybackState } from "../scene/playback/store.ts";
@@ -145,7 +146,7 @@ function ClipReady({
     <div data-clip-stage="ready" data-motion={motion} className="flex min-w-0 flex-col gap-2">
       <Pitch
         title={scene.label}
-        desc={describeScene(scene)}
+        desc={describeScene(sceneInWindow(scene, clip.window))}
         orientation={orientation}
         length={scene.pitch.length}
         width={scene.pitch.width}

@@ -121,6 +121,16 @@ test.describe("Watch Gym player", () => {
     await expect(page.getByRole("button", { name: "Replay sequence" })).toBeVisible();
   });
 
+  test("the clip's text alternative names only the events inside the mission window (08-13)", async ({
+    page,
+  }) => {
+    await open(page);
+    // The published scene has 9 passes and 1 shot; the window 8.5 to 18.97 s holds 4 passes and the shot.
+    const desc = page.locator('[data-clip-stage="ready"] svg desc');
+    await expect(desc).toHaveText(/^7 players, 1 ball, 4 passes, 1 shot./);
+    await expect(desc).not.toContainText("9 passes");
+  });
+
   test("the panel is inert before Play; a tap inside the tolerance checks as Correct", async ({
     page,
   }) => {
