@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "fx-wg-l4-half",
+  "level": 4,
+  "format": "half",
+  "title": "A half in three blocks",
+  "concepts": ["watch-in-blocks"],
+  "status": "draft",
+  "author": "gsd-executor/phase-08-fixture",
+  "media": {
+    "local": {
+      "match": "Fixture match, first half",
+      "date": "2018-01-01",
+      "minute": 0
+    }
+  },
+  "fallback": {
+    "dataset": "wyscout",
+    "version": "v1-809b8aff1fda",
+    "scene": "wyscout-2499754-sane-goal",
+    "window": [0, 18.97]
+  },
+  "dataset": "wyscout",
+  "league": "Premier League",
+  "mission": ["Watch one block at a time.", "Note the shape of the team without the ball."],
+  "questions": [
+    {
+      "id": "block-one-taker",
+      "prompt": "In block one, who takes the ball from Stones?",
+      "askAt": 900,
+      "answer": {
+        "kind": "choice",
+        "options": [
+          {
+            "id": "walker",
+            "label": "Walker"
+          },
+          {
+            "id": "mangala",
+            "label": "Mangala"
+          },
+          {
+            "id": "mendy",
+            "label": "Mendy"
+          }
+        ],
+        "answer": "walker"
+      },
+      "revealText": "Stones passes to Walker, and Walker then plays the ball back across to Mangala.",
+      "sources": ["src-wyscout-public-dataset"]
+    },
+    {
+      "id": "block-two-zone",
+      "prompt": "In block two, across the pitch, where is the ball when Walker takes it?",
+      "askAt": 1800,
+      "answer": {
+        "kind": "pick-zone",
+        "cells": ["c0-r2", "c1-r2", "c2-r2", "c3-r2", "c4-r2", "c5-r2"],
+        "zoneName": "right of centre",
+        "attack": "plus-x"
+      },
+      "revealText": "The answer is the right of centre. Stones passes to Walker there.",
+      "sources": ["src-wyscout-public-dataset"]
+    },
+    {
+      "id": "block-three-player",
+      "prompt": "In block three, who plays the last pass to Sané before the shot?",
+      "askAt": 2700,
+      "answer": {
+        "kind": "pick-player",
+        "entity": "mendy",
+        "at": 18
+      },
+      "revealText": "Mendy plays the last pass to Sané, and Sané shoots about 2.4 seconds later.",
+      "sources": ["src-wyscout-public-dataset"]
+    }
+  ],
+  "blocks": [
+    {
+      "start": 0,
+      "end": 900,
+      "focus": "The shape without the ball"
+    },
+    {
+      "start": 900,
+      "end": 1800,
+      "focus": "Where the ball is won"
+    },
+    {
+      "start": 1800,
+      "end": 2700,
+      "focus": "How the team gets forward"
+    }
+  ],
+  "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+}
