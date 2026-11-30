@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 7
 current_phase_name: Golden Lesson & Track 0
-current_plan: 18
+current_plan: 19
 status: executing
-stopped_at: Completed 07-17-PLAN.md
-last_updated: "2026-11-30T00:57:28.078Z"
+stopped_at: Completed 07-18-PLAN.md
+last_updated: "2026-11-30T01:12:06.417Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 6 complete, transitioned to Phase 7
-state_head: 1e327f971983cf81e5cf1c3828de689d1c4265b3
+state_head: 3ca5c11e2740305e98017a75edf5be30446a8839
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 116
-  completed_plans: 112
+  completed_plans: 113
   percent: 75
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 7 (Golden Lesson & Track 0) — READY TO EXECUTE
-Current Plan: 18
+Current Plan: 19
 Total Plans in Phase: 21
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 6 complete, transitioned to Phase 7
@@ -165,6 +165,7 @@ Progress: [████████░░] 75%
 | Phase 7 P15 | 75min | 3 tasks | 36 files |
 | Phase 7 P16 | 2h | 2 tasks | 60 files |
 | Phase 7 P17 | 1.5h | 3 tasks | 16 files |
+| Phase 07 P18 | 1.5h | 2 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -361,6 +362,7 @@ Recent decisions affecting current work:
 - [Phase 7]: 07-16: the footer's tour link reads its id and title from build data (appTour), and the Track 0 concept order lists only concepts in use, so a build without the tour lesson carries neither its id nor its title (content-leak gate)
 - [Phase 7]: 07-16: footer guard core lives in src/ui/shell/footerGuard.ts (FOOTER_EXEMPT holds only route-error.tsx); the Track 0 page replaces the Parts list with lessons and activities in concept-map order
 - [Phase 7]: 07-17: loop-steps driver is a reducer over pure model transitions; the diagram's accessible name avoids the draft lesson title so the content-leak gate holds; Play is disabled at Connect it (never wraps)
+- [Phase 07]: 07-18: placement offer ends when a part is opened or another Track 0 lesson is finished (track rule, not the draft loop id, to keep the shell leak-free); home reads the placement row by hand
 
 ### Pending Todos
 
@@ -391,6 +393,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T00:57:27.168Z
-Stopped at: Completed 07-17-PLAN.md
+Last session: 2026-11-30T01:12:05.509Z
+Stopped at: Completed 07-18-PLAN.md
 Resume file: None
