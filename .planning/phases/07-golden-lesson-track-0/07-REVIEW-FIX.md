@@ -122,6 +122,35 @@ Gates after this pass:
 - `npm run build:vercel`: "bundle ok: 125 files".
 - Placement walker on port 4174: 41 passed. The server was stopped afterwards.
 
+## Second fresh Opus verification (after the author follow-up), 2026-11-30
+
+A separate Opus verifier (claude-opus-5-5, id `gsd-verifier/07-09`) that did not author placement re-read every claim from a fresh `--worksheet placement` (25 claims, content hash `8c705fab…`). It did not read the author's or the first verifier's verdicts. Each source was fetched on 2026-11-30 with an honest `Claude-User` agent after a robots.txt check. Every fetch answered 200; no 403, login or crawler challenge was met, and nothing was bypassed. The verdicts file (with passages) is in the session scratchpad, not in the repo.
+
+**Outcome: record written (commit 239bacc), placement stays `draft`.**
+
+| Claim | Verdict | Why |
+|---|---|---|
+| 24 items | supported | Each correct answer is stated by the cited source; each wrong option is contradicted by it or plainly not what it describes. |
+| `law1-touchline-range` | supported | Law 1 §3: touchline 90 to 120 m. §4 gives 100 to 110 m for international matches only, so with "Outside international matches" option b is now wrong. Option c (105 and 130 m) is no Law 1 pair. |
+| `watch-one-team` | supported | The Breaking The Lines page says: when a side loses the ball, ignore the player who gave it away, look behind them, and count the teammates between the ball and their own goal. This contradicts options a and c. |
+| `half-space-tap` | supported | The zone corners follow from Law 1 §5 and §6 (5.5 m and 16.5 m beyond each inside post of a 7.32 m goal) on a 68 m width: 34 − 20.16 = 13.84 and 34 − 9.16 = 24.84. The canonical frame is y down from the top touchline (`src/pitch/coords.ts`). Spielverlagerung calls half-spaces the vertical strips between centre and wings, with no fixed lines. The lesson's edge choice is stated in the feedback. |
+| `offside-zone-tap` | supported | Law 11.1: with the ball at x = 52.5 and the second-last defender at x = 85, offside positions are x > 85 across the full width. Level is onside, so the edge at 85 is a boundary of measure zero. |
+| `pfsa/courses` | not-read, unsupported | The registry says `automated_access: no`, so the page was not fetched. **The learner must read the PFSA course page in a browser**. After that, an Opus verifier re-records with `--manual-check src-pfsa-course-list`. |
+
+**Suitability flag (not a factual problem), `src-breakingthelines-watch-space`:** the cited article's first paragraph carries a paid link to an online casino. The link is `<a href="https://oxibet.casino/" rel="sponsored">Oxibet Casino</a>`, and the page data says `rendersSponsoredLinks: true`. The article is not about gambling. Still, the page itself promotes a casino through a sponsored link. That is unsuitable to link for this learner. The verifier changed no content. An author should re-cite `watch-one-team` to a readable source without gambling promotion and then re-verify. Until that is done, the "Sources" link sends the learner to a page that advertises a casino.
+
+Deviation (Rule 3): `placement.test.ts` "fails the committed suspect pfsa/courses entry" read the committed record. The new record no longer holds that entry, so the test failed. The old entry is now inline in the test and the assertion is unchanged, so the guard is still tested and nothing was weakened.
+
+Gates after this pass:
+
+- `npm run validate`: no problems.
+- `npx vitest run`: 199 files, 3250 passed, 11 skipped.
+- `npm run typecheck` and `npm run lint`: clean.
+- `npm run build:vercel`: "bundle ok: 125 files".
+- Placement walker on port 4174: 41 passed. The server was stopped afterwards.
+
+**To ship placement:** (1) re-cite `watch-one-team` away from the casino-linking page, or accept the page knowingly; (2) the learner reads the PFSA page; (3) a fresh Opus verifier re-records, using `--manual-check src-pfsa-course-list`; (4) flip the status to `shipped`.
+
 ## Info findings not fixed
 
 IN-A-02, IN-A-03, IN-B-02, IN-B-03, IN-C-01, IN-C-02, IN-C-05, IN-C-06: not trivial or not safe in this pass (IN-C-01 changes the hash material and stales every record; IN-C-02 touches frozen ids; IN-C-05 and IN-C-06 are larger changes).
