@@ -4,7 +4,9 @@
 // in dist-walker/ contains them on purpose) and the fixtures-only walker hooks (rule fixture-leak).
 // Titles of other lessons that are not shipped, and dev-only text, still fail. The course names of
 // a PFSA list that is not shipped (content/pfsa/pfsa.json, ADR 0020) fail too, unless --allow-fixtures
-// (the fixtures build carries draft content files on purpose, as the walker needs them).
+// (the fixtures build carries draft content files on purpose, as the walker needs them). The title and
+// question text of every Watch Gym mission that is not shipped, and of every fixture mission, fail
+// the same way (08-08, T-08-17), unless --allow-fixtures.
 // Exit 0 clean, 1 violations, 2 bad arguments, missing dist or an unreadable lesson manifest.
 // Dependency-free apart from zod (via the shared libs). Erasable TypeScript only.
 
@@ -19,6 +21,8 @@ const USAGE =
 const LESSON_MANIFEST = "content/lesson-manifest.json";
 /** The PFSA course list: its names may ship only with the file (ADR 0020). */
 const PFSA_FILE = "content/pfsa/pfsa.json";
+/** Watch Gym mission folders: `<root>/level-<n>/<id>/mission.json`; fixtures under the second. */
+const MISSION_ROOTS = ["content/watch-gym", "content/_fixtures/watch-gym"];
 // Everything that can carry a path marker as text. Binary assets (wasm, images, fonts) are only
 // hashed, sized and checked by name.
 const TEXT_EXTENSIONS = [
@@ -120,6 +124,53 @@ function contentLeaksFrom(path: string, allowFixtures: boolean): string[] | null
   }
 }
 
+/** The sub-folder names of a folder, sorted; none when it is missing. */
+function folders(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+}
+
+/**
+ * Text that must not appear in a shipped chunk because its mission is not in the study build: the
+ * title and every question prompt of a mission that is not `shipped`, and of every fixture mission
+ * (08-08, T-08-17). Read as raw JSON, without the schema, so a broken file still guards its text.
+ * Empty with `allowFixtures` (the fixtures build carries them on purpose); null when a mission file
+ * cannot be read.
+ */
+export function missionLeaksFrom(root: string, allowFixtures: boolean): string[] | null {
+  if (allowFixtures) return [];
+  const texts: string[] = [];
+  for (const base of MISSION_ROOTS) {
+    const fixture = base.startsWith("content/_fixtures/");
+    const baseDir = join(root, ...base.split("/"));
+    for (const level of folders(baseDir).filter((name) => /^level-\d+$/.test(name))) {
+      for (const id of folders(join(baseDir, level))) {
+        const file = join(baseDir, level, id, "mission.json");
+        if (!existsSync(file)) continue;
+        try {
+          const mission = JSON.parse(readFileSync(file, "utf8")) as {
+            status?: unknown;
+            title?: unknown;
+            questions?: unknown;
+          };
+          if (!fixture && mission.status === "shipped") continue;
+          if (typeof mission.title === "string") texts.push(mission.title);
+          for (const q of Array.isArray(mission.questions) ? mission.questions : []) {
+            const prompt = (q as { prompt?: unknown } | null)?.prompt;
+            if (typeof prompt === "string") texts.push(prompt);
+          }
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return texts;
+}
+
 /** Regular files go to `files`; symlinks are never followed or hashed, so they are reported. */
 function walk(
   dir: string,
@@ -167,6 +218,11 @@ function main(argv: string[]): number {
     console.error(`check-bundle: cannot read ${PFSA_FILE}; run npm run validate first`);
     return 2;
   }
+  const missionLeaks = missionLeaksFrom(".", args.allowFixtures);
+  if (missionLeaks === null) {
+    console.error("check-bundle: cannot read a Watch Gym mission file; run npm run validate first");
+    return 2;
+  }
   const manifest = loadDenyManifest(args.manifest);
   const walked = walk(args.dist);
   const files = walked.files.map((f) => toDistFile(args.dist, f));
@@ -182,7 +238,7 @@ function main(argv: string[]): number {
   const violations = checkBundle(files, manifest, catalog, {
     leakTitles: leaks.titles,
     leakIds: leaks.ids,
-    leakTexts: contentLeaks,
+    leakTexts: [...contentLeaks, ...missionLeaks],
     allowFixtures: args.allowFixtures,
   });
   for (const link of walked.links) {
@@ -200,4 +256,4 @@ function main(argv: string[]): number {
   return 0;
 }
 
-process.exit(main(process.argv.slice(2)));
+if (import.meta.main) process.exit(main(process.argv.slice(2)));

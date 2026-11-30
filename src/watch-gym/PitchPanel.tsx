@@ -86,6 +86,7 @@ export function PitchPanel({ item, started, checked, onCheck }: PitchPanelProps)
         <TapBoard
           item={item}
           state={state}
+          caption={false}
           onPick={open ? place : undefined}
           handle={
             open

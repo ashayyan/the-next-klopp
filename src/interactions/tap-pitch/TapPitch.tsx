@@ -354,6 +354,11 @@ export interface TapBoardProps {
   };
   /** The board has moved to this orientation; the parent needs it for the attack line. */
   onOrientation?: (o: Orientation) => void;
+  /**
+   * The caption line under the pitch (D-45); on by default. The Watch Gym panel turns it off, since
+   * its reveal panel already says the gap (08-08).
+   */
+  caption?: boolean;
 }
 
 /**
@@ -376,6 +381,7 @@ export function TapBoard({
   onPick,
   handle,
   onOrientation,
+  caption = true,
 }: TapBoardProps) {
   const [stageRef, width] = useStageWidth(720);
   const orientation = autoOrientation(width);
@@ -417,7 +423,7 @@ export function TapBoard({
         {handle && !checked ? <AnswerHandle tap={state.tap} {...handle} /> : null}
       </Pitch>
       {scene ? <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p> : null}
-      {captions ? <CaptionLine text={boardCaption(item, state, context)} /> : null}
+      {captions && caption ? <CaptionLine text={boardCaption(item, state, context)} /> : null}
     </div>
   );
 }

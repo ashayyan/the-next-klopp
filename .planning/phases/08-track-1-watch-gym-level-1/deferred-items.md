@@ -12,3 +12,9 @@
 ## From 08-06
 - `SceneEventList` (text alternative) ignores `window` and lists every event; the Watch Gym player (08-08/08-11) must filter it to the clip window so the text matches the clip.
 - The windowed oracle branch is only typechecked until the first windowed step runs in the walker.
+
+## From 08-08
+- `scripts/deploy-config.test.ts` ".vercelignore lists every rule of .gitignore (IN-05)" fails: `.gitignore` has `blob-report/`, `.vercelignore` does not. Neither file is touched by 08-08; left as found.
+- The Watch Gym player has no Text version yet (08-11). When it adds one, the text alternative must list only events inside the mission window (08-06 note on `SceneEventList`).
+- Reveal item 6 "the `InkTrace` on the key event's glyph at the question moment, and the clock moves to that moment" and item 7 (Watch it again, Next clip, That's enough) are not in 08-08; later player plans own them.
+- `/watch-gym` (the list, 08-13) does not exist yet: the breadcrumb link and the unknown-id redirect (`/watch-gym?missing=1`) land on not-found until it ships; 08-13 reads `missing=1` and shows `UNKNOWN_MISSION_LINE` from `src/watch-gym/missions.ts`.
