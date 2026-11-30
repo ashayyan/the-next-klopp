@@ -278,25 +278,25 @@
         {
           "id": "watch-one-team",
           "type": "choice",
-          "question": "How should an analyst follow a match to see patterns clearly?",
+          "question": "A team has just lost the ball. Where do you look to judge how well it can stop the counter?",
           "options": [
             {
               "id": "a",
-              "label": "Both teams and the ball at once"
+              "label": "At the player who gave the ball away"
             },
             {
               "id": "b",
-              "label": "One team at a time, with a plan"
+              "label": "Behind the ball, at its players still between ball and goal"
             },
             {
               "id": "c",
-              "label": "Only the player on the ball"
+              "label": "At the ball, as the opponent breaks"
             }
           ],
           "answer": "b",
-          "explanation": "Watching both teams at once misses too much; follow one team at a time with a plan.",
+          "explanation": "Right after a turnover, the players left behind the ball show how well the team can stop the counter.",
           "concept": "watch-one-phase",
-          "sources": ["src-mastermindsite-how-i-watch"]
+          "sources": ["src-breakingthelines-watch-space"]
         },
         {
           "id": "watch-twice-second",

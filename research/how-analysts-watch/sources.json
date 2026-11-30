@@ -208,8 +208,8 @@
         "note": "Public page, read on 2026-11-27"
       },
       "automated_access": {
-        "value": "unknown",
-        "note": "Fetched once with the fetch tool; terms not read"
+        "value": "conditional",
+        "note": "Terms of Use (read 2026-11-30) allow automated access within robots.txt; robots.txt allows user-directed agents such as Claude-User and disallows training crawlers"
       },
       "redistribute": {
         "value": "no",
@@ -217,14 +217,18 @@
       },
       "derivative": {
         "value": "conditional",
-        "note": "Paraphrase with attribution"
+        "note": "Terms of Use: no derivative works without consent, except fair use or quotation with attribution. Paraphrase with attribution"
       }
     },
     "quality": 2,
     "recency": "2026-09-30",
-    "as_of": "2026-11-27",
-    "best_for": ["watch-one-player exercises", "off-ball focus prompts"],
-    "notes": "Popular piece, no named author on the page. Concrete spotlight exercises; no evidence base.",
+    "as_of": "2026-11-30",
+    "best_for": [
+      "watch-one-player exercises",
+      "off-ball focus prompts",
+      "look behind the ball after a turnover"
+    ],
+    "notes": "Popular piece, no named author on the page. Concrete spotlight exercises; no evidence base. The page opens with a passing mention of a casino site.",
     "status": "active"
   },
   {

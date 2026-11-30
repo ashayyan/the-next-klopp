@@ -402,11 +402,6 @@
       "note": "Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape"
     },
     {
-      "source_id": "src-breakingthelines-watch-space",
-      "needed_by": ["t04-watch-gym"],
-      "note": "Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape"
-    },
-    {
       "source_id": "src-brentford-head-of-analysis-2021",
       "needed_by": ["t00-start-here"],
       "note": "Only automated access is unknown; read by hand, paraphrase with credit and a link, never scrape"
