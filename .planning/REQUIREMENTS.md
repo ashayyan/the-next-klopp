@@ -99,7 +99,7 @@
 ### Track 1 — The Game
 
 - [ ] **T1-01**: Learner can study the Laws of the Game visually (including an interactive offside demo), pinned to the current IFAB edition and date
-- [ ] **T1-02**: Learner can explore pitch geometry and markings on the Pitch Standard
+- [x] **T1-02**: Learner can explore pitch geometry and markings on the Pitch Standard
 - [ ] **T1-03**: Learner can learn positions and numbering using Premier League examples
 - [ ] **T1-04**: Learner can morph between formations on a Tactics Board v1 (drag players, save and load scenes)
 - [ ] **T1-05**: Learner can scrub an interactive history-of-tactics timeline
@@ -226,7 +226,7 @@ Populated during roadmap creation (2026-11-27). Each requirement maps to exactly
 | T0-05 | Phase 7 | Complete |
 | T0-06 | Phase 8.1 | Pending |
 | T1-01 | Phase 8.1 | Pending |
-| T1-02 | Phase 8 | Pending |
+| T1-02 | Phase 8 | Complete |
 | T1-03 | Phase 8.1 | Pending |
 | T1-04 | Phase 8.2 | Pending |
 | T1-05 | Phase 8.2 | Pending |
