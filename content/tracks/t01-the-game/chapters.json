@@ -32,6 +32,50 @@
           ]
         }
       }
+    },
+    {
+      "id": "the-match-and-its-officials",
+      "title": "The match and its officials",
+      "concepts": [
+        "players-and-substitutions",
+        "referee-team",
+        "var-basics",
+        "ball-in-and-out-of-play",
+        "scoring-a-goal",
+        "kick-off-and-dropped-ball",
+        "throw-in",
+        "goal-kick-and-corner-kick"
+      ],
+      "lessons": [
+        "players-and-substitutions",
+        "referee-team",
+        "ball-in-and-out-of-play",
+        "kick-off-and-dropped-ball"
+      ],
+      "author": "gsd-executor/08-25",
+      "end": {
+        "missionId": "wg1-city-liverpool-scorer",
+        "task": {
+          "prompt": "In two sentences, explain what the Laws require for a shot to count as a goal, and who takes the kick-off after the goal."
+        },
+        "scout": {
+          "prompt": "A scout watches a team take a corner kick. Which Law details help the scout describe where the ball is placed and where defenders stand?",
+          "modelAnswer": [
+            {
+              "text": "The ball is placed in the corner area, the 1 m quarter circle at the corner, nearest to where it crossed the goal line.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "Opponents stay at least 9.15 m from the corner arc until the ball is in play, which a scout can check.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "The ball is in play once it is kicked and clearly moves. It does not need to leave the corner area.",
+              "sources": ["src-ifab-laws-2026-27"]
+            }
+          ]
+        }
+      }
     }
   ]
 }
