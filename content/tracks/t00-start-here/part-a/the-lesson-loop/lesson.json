@@ -14,8 +14,16 @@
   "competencies": [],
   "template": "concept",
   "steps": [
-    { "id": "hook-every-lesson", "stage": "hook", "dataRefs": [] },
-    { "id": "see-eight-stages", "stage": "see", "dataRefs": [] },
+    {
+      "id": "hook-every-lesson",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-eight-stages",
+      "stage": "see",
+      "dataRefs": []
+    },
     {
       "id": "touch-step-around",
       "stage": "touch",
@@ -23,6 +31,7 @@
         "id": "loop-steps",
         "props": {
           "source": "pitch-dimensions",
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
           "stages": [
             {
               "stage": "hook",
@@ -67,7 +76,7 @@
           ]
         }
       },
-      "dataRefs": []
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
     },
     {
       "id": "predict-after-guess",
@@ -78,9 +87,18 @@
           "phase": "predict",
           "question": "Which stage comes after you guess?",
           "options": [
-            { "id": "reveal", "label": "Reveal" },
-            { "id": "lock-in", "label": "Lock it in" },
-            { "id": "connect", "label": "Connect it" }
+            {
+              "id": "reveal",
+              "label": "Reveal"
+            },
+            {
+              "id": "lock-in",
+              "label": "Lock it in"
+            },
+            {
+              "id": "connect",
+              "label": "Connect it"
+            }
           ],
           "answer": "reveal",
           "revealText": "Reveal comes straight after your guess. Predict and Reveal are one step on the rail."
@@ -93,7 +111,10 @@
       "stage": "reveal",
       "interaction": {
         "id": "predict-then-reveal",
-        "props": { "phase": "reveal", "from": "predict-after-guess" }
+        "props": {
+          "phase": "reveal",
+          "from": "predict-after-guess"
+        }
       },
       "dataRefs": []
     },
@@ -105,14 +126,38 @@
         "props": {
           "prompt": "Put the eight Lesson Loop stages in order.",
           "items": [
-            { "id": "hook", "label": "Hook" },
-            { "id": "see", "label": "See it" },
-            { "id": "touch", "label": "Touch it" },
-            { "id": "predict", "label": "Predict" },
-            { "id": "reveal", "label": "Reveal" },
-            { "id": "do", "label": "Do it" },
-            { "id": "lock-in", "label": "Lock it in" },
-            { "id": "connect", "label": "Connect it" }
+            {
+              "id": "hook",
+              "label": "Hook"
+            },
+            {
+              "id": "see",
+              "label": "See it"
+            },
+            {
+              "id": "touch",
+              "label": "Touch it"
+            },
+            {
+              "id": "predict",
+              "label": "Predict"
+            },
+            {
+              "id": "reveal",
+              "label": "Reveal"
+            },
+            {
+              "id": "do",
+              "label": "Do it"
+            },
+            {
+              "id": "lock-in",
+              "label": "Lock it in"
+            },
+            {
+              "id": "connect",
+              "label": "Connect it"
+            }
           ],
           "correctOrder": ["hook", "see", "touch", "predict", "reveal", "do", "lock-in", "connect"]
         }
@@ -122,16 +167,30 @@
     {
       "id": "lock-in-why-guess",
       "stage": "lock-in",
-      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-why-guess" } },
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-why-guess"
+        }
+      },
       "dataRefs": []
     },
     {
       "id": "lock-in-why-spacing",
       "stage": "lock-in",
-      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-why-spacing" } },
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-why-spacing"
+        }
+      },
       "dataRefs": []
     },
-    { "id": "connect-first-lesson", "stage": "connect", "dataRefs": [] }
+    {
+      "id": "connect-first-lesson",
+      "stage": "connect",
+      "dataRefs": []
+    }
   ],
   "quiz": [
     {
@@ -139,9 +198,18 @@
       "type": "choice",
       "question": "Why does a lesson ask for a guess before the answer?",
       "options": [
-        { "id": "helps-later", "label": "A guess, even a wrong one, helps later learning" },
-        { "id": "earns-points", "label": "Guesses earn points" },
-        { "id": "makes-longer", "label": "It makes the lesson longer" }
+        {
+          "id": "helps-later",
+          "label": "A guess, even a wrong one, helps later learning"
+        },
+        {
+          "id": "earns-points",
+          "label": "Guesses earn points"
+        },
+        {
+          "id": "makes-longer",
+          "label": "It makes the lesson longer"
+        }
       ],
       "answer": "helps-later",
       "explanation": "In lab experiments, answering before studying helped later learning, even when the answer was wrong.",
@@ -152,9 +220,18 @@
       "type": "choice",
       "question": "Why do your questions come back on later days?",
       "options": [
-        { "id": "spaced-helps", "label": "Studying spread over days helps you remember" },
-        { "id": "more-work", "label": "To fill each day with more work" },
-        { "id": "answers-change", "label": "Because the answers change" }
+        {
+          "id": "spaced-helps",
+          "label": "Studying spread over days helps you remember"
+        },
+        {
+          "id": "more-work",
+          "label": "To fill each day with more work"
+        },
+        {
+          "id": "answers-change",
+          "label": "Because the answers change"
+        }
       ],
       "answer": "spaced-helps",
       "explanation": "A review of verbal recall studies found spread-out sessions beat packed ones. That is why reviews come back on later days.",
@@ -162,5 +239,5 @@
     }
   ],
   "sources": [],
-  "dataRefs": []
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
 }

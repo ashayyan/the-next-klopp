@@ -45,6 +45,7 @@ import {
   stageLayout,
   tick,
 } from "./model.ts";
+import { StageCard } from "./StageCard.tsx";
 
 type Action =
   | { type: "go"; stage: number }
@@ -236,7 +237,7 @@ function useAnnouncement(stage: number, playing: boolean): string {
   return said;
 }
 
-export default function LoopSteps({ onDone }: InteractionComponentProps<LoopStepsProps>) {
+export default function LoopSteps({ props, onDone }: InteractionComponentProps<LoopStepsProps>) {
   const [state, dispatch] = useReducer(reduce, START_STATE);
   const [stageRef, width] = useStageWidth(720);
   const layout = stageLayout(width);
@@ -266,52 +267,57 @@ export default function LoopSteps({ onDone }: InteractionComponentProps<LoopStep
       data-stage-name={STAGE_NAMES[stage]}
       data-playing={playing ? "true" : undefined}
       data-done={done ? "true" : undefined}
-      className="flex w-full min-w-0 flex-col gap-4"
+      className="@container w-full min-w-0"
     >
-      <div ref={stageRef} className="min-w-0">
-        <LoopDiagram layout={layout} stage={stage} />
-      </div>
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="quiet"
-            disabled={stage === 0}
-            onClick={() => dispatch({ type: "go", stage: previousStage(stage) })}
-          >
-            <ChevronIcon className="rotate-180" />
-            Previous stage
-          </Button>
-          <Button
-            variant="quiet"
-            disabled={stage === LAST_STAGE}
-            onClick={() => dispatch({ type: "go", stage: nextStage(stage) })}
-          >
-            Next stage
-            <ChevronIcon />
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!playing && stage === LAST_STAGE}
-            onClick={() => dispatch({ type: playing ? "pause" : "play" })}
-          >
-            {playing ? <PauseIcon /> : <PlayIcon />}
-            {playing ? "Pause" : "Play"}
-          </Button>
-          <Segmented<"0.5" | "1">
-            label="Speed"
-            options={SPEED_OPTIONS}
-            value={speed === 1 ? "1" : "0.5"}
-            onValueChange={(next) => dispatch({ type: "speed", speed: next === "1" ? 1 : 0.5 })}
-          />
+      <div className="grid min-w-0 gap-6 @min-[40rem]:grid-cols-[minmax(0,1fr)_15rem] @min-[40rem]:items-start">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div ref={stageRef} className="min-w-0">
+            <LoopDiagram layout={layout} stage={stage} />
+          </div>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="quiet"
+                disabled={stage === 0}
+                onClick={() => dispatch({ type: "go", stage: previousStage(stage) })}
+              >
+                <ChevronIcon className="rotate-180" />
+                Previous stage
+              </Button>
+              <Button
+                variant="quiet"
+                disabled={stage === LAST_STAGE}
+                onClick={() => dispatch({ type: "go", stage: nextStage(stage) })}
+              >
+                Next stage
+                <ChevronIcon />
+              </Button>
+              <Button
+                variant="primary"
+                disabled={!playing && stage === LAST_STAGE}
+                onClick={() => dispatch({ type: playing ? "pause" : "play" })}
+              >
+                {playing ? <PauseIcon /> : <PlayIcon />}
+                {playing ? "Pause" : "Play"}
+              </Button>
+              <Segmented<"0.5" | "1">
+                label="Speed"
+                options={SPEED_OPTIONS}
+                value={speed === 1 ? "1" : "0.5"}
+                onValueChange={(next) => dispatch({ type: "speed", speed: next === "1" ? 1 : 0.5 })}
+              />
+            </div>
+            <Slider
+              label="Stage"
+              min={1}
+              max={STAGE_COUNT}
+              step={1}
+              value={stage + 1}
+              onValueChange={(value) => dispatch({ type: "go", stage: clampStage(value - 1) })}
+            />
+          </div>
         </div>
-        <Slider
-          label="Stage"
-          min={1}
-          max={STAGE_COUNT}
-          step={1}
-          value={stage + 1}
-          onValueChange={(value) => dispatch({ type: "go", stage: clampStage(value - 1) })}
-        />
+        <StageCard props={props} stage={stage} />
       </div>
       <p data-loop-announcement="" role="status" aria-live="polite" className="sr-only">
         {said}

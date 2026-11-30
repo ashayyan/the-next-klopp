@@ -1268,6 +1268,7 @@
             "id": "loop-steps",
             "props": {
               "source": "pitch-dimensions",
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
               "stages": [
                 {
                   "stage": "hook",
@@ -1312,7 +1313,7 @@
               ]
             }
           },
-          "dataRefs": []
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
         },
         {
           "id": "predict-after-guess",
