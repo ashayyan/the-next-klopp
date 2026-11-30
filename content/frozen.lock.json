@@ -1,6 +1,24 @@
 {
   "schemaVersion": 1,
   "lessons": {
+    "how-the-app-works": {
+      "steps": [
+        "hook-three-things",
+        "see-one-thing",
+        "touch-short-session",
+        "predict-after-two-weeks",
+        "reveal-welcome-back",
+        "do-find-confusion",
+        "lock-in-short-session",
+        "lock-in-progress-kept",
+        "connect-lesson-loop"
+      ],
+      "quiz": [
+        "q-short-session-length",
+        "q-progress-kept"
+      ],
+      "dataRefs": []
+    },
     "pitch-dimensions": {
       "steps": [
         "hook-same-size",
@@ -19,6 +37,26 @@
         "q-touchline-range",
         "q-goal-line-range",
         "q-premier-league-size"
+      ],
+      "dataRefs": [
+        "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"
+      ]
+    },
+    "the-lesson-loop": {
+      "steps": [
+        "hook-every-lesson",
+        "see-eight-stages",
+        "touch-step-around",
+        "predict-after-guess",
+        "reveal-after-guess",
+        "do-order-stages",
+        "lock-in-why-guess",
+        "lock-in-why-spacing",
+        "connect-first-lesson"
+      ],
+      "quiz": [
+        "q-why-guess",
+        "q-why-spacing"
       ],
       "dataRefs": [
         "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"

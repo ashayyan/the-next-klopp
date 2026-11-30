@@ -815,7 +815,7 @@
     {
       "id": "how-the-app-works",
       "title": "How this app works",
-      "status": "shippable",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t00-start-here/part-a/how-the-app-works",
       "route": "/learn/how-the-app-works",
@@ -1225,7 +1225,7 @@
     {
       "id": "the-lesson-loop",
       "title": "The Lesson Loop",
-      "status": "shippable",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t00-start-here/part-a/the-lesson-loop",
       "route": "/learn/the-lesson-loop",
