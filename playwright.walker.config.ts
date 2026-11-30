@@ -12,9 +12,11 @@ export default defineConfig({
   testDir: "tests/walker",
   // Kept apart from test-results/playwright (main config) and test-results/review (review:screens).
   outputDir: "test-results/walker",
+  // One worker per CI shard; the shards are the parallelism (ADR 0025).
   workers: ci ? 1 : undefined,
   retries: 0,
-  reporter: ci ? [["list"], ["html", { open: "never" }]] : "list",
+  // CI runs the walker in four shards (ADR 0025); each shard writes a blob report to blob-report/.
+  reporter: ci ? [["list"], ["blob"]] : "list",
   use: {
     baseURL,
     // CI uses the Playwright image's own Chromium; locally the installed Chrome is used.

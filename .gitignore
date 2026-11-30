@@ -46,6 +46,7 @@ the-next-klopp-progress-*.json
 public/pyodide/
 test-results/
 playwright-report/
+blob-report/
 
 # Project-local tooling (restored from skills-lock.json, not committed)
 # Note: .claude/ is NOT ignored as a whole, .claude/CLAUDE.md stays tracked

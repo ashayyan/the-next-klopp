@@ -1,6 +1,7 @@
-// QA-05: the lesson walker runs inside the required `build` CI job, in the pinned Playwright image.
+// QA-05: the lesson walker runs in four shards in the pinned Playwright image, behind the required
+// `build` CI job (docs/decisions/0025-walker-ci-shards.md, amending ADR 0007's "walker inside build").
 // docs/decisions/0007-branch-protection.md keeps six required checks by job key, so the keys must not
-// change and the walker must not move into a job of its own.
+// change; `build` stays and gates on the walker matrix.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -29,6 +30,7 @@ function jobs(yml: string): Record<string, string> {
 
 const j = jobs(ci);
 const build = j.build ?? "";
+const walker = j.walker ?? "";
 
 describe("required checks keep their job keys", () => {
   it("has lint, typecheck, test, build, guards and windows-smoke", () => {
@@ -36,27 +38,41 @@ describe("required checks keep their job keys", () => {
       expect(Object.keys(j), `job ${key}`).toContain(key);
     }
   });
+
+  it("has exactly one build job key and one walker job key", () => {
+    expect(ci.match(/^ {2}build:$/gm)).toHaveLength(1);
+    expect(ci.match(/^ {2}walker:$/gm)).toHaveLength(1);
+  });
 });
 
-describe("the build job runs the walker", () => {
+describe("the walker job runs four shards", () => {
   it("runs in the Playwright image whose tag equals the @playwright/test pin", () => {
     expect(playwrightVersion).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(build).toContain("container:");
-    expect(build).toContain(`image: ${IMAGE}`);
+    expect(walker).toContain("container:");
+    expect(walker).toContain(`image: ${IMAGE}`);
   });
 
-  it("has a 20-minute timeout", () => {
-    expect(build).toContain("timeout-minutes: 20");
+  it("is a matrix of four shards that does not stop the others on a failure", () => {
+    expect(walker).toContain("fail-fast: false");
+    expect(walker).toMatch(/shard: \[1, 2, 3, 4\]/);
+    expect(walker).toContain('--shard="$SHARD/4"');
+    expect(walker).toContain(`SHARD: ${EXPRESSION_OPEN} matrix.shard }}`);
   });
 
-  it("runs npm ci, vite build, the bundle gate, the fixtures build, then the walker, in order", () => {
+  it("keeps every job inside 20 minutes", () => {
+    for (const [name, body] of Object.entries(j)) {
+      const m = /timeout-minutes: (\d+)/.exec(body);
+      expect(m, `job ${name} has a timeout`).not.toBeNull();
+      expect(Number(m?.[1]), `job ${name}`).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it("runs npm ci, the fixtures build, then the walker, in order", () => {
     const order = [
       "run: npm ci",
-      "run: npx vite build",
-      "run: node scripts/check-bundle.ts",
       "run: node scripts/content/build-fixtures.ts",
       "run: npx playwright test -c playwright.walker.config.ts",
-    ].map((step) => build.indexOf(step));
+    ].map((step) => walker.indexOf(step));
     expect(
       order.every((i) => i > -1),
       `all steps present: ${order.join(",")}`,
@@ -65,24 +81,62 @@ describe("the build job runs the walker", () => {
   });
 
   it("sets HOME through env on the walker step", () => {
-    const step = build.slice(
-      build.indexOf("run: npx playwright test -c playwright.walker.config.ts"),
+    const step = walker.slice(
+      walker.indexOf("run: npx playwright test -c playwright.walker.config.ts"),
     );
     expect(step.split("- ")[0]).toMatch(/env:\n\s+HOME: \/root/);
   });
 
-  it("uploads the walker report when the job did not pass", () => {
-    expect(build).toContain(`if: ${EXPRESSION_OPEN} !cancelled() }}`);
-    expect(build).toContain("name: walker-report");
-    expect(build).toContain("test-results/walker/");
-    expect(build).toContain("playwright-report/");
+  it("uploads one report per shard when the job was not cancelled", () => {
+    expect(walker).toContain(`if: ${EXPRESSION_OPEN} !cancelled() }}`);
+    expect(walker).toContain(`name: walker-report-${EXPRESSION_OPEN} matrix.shard }}`);
+    expect(walker).toContain("test-results/walker/");
+    expect(walker).toContain("blob-report/");
   });
 });
 
-describe("the Playwright image appears in exactly the visual and build jobs", () => {
-  it("is used twice in ci.yml", () => {
+describe("the build job gates on the walker", () => {
+  it("needs the walker matrix and runs even when a shard failed", () => {
+    expect(build).toMatch(/^ {4}needs: \[walker\]$/m);
+    expect(build).toMatch(/^ {4}if: always\(\)$/m);
+  });
+
+  it("fails unless every walker shard succeeded", () => {
+    expect(build).toContain(`WALKER_RESULT: ${EXPRESSION_OPEN} needs.walker.result }}`);
+    expect(build).toContain('test "$WALKER_RESULT" = "success"');
+    // The check runs even when an earlier step failed, so its verdict is always logged.
+    const gate = build.slice(build.indexOf("- name: Every walker shard passed"));
+    expect(gate).toMatch(/if: always\(\)/);
+  });
+
+  it("runs npm ci, vite build, then the bundle gate, in order", () => {
+    const order = ["run: npm ci", "run: npx vite build", "run: node scripts/check-bundle.ts"].map(
+      (step) => build.indexOf(step),
+    );
+    expect(
+      order.every((i) => i > -1),
+      `all steps present: ${order.join(",")}`,
+    ).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("does not run browsers itself", () => {
+    expect(build).not.toContain("playwright test");
+    expect(build).not.toContain("container:");
+  });
+});
+
+describe("ports and the image", () => {
+  it("never mentions the learner's dev port 5173 in a job except the visual one", () => {
+    for (const [name, body] of Object.entries(j)) {
+      if (name === "visual") continue;
+      expect(body, `job ${name}`).not.toContain("5173");
+    }
+  });
+
+  it("uses the Playwright image in exactly the visual and walker jobs", () => {
     expect(ci.split(IMAGE).length - 1).toBe(2);
     expect(j.visual).toContain(`image: ${IMAGE}`);
-    expect(j.build).toContain(`image: ${IMAGE}`);
+    expect(j.walker).toContain(`image: ${IMAGE}`);
   });
 });
