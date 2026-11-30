@@ -29,6 +29,7 @@ import { emptyPlacement, type PartStatus, partStatus } from "../../placement/sta
 import { readPlacement } from "../../placement/store.ts";
 import type { PlacementValue } from "../../progress/schema.ts";
 import { Button } from "../../ui/Button.tsx";
+import { ChevronIcon } from "../../ui/icons/index.tsx";
 import { Link } from "../../ui/Link.tsx";
 import { Badge } from "../../ui/lesson/Badge.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
@@ -112,6 +113,9 @@ export default function PlacementIntro() {
                         to={`/start/placement/${part.id}`}
                         title={partLabel(partNumber(part.id), part.title)}
                         meta={PART_LINE}
+                        // Each part opens from its row, in any order: the chevron says the row is a
+                        // way in, not a plain list line (07-UI-REVIEW fix 4).
+                        trailing={<ChevronIcon className="size-5 text-ink" />}
                         badges={
                           value === null ? (
                             <span data-part-status="loading" className="text-ink-muted text-label">
