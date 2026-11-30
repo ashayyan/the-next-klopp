@@ -47,22 +47,29 @@ export function limitOf(search: string): number | undefined {
   return clampLimit(Number(raw));
 }
 
-/** Reads today's queue before the first render. Never rejects: a failed read is an empty queue. */
+/**
+ * Reads today's queue before the first render. A failed store read is an empty queue. A lesson spec
+ * chunk that fails to load (network drop, stale chunk after a deploy) rejects, so the route error
+ * boundary can say so and offer "Reload page" instead of claiming nothing is due (WR-B-03).
+ */
 export async function loader({ request }: LoaderFunctionArgs): Promise<ReviewData> {
   const limit = limitOf(new URL(request.url).search);
+  let queue: Awaited<ReturnType<typeof todayQueue>>;
+  let finished: Set<string>;
   try {
-    const [cap, finished] = await Promise.all([getSetting("reviewCap"), finishedLessonIds()]);
-    const queue = await todayQueue({ cap, ...(limit === undefined ? {} : { limit }) });
-    const specs = await loadLessons(queue.cards.map((card) => card.lessonId));
-    return {
-      cards: queue.cards,
-      lessons: specs,
-      answered: queue.answered,
-      finished: [...finished],
-    };
+    const [cap, done] = await Promise.all([getSetting("reviewCap"), finishedLessonIds()]);
+    finished = new Set(done);
+    queue = await todayQueue({ cap, ...(limit === undefined ? {} : { limit }) });
   } catch {
     return { cards: [], lessons: [], answered: [], finished: [] };
   }
+  const specs = await loadLessons(queue.cards.map((card) => card.lessonId));
+  return {
+    cards: queue.cards,
+    lessons: specs,
+    answered: queue.answered,
+    finished: [...finished],
+  };
 }
 
 /** The lesson to start after the session: the next shipped lesson whose prerequisites are done. */

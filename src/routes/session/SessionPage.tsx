@@ -72,10 +72,12 @@ async function scoredCards(cards: readonly CardRow[], today: string): Promise<Ma
 
 /**
  * Picks what the session holds (D-36) and starts the runner. `?end=1` is the end view and starts
- * nothing. Never rejects: a failed read is "nothing to offer".
+ * nothing. A failed store read is "nothing to offer"; a lesson spec chunk that fails to load rejects.
  */
 export async function loader({ request }: LoaderFunctionArgs): Promise<SessionData> {
   if (new URL(request.url).searchParams.get("end") === "1") return { mode: "end" };
+  let chunkFailure: unknown = null;
+  let specs: LessonEntry[];
   try {
     const store = await getProgressStore();
     const today = dayKey(now());
@@ -113,11 +115,18 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<SessionDa
       return card ? [card] : [];
     });
     if (cards.length === 0) return { mode: "empty" };
-    // The full specs of the cards' lessons only, each its own chunk (07-19 gap closure).
-    const specs = await loadLessons(cards.map((card) => card.lessonId));
+    // The full specs of the cards' lessons only, each its own chunk (07-19 gap closure). A chunk that
+    // fails to load is not "nothing to offer": it reaches the route error boundary (WR-B-03).
+    try {
+      specs = await loadLessons(cards.map((card) => card.lessonId));
+    } catch (error) {
+      chunkFailure = error;
+      throw error;
+    }
     startSession(cards.map((card) => card.cardId));
     return { mode: "cards", cards, lessons: specs };
-  } catch {
+  } catch (error) {
+    if (chunkFailure !== null && error === chunkFailure) throw error;
     return { mode: "empty" };
   }
 }
