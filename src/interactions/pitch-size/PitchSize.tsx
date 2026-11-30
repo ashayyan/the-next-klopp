@@ -333,7 +333,10 @@ export default function PitchSize({ props, onDone }: InteractionComponentProps<P
   const start = props.start ?? DEFAULT_START;
   const snap = props.snap ?? 1;
   const interactive = (props.mode ?? "interactive") === "interactive";
-  const [size, setSizeState] = useState<Size>(() => clampSize(start, snap));
+  // The size the board opens at. "Moved" compares with this, never the raw `start`, so a start the clamp
+  // or the snap changes cannot finish the task on mount (WR-A-02).
+  const origin = clampSize(start, snap);
+  const [size, setSizeState] = useState<Size>(origin);
   const [draft, setDraft] = useState<Draft>({});
   // What the live region says: set on a drag release, a settled run of arrows or a stepper commit.
   const [announced, setAnnounced] = useState("");
@@ -341,7 +344,7 @@ export default function PitchSize({ props, onDone }: InteractionComponentProps<P
   const called = useRef(false);
   const [stageRef, stageWidth] = useStageWidth(720);
   const orientation = autoOrientation(stageWidth);
-  const moved = size.length !== start.length || size.width !== start.width;
+  const moved = size.length !== origin.length || size.width !== origin.width;
   const done = interactive ? moved : true;
 
   const setSize = (next: Size) => {

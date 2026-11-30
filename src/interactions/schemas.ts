@@ -199,6 +199,9 @@ export const pitchSizeProps = z.strictObject({
       length: z.number().int().min(90).max(120),
       width: z.number().int().min(45).max(90),
     })
+    .refine((size) => size.length > size.width, {
+      message: "the touchline is longer than the goal line (Law 1)",
+    })
     .optional(),
   snap: z.number().int().min(1).max(5).optional(),
   bounds: z
