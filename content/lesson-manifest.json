@@ -813,6 +813,183 @@
       ]
     },
     {
+      "id": "how-the-app-works",
+      "title": "How this app works",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t00-start-here/part-a/how-the-app-works",
+      "route": "/learn/how-the-app-works",
+      "template": "concept",
+      "track": "t00-start-here",
+      "chapter": "part-a",
+      "durationMin": 5,
+      "steps": [
+        {
+          "id": "hook-three-things",
+          "screen": "hook-three-things",
+          "stage": "hook",
+          "heading": "Three things to know",
+          "line": 1,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-one-thing",
+          "screen": "see-one-thing",
+          "stage": "see",
+          "heading": "Home shows one thing to do",
+          "line": 9,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-short-session",
+          "screen": "touch-short-session",
+          "stage": "touch",
+          "heading": "Try the short session button",
+          "line": 17,
+          "words": 25,
+          "visualWords": 0,
+          "interaction": {
+            "id": "app-replica",
+            "props": {
+              "frame": "home",
+              "task": "tap-short-session"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-after-two-weeks",
+          "screen": "predict-after-two-weeks",
+          "stage": "predict",
+          "heading": "After two weeks away, what does home show?",
+          "line": 25,
+          "words": 18,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "After two weeks away, what does home show?",
+              "options": [
+                {
+                  "id": "card-count",
+                  "label": "A count of cards waiting for you"
+                },
+                {
+                  "id": "welcome-back",
+                  "label": "A welcome-back card with one easy first step"
+                },
+                {
+                  "id": "lesson-start",
+                  "label": "The lesson you were on, from screen 1"
+                }
+              ],
+              "answer": "welcome-back",
+              "revealText": "Home shows one easy first step. Cards that piled up are spread over later days, and no count is shown."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-welcome-back",
+          "screen": "reveal-welcome-back",
+          "stage": "reveal",
+          "heading": "Welcome back, one step",
+          "line": 33,
+          "words": 4,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-after-two-weeks"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-find-confusion",
+          "screen": "do-find-confusion",
+          "stage": "do",
+          "heading": "Find “I'm confused here”",
+          "line": 39,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": {
+            "id": "app-replica",
+            "props": {
+              "frame": "app-bar",
+              "task": "open-confusion"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-short-session",
+          "screen": "lock-in-short-session",
+          "stage": "lock-in",
+          "heading": "How long is a short session?",
+          "line": 47,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-short-session-length"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-progress-kept",
+          "screen": "lock-in-progress-kept",
+          "stage": "lock-in",
+          "heading": "Where is your progress kept?",
+          "line": 55,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-progress-kept"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-lesson-loop",
+          "screen": "connect-lesson-loop",
+          "stage": "connect",
+          "heading": "Next: the Lesson Loop",
+          "line": 63,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-short-session-length",
+          "type": "choice",
+          "answer": "about-4",
+          "answerLabel": "About 4 min"
+        },
+        {
+          "id": "q-progress-kept",
+          "type": "choice",
+          "answer": "this-browser",
+          "answerLabel": "In this browser on this computer"
+        }
+      ]
+    },
+    {
       "id": "pitch-dimensions",
       "title": "How big is a pitch?",
       "status": "shipped",

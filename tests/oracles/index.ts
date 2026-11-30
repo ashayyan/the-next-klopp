@@ -2,6 +2,7 @@
 // exports `complete` and `assertDone`). The walker fails a lesson step whose interaction has no
 // entry, and src/interactions/registry.test.ts fails a registry entry with no oracle here.
 import type { Oracle } from "../walker/drivers.ts";
+import * as appReplica from "./app-replica.ts";
 import * as arrangeShape from "./arrange-shape.ts";
 import * as converterProbe from "./converter-probe.ts";
 import * as dragPlayer from "./drag-player.ts";
@@ -22,4 +23,5 @@ export const ORACLES: Record<string, Oracle<unknown>> = {
   "tap-pitch": tapPitch,
   "arrange-shape": arrangeShape,
   "pitch-size": pitchSize,
+  "app-replica": appReplica,
 };

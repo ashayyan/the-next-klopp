@@ -27,6 +27,7 @@ import { StatusPanel } from "../../ui/shell/StatusPanel.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../../ui/theme.ts";
 import { citationsFor, firstRuleSource, type LessonEntry } from "../lessons.ts";
+import { allLockInReviewFree } from "../lockIn.ts";
 import { type ClaimScope, ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../mdx/claimContext.ts";
 import { lessonComponents } from "../mdx/components.tsx";
 import { RuleDateLine } from "../mdx/Rule.tsx";
@@ -426,7 +427,7 @@ export function LessonFrame({
         trackTitle={trackTitle}
         letter={letter}
         chapterHref={chapterHref}
-        reviewLine={reviewLineFor(cardsCreated, cardsBefore)}
+        reviewLine={reviewLineFor(cardsCreated, cardsBefore, allLockInReviewFree(lesson))}
         className={classes.step}
       />
     );

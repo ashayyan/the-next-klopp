@@ -129,10 +129,18 @@ export async function recordAnswer(
   const today = dayKey(instant);
   const attempt = attemptOf(kind, input, skills, instant.toISOString());
 
-  // A card only for a lock-in question that has none yet. Computed before the transaction opens.
+  // A card only for a lock-in question that has none yet, and never for an item that opts out of
+  // reviews with `review: false` (D-13, the app tour). Computed before the transaction opens.
   const cardId = item ? cardIdOf(lesson.id, item.id) : undefined;
+  const reviewable = item?.type !== "choice" || item.review !== false;
   let outcome: Outcome | undefined;
-  if (step.stage === "lock-in" && item && cardId && !(await target.cards.get(cardId))) {
+  if (
+    step.stage === "lock-in" &&
+    item &&
+    reviewable &&
+    cardId &&
+    !(await target.cards.get(cardId))
+  ) {
     const { answerCard } = await import("./fsrs.ts");
     outcome = await answerCard(
       undefined,

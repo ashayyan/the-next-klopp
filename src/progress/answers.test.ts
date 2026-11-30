@@ -165,6 +165,36 @@ describe("recordAnswer", () => {
     expect(await store.cards.get(cardIdOf("lesson-a", "q-lock"))).toEqual(before);
   });
 
+  it("a lock-in answer to an item with review false writes an attempt and no card (D-13)", async () => {
+    const store = await testStore();
+    const stays: AnswerLesson = {
+      ...lesson,
+      quiz: lesson.quiz.map((q) => (q.id === "q-lock" ? { ...q, review: false } : q)),
+    };
+    const result = await recordAnswer(
+      {
+        lesson: stays,
+        step: lockIn,
+        report: { itemId: "q-lock", correct: true, choiceId: "a", ms: 800 },
+      },
+      store,
+    );
+    expect(result).toEqual({ cardCreated: false });
+    expect(await store.attempts.count()).toBe(1);
+    expect(await store.cards.count()).toBe(0);
+    expect(await store.reviewLogs.count()).toBe(0);
+    // The same answer to an item without the field still writes a card.
+    const again = await recordAnswer(
+      {
+        lesson,
+        step: lockIn,
+        report: { itemId: "q-lock", correct: true, choiceId: "a", ms: 800 },
+      },
+      store,
+    );
+    expect(again).toEqual({ cardCreated: true });
+  });
+
   it("a do-stage answer writes an attempt and no card", async () => {
     const store = await testStore();
     const result = await recordAnswer(

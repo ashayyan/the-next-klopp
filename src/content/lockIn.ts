@@ -1,6 +1,6 @@
 // The one definition of a lock-in question (D-12, 06-RESEARCH Pitfall 9): a quiz item named by a step
 // whose stage is `lock-in`. The content validator counts them (`lock-in-count`) and the app counts the
-// same set for the progress rings and the lesson-complete line; only these become review cards.
+// same set for the progress rings and the lesson-complete line; only these (less the `review: false` items, see `reviewQuestions`) become review cards.
 // A do-stage quiz item is practice, not a lock-in question. Pure and type-only, so both sides import it.
 import type { LessonSpec } from "../schemas/lesson.ts";
 
@@ -23,4 +23,23 @@ export function lockInQuestions(spec: Pick<LessonSpec, "steps" | "quiz">): strin
     asked.push(itemId);
   }
   return asked;
+}
+
+/**
+ * The lock-in questions that join the learner's reviews: `lockInQuestions` without the choice
+ * items that opt out with `review: false` (D-13, 07-RESEARCH Pitfall 7). The progress ring, the
+ * track rows and the progress blocks count these; the validator's `lock-in-count` keeps counting
+ * every lock-in question, so an opted-out item still counts as a question of the lesson.
+ */
+export function reviewQuestions(spec: Pick<LessonSpec, "steps" | "quiz">): string[] {
+  const optedOut = new Set(
+    spec.quiz.filter((q) => q.type === "choice" && q.review === false).map((q) => q.id),
+  );
+  return lockInQuestions(spec).filter((id) => !optedOut.has(id));
+}
+
+/** True when the lesson asks lock-in questions and every one of them opts out of reviews. */
+export function allLockInReviewFree(spec: Pick<LessonSpec, "steps" | "quiz">): boolean {
+  const asked = lockInQuestions(spec);
+  return asked.length > 0 && reviewQuestions(spec).length === 0;
 }

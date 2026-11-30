@@ -167,7 +167,8 @@
         },
         "answer": { "$ref": "common.schema.json#/$defs/kebabId" },
         "explanation": { "type": "string", "minLength": 1, "maxLength": 400 },
-        "skills": { "$ref": "#/$defs/skills" }
+        "skills": { "$ref": "#/$defs/skills" },
+        "review": { "type": "boolean" }
       }
     },
     "tapPitchItem": {

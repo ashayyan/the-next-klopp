@@ -5,6 +5,7 @@
 // this file stays free of the word counter. Erasable TypeScript only.
 import { z } from "zod";
 import { dataRef, scenePhases } from "../schemas/lesson.ts";
+import { REPLICA_FRAMES, REPLICA_TASKS, TASK_FRAME } from "./app-replica/frames.ts";
 
 const kebabId = z
   .string()
@@ -213,8 +214,29 @@ export const pitchSizeProps = z.strictObject({
   prompt: text(200).optional(),
 });
 
+/**
+ * `app-replica` (D-12): one practice copy of a real screen with the one control a step asks the
+ * learner to use. A task names the screen its control lives on, so a mismatched pair is refused.
+ */
+export const appReplicaProps = z
+  .strictObject({
+    frame: z.enum(REPLICA_FRAMES),
+    task: z.enum(REPLICA_TASKS),
+  })
+  .superRefine((p, ctx) => {
+    if (p.task === "none") return;
+    const need = TASK_FRAME[p.task];
+    if (p.frame === need) return;
+    ctx.addIssue({
+      code: "custom",
+      path: ["frame"],
+      message: `task “${p.task}” needs frame “${need}”`,
+    });
+  });
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
 export type TapPitchProps = z.infer<typeof tapPitchProps>;
+export type AppReplicaProps = z.infer<typeof appReplicaProps>;
 export type ArrangeShapeProps = z.infer<typeof arrangeShapeProps>;
 export type OrderItem = z.infer<typeof orderItem>;
 export type OrderSequenceProps = z.infer<typeof orderSequenceProps>;
@@ -239,6 +261,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "tap-pitch": tapPitchProps,
   "arrange-shape": arrangeShapeProps,
   "pitch-size": pitchSizeProps,
+  "app-replica": appReplicaProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

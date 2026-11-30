@@ -1,0 +1,167 @@
+{
+  "id": "how-the-app-works",
+  "version": 1,
+  "title": "How this app works",
+  "track": "t00-start-here",
+  "chapter": "part-a",
+  "concepts": ["how-the-app-works"],
+  "prerequisites": [],
+  "durationMin": 5,
+  "effort": "low",
+  "status": "draft",
+  "author": "gsd-executor/07-15",
+  "roles": [],
+  "competencies": [],
+  "template": "concept",
+  "steps": [
+    {
+      "id": "hook-three-things",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-one-thing",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-short-session",
+      "stage": "touch",
+      "interaction": {
+        "id": "app-replica",
+        "props": {
+          "frame": "home",
+          "task": "tap-short-session"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-after-two-weeks",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "After two weeks away, what does home show?",
+          "options": [
+            {
+              "id": "card-count",
+              "label": "A count of cards waiting for you"
+            },
+            {
+              "id": "welcome-back",
+              "label": "A welcome-back card with one easy first step"
+            },
+            {
+              "id": "lesson-start",
+              "label": "The lesson you were on, from screen 1"
+            }
+          ],
+          "answer": "welcome-back",
+          "revealText": "Home shows one easy first step. Cards that piled up are spread over later days, and no count is shown."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-welcome-back",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-after-two-weeks"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-find-confusion",
+      "stage": "do",
+      "interaction": {
+        "id": "app-replica",
+        "props": {
+          "frame": "app-bar",
+          "task": "open-confusion"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-short-session",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-short-session-length"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-progress-kept",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-progress-kept"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-lesson-loop",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-short-session-length",
+      "type": "choice",
+      "question": "How long is a short session?",
+      "options": [
+        {
+          "id": "about-4",
+          "label": "About 4 min"
+        },
+        {
+          "id": "about-15",
+          "label": "About 15 min"
+        },
+        {
+          "id": "about-30",
+          "label": "About 30 min"
+        }
+      ],
+      "answer": "about-4",
+      "explanation": "A short session takes about 4 min, so it fits a day with little energy. It counts as a full study day.",
+      "review": false
+    },
+    {
+      "id": "q-progress-kept",
+      "type": "choice",
+      "question": "Where is your progress kept?",
+      "options": [
+        {
+          "id": "this-browser",
+          "label": "In this browser on this computer"
+        },
+        {
+          "id": "on-server",
+          "label": "On a server"
+        },
+        {
+          "id": "in-email",
+          "label": "In your email"
+        }
+      ],
+      "answer": "this-browser",
+      "explanation": "Your progress stays in this browser on this computer. Export progress on the Your progress page keeps a copy.",
+      "review": false
+    }
+  ],
+  "sources": [],
+  "dataRefs": []
+}

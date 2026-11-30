@@ -9,11 +9,21 @@ import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 const HEADING =
   "font-display text-heading [font-stretch:var(--font-display-stretch)] focus:outline-none";
 
+/** The line for a lesson whose lock-in questions all opt out of reviews (UI-SPEC "Tour"). */
+export const REVIEW_FREE_LINE =
+  "These questions stay in this lesson; they don’t join your reviews.";
+
 /**
  * The one muted line about reviews (D-27): the new questions on a first finish, a reminder after a
  * replay, nothing when the lesson has no lock-in question. No score and no count of right answers.
  */
-export function reviewLineFor(created: number, cardsBefore: number): string | null {
+export function reviewLineFor(
+  created: number,
+  cardsBefore: number,
+  reviewFree = false,
+): string | null {
+  // Every lock-in question of the lesson stays in the lesson (`review: false`, D-13).
+  if (reviewFree) return REVIEW_FREE_LINE;
   if (created > 0) {
     return created === 1
       ? "1 question from this lesson joins your reviews, starting tomorrow."

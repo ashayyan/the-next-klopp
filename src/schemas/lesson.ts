@@ -113,6 +113,11 @@ export const choiceItemSchema = z.strictObject({
   answer: kebabId,
   explanation: text(400),
   skills: skillIds.optional(),
+  /**
+   * Additive (D-13): `false` keeps the item in the lesson only. Answering it writes an attempt and
+   * never creates a review card, so app-meta lessons (the app tour) add nothing to the reviews.
+   */
+  review: z.boolean().optional(),
 });
 
 /** tap-pitch (D-19): the answer is a spot with a tolerance, or a zone, in canonical metres. */

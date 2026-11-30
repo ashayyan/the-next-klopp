@@ -6,6 +6,7 @@
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 import type { z } from "zod";
 import {
+  appReplicaProps,
   arrangeShapeProps,
   converterProbeProps,
   dragPlayerProps,
@@ -102,6 +103,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // The two steppers are always on screen, so the main component is its own text version.
     fallback: "same",
     oracle: "tests/oracles/pitch-size.ts",
+  },
+  {
+    id: "app-replica",
+    props: appReplicaProps,
+    component: lazyInteraction(() => import("./app-replica/AppReplica.tsx")),
+    // One live control and a text line per callout: the main component is its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/app-replica.ts",
   },
 ];
 
