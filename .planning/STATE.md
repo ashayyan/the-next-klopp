@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 13
+current_plan: 14
 status: executing
-stopped_at: Completed 08-11-PLAN.md
-last_updated: "2026-11-30T13:23:21.026Z"
+stopped_at: Completed 08-12-PLAN.md
+last_updated: "2026-11-30T13:43:37.577Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: c971905b48037fc38280b64c23f95139b67fda86
+state_head: 577322b9d5ab620973a4882a43a4cfd9f9c9b336
 progress:
   total_phases: 10
   completed_phases: 7
   total_plans: 148
-  completed_plans: 128
+  completed_plans: 129
   percent: 70
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 13
+Current Plan: 14
 Total Plans in Phase: 32
 Status: Ready to execute
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
@@ -182,6 +182,7 @@ Progress: [███████░░░] 70%
 | Phase 08 P32 | 10 min | 2 tasks | 7 files |
 | Phase 8 P10 | 60min | 3 tasks | 16 files |
 | Phase 08 P11 | 40min | 3 tasks | 23 files |
+| Phase 8 P12 | 25min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -405,6 +406,7 @@ Recent decisions affecting current work:
 - [Phase 08]: 08-11: pick-player uses a derived frame (each team-A player at their last touch); the answer key diamond sits beside the answer disc
 - [Phase 08]: 08-11: reveal moment = pick-player at, else the first window event starting at the answer; InkTrace follows that event's line
 - [Phase 08]: 08-11: page mode shows Back to Watch Gym once every clip has an attempt; watch-gym-clip registers fallback same (panel carries its own Text version)
+- [Phase 8]: 08-12: pitch-markings and pitch-areas stay draft; pitch-markings predicts the penalty mark on the pitch, pitch-areas predicts the goal-kick area, and the Law 16 Fact sits in the reveal
 
 ### Pending Todos
 
@@ -440,6 +442,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T13:23:19.704Z
-Stopped at: Completed 08-11-PLAN.md
+Last session: 2026-11-30T13:43:36.175Z
+Stopped at: Completed 08-12-PLAN.md
 Resume file: None
