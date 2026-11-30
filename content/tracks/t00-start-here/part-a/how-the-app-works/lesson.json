@@ -8,7 +8,7 @@
   "prerequisites": [],
   "durationMin": 5,
   "effort": "low",
-  "status": "draft",
+  "status": "shippable",
   "author": "gsd-executor/07-15",
   "roles": [],
   "competencies": [],

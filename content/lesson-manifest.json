@@ -815,7 +815,7 @@
     {
       "id": "how-the-app-works",
       "title": "How this app works",
-      "status": "draft",
+      "status": "shippable",
       "fixture": false,
       "dir": "content/tracks/t00-start-here/part-a/how-the-app-works",
       "route": "/learn/how-the-app-works",

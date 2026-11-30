@@ -1,12 +1,21 @@
-// Track 0 and the shell footer (07-16, D-14, D-36). The Track 0 page keeps the Phase 5 "coming
-// next" panel while no Track 0 lesson is in the build (the fixtures build holds none yet; 07-19
-// joins the tour and the loop lesson and 07-20 walks the full five-row list), and every shell page
-// ends with the three footer links while a lesson page has none. Fixtures build on port 4174 only
-// (never 5173). Titles start "track zero:" so `npm run e2e -- -g "track zero"` runs them.
+// Track 0 and the shell footer (07-16, D-14, D-36). Since 07-19 shipped the tour, the fixtures
+// build holds it, so the Track 0 page lists its shipped lessons and the three activities as one
+// list in curriculum order instead of the Phase 5 "coming next" panel; the loop lesson joins the
+// list when it ships (07-20 walks the full five-row list). Every shell page ends with the three
+// footer links while a lesson page has none. Fixtures build on port 4174 only (never 5173). Titles
+// start "track zero:" so `npm run e2e -- -g "track zero"` runs them.
 import { expect, type Page, test } from "@playwright/test";
+import { walkedLessons } from "./manifest.ts";
 import { expectNoAxeViolations } from "./passes.ts";
 
 const FOOTER = "footer[data-shell-footer]";
+
+/** The Track 0 lessons this build walks (shippable or shipped), read from the manifest. */
+const SHIPPED = new Set(
+  walkedLessons()
+    .filter((l) => !l.fixture && (l.id === "how-the-app-works" || l.id === "the-lesson-loop"))
+    .map((l) => l.id),
+);
 
 /** The footer links of the open page as text and path. */
 async function footerLinks(page: Page): Promise<{ text: string; href: string }[]> {
@@ -34,17 +43,35 @@ async function expectFooter(page: Page): Promise<void> {
 }
 
 test.describe("track zero: the Track 0 page", () => {
-  test("track zero: before the lessons ship the page keeps the coming-next panel and passes axe", async ({
+  test("track zero: once the tour ships the page lists the shipped lessons with the activities and passes axe", async ({
     page,
   }) => {
+    // The tour shipped in 07-19, so it must be in the build; the loop lesson joins when it ships.
+    expect(SHIPPED.has("how-the-app-works"), "the tour is shippable or shipped").toBe(true);
+    const expected = [
+      "/learn/how-the-app-works",
+      "/goals",
+      "/start/placement",
+      "/roles",
+      ...(SHIPPED.has("the-lesson-loop") ? ["/learn/the-lesson-loop"] : []),
+    ];
     await page.goto("/tracks/t00-start-here");
     await expect(page.locator("h1")).toHaveText("Start here");
-    await expect(page.getByText("This track is coming next")).toBeVisible();
-    // No activity row appears before a lesson does.
-    await expect(page.locator("[data-list-row]")).toHaveCount(0);
+    // The coming-next panel is gone once a Track 0 lesson is in the build.
+    await expect(page.getByText("This track is coming next")).toHaveCount(0);
+    // The shipped lessons and the three activities, as one list in curriculum order.
+    await expect(page.locator("[data-row-list]")).toHaveCount(1);
+    await expect(page.locator("[data-list-row]")).toHaveCount(expected.length);
+    await expect(page.locator('[data-list-row="link"]')).toHaveCount(expected.length);
+    const hrefs = await page
+      .locator('[data-list-row="link"] a')
+      .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("href") ?? ""));
+    expect(hrefs).toEqual(expected);
     await expect(page.locator("[data-primary]")).toHaveCount(0);
+    // The tour is in the build, so the footer leads with it.
     await expectFooter(page);
-    await expectNoAxeViolations(page, "/tracks/t00-start-here coming next");
+    expect(await footerLinks(page)).toHaveLength(3);
+    await expectNoAxeViolations(page, "/tracks/t00-start-here lessons and activities");
   });
 
   test("track zero: an unknown track shows the not-found layout with the footer", async ({
