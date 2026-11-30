@@ -215,16 +215,32 @@ describe("HomePage", () => {
       expect(html).not.toMatch(/ disabled(=|>|s)/);
     });
 
-    it("sits beside the one primary as a quiet button", () => {
+    const finished = row({ finishedAt: "2026-12-01T09:10:00.000Z" });
+
+    it("is hidden until a lesson is finished, whatever a short session could offer", () => {
       for (const session of ["due", "lesson", "early"] as const) {
         const html = render({ session });
+        expect(html, session).not.toContain("Short session");
+        expect(html, session).not.toContain("data-session-button");
+        expect(render({ session, progress: [row()] }), session).not.toContain("Short session");
+      }
+    });
+
+    it("sits beside the one primary as a quiet button", () => {
+      for (const session of ["due", "lesson", "early"] as const) {
+        const html = render({ session, progress: [finished] });
         expect(html).toMatch(/data-variant="quiet"[^>]*>Short session, about 4 min</);
         expect(count(html, 'data-variant="primary"')).toBe(1);
       }
     });
 
     it("stays beside the primary on the recap card", () => {
-      const html = render({ session: "due", lastStudyDay: "2026-12-01", progress: [row()] });
+      const html = render({
+        session: "due",
+        lastStudyDay: "2026-12-01",
+        progress: [row(), row({ lessonId: "another", finishedAt: "2026-11-30T09:00:00.000Z" })],
+      });
+      expect(html).toContain("data-recap");
       expect(html).toContain("Short session, about 4 min");
       expect(count(html, 'data-variant="primary"')).toBe(1);
     });
@@ -273,6 +289,16 @@ describe("HomePage", () => {
       expect(html).toMatch(/data-variant="primary"[^>]*>Start here: how this app works</);
       expect(html).toContain("Next in the study order. Start here, part A. About 5 min.");
       expect(count(html, "data-primary")).toBe(1);
+    });
+
+    it("a fresh profile names the tour once as an action: no footer link and no Short session", () => {
+      const html = render({ session: "lesson" });
+      expect(html).not.toContain(`href="/learn/${tour.id}"`);
+      expect(html).toContain(`href="/goals"`);
+      expect(html).toContain(`href="/roles"`);
+      expect(html).not.toContain("Short session");
+      // Once the tour is finished the footer links back to it again.
+      expect(render({ progress: [finishedRow(tour.id)] })).toContain(`href="/learn/${tour.id}"`);
     });
 
     it("after the tour with no placement part opened, home offers Find your starting point once", () => {

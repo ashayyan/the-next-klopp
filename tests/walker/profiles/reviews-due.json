@@ -19,7 +19,7 @@
       {
         "name": "lessonProgress",
         "schema": "lessonId",
-        "rowCount": 0
+        "rowCount": 2
       },
       {
         "name": "cards",
@@ -61,7 +61,54 @@
       {
         "tableName": "lessonProgress",
         "inbound": true,
-        "rows": []
+        "rows": [
+          {
+            "lessonId": "fx-a-goal-in-ten-actions",
+            "lessonVersion": 1,
+            "stepId": "connect-shapes",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-ten-actions",
+              "see-the-chain",
+              "touch-the-order",
+              "predict-the-shooter",
+              "reveal-the-shooter",
+              "do-the-goal-rule",
+              "lock-in-quiz",
+              "lock-in-recall",
+              "connect-shapes"
+            ],
+            "startedAt": "2026-12-07T08:40:00.000Z",
+            "updatedAt": "2026-12-07T08:55:00.000Z",
+            "finishedAt": "2026-12-07T08:55:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "fx-pitch-tools",
+            "lessonVersion": 1,
+            "stepId": "connect-the-grid",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-the-grid",
+              "see-the-pitch",
+              "touch-the-striker",
+              "predict-the-area",
+              "reveal-the-area",
+              "do-the-probe",
+              "lock-in-pitch",
+              "lock-in-width",
+              "connect-the-grid"
+            ],
+            "startedAt": "2026-12-07T08:40:00.000Z",
+            "updatedAt": "2026-12-07T08:55:00.000Z",
+            "finishedAt": "2026-12-07T08:55:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          }
+        ]
       },
       {
         "tableName": "cards",

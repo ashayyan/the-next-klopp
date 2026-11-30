@@ -27,9 +27,18 @@ export function footerLinks(tour: { id: string; title: string } | null): FooterL
   ];
 }
 
-export function ShellFooter() {
+export interface ShellFooterProps {
+  /**
+   * A path the page already offers as its own primary action: the footer leaves that link out, so
+   * one destination is never offered twice on one screen (home on a first visit, where the primary
+   * is the app tour; 07-UI-REVIEW fix 3).
+   */
+  omit?: string;
+}
+
+export function ShellFooter({ omit }: ShellFooterProps = {}) {
   const navigate = useNavigate();
-  const links = footerLinks(appTour);
+  const links = footerLinks(appTour).filter((link) => link.href !== omit);
   return (
     <footer data-shell-footer className="mx-auto w-full max-w-360 px-4 pb-12 md:px-6 xl:px-8">
       <nav

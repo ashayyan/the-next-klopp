@@ -51,6 +51,19 @@ describe("ShellFooter", () => {
     ]);
   });
 
+  it("leaves out the one link a page already offers as its primary", () => {
+    state.tour = TOUR;
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ShellFooter omit="/learn/how-the-app-works" />
+      </MemoryRouter>,
+    );
+    expect(links(html)).toEqual([
+      ["Your goals", "/goals"],
+      ["Role Map", "/roles"],
+    ]);
+  });
+
   it("shows three links in order when the tour lesson is in the build", () => {
     state.tour = TOUR;
     expect(links(render())).toEqual([

@@ -8,7 +8,7 @@
 // by another tab gives the one panel with "Reload page".
 import { type ReactNode, useRef } from "react";
 import { useLoaderData, useNavigate } from "react-router";
-import { type HomeAction, homeAction } from "../content/homeAction.ts";
+import { finishedIds, type HomeAction, homeAction } from "../content/homeAction.ts";
 import {
   appTour,
   conceptSummaries,
@@ -30,8 +30,12 @@ import { BlockedPanel, UnavailableLine, useStoreStatus } from "./storageStatus.t
 
 const H1 =
   "break-words text-display font-display [font-stretch:var(--font-display-stretch)] focus:outline-none";
+// From 1280 px the one action sits in a centred measure-wide column, lowered into the first screen,
+// so a short home page is not a small block in the top-left corner of a wide, empty page
+// (07-UI-REVIEW fix 3). Narrower screens keep the left-aligned column.
 const MAIN =
-  "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:pt-12 lg:pb-16 xl:px-8";
+  "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:pt-12 lg:pb-16 xl:flex xl:min-h-[60dvh] xl:flex-col xl:justify-center xl:px-8";
+const COLUMN = "max-w-[65ch] xl:mx-auto xl:w-full";
 // The action row: the one primary and, when a short session has something to offer, the quiet
 // "Short session" button 8 px after it: one row from 480 px, stacked full width below.
 const ACTIONS =
@@ -155,6 +159,9 @@ export function HomeView({ snapshot }: HomeViewProps) {
     headingOf: stepHeading,
   });
   const primary = recap ? recap.primary : primaryOf(action);
+  // A short session is offered only once a lesson is finished: before that there is nothing to keep
+  // short, and the first lesson is the one primary (07-UI-REVIEW fix 3).
+  const offerSession = snapshot.session !== null && finishedIds(snapshot.progress).size > 0;
 
   const button = (
     <div className={ACTIONS}>
@@ -166,7 +173,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
       >
         {primary.label}
       </Button>
-      {snapshot.session ? (
+      {offerSession ? (
         // One tap, no setup (D-35). Hidden, never disabled, when D-36 has nothing to offer.
         <Button
           variant="quiet"
@@ -215,7 +222,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
     <>
       <AppBar current="home" />
       <main id="content" tabIndex={-1} className={MAIN}>
-        <div className="max-w-[65ch]">
+        <div className={COLUMN}>
           {content}
           <div className="mt-6 flex flex-wrap items-center gap-x-4">
             {showTracksLink ? (
@@ -253,7 +260,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
           ) : null}
         </div>
       </main>
-      <ShellFooter />
+      <ShellFooter omit={primary.to} />
     </>
   );
 }

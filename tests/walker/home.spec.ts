@@ -217,17 +217,16 @@ test.describe("home", () => {
   });
 
   test("home: one primary", async ({ page }) => {
-    // The third value says whether a short session has something to offer. `fresh` and
-    // `mid-lesson` have no card, and the next lesson in the study order is the shipped app tour
-    // (effort low, 5 min), which a short session offers, so home shows the quiet Short session
-    // button there (07-20; before it shipped the next lesson was the normal-effort golden lesson,
-    // which a short session never offers, D-36).
+    // The third value says whether home shows the quiet Short session button. A short session
+    // could offer the shipped app tour (effort low, 5 min) to every profile here (07-20, D-36), but
+    // home offers it only once a lesson is finished (07-UI-REVIEW fix 3): `fresh`, `mid-lesson` and
+    // `away-8-days` have no finished lesson, so the button is absent there.
     const cases: [string, string, boolean][] = [
-      ["fresh", DEC_10, true],
-      ["mid-lesson", STUDY_DAY_NOW, true],
-      ["mid-lesson", TWO_DAYS_NOW, true],
+      ["fresh", DEC_10, false],
+      ["mid-lesson", STUDY_DAY_NOW, false],
+      ["mid-lesson", TWO_DAYS_NOW, false],
       ["reviews-due", DEC_10, true],
-      ["away-8-days", DEC_10, true],
+      ["away-8-days", DEC_10, false],
       ["all-done", BEFORE_DUE, true],
     ];
     for (const [profile, now, session] of cases) {
