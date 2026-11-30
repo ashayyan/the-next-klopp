@@ -193,3 +193,12 @@ A new separate verifier, `gsd-verifier/08-21-reverify` (claude-opus-5-5), wrote 
 - As a `<Contested>` side, it does not answer "Has VAR changed the game?" from a second position. It gives the overturn rate at the monitor. The authors say that rate "may be expected" because referees are sent there only for likely errors. It agrees with side 1, and the step body itself says "The two measure different things". A contested pair needs two opposing answers.
 - Suggested authoring fix: keep the question and give side 2 a real counter-position. One option is the same League article (`src-pl-var-accuracy-2024`, excerpt `too-slow`): Scholes says decisions take too long and the in-stadium experience is "nowhere near good enough". A better option is an independent source on the cost of VAR. Rogerson et al. (goals per match unchanged) would also work, but SAGE refuses automated fetches, so a person must read it in a browser first. Walker et al. can stay in the lesson as a plain `<Fact>` about pitch-side overturns.
 - `referee-team` stays draft until side 2 is fixed and re-recorded. `wg1-city-liverpool-scorer` and `players-and-substitutions` now have fully supported records.
+
+### Re-verification 2
+
+After Authoring fix 2, the same verifier, `gsd-verifier/08-21-reverify` (claude-opus-5-5), recorded `referee-team` again in `03869f8`. All 14 claims are supported. It edited no content.
+
+- **Side 2 is supported.** The verifier used the one fetch already made of the 10 Feb 2024 League article (`src-pl-var-accuracy-2024`, 16:25Z) and made no new fetch. In it, Scholes says the League does too many checks, they take too long, and "it's affecting the flow of the game".
+- **The sides disagree on the question.** Side 1 says VAR changed the game for the better: correct key decisions rose from 82 to 96 per cent. Side 2 says it changed the game for the worse: checks are slow and break the flow. The body line "Both views come from the same League article" is true and honest. Optional: an independent source on the cost of VAR would make the debate stronger than one speaker weighing a trade-off.
+- **Nature credit line:** read again through the Europe PMC record of the DOI. `verify-lesson.ts` has no `--manual-check` or `not-read` path; that gap was already logged from 08-21. The record's excerpt says how the line was read.
+- Walker and Rogerson are no longer cited in the lesson.
