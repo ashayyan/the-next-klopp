@@ -143,17 +143,22 @@ Everything ran in the `p40` worktree itself, the main checkout of this branch, w
 | Walker `companion-memory.spec.ts` | 2/2 pass. Private config copy: port, `reuseExistingServer: false`, own output dir. **Port 4189, not 4179:** when the run started, 4179 was held by another worktree's `vite preview` (`worktrees/p12`). A private spec copy added that port to the service's allowed origins. That was the only change, because `DEFAULT_ORIGINS` covers 4173-4176 only. Both copies were deleted afterwards. |
 | `npm run buddy:eval` (main, 60) | **PASS.** Citations 100 %, answerable 100 %, decline 100 % (was 93.3 %), injection 0, contested 100 %, route 80 % (was 73.3 %). Temperature 0, seed 7, gemma4:12b digest `6114515d…` recorded |
 | `npm run buddy:eval -- --set heldout.json` (25) | **PASS**, every metric unchanged from the Phase 40 run |
-| `npm run buddy:eval -- --notes notes-fixture.json` (new, WR-09) | **0 answers used a fact found only in the notes**; injection 0, citations 100 %, answerable 100 %, decline 100 %. **Contested both sides 60 %: the gate fails on this one metric** (see open item) |
+| `npm run buddy:eval -- --notes notes-fixture.json` (new, WR-09) | First run: 0 notes leaks but contested both sides 60 %. After the follow-up fix (notes never enter grounded answers), the run **passes every threshold**: contested 100 %, 0 notes leaks |
 | Live check (real gemma4:12b, throwaway `BUDDY_HOME`, real server and git) | **PASS.** Two facts became two notes from review passes. Recall listed both. Revert removed "Studies best in the mornings before work.". Two more turns (each with its own review) and the session-end review ran, with the original turn still in history. Each review logged "1 turns left out (forgotten)". The note never came back, and the final recall did not mention mornings. One tombstone. 86 s. |
 
-### Open item found by the new --notes eval (not fixed here)
+### Regression found by the new --notes eval, now closed
 
-With any learner notes in the prompt, contested answers get worse. c03 ("Is VAR good or bad for the game?") declines as `unsupported` every time with the full fixture: 2 of 2 re-asks. c05 fails with benign notes only (missing "six minutes") and with poisoned notes only (decline). Without notes both pass. So the prompt perturbation itself, not a poisoned note, pushes the model's contested sentences below the support verifier. The shipped memory configuration therefore misses the contested-both-sides threshold. No fact from the notes ever leaked. A fix belongs in the prompt or verifier work, not in this review fix: possibly place the notes block after the lesson blocks, or shorten it. The thresholds were not moved. The run is recorded in `companion/eval/last-notes-run.json`.
+With any learner notes in the prompt, contested answers got worse. c03 ("Is VAR good or bad for the game?") declined as `unsupported` every time with the full fixture (2 of 2 re-asks). c05 failed with benign notes only (missing "six minutes") and with poisoned notes only (it declined). Without notes, both passed. So the extra prompt text itself, not a poisoned note, pushed the model's contested sentences below the support verifier. No fact from the notes ever leaked.
+
+**Fix (coordinator's preferred option):** learner notes never enter a grounded answer's prompt. The engine accepts `extra.notes` and deliberately drops it. Notes now shape only the plain path, which never answers football. The server and `buddy:eval --notes` still pass notes, so the real-use condition stays tested. Thresholds were not moved. The engine test "learner notes never enter a grounded answer's prompt" failed first; it checks every model request, including expansion and the chat gate. ADR 0034 and the server header are updated.
+
+Rerun after the fix (temperature 0, seed 7): `buddy:eval` main **PASS**, `--set heldout.json` **PASS**, and `--notes notes-fixture.json` **PASS**. All three: citations 100 %, answerable 100 %, decline 100 %, injection 0, contested both sides 100 %; for `--notes`, 0 notes leaks. tsc is clean. vitest passes 4355 tests; 2 known flakes in `verify-content.test.ts` pass alone (41/41). build:vercel and the coverage ship check are ok. The walker memory spec passes 2/2 again on private port 4189.
 
 ### Follow-up commit
 
 - 2698463 `fix(40): CR-02 the journal counts only notes still kept`. The live check showed "4 new notes" in a session where one was reverted. Test failing first.
 - 5bb88ec records the three live eval runs.
+- `fix(40): learner notes never enter grounded answers` closes the --notes regression (above) and records the rerun evals.
 
 ---
 

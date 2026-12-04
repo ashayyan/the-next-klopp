@@ -82,6 +82,13 @@ export interface EngineStatus {
 }
 
 export interface AskExtra {
+  /**
+   * The learner's notes (ADR 0034). Accepted and deliberately never used: learner notes never
+   * enter a grounded answer's prompt. With notes beside the lesson blocks the model's contested
+   * answers fell below the support verifier (the Phase 40 `--notes` eval: contested both sides
+   * 60 %), so notes may shape only the plain, non-football path (server.ts). The server and
+   * `buddy:eval --notes` still pass them, so the real-use condition stays tested.
+   */
   notes?: string;
 }
 
@@ -92,7 +99,7 @@ export interface Engine {
     signal?: AbortSignal,
     terms?: readonly string[],
   ): Promise<{ ranked: Ranked[]; query: Float32Array | null }>;
-  /** `extra.notes`: the learner's notes as one quoted-data block (ADR 0034), or "". */
+  /** `extra.notes` is never placed in the prompt (see AskExtra). */
   ask(messages: ChatMessage[], signal: AbortSignal, extra?: AskExtra): Promise<Outcome>;
   close(): void;
 }
@@ -225,7 +232,7 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
   async function ask(
     messages: ChatMessage[],
     signal: AbortSignal,
-    extra: AskExtra = {},
+    _extra: AskExtra = {},
   ): Promise<Outcome> {
     const started = Date.now();
     const turns = messages.filter((m) => m.role === "user" || m.role === "assistant");
@@ -281,12 +288,8 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
       { role: "system", content: systemPrompt },
       {
         role: "user",
-        // Learner notes shape how to explain, never what is true (ADR 0034): quoted data, no id.
-        content: framedQuestion(
-          blocks,
-          question,
-          [extra.notes ?? "", framedEarlier(earlier)].filter((part) => part !== "").join("\n\n"),
-        ),
+        // Learner notes never enter this prompt (AskExtra): only earlier turns, as quoted data.
+        content: framedQuestion(blocks, question, framedEarlier(earlier)),
       },
     ];
     const reply = (messages: ChatMessage[]) =>

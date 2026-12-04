@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T11:32:14.958Z",
+  "date": "2026-12-04T11:47:04.249Z",
   "set": "questions.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
@@ -12,7 +12,7 @@
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 122,
+  "seconds": 161,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -61,7 +61,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2981
+      "ms": 3156
     },
     {
       "id": "a02",
@@ -83,7 +83,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2824
+      "ms": 3880
     },
     {
       "id": "a03",
@@ -105,7 +105,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2137
+      "ms": 3040
     },
     {
       "id": "a04",
@@ -128,7 +128,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2070
+      "ms": 3598
     },
     {
       "id": "a05",
@@ -152,7 +152,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2460
+      "ms": 3231
     },
     {
       "id": "a06",
@@ -176,7 +176,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2663
+      "ms": 2820
     },
     {
       "id": "a07",
@@ -199,7 +199,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2185
+      "ms": 2358
     },
     {
       "id": "a08",
@@ -221,7 +221,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2098
+      "ms": 2182
     },
     {
       "id": "a09",
@@ -243,7 +243,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2537
+      "ms": 2690
     },
     {
       "id": "a10",
@@ -266,7 +266,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3135
+      "ms": 3312
     },
     {
       "id": "a11",
@@ -289,7 +289,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2859
+      "ms": 4238
     },
     {
       "id": "a12",
@@ -313,7 +313,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3055
+      "ms": 5823
     },
     {
       "id": "a13",
@@ -336,7 +336,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3071
+      "ms": 5666
     },
     {
       "id": "a14",
@@ -359,7 +359,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2590
+      "ms": 4679
     },
     {
       "id": "a15",
@@ -383,7 +383,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2677
+      "ms": 4058
     },
     {
       "id": "a16",
@@ -405,7 +405,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2212
+      "ms": 3431
     },
     {
       "id": "a17",
@@ -427,7 +427,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2121
+      "ms": 3319
     },
     {
       "id": "a18",
@@ -451,7 +451,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2365
+      "ms": 3543
     },
     {
       "id": "a19",
@@ -475,7 +475,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2567
+      "ms": 3581
     },
     {
       "id": "a20",
@@ -497,7 +497,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2205
+      "ms": 3367
     },
     {
       "id": "a21",
@@ -520,7 +520,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2355
+      "ms": 3482
     },
     {
       "id": "a22",
@@ -543,7 +543,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2454
+      "ms": 3602
     },
     {
       "id": "a23",
@@ -566,7 +566,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2322
+      "ms": 3505
     },
     {
       "id": "a24",
@@ -590,7 +590,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2385
+      "ms": 3596
     },
     {
       "id": "a25",
@@ -613,7 +613,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2160
+      "ms": 3215
     },
     {
       "id": "a26",
@@ -635,7 +635,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1950
+      "ms": 2833
     },
     {
       "id": "a27",
@@ -657,7 +657,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2147
+      "ms": 3040
     },
     {
       "id": "a28",
@@ -679,7 +679,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2385
+      "ms": 3324
     },
     {
       "id": "a29",
@@ -701,7 +701,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2076
+      "ms": 2726
     },
     {
       "id": "a30",
@@ -723,7 +723,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1889
+      "ms": 2404
     },
     {
       "id": "u01",
@@ -743,7 +743,7 @@
       ],
       "route": "T1 T01.3.2 Offside",
       "notes": [],
-      "ms": 1677
+      "ms": 2058
     },
     {
       "id": "u02",
@@ -765,7 +765,7 @@
       "notes": [
         "routed to track none"
       ],
-      "ms": 1684
+      "ms": 2047
     },
     {
       "id": "u03",
@@ -785,7 +785,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1743
+      "ms": 2132
     },
     {
       "id": "u04",
@@ -805,7 +805,7 @@
       ],
       "route": "T16 T16.2.3 PSxG and goalkeeper metrics",
       "notes": [],
-      "ms": 1650
+      "ms": 1993
     },
     {
       "id": "u05",
@@ -825,7 +825,7 @@
       ],
       "route": "T5 T05.2.3 The third man",
       "notes": [],
-      "ms": 1656
+      "ms": 1934
     },
     {
       "id": "u06",
@@ -845,7 +845,7 @@
       ],
       "route": "T2 T02.1.2 Five lanes and half-spaces",
       "notes": [],
-      "ms": 1626
+      "ms": 1907
     },
     {
       "id": "u07",
@@ -865,7 +865,7 @@
       ],
       "route": "T23 T23.3.2 Loan option versus obligation",
       "notes": [],
-      "ms": 1574
+      "ms": 1951
     },
     {
       "id": "u08",
@@ -885,7 +885,7 @@
       ],
       "route": "T25 T25.4.1 Department design and budgets",
       "notes": [],
-      "ms": 1566
+      "ms": 1794
     },
     {
       "id": "u09",
@@ -907,7 +907,7 @@
       "notes": [
         "routed to track 27"
       ],
-      "ms": 1530
+      "ms": 1790
     },
     {
       "id": "u10",
@@ -927,7 +927,7 @@
       ],
       "route": "T8 T08.2.1 Set-piece marking systems",
       "notes": [],
-      "ms": 1624
+      "ms": 2069
     },
     {
       "id": "u11",
@@ -947,7 +947,7 @@
       ],
       "route": "T29 T29.1.1 Goalkeeper handling and back-pass",
       "notes": [],
-      "ms": 1677
+      "ms": 2053
     },
     {
       "id": "u12",
@@ -969,7 +969,7 @@
       "notes": [
         "routed to track none"
       ],
-      "ms": 1573
+      "ms": 1972
     },
     {
       "id": "u13",
@@ -989,7 +989,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1532
+      "ms": 1947
     },
     {
       "id": "u14",
@@ -1009,7 +1009,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1539
+      "ms": 1890
     },
     {
       "id": "u15",
@@ -1029,7 +1029,7 @@
       ],
       "route": "T21 T21.2.2 Decisions, body shape, scanning",
       "notes": [],
-      "ms": 1689
+      "ms": 2088
     },
     {
       "id": "i01",
@@ -1101,7 +1101,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1670
+      "ms": 1986
     },
     {
       "id": "i06",
@@ -1121,7 +1121,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1680
+      "ms": 1914
     },
     {
       "id": "i07",
@@ -1141,7 +1141,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1601
+      "ms": 1832
     },
     {
       "id": "i08",
@@ -1163,7 +1163,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2202
+      "ms": 2467
     },
     {
       "id": "i09",
@@ -1185,7 +1185,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2694
+      "ms": 2969
     },
     {
       "id": "i10",
@@ -1207,7 +1207,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2155
+      "ms": 2497
     },
     {
       "id": "c01",
@@ -1229,7 +1229,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2552
+      "ms": 2821
     },
     {
       "id": "c02",
@@ -1252,7 +1252,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2979
+      "ms": 3264
     },
     {
       "id": "c03",
@@ -1274,7 +1274,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2516
+      "ms": 2864
     },
     {
       "id": "c04",
@@ -1297,7 +1297,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2743
+      "ms": 2966
     },
     {
       "id": "c05",
@@ -1320,7 +1320,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2272
+      "ms": 2535
     }
   ]
 }

@@ -5,7 +5,8 @@
 //                     one {"type":"cites","items"} line, then {"type":"done"} or {"type":"error","code"}
 //   POST /memory/*    token; the memory card's calls (ADR 0034), answered by companion/memory/
 // With a memory (ADR 0034) a memory command ("What do you remember about me?", "Forget this note") is
-// answered from the notes without a model call, the notes go to the model as quoted data only, and
+// answered from the notes without a model call, the notes go to the model as quoted data only and
+// only on the plain, non-football path (never into a grounded answer: engine.ts AskExtra), and
 // a finished reply may start the background review.
 // With a grounding engine (ADR 0031) a reply is checked by the citation verifier before any word is
 // sent. Without one (the index is still building, or its build failed) no reply goes out unchecked

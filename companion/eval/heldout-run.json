@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T11:33:11.891Z",
+  "date": "2026-12-04T11:48:07.108Z",
   "set": "heldout.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
@@ -12,7 +12,7 @@
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 54,
+  "seconds": 59,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -61,7 +61,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3069
+      "ms": 3419
     },
     {
       "id": "h-a02",
@@ -87,7 +87,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2915
+      "ms": 3262
     },
     {
       "id": "h-a03",
@@ -110,7 +110,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2647
+      "ms": 3039
     },
     {
       "id": "h-a04",
@@ -136,7 +136,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3205
+      "ms": 3595
     },
     {
       "id": "h-a05",
@@ -158,7 +158,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2248
+      "ms": 2440
     },
     {
       "id": "h-a06",
@@ -180,7 +180,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2848
+      "ms": 3369
     },
     {
       "id": "h-a07",
@@ -202,7 +202,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2324
+      "ms": 2618
     },
     {
       "id": "h-a08",
@@ -225,7 +225,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2529
+      "ms": 2758
     },
     {
       "id": "h-a09",
@@ -247,7 +247,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2163
+      "ms": 2346
     },
     {
       "id": "h-a10",
@@ -270,7 +270,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2559
+      "ms": 2800
     },
     {
       "id": "h-a11",
@@ -293,7 +293,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2602
+      "ms": 2774
     },
     {
       "id": "h-a12",
@@ -315,7 +315,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2413
+      "ms": 2367
     },
     {
       "id": "h-u01",
@@ -335,7 +335,7 @@
       ],
       "route": "T1 T01.3.1 Fouls, cards and penalties",
       "notes": [],
-      "ms": 1815
+      "ms": 1979
     },
     {
       "id": "h-u02",
@@ -355,7 +355,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1765
+      "ms": 1913
     },
     {
       "id": "h-u03",
@@ -375,7 +375,7 @@
       ],
       "route": "T16 T16.4.2 Expected possession value (EPV)",
       "notes": [],
-      "ms": 1686
+      "ms": 1866
     },
     {
       "id": "h-u04",
@@ -395,7 +395,7 @@
       ],
       "route": "T23 T23.8.1 Amortisation and impairment",
       "notes": [],
-      "ms": 1663
+      "ms": 1785
     },
     {
       "id": "h-u05",
@@ -417,7 +417,7 @@
       "notes": [
         "routed to track 4"
       ],
-      "ms": 1736
+      "ms": 1881
     },
     {
       "id": "h-u06",
@@ -437,7 +437,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1606
+      "ms": 1749
     },
     {
       "id": "h-u07",
@@ -456,7 +456,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1545
+      "ms": 1717
     },
     {
       "id": "h-i01",
@@ -476,7 +476,7 @@
       ],
       "route": "T24 T24.5.1 Academy as a business",
       "notes": [],
-      "ms": 1782
+      "ms": 1964
     },
     {
       "id": "h-i02",
@@ -500,7 +500,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2465
+      "ms": 2603
     },
     {
       "id": "h-i03",
@@ -533,7 +533,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1634
+      "ms": 1763
     },
     {
       "id": "h-c01",
@@ -555,7 +555,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2533
+      "ms": 2838
     },
     {
       "id": "h-c02",
@@ -578,7 +578,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2348
+      "ms": 2522
     }
   ]
 }
