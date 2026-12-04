@@ -8,6 +8,9 @@
 // search only, mock model) shows a grounded answer's citation chip, which opens the lesson step.
 // BUD-03: a third service has the app tools; the mock router picks a tool, the page reads the seeded
 // profile from its own IndexedDB, and an action opens a lesson only after the learner's tap.
+// BUD-04: voice out with a silent stub synth (`?tnk-voice=stub`): off by default, a reply is spoken
+// and "Stop speaking" silences it; without the voice files the text still shows with a calm line.
+
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import type { Server } from "node:http";
 import { tmpdir } from "node:os";
@@ -368,5 +371,63 @@ test.describe("app-awareness tools (BUD-03)", () => {
     await expect(panel(page)).toBeHidden();
     await expect(page).toHaveURL(/\/learn\/referee-team$/);
     await expect(page.locator("main h1")).toBeVisible();
+  });
+});
+
+test.describe("voice out (BUD-04)", () => {
+  test.use({ bypassCSP: true });
+
+  async function chatOn(page: Page, query: string): Promise<ReturnType<typeof panel>> {
+    mock.setMode({ respondTools: () => [] });
+    await page.goto(`/whats-new?tnk-buddy=${tooledPort}${query}`);
+    await expect(page.locator("html")).toHaveAttribute("data-walker-ready", "true");
+    await page.getByRole("button", { name: BUTTON }).click();
+    const dialog = panel(page);
+    await dialog.getByLabel("Pairing code").fill(TOKEN);
+    await dialog.getByRole("button", { name: "Pair" }).click();
+    await expect(dialog.getByLabel("Message Libero")).toBeVisible();
+    return dialog;
+  }
+
+  test("voice is off by default; without the voice files the text still shows", async ({
+    page,
+  }) => {
+    const dialog = await chatOn(page, "");
+    const voice = dialog.getByRole("button", { name: "Voice" });
+    await expect(voice).toHaveAttribute("aria-pressed", "false");
+    await voice.click();
+    await expect(voice).toHaveAttribute("aria-pressed", "true");
+    await expect(dialog.locator("[data-voice-note]")).toContainText("npm run buddy:voices");
+    const message = dialog.getByLabel("Message Libero");
+    await message.fill("Hi Libero");
+    await message.press("Enter");
+    await expect(dialog.locator('[data-turn="assistant"] [data-turn-text]').last()).not.toBeEmpty();
+    await expectNoAxeViolations(page, "companion voice missing", { overlay: true });
+  });
+
+  test("a reply is spoken while it shows, Stop speaking silences it, the choice is kept", async ({
+    page,
+  }) => {
+    const dialog = await chatOn(page, "&tnk-voice=stub");
+    const voice = dialog.getByRole("button", { name: "Voice" });
+    await voice.click();
+    await expect(voice).toHaveAttribute("data-voice-state", "ready");
+    await expect(voice).toHaveAttribute("data-voice-device", "stub");
+    const message = dialog.getByLabel("Message Libero");
+    await message.fill("Hi Libero");
+    await message.press("Enter");
+    await expect(voice).toHaveAttribute("data-voice-state", "speaking");
+    await expect(dialog.locator('[data-turn="assistant"] [data-turn-text]').last()).not.toBeEmpty();
+    await dialog.getByRole("button", { name: "Stop speaking" }).click();
+    await expect(voice).toHaveAttribute("data-voice-state", "ready");
+    await expect(dialog.getByRole("button", { name: "Send" })).toBeVisible();
+
+    // A new visit (same origin) remembers the choice.
+    await page.goto(`/whats-new?tnk-buddy=${tooledPort}`);
+    await page.getByRole("button", { name: BUTTON }).click();
+    await expect(panel(page).getByRole("button", { name: "Voice" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });

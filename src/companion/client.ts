@@ -21,6 +21,11 @@ export function setBuddyPortForWalker(port: number | null): void {
   buddyUrl = port === null ? BUDDY_URL : `http://127.0.0.1:${port}`;
 }
 
+/** The service address in use (BUDDY_URL, or the walker's test service). */
+export function buddyOrigin(): string {
+  return buddyUrl;
+}
+
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;

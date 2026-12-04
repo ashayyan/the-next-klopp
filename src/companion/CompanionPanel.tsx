@@ -9,6 +9,11 @@
 // and the reply says "Libero looked at your progress") or to act. An action shows a card in the
 // reply ("Open it" / "Not now"); nothing opens or saves without that tap, and a lesson opens after
 // the reply has finished, closing the panel like a citation chip.
+// Voice out (BUD-04, ADR 0033): a Voice toggle (off by default, remembered per origin, off for a
+// visit that opens inside a lesson) speaks each sentence as it completes; the text stays the caption.
+// Stop and "Stop speaking" silence it, and so do closing the panel and a new message. The voice code
+// loads only on the first tap of the toggle; without the voice files the text still shows and a calm
+// line says how to add them.
 // The conversation lives in memory only until the memory phase.
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
@@ -38,6 +43,9 @@ import {
   runRead,
   saveNote,
 } from "./tools.ts";
+import { initialVoice, readVoicePref, writeVoicePref } from "./voice/prefs.ts";
+import { SentenceChunker } from "./voice/sentences.ts";
+import type { Speaker, VoiceState } from "./voice/speaker.ts";
 
 type View = "checking" | "offline" | "unpaired" | "chat";
 
@@ -76,6 +84,12 @@ export const COPY = {
   looked: "Libero looked at",
   askReview: "Open today’s review?",
   notNow: "Not now",
+  voice: "Voice",
+  stopSpeaking: "Stop speaking",
+  voiceLoading: "Getting Libero’s voice ready. The first time takes a few seconds.",
+  voiceMissing:
+    "Libero’s voice isn’t on this PC yet. In a terminal run npm run buddy:voices, then turn Voice on again. The text still shows.",
+  voiceFailed: "Libero’s voice couldn’t start in this browser. The text still shows.",
   citesLabel: "Where this is taught",
   newTab: "(opens in a new tab)",
   modelDown: "Libero is running but its model isn’t answering. Start Ollama, then send again.",
@@ -168,6 +182,14 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
   /** Where a confirmed open_lesson or start_review goes once the reply has finished. */
   const pendingNav = useRef<string | null>(null);
   const navigate = useNavigate();
+  const [voiceOn, setVoiceOn] = useState(() =>
+    initialVoice(globalThis.location?.pathname ?? "/", readVoicePref()),
+  );
+  const [voiceState, setVoiceState] = useState<VoiceState | null>(null);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  /** Where the voice runs ("webgpu", "wasm"), for the toggle's data attribute (live checks). */
+  const [voiceDevice, setVoiceDevice] = useState<string | null>(null);
+  const speaker = useRef<Speaker | null>(null);
   const nextId = useRef(1);
   const logRef = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -206,10 +228,54 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     if (open && !streaming) void find();
   }, [open]);
 
-  // Closing the panel stops a reply in progress.
+  // Closing the panel stops a reply in progress, and its speech.
   useEffect(() => {
-    if (!open) controller.current?.abort();
+    if (!open) {
+      controller.current?.abort();
+      speaker.current?.stop();
+    }
   }, [open]);
+
+  // The voice worker and audio device go when the panel goes.
+  useEffect(() => () => speaker.current?.dispose(), []);
+
+  /**
+   * Load the voice (first time only); call inside the learner's tap or key press, which opens the
+   * audio. Resolves once the speaker exists; the model keeps loading, and sentences wait for it.
+   */
+  async function wakeVoice(): Promise<void> {
+    if (speaker.current) {
+      if (speaker.current.current === "unavailable") void speaker.current.start();
+      return;
+    }
+    const { Speaker } = await import("./voice/speaker.ts");
+    const next = new Speaker({
+      onState: (state, detail) => {
+        setVoiceState(state);
+        if ((state === "ready" || state === "speaking") && detail) setVoiceDevice(detail);
+        if (state === "unavailable") {
+          setVoiceNote(detail === "voices-missing" ? COPY.voiceMissing : COPY.voiceFailed);
+        } else if (state === "loading") {
+          setVoiceNote(COPY.voiceLoading);
+        } else {
+          setVoiceNote(null);
+        }
+      },
+    });
+    speaker.current = next;
+    void next.start();
+  }
+
+  function toggleVoice() {
+    const next = !voiceOn;
+    setVoiceOn(next);
+    writeVoicePref(next);
+    if (next) void wakeVoice();
+    else {
+      speaker.current?.stop();
+      setVoiceNote(null);
+    }
+  }
 
   // Keep the newest words in view while they stream.
   useEffect(() => {
@@ -308,15 +374,28 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     pendingNav.current = null;
     const appendTo = (update: (t: Turn) => Turn) => updateTurn(replyId, update);
     const key = token;
+    // Voice remembered as on: the first message (a key press or tap) wakes it.
+    if (voiceOn && !speaker.current) await wakeVoice();
+    // Voice: each completed sentence is spoken while the rest still arrives.
+
+    const voice = voiceOn ? speaker.current : null;
+    const chunker = voice ? new SentenceChunker() : null;
+    voice?.beginReply();
     try {
       const result = await streamChat({
         token,
         messages: history,
         signal: abort.signal,
-        onToken: (piece) => appendTo((t) => ({ ...t, content: t.content + piece })),
+        onToken: (piece) => {
+          appendTo((t) => ({ ...t, content: t.content + piece }));
+          if (voice && chunker) for (const sentence of chunker.push(piece)) voice.say(sentence);
+        },
         onCites: (cites) => appendTo((t) => ({ ...t, cites })),
         onToolCall: (line) => void onToolCall(line, replyId, key),
       });
+      if (result === "done" && voice && chunker) {
+        for (const sentence of chunker.flush()) voice.say(sentence);
+      }
       if (result === "stopped") appendTo((t) => ({ ...t, stopped: true }));
       const target = pendingNav.current;
       if (result === "done" && target) {
@@ -354,6 +433,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
 
   function stop() {
     controller.current?.abort();
+    speaker.current?.stop();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -517,6 +597,12 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                 </ol>
               </div>
               {notice ? <ErrorLine>{notice}</ErrorLine> : null}
+              {voiceOn && voiceNote ? (
+                <p className={MUTED} role="status" data-voice-note>
+                  {voiceNote}
+                </p>
+              ) : null}
+
               <form
                 className="flex flex-col gap-2"
                 onSubmit={(e) => {
@@ -543,11 +629,25 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                     <Button variant="quiet" onClick={stop}>
                       Stop
                     </Button>
+                  ) : voiceState === "speaking" ? (
+                    <Button variant="quiet" onClick={() => speaker.current?.stop()}>
+                      {COPY.stopSpeaking}
+                    </Button>
                   ) : (
                     <Button type="submit" disabled={draft.trim() === ""}>
                       Send
                     </Button>
                   )}
+                  <Button
+                    variant="quiet"
+                    aria-pressed={voiceOn}
+                    onClick={toggleVoice}
+                    data-voice-state={voiceOn ? (voiceState ?? "loading") : "off"}
+                    data-voice-device={voiceDevice ?? undefined}
+                  >
+                    {COPY.voice}
+                  </Button>
+
                   <Button variant="quiet" onClick={() => void forget()}>
                     Forget pairing
                   </Button>

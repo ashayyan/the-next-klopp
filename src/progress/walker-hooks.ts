@@ -11,6 +11,7 @@
 //                         stay walkable in a build that has missions, 08-31); all: back to the build's list
 //   ?tnk-buddy=<port>     the companion panel talks to a test service on 127.0.0.1:<port> (BUD-03:
 //                         tool calls need the live stream, which page.route cannot relay)
+//   ?tnk-voice=stub       Libero's voice uses a silent stub synth: no worker, no model (BUD-04)
 //
 // Seeding goes through the real import path (`parseImport` then `applyImport`), so a profile the
 // walker can load is a profile the learner could import. Both parameters are removed from the
@@ -116,6 +117,11 @@ export async function applyWalkerHooks(location: Location): Promise<void> {
   const profile = url.searchParams.get("tnk-profile");
   const requestedClips = url.searchParams.get("tnk-clips");
   const buddy = url.searchParams.get("tnk-buddy");
+  const voice = url.searchParams.get("tnk-voice");
+  if (voice === "stub") {
+    const { setVoiceStubForWalker } = await import("../companion/voice/speaker.ts");
+    setVoiceStubForWalker(true);
+  }
   applyClock(requestedNow);
   applyClips(requestedClips);
   if (buddy !== null) {
@@ -128,7 +134,15 @@ export async function applyWalkerHooks(location: Location): Promise<void> {
     }
   }
   if (profile !== null) await seed(profile);
-  if (requestedNow !== null || profile !== null || requestedClips !== null || buddy !== null) {
+  if (
+    requestedNow !== null ||
+    profile !== null ||
+    requestedClips !== null ||
+    buddy !== null ||
+    voice !== null
+  ) {
+    url.searchParams.delete("tnk-voice");
+
     url.searchParams.delete("tnk-now");
     url.searchParams.delete("tnk-profile");
     url.searchParams.delete("tnk-clips");
