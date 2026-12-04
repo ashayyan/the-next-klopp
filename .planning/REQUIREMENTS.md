@@ -152,11 +152,11 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [ ] **UI-03** (Phase 12): The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction.
 - [ ] **UI-04** (Phase 12): A motion layer applies the motion library app-wide with token durations, distinct player-run, ball-path and pressing motion, and reduced-motion fallbacks.
 - [ ] **UI-05** (Phase 12): New CI-generated visual baselines cover every screen.
-- [ ] **PH-01** (Phase 13): The protected Vercel deployment is fully usable on the learner's phone: every shipped lesson passes a touch walker project.
-- [ ] **PH-02** (Phase 13): Phone layouts respect safe areas and use a bottom tab bar.
-- [ ] **PH-03** (Phase 13): Pitch interactions (drag, tap, scrub) work by touch with 44 px targets.
-- [ ] **PH-04** (Phase 13): A web app manifest lets the learner install the app on the phone home screen.
-- [ ] **PH-05** (Phase 13): Export and import move progress between PC localhost and the phone origin in two taps.
+- [x] **PH-01** (Phase 13): The protected Vercel deployment is fully usable on the learner's phone: every shipped lesson passes a touch walker project.
+- [x] **PH-02** (Phase 13): Phone layouts respect safe areas and use a bottom tab bar.
+- [x] **PH-03** (Phase 13): Pitch interactions (drag, tap, scrub) work by touch with 44 px targets.
+- [x] **PH-04** (Phase 13): A web app manifest lets the learner install the app on the phone home screen.
+- [x] **PH-05** (Phase 13): Export and import move progress between PC localhost and the phone origin in two taps.
 - [x] **FEED-01** (Phase 14): 'What's new' becomes a build feed generated from merged chapters and fixes.
 - [x] **FEED-02** (Phase 14): The learner sees the build's roadmap position next to their own (chapters ahead).
 - [x] **FEED-03** (Phase 14): A stable protected preview URL always serves the latest build.

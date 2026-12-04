@@ -114,7 +114,8 @@
       "title": "Phone and touch",
       "kind": "platform",
       "atom": null,
-      "requirements": ["PH-01", "PH-02", "PH-03", "PH-04", "PH-05"]
+      "requirements": ["PH-01", "PH-02", "PH-03", "PH-04", "PH-05"],
+      "status": "complete"
     },
     {
       "number": "14",
