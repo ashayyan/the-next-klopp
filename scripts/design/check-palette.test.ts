@@ -622,7 +622,7 @@ describe("the gate fails unsafe palettes", () => {
 });
 
 describe("--json and --markdown", () => {
-  it("--json prints 2 entries for the one system set x 2 themes", () => {
+  it("--json prints 8 entries: the system set and three Phase 10 sets x 2 themes", () => {
     const r = run(["--json"]);
     expect(r.status).toBe(0);
     const parsed = JSON.parse(r.stdout) as {
@@ -630,8 +630,10 @@ describe("--json and --markdown", () => {
       theme: string;
       checks: unknown[];
     }[];
-    expect(parsed).toHaveLength(2);
-    expect(new Set(parsed.map((p) => p.direction))).toEqual(new Set(["floodlit"]));
+    expect(parsed).toHaveLength(8);
+    expect(new Set(parsed.map((p) => p.direction))).toEqual(
+      new Set(["floodlit", "blueprint", "dither", "section"]),
+    );
     expect(parsed.every((p) => p.checks.length > 20)).toBe(true);
   });
 

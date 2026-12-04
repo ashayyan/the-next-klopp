@@ -1,6 +1,14 @@
+import type { JSX } from "react";
 import { Link, useParams } from "react-router";
 import { DataScreen } from "./dev-directions/DataScreen.tsx";
 import { DIRECTIONS, type Direction, findDirection } from "./dev-directions/DirectionScope.tsx";
+import {
+  BlueprintHome,
+  BlueprintLesson,
+  BlueprintTracks,
+} from "./dev-directions/rebrand/blueprint.tsx";
+import { DitherHome, DitherLesson, DitherTracks } from "./dev-directions/rebrand/dither.tsx";
+import { SectionHome, SectionLesson, SectionTracks } from "./dev-directions/rebrand/section.tsx";
 import { TacticsScreen } from "./dev-directions/TacticsScreen.tsx";
 
 // Dev-only (registered inside the includeDev && import.meta.env.DEV branch of buildRoutes). The
@@ -11,6 +19,25 @@ const SCREENS = [
   { id: "tactics", label: "Tactics lesson" },
   { id: "data", label: "Data lesson" },
 ] as const;
+
+/** The Phase 10 rebrand screens: every new direction draws the same three. */
+const REBRAND_SCREENS = [
+  { id: "home", label: "Home" },
+  { id: "lesson", label: "Lesson step" },
+  { id: "tracks", label: "Tracks map" },
+] as const;
+
+type ScreenComponent = (props: { direction: Direction }) => JSX.Element;
+
+const REBRAND: Readonly<Record<string, Readonly<Record<string, ScreenComponent>>>> = {
+  blueprint: { home: BlueprintHome, lesson: BlueprintLesson, tracks: BlueprintTracks },
+  dither: { home: DitherHome, lesson: DitherLesson, tracks: DitherTracks },
+  section: { home: SectionHome, lesson: SectionLesson, tracks: SectionTracks },
+};
+
+function screensOf(direction: Direction): readonly { id: string; label: string }[] {
+  return direction.id === "floodlit" ? SCREENS : REBRAND_SCREENS;
+}
 
 const THEMES = ["light", "dark"] as const;
 
@@ -25,8 +52,14 @@ export function DirectionsIndex() {
     <main className="mx-auto max-w-[960px] p-4 pb-16 font-sans text-ink md:p-8">
       <h1 className="text-display font-display">Visual direction</h1>
       <p className="mt-2 max-w-[65ch] text-body text-ink-muted">
-        The picked direction renders the two sample lesson screens from the DESIGN.md tokens. Open
-        each one in light and dark at 375, 768 and 1440 px. Dev only.
+        The picked direction renders the two sample lesson screens from the DESIGN.md tokens
+        (Floodlit, ADR 0010). Blueprint, Dither and Section are the Phase 10 rebrand candidates:
+        each draws home, one lesson step and the tracks map from its own token set. Open each at
+        375, 768 and 1440 px. Dev only.
+      </p>
+      <p className="mt-4 max-w-[65ch] text-body" data-direction-status="current">
+        <strong className="font-semibold">Current: Chalk Section</strong> (ADR 0032, supersedes ADR
+        0010). Floodlit is superseded; its screens stay here for comparison.
       </p>
       <table className="mt-8 w-full border-collapse text-left text-label">
         <caption className="sr-only">Reference screens by theme</caption>
@@ -35,11 +68,9 @@ export function DirectionsIndex() {
             <th scope="col" className="py-2 pr-4 font-semibold">
               Direction
             </th>
-            {SCREENS.map((s) => (
-              <th key={s.id} scope="col" className="py-2 pr-4 font-semibold">
-                {s.label}
-              </th>
-            ))}
+            <th scope="col" className="py-2 pr-4 font-semibold">
+              Screens
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -49,29 +80,33 @@ export function DirectionsIndex() {
                 <span className="block font-semibold">{d.name}</span>
                 <span className="block text-ink-muted">{d.idea}</span>
               </th>
-              {SCREENS.map((s) => (
-                <td key={s.id} className="py-3 pr-4">
-                  <span className="flex flex-wrap gap-x-4 gap-y-2">
-                    {THEMES.map((theme) => (
-                      <Link
-                        key={theme}
-                        to={`/dev/directions/${d.id}/${s.id}?theme=${theme}`}
-                        className={`inline-flex min-h-11 min-w-11 items-center ${link}`}
-                      >
-                        {theme === "light" ? "Light" : "Dark"}
-                        {theme === d.primaryTheme ? " (primary)" : ""}
-                      </Link>
-                    ))}
-                  </span>
-                </td>
-              ))}
+              <td className="py-3 pr-4">
+                <ul className="flex flex-col gap-1">
+                  {screensOf(d).map((s) => (
+                    <li key={s.id} className="flex flex-wrap items-center gap-x-4">
+                      <span className="min-w-28">{s.label}</span>
+                      {THEMES.map((theme) => (
+                        <Link
+                          key={theme}
+                          to={`/dev/directions/${d.id}/${s.id}?theme=${theme}`}
+                          className={`inline-flex min-h-11 min-w-11 items-center ${link}`}
+                        >
+                          {theme === "light" ? "Light" : "Dark"}
+                          {theme === d.primaryTheme ? " (primary)" : ""}
+                        </Link>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="mt-6 max-w-[65ch] text-body text-ink-muted">
-        ADR 0010 records why this direction won. To see the other two, check out commit{" "}
-        <code className="font-mono">{ROUTE_COMMIT.slice(0, 7)}</code> (full hash in the ADR).
+        ADR 0010 records why Floodlit won in Phase 4. To see the other two Phase 4 directions, check
+        out commit <code className="font-mono">{ROUTE_COMMIT.slice(0, 7)}</code> (full hash in the
+        ADR).
       </p>
       <p className="mt-8 text-label">
         <Link to="/dev" className={`inline-flex min-h-11 items-center ${link}`}>
@@ -100,6 +135,20 @@ function Fallback({ message, links }: { message: string; links: { to: string; la
 }
 
 function renderScreen(direction: Direction, screen: string | undefined) {
+  const rebrand = REBRAND[direction.id];
+  if (rebrand) {
+    const Screen = screen === undefined ? undefined : rebrand[screen];
+    if (Screen) return <Screen key={`${direction.id}-${screen}`} direction={direction} />;
+    return (
+      <Fallback
+        message={`No screen called “${screen ?? ""}”. Pick home, lesson or tracks.`}
+        links={REBRAND_SCREENS.map((s) => ({
+          to: `/dev/directions/${direction.id}/${s.id}`,
+          label: s.label,
+        }))}
+      />
+    );
+  }
   if (screen === "tactics") return <TacticsScreen key={direction.id} direction={direction} />;
   if (screen === "data") return <DataScreen key={direction.id} direction={direction} />;
   return (

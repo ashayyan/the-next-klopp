@@ -288,19 +288,41 @@ test("an unknown direction shows the fallback with one link to the picked direct
   }
 });
 
-test("the index lists the two floodlit screens in both themes and names ADR 0010", async ({
+test("the index lists Floodlit's two screens and the three rebrand directions' three screens, in both themes", async ({
   page,
 }) => {
   await page.goto("/dev/directions");
-  await expect(page.getByRole("row", { name: /Floodlit/ })).toHaveCount(1);
-  for (const screen of ["tactics", "data"]) {
-    for (const theme of ["light", "dark"]) {
-      await expect(
-        page.locator(`a[href="/dev/directions/floodlit/${screen}?theme=${theme}"]`),
-      ).toHaveCount(1);
+  const screens: Record<string, string[]> = {
+    floodlit: ["tactics", "data"],
+    blueprint: ["home", "lesson", "tracks"],
+    dither: ["home", "lesson", "tracks"],
+    section: ["home", "lesson", "tracks"],
+  };
+  const names: Record<string, RegExp> = {
+    floodlit: /Floodlit/,
+    blueprint: /Touchline Blueprint/,
+    dither: /Floodlight Dither/,
+    section: /Chalk Section/,
+  };
+  await expect(page.getByRole("row")).toHaveCount(1 + Object.keys(screens).length);
+  for (const [id, list] of Object.entries(screens)) {
+    await expect(page.getByRole("row", { name: names[id] })).toHaveCount(1);
+    for (const screen of list) {
+      for (const theme of ["light", "dark"]) {
+        await expect(
+          page.locator(`a[href="/dev/directions/${id}/${screen}?theme=${theme}"]`),
+        ).toHaveCount(1);
+      }
     }
   }
-  await expect(page.getByText("ADR 0010")).toBeVisible();
+  // The earlier Phase 4 candidates are not routes; only a pointer to the ADR commit remains.
   await expect(page.locator('a[href*="/dev/directions/programme"]')).toHaveCount(0);
   await expect(page.locator('a[href*="/dev/directions/notebook"]')).toHaveCount(0);
+  // The status line marks Section current under ADR 0032 and Floodlit superseded.
+  const status = page.locator('[data-direction-status="current"]');
+  await expect(status).toContainText("Current: Chalk Section");
+  await expect(status).toContainText("ADR 0032");
+  await expect(status).toContainText("supersedes ADR 0010");
+  await expect(status).toContainText("Floodlit is superseded");
+  await expect(page.getByText(/ADR 0010 records why Floodlit won in Phase 4/)).toBeVisible();
 });
