@@ -122,6 +122,48 @@ body {
   }
 }
 
+/*
+ * The Phase 12 motion layer for figures (STYLE.md §5, DESIGN.md §3.6). Durations and easings are
+ * tokens only. `.draw-on`: line art with pathLength="1" draws along its own length once, over
+ * --duration-draw, after an optional --draw-delay (a stagger in --duration-press steps).
+ * `.flow-once`: the active path's dashes travel once along it over --duration-scene, then rest.
+ * Neither loops; both end in the drawn state, which reduced motion shows at once (below).
+ */
+@keyframes draw-on {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw-on {
+  stroke-dasharray: 1 1;
+  animation: draw-on var(--duration-draw) var(--ease-ui) both;
+  animation-delay: var(--draw-delay, 0ms);
+}
+@keyframes flow-once {
+  from {
+    stroke-dashoffset: 96;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.flow-once {
+  stroke-dasharray: 8 4;
+  animation: flow-once var(--duration-scene) linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-on,
+  .flow-once {
+    animation: none;
+  }
+  .draw-on {
+    stroke-dasharray: none;
+  }
+}
+
 /* Reduced motion: every UI transition and animation takes 0 ms (03-UI-SPEC Playback contract). */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -8,6 +8,7 @@
 // by another tab gives the one panel with "Reload page".
 import { type ReactNode, useRef } from "react";
 import { useLoaderData, useNavigate } from "react-router";
+import { studyLessons } from "../content/browse.ts";
 import {
   finishedIds,
   type HomeAction,
@@ -32,17 +33,21 @@ import { AppBar } from "../ui/shell/AppBar.tsx";
 import { inAppClick } from "../ui/shell/Breadcrumb.tsx";
 import { ShellFooter } from "../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../ui/shell/usePageTitle.ts";
+import { FLOORS } from "./home/building.generated.ts";
+import { buildingState, figure } from "./home/building.ts";
+import { ClubBuilding } from "./home/ClubBuilding.tsx";
 import { RecapCard } from "./home/RecapCard.tsx";
 import { BlockedPanel, UnavailableLine, useStoreStatus } from "./storageStatus.tsx";
 
 const H1 =
   "break-words text-display font-display [font-stretch:var(--font-display-stretch)] focus:outline-none";
-// From 1280 px the one action sits in a centred measure-wide column, lowered into the first screen,
-// so a short home page is not a small block in the top-left corner of a wide, empty page
-// (07-UI-REVIEW fix 3). Narrower screens keep the left-aligned column.
+// From 1024 px the words take five of twelve columns beside the building (seven), centred on it, so
+// the page reads as one drawing with its caption (STYLE.md §1, Phase 12). Narrower screens stack the
+// words first, then the building redrawn as an elevation (STYLE.md §6).
 const MAIN =
-  "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:pt-12 lg:pb-16 xl:flex xl:min-h-[60dvh] xl:flex-col xl:justify-center xl:px-8";
-const COLUMN = "max-w-[65ch] xl:mx-auto xl:w-full";
+  "mx-auto w-full max-w-360 px-4 pt-8 pb-12 outline-none md:px-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:pt-12 lg:pb-16 xl:px-8";
+const COLUMN = "max-w-[65ch] lg:col-span-5";
+const FIGURE = "mt-10 min-w-0 lg:col-span-7 lg:mt-0";
 // The action row: the one primary and, when a short session has something to offer, the quiet
 // "Short session" button 8 px after it: one row from 480 px, stacked full width below.
 const ACTIONS =
@@ -238,6 +243,15 @@ export function HomeView({ snapshot }: HomeViewProps) {
     );
   }
 
+  // The building: real finished lessons, this build's lessons, and the track of the one action.
+  const nextLessonId = action.kind === "resume" || action.kind === "next" ? action.lesson.id : null;
+  const building = buildingState({
+    floors: FLOORS,
+    finished: finishedIds(snapshot.progress),
+    built: new Set(studyLessons(lessons).map((lesson) => lesson.id)),
+    nextLessonId,
+  });
+
   const showTracksLink = recap
     ? recap.primary.kind !== "browse"
     : !PRIMARY_IS_BROWSE.has(action.kind);
@@ -247,6 +261,17 @@ export function HomeView({ snapshot }: HomeViewProps) {
       <main id="content" tabIndex={-1} className={MAIN}>
         <div className={COLUMN}>
           {content}
+          {status === "blocked" ? null : (
+            <p
+              data-figure="count"
+              className="mt-8 flex items-end gap-4 border-hairline border-t pt-6"
+            >
+              <span className="numeral text-ink">{building.totals.done}</span>
+              <span className="coord pb-2 text-ink-muted text-label">
+                {`of ${figure(building.totals.micro)} micro-lessons finished`}
+              </span>
+            </p>
+          )}
           <div className="mt-6 flex flex-wrap items-center gap-x-4">
             {showTracksLink ? (
               <Link variant="standalone" href="/tracks" onClick={inAppClick(navigate, "/tracks")}>
@@ -282,6 +307,11 @@ export function HomeView({ snapshot }: HomeViewProps) {
             </p>
           ) : null}
         </div>
+        {status === "blocked" ? null : (
+          <div data-figure="building" className={FIGURE}>
+            <ClubBuilding state={building} />
+          </div>
+        )}
       </main>
       <ShellFooter omit={primary.to} />
     </>

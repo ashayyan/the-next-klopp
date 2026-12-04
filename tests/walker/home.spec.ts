@@ -169,7 +169,18 @@ test.describe("home", () => {
     // No number of days away and no guilt or catch-up wording anywhere on the page.
     const text = (await page.locator("main").textContent()) ?? "";
     expect(text).not.toMatch(BANNED);
-    expect(text).not.toContain("8");
+    // Phase 12 put the club building and the finished count on home ([data-figure]): curriculum
+    // counts such as "1 180 micro-lessons" are drawing labels, not days. So the "8" check reads the
+    // words outside the figures, and the figures are held to the banned words above plus "day".
+    const words = await page.locator("main").evaluate((main) => {
+      const copy = main.cloneNode(true) as HTMLElement;
+      for (const f of copy.querySelectorAll("[data-figure]")) f.remove();
+      return copy.textContent ?? "";
+    });
+    expect(words).not.toContain("8");
+    for (const figureText of await page.locator("main [data-figure]").allTextContents()) {
+      expect(figureText).not.toMatch(/(^|[^a-z])days?([^a-z]|$)/i);
+    }
 
     // D-39: seven cards were due and the day's cap is five, so two moved to later days before the
     // queue was built; nothing on the page says so.
