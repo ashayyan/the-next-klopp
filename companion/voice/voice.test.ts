@@ -50,10 +50,14 @@ afterAll(async () => {
 
 function get(
   path: string,
-  { origin = "http://localhost:4176", host }: { origin?: string | null; host?: string } = {},
+  {
+    origin = "http://localhost:4176",
+    host,
+    headers: extra = {},
+  }: { origin?: string | null; host?: string; headers?: Record<string, string> } = {},
 ): Promise<{ status: number; headers: Record<string, unknown>; body: string }> {
   return new Promise((resolve, reject) => {
-    const headers: Record<string, string> = { Host: host ?? `127.0.0.1:${port}` };
+    const headers: Record<string, string> = { Host: host ?? `127.0.0.1:${port}`, ...extra };
     if (origin) headers.Origin = origin;
     const req = request({ host: "127.0.0.1", port, method: "GET", path, headers }, (res) => {
       const parts: Buffer[] = [];
@@ -72,11 +76,18 @@ function get(
 }
 
 describe("/voice/* route", () => {
-  it("serves a listed file with its type, CORS for the allowed origin and an immutable cache", async () => {
+  it("serves a listed file with its type and CORS for the allowed origin", async () => {
     const reply = await get("/voice/tokenizer.json");
     expect(reply.status).toBe(200);
     expect(reply.headers["content-type"]).toBe("application/json; charset=utf-8");
-    expect(reply.headers["cache-control"]).toBe("public, max-age=31536000, immutable");
+    // Unversioned URLs are revalidated, never "immutable" (WR-01): a 304 keeps it cheap.
+    expect(String(reply.headers["cache-control"])).not.toContain("immutable");
+    expect(reply.headers["cache-control"]).toBe("no-cache");
+    const etag = String(reply.headers.etag);
+    expect(etag).toMatch(/^"[0-9a-f-]+"$/);
+    const again = await get("/voice/tokenizer.json", { headers: { "If-None-Match": etag } });
+    expect(again.status).toBe(304);
+    expect(again.body).toBe("");
     expect(reply.headers["access-control-allow-origin"]).toBe("http://localhost:4176");
     const wasm = await get("/voice/ort-wasm-simd-threaded.asyncify.wasm");
     expect(wasm.headers["content-type"]).toBe("application/wasm");
@@ -117,6 +128,20 @@ describe("/voice/* route", () => {
     };
     expect(index.ready).toBe(false);
     expect(index.missing).toContain("model_quantized.onnx");
+  });
+
+  it("survives a file it cannot read (a folder in its place) and keeps serving (WR-02)", async () => {
+    mkdirSync(join(dirs().voices, "en-us.txt"));
+    const broken = await get("/voice/en-us.txt");
+    expect([404, 500]).toContain(broken.status);
+    expect((await get("/voice/tokenizer.json")).status).toBe(200);
+    rmSync(join(dirs().voices, "en-us.txt"), { recursive: true, force: true });
+  });
+
+  it("needs only the voice it plays (bf_emma is optional, WR-09)", () => {
+    const emma = VOICE_FILES.find((f) => f.name.startsWith("bf_emma"));
+    expect(emma?.optional).toBe(true);
+    expect(VOICE_FILES.find((f) => f.name.startsWith("af_heart"))?.optional).not.toBe(true);
   });
 
   it("maps only manifest names to paths inside the two folders", () => {

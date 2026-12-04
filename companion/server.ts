@@ -57,8 +57,12 @@ const MAX_PLAIN_REPLY_CHARS = 4000;
 export const MAX_BODY_BYTES = 64 * 1024;
 export const MAX_MESSAGES = 40;
 export const MAX_MESSAGE_CHARS = 4000;
-/** Largest tool result body, in bytes (T-28-04): ten notes of 1,000 characters fit with room. */
-export const MAX_TOOL_RESULT_BYTES = 16 * 1024;
+/**
+ * Largest tool result body, in bytes (T-28-04, WR-03). Sized from the limits, in bytes: ten notes of
+ * 1,000 Arabic characters are about 21 KB and 200 lessons about 24 KB, so this is the chat body
+ * limit. The page also trims its answer to fit and marks it `truncated` (src/companion/tools.ts).
+ */
+export const MAX_TOOL_RESULT_BYTES = MAX_BODY_BYTES;
 
 export interface CompanionServerOptions {
   /** The port the Host check expects; 0 in tests (the bound port is read back on `listening`). */
@@ -371,7 +375,10 @@ ${question}`;
     if (url.pathname.startsWith("/voice/")) {
       if (req.method !== "GET") throw new HttpError(405, "method");
       const name = url.pathname.slice("/voice/".length);
-      if (!options.voiceDirs || !sendVoiceFile(res, name, options.voiceDirs)) {
+      if (
+        !options.voiceDirs ||
+        !sendVoiceFile(res, name, options.voiceDirs, req.headers["if-none-match"])
+      ) {
         throw new HttpError(404, "not-found");
       }
       return;

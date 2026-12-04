@@ -34,7 +34,7 @@ export interface VoiceFile {
   /** Where buddy:voices gets it: a URL, or a file inside the HeadTTS tarball. */
   source: { url: string } | { tarball: "headtts"; path: string } | { runtime: string };
   contentType: string;
-  /** Skipped by `npm run buddy:voices -- --small`; voice still works without it (q8 only). */
+  /** Not required for voice to be ready, and fetched only with the big-files option. */
   optional?: boolean;
 }
 
@@ -82,6 +82,8 @@ export const VOICE_FILES: readonly VoiceFile[] = [
     sha256: "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73",
     source: { url: `${KOKORO}/voices/bf_emma.bin` },
     contentType: "application/octet-stream",
+    // Nothing plays it until a voice picker exists (WR-09): not downloaded or required by default.
+    optional: true,
   },
   {
     name: "en-us.txt",
