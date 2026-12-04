@@ -2,6 +2,7 @@
 // whose stage is `lock-in`. The content validator counts them (`lock-in-count`) and the app counts the
 // same set for the progress rings and the lesson-complete line; only these (less the `review: false` items, see `reviewQuestions`) become review cards.
 // A do-stage quiz item is practice, not a lock-in question. Pure and type-only, so both sides import it.
+import { itemIdsOf } from "./itemIds.ts";
 
 /**
  * The parts of a lesson these functions read. A full spec fits, and so does the eager lesson summary
@@ -16,23 +17,16 @@ export interface LockInSpec {
   quiz: readonly { id: string; type: string; review?: boolean | undefined }[];
 }
 
-/** The registered interactions that ask one quiz item, named by `props.itemId`. */
-const ITEM_INTERACTIONS: ReadonlySet<string> = new Set([
-  "quiz-choice",
-  "tap-pitch",
-  "arrange-shape",
-]);
-
 /** Distinct quiz item ids asked by lock-in steps, in step order; ids missing from quiz[] are left out. */
 export function lockInQuestions(spec: LockInSpec): string[] {
   const known = new Set(spec.quiz.map((q) => q.id));
   const asked: string[] = [];
   for (const step of spec.steps) {
-    if (step.stage !== "lock-in" || !step.interaction) continue;
-    if (!ITEM_INTERACTIONS.has(step.interaction.id)) continue;
-    const itemId = (step.interaction.props as { itemId?: unknown }).itemId;
-    if (typeof itemId !== "string" || !known.has(itemId) || asked.includes(itemId)) continue;
-    asked.push(itemId);
+    if (step.stage !== "lock-in") continue;
+    for (const itemId of itemIdsOf(step)) {
+      if (!known.has(itemId) || asked.includes(itemId)) continue;
+      asked.push(itemId);
+    }
   }
   return asked;
 }

@@ -2,6 +2,7 @@
 // registry's Zod schema (src/interactions/schemas.ts, loaded without the UI) and the 05-UI-SPEC word
 // limits, and a quiz-choice step names an item that is in quiz[]. Issues point at the step's line
 // in lesson.json. Erasable TypeScript only.
+import { itemIdsOf } from "../../../../src/content/itemIds.ts";
 import { startsSolved } from "../../../../src/interactions/arrange-shape/grade.ts";
 import { firstIssue } from "../../../../src/interactions/schemas.ts";
 import { allCells } from "../../../../src/interactions/tap-pitch/cells.ts";
@@ -262,40 +263,46 @@ const props: Check = (_lesson, spec, index, step, ctx) => {
   return `The settings for “${id}” in step “${step.id}” don’t match its schema: ${issue}. Fix the props in lesson.json.`;
 };
 
-/** The quiz item type each interaction that names an item by `itemId` needs. */
+/** The quiz item type each interaction that names one or more items needs. */
 const ITEM_TYPE_OF: Readonly<Record<string, QuizItem["type"]>> = {
   "quiz-choice": "choice",
   "tap-pitch": "tap-pitch",
   "arrange-shape": "arrange-shape",
+  "offside-line": "choice",
 };
 
 /**
- * The quiz item a step names, or null when its interaction does not name one. A registered
- * interaction is read through its props schema (a bad props object is the props rule's to report);
- * one that is not registered is read raw.
+ * The quiz items a step names, empty when its interaction does not name one. A registered
+ * interaction is read through its props schema when the parse succeeds; otherwise the raw props
+ * are still read through itemIdsOf so a malformed extra field cannot hide a missing quiz item.
  */
-function namedItemId(step: LessonStep, ctx: RuleContext): string | null {
+function namedItemIds(step: LessonStep, ctx: RuleContext): string[] {
   const id = step.interaction?.id;
-  if (id === undefined || !Object.hasOwn(ITEM_TYPE_OF, id)) return null;
+  if (id === undefined || !Object.hasOwn(ITEM_TYPE_OF, id)) return [];
   const schema = ctx.interactions[id];
   if (schema) {
     const parsed = schema.safeParse(step.interaction?.props);
-    return parsed.success ? (parsed.data as { itemId: string }).itemId : null;
+    if (parsed.success) {
+      return itemIdsOf({
+        interaction: { id, props: parsed.data as Record<string, unknown> },
+      });
+    }
   }
-  const raw = (step.interaction?.props as { itemId?: unknown } | undefined)?.itemId;
-  return typeof raw === "string" ? raw : null;
+  return step.interaction ? itemIdsOf(step) : [];
 }
 
 const quizRef: Check = (_lesson, spec, _index, step, ctx) => {
-  const itemId = namedItemId(step, ctx);
-  if (itemId === null) return null;
-  const item = spec.quiz.find((q) => q.id === itemId);
-  if (!item) {
-    return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
+  for (const itemId of namedItemIds(step, ctx)) {
+    const item = spec.quiz.find((q) => q.id === itemId);
+    if (!item) {
+      return `Step “${step.id}” asks quiz item “${itemId}”, which is not in quiz[]. Add the item or fix the id.`;
+    }
+    const needed = ITEM_TYPE_OF[step.interaction.id];
+    if (item.type !== needed) {
+      return `Step “${step.id}” asks quiz item “${itemId}” of type “${item.type}”, but ${step.interaction.id} needs a ${needed} item. Fix the item type or the interaction.`;
+    }
   }
-  const needed = ITEM_TYPE_OF[step.interaction.id];
-  if (item.type === needed) return null;
-  return `Step “${step.id}” asks quiz item “${itemId}” of type “${item.type}”, but ${step.interaction.id} needs a ${needed} item. Fix the item type or the interaction.`;
+  return null;
 };
 
 /** 1-based line of the first `"value"` at or after the `"quiz"` key of lesson.json; 1 if absent. */
@@ -402,11 +409,9 @@ function quizItem(lesson: LessonInput, ctx: RuleContext): Issue[] {
   if (!spec) return [];
   const asked = new Set<string>();
   for (const step of spec.steps) {
-    // The item words of these three are the props rule's to report (contextIssue).
-    const id = step.interaction?.id;
-    if (id !== "quiz-choice" && id !== "tap-pitch" && id !== "arrange-shape") continue;
-    const parsed = ctx.interactions[id]?.safeParse(step.interaction?.props);
-    if (parsed?.success) asked.add((parsed.data as { itemId: string }).itemId);
+    // The item words of asked items are the owning interaction rule's to report (contextIssue
+    // for the single-item interactions; offside-line's own checks when 08.1-10 registers it).
+    for (const itemId of itemIdsOf(step)) asked.add(itemId);
   }
   const issues: Issue[] = [];
   for (const item of spec.quiz) {

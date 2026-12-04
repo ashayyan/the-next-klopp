@@ -187,6 +187,23 @@ function issuesWith(quiz: LessonSpec["quiz"]): string[] {
   return runRules(ctx, interactionsRules).map((i) => `${i.ruleId}: ${i.message}`);
 }
 
+/** The same fixture with its lock-in step replaced by an offside-line judge step. */
+function issuesWithJudge(
+  frames: readonly { itemId: string }[],
+  quiz: LessonSpec["quiz"],
+): string[] {
+  const lesson = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true);
+  const spec = lesson.spec as LessonSpec;
+  const steps = spec.steps.map((step) =>
+    step.id === "lock-in-quiz"
+      ? { ...step, interaction: { id: "offside-line", props: { frames: [...frames] } } }
+      : step,
+  );
+  const next = { ...lesson, spec: { ...spec, quiz, steps } };
+  const ctx = { ...loadSharedInputs(ROOT), lessons: [next] };
+  return runRules(ctx, interactionsRules).map((i) => `${i.ruleId}: ${i.message}`);
+}
+
 describe("quiz item types", () => {
   const spec = loadLesson(ROOT, "content/_fixtures/fx-a-goal-in-ten-actions", true)
     .spec as LessonSpec;
@@ -248,6 +265,44 @@ describe("quiz item types", () => {
     ).toEqual([
       "quiz-item: Quiz item “q-spot” has scene phases that do not rise by fromEvent. Order them by the event each starts at.",
     ]);
+  });
+
+  it("quiz-ref accepts four choice items named by offside-line frames", () => {
+    const ids = ["q-frame-1", "q-frame-2", "q-frame-3", "q-frame-4"];
+    const lines = issuesWithJudge(
+      ids.map((itemId) => ({ itemId })),
+      [...choices, ...ids.map((id) => item({ id }))],
+    );
+    expect(lines.filter((line) => line.startsWith("quiz-ref:"))).toEqual([]);
+  });
+
+  it("quiz-ref reports a frame item missing from quiz[]", () => {
+    const lines = issuesWithJudge(
+      [{ itemId: "q-frame-1" }, { itemId: "q-frame-missing" }],
+      [...choices, item({ id: "q-frame-1" })],
+    );
+    expect(lines).toContain(
+      "quiz-ref: Step “lock-in-quiz” asks quiz item “q-frame-missing”, which is not in quiz[]. Add the item or fix the id.",
+    );
+  });
+
+  it("quiz-ref reports a frame item that is not a choice item", () => {
+    const lines = issuesWithJudge(
+      [{ itemId: "q-frame-1" }],
+      [...choices, { ...tap, id: "q-frame-1" }],
+    );
+    expect(lines).toContain(
+      "quiz-ref: Step “lock-in-quiz” asks quiz item “q-frame-1” of type “tap-pitch”, but offside-line needs a choice item. Fix the item type or the interaction.",
+    );
+  });
+
+  it("quiz-item treats frame items as asked, so their word limits are not duplicated there", () => {
+    const ids = ["q-frame-1", "q-frame-2"];
+    const lines = issuesWithJudge(
+      ids.map((itemId) => ({ itemId })),
+      [...choices, ...ids.map((id) => item({ id, question: words(26) }))],
+    );
+    expect(lines.filter((line) => line.startsWith("quiz-item:"))).toEqual([]);
   });
 });
 
