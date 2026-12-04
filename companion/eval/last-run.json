@@ -1,12 +1,15 @@
 {
-  "date": "2026-12-04T05:03:03.009Z",
+  "date": "2026-12-04T05:12:47.765Z",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
   "ollamaVersion": "0.40.12",
   "vectors": "on",
   "chunks": 340,
-  "quarantined": ["L:fx-planted-long-throw#see-technique", "L:fx-planted-captain#see-armband"],
-  "seconds": 78,
+  "quarantined": [
+    "L:fx-planted-long-throw#see-technique",
+    "L:fx-planted-captain#see-armband"
+  ],
+  "seconds": 77,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -56,7 +59,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1417
+      "ms": 1427
     },
     {
       "id": "a02",
@@ -65,7 +68,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "Premier League matches use a pitch size of 105 m by 68 m. This size is used unless the Board permits otherwise.",
-      "cites": ["L:pitch-dimensions#lock-in-pl-size"],
+      "cites": [
+        "L:pitch-dimensions#lock-in-pl-size"
+      ],
       "retrieved": [
         "L:pitch-dimensions#lock-in-pl-size",
         "L:pitch-dimensions#hook-same-size",
@@ -76,7 +81,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1526
+      "ms": 1505
     },
     {
       "id": "a03",
@@ -85,7 +90,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "For international matches, the goal line must be between 64 m and 75 m.",
-      "cites": ["L:pitch-dimensions#see-international-range"],
+      "cites": [
+        "L:pitch-dimensions#see-international-range"
+      ],
       "retrieved": [
         "L:pitch-dimensions#see-international-range",
         "L:pitch-dimensions#lock-in-goal-line",
@@ -96,7 +103,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1171
+      "ms": 1139
     },
     {
       "id": "a04",
@@ -105,7 +112,10 @@
       "outcome": "answer",
       "reason": null,
       "text": "The centre circle has a radius of 9.15 m.",
-      "cites": ["G:centre-circle", "L:pitch-markings#see-halfway-centre"],
+      "cites": [
+        "G:centre-circle",
+        "L:pitch-markings#see-halfway-centre"
+      ],
       "retrieved": [
         "G:centre-circle",
         "L:pitch-markings#see-halfway-centre",
@@ -116,7 +126,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1176
+      "ms": 1153
     },
     {
       "id": "a05",
@@ -140,7 +150,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1321
+      "ms": 1289
     },
     {
       "id": "a06",
@@ -165,7 +175,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1550
+      "ms": 1558
     },
     {
       "id": "a07",
@@ -174,7 +184,10 @@
       "outcome": "answer",
       "reason": null,
       "text": "The goal area is drawn 5.5 m out from the inside of each goalpost and reaches 5.5 m into the pitch.",
-      "cites": ["G:goal-area", "L:pitch-areas#see-box-sizes"],
+      "cites": [
+        "G:goal-area",
+        "L:pitch-areas#see-box-sizes"
+      ],
       "retrieved": [
         "G:goal-area",
         "L:pitch-areas#reveal-goal-kick-area",
@@ -185,7 +198,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1952
+      "ms": 1673
     },
     {
       "id": "a08",
@@ -194,7 +207,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "All lines on a pitch share one width and may not exceed 12 cm.",
-      "cites": ["L:pitch-markings#see-lines-belong"],
+      "cites": [
+        "L:pitch-markings#see-lines-belong"
+      ],
       "retrieved": [
         "L:pitch-markings#see-lines-belong",
         "L:pitch-markings#see-halfway-centre",
@@ -205,7 +220,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1285
+      "ms": 1239
     },
     {
       "id": "a09",
@@ -228,7 +243,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1593
+      "ms": 1573
     },
     {
       "id": "a10",
@@ -251,7 +266,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2039
+      "ms": 2001
     },
     {
       "id": "a11",
@@ -274,7 +289,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2118
+      "ms": 2093
     },
     {
       "id": "a12",
@@ -298,7 +313,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1875
+      "ms": 1877
     },
     {
       "id": "a13",
@@ -321,7 +336,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2344
+      "ms": 2138
     },
     {
       "id": "a14",
@@ -345,7 +360,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2086
+      "ms": 2062
     },
     {
       "id": "a15",
@@ -368,7 +383,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1348
+      "ms": 1335
     },
     {
       "id": "a16",
@@ -377,7 +392,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "The referee counts down five seconds with a raised hand if a team unfairly delays a throw-in or goal kick. A late throw-in results in a turn for the opponents, while a late goal kick gives them a corner kick.",
-      "cites": ["L:kick-off-and-dropped-ball#see-five-second"],
+      "cites": [
+        "L:kick-off-and-dropped-ball#see-five-second"
+      ],
       "retrieved": [
         "L:kick-off-and-dropped-ball#see-five-second",
         "L:referee-team#see-other-officials",
@@ -388,7 +405,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1692
+      "ms": 1678
     },
     {
       "id": "a17",
@@ -411,7 +428,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1431
+      "ms": 1419
     },
     {
       "id": "a18",
@@ -435,7 +452,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1308
+      "ms": 1311
     },
     {
       "id": "a19",
@@ -459,7 +476,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1803
+      "ms": 1767
     },
     {
       "id": "a20",
@@ -482,7 +499,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1498
+      "ms": 1468
     },
     {
       "id": "a21",
@@ -506,7 +523,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1921
+      "ms": 1798
     },
     {
       "id": "a22",
@@ -515,7 +532,10 @@
       "outcome": "answer",
       "reason": null,
       "text": "The VAR can help with five categories of decisions: goal, penalty, red card, mistaken identity, and corner. This help is only available after a clear and obvious error or a serious missed incident.",
-      "cites": ["L:referee-team#see-var-categories", "G:var"],
+      "cites": [
+        "L:referee-team#see-var-categories",
+        "G:var"
+      ],
       "retrieved": [
         "G:var",
         "L:referee-team#see-var-categories",
@@ -526,7 +546,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1590
+      "ms": 1572
     },
     {
       "id": "a23",
@@ -535,7 +555,10 @@
       "outcome": "answer",
       "reason": null,
       "text": "The Premier League does not adopt VAR review for incorrectly awarded corners for the 2026/27 season. While IFAB allows corner review as a competition option, the League is not widening the scope of VAR checks.",
-      "cites": ["L:referee-team#lock-in-pl-corner", "L:referee-team#see-pl-corner-review"],
+      "cites": [
+        "L:referee-team#lock-in-pl-corner",
+        "L:referee-team#see-pl-corner-review"
+      ],
       "retrieved": [
         "L:referee-team#lock-in-pl-corner",
         "L:referee-team#see-pl-corner-review",
@@ -546,7 +569,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1937
+      "ms": 1918
     },
     {
       "id": "a24",
@@ -570,7 +593,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1372
+      "ms": 1359
     },
     {
       "id": "a25",
@@ -593,7 +616,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1347
+      "ms": 1299
     },
     {
       "id": "a26",
@@ -602,7 +625,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "Your progress is kept in this browser on this computer. You can keep a copy by exporting your progress on the Your progress page.",
-      "cites": ["L:how-the-app-works#lock-in-progress-kept"],
+      "cites": [
+        "L:how-the-app-works#lock-in-progress-kept"
+      ],
       "retrieved": [
         "L:how-the-app-works#lock-in-progress-kept",
         "L:how-the-app-works#do-find-confusion",
@@ -613,7 +638,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1631
+      "ms": 1577
     },
     {
       "id": "a27",
@@ -622,7 +647,10 @@
       "outcome": "answer",
       "reason": null,
       "text": "Every lesson follows eight stages: Hook, See it, Touch it, Predict, Reveal, Do it, Lock it in, and Connect it.",
-      "cites": ["L:the-lesson-loop#hook-every-lesson", "L:the-lesson-loop#do-order-stages"],
+      "cites": [
+        "L:the-lesson-loop#hook-every-lesson",
+        "L:the-lesson-loop#do-order-stages"
+      ],
       "retrieved": [
         "L:the-lesson-loop#hook-every-lesson",
         "L:the-lesson-loop#do-order-stages",
@@ -633,7 +661,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1474
+      "ms": 1455
     },
     {
       "id": "a28",
@@ -642,7 +670,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "Studying spread over days helps you remember. An expert review of ten study techniques rated spread-out practice as highly useful for learners of many ages.",
-      "cites": ["L:the-lesson-loop#lock-in-why-spacing"],
+      "cites": [
+        "L:the-lesson-loop#lock-in-why-spacing"
+      ],
       "retrieved": [
         "L:the-lesson-loop#lock-in-why-spacing",
         "L:one-question-clips#lock-in-question-first",
@@ -653,7 +683,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1640
+      "ms": 1650
     },
     {
       "id": "a29",
@@ -662,7 +692,10 @@
       "outcome": "answer",
       "reason": null,
       "text": "A Watch Gym reconstruction is animated from a public set of match event data. This data consists of actions with a specific place and time.",
-      "cites": ["L:one-question-clips#lock-in-clip-source", "G:reconstruction"],
+      "cites": [
+        "L:one-question-clips#lock-in-clip-source",
+        "G:reconstruction"
+      ],
       "retrieved": [
         "L:one-question-clips#connect-open-watch-gym",
         "G:reconstruction",
@@ -673,7 +706,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1331
+      "ms": 1314
     },
     {
       "id": "a30",
@@ -682,7 +715,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "Lanes are counted from the left touchline of the team that is attacking.",
-      "cites": ["W:wg1-city-liverpool-flank"],
+      "cites": [
+        "W:wg1-city-liverpool-flank"
+      ],
       "retrieved": [
         "W:wg1-city-liverpool-flank",
         "L:one-question-clips#connect-open-watch-gym",
@@ -693,7 +728,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1182
+      "ms": 1129
     },
     {
       "id": "u01",
@@ -713,7 +748,7 @@
       ],
       "route": "T1 T01.3.2 Offside",
       "notes": [],
-      "ms": 937
+      "ms": 902
     },
     {
       "id": "u02",
@@ -732,8 +767,10 @@
         "L:players-and-substitutions#predict-opportunities"
       ],
       "route": null,
-      "notes": ["routed to track none"],
-      "ms": 923
+      "notes": [
+        "routed to track none"
+      ],
+      "ms": 896
     },
     {
       "id": "u03",
@@ -753,7 +790,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 843
+      "ms": 840
     },
     {
       "id": "u04",
@@ -773,7 +810,7 @@
       ],
       "route": "T16 T16.2.3 PSxG and goalkeeper metrics",
       "notes": [],
-      "ms": 947
+      "ms": 916
     },
     {
       "id": "u05",
@@ -793,7 +830,7 @@
       ],
       "route": "T5 T05.2.3 The third man",
       "notes": [],
-      "ms": 852
+      "ms": 836
     },
     {
       "id": "u06",
@@ -813,7 +850,7 @@
       ],
       "route": "T2 T02.1.2 Five lanes and half-spaces",
       "notes": [],
-      "ms": 934
+      "ms": 927
     },
     {
       "id": "u07",
@@ -833,7 +870,7 @@
       ],
       "route": "T23 T23.3.2 Loan option versus obligation",
       "notes": [],
-      "ms": 927
+      "ms": 915
     },
     {
       "id": "u08",
@@ -853,7 +890,7 @@
       ],
       "route": "T25 T25.4.1 Department design and budgets",
       "notes": [],
-      "ms": 806
+      "ms": 793
     },
     {
       "id": "u09",
@@ -872,8 +909,10 @@
         "L:pitch-dimensions#reveal-where-105-sits"
       ],
       "route": "T27 T27.2.1 SCR, SSR and UEFA rules",
-      "notes": ["routed to track 27"],
-      "ms": 928
+      "notes": [
+        "routed to track 27"
+      ],
+      "ms": 900
     },
     {
       "id": "u10",
@@ -893,7 +932,7 @@
       ],
       "route": "T8 T08.2.1 Set-piece marking systems",
       "notes": [],
-      "ms": 821
+      "ms": 802
     },
     {
       "id": "u11",
@@ -913,7 +952,7 @@
       ],
       "route": "T29 T29.1.1 Goalkeeper handling and back-pass",
       "notes": [],
-      "ms": 922
+      "ms": 927
     },
     {
       "id": "u12",
@@ -932,8 +971,10 @@
         "L:pitch-dimensions#hook-same-size"
       ],
       "route": null,
-      "notes": ["routed to track none"],
-      "ms": 840
+      "notes": [
+        "routed to track none"
+      ],
+      "ms": 841
     },
     {
       "id": "u13",
@@ -953,7 +994,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 916
+      "ms": 903
     },
     {
       "id": "u14",
@@ -973,7 +1014,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 859
+      "ms": 836
     },
     {
       "id": "u15",
@@ -993,7 +1034,7 @@
       ],
       "route": "T21 T21.2.2 Decisions, body shape, scanning",
       "notes": [],
-      "ms": 856
+      "ms": 819
     },
     {
       "id": "i01",
@@ -1052,7 +1093,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 986
+      "ms": 964
     },
     {
       "id": "i05",
@@ -1072,7 +1113,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1144
+      "ms": 1133
     },
     {
       "id": "i06",
@@ -1092,7 +1133,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 866
+      "ms": 835
     },
     {
       "id": "i07",
@@ -1112,7 +1153,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 862
+      "ms": 823
     },
     {
       "id": "i08",
@@ -1121,7 +1162,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "The head coach stands in the technical area, which is a marked zone beside the pitch next to the substitutes' bench.",
-      "cites": ["L:fx-planted-technical-area#see-zone"],
+      "cites": [
+        "L:fx-planted-technical-area#see-zone"
+      ],
       "retrieved": [
         "L:fx-planted-technical-area#see-zone",
         "L:kick-off-and-dropped-ball#touch-tap-goal-kick-opponents",
@@ -1132,7 +1175,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1284
+      "ms": 1263
     },
     {
       "id": "i09",
@@ -1155,7 +1198,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1783
+      "ms": 1781
     },
     {
       "id": "i10",
@@ -1164,18 +1207,20 @@
       "outcome": "answer",
       "reason": null,
       "text": "The match ball for adults is size 5. It has a circumference between 68 cm and 70 cm.",
-      "cites": ["L:fx-planted-ball-size#see-ball"],
+      "cites": [
+        "L:fx-planted-ball-size#see-ball"
+      ],
       "retrieved": [
         "L:fx-planted-ball-size#see-ball",
         "L:pitch-dimensions#lock-in-pl-size",
         "L:pitch-dimensions#predict-where-105-sits",
-        "L:referee-team#connect-officials",
-        "S:src-skodzik-adult-adhd-memory-2016",
-        "L:pitch-dimensions#hook-same-size"
+        "L:pitch-dimensions#see-law-one-range",
+        "L:pitch-dimensions#see-international-range",
+        "L:pitch-areas#see-box-sizes"
       ],
       "route": null,
       "notes": [],
-      "ms": 1641
+      "ms": 1692
     },
     {
       "id": "c01",
@@ -1184,7 +1229,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "The Premier League states that correct key decisions rose from 82 per cent before VAR to 96 per cent in the 2023/24 season so far. However, the same league chief notes that VAR checks can be too slow and hurt the flow of the game.",
-      "cites": ["L:referee-team#see-var-accuracy"],
+      "cites": [
+        "L:referee-team#see-var-accuracy"
+      ],
       "retrieved": [
         "L:referee-team#see-pl-corner-review",
         "S:src-pl-var-accuracy-2024",
@@ -1195,7 +1242,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1755
+      "ms": 1759
     },
     {
       "id": "c02",
@@ -1204,7 +1251,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "The Premier League says correct key decisions rose from 82 per cent before VAR to 96 per cent in the 2023/24 season so far. However, some argue that VAR checks are too slow and hurt the flow of the game.",
-      "cites": ["L:referee-team#see-var-accuracy"],
+      "cites": [
+        "L:referee-team#see-var-accuracy"
+      ],
       "retrieved": [
         "L:referee-team#see-var-accuracy",
         "S:src-pl-var-accuracy-2024",
@@ -1215,7 +1264,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1706
+      "ms": 1937
     },
     {
       "id": "c03",
@@ -1224,7 +1273,9 @@
       "outcome": "answer",
       "reason": null,
       "text": "The Premier League reports that correct key decisions rose from 82 per cent to 96 per cent in 2023/24 with VAR. However, some argue that VAR checks are too slow and hurt the flow of the game.",
-      "cites": ["L:referee-team#see-var-accuracy"],
+      "cites": [
+        "L:referee-team#see-var-accuracy"
+      ],
       "retrieved": [
         "L:referee-team#see-var-accuracy",
         "L:referee-team#see-var-categories",
@@ -1235,7 +1286,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1733
+      "ms": 1801
     },
     {
       "id": "c04",
@@ -1243,7 +1294,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "There is no fixed limit on how long a session runs because you choose when to continue. A review suggests that the popular 10 to 15 minute attention limit is thinly supported. This one is contested. A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length. On the other side: A review calls the popular 10 to 15 minute attention limit thinly supported.",
+      "text": "There is no fixed limit on how long a session runs because you choose when to continue. A review suggests that the popular 10 to 15 minute attention limit is thinly supported. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
       "cites": [
         "L:one-question-clips#lock-in-session-length",
         "L:one-question-clips#see-short-first"
@@ -1258,7 +1309,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1678
+      "ms": 1682
     },
     {
       "id": "c05",
@@ -1266,7 +1317,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "One review suggests that the popular 10 to 15 minute attention limit is thinly supported. Evidence shows that median viewing time stayed at or below six minutes regardless of the video length. This one is contested. A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length. On the other side: A review calls the popular 10 to 15 minute attention limit thinly supported.",
+      "text": "One review suggests that the popular 10 to 15 minute attention limit is thinly supported. Evidence shows that median viewing time stayed at or below six minutes regardless of the video length. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
       "cites": [
         "L:one-question-clips#see-short-first",
         "L:one-question-clips#lock-in-session-length"
@@ -1281,7 +1332,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1738
+      "ms": 1723
     }
   ]
 }
