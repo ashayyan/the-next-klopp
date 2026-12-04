@@ -2,10 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- App fingerprint: scripts/smoke-protection.ts looks for this to tell the app from a login page. -->
     <meta name="application-name" content="the-next-klopp" />
     <title>The Next Klopp</title>
+    <!--
+      Install to the home screen (PH-04): the manifest, its icons and the Apple touch icon are
+      self-hosted files from scripts/design/build-icons.ts (BRAND.md section 4). No service worker.
+      The manifest is fetched with credentials so the protected Vercel deployment (ADR 0004) serves it.
+    -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Next Klopp" />
     <!--
       Theme before first paint: a stored "light" or "dark" sets data-theme on <html>; anything else,
       or a blocked storage, sets nothing so tokens.css follows prefers-color-scheme. The value is only

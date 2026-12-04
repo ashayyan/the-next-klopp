@@ -29,14 +29,20 @@ describe("vercel.json", () => {
     expect(config.outputDirectory).toBe("dist");
   });
 
-  it("has one SPA rewrite that leaves assets, data and fonts to real files", () => {
+  it("has one SPA rewrite that leaves assets, data, fonts, icons and the manifest to real files", () => {
     expect(config.rewrites).toHaveLength(1);
     const rewrite = config.rewrites?.[0];
     expect(rewrite?.destination).toBe("/index.html");
     const source = new RegExp(`^${rewrite?.source}$`);
     expect(source.test("/learn/some-lesson")).toBe(true);
     expect(source.test("/")).toBe(true);
-    for (const path of ["/assets/x.js", "/data/catalog.json", "/fonts/mona-sans/a.woff2"]) {
+    for (const path of [
+      "/assets/x.js",
+      "/data/catalog.json",
+      "/fonts/mona-sans/a.woff2",
+      "/icons/icon-192.png",
+      "/manifest.webmanifest",
+    ]) {
       expect(source.test(path), path).toBe(false);
     }
   });
