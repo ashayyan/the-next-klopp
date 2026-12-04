@@ -113,7 +113,14 @@ function main(argv: string[]): number {
       return 2;
     }
   }
-  const position = computePosition(loadPositionInput(root));
+  let position: BuildPosition;
+  try {
+    position = computePosition(loadPositionInput(root));
+  } catch (err) {
+    const why = err instanceof Error ? err.message.split("\n")[0] : String(err);
+    console.error(`feed: FAIL cannot read the coverage or feed files under ${root}: ${why}`);
+    return 1;
+  }
   const text = renderModule(position);
   const file = join(root, MODULE_PATH);
   if (mode === "write") writeFileSync(file, text);

@@ -34,6 +34,11 @@ describe("routePatterns", () => {
     expect(real).toContain("/tracks/:trackId/:chapterId");
     expect(real.some((p) => p.startsWith("/dev"))).toBe(false);
   });
+
+  it("finds only absolute paths, so no relative child route is read as a top-level one", () => {
+    for (const pattern of routePatterns(readFileSync("src/routes.ts", "utf8")))
+      expect(pattern.startsWith("/")).toBe(true);
+  });
 });
 
 describe("hrefIsRoute", () => {

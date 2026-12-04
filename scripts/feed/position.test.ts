@@ -1,4 +1,8 @@
 // Build position tests (FEED-02): which phase the build has reached and which atoms come next.
+import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { computePosition, type PositionInput, phaseDone, renderModule } from "./position.ts";
 
@@ -107,5 +111,17 @@ describe("renderModule", () => {
     expect(text).toContain("export const buildPosition: BuildPosition = {");
     expect(text).toContain('"doneThrough": "9"');
     expect(text.endsWith("};\n")).toBe(true);
+  });
+});
+
+describe("position script", () => {
+  it("prints one feed: FAIL line and exits 1 when the coverage files are missing", () => {
+    const root = mkdtempSync(join(tmpdir(), "feed-position-"));
+    const result = spawnSync(process.execPath, ["scripts/feed/position.ts", "--root", root], {
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr.trim().split("\n")).toHaveLength(1);
+    expect(result.stderr).toMatch(/^feed: FAIL /);
   });
 });
