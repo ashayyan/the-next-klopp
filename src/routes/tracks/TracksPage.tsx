@@ -4,9 +4,19 @@
 // earned, 06-17); "Coming next" holds the rest as plain muted text, never a link, so no row leads
 // to an empty page. The fixtures build adds a "Test fixtures" group of lesson rows. A list, not a
 // card grid (DESIGN.md section 1), at most 720 px wide.
+// Phase 12 (UI-02): above the lists, the map of every track (SectionMap): seven floors, one per part
+// of the brief, a room per track and a square per micro-lesson, from the learner's real progress.
+// The map replaces the "Coming next" list: a track with no lesson yet is a room with no link. The
+// "Ready to study" rows stay as the words beside the drawing (STYLE.md §1 step 8).
 import { useRef } from "react";
 import { useLoaderData } from "react-router";
-import { chapterLessons, fixtureLessons, trackLessonCount } from "../../content/browse.ts";
+import {
+  chapterLessons,
+  fixtureLessons,
+  studyLessons,
+  trackLessonCount,
+} from "../../content/browse.ts";
+import { nextLesson } from "../../content/homeAction.ts";
 import { curriculum, lessons, order } from "../../content/lessons.ts";
 import { plural } from "../../content/plural.ts";
 import { devBadgeFor } from "../../content/runtime/badges.ts";
@@ -22,8 +32,11 @@ import { AppBar } from "../../ui/shell/AppBar.tsx";
 import { ListRow, RowList } from "../../ui/shell/ListRow.tsx";
 import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
+import { FLOORS } from "../home/building.generated.ts";
+import { buildingState } from "../home/building.ts";
 import { SHELL_H1, SHELL_MAIN } from "./layout.tsx";
 import { lessonRowExtras } from "./rowProgress.tsx";
+import { SectionMap } from "./SectionMap.tsx";
 
 const H2 =
   "mb-2 font-display text-heading [font-stretch:var(--font-display-stretch)] focus:outline-none";
@@ -46,7 +59,6 @@ export function TracksPageView({ progress = emptyListProgress() }: { progress?: 
     ready: trackLessonCount(lessons, track.id),
   }));
   const readyTracks = withCount.filter((row) => row.ready > 0);
-  const comingTracks = withCount.filter((row) => row.ready === 0);
   const fixtures = fixtureLessons(lessons);
   // "Track finished" is an earned fact (D-32): stored, or every lesson of the track finished now.
   const finished = finishedSet(progress);
@@ -62,17 +74,32 @@ export function TracksPageView({ progress = emptyListProgress() }: { progress?: 
     new Date(0),
   );
 
+  const next = nextLesson({ lessons: studyLessons(lessons), order }, finished)?.lesson.id ?? null;
+  const building = buildingState({
+    floors: FLOORS,
+    finished,
+    built: new Set(studyLessons(lessons).map((lesson) => lesson.id)),
+    nextLessonId: next,
+  });
+  const nextIndex =
+    next === null
+      ? -1
+      : (FLOORS.flatMap((f) => f.tracks)
+          .find((t) => t.slugs.includes(next))
+          ?.slugs.indexOf(next) ?? -1);
+
   return (
     <>
       <AppBar current="tracks" />
       <main id="content" tabIndex={-1} className={SHELL_MAIN}>
+        <h1 ref={heading} tabIndex={-1} className={SHELL_H1}>
+          Tracks
+        </h1>
+        <p className="mt-2 max-w-180 text-ink-muted text-label">
+          {`${plural(curriculum.tracks.length, "track", "tracks")}, from the laws of the game to running a club. Lessons ship one chapter at a time.`}
+        </p>
+        <SectionMap state={building} nextLessonIndex={nextIndex} />
         <div className="max-w-180">
-          <h1 ref={heading} tabIndex={-1} className={SHELL_H1}>
-            Tracks
-          </h1>
-          <p className="mt-2 text-ink-muted text-label">
-            {`${plural(curriculum.tracks.length, "track", "tracks")}, from the laws of the game to running a club. Lessons ship one chapter at a time.`}
-          </p>
           {readyTracks.length === 0 ? (
             <p className="mt-4 text-body">
               No track has a lesson in this build yet. Track 0, Start here, ships first.
@@ -94,21 +121,6 @@ export function TracksPageView({ progress = emptyListProgress() }: { progress?: 
                     />
                   );
                 })}
-              </RowList>
-            </section>
-          ) : null}
-          {comingTracks.length > 0 ? (
-            <section className="mt-8">
-              <h2 className={H2}>Coming next</h2>
-              <RowList>
-                {comingTracks.map(({ track }) => (
-                  <ListRow
-                    key={track.id}
-                    title={track.title}
-                    meta={`Track ${track.number}`}
-                    muted
-                  />
-                ))}
               </RowList>
             </section>
           ) : null}
