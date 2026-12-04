@@ -445,32 +445,43 @@ export async function expectPitchScrolls(page: Page, where: string): Promise<voi
   const pitch = page.locator("main [data-pitch]").first();
   if ((await pitch.count()) === 0 || !(await pitch.isVisible())) return;
   await pitch.scrollIntoViewIfNeeded();
-  const spot = await pitch.evaluate((el) => {
-    const box = el.getBoundingClientRect();
-    const top = Math.max(box.top, 0);
-    const bottom = Math.min(box.bottom, window.innerHeight);
-    // A grid of candidate points on the visible part of the pitch; the first not on a draggable
-    // thing, a button or a link.
-    for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85]) {
-      for (const fx of [0.5, 0.25, 0.75, 0.1, 0.9]) {
-        const x = box.left + box.width * fx;
-        const y = top + (bottom - top) * fy;
-        const hit = document.elementFromPoint(x, y);
-        if (!hit || !el.contains(hit)) continue;
-        if (hit.closest("[data-draggable], button, a, [role='slider']")) continue;
-        return { x: Math.round(x), y: Math.round(y) };
-      }
-    }
-    return null;
-  });
-  if (!spot) return;
   const room = await page.evaluate(() => ({
     down: document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
     up: window.scrollY,
   }));
   if (room.down < 40 && room.up < 40) return;
-  // The finger moves up to scroll the page down, or down to scroll it up.
-  const distance = room.down >= 40 ? -Math.min(160, room.down) : Math.min(160, room.up);
+  // The finger moves up to scroll the page down, or down to scroll it up. The whole finger path
+  // stays on screen (a touch point off screen is dropped), so a finger that moves down starts high
+  // on the pitch and one that moves up starts low.
+  const fingerDown = room.down < 40;
+  const want = Math.min(160, fingerDown ? room.up : room.down);
+  const spot = await pitch.evaluate(
+    (el, { fingerDown, want }) => {
+      const box = el.getBoundingClientRect();
+      const top = Math.max(box.top, 0);
+      const bottom = Math.min(box.bottom, window.innerHeight);
+      const rows = fingerDown ? [0.15, 0.3, 0.5, 0.7] : [0.85, 0.7, 0.5, 0.3];
+      // A grid of candidate points on the visible part of the pitch; the first not on a
+      // draggable thing, a button or a link, with room on screen for the finger's path.
+      for (const fy of rows) {
+        for (const fx of [0.5, 0.25, 0.75, 0.1, 0.9]) {
+          const x = box.left + box.width * fx;
+          const y = top + (bottom - top) * fy;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !el.contains(hit)) continue;
+          if (hit.closest("[data-draggable], button, a, [role='slider']")) continue;
+          const space = fingerDown ? window.innerHeight - 4 - y : y - 4;
+          const travel = Math.min(want, space);
+          if (travel < 40) continue;
+          return { x: Math.round(x), y: Math.round(y), travel: Math.round(travel) };
+        }
+      }
+      return null;
+    },
+    { fingerDown, want },
+  );
+  if (!spot) return;
+  const distance = fingerDown ? spot.travel : -spot.travel;
   const before = await page.evaluate(() => window.scrollY);
   await touchPath(page, [spot, { x: spot.x, y: spot.y + distance }], 10);
   // Under load the browser may apply the scroll a few frames after the last touch event: wait for
