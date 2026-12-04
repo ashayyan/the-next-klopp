@@ -177,6 +177,30 @@ describe("memory files", { timeout: 30_000 }, () => {
     expect(store.notes("user")).toEqual(["Studies best in the mornings."]);
   });
 
+  it("a refused fallback revert leaves no file half-written (WR-06)", () => {
+    const plan = "Plans to finish the pressing track.";
+    store.apply({ op: "add", target: "memory", text: plan }, "learner");
+    // One hand edit touches both files: a new line in USER.md, the plan deleted from MEMORY.md.
+    writeFileSync(join(dir, "USER.md"), `${fileText("USER.md")}- Typed this myself.\n`);
+    writeFileSync(join(dir, "MEMORY.md"), fileText("MEMORY.md").replace(`- ${plan}\n`, ""));
+    const reopened = new MemoryStore(dir);
+    const edit = reopened.record()[0];
+    expect(edit?.source).toBe("hand-edit");
+    // A later note right after the hand-typed line makes `git revert` conflict (the fallback
+    // runs), and a long hand-written note leaves no room in MEMORY.md for the plan to come back.
+    reopened.apply({ op: "add", target: "user", text: "Likes maps." }, "learner");
+    const filler = `- Keeps a long reading list ${"of books and match reports ".repeat(80)}`.slice(
+      0,
+      2190,
+    );
+    writeFileSync(join(dir, "MEMORY.md"), `${fileText("MEMORY.md")}${filler}\n`);
+    const user = fileText("USER.md");
+    expect(reopened.revert(edit?.sha ?? "")).toEqual({ ok: false, reason: "over-cap" });
+    expect(fileText("USER.md")).toBe(user);
+    const status = spawnSync("git", ["-C", dir, "status", "--porcelain"], { encoding: "utf8" });
+    expect(status.stdout.trim()).toBe("");
+  });
+
   it("refuses to revert a commit that is not a memory change, or a bad id", () => {
     const sha = store.journal(["A chat of 1 message from you."]);
     expect(sha).not.toBe(null);

@@ -491,8 +491,11 @@ export class MemoryStore {
       return head ? { ok: true, sha: head } : { ok: false, reason: "git-failed" };
     }
     this.git.run(["revert", "--abort"]);
-    // Fallback: remove the lines the change added and put back the ones it removed.
-    const touched = new Set<Target>();
+    // Fallback: remove the lines the change added and put back the ones it removed. Every file's
+    // new notes are worked out and checked first; only then is anything written, and a failed
+    // commit puts every written file back, so no half-applied revert is ever left to be recorded
+    // later as the learner's own edit (WR-06).
+    const planned: { target: Target; notes: string[] }[] = [];
     for (const target of ["user", "memory"] as const) {
       const mine = change.lines.filter((l) => l.target === target);
       if (mine.length === 0) continue;
@@ -506,16 +509,26 @@ export class MemoryStore {
         }
       }
       if (notesSize(notes) > TARGETS[target].cap) return { ok: false, reason: "over-cap" };
-      this.write(TARGETS[target].file, renderNotes(target, notes));
-      touched.add(target);
+      if (notes.join("\n") !== this.notes(target).join("\n")) planned.push({ target, notes });
     }
-    const files = [...touched].map((t) => TARGETS[t].file);
-    const head = this.git.commit(files, "Revert a memory change", [
-      `This reverts commit ${full}.`,
-      "Libero-Memory: revert",
-    ]);
-    if (head) this.reverted(change);
-    return head ? { ok: true, sha: head } : { ok: false, reason: "git-failed" };
+    // The note was already forgotten or changed again: there is nothing left to undo.
+    if (planned.length === 0) return { ok: false, reason: "nothing-to-undo" };
+    const before = planned.map((p) => ({
+      file: TARGETS[p.target].file,
+      text: this.read(TARGETS[p.target].file),
+    }));
+    for (const p of planned) this.write(TARGETS[p.target].file, renderNotes(p.target, p.notes));
+    const head = this.git.commit(
+      before.map((b) => b.file),
+      "Revert a memory change",
+      [`This reverts commit ${full}.`, "Libero-Memory: revert"],
+    );
+    if (!head) {
+      for (const b of before) this.write(b.file, b.text);
+      return { ok: false, reason: "git-failed" };
+    }
+    this.reverted(change);
+    return { ok: true, sha: head };
   }
 
   /** After a revert: what the change added is forgotten, what it removed is back (CR-02). */
