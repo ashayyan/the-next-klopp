@@ -85,7 +85,9 @@ PASS_EVENT, SHOT_EVENT, FREE_KICK_EVENT = 8, 10, 3
 SUB_CORNER, SUB_FREE_KICK, SUB_FREE_KICK_CROSS, SUB_FREE_KICK_SHOT = 30, 31, 32, 33
 SUB_GOAL_KICK, SUB_THROW_IN, SUB_CROSS = 34, 36, 80
 TAG_GOAL = 101
-CENTRE_SPOT_TOLERANCE = 1.5  # Wyscout units (0 to 100) around (50, 50)
+# Wyscout units (0 to 100) around (50, 50). Real kick-offs are tagged up to 3 units off the spot
+# (Spurs v Man United, 31 Jan 2018: the opening pass starts at x 49, y 52).
+CENTRE_SPOT_TOLERANCE = 3.0
 BOX_X_MIN, BOX_Y_MIN, BOX_Y_MAX = 84.3, 20.4, 79.6  # 16.5 m and 40.32 m of a 105 x 68 m pitch
 PERIOD_LABEL = {1: "1H", 2: "2H"}
 KIND_WORD = {
