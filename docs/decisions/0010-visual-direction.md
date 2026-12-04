@@ -4,7 +4,7 @@ Date: 2026-11-28
 
 ## Status
 
-Accepted
+Superseded by 0032 ([Chalk Section](0032-section-direction.md), 2026-12-04). Accepted on 2026-11-28; its tokens stay live in DESIGN.md section 3.7 until Phase 11 swaps them.
 
 Picked by an independent review of the rendered screens. The learner may override it (see Decision).
 

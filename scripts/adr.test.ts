@@ -79,6 +79,7 @@ const required: Array<[string, string[]]> = [
   ["0014", ["answer-key", "answer-yours", "callout"]],
   ["0015", ["pitch-dimensions", "reference", "playbook"]],
   ["0016", ["corner-handle", "size-bound", "frame"]],
+  ["0032", ["Picked: `section`", "Supersedes [ADR 0010]", "Inkworks", "Blueprint", "Dither"]],
 ];
 
 describe("ADR coverage", () => {

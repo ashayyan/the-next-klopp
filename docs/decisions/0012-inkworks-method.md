@@ -8,6 +8,8 @@ Accepted
 
 Chosen by the learner on 2026-11-28 ("method everywhere"): use the Inkworks skill (`Moh4696/inkworks-skill`, MIT) as the method for every visual, keep the floodlit look from ADR 0010.
 
+Look updated by [ADR 0032](0032-section-direction.md) on 2026-12-04: the method is now drawn in the Chalk Section look, which supersedes floodlit. The Inkworks paper look is still not adopted.
+
 ## Context
 
 - The learner found the Inkworks skill, which builds interactive "how it works" pages: one machine, one driver value, a cycle you can slow down, step, scrub and orbit, with numbered callout labels.
