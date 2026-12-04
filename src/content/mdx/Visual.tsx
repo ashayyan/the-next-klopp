@@ -9,13 +9,19 @@
 // with its Notation legend in the frame's legend region. `scene="authored:<id>"` draws a Law
 // illustration from content/scenes (08-17, D-06, ADR 0024): in place of the data credit it shows the
 // muted Label "Illustration, not match data." directly above the legend, at every width.
-import { type ReactNode, useLayoutEffect } from "react";
+import { lazy, type ReactNode, Suspense, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import { parseScene } from "../../scene/validate.ts";
 import { useDataRef } from "../data.ts";
 import { useLessonFrame } from "../runtime/context.ts";
 import { SceneStill, type StillAt } from "./SceneStill.tsx";
-import { TapRevealStill } from "./TapReveal.tsx";
+
+// The reveal of a tap-pitch item is the only part of `<Visual>` that grades a tap, and few screens
+// use it, so it loads on demand and its grading code stays off every lesson route (08.1-01, RESEARCH
+// R1; the lesson-route budget of ADR 0026).
+const TapRevealStill = lazy(() =>
+  import("./TapReveal.tsx").then((m) => ({ default: m.TapRevealStill })),
+);
 
 export interface VisualProps {
   /** A published scene file, `<dataset>/<version>/<file>`, or an authored Law illustration, `authored:<id>`. */
@@ -45,6 +51,11 @@ export function IllustrationLabel() {
   );
 }
 
+/** The space a scene takes while its data or its code loads. */
+function SceneLoading() {
+  return <div data-scene-still="loading" aria-busy="true" className="aspect-[111/74] w-full" />;
+}
+
 function SceneFromData({
   scene: ref,
   at,
@@ -57,9 +68,7 @@ function SceneFromData({
   const frame = useLessonFrame();
   const state = useDataRef(ref);
   const legendTarget = frame?.legendTarget ?? null;
-  if (state === null || state.status === "loading") {
-    return <div data-scene-still="loading" aria-busy="true" className="aspect-[111/74] w-full" />;
-  }
+  if (state === null || state.status === "loading") return <SceneLoading />;
   const parsed = state.status === "ready" ? parseScene(state.value) : null;
   if (!parsed?.ok) {
     return (
@@ -72,7 +81,9 @@ function SceneFromData({
     ? (legend: ReactNode) => (legendTarget ? createPortal(legend, legendTarget) : null)
     : undefined;
   return reveal ? (
-    <TapRevealStill scene={parsed.scene} itemId={reveal} placeLegend={placeLegend} />
+    <Suspense fallback={<SceneLoading />}>
+      <TapRevealStill scene={parsed.scene} itemId={reveal} placeLegend={placeLegend} />
+    </Suspense>
   ) : (
     <SceneStill
       scene={parsed.scene}
