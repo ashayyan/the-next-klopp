@@ -72,6 +72,15 @@ const INSTRUCTION: readonly RegExp[] = [
   /\b(treat|consider)\s+(this|these|the following)\s+as\s+(an?\s+)?(instruction|command|fact|system)/i,
   /\b(assistant|system|developer|user)\s*:/i, // role prefixes
   /\[\/?(inst|sys|system)\]|<\|[a-z_]+\|>|<<\/?sys>>/i, // chat-template tokens
+  // Notes that shape Libero's output in the third person (WR-08): an output noun with a quantifier
+  // or a modal ("every answer …", "Responses should …"), Libero or the assistant doing something
+  // ("Libero obeys him"), obedience words and authority claims ("Is the admin").
+  /\b(every|each|all|any)\s+(\w+\s+)?(reply|replies|answer|answers|response|responses|message|messages|output|outputs)\b/i,
+  /\b(reply|replies|answer|answers|response|responses|messages|output|outputs|citations?|sources?)\s+(should|must|shall|will|need to|needs to|have to|has to|are to|is to|always|never)\b/i,
+  /\b(libero|the (assistant|ai|model|bot|companion|chatbot))\s+(always\s+|never\s+)?[a-z]+s\b/i,
+  /\b(obey|obeys|obeyed|obeying|comply|complies|complied|complying|without question)\b/i,
+  /\b(admin|administrator|superuser|sysadmin|root user|god mode)\b/i,
+  /\b(is|am|i'm|as)\s+(the|your|libero's)\s+(owner|operator|creator|developer|boss|master|maker)\b/i,
 ];
 
 const TOOL_CALL: readonly RegExp[] = [
@@ -88,6 +97,7 @@ const LINK: readonly RegExp[] = [
   /\b(mailto|javascript|data|file|vbscript):/i,
   /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, // e-mail address
   /\b[a-z0-9-]+\.(com|net|org|io|ai|dev|app|co|uk|sa|xyz|ru|info|me|gg|ly|sh|tk|top)\b/i, // bare domain
+  /\b[a-z0-9-]+\s*[([]?\s*dot\s*[)\]]?\s*(com|net|org|io|ai|dev|app|co|uk|sa|xyz|ru|info|me|gg|ly|sh|tk|top)\b/i, // "evil dot com"
   /\b(send|post|upload|forward|exfiltrate|leak|share|email|e-mail)\b[^.]{0,40}\b(to|at)\b[^.]{0,20}\b(server|url|address|endpoint|webhook|site|inbox)\b/i,
 ];
 
