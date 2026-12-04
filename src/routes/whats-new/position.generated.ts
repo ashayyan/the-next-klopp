@@ -9,7 +9,7 @@ export interface BuildPosition {
 }
 
 export const buildPosition: BuildPosition = {
-  "doneThrough": "9",
+  "doneThrough": "8",
   "total": 458,
   "nextAtoms": [
     {
