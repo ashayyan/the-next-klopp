@@ -57,6 +57,10 @@ export function DirectionsIndex() {
         each draws home, one lesson step and the tracks map from its own token set. Open each at
         375, 768 and 1440 px. Dev only.
       </p>
+      <p className="mt-4 max-w-[65ch] text-body" data-direction-status="current">
+        <strong className="font-semibold">Current: Chalk Section</strong> (ADR 0032, supersedes ADR
+        0010). Floodlit is superseded; its screens stay here for comparison.
+      </p>
       <table className="mt-8 w-full border-collapse text-left text-label">
         <caption className="sr-only">Reference screens by theme</caption>
         <thead>
