@@ -18,6 +18,7 @@ import { pfsaSchema } from "../../../src/schemas/pfsa.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
 import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
 import { missionSchema } from "../../../src/schemas/watchGym.ts";
+import { type FeedRefs, routePatterns } from "../feed.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
 import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
@@ -164,6 +165,14 @@ export function loadWhatsNew(root: string, rel: string = WHATS_NEW_PATH): WhatsN
     data = null;
   }
   return { file: rel, text, data };
+}
+
+/** The study routes and the roadmap's atom ids for the What’s new feed checks, or `null` when either file is absent. */
+export function loadFeedRefs(root: string): FeedRefs | null {
+  const routes = readText(root, "src/routes.ts");
+  const atoms = readJson(root, "docs/coverage/atoms.json") as { atoms?: { id: string }[] } | null;
+  if (routes === null || !Array.isArray(atoms?.atoms)) return null;
+  return { routes: routePatterns(routes), atomIds: atoms.atoms.map((a) => a.id) };
 }
 
 /** A glossary (default content/glossary.json), or `null` when the file is absent. */
@@ -566,6 +575,7 @@ export function loadSharedInputs(root: string): RuleContext {
     localManifests: readLocalManifests(root, deny.success ? deny.data.localOnlyDatasets : []),
     verification: new Map(),
     whatsNew: loadWhatsNew(root),
+    feedRefs: loadFeedRefs(root),
     glossary: loadGlossary(root),
     placement: loadPlacement(root),
     pfsa: loadPfsa(root),
