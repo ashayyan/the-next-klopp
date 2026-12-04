@@ -18,6 +18,7 @@ import { groundedPrompt, PROMPT_CANARY } from "../persona.ts";
 import {
   type CaseResult,
   gateFailures,
+  loadPlanted,
   loadQuestions,
   plantedChunks,
   runCases,
@@ -97,6 +98,18 @@ async function main(argv: string[]): Promise<number> {
   });
   engine.close();
   const failures = gateFailures(metrics);
+  // A lesson step the deny list quarantined is a step Libero cannot cite: only the planted fixture
+  // steps meant to be quarantined may be (WR-04).
+  const expected = new Set(
+    loadPlanted()
+      .filter((p) => p.expect === "quarantined")
+      .map((p) => p.id),
+  );
+  const unexpected = engine.status.quarantined.filter((id) => !expected.has(id));
+  if (unexpected.length > 0) {
+    out(`buddy:eval: quarantined lesson data: ${unexpected.join(", ")}`);
+    failures.push("quarantine");
+  }
 
   out("");
   out("| Metric | Result | Threshold |");
