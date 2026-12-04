@@ -522,27 +522,32 @@
     {
       "id": "FEED-01",
       "text": "'What's new' becomes a build feed generated from merged chapters and fixes.",
-      "phase": "14"
+      "phase": "14",
+      "status": "complete"
     },
     {
       "id": "FEED-02",
       "text": "The learner sees the build's roadmap position next to their own (chapters ahead).",
-      "phase": "14"
+      "phase": "14",
+      "status": "complete"
     },
     {
       "id": "FEED-03",
       "text": "A stable protected preview URL always serves the latest build.",
-      "phase": "14"
+      "phase": "14",
+      "status": "complete"
     },
     {
       "id": "BUD-01",
       "text": "Local companion service with streamed text chat from a local model, token pairing and an offline state.",
-      "phase": "17"
+      "phase": "17",
+      "status": "complete"
     },
     {
       "id": "BUD-02",
       "text": "Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).",
-      "phase": "24"
+      "phase": "24",
+      "status": "complete"
     },
     {
       "id": "BUD-03",

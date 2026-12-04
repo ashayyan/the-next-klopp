@@ -389,6 +389,33 @@
           "required": ["key", "value"],
           "properties": {
             "key": {
+              "const": "companion"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["token", "pairedAt"],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$"
+                },
+                "pairedAt": {
+                  "$ref": "common.schema.json#/$defs/utcDateTime"
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
               "const": "persist"
             },
             "value": {

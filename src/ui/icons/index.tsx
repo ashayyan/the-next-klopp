@@ -91,3 +91,13 @@ export function ChevronIcon({ className }: IconProps) {
     </Icon>
   );
 }
+
+/** Libero, the study buddy (ADR 0030): two speech bubbles, one answering the other. */
+export function BuddyIcon({ className }: IconProps) {
+  return (
+    <Icon className={className}>
+      <path d="M2.5 3.5 H12.5 V10.5 H6.5 L3.5 13 V10.5 H2.5 Z" />
+      <path d="M14.5 7.5 H17.5 V14.5 H16.5 V17 L13.5 14.5 H8.5 V12.5" />
+    </Icon>
+  );
+}

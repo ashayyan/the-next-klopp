@@ -24,6 +24,18 @@ import { dexieDbOf, getProgressStore, type ProgressStore, type TableRows } from 
 /** A file larger than this is refused before it is read (T-06-09). */
 export const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
 
+/**
+ * Settings rows that belong to this device and origin, not to the learner's progress: the pairing
+ * token of the local companion (ADR 0030, T-17-03). An export never carries them, and an import
+ * keeps the device's own.
+ */
+export const DEVICE_SETTING_KEYS: readonly string[] = ["companion"];
+
+const isDeviceRow = (row: unknown): boolean =>
+  typeof row === "object" &&
+  row !== null &&
+  DEVICE_SETTING_KEYS.includes(String((row as { key?: unknown }).key));
+
 type TableName = (typeof EXPORT_TABLES)[number];
 
 export interface ExportCounts {
@@ -87,14 +99,19 @@ export async function exportProgress(options: ExportOptions = {}): Promise<Progr
     data = await fromMemory(store);
   }
   const exportedAt = now().toISOString();
-  if (options.stampLastExport) {
-    const settings = data.data.find((entry) => entry.tableName === "settings");
-    if (settings) {
-      const rows = (settings.rows as { key: string }[]).filter((r) => r.key !== "lastExportAt");
-      rows.push({ key: "lastExportAt", value: exportedAt } as { key: string });
+  const settings = data.data.find((entry) => entry.tableName === "settings");
+  if (settings) {
+    const rows = (settings.rows as { key: string }[]).filter((r) => !isDeviceRow(r));
+    if (options.stampLastExport) {
+      const kept = rows.filter((r) => r.key !== "lastExportAt");
+      kept.push({ key: "lastExportAt", value: exportedAt } as { key: string });
+      settings.rows = kept as typeof settings.rows;
+    } else {
       settings.rows = rows as typeof settings.rows;
     }
   }
+  const tableInfo = data.tables.find((t) => t.name === "settings");
+  if (tableInfo && settings) tableInfo.rowCount = settings.rows.length;
   return {
     formatName: "dexie",
     formatVersion: 1,
@@ -234,7 +251,20 @@ export async function parseImport(file: Pick<Blob, "size" | "text">): Promise<Pa
  */
 export async function applyImport(data: ProgressExportFile, store?: ProgressStore): Promise<void> {
   const target = store ?? (await getProgressStore());
-  const byName = new Map(data.data.data.map((entry) => [entry.tableName, entry.rows]));
+  const byName = new Map<TableName, unknown[]>(
+    data.data.data.map((entry): [TableName, unknown[]] => [
+      entry.tableName,
+      // A device row in a file is never applied (T-17-03); the device keeps its own below.
+      entry.tableName === "settings" ? entry.rows.filter((row) => !isDeviceRow(row)) : entry.rows,
+    ]),
+  );
+  // This device's pairing outlives the replace: it belongs to the device, not to the progress.
+  const deviceRows: TableRows["settings"][] = [];
+  for (const key of DEVICE_SETTING_KEYS) {
+    const row = await target.settings.get(key).catch(() => undefined);
+    if (row) deviceRows.push(row);
+  }
+  byName.set("settings", [...(byName.get("settings") ?? []), ...deviceRows]);
   const db = dexieDbOf(target);
   if (!db) {
     await target.transaction(async (tx) => {
