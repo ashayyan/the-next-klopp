@@ -472,17 +472,20 @@
     {
       "id": "UI-01",
       "text": "Home is drawn as a pitch-style drawing with one obvious next action.",
-      "phase": "12"
+      "phase": "12",
+      "status": "complete"
     },
     {
       "id": "UI-02",
       "text": "A tracks map shows every track grouped into the brief's seven parts, with shipped and studied status.",
-      "phase": "12"
+      "phase": "12",
+      "status": "complete"
     },
     {
       "id": "UI-03",
       "text": "The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction.",
-      "phase": "12"
+      "phase": "12",
+      "status": "complete"
     },
     {
       "id": "UI-04",

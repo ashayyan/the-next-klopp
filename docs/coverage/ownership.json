@@ -2019,7 +2019,7 @@
     "MP-7-00-R1": {
       "req": "UI-02",
       "phase": "12",
-      "status": "planned"
+      "status": "shipped"
     },
     "MP-7.1-R1": {
       "req": "ROLE-07",
