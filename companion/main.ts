@@ -14,6 +14,7 @@ import { createEngine, type Engine } from "./grounding/engine.ts";
 import { type CompanionHome, HomeError, initHome } from "./home.ts";
 import { modelInstalled } from "./ollama.ts";
 import { createCompanionServer, listenLoopback } from "./server.ts";
+import { type Catalogue, loadCatalogue } from "./tools/catalogue.ts";
 
 const out = (line: string) => process.stdout.write(`${line}\n`);
 const err = (line: string) => process.stderr.write(`${line}\n`);
@@ -38,6 +39,13 @@ async function main(argv: string[]): Promise<number> {
 
   let engine: Engine | null = null;
   let indexState: "building" | "failed" = "building";
+  // The app tools (BUD-03) name and open only shipped lessons; without the manifest they stay off.
+  let catalogue: Catalogue | null = null;
+  try {
+    catalogue = loadCatalogue(appRoot);
+  } catch {
+    err("buddy: could not read content/lesson-manifest.json; the app tools are off.");
+  }
   const server = createCompanionServer({
     port: config.port,
     token: home.token,
@@ -47,7 +55,9 @@ async function main(argv: string[]): Promise<number> {
     log: (line) => out(`buddy: ${line}`),
     engine: () => engine,
     indexState: () => indexState,
+    catalogue,
   });
+
   try {
     await listenLoopback(server, config.port);
   } catch (error) {

@@ -31,7 +31,8 @@ export interface Cite {
   href: string | null;
 }
 
-export type OutcomeKind = "answer" | "decline" | "chat" | "refuse";
+/** "tool": an app-awareness reply written from tool results (companion/tools/agent.ts, BUD-03). */
+export type OutcomeKind = "answer" | "decline" | "chat" | "refuse" | "tool";
 
 export interface Outcome {
   kind: OutcomeKind;
@@ -50,6 +51,8 @@ export interface Outcome {
     expanded?: string[];
     /** True when a reply citing outside the retrieved set was asked for once more. */
     retried?: boolean;
+    /** The app tools a "tool" reply ran, with each result's status (never the data). */
+    tools?: { name: string; status: string }[];
   };
 }
 
