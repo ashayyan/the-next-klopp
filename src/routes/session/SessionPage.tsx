@@ -99,13 +99,16 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<SessionDa
         return r === undefined ? [] : [{ id: card.cardId, r }];
       });
     const due = dueToday(shown, today);
-    // Which clip a session would play: read only when nothing is due (a due card always wins, D-36).
+    // Which clip a session would play: read only when no card can be offered (a scorable due card
+    // always wins, D-36). Due cards whose state cannot be scored are not offered, so they do not
+    // count here: the clip rotates by what was played, as Home's offer does (WR-06).
     const clipIds = sessionClipIds();
-    const lastPlayed = due.length === 0 && clipIds.length > 0 ? await lastPlayedClips() : {};
+    const offered = scored(due);
+    const lastPlayed = offered.length === 0 && clipIds.length > 0 ? await lastPlayedClips() : {};
     const clip = nextClip(clipIds, new Map(Object.entries(lastPlayed)));
     const next = nextLesson({ lessons, order, conceptSummaries }, await finishedLessonIds());
     const content = sessionContent({
-      due: scored(due),
+      due: offered,
       nextClip: clip,
       nextLesson: next
         ? { id: next.lesson.id, effort: next.lesson.effort, durationMin: next.lesson.durationMin }
