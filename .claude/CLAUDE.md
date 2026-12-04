@@ -27,6 +27,15 @@ If everything else slips, this must hold: shipped lessons follow the Lesson Loop
 
 <!-- GSD:project-end -->
 
+## Design rules (binding)
+
+The look is Chalk Section (ADR 0032). Four documents govern every visual change; this section sits outside the generated GSD blocks so it is never overwritten.
+
+- **Read first.** Before any change to how the app looks (a screen, primitive, figure, pitch glyph, token, motion or lesson layout), read `docs/REBRAND.md`, `docs/BRAND.md`, `docs/DESIGN.md` and `docs/STYLE.md`. DESIGN.md is the contract and the token source; STYLE.md says how to build; BRAND.md says who the product is; REBRAND.md says why.
+- **Cite the section.** The pull request description names the section the change follows, written `DESIGN.md §3.1`, `STYLE.md §5` or `BRAND.md §4`. The `design-cite` CI job (`scripts/design/check-pr-design-cite.ts`) fails a pull request that changes `src/ui/`, `src/styles/`, `src/pitch/`, `src/inkworks/` or any `content/**/lesson.mdx` without a citation to a section that exists.
+- **New token or pattern, same pull request.** A change that needs a value, token, glyph or pattern the documents do not have updates the document in the same pull request (tokens only in the DESIGN.md tokens block, never in CSS) and cites the new section.
+- **Follow the orange.** One orange thing per view; never orange text. Screenshots at 375, 768 and 1440 px accompany every visual change (STYLE.md §9).
+
 <!-- GSD:stack-start source:research/STACK.md -->
 
 ## Technology Stack
