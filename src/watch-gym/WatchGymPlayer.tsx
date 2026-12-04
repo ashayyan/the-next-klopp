@@ -212,14 +212,19 @@ export function WatchGymPlayer({
     return () => localChange.current?.(null);
   }, [localName]);
 
+  // Focus moves to the reveal once, when the answer is checked. The host's callback is read through a
+  // ref: a lesson frame hands in a new function on every render, and an effect that depended on it would
+  // pull focus back to the reveal after every later frame change (WR-02).
+  const onRevealedRef = useRef(onRevealed);
+  onRevealedRef.current = onRevealed;
   useEffect(() => {
     if (!checked) return;
     revealRef.current?.focus();
     if (!revealed.current) {
       revealed.current = true;
-      onRevealed?.();
+      onRevealedRef.current?.();
     }
-  }, [checked, onRevealed]);
+  }, [checked]);
 
   if (!question) return null;
 

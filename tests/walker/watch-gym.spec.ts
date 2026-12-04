@@ -422,6 +422,21 @@ test.describe("Watch Gym player", () => {
     await expect(page.locator("[data-reveal]")).toHaveAttribute("data-reveal", "correct");
   });
 
+  test("inside a lesson step, a later frame change does not pull focus back to the reveal", async ({
+    page,
+  }) => {
+    await page.goto("/learn/fx-pitch-tools?step=do-watch-a-clip");
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await play(page);
+    await page.getByRole("button", { name: "Show the answer" }).click();
+    await expect(page.locator("[data-reveal]")).toBeFocused();
+    // The frame re-renders when Focus mode flips; the switch keeps focus (WR-02).
+    const focusMode = page.getByRole("switch", { name: "Focus mode" });
+    await focusMode.click();
+    await page.waitForTimeout(400);
+    await expect(focusMode).toBeFocused();
+  });
+
   test("keyboard only: Tab reaches Play, and the bar keys step and scrub inside the window", async ({
     page,
   }) => {
