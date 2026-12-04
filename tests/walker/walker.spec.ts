@@ -75,7 +75,8 @@ test("the walker server sends the deployment CSP and a lesson runs under it", as
   const response = await page.goto(first.route);
   const csp = response?.headers()["content-security-policy"] ?? "";
   expect(csp, "Content-Security-Policy header").toContain("frame-ancestors 'none'");
-  expect(csp).toContain("script-src 'self' 'sha256-");
+  // ADR 0033: WebAssembly compilation (Libero's voice runtime) and the theme script's hash only.
+  expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval' 'sha256-");
   await expect(page.locator("[data-lesson-step] h2").first()).toBeVisible();
   expect(violations, "CSP violations on the lesson page").toEqual([]);
 });
