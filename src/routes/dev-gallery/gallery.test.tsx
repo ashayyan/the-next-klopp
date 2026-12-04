@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
+import { INTERACTIONS } from "../../interactions/registry.ts";
 import { GLYPH_IDS } from "../../pitch/glyphs/registry.ts";
 import { glyphIdsForScene } from "../../pitch/legend/glyphIds.ts";
 import { GalleryIndex, GalleryPrimitive, parseTheme, parseWidth } from "../dev-gallery.tsx";
 import { ColourDemo, contrastOnPage, TOKENS } from "./demos/foundations.tsx";
+import { sampleFor } from "./demos/interactions.tsx";
 import { glyphSheet } from "./demos/pitch.tsx";
 import { frameSrc } from "./Frames.tsx";
 import inventoryJson from "./inventory.json";
@@ -252,9 +254,9 @@ describe("registry after the Controls and Overlays groups", () => {
 });
 
 describe("inventory (the 04-UI-SPEC gallery table)", () => {
-  it("holds the 37 primitives of the contract, each id once, in a known group", () => {
-    expect(inventory.length).toBe(37);
-    expect(new Set(inventory.map((e) => e.id)).size).toBe(37);
+  it("holds the 37 primitives of the contract plus the 13 registered interactions (RB-07)", () => {
+    expect(inventory.length).toBe(50);
+    expect(new Set(inventory.map((e) => e.id)).size).toBe(50);
     for (const e of inventory) {
       expect(GROUPS, e.id).toContain(e.group);
       for (const s of e.states) expect(s, `${e.id}/${s}`).toMatch(KEBAB);
@@ -281,6 +283,15 @@ describe("inventory (the 04-UI-SPEC gallery table)", () => {
       for (const state of entry.states) {
         expect(html, `${entry.id}/${state}`).toContain(`data-gallery-state="${entry.id}/${state}"`);
       }
+    }
+  });
+});
+
+describe("registered interactions in the gallery (RB-07)", () => {
+  it("has one gallery entry per registered interaction, each with a sample lesson step", () => {
+    for (const { id } of INTERACTIONS) {
+      expect(findPrimitive(`interaction-${id}`), id).toBeDefined();
+      expect(sampleFor(id)?.step.interaction.id, id).toBe(id);
     }
   });
 });

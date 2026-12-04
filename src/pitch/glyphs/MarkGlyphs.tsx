@@ -65,7 +65,7 @@ export function Chip({
         fontSize={GLYPH_TEXT_PX * u}
         fontWeight={600}
         fill="var(--ink)"
-        style={{ fontFamily: "var(--font-sans)", userSelect: "none" }}
+        style={{ fontFamily: "var(--font-mono)", userSelect: "none" }}
       >
         {text}
       </text>
@@ -303,6 +303,7 @@ export function BadgeShape({ x, y, n, u, textTransform }: BadgeProps) {
         fontSize={GLYPH_TEXT_PX * u}
         fontWeight={600}
         fill="var(--ink)"
+        // Sans glyph text, not mono: "10" in mono is wider than the 16 px circle (DESIGN.md §4 sizing).
         style={{ fontFamily: "var(--font-sans)", userSelect: "none" }}
       >
         {n}

@@ -24,15 +24,16 @@ export interface PlayerShapeProps {
 }
 
 /**
- * One player glyph. Team A is a filled disc, team B a white disc with a ring, goalkeepers a rounded
- * square with the same team rules, so a greyscale render still separates the teams (WCAG 1.4.1).
+ * One player glyph (DESIGN.md §4, Section): team A a filled blue disc with a 2 px surface-coloured
+ * separator ring, team B an unfilled 2 px chalk ring on the pitch surface, goalkeepers a rounded square
+ * with the same team rules, so fill and luminance separate the teams in greyscale too (WCAG 1.4.1).
  */
 export function PlayerShape({ id, x, y, d, u, text, textTransform, title }: PlayerShapeProps) {
   const side = id.endsWith("-a") ? "a" : "b";
   const keeper = id.startsWith("goalkeeper");
   const fill = side === "a" ? "var(--team-a)" : "var(--team-b-fill)";
   const stroke = side === "a" ? "var(--pitch-surface)" : "var(--team-b)";
-  const strokeWidth = side === "a" ? 2 : 3;
+  const strokeWidth = 2;
   const ink = side === "a" ? "var(--team-a-ink)" : "var(--team-b-ink)";
   // Two-letter position codes and initials are wider than two digits: fit them inside the disc.
   const fit = text ? fitLabel(text, d / u, strokeWidth) : {};
@@ -267,7 +268,7 @@ export interface PlayerSwatchProps {
 /**
  * Player swatches draw the smallest disc the pitch draws (22 px, discDiameter's floor), so the
  * swatch text fits exactly as it does on the pitch: a 16 px disc squeezed "CB" against its ring.
- * The frame is 26 px tall so the 3 px team B ring is not clipped.
+ * The frame is 26 px tall so the 2 px rings are never clipped.
  */
 export const PLAYER_SWATCH = { disc: 22, height: 26 } as const;
 

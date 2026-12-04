@@ -67,7 +67,7 @@ export const GLYPHS: readonly GlyphEntry[] = [
   {
     id: "player-b",
     label: "Team B player — {team}",
-    description: "White disc with a coloured ring and {disc-text}.",
+    description: "Unfilled chalk ring with {disc-text}.",
     sample: PlayerBSwatch,
   },
   {
@@ -85,7 +85,7 @@ export const GLYPHS: readonly GlyphEntry[] = [
   {
     id: "ball",
     label: "Ball",
-    description: "Small white circle with a dark ring.",
+    description: "Small orange circle with a dark ring: the only orange on the pitch.",
     sample: BallSwatch,
   },
   {

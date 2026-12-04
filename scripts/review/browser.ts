@@ -524,6 +524,9 @@ function collectPage(): PageData {
         box: boxOf(el),
         textTransform: style.textTransform,
         letterSpacingEm: Number.isFinite(spacing) && size > 0 ? spacing / size : 0,
+        annotation:
+          /^\s*"?geist mono/i.test(style.fontFamily) &&
+          el.closest("svg, figure, [data-title-block]") !== null,
       });
     }
     if (/grid|flex/.test(style.display) && el.children.length >= 3) {

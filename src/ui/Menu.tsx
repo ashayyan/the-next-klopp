@@ -41,7 +41,7 @@ const ICON_TRIGGER = `${CONTROL_BASE} size-11 rounded-md border border-control-b
 
 /**
  * An icon-only menu button with one group of radio choices, on Base UI Menu. The checked choice
- * carries the check icon on an accent marker (04-UI-SPEC "Accent reserved for", item 3); every
+ * carries the check icon on a chalk marker (DESIGN.md §5, never orange); every
  * item is at least 44 px tall. The popup is portalled into <body>, which carries the direction's
  * data attributes, so it reads the same tokens as the page.
  */
@@ -67,7 +67,7 @@ export function RadioMenu<V extends string>({
       <BaseMenu.Portal container={portalContainer ?? undefined}>
         <BaseMenu.Positioner side="bottom" align="end" sideOffset={8}>
           <BaseMenu.Popup
-            className={`min-w-48 rounded-md border border-control-border bg-surface-raised p-1 font-sans text-label text-ink outline-none ${POPUP_MOTION}`}
+            className={`min-w-48 rounded-lg border border-control-border bg-surface-raised p-1 font-sans text-label text-ink outline-none ${POPUP_MOTION}`}
           >
             {before ? (
               <div className="border-control-border border-b px-3 py-2 text-ink-muted">
@@ -108,7 +108,7 @@ export function RadioMenu<V extends string>({
                   <span
                     aria-hidden="true"
                     data-fill-edge="checked-child"
-                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm border-2 border-transparent group-data-checked:bg-accent group-data-checked:text-accent-ink"
+                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm border-2 border-transparent group-data-checked:bg-ink group-data-checked:text-surface-page"
                   >
                     <BaseMenu.RadioItemIndicator>
                       <CheckIcon className="size-4" />

@@ -22,6 +22,8 @@
       "!!content/frozen.lock.json",
       "!!docs/reports/role-coverage.json",
       "!!docs/coverage/coverage-matrix.json",
+      "!!companion/eval/last-run.json",
+      "!!companion/eval/heldout-run.json",
       "!!research/summary",
       "!!**/package-lock.json",
       "!!skills-lock.json",

@@ -54,6 +54,55 @@ body {
   }
 }
 
+/*
+ * Type steps the token block cannot express (DESIGN.md §3.2): the display title is 64 px from
+ * 768 px and 40 px on phone; the Geist Pixel numeral steps 48, 72 and 96 px (--text-display-xl).
+ */
+@media (max-width: 767px) {
+  :root {
+    --text-display: 40px;
+  }
+}
+
+/* Geist Pixel, Grid variant (BRAND.md §4): the variant is an axis, not a token. Weight 400 only. */
+.font-pixel {
+  font-variation-settings: "ELSH" 40;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+/* The one result of a step as a pixel numeral (STYLE.md §7). Tabular, so a live number never jumps. */
+.numeral {
+  font-family: var(--font-pixel);
+  font-variation-settings: "ELSH" 40;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 48px;
+  line-height: var(--text-display-xl--line-height);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 768px) {
+  .numeral {
+    font-size: 72px;
+  }
+}
+@media (min-width: 1280px) {
+  .numeral {
+    font-size: var(--text-display-xl);
+  }
+}
+
+/*
+ * Mono micro-labels as coordinates (STYLE.md §7): Geist Mono capitals, tabular, tracked 0.1 em,
+ * 12 px or more. Only inside a drawing or its title block, never as decoration above a heading.
+ */
+.coord {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
 /* Portals (Base UI popups) stack above page content inside the app root. */
 #root {
   isolation: isolate;

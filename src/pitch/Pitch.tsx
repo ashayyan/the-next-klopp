@@ -55,6 +55,17 @@ export interface PitchProps {
   onPitchClick?: (p: { x: number; y: number }) => void;
   /** CSS width used until the container is measured. Default 960. */
   initialCssWidth?: number;
+  /**
+   * The 5 m dot grid on the bottom layer (DESIGN.md §4, STYLE.md §3): measurement, not texture.
+   * A lesson may hide it (false), never recolour it. Default true.
+   */
+  grid?: boolean;
+  /**
+   * Measure mode (DESIGN.md §4 "Dimension lines"): the length and width dimensioned in metres in
+   * the run-off, mono labels ("105.0", "68.0"), ticks on the long side at 16.5 m, halfway and
+   * length − 16.5 m. The run-off widens to MEASURE_RUNOFF so the dimensions sit off the field.
+   */
+  measure?: boolean;
   children?: ReactNode;
 }
 
@@ -74,6 +85,25 @@ export function usePitch(): PitchContextValue {
   const value = useContext(PitchContext);
   if (value === null) throw new Error("usePitch() must be called inside <Pitch>");
   return value;
+}
+
+/** Run-off in metres in measure mode: room for a dimension line and its chip off the field. */
+export const MEASURE_RUNOFF = 8;
+/** Dot grid step in metres (DESIGN.md §4). */
+export const GRID_STEP_M = 5;
+
+/** Grid points every 5 m strictly inside the field, canonical metres. */
+export function gridPoints(length: number, width: number): { x: number; y: number }[] {
+  const out: { x: number; y: number }[] = [];
+  for (let x = GRID_STEP_M; x < length - 1e-9; x += GRID_STEP_M) {
+    for (let y = GRID_STEP_M; y < width - 1e-9; y += GRID_STEP_M) out.push({ x, y });
+  }
+  return out;
+}
+
+/** "105.0": a dimension in metres to 0.1 (STYLE.md §7, one precision per figure). */
+export function formatMetres(m: number): string {
+  return m.toFixed(1);
 }
 
 const LINE = {
@@ -166,6 +196,130 @@ function Markings({ g, pxPerMetre }: { g: PitchGeometry; pxPerMetre: number }) {
   );
 }
 
+const DIMENSION = {
+  stroke: "var(--ink-muted)",
+  strokeWidth: 1,
+  strokeLinecap: "butt",
+  vectorEffect: "non-scaling-stroke",
+} as const;
+
+/** One dimension chip: the value in mono on the chip ground, centred on (x, y). */
+function DimensionLabel({
+  x,
+  y,
+  text,
+  u,
+  transform,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  u: number;
+  transform: string | undefined;
+}) {
+  // Mono advance is 0.6 em: 7.2 px a character at 12 px, plus 4 px padding each side.
+  const w = (text.length * 7.2 + 8) * u;
+  const h = 20 * u;
+  return (
+    <g transform={transform}>
+      <rect
+        x={x - w / 2}
+        y={y - h / 2}
+        width={w}
+        height={h}
+        rx={2 * u}
+        fill="var(--label-bg)"
+        stroke="var(--label-border)"
+        strokeWidth={1}
+        vectorEffect="non-scaling-stroke"
+      />
+      <text
+        x={x}
+        y={y}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={12 * u}
+        fill="var(--ink)"
+        style={{
+          fontFamily: "var(--font-mono)",
+          fontVariantNumeric: "tabular-nums",
+          userSelect: "none",
+        }}
+      >
+        {text}
+      </text>
+    </g>
+  );
+}
+
+/**
+ * Measure mode: the field's length along the top run-off and its width along the start run-off, as
+ * dimension lines (1 px worn chalk, butt caps, end ticks) with the true value in metres. A label
+ * reads along its line: the one on the line that stands upright on screen (the width when the pitch
+ * lies flat, the length when it stands) turns with it, so it never spills out of the run-off.
+ */
+function Dimensions({
+  length,
+  width,
+  runoff,
+  pxPerMetre,
+  upright,
+}: {
+  length: number;
+  width: number;
+  runoff: number;
+  pxPerMetre: number;
+  upright: (x: number, y: number) => string | undefined;
+}) {
+  const u = 1 / pxPerMetre;
+  const off = runoff / 2;
+  const tick = 6 * u;
+  const minor = 4 * u;
+  const marks = [16.5, length / 2, length - 16.5].filter((x) => x > 0 && x < length);
+  return (
+    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: an SVG group without tabindex is not focusable; the pitch title and the lesson text carry the values
+    <g data-layer="dimensions" aria-hidden="true">
+      <g data-marking="dimension-length">
+        <line x1={0} y1={-off} x2={length} y2={-off} {...DIMENSION} />
+        {[0, length].map((x) => (
+          <line key={x} x1={x} y1={-off - tick} x2={x} y2={-off + tick} {...DIMENSION} />
+        ))}
+        {marks.map((x) => (
+          <line
+            key={x}
+            data-tick={formatMetres(x)}
+            x1={x}
+            y1={-off}
+            x2={x}
+            y2={-off + minor}
+            {...DIMENSION}
+          />
+        ))}
+        <DimensionLabel
+          x={length / 4}
+          y={-off}
+          text={formatMetres(length)}
+          u={u}
+          transform={undefined}
+        />
+      </g>
+      <g data-marking="dimension-width">
+        <line x1={-off} y1={0} x2={-off} y2={width} {...DIMENSION} />
+        {[0, width].map((y) => (
+          <line key={y} x1={-off - tick} y1={y} x2={-off + tick} y2={y} {...DIMENSION} />
+        ))}
+        <DimensionLabel
+          x={-off}
+          y={width / 2}
+          text={formatMetres(width)}
+          u={u}
+          transform={upright(-off, width / 2) ?? `rotate(-90 ${-off} ${width / 2})`}
+        />
+      </g>
+    </g>
+  );
+}
+
 /**
  * The canonical pitch: a bottom SVG (run-off, field), an optional Canvas slot, and a transparent
  * top SVG holding the markings and children. All three share one view and one transform; children
@@ -175,7 +329,7 @@ export function Pitch({
   length = 105,
   width = 68,
   orientation = "horizontal",
-  runoff = 3,
+  runoff: runoffProp = 3,
   frame,
   crop,
   title,
@@ -185,8 +339,11 @@ export function Pitch({
   onPointerCanonical,
   onPitchClick,
   initialCssWidth = 960,
+  grid = true,
+  measure = false,
   children,
 }: PitchProps) {
+  const runoff = measure ? Math.max(runoffProp, MEASURE_RUNOFF) : runoffProp;
   const titleId = useId();
   const descId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -313,6 +470,13 @@ export function Pitch({
               height={width}
               style={{ fill: "var(--pitch-surface)" }}
             />
+            {grid ? (
+              <g data-layer="dot-grid" style={{ fill: "var(--label-border)" }}>
+                {gridPoints(length, width).map((pt) => (
+                  <circle key={`${pt.x},${pt.y}`} cx={pt.x} cy={pt.y} r={1 / view.pxPerMetre} />
+                ))}
+              </g>
+            ) : null}
           </g>
         </svg>
         {canvas}
@@ -333,6 +497,15 @@ export function Pitch({
           {desc ? <desc id={descId}>{desc}</desc> : null}
           <g data-canonical-root transform={view.groupTransform}>
             <Markings g={geometry} pxPerMetre={view.pxPerMetre} />
+            {measure ? (
+              <Dimensions
+                length={length}
+                width={width}
+                runoff={runoff}
+                pxPerMetre={view.pxPerMetre}
+                upright={context.upright}
+              />
+            ) : null}
             {children}
           </g>
         </svg>

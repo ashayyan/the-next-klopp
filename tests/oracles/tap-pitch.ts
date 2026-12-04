@@ -74,6 +74,10 @@ export async function pickWithKeyboard(
   label: string,
   max: number,
 ) {
+  // A list still closing from the previous pick keeps its highlighted option in the DOM, and the
+  // `.first()` mark below would read that stale list (08-29 deferred item; more frequent once the
+  // Section type made the lists taller). Open this one only when no list is open.
+  await expect(d.read.getByRole("listbox"), "tap-pitch: no list is still open").toHaveCount(0);
   await d.tabTo(trigger);
   await d.press("Enter");
   await d.read.getByRole("option").first().waitFor();
@@ -94,6 +98,7 @@ export async function pickWithKeyboard(
   }
   await d.press("Enter");
   await expect(trigger, `tap-pitch: the list shows “${label}”`).toHaveText(label);
+  await expect(d.read.getByRole("listbox"), "tap-pitch: the list closed").toHaveCount(0);
 }
 
 async function completeText(

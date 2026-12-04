@@ -80,7 +80,7 @@ describe("Content-Security-Policy (IN-01)", () => {
 
   it("is the exact policy string on every path", () => {
     expect(csp).toBe(
-      "default-src 'self'; script-src 'self' 'sha256-sRjtsprpUO9IXDBQm3ptfWqvtyCf43jwtBf589LPrkg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "default-src 'self'; script-src 'self' 'sha256-sRjtsprpUO9IXDBQm3ptfWqvtyCf43jwtBf589LPrkg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:47600 http://localhost:47600; media-src 'self' blob:; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
     );
   });
 
@@ -90,8 +90,18 @@ describe("Content-Security-Policy (IN-01)", () => {
     expect(directives.get("base-uri")).toEqual(["'self'"]);
     expect(directives.get("frame-src")).toEqual(["https://www.youtube-nocookie.com"]);
     expect(directives.get("default-src")).toEqual(["'self'"]);
-    for (const name of ["connect-src", "font-src"]) {
-      expect(directives.get(name), name).toEqual(["'self'"]);
+    expect(directives.get("font-src")).toEqual(["'self'"]);
+  });
+
+  it("lets the page reach only itself and Libero on loopback port 47600 (ADR 0030)", () => {
+    expect(directives.get("connect-src")).toEqual([
+      "'self'",
+      "http://127.0.0.1:47600",
+      "http://localhost:47600",
+    ]);
+    for (const [name, values] of directives) {
+      if (name === "connect-src") continue;
+      expect(values.join(" "), name).not.toContain("47600");
     }
   });
 

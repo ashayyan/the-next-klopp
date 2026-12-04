@@ -846,6 +846,15 @@ describe("warn checks", () => {
     expect(evalBannedEyebrow([el("uppercase", 0.05), el("none", 0.2)]).violated).toBe(false);
   });
 
+  it("banned-eyebrow passes mono capitals inside a drawing or its title block (ADR 0032)", () => {
+    const label = { selector: "svg text", text: "SECTION A–A", box: at };
+    const annotation = { ...label, textTransform: "uppercase", letterSpacingEm: 0.12 };
+    expect(evalBannedEyebrow([{ ...annotation, annotation: true }]).violated).toBe(false);
+    // The same capitals outside a drawing are still an eyebrow.
+    expect(evalBannedEyebrow([{ ...annotation, annotation: false }]).violated).toBe(true);
+    expect(evalBannedEyebrow([annotation]).violated).toBe(true);
+  });
+
   it("card-grid flags three identical boxes and always yields a warning", () => {
     const card = (over: Partial<CardChild> = {}): CardChild => ({
       radius: "6px",

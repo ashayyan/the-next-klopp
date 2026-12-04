@@ -45,7 +45,7 @@ export function quizOptionClassName(state: QuizOptionState, className?: string):
 /**
  * The inside of an option row: the marker and the label with its feedback. Every row is a single
  * choice, so the marker is a radio ring drawn at rest (shape plus `--control-border`, 3:1 against the
- * page), filled with the accent disc when selected; after the reveal it becomes the check or cross.
+ * page), filled with a chalk disc when selected (never orange); after the reveal it becomes the check or cross.
  * The ring is the visible cue that the row is a choice before anything is tapped (07-UI-REVIEW fix 1).
  */
 export function QuizOptionFace({ label, state }: { label: ReactNode; state: QuizOptionState }) {
@@ -60,10 +60,10 @@ export function QuizOptionFace({ label, state }: { label: ReactNode; state: Quiz
         {revealed ? null : (
           <span
             className={`inline-flex size-5 items-center justify-center rounded-full border-2 ${
-              state === "selected" ? "border-accent" : "border-control-border"
+              state === "selected" ? "border-ink" : "border-control-border"
             }`}
           >
-            {state === "selected" ? <span className="size-2.5 rounded-full bg-accent" /> : null}
+            {state === "selected" ? <span className="size-2.5 rounded-full bg-ink" /> : null}
           </span>
         )}
         {state === "correct" ? <CheckIcon className="size-4" /> : null}
@@ -82,7 +82,7 @@ export function QuizOptionFace({ label, state }: { label: ReactNode; state: Quiz
 }
 
 /**
- * One answer choice: a 44 px row. Selected carries the accent marker. After the reveal the right
+ * One answer choice: a 44 px row. Selected carries the filled chalk marker. After the reveal the right
  * answer shows the check icon and "Correct"; a wrong pick shows the cross icon and "Not quite — here
  * is the answer". There is no shake, bounce or confetti. A revealed option stays readable and
  * focusable (it is announced with its feedback) but does nothing; a disabled option is muted and

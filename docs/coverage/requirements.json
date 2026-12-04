@@ -454,17 +454,20 @@
     {
       "id": "RB-06",
       "text": "Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.",
-      "phase": "11"
+      "phase": "11",
+      "status": "complete"
     },
     {
       "id": "RB-07",
       "text": "Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.",
-      "phase": "11"
+      "phase": "11",
+      "status": "complete"
     },
     {
       "id": "RB-08",
       "text": "The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.",
-      "phase": "11"
+      "phase": "11",
+      "status": "complete"
     },
     {
       "id": "UI-01",
@@ -542,12 +545,14 @@
     {
       "id": "BUD-01",
       "text": "Local companion service with streamed text chat from a local model, token pairing and an offline state.",
-      "phase": "17"
+      "phase": "17",
+      "status": "complete"
     },
     {
       "id": "BUD-02",
       "text": "Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).",
-      "phase": "24"
+      "phase": "24",
+      "status": "complete"
     },
     {
       "id": "BUD-03",

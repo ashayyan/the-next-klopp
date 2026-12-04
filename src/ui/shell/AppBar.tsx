@@ -6,10 +6,13 @@
 // the page ground, no border and no shadow. The current page's link is marked with
 // `aria-current="page"`, weight 600 and a 2 px ink underline, never the accent. The skip link is a
 // plain `#content` anchor: the browser moves focus to the pages’ `main#content` (`tabIndex={-1}`).
-// Shell pages render it themselves, so the route list stays flat. Below 768 px the destinations also
-// sit in the bottom tab bar (TabBar.tsx, PH-02); the Menu keeps the full list and the theme.
+// Shell pages render it themselves, so the route list stays flat. Libero's button (ADR 0030) sits
+// after the links and before the confusion button; its panel loads on the first press. Below 768 px
+// the destinations also sit in the bottom tab bar (TabBar.tsx, PH-02); the Menu keeps the full list
+// and the theme.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { CompanionButton } from "../../companion/CompanionButton.tsx";
 import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
 import { saveFeedbackLazy } from "../../progress/feedbackLazy.ts";
 import { MoreIcon, ThemeIcon } from "../icons/index.tsx";
@@ -22,6 +25,7 @@ import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../theme.
 import { inAppClick } from "./Breadcrumb.tsx";
 import { SkipLink } from "./SkipLink.tsx";
 import { TabBar } from "./TabBar.tsx";
+import { WORDMARK } from "./wordmark.ts";
 
 export type AppBarCurrent = "home" | "tracks" | "watch-gym" | "progress" | "whats-new";
 
@@ -36,8 +40,6 @@ const NAV: readonly { id: Exclude<AppBarCurrent, "home">; label: string; href: s
   { id: "progress", label: "Progress", href: "/progress" },
   { id: "whats-new", label: "What\u2019s new", href: "/whats-new" },
 ];
-
-const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
 
 export function AppBar({ current }: AppBarProps) {
   const navigate = useNavigate();
@@ -68,17 +70,18 @@ export function AppBar({ current }: AppBarProps) {
           <a
             href="/"
             onClick={inAppClick(navigate, "/")}
-            className={`inline-flex min-h-11 items-center whitespace-nowrap text-ink text-label no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${DISPLAY}`}
+            className={`inline-flex min-h-11 items-center no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring ${WORDMARK}`}
           >
             The Next Klopp
           </a>
           {import.meta.env.DEV ? (
-            <span className="hidden md:inline-flex">
+            <span className="hidden xl:inline-flex">
               <Badge kind="neutral">Drafts visible</Badge>
             </span>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        {/* 12 px apart below 1024 px so Libero fits beside the four links at 768 px (08-23 rule: 8 px). */}
+        <div className="flex shrink-0 items-center gap-3 lg:gap-4">
           <nav aria-label="Main" className="hidden items-center md:flex">
             <ul className="m-0 flex list-none items-center gap-4 p-0">
               {NAV.map((item) => (
@@ -96,6 +99,7 @@ export function AppBar({ current }: AppBarProps) {
               ))}
             </ul>
           </nav>
+          <CompanionButton />
           <ConfusionButton onSave={saveFeedbackLazy} labelFrom="lg" />
           <nav aria-label="Main" className="inline-flex items-center md:hidden">
             <RadioMenu

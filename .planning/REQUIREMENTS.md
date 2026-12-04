@@ -144,9 +144,9 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [x] **RB-03** (Phase 10): BRAND.md defines name and wordmark use, voice and imagery rules.
 - [x] **RB-04** (Phase 10): DESIGN.md is rewritten for the chosen direction and still covers every brief 9 section with the colour-blind gate passing.
 - [x] **RB-05** (Phase 10): STYLE.md sets copy and microcopy rules (plain words, short sentences, no guilt or hype language).
-- [ ] **RB-06** (Phase 11): Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.
-- [ ] **RB-07** (Phase 11): Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.
-- [ ] **RB-08** (Phase 11): The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.
+- [x] **RB-06** (Phase 11): Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.
+- [x] **RB-07** (Phase 11): Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.
+- [x] **RB-08** (Phase 11): The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.
 - [ ] **UI-01** (Phase 12): Home is drawn as a pitch-style drawing with one obvious next action.
 - [ ] **UI-02** (Phase 12): A tracks map shows every track grouped into the brief's seven parts, with shipped and studied status.
 - [ ] **UI-03** (Phase 12): The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction.
@@ -160,8 +160,8 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [x] **FEED-01** (Phase 14): 'What's new' becomes a build feed generated from merged chapters and fixes.
 - [x] **FEED-02** (Phase 14): The learner sees the build's roadmap position next to their own (chapters ahead).
 - [x] **FEED-03** (Phase 14): A stable protected preview URL always serves the latest build.
-- [ ] **BUD-01** (Phase 17): Local companion service with streamed text chat from a local model, token pairing and an offline state.
-- [ ] **BUD-02** (Phase 24): Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).
+- [x] **BUD-01** (Phase 17): Local companion service with streamed text chat from a local model, token pairing and an offline state.
+- [x] **BUD-02** (Phase 24): Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).
 - [ ] **BUD-03** (Phase 28): Read-only app-awareness tools: progress snapshot, due cards, open lesson.
 - [ ] **BUD-04** (Phase 32): Voice out: in-browser TTS with sentence streaming and text-only fallback.
 - [ ] **BUD-05** (Phase 36): Voice in: in-browser voice activity detection and speech-to-text with barge-in.

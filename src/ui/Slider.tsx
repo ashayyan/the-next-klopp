@@ -21,10 +21,10 @@ export interface SliderProps {
 }
 
 /**
- * A parameter slider on Base UI (xG threshold, sample size). The filled track and the thumb are
- * the accent (04-UI-SPEC "Accent reserved for"); the value is shown in mono next to the label. The
- * thumb is a 24 px dot inside a 44 px target, so it is easy to grab by touch; the native input in
- * it carries the focus ring.
+ * A parameter slider on Base UI (xG threshold, sample size). Section (DESIGN.md §5): a chalk-outline
+ * track whose filled part is chalk, never orange, and a chalk thumb; the label and the value are mono
+ * coordinates. The thumb is a 24 px square inside a 44 px target, so it is easy to grab by touch; the
+ * native input in it carries the focus ring.
  */
 export function Slider({
   label,
@@ -52,14 +52,16 @@ export function Slider({
       className={`flex w-full flex-col gap-1${className ? ` ${className}` : ""}`}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <BaseSlider.Label className="text-label font-semibold text-ink">{label}</BaseSlider.Label>
+        <BaseSlider.Label className="font-mono text-label font-semibold text-ink">
+          {label}
+        </BaseSlider.Label>
         <BaseSlider.Value className="font-mono text-label tabular-nums text-ink">
           {valueText ? (_formatted, values) => valueText(values[0] ?? min) : undefined}
         </BaseSlider.Value>
       </div>
       <BaseSlider.Control className="flex min-h-11 w-full touch-none items-center select-none data-disabled:opacity-50">
-        <BaseSlider.Track className="h-2 w-full rounded-sm bg-surface-panel shadow-[inset_0_0_0_1px_var(--control-border)]">
-          <BaseSlider.Indicator className="rounded-sm bg-accent" />
+        <BaseSlider.Track className="h-2 w-full rounded-sm border border-control-border">
+          <BaseSlider.Indicator className="bg-ink" />
           <BaseSlider.Thumb
             data-state={state}
             getAriaValueText={valueText ? (_formatted, v) => valueText(v) : undefined}
@@ -68,7 +70,7 @@ export function Slider({
             <span
               aria-hidden="true"
               data-fill-edge="always"
-              className="size-6 rounded-full border-2 border-accent-ink bg-accent"
+              className="size-6 rounded-sm border-2 border-surface-page bg-ink outline outline-1 outline-ink"
             />
           </BaseSlider.Thumb>
         </BaseSlider.Track>

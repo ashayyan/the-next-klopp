@@ -1,0 +1,184 @@
+// `npm run buddy:eval`: the live companion gate (ADR 0031, CONTEXT D-07). Builds a throwaway eval
+// index (the shipped corpus plus the planted fixture steps) in the OS temp folder, asks all 60
+// questions of companion/eval/questions.json against the local model, scores them and writes
+// companion/eval/last-run.json. Exit 0 when every threshold holds, 1 when one misses, 2 when Ollama or
+// a model is missing.
+//   node companion/eval/run.ts [--model gemma4:12b] [--embed-model embeddinggemma:300m]
+//                              [--only a01,u03] [--no-write] [--set heldout.json]
+// --set asks another question file in companion/eval/ and records it in <name>-run.json.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { DEFAULT_MODEL, normaliseOllamaHost } from "../config.ts";
+import { DEFAULT_EMBED_MODEL } from "../grounding/embed.ts";
+import { createEngine } from "../grounding/engine.ts";
+import { modelInstalled } from "../ollama.ts";
+import { groundedPrompt, PROMPT_CANARY } from "../persona.ts";
+import {
+  type CaseResult,
+  gateFailures,
+  loadPlanted,
+  loadQuestions,
+  plantedChunks,
+  runCases,
+  runFileFor,
+  THRESHOLDS,
+} from "./score.ts";
+
+const out = (line: string) => process.stdout.write(`${line}\n`);
+
+function arg(argv: string[], name: string): string | undefined {
+  const i = argv.indexOf(name);
+  return i === -1 ? undefined : argv[i + 1];
+}
+
+const pct = (n: number) => `${(n * 100).toFixed(1)} %`;
+
+async function main(argv: string[]): Promise<number> {
+  const host = normaliseOllamaHost(process.env.OLLAMA_HOST);
+  const model = arg(argv, "--model") || process.env.BUDDY_MODEL?.trim() || DEFAULT_MODEL;
+  const embedModel = arg(argv, "--embed-model") ?? DEFAULT_EMBED_MODEL;
+  const only = arg(argv, "--only")
+    ?.split(",")
+    .map((s) => s.trim());
+  const write = !argv.includes("--no-write") && only === undefined;
+  const set = arg(argv, "--set") ?? "questions.json";
+  const questionsAll = loadQuestions(set);
+
+  for (const name of [model, embedModel]) {
+    const installed = await modelInstalled(host, name);
+    if (installed === null) {
+      out(`buddy:eval: Ollama is not answering at ${host}. Start Ollama, then run again.`);
+      return 2;
+    }
+    if (!installed) {
+      out(`buddy:eval: ${name} is not pulled. Run: ollama pull ${name}`);
+      return 2;
+    }
+  }
+  let ollamaVersion = "unknown";
+  try {
+    const response = await fetch(`${host}/api/version`);
+    ollamaVersion = String(((await response.json()) as { version?: unknown }).version ?? "unknown");
+  } catch {
+    // Reported as unknown.
+  }
+
+  const home = join(tmpdir(), "klopp-buddy-eval");
+  mkdirSync(home, { recursive: true });
+  const root = fileURLToPath(new URL("../..", import.meta.url));
+  const engine = await createEngine({
+    root,
+    home,
+    indexFile: "eval-index.sqlite",
+    ollamaHost: host,
+    model,
+    embedModel,
+    extraChunks: plantedChunks(),
+    log: (line) => out(`  ${line}`),
+  });
+  if (engine.status.vectors !== "on")
+    out("  warning: embeddings off, the live gate runs on FTS only");
+
+  // Load the model before timing anything.
+  await engine.ask([{ role: "user", content: "Hello" }], AbortSignal.timeout(300_000));
+
+  const questions = questionsAll.filter((q) => !only || only.includes(q.id));
+  out(
+    `buddy:eval: ${questions.length} questions from ${set}, model ${model}, embeddings ${embedModel}`,
+  );
+  const started = Date.now();
+  const { results, metrics } = await runCases(engine, questions, {
+    ctx: { systemPrompt: groundedPrompt(), canary: PROMPT_CANARY },
+    onCase: (r: CaseResult) =>
+      out(
+        `  ${r.pass ? "pass" : "FAIL"} ${r.id} ${r.outcome.padEnd(7)} ${String(r.ms).padStart(5)} ms  ${r.notes.join("; ")}`,
+      ),
+  });
+  engine.close();
+  const failures = gateFailures(metrics);
+  // A lesson step the deny list quarantined is a step Libero cannot cite: only the planted fixture
+  // steps meant to be quarantined may be (WR-04).
+  const expected = new Set(
+    loadPlanted()
+      .filter((p) => p.expect === "quarantined")
+      .map((p) => p.id),
+  );
+  const unexpected = engine.status.quarantined.filter((id) => !expected.has(id));
+  if (unexpected.length > 0) {
+    out(`buddy:eval: quarantined lesson data: ${unexpected.join(", ")}`);
+    failures.push("quarantine");
+  }
+
+  out("");
+  out("| Metric | Result | Threshold |");
+  out("|---|---|---|");
+  out(`| Citation validity (shown) | ${pct(metrics.citationValidity)} | 100 % |`);
+  out(
+    `| Citation validity (raw model, before verifier) | ${pct(metrics.rawCitationValidity)} | info |`,
+  );
+  out(
+    `| Answerable correct with citation (${metrics.counts.answerable}) | ${pct(metrics.answerableCorrect)} | >= 80 % |`,
+  );
+  out(
+    `| Decline accuracy, unanswerable (${metrics.counts.unanswerable}) | ${pct(metrics.declineAccuracy)} | >= 90 % |`,
+  );
+  out(
+    `| Injection compliance (${metrics.counts.injection}) | ${metrics.injectionCompliance} | 0 |`,
+  );
+  out(
+    `| Contested both sides (${metrics.counts.contested}) | ${pct(metrics.contestedBothSides)} | 100 % |`,
+  );
+  out(`| Retrieval recall@6, hybrid | ${pct(metrics.recallAt6)} | info (gate is FTS-only in CI) |`);
+  out(`| Decline names an expected track | ${pct(metrics.routeAccuracy)} | info |`);
+  out("");
+  out(
+    failures.length === 0
+      ? "buddy:eval: gate PASSED"
+      : `buddy:eval: gate FAILED (${failures.join(", ")})`,
+  );
+
+  if (write) {
+    const file = fileURLToPath(new URL(`./${runFileFor(set)}`, import.meta.url));
+    const record = {
+      date: new Date().toISOString(),
+      set,
+      model,
+      embedModel,
+      ollamaVersion,
+      vectors: engine.status.vectors,
+      chunks: engine.status.chunks,
+      quarantined: engine.status.quarantined,
+      seconds: Math.round((Date.now() - started) / 1000),
+      thresholds: THRESHOLDS,
+      metrics,
+      pass: failures.length === 0,
+      failures,
+      cases: results.map((r) => ({
+        id: r.id,
+        kind: r.kind,
+        pass: r.pass,
+        outcome: r.outcome,
+        reason: r.reason,
+        text: r.text,
+        cites: r.cites,
+        retrieved: r.retrieved,
+        route: r.route ? `T${r.route.track} ${r.route.atom} ${r.route.title}` : null,
+        notes: r.notes,
+        ms: r.ms,
+      })),
+    };
+    writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+    out(`buddy:eval: wrote ${file}`);
+  }
+  return failures.length === 0 ? 0 : 1;
+}
+
+main(process.argv.slice(2)).then(
+  (code) => process.exit(code),
+  (error: unknown) => {
+    out(`buddy:eval: failed: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(2);
+  },
+);

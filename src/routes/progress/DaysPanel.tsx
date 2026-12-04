@@ -14,7 +14,7 @@ function Figure({ value, caption, id }: { value: number; caption: string; id: st
       <dd
         data-stat-figure
         data-days={id}
-        className="order-1 font-mono text-display tabular-nums leading-none"
+        className="order-1 font-pixel text-display tabular-nums leading-none"
       >
         {value}
       </dd>
