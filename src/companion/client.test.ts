@@ -1,0 +1,139 @@
+// @vitest-environment node
+// The browser client of the companion (ADR 0030, BUD-01): the loopback hint, the token only in the
+// header, NDJSON streaming, Stop and the failure mapping. A fake fetch stands in for the service.
+import { describe, expect, it } from "vitest";
+import {
+  BUDDY_URL,
+  CompanionError,
+  checkHealth,
+  checkPairing,
+  readNdjson,
+  streamChat,
+} from "./client.ts";
+
+const TOKEN = "t".repeat(43);
+
+function ndjsonResponse(lines: unknown[], { hang = false } = {}): Response {
+  const enc = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const text = lines.map((l) => `${JSON.stringify(l)}\n`).join("");
+      // Split mid-line to prove the reader joins chunks.
+      controller.enqueue(enc.encode(text.slice(0, 7)));
+      controller.enqueue(enc.encode(text.slice(7)));
+      if (!hang) controller.close();
+    },
+  });
+  return new Response(body, { status: 200, headers: { "Content-Type": "application/x-ndjson" } });
+}
+
+interface Seen {
+  url: string;
+  init: RequestInit & { targetAddressSpace?: string };
+}
+
+function fakeFetch(reply: (seen: Seen) => Response | Promise<Response>) {
+  const calls: Seen[] = [];
+  const impl = (async (url: string, init: RequestInit) => {
+    const seen = { url, init };
+    calls.push(seen);
+    if (init.signal?.aborted) throw new DOMException("aborted", "AbortError");
+    return reply(seen);
+  }) as unknown as typeof fetch;
+  return { impl, calls };
+}
+
+describe("companion client", () => {
+  it("talks to 127.0.0.1:47600 with the loopback hint and no credentials", async () => {
+    const { impl, calls } = fakeFetch(() =>
+      Response.json({ ok: true, name: "libero", version: "0.1.0" }),
+    );
+    expect(await checkHealth(impl)).toBe(true);
+    expect(calls[0]?.url).toBe(`${BUDDY_URL}/health`);
+    expect(BUDDY_URL).toBe("http://127.0.0.1:47600");
+    expect(calls[0]?.init.targetAddressSpace).toBe("loopback");
+    expect(calls[0]?.init.credentials).toBe("omit");
+  });
+
+  it("reports offline when nothing answers", async () => {
+    const { impl } = fakeFetch(() => {
+      throw new TypeError("Failed to fetch");
+    });
+    expect(await checkHealth(impl)).toBe(false);
+    await expect(checkPairing(TOKEN, impl)).rejects.toMatchObject({ reason: "offline" });
+  });
+
+  it("sends the token in the Authorization header only, never the URL", async () => {
+    const { impl, calls } = fakeFetch(() =>
+      Response.json({ ok: true, model: "gemma4:12b", modelReachable: true }),
+    );
+    expect(await checkPairing(TOKEN, impl)).toEqual({ model: "gemma4:12b", modelReachable: true });
+    expect(calls[0]?.url).not.toContain(TOKEN);
+    const headers = (calls[0]?.init.headers ?? {}) as Record<string, string>;
+    expect(headers.Authorization).toBe(`Bearer ${TOKEN}`);
+  });
+
+  it("maps 401 to unpaired", async () => {
+    const { impl } = fakeFetch(() => Response.json({ ok: false, error: "token" }, { status: 401 }));
+    await expect(checkPairing(TOKEN, impl)).rejects.toBeInstanceOf(CompanionError);
+    await expect(checkPairing(TOKEN, impl)).rejects.toMatchObject({ reason: "unpaired" });
+  });
+
+  it("streams tokens in order and resolves done", async () => {
+    const { impl, calls } = fakeFetch(() =>
+      ndjsonResponse([
+        { type: "token", text: "Hi, " },
+        { type: "token", text: "I'm Libero." },
+        { type: "done" },
+      ]),
+    );
+    const got: string[] = [];
+    const result = await streamChat({
+      token: TOKEN,
+      messages: [{ role: "user", content: "Hi" }],
+      signal: new AbortController().signal,
+      onToken: (t) => got.push(t),
+      fetchImpl: impl,
+    });
+    expect(result).toBe("done");
+    expect(got).toEqual(["Hi, ", "I'm Libero."]);
+    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+      messages: [{ role: "user", content: "Hi" }],
+    });
+  });
+
+  it("maps an error line to the model failure", async () => {
+    const { impl } = fakeFetch(() => ndjsonResponse([{ type: "error", code: "model-missing" }]));
+    await expect(
+      streamChat({
+        token: TOKEN,
+        messages: [{ role: "user", content: "Hi" }],
+        signal: new AbortController().signal,
+        onToken: () => undefined,
+        fetchImpl: impl,
+      }),
+    ).rejects.toMatchObject({ reason: "model-missing" });
+  });
+
+  it("resolves stopped when the signal aborts", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const { impl } = fakeFetch(() => ndjsonResponse([]));
+    expect(
+      await streamChat({
+        token: TOKEN,
+        messages: [{ role: "user", content: "Hi" }],
+        signal: controller.signal,
+        onToken: () => undefined,
+        fetchImpl: impl,
+      }),
+    ).toBe("stopped");
+  });
+
+  it("readNdjson joins split lines", async () => {
+    const out: unknown[] = [];
+    const response = ndjsonResponse([{ a: 1 }, { b: 2 }]);
+    for await (const v of readNdjson(response.body as ReadableStream<Uint8Array>)) out.push(v);
+    expect(out).toEqual([{ a: 1 }, { b: 2 }]);
+  });
+});
