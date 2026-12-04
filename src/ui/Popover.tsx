@@ -1,5 +1,5 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import type { ReactElement, ReactNode, RefObject } from "react";
+import { type ReactElement, type ReactNode, type RefObject, useReducer, useState } from "react";
 import { PANEL_MOTION, Tooltip } from "./Tooltip.tsx";
 
 export interface PopoverProps {
@@ -26,6 +26,24 @@ export interface PopoverProps {
   children: ReactNode;
 }
 
+export interface TooltipSuppression {
+  suppressed: boolean;
+  focusLeft: boolean;
+}
+
+export const TOOLTIP_RESTING: TooltipSuppression = { suppressed: false, focusLeft: false };
+
+/** Suppression after a popover close: a hover clears it; keyboard focus clears it only after focus left and returned. */
+export function reduceTooltipSuppression(
+  state: TooltipSuppression,
+  event: "close" | "pointerenter" | "blur" | "focus-visible",
+): TooltipSuppression {
+  if (event === "close") return { suppressed: true, focusLeft: false };
+  if (event === "pointerenter") return TOOLTIP_RESTING;
+  if (event === "blur") return state.suppressed ? { ...state, focusLeft: true } : state;
+  return state.suppressed && state.focusLeft ? TOOLTIP_RESTING : state;
+}
+
 /** Shift along the trigger edge to stay on screen, but never flip to another side. */
 const STAY_BELOW = { side: "none", align: "shift", fallbackAxisSide: "none" } as const;
 
@@ -47,13 +65,43 @@ export function Popover({
   stayBelow = false,
   children,
 }: PopoverProps) {
-  const triggerElement = <BasePopover.Trigger render={trigger} />;
+  const [suppression, dispatchSuppression] = useReducer(reduceTooltipSuppression, TOOLTIP_RESTING);
+  const handleOpenChange = (next: boolean) => {
+    if (!next) dispatchSuppression("close");
+    onOpenChange?.(next);
+  };
+  const [tooltipOpen, setTooltipOpen] = useState(false);
+  const handleTooltipOpenChange = (next: boolean, reason: string) => {
+    if (!next) {
+      setTooltipOpen(false);
+      return;
+    }
+    if (!suppression.suppressed) {
+      setTooltipOpen(true);
+      return;
+    }
+    if (reason === "trigger-hover") {
+      dispatchSuppression("pointerenter");
+      setTooltipOpen(true);
+      return;
+    }
+    if (reason === "trigger-focus" && suppression.focusLeft) {
+      dispatchSuppression("focus-visible");
+      setTooltipOpen(true);
+    }
+  };
+  const triggerElement = (
+    <BasePopover.Trigger render={trigger} onBlur={() => dispatchSuppression("blur")} />
+  );
   return (
-    <BasePopover.Root
-      open={open}
-      onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
-    >
-      {tooltip ? <Tooltip label={tooltip}>{triggerElement}</Tooltip> : triggerElement}
+    <BasePopover.Root open={open} onOpenChange={handleOpenChange}>
+      {tooltip ? (
+        <Tooltip label={tooltip} open={tooltipOpen} onOpenChange={handleTooltipOpenChange}>
+          {triggerElement}
+        </Tooltip>
+      ) : (
+        triggerElement
+      )}
       <BasePopover.Portal container={portalContainer ?? undefined}>
         <BasePopover.Positioner
           side="bottom"

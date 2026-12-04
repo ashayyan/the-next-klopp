@@ -8,8 +8,12 @@ export interface TooltipProps {
   children: ReactElement<Record<string, unknown>>;
   /** Controlled open state; the gallery uses it to show the tooltip open. */
   open?: boolean;
+  /** Controlled-open change handler; receives Base UI's kebab-case open reason. */
+  onOpenChange?: (open: boolean, reason: string) => void;
   /** Render the popup inside this element instead of <body> (the gallery cell). */
   portalContainer?: HTMLElement | RefObject<HTMLElement | null> | null;
+  /** Keep the tooltip closed regardless of hover or focus (a trigger whose popover just closed). */
+  disabled?: boolean;
 }
 
 /**
@@ -29,9 +33,22 @@ export const PANEL_MOTION =
  * A name for an icon-only button (04-UI-SPEC: tooltips name icon-only buttons only). Opens on hover
  * and on keyboard focus; the trigger keeps its own aria-label, so the tooltip is a visual echo.
  */
-export function Tooltip({ label, children, open, portalContainer }: TooltipProps) {
+export function Tooltip({
+  label,
+  children,
+  open,
+  onOpenChange,
+  portalContainer,
+  disabled = false,
+}: TooltipProps) {
   return (
-    <BaseTooltip.Root open={open}>
+    <BaseTooltip.Root
+      open={open}
+      disabled={disabled}
+      onOpenChange={
+        onOpenChange ? (next, details) => onOpenChange(next, details.reason) : undefined
+      }
+    >
       <BaseTooltip.Trigger render={children} />
       <BaseTooltip.Portal container={portalContainer ?? undefined}>
         <BaseTooltip.Positioner side="bottom" sideOffset={8}>
