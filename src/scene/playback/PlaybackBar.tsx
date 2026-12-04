@@ -10,6 +10,8 @@ const quietButton = `inline-flex min-h-11 min-w-11 cursor-pointer items-center j
 
 export interface PlaybackBarProps {
   store: StoreApi<PlaybackState>;
+  /** Hide the numeric scene-time readout while keeping the scrubber and transport controls. */
+  hideReadout?: boolean;
 }
 
 /** Play, Pause and Replay share one button: a chalk outline with chalk icon and label (DESIGN.md §3.1: playback controls are never orange). */
@@ -59,7 +61,7 @@ function Announcer({ store }: PlaybackBarProps) {
   );
 }
 
-export function PlaybackBar({ store }: PlaybackBarProps) {
+export function PlaybackBar({ store, hideReadout = false }: PlaybackBarProps) {
   const speedId = useId();
   const t = useStore(store, (s) => s.t);
   // The scrubber and the readout span the played part: the whole scene, or its window.
@@ -104,9 +106,11 @@ export function PlaybackBar({ store }: PlaybackBarProps) {
           onChange={(e) => seek(Number(e.target.value))}
           className={`order-5 min-h-11 min-w-11 basis-[calc(100%-9rem)] accent-(--ink) md:order-4 md:basis-0 md:flex-1 ${focusRing}`}
         />
-        <output className="order-4 font-mono text-sm tabular-nums md:order-5">
-          {`${seconds(t)} s / ${seconds(to)} s`}
-        </output>
+        {hideReadout ? null : (
+          <output className="order-4 font-mono text-sm tabular-nums md:order-5">
+            {`${seconds(t)} s / ${seconds(to)} s`}
+          </output>
+        )}
         <div className="order-6 flex items-center gap-2 md:ml-2">
           <label htmlFor={speedId} className="text-sm">
             Speed

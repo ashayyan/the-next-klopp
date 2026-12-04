@@ -320,6 +320,7 @@ export function WatchGymPlayer({
             replay={replay}
             local={local}
             onLocalError={onLocalError}
+            hideReadout={mode === "session"}
           />
           {mission.local ? (
             <LocalFileBlock

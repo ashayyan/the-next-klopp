@@ -72,6 +72,8 @@ export interface ClipStageProps {
   onLocalError?: () => void;
   /** The answer was checked: the learner's own file pauses where it is (no scene, so no key event). */
   revealed?: boolean;
+  /** Hide the numeric scene-time readout while keeping the scrubber (session mode). */
+  hideReadout?: boolean;
 }
 
 function ClipError() {
@@ -110,6 +112,7 @@ function ClipReady({
   onStart,
   reveal,
   replay,
+  hideReadout = false,
 }: {
   scene: Scene;
   clip: MissionClip;
@@ -117,6 +120,7 @@ function ClipReady({
   onStart: () => void;
   reveal: RevealMoment | null;
   replay: number;
+  hideReadout?: boolean;
 }) {
   const store = useSceneClock(scene, undefined, clip.window);
   const motion = useStore(store, (s) => s.motion);
@@ -172,7 +176,7 @@ function ClipReady({
         <ClockLayer scene={scene} store={store} />
         {traced ? <RevealTrace event={traced} /> : null}
       </Pitch>
-      <PlaybackBar store={store} />
+      <PlaybackBar store={store} hideReadout={hideReadout} />
       {captions ? <SceneCaption store={store} scene={scene} /> : null}
       <p data-clip-credit="" className="text-label text-ink-muted">
         {credit !== null && clip.licenceUrl ? (
@@ -197,11 +201,13 @@ function ClipFile({
   onStart,
   reveal,
   replay,
+  hideReadout = false,
 }: {
   clip: MissionClip;
   onStart: () => void;
   reveal: RevealMoment | null;
   replay: number;
+  hideReadout?: boolean;
 }) {
   const [stageRef, width] = useStageWidth(720);
   const orientation = autoOrientation(width);
@@ -228,6 +234,7 @@ function ClipFile({
           onStart={onStart}
           reveal={reveal}
           replay={replay}
+          hideReadout={hideReadout}
         />
       )}
     </div>
@@ -246,6 +253,7 @@ function LocalStage({
   reveal,
   replay,
   revealed,
+  hideReadout = false,
   onError,
 }: {
   local: LocalClip;
@@ -253,6 +261,7 @@ function LocalStage({
   reveal: RevealMoment | null;
   replay: number;
   revealed: boolean;
+  hideReadout?: boolean;
   onError: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -311,7 +320,7 @@ function LocalStage({
         aria-label="Your own clip"
         className="aspect-video w-full bg-surface-panel"
       />
-      {bridge ? <PlaybackBar store={bridge.store} /> : null}
+      {bridge ? <PlaybackBar store={bridge.store} hideReadout={hideReadout} /> : null}
     </div>
   );
 }
@@ -324,6 +333,7 @@ export function ClipStage({
   local = null,
   onLocalError,
   revealed = false,
+  hideReadout = false,
 }: ClipStageProps) {
   if (local) {
     return (
@@ -334,12 +344,19 @@ export function ClipStage({
         reveal={reveal}
         replay={replay}
         revealed={revealed}
+        hideReadout={hideReadout}
         onError={onLocalError ?? (() => {})}
       />
     );
   }
   return clip ? (
-    <ClipFile clip={clip} onStart={onStart} reveal={reveal} replay={replay} />
+    <ClipFile
+      clip={clip}
+      onStart={onStart}
+      reveal={reveal}
+      replay={replay}
+      hideReadout={hideReadout}
+    />
   ) : (
     <ClipError />
   );
