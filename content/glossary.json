@@ -176,6 +176,34 @@
       "definition": "The restart when the whole ball passes over the goal line, last touched by the defending team, with no goal. It is kicked from the corner area.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "goal-kick-and-corner-kick"
+    },
+    {
+      "id": "offside-position",
+      "term": "Offside position",
+      "definition": "Offside position means: in the opponents' half, with head, body or feet nearer the opponents' goal line than the ball and second-last opponent. Position alone is no offence.",
+      "sources": ["src-ifab-offside", "src-ifab-laws-2026-27"],
+      "concept": "offside-position"
+    },
+    {
+      "id": "second-last-defender",
+      "term": "Second-last defender",
+      "definition": "The opponent second nearest their own goal line; usually the last outfield player because the goalkeeper is last. The offside line uses the nearer of this opponent and the ball.",
+      "sources": ["src-ifab-offside", "src-ifab-laws-2026-27"],
+      "concept": "offside-position"
+    },
+    {
+      "id": "deliberate-play",
+      "term": "Deliberate play",
+      "definition": "An opponent's controlled attempt to play the ball. It resets the offside phase; a deliberate save does not. Even an unsuccessful attempt to play still counts as deliberate play.",
+      "sources": ["src-ifab-offside", "src-ifab-laws-2026-27"],
+      "concept": "offside-offence"
+    },
+    {
+      "id": "squad-number",
+      "term": "Squad number",
+      "definition": "The shirt number a Premier League club gives a first-team squad player for the whole season. Numbers start at one and run consecutively unless the Board consents in writing.",
+      "sources": ["src-pl-handbook-2026-27"],
+      "concept": "squad-numbers"
     }
   ]
 }
