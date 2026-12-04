@@ -499,8 +499,8 @@ Plans:
 - [x] 08.1-03-PLAN.md — Coverage ledger: competency ids, slug fix, MP-14-04/MP-16-04/LOCAL-01 to Phase 218, ADR 0036 (wave 1)
 - [x] 08.1-04-PLAN.md — Offside verdict model `model.ts`, TDD at the Law thresholds (wave 1)
 - [x] 08.1-05-PLAN.md — Offside law glyphs, legend pass-through, DESIGN.md/STYLE.md entries, ADR 0037 (wave 1)
-- [ ] 08.1-06-PLAN.md — `itemIdsOf` helper: judge frames count as lock-in items, ADR 0038 (wave 1)
-- [ ] 08.1-07-PLAN.md — Session clip read-out and popover tooltip carried items (wave 1)
+- [x] 08.1-06-PLAN.md — `itemIdsOf` helper: judge frames count as lock-in items, ADR 0038 (wave 1)
+- [x] 08.1-07-PLAN.md — Session clip read-out and popover tooltip carried items (wave 1)
 - [ ] 08.1-08-PLAN.md — Glossary terms for Chapters 3-4 (wave 1)
 - [ ] 08.1-09-PLAN.md — Four draft Watch Gym missions on `wyscout/v1-cdc7979a5ddd` (wave 1)
 

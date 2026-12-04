@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v0.1
-current_phase: 11
-current_phase_name: "Re-skin: tokens, primitives and pitch"
-current_plan: 1
-status: verifying
-stopped_at: Completed 08.1-05-PLAN.md; ready for 08.1-06
-last_updated: "2026-12-04T19:10:30.808Z"
+current_phase: 8.1
+current_phase_name: "Offside & Chapters 3-4"
+current_plan: 8
+status: executing
+stopped_at: Completed 08.1-07-PLAN.md; ready for 08.1-08
+last_updated: "2026-12-04T21:15:52.325Z"
 last_activity: 2026-12-04
-last_activity_desc: Phase 11 plan 01 complete (Section re-skin), awaiting visual baselines
-state_head: b968b5cc9b90dde518d689365eef7024f717cb28
+last_activity_desc: Phase 8.1 plan 07 complete (carried design questions), ready for plan 08
+state_head: 9ccc5d1cfeb83faed96abc908bea9f9a77d0360b
 progress:
   total_phases: 460
-  completed_phases: 18
+  completed_phases: 15
   total_plans: 193
-  completed_plans: 163
+  completed_plans: 165
 ---
 
 # Project State
@@ -24,15 +24,15 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** Every concept is shown, then touched, then practised in a short visual lesson grounded in real Premier League examples and traceable free sources, so a visual, ADHD learner builds professional-level football understanding.
-**Current focus:** Phase 11 — Re-skin: tokens, primitives and pitch (Section direction, ADR 0032)
+**Current focus:** Phase 8.1 — Offside & Chapters 3-4
 
 ## Current Position
 
-Phase: 11 (Re-skin: tokens, primitives and pitch) — plan 01 complete, verifying
-Current Plan: 1
-Total Plans in Phase: 1
-Status: Phase 10 merged (3e56d54); Phase 11 plan 01 complete, walker 430/430, @visual baselines to regenerate in CI
-Last activity: 2026-12-04 — Phase 11 plan 01 complete (tokens, primitives, pitch)
+Phase: 8.1 (Offside & Chapters 3-4) — plans 01-07 complete
+Current Plan: 8
+Total Plans in Phase: 35
+Status: executing
+Last activity: 2026-12-04 — Phase 8.1 plan 07 complete (session readout and source tooltip)
 
 Progress: [░░░░░░░░░░] 2% (9 of 460 phases; Phases 10-458 are generated from the coverage ledger)
 
@@ -484,6 +484,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-04T20:25:12Z
-Stopped at: Completed 08.1-05-PLAN.md; ready for 08.1-06
+Last session: 2026-12-04T21:15:50.892Z
+Stopped at: Completed 08.1-07-PLAN.md; ready for 08.1-08
 Resume file: None
