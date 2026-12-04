@@ -1,20 +1,20 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 8
-current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: 32
-status: verifying
-stopped_at: Completed 08-30-PLAN.md (data run pending for 8.1)
-last_updated: "2026-12-04T04:03:17.022Z"
-last_activity: 2026-11-30
-last_activity_desc: Phase 7 complete, transitioned to Phase 8
+current_phase: 11
+current_phase_name: "Re-skin: tokens, primitives and pitch"
+current_plan: 0
+status: executing
+stopped_at: "Phase 10 complete: Section direction picked (ADR 0032), REBRAND/BRAND/DESIGN/STYLE written"
+last_updated: "2026-12-04T05:21:47.098Z"
+last_activity: 2026-12-04
+last_activity_desc: Phase 10 complete, transitioned to Phase 11
 state_head: aea335c9c7f1fb97747c54143ea0aa086177cb84
 progress:
-  total_phases: 10
-  completed_phases: 7
-  total_plans: 148
-  completed_plans: 148
-  percent: 70
+  total_phases: 460
+  completed_phases: 10
+  total_plans: 150
+  completed_plans: 150
+  percent: 2
 ---
 
 # Project State
@@ -24,17 +24,17 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** Every concept is shown, then touched, then practised in a short visual lesson grounded in real Premier League examples and traceable free sources, so a visual, ADHD learner builds professional-level football understanding.
-**Current focus:** Phase 4 — Design Direction & System
+**Current focus:** Phase 11 — Re-skin: tokens, primitives and pitch (Section direction, ADR 0032)
 
 ## Current Position
 
-Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
-Current Plan: 32
-Total Plans in Phase: 32
-Status: Phase complete — ready for verification
-Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
+Phase: 10 (Rebrand: direction and design documents) — IN PROGRESS
+Current Plan: 0
+Total Plans in Phase: TBD
+Status: Phases 8 (v0.8.0, PR #9) and 9 complete; Phase 10 in progress
+Last activity: 2026-12-04 — Phase 9 complete, transitioned to Phase 10
 
-Progress: [███████░░░] 70%
+Progress: [░░░░░░░░░░] 2% (9 of 460 phases; Phases 10-458 are generated from the coverage ledger)
 
 ## Performance Metrics
 
@@ -447,6 +447,7 @@ Recent decisions affecting current work:
 - [Phase 8]: 08-26: an interaction's own source chip is numbered through src/interactions/citations.ts, not by a lesson text cite
 - [Phase 8]: 08-26: check-bundle ignores a concept: prop value, so a shipped connect row may name a draft lesson's concept
 - [Phase 8]: 08-27: kick-off-and-dropped-ball (13/13) and the Chapter 2 wrap-up (5/5) have clean Opus records; ball-in-and-out-of-play (6/6 supported) stays draft until its 'Only the whole ball over a line puts it out' reveal text and body sentence match Law 9.1 and are re-recorded
+- [Phase 9]: 09-01: ledger is 1,502 rows (1,354 brief + 148 beyond-brief) and 438 atoms; coverage:check push level runs in pre-push, ship level in the CI coverage job on PRs to main; add the coverage job to branch protection after Phase 9 merges
 
 ### Pending Todos
 
@@ -465,6 +466,7 @@ Recent decisions affecting current work:
 ### Roadmap Evolution
 
 - Phase 8 split: Phase 8 split into 8, 8.1, 8.2 after research (40-46 plans); each ends with a PR to main
+- Phase 9 added (2026-12-04, ADR 0027): coverage ledger and gate; Phases 10-458 generated from `docs/coverage/phases.json`; execution order 8 -> 9 -> 10..14 -> 8.1 -> 8.2 -> 15...
 
 ## Deferred Verification
 
@@ -482,6 +484,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-04T04:03:15.449Z
-Stopped at: Completed 08-30-PLAN.md (data run pending for 8.1)
+Last session: 2026-12-04
+Stopped at: Phase 9 closed out; Phase 10 in progress
 Resume file: None

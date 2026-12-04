@@ -89,7 +89,9 @@ export function renderRequirementsBlock(
   ];
   const handWritten = new Set(["1", "2", "3", "4", "5", "6", "7", "8", "8.1", "8.2"]);
   for (const r of reqs.filter((x) => !handWritten.has(x.phase)))
-    out.push(`- [ ] **${r.id}** (Phase ${r.phase}): ${r.text}`);
+    out.push(
+      `- [${r.status === "complete" ? "x" : " "}] **${r.id}** (Phase ${r.phase}): ${r.text}`,
+    );
   out.push(
     "",
     "### Content atoms",

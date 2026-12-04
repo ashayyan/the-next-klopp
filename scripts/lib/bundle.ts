@@ -48,6 +48,10 @@ export const DEV_ONLY_MARKERS: readonly { marker: string; source: string }[] = [
     source: "src/routes/dev-directions.tsx",
   },
   {
+    marker: "Phase 10 rebrand candidates",
+    source: "src/routes/dev-directions.tsx",
+  },
+  {
     marker: "This page exists so the review command can be tested",
     source: "src/routes/dev-review-fixture.tsx",
   },

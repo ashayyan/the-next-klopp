@@ -208,6 +208,7 @@ function typeLines(doc: TokenDocument, indent: string): string[] {
   const lines: string[] = [];
   for (const k of FONT_KEYS) {
     const leaf = doc.font[k];
+    if (leaf === undefined) continue;
     lines.push(`${indent}--font-${k}: ${familyList(leaf.$value)};`);
     const stretch = leaf.$extensions?.tnk.stretch;
     if (stretch !== undefined) lines.push(`${indent}--font-${k}-stretch: ${stretch};`);
@@ -238,6 +239,7 @@ function fontFaces(doc: TokenDocument): string[] {
   const out: string[] = [];
   for (const k of FONT_KEYS) {
     const leaf = doc.font[k];
+    if (leaf === undefined) continue;
     const name = leaf.$value[0] as string;
     for (const f of leaf.$extensions?.tnk.files ?? []) {
       const id = `${name}|${f.src}|${f.weight}|${f.stretch ?? ""}|${f.style}`;

@@ -27,9 +27,32 @@ If everything else slips, this must hold: shipped lessons follow the Lesson Loop
 
 <!-- GSD:project-end -->
 
+## Design rules (binding)
+
+The look is Chalk Section (ADR 0032). Four documents govern every visual change; this section sits outside the generated GSD blocks so it is never overwritten.
+
+- **Read first.** Before any change to how the app looks (a screen, primitive, figure, pitch glyph, token, motion or lesson layout), read `docs/REBRAND.md`, `docs/BRAND.md`, `docs/DESIGN.md` and `docs/STYLE.md`. DESIGN.md is the contract and the token source; STYLE.md says how to build; BRAND.md says who the product is; REBRAND.md says why.
+- **Cite the section.** The pull request description names the section the change follows, written `DESIGN.md §3.1`, `STYLE.md §5` or `BRAND.md §4`. The `design-cite` CI job (`scripts/design/check-pr-design-cite.ts`) fails a pull request that changes `src/ui/`, `src/styles/`, `src/pitch/`, `src/inkworks/` or any `content/**/lesson.mdx` without a citation to a section that exists.
+- **New token or pattern, same pull request.** A change that needs a value, token, glyph or pattern the documents do not have updates the document in the same pull request (tokens only in the DESIGN.md tokens block, never in CSS) and cites the new section.
+- **Follow the orange.** One orange thing per view; never orange text. Screenshots at 375, 768 and 1440 px accompany every visual change (STYLE.md §9).
+
 <!-- GSD:stack-start source:research/STACK.md -->
 
 ## Technology Stack
+
+### Installed today (from package.json)
+
+The tables below are the plan. This is what `package.json` installs now (checked 2026-12-04, after Phase 9).
+
+- Runtime and build: Vite 8.4.0, `@vitejs/plugin-react` 6.3.0, React and React DOM 19.3.1, React Router 8.5.3, TypeScript 7.0.2, Tailwind 4.3.5 with `@tailwindcss/vite`.
+- Content: `@mdx-js/rollup`, `@mdx-js/mdx` and `@mdx-js/react` 3.1.1, `remark-frontmatter` 5.0.0, Zod 4.6.7, Ajv 8.20.0 with `ajv-formats`.
+- UI and motion: `@base-ui/react` 1.9.0, `motion` 14.14.0, `@dnd-kit/react` and `@dnd-kit/dom` 0.5.3, `@dagrejs/dagre` 3.1.4, Zustand 5.1.0, `d3-ease` 3.0.2 and `d3-interpolate` 3.0.2.
+- Local data: Dexie 4.4.7 with `dexie-react-hooks` and `dexie-export-import`, `ts-fsrs` 6.0.1, `fake-indexeddb` (tests).
+- Tooling and tests: Biome 2.6.9, Vitest 5.1.2, Playwright 1.65.1 with `@axe-core/playwright`, Husky 9.1.7, lint-staged 17.6.2. Fonts come from `@fontsource-variable/geist-mono` and `mona-sans`.
+- Pipeline (`pipeline/pyproject.toml`, Python 3.12, uv): `kloppy` 3.19.1, `pydantic` 2.14.4, `typer` 0.29.3, `pytest` 9.2.0. Not yet installed: `pyarrow`, `duckdb`, `mplsoccer`, `socceraction`, `statsbombpy`, `ruff`.
+
+NOT installed yet (planned, add when a phase needs them, with a decision record): DuckDB-WASM, Pyodide, `hyparquet`, Comlink, visx, `tsx`, and most D3 modules (only `d3-ease` and `d3-interpolate` are present; `d3-scale`, `d3-shape`, `d3-array`, `d3-delaunay`, `d3-contour`, `d3-color` and `d3-zoom` are not). Node scripts run directly with `node script.ts` (Node 24 strips types), so `tsx` is not needed today.
+
 
 ## How this was verified
 

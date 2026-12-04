@@ -1,6 +1,8 @@
-// DESIGN.md structure and token-source tests (DSGN-02, DSGN-03). docs/DESIGN.md is the one human
-// document the app's tokens come from: 8 `##` sections in a fixed order, exactly one `tokens`
-// block naming the direction ADR 0010 picked, and src/styles/tokens.css equal to its generated CSS.
+// DESIGN.md structure and token-source tests (DSGN-02, DSGN-03, RB-04). docs/DESIGN.md is the one
+// human document the app's tokens come from: 8 `##` sections in a fixed order, exactly one `tokens`
+// block naming the direction ADR 0010 picked (live until Phase 11), src/styles/tokens.css equal to
+// its generated CSS, and the section 3.7b target block (ADR 0032, not parsed by build-tokens) equal
+// to the picked direction's token file and passing the palette gate.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,10 +32,29 @@ const read = (rel: string): string =>
 const design = read("docs/DESIGN.md");
 const SCRIPT = join(root, "scripts", "design", "build-tokens.ts");
 
-function pickedId(): string {
-  const m = /^Picked: `([a-z-]+)`$/m.exec(read("docs/decisions/0010-visual-direction.md"));
-  if (!m?.[1]) throw new Error("ADR 0010 has no 'Picked: `<id>`' line");
+function pickIn(adr: string): string {
+  const m = /^Picked: `([a-z-]+)`$/m.exec(read(`docs/decisions/${adr}`));
+  if (!m?.[1]) throw new Error(`${adr} has no 'Picked: \`<id>\`' line`);
   return m[1];
+}
+
+/** The direction whose tokens are live (ADR 0010) until Phase 11 swaps in the target set. */
+const pickedId = (): string => pickIn("0010-visual-direction.md");
+/** The direction DESIGN.md describes (ADR 0032); its tokens sit in section 3.7b. */
+const targetId = (): string => pickIn("0032-section-direction.md");
+
+const TARGET_HEADING = "### 3.7b Target tokens (Phase 11)";
+
+/** The one ```json block under the 3.7b heading, before section 4. */
+function targetBlock(markdown: string): string {
+  const start = markdown.indexOf(`${TARGET_HEADING}\n`);
+  if (start < 0) throw new Error(`missing ${TARGET_HEADING}`);
+  const end = markdown.indexOf("## 4. Pitch Standard\n", start);
+  const blocks = [
+    ...markdown.slice(start, end).matchAll(/^```json[ \t]*\n([\s\S]*?)^```[ \t]*$/gm),
+  ];
+  if (blocks.length !== 1) throw new Error(`3.7b holds ${blocks.length} json blocks, expected 1`);
+  return (blocks[0] as RegExpMatchArray)[1] as string;
 }
 
 /** `##` headings outside fenced code blocks, in document order. */
@@ -139,6 +160,8 @@ describe("DESIGN.md sections 2 and 3", () => {
       design.indexOf("## 3. Foundations"),
     );
     expect(s2).toContain("decisions/0010-visual-direction.md");
+    expect(s2).toContain("decisions/0032-section-direction.md");
+    expect(s2).toContain(`\`${targetId()}\` (picked)`);
     expect(s2).toContain(
       "picked by Claude under learner delegation; the learner may override by asking",
     );
@@ -161,12 +184,44 @@ describe("DESIGN.md sections 2 and 3", () => {
     ]);
   });
 
-  it("every hex value the prose quotes for a role exists in the tokens block", () => {
+  it("every hex value the prose quotes for a role exists in the 3.7b target block", () => {
     const s3 = design.slice(design.indexOf("## 3. Foundations"), design.indexOf("### 3.7 Tokens"));
-    const block = extractTokensBlock(design).toUpperCase();
+    const block = targetBlock(design).toUpperCase();
     const quoted = new Set([...s3.matchAll(/`(#[0-9A-F]{6}(?:[0-9A-F]{2})?)`/g)].map((m) => m[1]));
     expect(quoted.size).toBeGreaterThan(40);
     for (const hex of quoted) expect(block).toContain(`"${hex}"`);
+  });
+});
+
+describe("DESIGN.md section 3.7b target tokens (ADR 0032)", () => {
+  const START = "<!-- palette-target:start -->\n";
+  const END = "<!-- palette-target:end -->";
+  const target = JSON.parse(targetBlock(design));
+
+  it("sits after 3.7 and before section 4, in a fence build-tokens does not parse", () => {
+    const at = design.indexOf(`${TARGET_HEADING}\n`);
+    expect(at).toBeGreaterThan(design.indexOf("### 3.7 Tokens\n"));
+    expect(at).toBeLessThan(design.indexOf("## 4. Pitch Standard\n"));
+    expect(extractTokensBlock(design)).not.toContain('"direction": "section"');
+  });
+
+  it("names the ADR 0032 pick and parses with the token schema", () => {
+    expect(target.meta.direction).toBe(targetId());
+    expect(() => parseTokens(target, SYSTEM_INPUT)).not.toThrow();
+  });
+
+  it("is the picked direction's token file, verbatim", () => {
+    expect(target).toEqual(JSON.parse(read(`${DIRECTION_DIR}/${targetId()}.tokens.json`)));
+  });
+
+  it("passes the palette gate in both themes and embeds its --markdown output", () => {
+    const results = checkPalette(parseTokens(target, SYSTEM_INPUT));
+    expect(results.map((r) => r.theme).sort()).toEqual(["dark", "light"]);
+    for (const r of results) expect(r.checks.filter((c) => !c.pass)).toEqual([]);
+    expect(design.split(START).length - 1).toBe(1);
+    expect(design.split(END).length - 1).toBe(1);
+    const embedded = design.slice(design.indexOf(START) + START.length, design.indexOf(END));
+    expect(embedded).toBe(renderMarkdown(results));
   });
 });
 
@@ -489,6 +544,7 @@ describe("section 6: lesson templates", () => {
   it("cites the picked direction's two screens as the concept and data-lab references", () => {
     expect(under(s6, "### Concept")).toContain(`/dev/directions/${pickedId()}/tactics`);
     expect(under(s6, "### Data lab")).toContain(`/dev/directions/${pickedId()}/data`);
+    expect(under(s6, "### Concept")).toContain(`/dev/directions/${targetId()}/lesson`);
   });
 
   it("dates regulations, caps the review queue and keeps scrolling free of motion", () => {

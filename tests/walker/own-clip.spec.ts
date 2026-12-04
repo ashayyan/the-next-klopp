@@ -134,6 +134,28 @@ test.describe("Your own file of a mission's moment", () => {
     );
   });
 
+  test("back to the reconstruction after Watch it again does not play it by itself", async ({
+    page,
+  }) => {
+    await page.goto(TAP);
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await page.getByRole("button", { name: "Play sequence" }).click();
+    await expect(page.locator(PANEL)).toHaveAttribute("data-panel-open", "true");
+    await tapPanel(page, { x: 99.5, y: 24.84 });
+    await page.locator("[data-primary]").click();
+    await page.getByRole("button", { name: "Watch it again" }).click();
+    await expect(page.getByRole("button", { name: "Pause sequence" })).toBeVisible();
+    // The learner's own file takes over, then they go back: the press of Watch it again was earlier, so
+    // nothing may move until they press Play (WR-04).
+    await chooseFile(page);
+    await expect(page.locator(`${LOCAL_STAGE} video`)).toBeVisible();
+    await page.getByRole("button", { name: BACK }).click();
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(page.getByRole("button", { name: "Play sequence" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pause sequence" })).toHaveCount(0);
+  });
+
   test("the file is never sent anywhere: no request leaves the page for it", async ({ page }) => {
     const requests: string[] = [];
     page.on("request", (request) => requests.push(request.url()));

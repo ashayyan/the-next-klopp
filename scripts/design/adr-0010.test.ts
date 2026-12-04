@@ -187,9 +187,11 @@ describe("ADR 0010: scores, totals and the pick", () => {
     expect(text.split(DELEGATION).length - 1).toBe(1);
   });
 
-  it("is Accepted", () => {
+  it("is Superseded by 0032, after being Accepted", () => {
     const i = lines.findIndex((l) => l.trim() === "## Status");
     const first = lines.slice(i + 1).find((l) => l.trim() !== "") ?? "";
-    expect(first).toMatch(/^Accepted\b/);
+    expect(first).toMatch(/^Superseded by 0032\b/);
+    expect(first).toContain("0032-section-direction.md");
+    expect(first).toContain("Accepted on 2026-11-28");
   });
 });

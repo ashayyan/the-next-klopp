@@ -23,7 +23,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Content Engine, App Shell & Deploy** - Lesson-as-data engine, validator, claim components, Playwright walker, quality gates, shell, protected Vercel deploy (completed 2026-11-29)
 - [x] **Phase 6: Learner Experience & Progress** - Lesson Loop runtime, glossary, focus mode, confusion button, accessibility, local progress, capped FSRS queue, low-energy and welcome-back (completed 2026-11-29)
 - [x] **Phase 7: Golden Lesson & Track 0** - Tracer lesson through every layer, polished golden lesson, app tour, placement diagnostic, goals page, Role Map (completed 2026-11-30)
-- [ ] **Phase 8: Track 1 & Watch Gym Level 1** - Budget and CI headroom, chapters, Watch Gym Level 1 (clips answered on a pitch panel), Track 1 Chapters 1-2 (pitch, match and officials)
+- [x] **Phase 8: Track 1 & Watch Gym Level 1** - Budget and CI headroom, chapters, Watch Gym Level 1 (clips answered on a pitch panel), Track 1 Chapters 1-2 (pitch, match and officials) (completed 2026-12-04)
+- [x] **Phase 9: Coverage ledger and gate** - Brief ledger (1,502 rows), 438 atoms, Phases 9-458 generated, two-level coverage gate in pre-push and CI (completed 2026-12-04)
+- Phases 10-458 are listed in the generated block below (`docs/coverage/phases.json`); they are not repeated here.
 - [ ] **Phase 8.1: Offside & Chapters 3-4** (INSERTED) - Interactive offside demo, Chapters 3-4 (fouls and offside, positions and numbers), new clips from the learner's data run, PFSA question
 - [ ] **Phase 8.2: Board, timeline, Chapters 5-6 & close-out** (INSERTED) - Tactics Board v1, tactics timeline, Chapters 5-6 (formations, history of tactics), Milestone 1 close-out
 
@@ -6844,6 +6846,8 @@ Phases 1 -> 8 ran in numeric order (Phases 2 and 3 in parallel). From Phase 8 th
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
 | 6. Learner Experience & Progress | 17/17 | Complete    | 2026-11-29 |
 | 7. Golden Lesson & Track 0 | 21/21 | Complete    | 2026-11-30 |
-| 8. Track 1 & Watch Gym Level 1 | 32/32 | In Progress | - |
+| 8. Track 1 & Watch Gym Level 1 | 32/32 | Complete | 2026-12-04 |
+| 9. Coverage ledger and gate | 1/1 | Complete | 2026-12-04 |
+| 10. Rebrand: direction and design documents | 1/1 | Complete | 2026-12-04 |
 | 8.1. Offside & Chapters 3-4 | 0/TBD | Not started | - |
 | 8.2. Board, timeline, Chapters 5-6 & close-out | 0/TBD | Not started | - |

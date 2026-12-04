@@ -394,52 +394,62 @@
     {
       "id": "COV-01",
       "text": "The brief-item ledger (brief rows plus review additions) is committed and every row is owned by exactly one atom or requirement; listed minimums (roles, components) are floors the ledger may extend.",
-      "phase": "9"
+      "phase": "9",
+      "status": "complete"
     },
     {
       "id": "COV-02",
       "text": "A generated coverage matrix shows each ledger row's owner, phase and status (shipped or planned).",
-      "phase": "9"
+      "phase": "9",
+      "status": "complete"
     },
     {
       "id": "COV-03",
       "text": "npm run coverage:check fails on any unowned row, unknown requirement or phase, and any role competency lacking at least one lesson, one practice task and one assessment.",
-      "phase": "9"
+      "phase": "9",
+      "status": "complete"
     },
     {
       "id": "COV-04",
       "text": "coverage:check runs in the pre-push hook and as a required CI check.",
-      "phase": "9"
+      "phase": "9",
+      "status": "complete"
     },
     {
       "id": "COV-05",
       "text": "At every milestone close an independent reviewer re-reads the brief against the ledger and records gaps before the next milestone is planned.",
-      "phase": "9"
+      "phase": "9",
+      "status": "complete"
     },
     {
       "id": "RB-01",
       "text": "REBRAND.md records why the current look is replaced, what must survive (Pitch Standard meaning, accessibility, anti-slop rules) and the success test.",
-      "phase": "10"
+      "phase": "10",
+      "status": "complete"
     },
     {
       "id": "RB-02",
       "text": "2-3 rebrand directions are rendered as real screens at 3 widths and the learner picks one (checkpoint, recorded in docs/decisions).",
-      "phase": "10"
+      "phase": "10",
+      "status": "complete"
     },
     {
       "id": "RB-03",
       "text": "BRAND.md defines name and wordmark use, voice and imagery rules.",
-      "phase": "10"
+      "phase": "10",
+      "status": "complete"
     },
     {
       "id": "RB-04",
       "text": "DESIGN.md is rewritten for the chosen direction and still covers every brief 9 section with the colour-blind gate passing.",
-      "phase": "10"
+      "phase": "10",
+      "status": "complete"
     },
     {
       "id": "RB-05",
       "text": "STYLE.md sets copy and microcopy rules (plain words, short sentences, no guilt or hype language).",
-      "phase": "10"
+      "phase": "10",
+      "status": "complete"
     },
     {
       "id": "RB-06",

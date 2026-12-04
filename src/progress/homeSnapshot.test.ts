@@ -218,4 +218,48 @@ describe("homeSnapshot nextClip (08-31, WG-03, T-08-74)", () => {
     // Never a clip; what the build's next lesson and cards allow, as before 08-31.
     expect(snap.session).not.toBe("clip");
   });
+
+  it("WR-05: a failed attempts read does not blank the due count or the session offer", async () => {
+    setNowForWalker(new Date("2026-12-10T06:00:00Z"));
+    const store = await testStore();
+    await store.cards.put({
+      cardId: "lesson-0/q00",
+      lessonId: "lesson-0",
+      itemId: "q00",
+      itemType: "choice",
+      track: "t01",
+      chapter: "part-a",
+      skills: ["pitch-areas"],
+      modelVersion: "FSRS-6",
+      dueDay: "2026-12-09",
+      fsrs: {
+        stability: 3,
+        difficulty: 5,
+        state: 2,
+        scheduleStatus: "review",
+        dueAt: "2026-12-09T12:00:00.000Z",
+        lastReviewAt: "2026-12-06T12:00:00.000Z",
+        reps: 1,
+        lapses: 0,
+        scheduledDays: 3,
+        learningStep: 0,
+      },
+    });
+    const available = [{ id: "lesson-0", quiz: [{ id: "q00" }] }];
+    const healthy = await homeSnapshot({ store, available, missionIds: ["m1"] });
+    expect(healthy.due).toBe(1);
+    expect(healthy.session).toBe("due");
+    store.attempts.toArray = () => Promise.reject(new Error("blocked"));
+    const snap = await homeSnapshot({ store, available, missionIds: ["m1"] });
+    expect(snap.due).toBe(1);
+    expect(snap.session).toBe("due");
+  });
+
+  it("WR-05: with no due card, a failed attempts read still offers the first clip", async () => {
+    setNowForWalker(new Date("2026-12-10T06:00:00Z"));
+    const store = await testStore();
+    store.attempts.toArray = () => Promise.reject(new Error("blocked"));
+    const snap = await homeSnapshot({ store, available: [], missionIds: ["m1", "m2"] });
+    expect(snap.session).toBe("clip");
+  });
 });

@@ -557,3 +557,42 @@ test.describe("wrap: the shipped Chapter 2 wrap-up", () => {
     await expect(next).toHaveAttribute("href", "/learn/players-and-substitutions");
   });
 });
+
+// Review fixes WR-01 and WR-03 on the shipped chapters.
+test.describe("wrap: review fixes", () => {
+  test("wrap: a history jump from one wrap-up to another shows the other chapter's own notes and saves nothing across", async ({
+    page,
+  }) => {
+    await seed(page);
+    await page.goto(REAL_WRAP);
+    await expect(page.getByRole("heading", { level: 1, name: "Wrap-up: The pitch" })).toBeVisible();
+    await explainField(page).fill("Words about the pitch only.");
+    // A client-side step to the other wrap-up, as the back and forward buttons do: the page component is
+    // reused by the router, so it must start again from the new chapter's own saved notes.
+    await page.evaluate((to) => {
+      window.history.pushState({}, "", to);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }, REAL_WRAP_2);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Wrap-up: The match and its officials" }),
+    ).toBeVisible();
+    await expect(page.locator(`[data-wrap-chapter="${CHAPTER2}"]`)).toBeVisible();
+    await expect(explainField(page)).toHaveValue("");
+    await expect(scoutField(page)).toHaveValue("");
+    // Past the 600 ms autosave quiet time, no row of the second chapter holds the first chapter's words.
+    await page.waitForTimeout(1200);
+    const notes = await rowsOf(page, "notes");
+    expect(JSON.stringify(notes)).not.toContain(`wrap:${CHAPTER2}`);
+  });
+
+  test("wrap: a double click on Finish counts one unit", async ({ page }) => {
+    await seed(page);
+    await page.goto(REAL_WRAP);
+    await expect(page.getByRole("heading", { level: 1, name: "Wrap-up: The pitch" })).toBeVisible();
+    await page.getByRole("button", { name: "Finish the wrap-up" }).dblclick();
+    await expect(page.getByText("Chapter 1 wrapped up.")).toBeVisible();
+    const days = await rowsOf(page, "studyDays");
+    expect(days).toHaveLength(1);
+    expect(days[0]?.units).toBe(1);
+  });
+});

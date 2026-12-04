@@ -13,7 +13,7 @@
 // together and nothing moves after load (E3 loading). The chapter id comes from the address bar and is
 // only compared with the build's own chapters (T-08-55); an unknown or unfinished chapter is the
 // not-found layout. Every string the learner wrote is React text, never markup (T-08-53).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLoaderData, useNavigate, useParams } from "react-router";
 import { findPart, findTrack } from "../../content/browse.ts";
 import {
@@ -28,11 +28,10 @@ import { ClaimScopeContext, DEFAULT_CLAIM_SCOPE } from "../../content/mdx/claimC
 import { SourceChip } from "../../content/mdx/SourceChip.tsx";
 import {
   type ChapterEndsDone,
-  markChapterEnd,
+  finishChapterEnd,
   readChapterEnds,
 } from "../../progress/chapterEnds.ts";
 import { now as clockNow } from "../../progress/clock.ts";
-import { recordStudyUnitNow } from "../../progress/studyDays.ts";
 import { Button } from "../../ui/Button.tsx";
 import { INPUT_CLASS } from "../../ui/Field.tsx";
 import { CrossIcon } from "../../ui/icons/index.tsx";
@@ -51,6 +50,7 @@ import { WatchGymPlayer } from "../../watch-gym/WatchGymPlayer.tsx";
 import { useAutosave } from "../goals/autosave.ts";
 import { charactersLeft } from "../goals/copy.ts";
 import { NotFoundLayout, SHELL_H1, SHELL_MAIN } from "./layout.tsx";
+import { singleFlight } from "./singleFlight.ts";
 import {
   readWrapNotes,
   saveWrapNote,
@@ -207,6 +207,7 @@ export function WrapPageView({ data }: { data: WrapPageData }) {
   }
   return (
     <WrapView
+      key={target.chapter.id}
       track={track}
       part={part}
       module={target.module}
@@ -303,18 +304,22 @@ function Wrap({
     if (revealed) modelHeading.current?.focus();
   }, [revealed]);
 
-  const finish = useCallback(async () => {
-    setFinishError(false);
-    const at = clockNow();
-    // The chapter is marked first: when the store refuses, nothing is counted and the page says so.
-    const stored = await markChapterEnd(chapter.id, at.toISOString());
-    if (!stored) {
-      setFinishError(true);
-      return;
-    }
-    await recordStudyUnitNow("chapter-end", at.getTime() - opened.current);
-    setDone(true);
-  }, [chapter.id]);
+  // One transaction writes the chapter and its study unit, so a refusal counts nothing and the page
+  // says so; a second click while the first is still saving does nothing (WR-03).
+  const finish = useMemo(
+    () =>
+      singleFlight(async () => {
+        setFinishError(false);
+        const at = clockNow();
+        const stored = await finishChapterEnd(chapter.id, at, at.getTime() - opened.current);
+        if (!stored) {
+          setFinishError(true);
+          return;
+        }
+        setDone(true);
+      }),
+    [chapter.id],
+  );
 
   if (!end) return null;
   const open = revealed || done;

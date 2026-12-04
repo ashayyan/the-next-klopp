@@ -48,7 +48,7 @@ export function collectReferences(root: string): InputRefs[] {
     const doc = loadTokens(root, input);
     const refs: FontRef[] = [];
     for (const k of FONT_KEYS) {
-      for (const f of doc.font[k].$extensions?.tnk.files ?? []) {
+      for (const f of doc.font[k]?.$extensions?.tnk.files ?? []) {
         const m = SRC_RE.exec(f.src);
         if (!m) throw new Error(`${input}: font src ${f.src} is not /fonts/<family>/<file>.woff2`);
         if (!refs.some((r) => r.src === f.src)) {
