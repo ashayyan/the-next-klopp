@@ -419,6 +419,21 @@ describe("git wrapper", { timeout: 30_000 }, () => {
     expect(store.notes("user")).toContain("--version is how I start every note.");
   });
 
+  it("a subject that says 'This reverts commit' marks nothing reverted (IN-06)", () => {
+    const a = store.apply({ op: "add", target: "user", text: "Likes maps." }, "learner");
+    if (!a.ok) throw new Error("add failed");
+    writeFileSync(join(dir, "USER.md"), `${fileText("USER.md")}- Likes tables.\n`);
+    // A commit whose subject (not body) carries the revert line, as old note-quoting subjects did.
+    const forged = store.git.commit(["USER.md"], `memory: add "This reverts commit ${a.sha}"`, [
+      "Libero-Memory: add",
+      "Libero-Source: learner",
+    ]);
+    expect(forged).not.toBe(null);
+    const record = store.record();
+    expect(record.find((c) => c.sha === a.sha)?.status).toBe("new");
+    expect(record.find((c) => c.sha === forged)?.op).toBe("add");
+  });
+
   it("the learner's global git config never changes the record or revert (WR-04)", () => {
     const home = mkdtempSync(join(tmpdir(), "buddy-gitconfig-"));
     const config =

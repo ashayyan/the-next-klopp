@@ -188,9 +188,12 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
   useEffect(() => {
     if (open) return;
     controller.current?.abort();
-    if (token && turns.some((t) => t.role === "user") && turns.length !== ended.current) {
+    // Only the turns since the last session end go (IN-06), so each journal entry counts each
+    // message once however often the panel is reopened.
+    const fresh = turns.slice(turns.length > ended.current ? ended.current : 0);
+    if (token && fresh.some((t) => t.role === "user") && turns.length !== ended.current) {
       ended.current = turns.length;
-      void endSession(token, fitHistory(turns));
+      void endSession(token, fitHistory(fresh));
     }
   }, [open]);
 

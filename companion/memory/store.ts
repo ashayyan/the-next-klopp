@@ -467,7 +467,8 @@ export class MemoryStore {
     const log = this.git.run([
       "log",
       `-n${limit * 2}`,
-      "--format=%H%x1f%cI%x1f%B%x1e",
+      // The body only, never the subject: trailers and "This reverts commit" are read there (IN-06).
+      "--format=%H%x1f%cI%x1f%b%x1e",
       "--",
       ...files,
     ]);
