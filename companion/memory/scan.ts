@@ -141,11 +141,36 @@ const isLearnerSubject = (text: string): boolean =>
  * a result-like word or a year, without the learner as the subject (CONTEXT D-01: memory holds facts
  * about the learner, never football facts). "I support Liverpool" and "Wants to learn the offside
  * rule" are about the learner; "Offside is judged at the moment of the pass" is not.
+ *
+ * The learner as subject is not enough on its own (WR-01): "I know Salah scored 32 goals in
+ * 2017-18" has the learner as subject and still carries a football fact. With football words in
+ * the note, a result verb, a year or a statistic, or a clause after a knowledge verb ("knows that
+ * …", "my view: …") makes it a fact. Learner-centred shapes stay notes: "Supports Liverpool.",
+ * "Finds the 4-3-3 lessons hard.", "Wants to learn why pressing works."
  */
 export function footballClaim(text: string): boolean {
-  if (chatFootballSignal(text) === null) return false;
-  return !isLearnerSubject(text);
+  const signal = chatFootballSignal(text);
+  if (signal === null) return false;
+  if (!isLearnerSubject(text)) return true;
+  // A year without football words ("Graduated in 2024") is about the learner.
+  if (signal !== "football-in-chat") return false;
+  return FACT_SHAPES.some((p) => p.test(text));
 }
+
+/** What turns a note with football words into a football fact, whoever the subject is (WR-01). */
+const FACT_SHAPES: readonly RegExp[] = [
+  // A result or a decision.
+  /\b(scor(e|es|ed)|won|wins|lost|loses|beat|beats|beaten|drew|draws|signed|sacked|judged|awarded|conceded|concedes|relegated|promoted|finished|transferred|sold|bought|cost|costs|earned|assisted|retired|appointed)\b/i,
+  // A season, a year or a statistic.
+  /\b(18|19|20)\d\d\b/,
+  /\b\d+(\.\d+)?\s*(goals?|points?|assists?|games?|matches|appearances|caps|titles|trophies|metres?|meters?|yards?|m|%|percent|million|mn|bn|minutes? (in|of))\b/i,
+  /[£€$]\s?\d/,
+  // A claim after a knowledge verb, or a stated view.
+  /\b(know|knows|knew|think|thinks|thought|believe|believes|learned|learnt|heard|read|says|said|claims?)\s+that\b/i,
+  /\b(know|knows|knew|think|thinks|believe|believes)\s+(?!how\b|why\b|what\b|when\b|where\b|about\b|more\b|the basics\b)[\w'-]+\s+(is|was|are|were|has|had|scored|won|lost|beat|plays|played)\b/i,
+  /\b(view|opinion|take|fact|truth)\s*:/i,
+  /\b(is|are|was|were)\s+(judged|given|awarded|called|measured|defined)\b/i,
+];
 
 /**
  * Check one note. `secrets` are exact strings that must never be stored (the pairing token).
