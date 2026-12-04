@@ -3,6 +3,10 @@
 //   POST /pair/check  token; {ok, model, modelReachable}
 //   POST /chat        token; NDJSON stream of {"type":"token","text"} lines, then (grounded answers)
 //                     one {"type":"cites","items"} line, then {"type":"done"} or {"type":"error","code"}
+//   POST /memory/*    token; the memory card's calls (ADR 0034), answered by companion/memory/
+// With a memory (ADR 0034) a memory command ("What do you remember about me?", "Forget this") is
+// answered from the notes without a model call, the notes go to the model as quoted data only, and
+// a finished reply may start the background review.
 // With a grounding engine (ADR 0031) a reply is checked by the citation verifier before any word is
 // sent. Without one (the index is still building, or its build failed) no reply goes out unchecked
 // either (WR-02): a deny-list message gets the refusal and a football question the fixed "still
@@ -27,6 +31,7 @@ import {
   RateLimiter,
   tokensEqual,
 } from "./guard.ts";
+import type { Memory } from "./memory/service.ts";
 import { type ChatMessage, ModelError, modelReachable, streamChat } from "./ollama.ts";
 import { corePrompt, PROMPT_CANARY } from "./persona.ts";
 
@@ -69,6 +74,8 @@ export interface CompanionServerOptions {
   engine?: () => Engine | null;
   /** Why there is no engine yet: the index is still building (default) or its build failed. */
   indexState?: () => "building" | "failed";
+  /** The learner's memory (ADR 0034); absent means no memory routes and no commands. */
+  memory?: Memory;
 }
 
 type Json = Record<string, unknown>;
@@ -190,9 +197,23 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
     const started = Date.now();
     let pieces = 0;
     const engine = options.engine?.() ?? null;
+    const memory = options.memory;
     try {
+      const remembered = memory ? await memory.command(messages) : null;
+      if (remembered !== null) {
+        for (const piece of remembered.match(/\S+\s*/g) ?? []) {
+          if (controller.signal.aborted) break;
+          pieces += 1;
+          write({ type: "token", text: piece });
+        }
+        if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
+        write({ type: "done" });
+        log(`chat: memory command in ${Date.now() - started} ms`);
+        return;
+      }
+      const notes = memory?.promptNotes() ?? "";
       if (engine) {
-        const outcome = await engine.ask(messages, controller.signal);
+        const outcome = await engine.ask(messages, controller.signal, { notes });
         // Words go out one by one so the panel keeps its live feel; the text is already verified.
         for (const piece of outcome.text.match(/\S+\s*/g) ?? []) {
           if (controller.signal.aborted) break;
@@ -202,6 +223,7 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
         if (outcome.cites.length > 0) write({ type: "cites", items: outcome.cites });
         write({ type: "done" });
+        memory?.afterReply(messages);
         log(
           `chat: ${outcome.kind}${outcome.detail.reason ? ` (${outcome.detail.reason})` : ""}, ${outcome.cites.length} cites in ${Date.now() - started} ms`,
         );
@@ -226,10 +248,11 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         // Earlier turns pass the same filters and go as quoted data, not as the model's own turns
         // (WR-05).
         const earlier = framedEarlier(earlierTurns(messages.slice(0, -1), PLAIN_HISTORY_TURNS));
+        const context = [notes, earlier].filter((part) => part !== "").join("\n\n");
         const userContent =
-          earlier === ""
+          context === ""
             ? question
-            : `${earlier}
+            : `${context}
 
 The learner's message:
 ${question}`;
@@ -265,6 +288,7 @@ ${question}`;
       }
       if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
       write({ type: "done" });
+      memory?.afterReply(messages);
       log(`chat: plain path, ${outcome}, ${pieces} pieces in ${Date.now() - started} ms`);
     } catch (error) {
       if (controller.signal.aborted) {
@@ -310,7 +334,8 @@ ${question}`;
       sendJson(res, 200, { ok: true, name: BUDDY_NAME, version: BUDDY_VERSION });
       return;
     }
-    if (url.pathname !== "/chat" && url.pathname !== "/pair/check") {
+    const memoryPath = options.memory !== undefined && url.pathname.startsWith("/memory/");
+    if (url.pathname !== "/chat" && url.pathname !== "/pair/check" && !memoryPath) {
       throw new HttpError(404, "not-found");
     }
     if (req.method !== "POST") throw new HttpError(405, "method");
@@ -324,6 +349,19 @@ ${question}`;
       throw new HttpError(401, "token");
     }
 
+    if (memoryPath && options.memory) {
+      const type = String(req.headers["content-type"] ?? "");
+      if (!/^application\/json\b/i.test(type)) throw new HttpError(415, "json-only");
+      let body: unknown;
+      try {
+        body = JSON.parse((await readBody(req)) || "{}");
+      } catch {
+        throw new HttpError(400, "bad-request");
+      }
+      const reply = await options.memory.route(url.pathname, body);
+      sendJson(res, reply.status, reply.body);
+      return;
+    }
     if (url.pathname === "/pair/check") {
       await readBody(req);
       sendJson(res, 200, {

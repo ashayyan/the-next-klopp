@@ -81,6 +81,10 @@ export interface EngineStatus {
   rebuilt: boolean;
 }
 
+export interface AskExtra {
+  notes?: string;
+}
+
 export interface Engine {
   status: EngineStatus;
   retrieve(
@@ -88,7 +92,8 @@ export interface Engine {
     signal?: AbortSignal,
     terms?: readonly string[],
   ): Promise<{ ranked: Ranked[]; query: Float32Array | null }>;
-  ask(messages: ChatMessage[], signal: AbortSignal): Promise<Outcome>;
+  /** `extra.notes`: the learner's notes as one quoted-data block (ADR 0034), or "". */
+  ask(messages: ChatMessage[], signal: AbortSignal, extra?: AskExtra): Promise<Outcome>;
   close(): void;
 }
 
@@ -217,7 +222,11 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
     return { id, label: chunk?.label ?? id, href: chunk?.href ?? null };
   }
 
-  async function ask(messages: ChatMessage[], signal: AbortSignal): Promise<Outcome> {
+  async function ask(
+    messages: ChatMessage[],
+    signal: AbortSignal,
+    extra: AskExtra = {},
+  ): Promise<Outcome> {
     const started = Date.now();
     const turns = messages.filter((m) => m.role === "user" || m.role === "assistant");
     const last = turns[turns.length - 1];
@@ -270,7 +279,15 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
     const ids = blocks.map((b) => b.id);
     const conversation: ChatMessage[] = [
       { role: "system", content: systemPrompt },
-      { role: "user", content: framedQuestion(blocks, question, framedEarlier(earlier)) },
+      {
+        role: "user",
+        // Learner notes shape how to explain, never what is true (ADR 0034): quoted data, no id.
+        content: framedQuestion(
+          blocks,
+          question,
+          [extra.notes ?? "", framedEarlier(earlier)].filter((part) => part !== "").join("\n\n"),
+        ),
+      },
     ];
     const reply = (messages: ChatMessage[]) =>
       complete({
