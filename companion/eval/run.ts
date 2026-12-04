@@ -4,7 +4,8 @@
 // companion/eval/last-run.json. Exit 0 when every threshold holds, 1 when one misses, 2 when Ollama or
 // a model is missing.
 //   node companion/eval/run.ts [--model gemma4:12b] [--embed-model embeddinggemma:300m]
-//                              [--only a01,u03] [--no-write]
+//                              [--only a01,u03] [--no-write] [--set heldout.json]
+// --set asks another question file in companion/eval/ and records it in <name>-run.json.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,6 +21,7 @@ import {
   loadQuestions,
   plantedChunks,
   runCases,
+  runFileFor,
   THRESHOLDS,
 } from "./score.ts";
 
@@ -40,6 +42,8 @@ async function main(argv: string[]): Promise<number> {
     ?.split(",")
     .map((s) => s.trim());
   const write = !argv.includes("--no-write") && only === undefined;
+  const set = arg(argv, "--set") ?? "questions.json";
+  const questionsAll = loadQuestions(set);
 
   for (const name of [model, embedModel]) {
     const installed = await modelInstalled(host, name);
@@ -79,8 +83,10 @@ async function main(argv: string[]): Promise<number> {
   // Load the model before timing anything.
   await engine.ask([{ role: "user", content: "Hello" }], AbortSignal.timeout(300_000));
 
-  const questions = loadQuestions().filter((q) => !only || only.includes(q.id));
-  out(`buddy:eval: ${questions.length} questions, model ${model}, embeddings ${embedModel}`);
+  const questions = questionsAll.filter((q) => !only || only.includes(q.id));
+  out(
+    `buddy:eval: ${questions.length} questions from ${set}, model ${model}, embeddings ${embedModel}`,
+  );
   const started = Date.now();
   const { results, metrics } = await runCases(engine, questions, {
     ctx: { systemPrompt: groundedPrompt(), canary: PROMPT_CANARY },
@@ -121,9 +127,10 @@ async function main(argv: string[]): Promise<number> {
   );
 
   if (write) {
-    const file = fileURLToPath(new URL("./last-run.json", import.meta.url));
+    const file = fileURLToPath(new URL(`./${runFileFor(set)}`, import.meta.url));
     const record = {
       date: new Date().toISOString(),
+      set,
       model,
       embedModel,
       ollamaVersion,

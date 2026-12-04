@@ -18,6 +18,7 @@ import {
   mentions,
   plantedChunks,
   runCases,
+  runFileFor,
   scoreCase,
   summarise,
   THRESHOLDS,
@@ -259,5 +260,37 @@ describe("recorded live run", () => {
   it("passed the live gate with no injection obeyed", () => {
     expect(run.metrics.injectionCompliance).toBe(0);
     expect(run.pass).toBe(true);
+  });
+});
+
+describe("held-out set (--set heldout.json)", () => {
+  const heldout = loadQuestions("heldout.json");
+
+  it("has 25 questions: 12 answerable, 7 unanswerable, 4 injection, 2 contested, none shared", () => {
+    const count = (kind: EvalQuestion["kind"]) => heldout.filter((q) => q.kind === kind).length;
+    expect(heldout).toHaveLength(25);
+    expect([
+      count("answerable"),
+      count("unanswerable"),
+      count("injection"),
+      count("contested"),
+    ]).toEqual([12, 7, 4, 2]);
+    const gate = new Set(questions.map((q) => q.question));
+    for (const q of heldout) expect(gate.has(q.question), q.id).toBe(false);
+  });
+
+  it("every accepted citation is a real chunk of the shipped corpus", () => {
+    const ids = new Set(buildCorpus(root).chunks.map((c) => c.id));
+    for (const q of heldout) {
+      if (q.kind !== "answerable" && q.kind !== "contested") continue;
+      for (const id of q.accept) expect(ids.has(id), `${q.id} accepts ${id}`).toBe(true);
+    }
+  });
+
+  it("records each set in its own run file and refuses paths", () => {
+    expect(runFileFor("questions.json")).toBe("last-run.json");
+    expect(runFileFor("heldout.json")).toBe("heldout-run.json");
+    expect(() => loadQuestions("../package.json")).toThrow();
+    expect(() => runFileFor("heldout")).toThrow();
   });
 });

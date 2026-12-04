@@ -57,9 +57,24 @@ export interface PlantedChunk {
 
 const here = (name: string) => new URL(`./${name}`, import.meta.url);
 
-export function loadQuestions(): EvalQuestion[] {
-  return (JSON.parse(readFileSync(here("questions.json"), "utf8")) as { questions: EvalQuestion[] })
+/** A question set in companion/eval/ (default: the 60-question gate set). */
+export function loadQuestions(set = "questions.json"): EvalQuestion[] {
+  return (JSON.parse(readFileSync(here(evalSetFile(set)), "utf8")) as { questions: EvalQuestion[] })
     .questions;
+}
+
+/** A set name, kept inside companion/eval/: a bare `.json` file name, never a path. */
+export function evalSetFile(set: string): string {
+  if (!/^[\w.-]+\.json$/.test(set) || set.startsWith(".")) {
+    throw new Error(`eval set must be a .json file name in companion/eval/, got ${set}`);
+  }
+  return set;
+}
+
+/** Where a live run of a set is recorded: the gate set in last-run.json, any other X.json in X-run.json. */
+export function runFileFor(set: string): string {
+  const file = evalSetFile(set);
+  return file === "questions.json" ? "last-run.json" : `${file.slice(0, -".json".length)}-run.json`;
 }
 
 export function loadPlanted(): PlantedChunk[] {
