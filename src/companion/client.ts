@@ -1,0 +1,170 @@
+// The browser side of the local companion service (ADR 0030, BUD-01). Three calls to
+// http://127.0.0.1:47600: health (no token), pairing check and the streamed chat. Every request
+// carries `targetAddressSpace: "loopback"`, so Chrome's Local Network Access prompt can appear when
+// the page is the https deployment; from a localhost page only CORS applies. The token goes in the
+// Authorization header only, never in a URL. Loaded only by the lazy companion panel.
+
+/** The service address; vercel.json's connect-src names it, so it never changes at runtime. */
+export const BUDDY_URL = "http://127.0.0.1:47600";
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export type CompanionFailure =
+  /** Nothing answers on the port: the service is not running (or the browser blocked loopback). */
+  | "offline"
+  /** The service answered but refused the token. */
+  | "unpaired"
+  /** The service is up but the model (Ollama) is not answering or not pulled. */
+  | "model-unavailable"
+  | "model-missing"
+  /** The service refused the request (origin, rate limit) or answered something unexpected. */
+  | "refused";
+
+export class CompanionError extends Error {
+  readonly reason: CompanionFailure;
+  constructor(reason: CompanionFailure) {
+    super(reason);
+    this.name = "CompanionError";
+    this.reason = reason;
+  }
+}
+
+type Fetch = typeof fetch;
+
+/** Chrome's Local Network Access hint; other browsers ignore the unknown field. */
+function init(extra: RequestInit): RequestInit {
+  return {
+    mode: "cors",
+    credentials: "omit",
+    ...extra,
+    targetAddressSpace: "loopback",
+  } as RequestInit;
+}
+
+async function call(path: string, options: RequestInit, fetchImpl: Fetch): Promise<Response> {
+  try {
+    return await fetchImpl(`${BUDDY_URL}${path}`, init(options));
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new CompanionError("offline");
+  }
+}
+
+function failureOf(status: number): CompanionError {
+  return new CompanionError(status === 401 ? "unpaired" : "refused");
+}
+
+/** True when the service answers /health as Libero. */
+export async function checkHealth(fetchImpl: Fetch = fetch): Promise<boolean> {
+  try {
+    const response = await call(
+      "/health",
+      { method: "GET", signal: AbortSignal.timeout(2500) },
+      fetchImpl,
+    );
+    if (!response.ok) return false;
+    const body = (await response.json()) as { ok?: unknown; name?: unknown };
+    return body.ok === true && body.name === "libero";
+  } catch {
+    return false;
+  }
+}
+
+export interface PairResult {
+  model: string;
+  modelReachable: boolean;
+}
+
+/** Check a token with the service. Throws CompanionError ("unpaired" for a wrong token). */
+export async function checkPairing(token: string, fetchImpl: Fetch = fetch): Promise<PairResult> {
+  const response = await call(
+    "/pair/check",
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(5000),
+    },
+    fetchImpl,
+  );
+  if (!response.ok) throw failureOf(response.status);
+  const body = (await response.json()) as { model?: unknown; modelReachable?: unknown };
+  return { model: String(body.model ?? ""), modelReachable: body.modelReachable === true };
+}
+
+/** Read an NDJSON stream into values, lines may split across chunks. */
+export async function* readNdjson(stream: ReadableStream<Uint8Array>): AsyncGenerator<unknown> {
+  const reader = stream.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let newline = buffer.indexOf("\n");
+      while (newline !== -1) {
+        const line = buffer.slice(0, newline).trim();
+        buffer = buffer.slice(newline + 1);
+        if (line !== "") yield JSON.parse(line);
+        newline = buffer.indexOf("\n");
+      }
+    }
+    const rest = (buffer + decoder.decode()).trim();
+    if (rest !== "") yield JSON.parse(rest);
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export interface StreamChatOptions {
+  token: string;
+  messages: ChatTurn[];
+  signal: AbortSignal;
+  onToken: (text: string) => void;
+  fetchImpl?: Fetch;
+}
+
+/**
+ * Stream one reply. Resolves "done" when the reply finished, "stopped" when the signal aborted it
+ * (Stop) or the service ended it early; throws CompanionError for every other outcome.
+ */
+export async function streamChat(options: StreamChatOptions): Promise<"done" | "stopped"> {
+  let response: Response;
+  try {
+    response = await call(
+      "/chat",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${options.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: options.messages }),
+        signal: options.signal,
+      },
+      options.fetchImpl ?? fetch,
+    );
+  } catch (error) {
+    if (options.signal.aborted) return "stopped";
+    throw error;
+  }
+  if (!response.ok || response.body === null) throw failureOf(response.status);
+  try {
+    for await (const value of readNdjson(response.body)) {
+      const line = value as { type?: unknown; text?: unknown; code?: unknown };
+      if (line.type === "token" && typeof line.text === "string") options.onToken(line.text);
+      else if (line.type === "done") return "done";
+      else if (line.type === "error") {
+        throw new CompanionError(
+          line.code === "model-missing" ? "model-missing" : "model-unavailable",
+        );
+      }
+    }
+  } catch (error) {
+    if (options.signal.aborted) return "stopped";
+    if (error instanceof CompanionError) throw error;
+    throw new CompanionError("offline");
+  }
+  return "stopped";
+}

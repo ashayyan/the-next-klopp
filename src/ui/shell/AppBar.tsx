@@ -6,9 +6,11 @@
 // the page ground, no border and no shadow. The current page's link is marked with
 // `aria-current="page"`, weight 600 and a 2 px ink underline, never the accent. The skip link is a
 // plain `#content` anchor: the browser moves focus to the pages’ `main#content` (`tabIndex={-1}`).
-// Shell pages render it themselves, so the route list stays flat.
+// Shell pages render it themselves, so the route list stays flat. Libero's button (ADR 0030) sits
+// after the links and before the confusion button; its panel loads on the first press.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { CompanionButton } from "../../companion/CompanionButton.tsx";
 import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
 import { saveFeedbackLazy } from "../../progress/feedbackLazy.ts";
 import { MoreIcon, ThemeIcon } from "../icons/index.tsx";
@@ -94,6 +96,7 @@ export function AppBar({ current }: AppBarProps) {
               ))}
             </ul>
           </nav>
+          <CompanionButton />
           <ConfusionButton onSave={saveFeedbackLazy} labelFrom="lg" />
           <nav aria-label="Main" className="inline-flex items-center md:hidden">
             <RadioMenu

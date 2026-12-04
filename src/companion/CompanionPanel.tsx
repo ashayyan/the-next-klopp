@@ -1,0 +1,373 @@
+// Libero's panel (ADR 0030, BUD-01, CONTEXT D-05). Loaded lazily by CompanionButton. A side panel
+// from 768 px and a bottom sheet below, on the Base UI dialog (focus trapped, Escape closes, focus
+// returns to the button). Four views: checking, offline (the service is not running: lessons never
+// depend on it), unpaired (paste the code once; kept in Dexie settings) and chat (tokens appear as
+// they stream; Stop aborts the reply). The streamed text is the caption; nothing is spoken yet.
+// The conversation lives in memory only until the memory phase.
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { Button } from "../ui/Button.tsx";
+import { TextInput } from "../ui/Field.tsx";
+import { CloseIcon, CrossIcon } from "../ui/icons/index.tsx";
+import type { CompanionPanelProps } from "./CompanionButton.tsx";
+import {
+  type ChatTurn,
+  CompanionError,
+  type CompanionFailure,
+  checkHealth,
+  checkPairing,
+  streamChat,
+} from "./client.ts";
+import { cleanToken, forgetPairing, readPairing, savePairing } from "./pairing.ts";
+
+type View = "checking" | "offline" | "unpaired" | "chat";
+
+interface Turn extends ChatTurn {
+  id: number;
+  stopped?: boolean;
+}
+
+/** Longest message, in characters; the service holds the same limit. */
+export const MESSAGE_LIMIT = 4000;
+/** The service accepts at most 40 turns; the panel sends the latest ones. */
+const HISTORY_TURNS = 39;
+
+export const COPY = {
+  title: "Libero",
+  subtitle: "Your study buddy. It runs on your PC, not on the internet.",
+  checking: "Looking for Libero on this PC…",
+  offlineLead: "Your buddy lives on your PC. Start it with",
+  offlineTail: "in a terminal in the project folder, then press Check again.",
+  offlineCalm: "Lessons never need Libero. Everything else keeps working.",
+  httpsHint:
+    "On this site the browser may ask to let the page reach apps on this device: allow it. Libero also needs this site’s address in BUDDY_ORIGINS before it answers here.",
+  pairLead:
+    "Paste the pairing code once. Libero printed it in the terminal the first time it started.",
+  pairHelp: "Also saved in the file named token in your .klopp-companion folder.",
+  badCode: "That doesn’t look like a pairing code. Copy all 43 characters from the terminal.",
+  wrongCode: "Libero didn’t accept that code. Copy it again from the terminal.",
+  savedRefused: "Libero didn’t accept the saved code. Paste the code from the terminal again.",
+  empty:
+    "Ask about a study plan or how the app works. Football questions come once Libero’s lesson index is built.",
+  modelDown: "Libero is running but its model isn’t answering. Start Ollama, then send again.",
+  stopped: "Stopped.",
+  lost: "Libero stopped answering. Check that npm run buddy is still running.",
+  refused: "Libero refused this request. Wait a moment, then send again.",
+} as const;
+
+function modelMissing(model: string): string {
+  return `The model isn’t on this PC yet. In a terminal run: ollama pull ${model || "gemma4:12b"}`;
+}
+
+const POPUP =
+  "fixed z-50 flex flex-col gap-4 border-control-border bg-surface-raised p-4 font-sans text-ink outline-none transition-[opacity,translate] duration-(--duration-ui) ease-(--ease-ui) data-ending-style:opacity-0 data-starting-style:opacity-0 " +
+  // Bottom sheet below 768 px, side panel from 768 px.
+  "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-lg border-t data-ending-style:translate-y-4 data-starting-style:translate-y-4 " +
+  "md:inset-x-auto md:top-0 md:right-0 md:bottom-0 md:max-h-none md:w-[26rem] md:rounded-none md:border-t-0 md:border-l md:p-6 md:data-ending-style:translate-x-4 md:data-ending-style:translate-y-0 md:data-starting-style:translate-x-4 md:data-starting-style:translate-y-0";
+const BACKDROP =
+  "fixed inset-0 z-40 min-h-dvh bg-ink/40 transition-opacity duration-(--duration-ui) ease-(--ease-ui) data-ending-style:opacity-0 data-starting-style:opacity-0";
+const TITLE = "font-display text-heading [font-stretch:var(--font-display-stretch)]";
+const LINE = "text-body text-ink";
+const MUTED = "text-label text-ink-muted";
+
+function ErrorLine({ children }: { children: string }) {
+  return (
+    <p role="alert" className="flex items-start gap-1 text-label text-danger">
+      <CrossIcon className="mt-0.5 size-4 shrink-0" />
+      <span className="min-w-0 break-words">{children}</span>
+    </p>
+  );
+}
+
+export default function CompanionPanel({ open, onOpenChange }: CompanionPanelProps) {
+  const [view, setView] = useState<View>("checking");
+  const [token, setToken] = useState<string | null>(null);
+  const [model, setModel] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<string | undefined>(undefined);
+  const [pairing, setPairing] = useState(false);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [draft, setDraft] = useState("");
+  const [streaming, setStreaming] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  const nextId = useRef(1);
+  const logRef = useRef<HTMLOListElement>(null);
+  const fieldId = useId();
+
+  async function find(): Promise<void> {
+    setView("checking");
+    setNotice(null);
+    if (!(await checkHealth())) {
+      setView("offline");
+      return;
+    }
+    const saved = await readPairing();
+    if (!saved) {
+      setView("unpaired");
+      return;
+    }
+    try {
+      const result = await checkPairing(saved.token);
+      setToken(saved.token);
+      setModel(result.model);
+      setNotice(result.modelReachable ? null : COPY.modelDown);
+      setView("chat");
+    } catch (error) {
+      if (error instanceof CompanionError && error.reason === "unpaired") {
+        setCodeError(COPY.savedRefused);
+        setView("unpaired");
+      } else {
+        setView("offline");
+      }
+    }
+  }
+
+  // Look for the service each time the panel opens (the open follows the learner's click).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: find() reads only setters and the store.
+  useEffect(() => {
+    if (open && !streaming) void find();
+  }, [open]);
+
+  // Closing the panel stops a reply in progress.
+  useEffect(() => {
+    if (!open) controller.current?.abort();
+  }, [open]);
+
+  // Keep the newest words in view while they stream.
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  });
+
+  async function pair(event: FormEvent) {
+    event.preventDefault();
+    const clean = cleanToken(code);
+    if (!clean) {
+      setCodeError(COPY.badCode);
+      return;
+    }
+    setPairing(true);
+    try {
+      const result = await checkPairing(clean);
+      await savePairing(clean);
+      setToken(clean);
+      setModel(result.model);
+      setNotice(result.modelReachable ? null : COPY.modelDown);
+      setCode("");
+      setCodeError(undefined);
+      setView("chat");
+    } catch (error) {
+      if (error instanceof CompanionError && error.reason === "unpaired") {
+        setCodeError(COPY.wrongCode);
+      } else {
+        setView("offline");
+      }
+    } finally {
+      setPairing(false);
+    }
+  }
+
+  function failureLine(reason: CompanionFailure): string {
+    if (reason === "model-missing") return modelMissing(model);
+    if (reason === "model-unavailable") return COPY.modelDown;
+    if (reason === "refused") return COPY.refused;
+    return COPY.lost;
+  }
+
+  async function send() {
+    const text = draft.trim();
+    if (text === "" || streaming || !token) return;
+    const userTurn: Turn = { id: nextId.current++, role: "user", content: text };
+    const replyId = nextId.current++;
+    const history = [...turns, userTurn]
+      .filter((t) => t.content.trim() !== "")
+      .slice(-HISTORY_TURNS)
+      .map(({ role, content }) => ({ role, content }));
+    setTurns((prev) => [...prev, userTurn, { id: replyId, role: "assistant", content: "" }]);
+    setDraft("");
+    setNotice(null);
+    setStreaming(true);
+    const abort = new AbortController();
+    controller.current = abort;
+    const appendTo = (update: (t: Turn) => Turn) =>
+      setTurns((prev) => prev.map((t) => (t.id === replyId ? update(t) : t)));
+    try {
+      const result = await streamChat({
+        token,
+        messages: history,
+        signal: abort.signal,
+        onToken: (piece) => appendTo((t) => ({ ...t, content: t.content + piece })),
+      });
+      if (result === "stopped") appendTo((t) => ({ ...t, stopped: true }));
+    } catch (error) {
+      const reason = error instanceof CompanionError ? error.reason : "offline";
+      // Drop an empty reply bubble; keep any words that did arrive.
+      setTurns((prev) => prev.filter((t) => t.id !== replyId || t.content !== ""));
+      if (reason === "unpaired") {
+        setCodeError(COPY.savedRefused);
+        setView("unpaired");
+      } else {
+        setNotice(failureLine(reason));
+      }
+    } finally {
+      if (controller.current === abort) controller.current = null;
+      setStreaming(false);
+    }
+  }
+
+  function stop() {
+    controller.current?.abort();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void send();
+    }
+  }
+
+  async function forget() {
+    controller.current?.abort();
+    await forgetPairing();
+    setToken(null);
+    setTurns([]);
+    setCodeError(undefined);
+    setView("unpaired");
+  }
+
+  return (
+    <BaseDialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className={BACKDROP} />
+        <BaseDialog.Popup data-companion-panel data-view={view} className={POPUP}>
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-col gap-1">
+              <BaseDialog.Title className={TITLE}>{COPY.title}</BaseDialog.Title>
+              <BaseDialog.Description className={MUTED}>{COPY.subtitle}</BaseDialog.Description>
+            </div>
+            <BaseDialog.Close render={<Button variant="icon" aria-label="Close" />}>
+              <CloseIcon />
+            </BaseDialog.Close>
+          </div>
+
+          {view === "checking" ? (
+            <p role="status" className={LINE}>
+              {COPY.checking}
+            </p>
+          ) : null}
+
+          {view === "offline" ? (
+            <div className="flex flex-col gap-3" data-companion-offline>
+              <p className={LINE}>
+                {COPY.offlineLead} <code className="font-mono text-label">npm run buddy</code>{" "}
+                {COPY.offlineTail}
+              </p>
+              <p className={MUTED}>{COPY.offlineCalm}</p>
+              {typeof window !== "undefined" && window.location.protocol === "https:" ? (
+                <p className={MUTED}>{COPY.httpsHint}</p>
+              ) : null}
+              <div>
+                <Button onClick={() => void find()}>Check again</Button>
+              </div>
+            </div>
+          ) : null}
+
+          {view === "unpaired" ? (
+            <form
+              className="flex flex-col gap-3"
+              onSubmit={(e) => void pair(e)}
+              data-companion-pair
+            >
+              <p className={LINE}>{COPY.pairLead}</p>
+              <TextInput
+                label="Pairing code"
+                name="companion-code"
+                value={code}
+                onValueChange={(next) => {
+                  setCode(next);
+                  if (codeError) setCodeError(undefined);
+                }}
+                maxLength={200}
+                description={COPY.pairHelp}
+                error={codeError}
+              />
+              <div>
+                <Button type="submit" loading={pairing}>
+                  Pair
+                </Button>
+              </div>
+            </form>
+          ) : null}
+
+          {view === "chat" ? (
+            <div className="flex min-h-0 flex-1 flex-col gap-3" data-companion-chat>
+              <ol
+                ref={logRef}
+                role="log"
+                aria-live="polite"
+                aria-busy={streaming}
+                aria-label="Conversation with Libero"
+                className="m-0 flex min-h-32 flex-1 list-none flex-col gap-3 overflow-y-auto p-0"
+              >
+                {turns.length === 0 ? <li className={MUTED}>{COPY.empty}</li> : null}
+                {turns.map((turn) => (
+                  <li
+                    key={turn.id}
+                    data-turn={turn.role}
+                    className={`flex flex-col gap-1 rounded-md px-3 py-2 ${turn.role === "user" ? "ml-8 bg-surface-panel" : "mr-8 border border-control-border"}`}
+                  >
+                    <span className="text-label font-semibold">
+                      {turn.role === "user" ? "You" : "Libero"}
+                    </span>
+                    <span className="whitespace-pre-wrap break-words text-body" data-turn-text>
+                      {turn.content}
+                    </span>
+                    {turn.stopped ? <span className={MUTED}>{COPY.stopped}</span> : null}
+                  </li>
+                ))}
+              </ol>
+              {notice ? <ErrorLine>{notice}</ErrorLine> : null}
+              <form
+                className="flex flex-col gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void send();
+                }}
+              >
+                <label htmlFor={fieldId} className="text-label font-semibold">
+                  Message Libero
+                </label>
+                <textarea
+                  id={fieldId}
+                  name="companion-message"
+                  rows={2}
+                  maxLength={MESSAGE_LIMIT}
+                  autoComplete="off"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  className="w-full resize-y rounded-sm border border-control-border bg-surface-page px-3 py-2 text-body text-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {streaming ? (
+                    <Button variant="quiet" onClick={stop}>
+                      Stop
+                    </Button>
+                  ) : (
+                    <Button type="submit" disabled={draft.trim() === ""}>
+                      Send
+                    </Button>
+                  )}
+                  <Button variant="quiet" onClick={() => void forget()}>
+                    Forget pairing
+                  </Button>
+                </div>
+              </form>
+            </div>
+          ) : null}
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
+  );
+}
