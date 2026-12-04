@@ -171,6 +171,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Visual changes cite the design documents (ADR 0032, DESIGN.md section 8). A pull request that
+  # changes src/ui, src/styles, src/pitch, src/inkworks or a lesson.mdx must cite a DESIGN.md,
+  # STYLE.md or BRAND.md section in its description. The body reaches the script only through env.
+  # Editing the description does not re-trigger CI: re-run this job after adding the citation.
+  design-cite:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+      - name: Visual changes cite a design section
+        env:
+          BASE: ${{ format('origin/{0}', github.base_ref) }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/design/check-pr-design-cite.ts --base "$BASE"
+
   windows-smoke:
     runs-on: windows-latest
     timeout-minutes: 15
