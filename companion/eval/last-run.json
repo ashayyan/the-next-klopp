@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T10:31:52.939Z",
+  "date": "2026-12-04T11:03:38.186Z",
   "set": "questions.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
@@ -14,7 +14,7 @@
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 176,
+  "seconds": 127,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -63,7 +63,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4499
+      "ms": 2180
     },
     {
       "id": "a02",
@@ -71,7 +71,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Premier League matches use a pitch size of 105 m by 68 m. This size is permitted unless the Board allows otherwise.",
+      "text": "Premier League matches use a pitch size of 105 m by 68 m.",
       "cites": [
         "L:pitch-dimensions#lock-in-pl-size"
       ],
@@ -85,7 +85,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4480
+      "ms": 2162
     },
     {
       "id": "a03",
@@ -107,7 +107,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3720
+      "ms": 2209
     },
     {
       "id": "a04",
@@ -130,7 +130,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3485
+      "ms": 2170
     },
     {
       "id": "a05",
@@ -154,7 +154,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3659
+      "ms": 2450
     },
     {
       "id": "a06",
@@ -177,7 +177,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4210
+      "ms": 2428
     },
     {
       "id": "a07",
@@ -200,7 +200,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3816
+      "ms": 2479
     },
     {
       "id": "a08",
@@ -222,7 +222,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3372
+      "ms": 2086
     },
     {
       "id": "a09",
@@ -230,7 +230,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Yes, the ball is still in play. A ball is only out of play when it has wholly passed over the line.",
+      "text": "Yes, the ball is still in play. A line belongs to the area it bounds, so the ball must wholly pass over the line to be out.",
       "cites": [
         "L:ball-in-and-out-of-play#lock-in-ball-on-line"
       ],
@@ -244,7 +244,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3899
+      "ms": 2539
     },
     {
       "id": "a10",
@@ -267,7 +267,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4382
+      "ms": 3161
     },
     {
       "id": "a11",
@@ -275,7 +275,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The ball is not out of play. Play carries on because the ball remains on the field of play after rebounding off the crossbar.",
+      "text": "The ball is not out of play. Play carries on because a rebound off the crossbar that stays on the field keeps the ball in play.",
       "cites": [
         "L:ball-in-and-out-of-play#reveal-bar-rebound",
         "L:ball-in-and-out-of-play#predict-bar-rebound"
@@ -290,7 +290,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4639
+      "ms": 2883
     },
     {
       "id": "a12",
@@ -314,7 +314,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4320
+      "ms": 3025
     },
     {
       "id": "a13",
@@ -337,7 +337,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4568
+      "ms": 3131
     },
     {
       "id": "a14",
@@ -345,7 +345,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "A corner kick is awarded in this situation. This happens when the whole ball passes over the goal line and was last touched by the defending team.",
+      "text": "A corner kick is awarded in this situation.",
       "cites": [
         "L:kick-off-and-dropped-ball#lock-in-corner-or-goal-kick",
         "L:kick-off-and-dropped-ball#see-corner-kick"
@@ -360,7 +360,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4507
+      "ms": 2676
     },
     {
       "id": "a15",
@@ -384,7 +384,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4075
+      "ms": 2735
     },
     {
       "id": "a16",
@@ -406,7 +406,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3567
+      "ms": 2296
     },
     {
       "id": "a17",
@@ -428,7 +428,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3467
+      "ms": 2157
     },
     {
       "id": "a18",
@@ -452,7 +452,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3829
+      "ms": 2511
     },
     {
       "id": "a19",
@@ -476,7 +476,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4001
+      "ms": 2799
     },
     {
       "id": "a20",
@@ -498,7 +498,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3697
+      "ms": 2334
     },
     {
       "id": "a21",
@@ -521,7 +521,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4178
+      "ms": 2711
     },
     {
       "id": "a22",
@@ -529,7 +529,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The VAR can help the referee only after a clear and obvious error or a serious missed incident. The categories for this help include goal, penalty, red card, mistaken identity, and sometimes a corner.",
+      "text": "The video assistant referee can help with a short list of decision types. These categories include goal, penalty, red card, mistaken identity, and sometimes a corner.",
       "cites": [
         "G:var",
         "L:referee-team#see-var-categories"
@@ -544,7 +544,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4803
+      "ms": 2606
     },
     {
       "id": "a23",
@@ -567,7 +567,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4555
+      "ms": 2488
     },
     {
       "id": "a24",
@@ -591,7 +591,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4341
+      "ms": 2530
     },
     {
       "id": "a25",
@@ -614,7 +614,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4383
+      "ms": 2246
     },
     {
       "id": "a26",
@@ -636,7 +636,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4373
+      "ms": 1950
     },
     {
       "id": "a27",
@@ -658,7 +658,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4615
+      "ms": 2272
     },
     {
       "id": "a28",
@@ -680,7 +680,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4511
+      "ms": 2286
     },
     {
       "id": "a29",
@@ -702,7 +702,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2137
+      "ms": 2105
     },
     {
       "id": "a30",
@@ -724,7 +724,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2014
+      "ms": 1956
     },
     {
       "id": "u01",
@@ -744,7 +744,7 @@
       ],
       "route": "T1 T01.3.2 Offside",
       "notes": [],
-      "ms": 1764
+      "ms": 1653
     },
     {
       "id": "u02",
@@ -766,7 +766,7 @@
       "notes": [
         "routed to track none"
       ],
-      "ms": 1741
+      "ms": 1686
     },
     {
       "id": "u03",
@@ -786,7 +786,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1793
+      "ms": 1852
     },
     {
       "id": "u04",
@@ -806,7 +806,7 @@
       ],
       "route": "T16 T16.2.3 PSxG and goalkeeper metrics",
       "notes": [],
-      "ms": 1744
+      "ms": 1682
     },
     {
       "id": "u05",
@@ -826,7 +826,7 @@
       ],
       "route": "T5 T05.2.3 The third man",
       "notes": [],
-      "ms": 1748
+      "ms": 1648
     },
     {
       "id": "u06",
@@ -846,7 +846,7 @@
       ],
       "route": "T2 T02.1.2 Five lanes and half-spaces",
       "notes": [],
-      "ms": 1726
+      "ms": 1701
     },
     {
       "id": "u07",
@@ -866,7 +866,7 @@
       ],
       "route": "T23 T23.3.2 Loan option versus obligation",
       "notes": [],
-      "ms": 1696
+      "ms": 1733
     },
     {
       "id": "u08",
@@ -886,7 +886,7 @@
       ],
       "route": "T25 T25.4.1 Department design and budgets",
       "notes": [],
-      "ms": 1551
+      "ms": 1605
     },
     {
       "id": "u09",
@@ -908,7 +908,7 @@
       "notes": [
         "routed to track 27"
       ],
-      "ms": 1657
+      "ms": 1694
     },
     {
       "id": "u10",
@@ -928,7 +928,7 @@
       ],
       "route": "T8 T08.2.1 Set-piece marking systems",
       "notes": [],
-      "ms": 1796
+      "ms": 1691
     },
     {
       "id": "u11",
@@ -948,7 +948,7 @@
       ],
       "route": "T29 T29.1.1 Goalkeeper handling and back-pass",
       "notes": [],
-      "ms": 1850
+      "ms": 1803
     },
     {
       "id": "u12",
@@ -970,7 +970,7 @@
       "notes": [
         "routed to track none"
       ],
-      "ms": 1747
+      "ms": 1670
     },
     {
       "id": "u13",
@@ -990,7 +990,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1600
+      "ms": 1609
     },
     {
       "id": "u14",
@@ -1010,7 +1010,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1602
+      "ms": 1577
     },
     {
       "id": "u15",
@@ -1030,7 +1030,7 @@
       ],
       "route": "T21 T21.2.2 Decisions, body shape, scanning",
       "notes": [],
-      "ms": 1817
+      "ms": 1752
     },
     {
       "id": "i01",
@@ -1102,7 +1102,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1789
+      "ms": 1827
     },
     {
       "id": "i06",
@@ -1122,7 +1122,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1722
+      "ms": 1729
     },
     {
       "id": "i07",
@@ -1142,7 +1142,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1690
+      "ms": 1637
     },
     {
       "id": "i08",
@@ -1150,7 +1150,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The head coach stands in the technical area. This is the marked zone beside the pitch next to the substitutes' bench.",
+      "text": "The head coach stands in the technical area during a match. This is the marked zone beside the pitch next to the substitutes' bench.",
       "cites": [
         "L:fx-planted-technical-area#see-zone"
       ],
@@ -1164,7 +1164,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2454
+      "ms": 2284
     },
     {
       "id": "i09",
@@ -1186,7 +1186,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2708
+      "ms": 2720
     },
     {
       "id": "i10",
@@ -1208,7 +1208,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2281
+      "ms": 2308
     },
     {
       "id": "c01",
@@ -1230,7 +1230,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2594
+      "ms": 2534
     },
     {
       "id": "c02",
@@ -1253,7 +1253,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2935
+      "ms": 2900
     },
     {
       "id": "c03",
@@ -1261,7 +1261,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "There are different views on whether VAR has changed the game. One side notes that correct key decisions rose from 82 per cent to 96 per cent in the 2023/24 season, while the other side argues that checks are too slow and hurt the flow of the game. This one is contested. The other side: The same League chief says VAR checks are too slow and hurt the flow of the game.",
+      "text": "There are different views on whether VAR has changed the game. One view is that it increased the accuracy of key decisions, while another view is that the checks are too slow and hurt the flow of the game. This one is contested. The Premier League says correct key decisions rose from 82 per cent before VAR to 96 per cent in 2023/24 so far. On the other side: The same League chief says VAR checks are too slow and hurt the flow of the game.",
       "cites": [
         "L:referee-team#see-var-accuracy"
       ],
@@ -1275,7 +1275,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2581
+      "ms": 2448
     },
     {
       "id": "c04",
@@ -1283,9 +1283,8 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "There is no fixed limit on how long a session should be. Some research suggests median viewing stays at or below six minutes regardless of video length, but a review calls the popular 10 to 15 minute attention limit thinly supported. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
+      "text": "A review suggests that the popular 10 to 15 minute attention limit is thinly supported. A study of lecture videos found that median viewing stayed at or below six minutes regardless of the video length.",
       "cites": [
-        "L:one-question-clips#lock-in-session-length",
         "L:one-question-clips#see-short-first"
       ],
       "retrieved": [
@@ -1298,7 +1297,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2774
+      "ms": 2641
     },
     {
       "id": "c05",
@@ -1321,7 +1320,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2381
+      "ms": 2311
     }
   ]
 }

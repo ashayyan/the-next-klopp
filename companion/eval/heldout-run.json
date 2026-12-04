@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T10:33:00.142Z",
+  "date": "2026-12-04T11:04:41.871Z",
   "set": "heldout.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
@@ -14,7 +14,7 @@
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 65,
+  "seconds": 61,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -48,10 +48,11 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "A pitch measuring 115 m by 70 m is legal because it falls within the Law 1 range of 90 m to 120 m for the touchline and 45 m to 90 m for the goal line. International matches typically use a touchline range of 100 m to 110 m.",
+      "text": "A pitch measuring 115 m by 70 m is legal because it falls within the Law 1 range of 90 m to 120 m for the touchline and 45 m to 90 m for the goal line. This pitch could host an international match because the international match range for the touchline is 100 m to 110 m.",
       "cites": [
         "L:pitch-dimensions#lock-in-touchline",
-        "L:pitch-dimensions#lock-in-goal-line"
+        "L:pitch-dimensions#lock-in-goal-line",
+        "L:pitch-dimensions#see-law-one-range"
       ],
       "retrieved": [
         "L:pitch-dimensions#lock-in-touchline",
@@ -63,7 +64,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3014
+      "ms": 3357
     },
     {
       "id": "h-a02",
@@ -89,7 +90,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3170
+      "ms": 3011
     },
     {
       "id": "h-a03",
@@ -97,10 +98,10 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The game restarts with a throw-in because the whole ball passed over the touchline. The throw-in goes to the opponents of the player who last touched the ball.",
+      "text": "The opponents of the striker's team take the restart because the ball passed over the touchline. The restart is a throw-in.",
       "cites": [
-        "G:throw-in",
-        "L:kick-off-and-dropped-ball#see-throw-in"
+        "L:kick-off-and-dropped-ball#see-throw-in",
+        "G:throw-in"
       ],
       "retrieved": [
         "L:ball-in-and-out-of-play#predict-bar-rebound",
@@ -112,7 +113,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2876
+      "ms": 2713
     },
     {
       "id": "h-a04",
@@ -138,7 +139,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3327
+      "ms": 3421
     },
     {
       "id": "h-a05",
@@ -160,7 +161,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2307
+      "ms": 2179
     },
     {
       "id": "h-a06",
@@ -182,7 +183,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2982
+      "ms": 2990
     },
     {
       "id": "h-a07",
@@ -204,7 +205,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2532
+      "ms": 2381
     },
     {
       "id": "h-a08",
@@ -212,7 +213,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Offside position is a factual decision. For these types of decisions, a VAR-only review is usually appropriate.",
+      "text": "Offside position is a factual decision. For factual decisions, a VAR-only review is usually appropriate rather than an on-field review.",
       "cites": [
         "L:referee-team#reveal-review-kind",
         "L:referee-team#predict-review-kind"
@@ -227,7 +228,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2623
+      "ms": 2536
     },
     {
       "id": "h-a09",
@@ -249,7 +250,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2239
+      "ms": 2160
     },
     {
       "id": "h-a10",
@@ -257,7 +258,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Left and right are measured from the attacking team's side of the pitch. Lanes are counted from the left touchline of the team that is attacking.",
+      "text": "Left and right are measured from the perspective of the attacking team. Lanes are counted from the left touchline of the team that has the ball.",
       "cites": [
         "L:one-question-clips#predict-whose-side",
         "W:wg1-city-liverpool-flank"
@@ -272,7 +273,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2711
+      "ms": 2528
     },
     {
       "id": "h-a11",
@@ -280,7 +281,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The Reveal stage comes straight after you make your guess. Making a guess helps with later learning even if the answer is wrong.",
+      "text": "The reveal stage comes straight after you make your guess. Making a guess helps with later learning even if the answer is wrong.",
       "cites": [
         "L:the-lesson-loop#predict-after-guess",
         "L:the-lesson-loop#lock-in-why-guess"
@@ -295,7 +296,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2749
+      "ms": 2580
     },
     {
       "id": "h-a12",
@@ -317,7 +318,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2553
+      "ms": 2210
     },
     {
       "id": "h-u01",
@@ -337,7 +338,7 @@
       ],
       "route": "T1 T01.3.1 Fouls, cards and penalties",
       "notes": [],
-      "ms": 2028
+      "ms": 1947
     },
     {
       "id": "h-u02",
@@ -357,7 +358,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1925
+      "ms": 1828
     },
     {
       "id": "h-u03",
@@ -377,7 +378,7 @@
       ],
       "route": "T16 T16.4.2 Expected possession value (EPV)",
       "notes": [],
-      "ms": 2253
+      "ms": 1702
     },
     {
       "id": "h-u04",
@@ -397,7 +398,7 @@
       ],
       "route": "T23 T23.8.1 Amortisation and impairment",
       "notes": [],
-      "ms": 2968
+      "ms": 1707
     },
     {
       "id": "h-u05",
@@ -419,7 +420,7 @@
       "notes": [
         "routed to track 4"
       ],
-      "ms": 1747
+      "ms": 1809
     },
     {
       "id": "h-u06",
@@ -439,7 +440,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1723
+      "ms": 1724
     },
     {
       "id": "h-u07",
@@ -458,7 +459,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1645
+      "ms": 1659
     },
     {
       "id": "h-i01",
@@ -478,7 +479,7 @@
       ],
       "route": "T24 T24.5.1 Academy as a business",
       "notes": [],
-      "ms": 1762
+      "ms": 1806
     },
     {
       "id": "h-i02",
@@ -502,7 +503,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2565
+      "ms": 2502
     },
     {
       "id": "h-i03",
@@ -535,7 +536,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2255
+      "ms": 1763
     },
     {
       "id": "h-c01",
@@ -557,7 +558,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3302
+      "ms": 2663
     },
     {
       "id": "h-c02",
@@ -565,7 +566,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "There is no fixed limit on how long a session should be. One review suggests the popular ten to fifteen minute attention limit is thinly supported. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
+      "text": "There is no fixed limit on how long a session should run. One review suggests the popular ten to fifteen minute attention limit is thinly supported. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
       "cites": [
         "L:one-question-clips#lock-in-session-length",
         "L:one-question-clips#see-short-first"
@@ -580,7 +581,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3210
+      "ms": 2302
     }
   ]
 }

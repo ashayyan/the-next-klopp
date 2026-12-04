@@ -552,7 +552,8 @@
     {
       "id": "BUD-04",
       "text": "Voice out: in-browser TTS with sentence streaming and text-only fallback.",
-      "phase": "32"
+      "phase": "32",
+      "status": "complete"
     },
     {
       "id": "BUD-05",
