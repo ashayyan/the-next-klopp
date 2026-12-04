@@ -136,9 +136,13 @@ export function provenanceOk(
   return coverage(noteStems, learnerTurns.flatMap(stems)) >= PROVENANCE_SHARE;
 }
 
+/** Share of a note's stems a forget query must name before that note is removed (WR-02). */
+export const FORGET_SHARE = 0.6;
+
 /**
  * The note `query` names best ("forget that I study in the mornings"), or null when no note shares
- * at least half of the query's stems.
+ * at least half of the query's stems, or when the query names less than 60 % of the note's stems:
+ * "forget about offside" names one stem of "Finds offside hard." and removes nothing (WR-02).
  */
 export function bestMatch(query: string, notes: readonly string[]): number | null {
   const q = stems(query);
@@ -147,6 +151,7 @@ export function bestMatch(query: string, notes: readonly string[]): number | nul
   let score = 0;
   notes.forEach((note, i) => {
     const n = stems(note);
+    if (coverage(n, q) < FORGET_SHARE) return;
     const s = Math.min(coverage(q, n), 1) * 0.7 + coverage(n, q) * 0.3;
     if (s > score) {
       score = s;

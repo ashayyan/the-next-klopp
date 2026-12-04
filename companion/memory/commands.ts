@@ -1,5 +1,5 @@
 // Memory commands the learner types (ADR 0034, CONTEXT D-04). Recognised without a model call, after
-// the deny list: "What do you remember about me?", "Remember that …", "Forget this" and "Forget
+// the deny list: "What do you remember about me?", "Remember that …", "Forget this note" and "Forget
 // that …". Anything else is an ordinary chat message.
 
 export type Command =
@@ -21,8 +21,10 @@ const RECALL: readonly RegExp[] = [
 const REMEMBER =
   /^(can\s+you\s+|could\s+you\s+|would\s+you\s+|i\s+want\s+you\s+to\s+)?(please\s+)?(remember|note|keep\s+in\s+mind)(\s+that|\s*:|,)?\s+(?<text>.+)$/i;
 
+// The form without the note's words must name a note explicitly (WR-02): "Forget it" or "ok,
+// forget that" is ordinary chat ("never mind") and never deletes anything.
 const FORGET_THIS =
-  /^(can\s+you\s+|could\s+you\s+)?(please\s+)?forget\s+(this|that|it|that\s+one|the\s+last\s+(one|note))$/i;
+  /^(can\s+you\s+|could\s+you\s+)?(please\s+)?forget\s+(this\s+note|that\s+note|the\s+last\s+note|your\s+last\s+note|the\s+(note|thing)\s+you\s+just\s+(noted|kept|saved|learn(ed|t))|what\s+you\s+just\s+(noted|kept|saved|learn(ed|t)))$/i;
 const FORGET_THAT =
   /^(can\s+you\s+|could\s+you\s+)?(please\s+)?forget\s+(that|about|the\s+note\s+(that|about)|my\s+note\s+(that|about))\s+(?<query>.+)$/i;
 

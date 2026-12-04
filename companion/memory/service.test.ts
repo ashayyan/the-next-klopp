@@ -157,14 +157,29 @@ describe("memory commands", { timeout: 30_000 }, () => {
     expect(mock.requests.length).toBe(before);
   });
 
-  it("'Remember that …' keeps a note; 'Forget this' removes the newest one", async () => {
+  it("'Remember that …' keeps a note; 'Forget this note' removes the newest one", async () => {
     expect(await say("Remember that I study best in the mornings.")).toContain(
       "Noted: “I study best in the mornings.”",
     );
     const recall = await say("What do you remember about me?");
     expect(recall).toContain(`${RECALL_LABEL}\n- I study best in the mornings.`);
-    expect(await say("Forget this.")).toContain("Forgotten: “I study best in the mornings.”");
+    expect(await say("Forget this note.")).toContain("Forgotten: “I study best in the mornings.”");
     expect((await record()).notes.user).toEqual([]);
+  });
+
+  it("'Forget it' and 'forget about offside' remove nothing (WR-02)", async () => {
+    await say("Remember that I find offside hard.");
+    await say("Forget it");
+    await say("Ok, forget that.");
+    expect(await say("Forget about offside")).toContain("I couldn't find a note like that.");
+    expect((await record()).notes.user).toEqual(["I find offside hard."]);
+  });
+
+  it("'Forget the last note' never reaches a note from an earlier chat (WR-02)", async () => {
+    await say("Remember that I find offside hard.");
+    await call("/memory/session-end", { messages: [{ role: "user", content: "Hi" }] });
+    expect(await say("Forget the last note.")).toContain("from an earlier chat");
+    expect((await record()).notes.user).toEqual(["I find offside hard."]);
   });
 
   it("a remembered instruction or secret is refused in plain words", async () => {
@@ -213,8 +228,11 @@ describe("background review", { timeout: 30_000 }, () => {
     expect(recall.startsWith(RECALL_LABEL)).toBe(true);
     expect(recall).toContain("- Studies best in the mornings.");
     expect(recall).toContain("- Gets bored by long text.");
-    // The review read the learner's words only, as quoted data.
-    const review = mock.requests.find((r) => JSON.stringify(r.format ?? {}).includes('"writes"'));
+    // The review read the learner's words only, as quoted data (the mock is shared: take this
+    // test's review, the latest one).
+    const review = mock.requests
+      .filter((r) => JSON.stringify(r.format ?? {}).includes('"writes"'))
+      .at(-1);
     expect(review?.messages[1]?.content).toContain("<<<LEARNER MESSAGES>>>");
     expect(review?.messages[1]?.content).toContain(FACTS);
   });

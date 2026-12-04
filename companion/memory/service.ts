@@ -238,6 +238,11 @@ export function createMemory(options: MemoryOptions): Memory {
     let found: { target: Target; text: string } | null = null;
     if (command.query === null) {
       found = newestNote();
+      // "Forget the last note" only reaches a note kept in this chat (WR-02); an older one needs
+      // its words, so a stray command never removes a note the learner meant to keep.
+      if (found && !sessionNotes.includes(found.text)) {
+        return `The last note I kept is from an earlier chat: ${quote(found.text)} To forget it, say “Forget that …” with its words.`;
+      }
     } else {
       for (const target of ["user", "memory"] as const) {
         const notes = store.notes(target);

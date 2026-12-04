@@ -167,8 +167,15 @@ describe("note helpers", () => {
   it("bestMatch finds the note a forget names, or none", () => {
     const notes = ["Studies best in the mornings.", "Gets bored by long text."];
     expect(bestMatch("I study in the mornings", notes)).toBe(0);
-    expect(bestMatch("long text", notes)).toBe(1);
+    expect(bestMatch("bored by long text", notes)).toBe(1);
     expect(bestMatch("penalty kicks", notes)).toBe(null);
+  });
+
+  it("bestMatch needs the query to name most of the note (WR-02)", () => {
+    // "forget about offside" names one stem of three: nothing is removed.
+    expect(bestMatch("offside", ["Finds offside hard."])).toBe(null);
+    expect(bestMatch("long text", ["Gets bored by long text."])).toBe(null);
+    expect(bestMatch("offside is hard for me", ["Finds offside hard."])).toBe(0);
   });
 });
 
@@ -181,6 +188,17 @@ describe("commands", () => {
     "Show me your notes",
   ])("recall: %s", (text) => {
     expect(parseCommand(text)).toEqual({ kind: "recall" });
+  });
+
+  it.each([
+    "Forget it",
+    "Ok forget it",
+    "so forget this",
+    "forget that",
+    "Forget this.",
+    "Forget it!",
+  ])("'%s' is ordinary chat, never a forget (WR-02)", (text) => {
+    expect(parseCommand(text)).toBe(null);
   });
 
   it("is not fooled by a football question", () => {
@@ -197,7 +215,9 @@ describe("commands", () => {
       kind: "remember",
       text: "prefers diagrams",
     });
-    expect(parseCommand("Forget this.")).toEqual({ kind: "forget", query: null });
+    expect(parseCommand("Forget this note.")).toEqual({ kind: "forget", query: null });
+    expect(parseCommand("Forget the last note")).toEqual({ kind: "forget", query: null });
+    expect(parseCommand("forget what you just noted")).toEqual({ kind: "forget", query: null });
     expect(parseCommand("forget that I study in the mornings")).toEqual({
       kind: "forget",
       query: "I study in the mornings",
