@@ -6,6 +6,7 @@
 //   journal/<date>.md  append-only session notes
 //   review.json      commits the learner approved (git-ignored)
 //   proposals/       writes waiting for the learner (git-ignored)
+//   forgotten.json   fingerprints of notes the learner forgot or reverted (git-ignored, CR-02)
 // Every applied write is one git commit with a plain one-line subject and Libero-* trailers, so the
 // panel can list it in plain words and revert it. Without git, memory is read-only: nothing is
 // written that the learner could not review and undo.
@@ -33,13 +34,22 @@ import {
   type Target,
 } from "./notes.ts";
 import { type ScanReason, scanNote } from "./scan.ts";
+import {
+  carriedBy,
+  matchesNote,
+  parseTombstones,
+  TOMBSTONE_LIMIT,
+  type Tombstone,
+  tombstone,
+} from "./tombstones.ts";
 
 export const SOUL_FILE = "SOUL.md";
 export const SOUL_LOCK = "soul.lock";
 export const REVIEW_FILE = "review.json";
 export const PROPOSALS_FILE = join("proposals", "memory.json");
+export const FORGOTTEN_FILE = "forgotten.json";
 /** Entries the memory folder's .gitignore must hold, on top of the ones home.ts writes. */
-const IGNORED = ["review.json", "proposals/"];
+const IGNORED = ["review.json", "proposals/", "forgotten.json"];
 /** How many memory commits the record lists. */
 export const RECORD_LIMIT = 30;
 /** Pending proposals kept at most; older ones drop off. */
@@ -238,11 +248,64 @@ export class MemoryStore {
     const files = [TARGETS.user.file, TARGETS.memory.file];
     const status = this.git.run(["status", "--porcelain", "--", ...files]);
     if (status.ok && status.stdout.trim() !== "") {
-      this.git.commit(files, "learner: edited the notes by hand", [
+      const sha = this.git.commit(files, "learner: edited the notes by hand", [
         "Libero-Memory: edit",
         "Libero-Source: hand-edit",
       ]);
+      // A line the learner deleted by hand is forgotten like "Forget this" (CR-02).
+      if (sha !== null) {
+        const now = [...this.notes("user"), ...this.notes("memory")];
+        this.bury(
+          this.diffLines(sha)
+            .filter((l) => l.change === "removed" && !now.includes(l.text))
+            .map((l) => l.text),
+        );
+      }
     }
+  }
+
+  /** The fingerprints of forgotten notes (CR-02). */
+  tombstones(): Tombstone[] {
+    try {
+      return parseTombstones(JSON.parse(this.read(FORGOTTEN_FILE)));
+    } catch {
+      return [];
+    }
+  }
+
+  private saveTombstones(items: readonly Tombstone[]): void {
+    this.write(
+      FORGOTTEN_FILE,
+      `${JSON.stringify({ items: items.slice(-TOMBSTONE_LIMIT) }, null, 2)}\n`,
+    );
+  }
+
+  /** Remember that the learner forgot these notes, so no review learns them again. */
+  bury(notes: readonly string[]): void {
+    const fresh = notes.filter((n) => n.trim() !== "");
+    if (fresh.length === 0) return;
+    const items = this.tombstones();
+    for (const note of fresh) {
+      if (!items.some((t) => matchesNote(t, note))) items.push(tombstone(note, this.now()));
+    }
+    this.saveTombstones(items);
+  }
+
+  /** The learner asked to keep this note again: lift every tombstone it matches. */
+  unbury(note: string): void {
+    const items = this.tombstones();
+    const kept = items.filter((t) => !matchesNote(t, note) && !carriedBy(t, note));
+    if (kept.length !== items.length) this.saveTombstones(kept);
+  }
+
+  /** True when `note` is one the learner forgot. */
+  forgotten(note: string): boolean {
+    return this.tombstones().some((t) => matchesNote(t, note));
+  }
+
+  /** True when `text` (a learner turn, an evidence quote) carries a note the learner forgot. */
+  carriesForgotten(text: string): boolean {
+    return this.tombstones().some((t) => carriedBy(t, text));
   }
 
   /** The notes of one file, as written (the card shows them all). */
@@ -303,6 +366,9 @@ export class MemoryStore {
       this.write(file, renderNotes(target, notes));
       return { ok: false, reason: "git-failed" };
     }
+    // CR-02: a note the learner removed stays forgotten; one the learner asks to keep is not.
+    if (source === "learner" && removed !== undefined) this.bury([removed]);
+    if (source === "learner" && write.op !== "remove") this.unbury(text);
     return removed === undefined ? { ok: true, sha, text } : { ok: true, sha, text, removed };
   }
 
@@ -419,6 +485,7 @@ export class MemoryStore {
     const reverted = this.git.run(["revert", "--no-edit", full]);
     if (reverted.ok) {
       const head = this.git.head();
+      if (head) this.reverted(change);
       return head ? { ok: true, sha: head } : { ok: false, reason: "git-failed" };
     }
     this.git.run(["revert", "--abort"]);
@@ -445,7 +512,16 @@ export class MemoryStore {
       `This reverts commit ${full}.`,
       "Libero-Memory: revert",
     ]);
+    if (head) this.reverted(change);
     return head ? { ok: true, sha: head } : { ok: false, reason: "git-failed" };
+  }
+
+  /** After a revert: what the change added is forgotten, what it removed is back (CR-02). */
+  private reverted(change: Change): void {
+    for (const line of change.lines) {
+      if (line.change === "removed") this.unbury(line.text);
+    }
+    this.bury(change.lines.filter((l) => l.change === "added").map((l) => l.text));
   }
 
   /** The commits the learner approved. */
@@ -532,7 +608,11 @@ export class MemoryStore {
     if (!proposal) return null;
     this.saveProposals(items.filter((p) => p.id !== id));
     if (decision === "dismiss") return { ok: true, dismissed: true };
-    return this.apply(proposal, "review", "approved by the learner");
+    const result = this.apply(proposal, "review", "approved by the learner");
+    // The learner approved this: a new note is wanted, a note taken out stays out (CR-02).
+    if (result.ok && proposal.op !== "remove") this.unbury(result.text);
+    if (result.ok && result.removed !== undefined) this.bury([result.removed]);
+    return result;
   }
 
   /** Append one session entry to today's journal and commit it (D-02: append-only). */

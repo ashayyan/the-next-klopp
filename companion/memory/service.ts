@@ -114,6 +114,12 @@ export function createMemory(options: MemoryOptions): Memory {
         log("memory: review write refused (provenance)");
         continue;
       }
+      // CR-02: a note the learner forgot or reverted is never learned again from the same words.
+      if (w.op !== "remove" && (store.forgotten(w.text) || store.carriesForgotten(w.evidence))) {
+        refused += 1;
+        log("memory: review write refused (forgotten)");
+        continue;
+      }
       if (w.op === "add") {
         const result = store.apply(
           { op: "add", target: w.target, text: tidyNote(w.text) },
@@ -147,7 +153,12 @@ export function createMemory(options: MemoryOptions): Memory {
     log(`memory: review done, ${applied} applied, ${queued} waiting, ${refused} refused`);
   }
 
-  async function runReview(turns: readonly string[]): Promise<void> {
+  async function runReview(all: readonly string[]): Promise<void> {
+    // CR-02: a turn that still carries a forgotten note is left out of the review, so the model
+    // never sees the words it would re-learn the note from.
+    const turns = all.filter((t) => !store.carriesForgotten(t));
+    if (turns.length < all.length)
+      log(`memory: ${all.length - turns.length} turns left out (forgotten)`);
     if (turns.length === 0) return;
     try {
       const writes = await reviewTurns(turns, allNotes(), {

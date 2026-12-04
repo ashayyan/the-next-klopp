@@ -313,6 +313,67 @@ describe("background review", { timeout: 30_000 }, () => {
   });
 });
 
+describe("forget and revert stick (CR-02)", { timeout: 30_000 }, () => {
+  const MORNINGS = "Studies best in the mornings.";
+  const BORED = "Gets bored by long text.";
+  const told: Turn[] = [
+    { role: "user", content: FACTS },
+    { role: "assistant", content: "Good to know." },
+  ];
+  const turn = (content: string): Turn[] => [
+    { role: "user", content },
+    { role: "assistant", content: "Ok." },
+  ];
+
+  it("'Forget that …': a later disclosure and the session end never learn it again", async () => {
+    // The mock model re-proposes both notes on every review, with the same verbatim evidence.
+    proposed = GOOD;
+    await say(FACTS);
+    expect((await record()).notes.user).toEqual([MORNINGS, BORED]);
+    const forget = "Forget that I study in the mornings.";
+    expect(await say(forget, told)).toContain(`Forgotten: “${MORNINGS}”`);
+    const history = [...told, ...turn(forget)];
+    await say("I think my pressing notes are messy.", history);
+    await memory.idle();
+    expect((await record()).notes.user).toEqual([BORED]);
+    const end = JSON.parse(
+      (
+        await call("/memory/session-end", {
+          messages: [...history, ...turn("I think my pressing notes are messy.")],
+        })
+      ).body,
+    ) as RecordBody;
+    expect(end.notes.user).toEqual([BORED]);
+  });
+
+  it("Revert in the card: gone after two more turns and a review pass", async () => {
+    proposed = GOOD;
+    await say(FACTS);
+    const card = await record();
+    const mornings = card.changes.find((c) => c.lines[0]?.text === MORNINGS);
+    expect((await call("/memory/revert", { sha: mornings?.sha })).status).toBe(200);
+    let history = [...told];
+    for (const text of ["I like my notes short.", "My week is busy."]) {
+      await say(text, history);
+      await memory.idle();
+      history = [...history, ...turn(text)];
+    }
+    await call("/memory/session-end", { messages: history });
+    const after = await record();
+    expect(after.notes.user).toEqual([BORED]);
+    expect(await say("What do you remember about me?")).not.toContain("mornings");
+  });
+
+  it("an explicit 'Remember that …' brings a forgotten note back", async () => {
+    const note = "I study best in the mornings.";
+    await say(`Remember that ${note}`);
+    await say("Forget that I study in the mornings.");
+    expect(memory.store.forgotten(note)).toBe(true);
+    expect(await say(`Remember that ${note}`)).toContain("Noted");
+    expect(memory.store.forgotten(note)).toBe(false);
+  });
+});
+
 describe("notes in the prompt", { timeout: 30_000 }, () => {
   it("reach the model only as quoted data, never as the system prompt", async () => {
     await say("Remember that I get bored by long text.");

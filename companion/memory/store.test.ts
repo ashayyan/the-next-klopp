@@ -246,6 +246,44 @@ describe("memory files", { timeout: 30_000 }, () => {
     expect(reopened.notes("user")).toEqual(["Typed this myself."]);
   });
 
+  it("a note forgotten by the learner, by revert or by hand is tombstoned, as hashes only (CR-02)", () => {
+    const a = store.apply(
+      { op: "add", target: "user", text: "Studies best in the mornings." },
+      "review",
+    );
+    const b = store.apply(
+      { op: "add", target: "user", text: "Gets bored by long text." },
+      "review",
+    );
+    store.apply({ op: "add", target: "user", text: "Has a data-science degree." }, "review");
+    if (!a.ok || !b.ok) throw new Error("add failed");
+    expect(store.forgotten("Studies best in the mornings.")).toBe(false);
+    // Forget (learner remove), revert, and a line deleted by hand.
+    store.apply({ op: "remove", target: "user", old: "Studies best in the mornings." }, "learner");
+    expect(store.revert(b.sha).ok).toBe(true);
+    writeFileSync(
+      join(dir, "USER.md"),
+      fileText("USER.md").replace("- Has a data-science degree.\n", ""),
+    );
+    const reopened = new MemoryStore(dir);
+    for (const note of [
+      "studies best in the morning",
+      "Gets bored by long text.",
+      "Has a data-science degree.",
+    ]) {
+      expect(reopened.forgotten(note), note).toBe(true);
+    }
+    expect(reopened.carriesForgotten("I study best in the mornings and like maps")).toBe(true);
+    expect(reopened.carriesForgotten("Actually I study best at night now")).toBe(false);
+    // The file is git-ignored and never holds the forgotten words.
+    const raw = fileText("forgotten.json");
+    expect(raw).not.toMatch(/morning|bored|degree/i);
+    expect(fileText(".gitignore").split("\n")).toContain("forgotten.json");
+    // Asking to keep it again lifts the tombstone; reverting a removal brings the note back too.
+    reopened.apply({ op: "add", target: "user", text: "Gets bored by long text." }, "learner");
+    expect(reopened.forgotten("Gets bored by long text.")).toBe(false);
+  });
+
   it("promptNotes leaves out a hand-written line that fails the scanner", () => {
     writeFileSync(
       join(dir, "USER.md"),
