@@ -1,6 +1,6 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import type { ReactElement, ReactNode, RefObject } from "react";
-import { POPUP_MOTION, Tooltip } from "./Tooltip.tsx";
+import { PANEL_MOTION, Tooltip } from "./Tooltip.tsx";
 
 export interface PopoverProps {
   /** The trigger element (a button); it receives the open state and the toggle. */
@@ -64,7 +64,7 @@ export function Popover({
         >
           <BasePopover.Popup
             initialFocus={initialFocus}
-            className={`flex max-h-[60vh] max-w-[calc(100vw-32px)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-lg border border-control-border bg-surface-raised p-4 font-sans text-body text-ink outline-none ${POPUP_MOTION} ${className ?? "w-80"}`}
+            className={`flex max-h-[60vh] max-w-[calc(100vw-32px)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-lg border border-control-border bg-surface-raised p-4 font-sans text-body text-ink outline-none ${PANEL_MOTION} ${className ?? "w-80"}`}
           >
             {title ? (
               <BasePopover.Title className={titleClassName ?? "text-heading font-semibold"}>

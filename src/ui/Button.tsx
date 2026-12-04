@@ -52,8 +52,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "min-h-12 rounded-md border-2 border-ink bg-ink px-6 font-semibold text-surface-page hov:bg-transparent hov:text-ink act:scale-97",
   // Secondary: a 2 px control-border outline with chalk text; the edge turns chalk under the pointer.
+  // 48 px like the primary, so a Back and Continue pair shares one top and one baseline.
   quiet:
-    "rounded-md border-2 border-control-border bg-transparent px-4 font-semibold text-ink hov:border-ink act:scale-97",
+    "min-h-12 rounded-md border-2 border-control-border bg-transparent px-4 font-semibold text-ink hov:border-ink act:scale-97",
   icon: "size-11 rounded-md border border-control-border bg-transparent text-ink hov:border-ink act:scale-97",
 };
 

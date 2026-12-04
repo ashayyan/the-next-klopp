@@ -8,7 +8,7 @@ import {
   useRef,
 } from "react";
 import { Button } from "./Button.tsx";
-import { POPUP_MOTION } from "./Tooltip.tsx";
+import { PANEL_MOTION } from "./Tooltip.tsx";
 
 /**
  * Toasts on Base UI. A toast is a short, polite confirmation ("Note saved"): it is announced to a
@@ -50,7 +50,7 @@ function ToastList() {
     <BaseToast.Root
       key={toast.id}
       toast={toast}
-      className={`flex items-center justify-between gap-3 rounded-lg border border-control-border bg-surface-raised p-3 font-sans text-body text-ink outline-offset-2 fv:outline-2 fv:outline-focus-ring ${POPUP_MOTION}`}
+      className={`flex items-center justify-between gap-3 rounded-lg border border-control-border bg-surface-raised p-3 font-sans text-body text-ink outline-offset-2 fv:outline-2 fv:outline-focus-ring ${PANEL_MOTION}`}
     >
       <BaseToast.Content className="flex min-w-0 flex-1 flex-col gap-1">
         <BaseToast.Title className="font-semibold" />

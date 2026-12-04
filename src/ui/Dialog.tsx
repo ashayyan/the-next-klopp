@@ -2,7 +2,7 @@ import { AlertDialog as BaseAlertDialog } from "@base-ui/react/alert-dialog";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type ReactElement, type ReactNode, type RefObject, useRef } from "react";
 import { Button } from "./Button.tsx";
-import { POPUP_MOTION } from "./Tooltip.tsx";
+import { PANEL_MOTION } from "./Tooltip.tsx";
 
 /**
  * Dialog and AlertDialog on Base UI. Both are modal: focus is trapped, Escape closes, focus returns
@@ -77,7 +77,7 @@ export function Dialog({
         {contained ? null : <BaseDialog.Backdrop className={BACKDROP} />}
         <BaseDialog.Popup
           initialFocus={contained ? false : undefined}
-          className={`${POPUP_BOX} ${contained ? CONTAINED_POSITION : PAGE_POSITION} ${POPUP_MOTION}${className ? ` ${className}` : ""}`}
+          className={`${POPUP_BOX} ${contained ? CONTAINED_POSITION : PAGE_POSITION} ${PANEL_MOTION}${className ? ` ${className}` : ""}`}
         >
           <BaseDialog.Title className={TITLE}>{title}</BaseDialog.Title>
           <BaseDialog.Description render={<div />} className="text-body text-ink-muted">
@@ -141,7 +141,7 @@ export function AlertDialog({
         initialFocus={contained ? false : keepRef}
         {...(finalFocus && !contained ? { finalFocus: () => finalFocus() } : {})}
         {...(contained ? { role: "alertdialog" } : {})}
-        className={`${POPUP_BOX} ${contained ? CONTAINED_POSITION : PAGE_POSITION} ${POPUP_MOTION}`}
+        className={`${POPUP_BOX} ${contained ? CONTAINED_POSITION : PAGE_POSITION} ${PANEL_MOTION}`}
       >
         <P.Title className={TITLE}>{title}</P.Title>
         <P.Description className="text-body text-ink-muted">{description}</P.Description>
@@ -149,7 +149,13 @@ export function AlertDialog({
           <P.Close render={<Button ref={keepRef} variant="primary" />}>{cancelLabel}</P.Close>
           <P.Close
             render={
-              <Button variant="quiet" className="border-danger! text-danger!" onClick={onConfirm} />
+              // The destructive action: a danger fill with page-coloured text. Danger text on the raised
+              // dialog is 4.2:1 in dark, so it never sits there as text (DESIGN.md §3.1).
+              <Button
+                variant="quiet"
+                className="border-danger! bg-danger! text-surface-page! hov:bg-transparent! hov:text-ink!"
+                onClick={onConfirm}
+              />
             }
           >
             {confirmLabel}

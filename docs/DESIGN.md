@@ -1173,7 +1173,7 @@ The headless parts (dialog, popover, tooltip, tabs, switch, slider, toggle group
 
 **How the primitives look in Section** (live since Phase 11; the drawing rules are STYLE.md §1 and §3):
 
-- **Button.** Primary: a chalk fill (`--ink`) with page-coloured text, 48 px tall, radius 4 px, a 2 px chalk border; under the pointer it inverts to a chalk outline. Secondary: a 2 px `--control-border` outline with chalk text. Never orange. Press scales to 0.97 over `--duration-press`.
+- **Button.** Primary: a chalk fill (`--ink`) with page-coloured text, 48 px tall, radius 4 px, a 2 px chalk border; under the pointer it inverts to a chalk outline. Secondary: a 2 px `--control-border` outline with chalk text, also 48 px so a Back and Continue pair shares one top. The destructive button of an alert dialog is a `--danger` fill with page-coloured text (danger text never sits on the raised surface). Never orange. Press scales to 0.97 over `--duration-press`.
 - **Link.** Chalk with a 1 px underline, 2 px on hover.
 - **Segmented, tabs, switch, checkbox.** The selected state is a chalk fill with page-coloured text or a filled chalk mark, the unselected an outline; the shape carries the state, not a colour.
 - **Slider and playback scrubber.** A 1.5 px chalk track with mono ticks at real values (metres, seconds), a 44 px chalk thumb. The filled part of the track is chalk, not orange.
@@ -1181,7 +1181,7 @@ The headless parts (dialog, popover, tooltip, tabs, switch, slider, toggle group
 - **Progress.** One square per unit (micro-lessons, cards), filled when done; never a percentage ring.
 - **Stat card and read-out.** A raised panel with a mono label and a Geist Pixel numeral; the number is the largest thing in it.
 - **Badge and chip.** Mono capitals on `--label-bg` with a 1 px `--label-border` edge, radius 2 px.
-- **Overlays.** The raised surface plus a 1 px control-border edge, radius 6 px, no shadow, entering from 0.97 over `--duration-panel`.
+- **Overlays.** The raised surface plus a 1 px control-border edge, radius 6 px, no shadow, entering from 0.97: a popover, dialog or toast over `--duration-panel`; a tooltip, menu or select list over `--duration-ui`, because it answers a selection and a keyboard user's next key must never land during its entry.
 - **Shell.** From 768 px a 64 px top bar (wordmark left, navigation right); below 768 px a 64 px bottom tab bar with drawn tab icons, padded by `env(safe-area-inset-bottom)`.
 
 ### Interaction components

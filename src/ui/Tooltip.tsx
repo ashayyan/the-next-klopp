@@ -12,8 +12,17 @@ export interface TooltipProps {
   portalContainer?: HTMLElement | RefObject<HTMLElement | null> | null;
 }
 
-/** Popup look shared by the tooltip, the menus and the popovers. */
+/**
+ * Motion of the popups that answer a selection: the tooltip, the menus and the select list. They
+ * enter from 0.97 over --duration-ui (DESIGN.md §3.6: selection and tooltips), so a keyboard user's
+ * arrow keys and Enter never land during the entry; a 280 ms entry let Enter pick the item after the
+ * highlighted one (Phase 11 walker, tap-pitch Select).
+ */
 export const POPUP_MOTION =
+  "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-ui) ease-(--ease-ui) data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0";
+
+/** Motion of a panel that opens: a popover, a dialog, a toast. From 0.97 over --duration-panel. */
+export const PANEL_MOTION =
   "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-panel) ease-(--ease-ui) data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0";
 
 /**
