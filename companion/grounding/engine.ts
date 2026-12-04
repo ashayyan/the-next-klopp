@@ -64,6 +64,8 @@ export interface EngineOptions {
   log?: (line: string) => void;
   /** Index file name inside `home` (the eval uses its own). */
   indexFile?: string;
+  /** Stops the index build (Ctrl+C while the lessons are still being embedded). */
+  signal?: AbortSignal;
 }
 
 export interface EngineStatus {
@@ -129,7 +131,10 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
       });
       if (missing.length > 0) {
         log(`index: embedding ${missing.length} chunks with ${model}`);
-        const vectors = await embedder.embed(missing.map((m) => m.input));
+        const vectors = await embedder.embed(
+          missing.map((m) => m.input),
+          options.signal,
+        );
         const entries = missing.map((m, i) => ({
           hash: m.hash,
           vector: vectors[i] as Float32Array,
@@ -145,7 +150,11 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
         const v = cached.get(atomHashes[i] as string);
         if (v) atomVectors.set(a.id, v);
       });
-    } catch {
+    } catch (error) {
+      if (options.signal?.aborted) {
+        store.close();
+        throw error;
+      }
       log("index: embeddings unavailable, using full-text search only (degraded)");
       embedder = null;
       chunkVectors.clear();

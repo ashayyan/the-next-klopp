@@ -79,6 +79,22 @@ describe("index", () => {
     fts.close();
     rmSync(dir, { recursive: true, force: true });
   });
+
+  it("rejects when its build is stopped, instead of falling back to full-text search (IN-07)", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "buddy-engine-stop-"));
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      createEngine({
+        root,
+        home: dir,
+        ollamaHost: mock.url,
+        model: "gemma4:12b",
+        signal: controller.signal,
+      }),
+    ).rejects.toThrow();
+    rmSync(dir, { recursive: true, force: true });
+  });
 });
 
 describe("ask", () => {

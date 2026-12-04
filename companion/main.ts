@@ -86,25 +86,42 @@ async function main(argv: string[]): Promise<number> {
   out("Press Ctrl+C to stop.");
 
   const embedModel = process.env.BUDDY_EMBED_MODEL?.trim();
+  const building = new AbortController();
+  let stopping = false;
   createEngine({
-    root: fileURLToPath(new URL("..", import.meta.url)),
+    root: appRoot,
     home: home.dir,
     ollamaHost: config.ollamaHost,
     model: config.model,
     ...(embedModel === "off" ? { embedder: null } : embedModel ? { embedModel } : {}),
     log: (line) => out(`buddy: ${line}`),
+    signal: building.signal,
   }).then(
     (built) => {
+      if (stopping) {
+        built.close();
+        return;
+      }
       engine = built;
       out("buddy: lesson index ready; football answers now come with citations.");
     },
-    () => {
+    (error: unknown) => {
       indexState = "failed";
-      err("buddy: the lesson index could not be built; football questions get the decline.");
+      if (stopping) return;
+      // The cause by name and code only (IN-07): a message could quote lesson or learner text.
+      const name = error instanceof Error ? error.name : typeof error;
+      const code = (error as { code?: unknown } | null)?.code;
+      err(
+        `buddy: the lesson index could not be built (${name}${typeof code === "string" ? ` ${code}` : ""}); football questions get a fixed line until a restart.`,
+      );
     },
   );
 
   const stop = () => {
+    stopping = true;
+    building.abort();
+    engine?.close();
+    engine = null;
     server.close();
     server.closeAllConnections();
   };
