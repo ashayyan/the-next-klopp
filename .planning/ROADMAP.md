@@ -490,7 +490,79 @@ Plans:
   3. Chapters 3 and 4 each end with a Watch Gym mission, a small write/speak task and a scout prompt, and ship when every gate passes.
   4. When the learner's data run has produced new clips, missions and chapter ends are re-pointed to them and verified.
   5. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build. This item never blocks the phase.
-**Plans**: TBD
+**Plans:** 35 plans
+
+Plans:
+**Wave 1**
+- [ ] 08.1-01-PLAN.md — Lesson-route headroom projection and reclaim before authoring (wave 1)
+- [ ] 08.1-02-PLAN.md — Hygiene: quiz-id-unique rule, verify-lesson --manual-check parity, keyboard pick fix (wave 1)
+- [ ] 08.1-03-PLAN.md — Coverage ledger: competency ids, slug fix, MP-14-04/MP-16-04/LOCAL-01 to Phase 218, ADR 0036 (wave 1)
+- [ ] 08.1-04-PLAN.md — Offside verdict model `model.ts`, TDD at the Law thresholds (wave 1)
+- [ ] 08.1-05-PLAN.md — Offside law glyphs, legend pass-through, DESIGN.md/STYLE.md entries, ADR 0037 (wave 1)
+- [ ] 08.1-06-PLAN.md — `itemIdsOf` helper: judge frames count as lock-in items, ADR 0038 (wave 1)
+- [ ] 08.1-07-PLAN.md — Session clip read-out and popover tooltip carried items (wave 1)
+- [ ] 08.1-08-PLAN.md — Glossary terms for Chapters 3-4 (wave 1)
+- [ ] 08.1-09-PLAN.md — Four draft Watch Gym missions on `wyscout/v1-cdc7979a5ddd` (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 08.1-10-PLAN.md — `offside-line` registration and position mode, oracle, gallery entry (wave 2)
+- [ ] 08.1-11-PLAN.md — Lesson figure options: crop, offside overlay, compare, CardMark, trial badge (wave 2)
+- [ ] 08.1-12-PLAN.md — Opus verifier: the four new missions (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 08.1-13-PLAN.md — `offside-line` offence mode and six authored variants (wave 3)
+- [ ] 08.1-14-PLAN.md — Case study template with Beats and scroll scrub, ADR 0039 (wave 3)
+- [ ] 08.1-15-PLAN.md — Zone-graded `arrange-shape` with zone-mode Text version (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 08.1-16-PLAN.md — `offside-line` judge mode, the Chapter 3 assessment (wave 4)
+- [ ] 08.1-17-PLAN.md — Chapter 3 lessons `fouls-and-free-kicks`, `cards-and-misconduct` (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 08.1-18-PLAN.md — Chapter 3 lessons `penalty-kick`, `offside-position` (wave 5)
+- [ ] 08.1-19-PLAN.md — Opus verifier: `fouls-and-free-kicks`, `cards-and-misconduct` (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 08.1-20-PLAN.md — Chapter 3 lesson `offside-offence` (wave 6)
+- [ ] 08.1-21-PLAN.md — Opus verifier: `penalty-kick`, `offside-position` (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 08.1-22-PLAN.md — Chapter 3 lesson `semi-automated-offside` and the Chapter 3 entry (wave 7)
+- [ ] 08.1-23-PLAN.md — Opus verifier: `offside-offence` (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [ ] 08.1-24-PLAN.md — Opus verifier: `semi-automated-offside` and the Chapter 3 wrap-up (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [ ] 08.1-25-PLAN.md — Ship Chapter 3 and its mission; announce it (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [ ] 08.1-26-PLAN.md — Chapter 4 lessons `positions-overview`, `position-vs-role` (wave 10)
+
+**Wave 11** *(blocked on Wave 10 completion)*
+- [ ] 08.1-27-PLAN.md — Chapter 4 lesson `squad-numbers` and the Chapter 4 entry (wave 11)
+- [ ] 08.1-28-PLAN.md — Opus verifier: `positions-overview`, `position-vs-role` (wave 11)
+
+**Wave 12** *(blocked on Wave 11 completion)*
+- [ ] 08.1-29-PLAN.md — Opus verifier: `squad-numbers` and the Chapter 4 wrap-up (wave 12)
+
+**Wave 13** *(blocked on Wave 12 completion)*
+- [ ] 08.1-30-PLAN.md — Ship Chapter 4 and its mission; announce it; coverage ship level (wave 13)
+
+**Wave 14** *(blocked on Wave 13 completion)*
+- [ ] 08.1-31-PLAN.md — Re-point step 1: ship the two re-point missions, write the proposal (wave 14)
+
+**Wave 15** *(blocked on Wave 14 completion)*
+- [ ] 08.1-32-PLAN.md — Re-point step 2: Opus verifier applies the proposal and records Chapter 1-2 ends (wave 15)
+
+**Wave 16** *(blocked on Wave 15 completion)*
+- [ ] 08.1-33-PLAN.md — Re-point step 3: walker, finished-stays-finished, Phase 8 rows closed (wave 16)
+
+**Wave 17** *(blocked on Wave 16 completion)*
+- [ ] 08.1-34-PLAN.md — PFSA hidden path proof and non-blocking learner checkpoint (wave 17)
+
+**Wave 18** *(blocked on Wave 17 completion)*
+- [ ] 08.1-35-PLAN.md — Phase gate, CI parity, VALIDATION.md and deferred items (wave 18)
 **UI hint**: yes
 
 ### Phase 8.2: Board, timeline, Chapters 5-6 & close-out (INSERTED)
