@@ -6,7 +6,7 @@
 /**
  * Law 1 marking values, IFAB Laws of the Game 2026/27 (research/pitch-geometry/findings.md).
  *
- * - goalWidth 7.32: src-ifab-laws-2026-27#law1-goal-size
+ * - goalWidth 7.32 and goalHeight 2.44: src-ifab-laws-2026-27#law1-goal-size
  * - goalAreaDepth 5.5 and goalAreaWidth 18.32 (7.32 + 2 x 5.5): src-ifab-laws-2026-27#law1-goal-area
  * - penaltyAreaDepth 16.5 and penaltyAreaWidth 40.32 (7.32 + 2 x 16.5): src-ifab-laws-2026-27#law1-penalty-area
  * - penaltyMarkDistance 11: src-ifab-laws-2026-27#law1-penalty-mark
@@ -19,6 +19,7 @@
  */
 export const LAW1 = {
   goalWidth: 7.32,
+  goalHeight: 2.44,
   goalAreaDepth: 5.5,
   goalAreaWidth: 18.32,
   penaltyAreaDepth: 16.5,

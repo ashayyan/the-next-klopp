@@ -1,0 +1,1 @@
+content/_fixtures/invalid/prereq-shipped/a/lesson.json:8 prereq-shipped: Lesson “fx-a-goal-in-ten-actions” is shippable but its prerequisite “fx-prereq-draft” is not. Ship the prerequisite first or remove it.

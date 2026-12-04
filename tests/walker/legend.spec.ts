@@ -41,6 +41,8 @@ test.describe("the Notation legend", () => {
     const legend = page.locator("[data-legend]").first();
     await expect(legend).toHaveAttribute("data-expanded", "false");
     const entries = legend.locator("[data-legend-entry]");
+    // The entries mount after the legend; wait for the first before counting (07-16 race).
+    await expect(entries.first()).toBeAttached();
     expect(await entries.count()).toBeGreaterThan(0);
     for (const label of await entries.allInnerTexts()) expect(label.trim()).not.toBe("");
     await legend.getByRole("button", { name: "Expand notation" }).click();

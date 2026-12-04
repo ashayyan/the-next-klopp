@@ -52,7 +52,14 @@ export const queueValueSchema = z.strictObject({
   answered: z.array(cardId).max(30),
 });
 const lastUnitValue = z.strictObject({
-  kind: z.enum(["lesson-screen", "review", "short-session", "placement"]),
+  kind: z.enum([
+    "lesson-screen",
+    "review",
+    "short-session",
+    "placement",
+    "watch-gym",
+    "chapter-end",
+  ]),
   day,
   lessonId: id.optional(),
   stepId: id.optional(),
@@ -121,6 +128,17 @@ export const goalsValueSchema = z
     message: "the second role differs from the first",
   });
 
+/**
+ * The `chapterEnds` settings value (version 1, 08-05, D-23): the instant each chapter wrap-up was
+ * finished, keyed by chapter id. A record has one entry per chapter by construction. Chapter ids are
+ * checked against the content by the reader, not here, so a chapter this build no longer has still
+ * parses. At most MAX_PLACEMENT_ENTRIES keys (T-08-11).
+ */
+export const chapterEndsValueSchema = z.strictObject({
+  version: z.literal(1),
+  done: cappedRecord(instant),
+});
+
 const badgeValue = z.strictObject({ earnedAt: instant, lessonIds: z.array(id).max(200) });
 
 export const settingRowSchema = z.union([
@@ -133,6 +151,7 @@ export const settingRowSchema = z.union([
   z.strictObject({ key: z.literal("lastUnit"), value: lastUnitValue }),
   z.strictObject({ key: z.literal("placement"), value: placementValueSchema }),
   z.strictObject({ key: z.literal("goals"), value: goalsValueSchema }),
+  z.strictObject({ key: z.literal("chapterEnds"), value: chapterEndsValueSchema }),
   z.strictObject({ key: z.string().regex(/^badge:[a-z0-9]+(?:-[a-z0-9]+)*$/), value: badgeValue }),
 ]);
 
@@ -320,6 +339,7 @@ export type SettingRow = z.infer<typeof settingRowSchema>;
 export type QueueValue = z.infer<typeof queueValueSchema>;
 export type PlacementValue = z.infer<typeof placementValueSchema>;
 export type GoalsValue = z.infer<typeof goalsValueSchema>;
+export type ChapterEndsValue = z.infer<typeof chapterEndsValueSchema>;
 export type LessonProgressRow = z.infer<typeof lessonProgressRowSchema>;
 export type CardRow = z.infer<typeof cardRowSchema>;
 export type ReviewLogRow = z.infer<typeof reviewLogRowSchema>;

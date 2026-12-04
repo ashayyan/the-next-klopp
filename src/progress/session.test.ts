@@ -117,3 +117,35 @@ describe("sessionContent", () => {
     }
   });
 });
+
+describe("sessionContent with a clip (08-31, WG-03, D-36)", () => {
+  it("with nothing due and a next clip, the session is that one clip", () => {
+    expect(
+      sessionContent({ due: [], nextClip: "m1", nextLesson: lesson(), learned: cards(3, "e") }),
+    ).toEqual({ kind: "clip", missionId: "m1" });
+  });
+
+  it("due cards come before the clip", () => {
+    expect(
+      sessionContent({ due: cards(2), nextClip: "m1", nextLesson: lesson(), learned: [] }),
+    ).toEqual({ kind: "due", ids: ["c1", "c2"] });
+  });
+
+  it("with a null or absent nextClip the Phase 6 order is unchanged", () => {
+    for (const input of [
+      { due: [], nextClip: null, nextLesson: lesson(), learned: [] },
+      { due: [], nextLesson: lesson(), learned: [] },
+    ]) {
+      expect(sessionContent(input)).toEqual({ kind: "lesson", lessonId: "l1" });
+    }
+    expect(
+      sessionContent({ due: [], nextClip: null, nextLesson: null, learned: cards(2, "e") }),
+    ).toEqual({ kind: "early", ids: ["e1", "e2"] });
+    expect(sessionContent({ due: [], nextClip: null, nextLesson: null, learned: [] })).toBeNull();
+  });
+
+  it("the clip kind carries exactly its mission id", () => {
+    const out = sessionContent({ due: [], nextClip: "m2", nextLesson: null, learned: [] });
+    expect(out && Object.keys(out)).toEqual(["kind", "missionId"]);
+  });
+});

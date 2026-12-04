@@ -1,0 +1,66 @@
+{
+  "lessonId": "ball-in-and-out-of-play",
+  "lessonVersion": 1,
+  "contentSha256": "ee84269a5f32db0081ec6e404ca337223f68cb57d136f2ba23c3a9e27e6e1ca1",
+  "author": "gsd-executor/08-25",
+  "verifier": "gsd-verifier/08-27-reverify",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T21:24:24Z",
+  "claims": [
+    {
+      "claimId": "see-whole-ball/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:22:47.375Z",
+      "excerptSha256": "3024094821907f04231ca9841be755befdf8ad8ea487373c3734a7816cfe986b",
+      "excerpt": "Law 9.1, PDF p.101: the ball is out when it has wholly crossed the goal line or touchline, on the ground or in the air.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-line-is-in/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:22:47.375Z",
+      "excerptSha256": "23a13e6d0771a685e4f23231f275f84f574394da058c6741889234b32be4defe",
+      "excerpt": "Law 1.2, PDF p.45: each line belongs to the area it bounds; with Law 9 (wholly over), a ball on a line stays in.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-goal-needs/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:22:47.375Z",
+      "excerptSha256": "de657f5f6166c2ea13854d0a2dcd26362c3f0a9b42a058daeb1d836e7c0f228d",
+      "excerpt": "Law 10.1, PDF p.103: a goal needs the whole ball over the goal line between posts, under the bar, with no scoring-team offence.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-bar-rebound/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:22:47.375Z",
+      "excerptSha256": "3a96f69d8d54bc421d97d7a3db1a5fbbeadd6efab5495c2e724df032059f61e4",
+      "excerpt": "Law 9.2, PDF p.101: the ball stays in play after rebounding off a post, crossbar or corner flagpost if it remains on the field.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-sane-shot/stat-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "dataRef": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "url": "/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+      "fetchedAt": "2026-11-30T21:23:36.491Z",
+      "excerptSha256": "c58dc10693f0494c13179ff3c3efe58c9804a87c13ea32a6d1d4c3519ea0fbd5",
+      "excerpt": "Scene /events/9/end/x is 105, shown 105 m: the goal line City attack (ltr in period 2); the end is flagged approximate.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-sane-shot/fact-1",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-30T21:22:48.471Z",
+      "excerptSha256": "a74aaa860c115888e343321a67228c64d2f6c64bc553cd9902e780126bedfb20",
+      "excerpt": "Read via Europe PMC copy PMC6817871 (nature.com not fetched, robots.txt): Pappalardo and six co-authors, one at Wyscout, CC BY 4.0.",
+      "verdict": "supported"
+    }
+  ]
+}

@@ -7,12 +7,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
 import LessonPage from "../../routes/learn/LessonPage.tsx";
-import { findLesson, type LessonEntry } from "../lessons.ts";
+import { type LessonEntry, loadLesson } from "../lessons.ts";
 import { LessonFrame, LessonStepRegion } from "./LessonFrame.tsx";
 import { type LessonModule, settleLessonLoad } from "./load.ts";
 
 const LESSON_ID = "fx-a-goal-in-ten-actions";
-const fixture = findLesson(LESSON_ID) as LessonEntry;
+// The full spec (template, version, steps), as the route loader reads it; the index entry is too thin.
+const fixture = (await loadLesson(LESSON_ID)) as LessonEntry;
 
 const Body = () => <p>Body</p>;
 const text = (html: string) => html.replace(/<[^>]+>/g, "");

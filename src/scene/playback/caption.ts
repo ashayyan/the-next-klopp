@@ -48,6 +48,26 @@ export function eventsInOrder(scene: Scene): SceneEvent[] {
 }
 
 /**
+ * The events that happen inside the played part `[from, to]` (both ends count), in order. Without a
+ * window every event counts. A windowed clip's words (its text version, its text alternative) must
+ * not name what happens before or after the part the learner sees.
+ */
+export function eventsInWindow(
+  scene: Scene,
+  window?: readonly [number, number] | null,
+): SceneEvent[] {
+  const events = eventsInOrder(scene);
+  if (!window) return events;
+  const [from, to] = window;
+  return events.filter((event) => event.t >= from - EPSILON && event.t <= to + EPSILON);
+}
+
+/** The scene with only its in-window events, for describing what a windowed clip shows. */
+export function sceneInWindow(scene: Scene, window?: readonly [number, number] | null): Scene {
+  return window ? { ...scene, events: eventsInWindow(scene, window) } : scene;
+}
+
+/**
  * The index (in event order) of the latest event at or before `t`; -1 before the first. It is an
  * integer on purpose: a component selecting it re-renders only at an event boundary.
  */

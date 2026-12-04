@@ -1,17 +1,20 @@
 // The generic fixture test: every folder under content/_fixtures/invalid/ is one failing lesson
 // (or a set of lesson subfolders for a cross-lesson rule) plus expected.txt, the exact validator
 // output lines. A folder may carry its own verification.json (next to each lesson), whats-new.json,
-// glossary.json, placement.json, pfsa.json, role-cards.json and activities.json; without one the
-// What’s new feed and the glossary are empty and there is no placement, PFSA, role-cards or activities file. A new rule needs only a new folder.
+// glossary.json, placement.json, pfsa.json, role-cards.json, activities.json, chapters.json, mission.json and scene.json; without one the
+// What’s new feed and the glossary are empty and there is no placement, PFSA, role-cards, activities, chapters or mission file. A new rule needs only a new folder.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   INVALID_FIXTURES_DIR,
   loadActivities,
+  loadAuthoredSceneFile,
+  loadChapters,
   loadContext,
   loadGlossary,
   loadLesson,
+  loadMissionFile,
   loadPfsa,
   loadPlacement,
   loadRoleCards,
@@ -77,6 +80,12 @@ describe("invalid fixtures", () => {
       const roleCards = loadRoleCards(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/role-cards.json`);
       // And a fixture without its own activities.json has no activities file.
       const activities = loadActivities(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/activities.json`);
+      // And a fixture without its own chapters.json has no chapters file: the real one is not under test.
+      const chapters = loadChapters(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/chapters.json`);
+      // And a fixture without its own mission.json has no Watch Gym mission: the real ones are not under test.
+      const mission = loadMissionFile(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/mission.json`);
+      // And a fixture without its own scene.json has no authored scene: the real ones are not under test.
+      const authored = loadAuthoredSceneFile(ROOT, `${INVALID_FIXTURES_DIR}/${folder}/scene.json`);
       const output = runRules({
         ...shared,
         lessons,
@@ -86,7 +95,10 @@ describe("invalid fixtures", () => {
         placement,
         pfsa,
         roleCards,
-        activities,
+        activities: activities === null ? [] : [activities],
+        chapters,
+        missions: mission === null ? [] : [mission],
+        authoredScenes: authored === null ? [] : [authored],
       }).map(formatIssue);
       const expected = readFileSync(join(INVALID, folder, "expected.txt"), "utf8")
         .replace(/\r\n/g, "\n")
@@ -168,6 +180,15 @@ describe("safety rules let correct lessons through", () => {
 
   it("rejects a protocol-relative link", () => {
     expect(safetyIssues("See [this](//example.org).")).toHaveLength(1);
+  });
+
+  it("accepts a <ConnectRow to> app route and rejects a scheme or a protocol-relative route (T-08-48)", () => {
+    const row = (to: string) => `<ConnectRow to="${to}">${"\n\n"}Open${"\n\n"}</ConnectRow>`;
+    expect(safetyIssues(row("/watch-gym"))).toEqual([]);
+    for (const to of ["javascript:alert(1)", "//example.org/"]) {
+      const found = safetyIssues(row(to));
+      expect(found.filter((m) => m.includes("link-scheme"))).toHaveLength(1);
+    }
   });
 });
 

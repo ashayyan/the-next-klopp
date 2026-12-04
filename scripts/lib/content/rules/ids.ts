@@ -4,6 +4,7 @@
 // chapter agrees with the lessons' concepts; durationMin is 5 to 12. Issues sit on the line of the
 // offending id in lesson.json, else line 1. Erasable TypeScript only.
 import { TRACKS } from "../../../../src/content/tracks.ts";
+import { INVALID_FIXTURES_DIR } from "../discover.ts";
 import { asNode, isJsxElement, lineOf, stringAttribute, walk } from "../parse.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
@@ -19,6 +20,15 @@ function idsOf(list: readonly unknown[]): Set<string> {
     if (typeof id === "string") ids.add(id);
   }
   return ids;
+}
+
+/**
+ * True for a lesson the cross-lesson content rules (chapters, chapter-end, prereq-shipped) count: a
+ * real lesson, or a lesson of an invalid-rule folder under test. The valid test fixtures
+ * (content/_fixtures/fx-*) are not part of the curriculum.
+ */
+export function isStudyLesson(lesson: LessonInput): boolean {
+  return lesson.fixture === false || lesson.dir.startsWith(`${INVALID_FIXTURES_DIR}/`);
 }
 
 /** 1-based line of the first `"needle"` in lesson.json; 1 if absent. */
@@ -74,6 +84,8 @@ function unknownIds(lesson: LessonInput, ctx: RuleContext): Issue[] {
     walk(asNode(lesson.tree), (node) => {
       if (!isJsxElement(node) || node.name !== "ConnectRow") return;
       const id = stringAttribute(node, "concept") ?? "";
+      // The `to` form (08-20) names an app route, not a concept; `link-scheme` checks it.
+      if (id === "" && stringAttribute(node, "to") !== undefined) return;
       if (concepts.has(id)) return;
       issues.push({
         file: lesson.mdxPath,

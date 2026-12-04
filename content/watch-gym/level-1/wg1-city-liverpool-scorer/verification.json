@@ -1,0 +1,60 @@
+{
+  "file": "content/watch-gym/level-1/wg1-city-liverpool-scorer/mission.json",
+  "contentSha256": "375f54cebf80ad58dc627013efdc7be207a4397afa3c622c1b848aeab65269f9",
+  "author": "gsd-executor/08-15",
+  "verifier": "gsd-verifier/08-23-reverify",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T17:12:39Z",
+  "claims": [
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T17:12:01.888Z",
+      "excerptSha256": "5318872dd6480467aa3a6deb18efc86d6b4d90bc379ed75b677d2cdf3fc94905",
+      "excerpt": "Match 2499754 is City 5-0 Liverpool, Premier League 2017/18; window 5.28-18.97 s is inside the scene; credit and CC BY match catalog.",
+      "verdict": "supported",
+      "claimId": "match-facts",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T17:11:09.776Z",
+      "excerptSha256": "8d04617c027e030ffc04f38051d5310720eef504a290abc9884bfbf24ef8234f",
+      "excerpt": "In the window the ball moves from x 34.28 in City's half to x 105 at Liverpool's goal line.",
+      "verdict": "supported",
+      "claimId": "watch-items/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T17:11:09.776Z",
+      "excerptSha256": "8082d6a51891d6f683f403af69b1e352a414c3cb51e1ad1ee109436912ca4feb",
+      "excerpt": "Sane is the last ball owner in the window, at 18.37 s.",
+      "verdict": "supported",
+      "claimId": "watch-items/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T17:11:41.077Z",
+      "excerptSha256": "8418e37470749f54f7a09249fee586d72bf8685859028a649f4f70fb59d48480",
+      "excerpt": "The shot at 18.37 s is Sane's (raw 185704194, player 245364); his position exists at that frame inside the window.",
+      "verdict": "supported",
+      "claimId": "shooter/question",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T17:11:41.077Z",
+      "excerptSha256": "b9b24399a7c5d5d00617d5156a930285f938de48167319b9e3109f9075911fde",
+      "excerpt": "Mendy's ball is a Wyscout Cross; Sane shoots 2.39 s later; tag 101 marks the shot a goal.",
+      "verdict": "supported",
+      "claimId": "shooter/reveal",
+      "read": "automated-fetch"
+    }
+  ]
+}

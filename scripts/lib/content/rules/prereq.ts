@@ -1,9 +1,13 @@
 // Prerequisite rules (CONT-02 `prereq-cycle`): a lesson's prerequisites are lesson ids that exist,
 // and they never lead back to the lesson. Unknown ids are reported first and left out of the
 // graph; each cycle is reported once, at the lesson that sorts first in it (threat T-05-24).
+// `prereq-shipped` (08-14, Pitfall 10): a shipped lesson's prerequisites are shipped, and a
+// shippable lesson's prerequisites are shippable or shipped, so no learner waits on a lesson the
+// build leaves out. The valid test fixtures are not part of the curriculum; an unknown prerequisite
+// is `prereq-cycle`'s to report.
 // Erasable TypeScript only.
 import { findCycles } from "../graph.ts";
-import { lineIn } from "./ids.ts";
+import { isStudyLesson, lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
 interface PrereqGraph {
@@ -61,4 +65,36 @@ function prereqCycle(lesson: LessonInput, ctx: RuleContext): Issue[] {
   return issues;
 }
 
-export const prereqRules: readonly RuleEntry[] = [{ id: "prereq-cycle", run: prereqCycle }];
+/** The statuses a prerequisite may have, by the status of the lesson that needs it. */
+const NEEDS: Readonly<Record<string, ReadonlySet<string>>> = {
+  shipped: new Set(["shipped"]),
+  shippable: new Set(["shippable", "shipped"]),
+};
+
+function prereqShipped(lesson: LessonInput, ctx: RuleContext): Issue[] {
+  const spec = lesson.spec;
+  if (!spec || !isStudyLesson(lesson)) return [];
+  const allowed = NEEDS[spec.status];
+  if (allowed === undefined) return [];
+  const status = new Map<string, string>();
+  for (const other of ctx.lessons) {
+    if (other.spec && isStudyLesson(other)) status.set(other.spec.id, other.spec.status);
+  }
+  const issues: Issue[] = [];
+  for (const id of new Set(spec.prerequisites)) {
+    const had = status.get(id);
+    if (had === undefined || allowed.has(had)) continue;
+    issues.push({
+      file: lesson.specPath,
+      line: lineIn(lesson.specText, id),
+      ruleId: "prereq-shipped",
+      message: `Lesson “${spec.id}” is ${spec.status} but its prerequisite “${id}” is not. Ship the prerequisite first or remove it.`,
+    });
+  }
+  return issues;
+}
+
+export const prereqRules: readonly RuleEntry[] = [
+  { id: "prereq-cycle", run: prereqCycle },
+  { id: "prereq-shipped", run: prereqShipped },
+];

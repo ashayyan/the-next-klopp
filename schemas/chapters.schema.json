@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-next-klopp.example/schemas/chapters.schema.json",
+  "title": "Track chapters",
+  "$comment": "Chapters v1 (D-01, D-02, ADR 0022): content/tracks/<track>/chapters.json groups a track's lessons into short study chapters. A chapter here is a study group; the lesson spec field chapter keeps meaning the brief Part (ADR 0011). The file lists only the chapters whose lessons exist, chapterCount is how many the track will have. The end block (wrap-up mission, two-sentence task, scout prompt with a model answer) is optional here; the content validator checks that it is complete, that every listed lesson exists and is in this track, that each concept is covered once, and that a chapter id never equals a lesson id. Unique chapter ids and a lesson in one chapter only are done by the Zod mirror and the validator (JSON Schema cannot say either for a property of an object). Chapter ids are frozen once shipped; the rest is additive only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "track", "chapterCount", "chapters"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "track": { "const": "t01-the-game" },
+    "chapterCount": { "type": "integer", "minimum": 1, "maximum": 12 },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/chapter" }
+    }
+  },
+  "$defs": {
+    "idList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/kebabId" }
+    },
+    "chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "concepts", "lessons"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "concepts": { "$ref": "#/$defs/idList" },
+        "lessons": { "$ref": "#/$defs/idList" },
+        "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "end": { "$ref": "#/$defs/end" }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["missionId", "task", "scout"],
+      "properties": {
+        "missionId": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prompt"],
+          "properties": {
+            "prompt": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        "scout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prompt", "modelAnswer"],
+          "properties": {
+            "prompt": { "type": "string", "minLength": 1, "maxLength": 240 },
+            "modelAnswer": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text", "sources"],
+                "properties": {
+                  "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+                  "sources": { "$ref": "#/$defs/idList" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

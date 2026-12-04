@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 current_phase: 8
 current_phase_name: Track 1 & Watch Gym Level 1
-current_plan: Not started
-status: planning
-stopped_at: Phase 7 complete, ready to plan Phase 8
-last_updated: "2026-11-30T08:51:48.019Z"
+current_plan: 32
+status: verifying
+stopped_at: Completed 08-30-PLAN.md (data run pending for 8.1)
+last_updated: "2026-12-04T04:03:17.022Z"
 last_activity: 2026-11-30
 last_activity_desc: Phase 7 complete, transitioned to Phase 8
-state_head: 9847b846dc8f4ca2ab0a96f87e901cff96e1ac84
+state_head: aea335c9c7f1fb97747c54143ea0aa086177cb84
 progress:
-  total_phases: 8
+  total_phases: 10
   completed_phases: 7
-  total_plans: 116
-  completed_plans: 116
-  percent: 88
+  total_plans: 148
+  completed_plans: 148
+  percent: 70
 ---
 
 # Project State
@@ -28,13 +28,13 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 8 — Track 1 & Watch Gym Level 1
-Current Plan: Not started
-Total Plans in Phase: 21
-Status: Ready to plan
+Phase: 8 (Track 1 & Watch Gym Level 1) — READY TO EXECUTE
+Current Plan: 32
+Total Plans in Phase: 32
+Status: Phase complete — ready for verification
 Last activity: 2026-11-30 — Phase 7 complete, transitioned to Phase 8
 
-Progress: [█████████░] 88%
+Progress: [███████░░░] 70%
 
 ## Performance Metrics
 
@@ -170,6 +170,35 @@ Progress: [█████████░] 88%
 | Phase 07 P19 | 25min | 2 tasks | 3 files |
 | Phase 07 P20 | 3h | 3 tasks | 35 files |
 | Phase 07 P21 | 3h | 3 tasks | 10 files |
+| Phase 08 P01 | 25 min | 3 tasks | 21 files |
+| Phase 08 P02 | 12 min | 2 tasks | 7 files |
+| Phase 8 P03 | 29 min | 3 tasks | 8 files |
+| Phase 08 P04 | 20min | 3 tasks | 18 files |
+| Phase 08 P05 | 8 min | 2 tasks | 12 files |
+| Phase 8 P06 | 10min | 2 tasks | 7 files |
+| Phase 08 P07 | 25min | 3 tasks | 19 files |
+| Phase 8 P08 | 20 min | 3 tasks | 21 files |
+| Phase 08 P09 | 40min | 3 tasks | 22 files |
+| Phase 08 P32 | 10 min | 2 tasks | 7 files |
+| Phase 8 P10 | 60min | 3 tasks | 16 files |
+| Phase 08 P11 | 40min | 3 tasks | 23 files |
+| Phase 8 P12 | 25min | 3 tasks | 6 files |
+| Phase 8 P13 | 20min | 2 tasks | 25 files |
+| Phase 8 P14 | 20 min | 3 tasks | 39 files |
+| Phase 08 P15 | 35 min | 3 tasks | 26 files |
+| Phase 8 P16 | 45min | 3 tasks | 8 files |
+| Phase 8 P17 | 55min | 3 tasks | 33 files |
+| Phase 8 P18 | 40min | 3 tasks | 18 files |
+| Phase 08 P19 | 40min | 3 tasks | 30 files |
+| Phase 08 P20 | 35 min | 2 tasks | 9 files |
+| Phase 08 P21 | 10 min | 2 tasks | 6 files |
+| Phase 08 P22 | 75min | 3 tasks | 17 files |
+| Phase 8 P31 | 40 min | 2 tasks | 18 files |
+| Phase 8 P23 | 95min | 2 tasks | 16 files |
+| Phase 8 P24 | 13 min | 2 tasks | 4 files |
+| Phase 08 P25 | 65min | 3 tasks | 17 files |
+| Phase 8 P26 | 85min | 2 tasks | 25 files |
+| Phase 8 P27 | 9 min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -373,6 +402,51 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-20: all-done, low-lesson and no-session profiles hold both Track 0 lessons finished (the shipped low-effort tour is the next lesson of any profile that has not finished it); home and review specs expect the tour by profile, no assertion removed
 - [Phase 07]: 07-20: frozen lock gains optional placement (parts, items) and roleCards sections for shipped files; guard:frozen fails a removed or renamed id
 - [Phase 07]: 07-21: loop-steps Play is the quiet button so Continue is the one accent button; card-grid warnings on option lists carried to a follow-up (review rule unchanged)
+- [Phase 08]: 08-01: Shell lesson index is O(1) (ADR 0026): per-lesson words live in lazy virtual:tnk-lesson-meta/<id> modules; the index keeps step and quiz ids (about 104 B gzip per real lesson, 62 B per clone in the growth test)
+- [Phase 08]: 08-01: New per-lesson fields go into LessonMeta and are read via loadLessonMeta/metaScope; never add per-lesson payload to summaryOf
+- [Phase 08]: Walker CI runs as 4 Playwright shards (walker matrix); required build job keeps its key and gates on needs.walker.result (ADR 0025)
+- [Phase 8]: wyscout-moments: minute is whole minutes elapsed on the match clock (2H starts at 45); spanMin and occurrence are explicit opt-ins; restarts anchored as first or nth event of a half
+- [Phase 08]: 08-04: Pitch crop keeps run-off at a real stage end, no run-off at a cut end; invalid crop throws
+- [Phase 08]: 08-04: ADR 0023 adds dimension, offside-line, arm-zone, start-ghost with own registries and legend words; no colour token added
+- [Phase 08]: 08-05: chapterEnds settings row keeps the first instant per chapter and is capped at 64 chapters; markChapterEnd refuses when the store cannot be read. No Dexie version change.
+- [Phase 8]: 08-06: window played part is from/to state fields; readout shows absolute scene seconds; empty-after-clamp window falls back to the whole scene
+- [Phase 8]: 08-07: Watch Gym reconstruction scene is the catalog scene id; Level 1 dataset limit (wyscout/dfl) is Level 1 only, league wording applies at every level
+- [Phase 8]: 08-07: OWN_CLIP_ID lives in src/watch-gym/ids.ts so the pure attempt mapping imports no zod; toAttemptRow takes {at, ms} as a fourth argument
+- [Phase 8]: Watch Gym match facts (scoreline, date, season) are parsed at build time from the catalog scene label
+- [Phase 8]: Clip files are fetched as bytes and checked against the catalog sha256 before parsing
+- [Phase 8]: Unknown mission id redirects to /watch-gym?missing=1; 08-13 shows the status line
+- [Phase 08]: 08-09: pitch-explorer reads LAW1 only (goalHeight 2.44 added from law1-goal-size); taps hit-tested in the pure model; Text version is a separate radio-list fallback
+- [Phase 08]: 08-32: Levels 2-5 fixtures are flat files outside level-1/, reuse only published Sane-scene facts; nextClip ties keep curriculum order
+- [Phase 8]: 08-10: chapters module numbers each chapter from the file and keeps only the first empty chapter by title; ADR 0022 separates study chapter from the spec Part field
+- [Phase 08]: 08-11: pick-zone draws the full 6 x 4 tap-pitch grid; a tapped answer cell is correct; the Text version lists rows, columns or cells by the answer's shape
+- [Phase 08]: 08-11: pick-player uses a derived frame (each team-A player at their last touch); the answer key diamond sits beside the answer disc
+- [Phase 08]: 08-11: reveal moment = pick-player at, else the first window event starting at the answer; InkTrace follows that event's line
+- [Phase 08]: 08-11: page mode shows Back to Watch Gym once every clip has an attempt; watch-gym-clip registers fallback same (panel carries its own Text version)
+- [Phase 8]: 08-12: pitch-markings and pitch-areas stay draft; pitch-markings predicts the penalty mark on the pitch, pitch-areas predicts the goal-kick area, and the Law 16 Fact sits in the reveal
+- [Phase 8]: 08-13: the intro-lesson line shows only when one-question-clips is in the build and unfinished; clip text version and text alternative list only in-window events
+- [Phase 8]: 08-14: activities per track keep Track 0's slice shape and add byTrack without the concept field, so a concept equal to a lesson id never reaches the shell (content-leak gate)
+- [Phase 8]: 08-14: chapter-end requires a wrap-up only once a chapter's lessons are all shipped and its concepts all taught; source-suitable also reads chapters.json (T-08-32)
+- [Phase 08]: 08-15: Level 1 missions end on scene keyframes (flank 0-11.48, shot-spot 7.66-18.97, scorer 5.28-18.97); a mission is a checked content file of kind watch-gym/<id> with its own record, watch-gym-verified gate and a missions freeze section (id and question ids)
+- [Phase 8]: 08-16: effective_date 2026-07-01 added to src-ifab-offside and src-ifab-var-protocol (page header shows Laws of the game 2026/27); PL differences written as Fact with text prefix Premier League rule until a badge component exists
+- [Phase 8]: 08-17: authored scenes live in content/scenes/<id>.json, one lazy virtual:tnk-scene/<id> module per scene an included lesson names, referenced as authored:<id> (ADR 0024); label 'Illustration, not match data.' keyed on kind authored
+- [Phase 8]: 08-17: <Rule premierLeague> keeps source as the dated Law and lists the League source second; rule-dates checks the first source only
+- [Phase 8]: 08-18: ClipSource interface in clipSource.ts; a local <video> reaches the one PlaybackBar through a playback store that follows the source; own-clip questions use an ungraded PitchPanel with a placeholder answer never drawn or stored
+- [Phase 08]: 08-19: a chapter carries an optional author and its wrap-up record is per chapter (kind chapters/<id>, hash over id, title, lessons, author, end); freeze lists shipped chapters
+- [Phase 08]: 08-20: ConnectRow gains an additive to prop for app routes (isAppPath only); link-scheme now reads the to attribute (T-08-48)
+- [Phase 08]: 08-20: intro lesson one-question-clips stays draft; its pitch-panel claim says the format is not proven better and short sessions are a Contested block with no promised length
+- [Phase 08]: 08-21 verifier: flank and shot-spot missions fully supported; shot-spot minute 76 and date confirmed from the Wyscout match table and eventSec
+- [Phase 08]: 08-21 verifier: scorer reveal timing, players-and-substitutions three-opportunity scope, referee-team 'direct red card' unsupported; Rogerson side not read (403). Those items stay draft until fixed and re-verified
+- [Phase 08]: 08-22: wrap-up notes use lessonId wrap:<chapterId> and stepId explain|scout (export note ids are unpatterned); chapters module carries a chapter's end block and sources only when every lesson and the mission are in the build
+- [Phase 8]: 08-31: a clip is offered whenever the build has a mission and nothing is due (nextClip falls back to the least recently played); One more clip in a session opens /watch-gym/<next>?low=1; walker hook ?tnk-clips=none keeps the Phase 6 session kinds walkable in a build with missions
+- [Phase 8]: 08-23: the /session clip stage keeps its scene-time readout (clip playback position, not a session clock)
+- [Phase 8]: 08-23: app bar confusion button is icon-only until 1024 px so the four nav links never overlap the wordmark at 768 px
+- [Phase 8]: 08-24: pitch-markings record 8/8 supported and shippable; pitch-areas 8/8 supported but held draft over quiz q-penalty-arc-radius ('distance from the goalposts' should be 'from the midpoint between the goalposts')
+- [Phase 8]: 08-24: one-question-clips 8/10 supported; see-event-data/fact-1 unsupported (Wyscout set holds seven competitions, not PL only) and the Bradbury side not read (PubMed challenge); stays draft
+- [Phase 8]: 08-24: chapters/the-pitch 4/5 supported; scout-answer/3 unsupported (one analyst's thirds method generalised to scouts; no Law 1 line marks thirds); wrap-up needs a fix and a fresh record before 08-26
+- [Phase 8]: 08-25: Chapter 2 wrap-up mission is the scorer mission, so it sorts second in the Level 1 list; both new lessons stay draft pending separate Opus verification in 08-27 and 08-28
+- [Phase 8]: 08-26: an interaction's own source chip is numbered through src/interactions/citations.ts, not by a lesson text cite
+- [Phase 8]: 08-26: check-bundle ignores a concept: prop value, so a shipped connect row may name a draft lesson's concept
+- [Phase 8]: 08-27: kick-off-and-dropped-ball (13/13) and the Chapter 2 wrap-up (5/5) have clean Opus records; ball-in-and-out-of-play (6/6 supported) stays draft until its 'Only the whole ball over a line puts it out' reveal text and body sentence match Law 9.1 and are re-recorded
 
 ### Pending Todos
 
@@ -387,6 +461,10 @@ Recent decisions affecting current work:
 - 01-09: GitHub Actions jobs do not start (account payment failed / spending limit). Learner must fix Billing & plans, then gh run rerun on PR #1; plan 01-09 task 3 pending
 - fx-a-goal-in-ten-actions not shippable: connect-shapes/fact-1 unsupported (05-18). Needs authoring fix, then re-run 05-18
 - Track 0 not shippable: Cepeda Fact + q-why-spacing need re-cite/reword; replica confusion dialog keyboard contrast; per-lesson spec split for 300 KB route budget; track-zero spec post-ship branch (see deferred-items 07-19)
+
+### Roadmap Evolution
+
+- Phase 8 split: Phase 8 split into 8, 8.1, 8.2 after research (40-46 plans); each ends with a PR to main
 
 ## Deferred Verification
 
@@ -404,6 +482,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T03:48:40.833Z
-Stopped at: Phase 7 complete, ready to plan Phase 8
+Last session: 2026-12-04T04:03:15.449Z
+Stopped at: Completed 08-30-PLAN.md (data run pending for 8.1)
 Resume file: None

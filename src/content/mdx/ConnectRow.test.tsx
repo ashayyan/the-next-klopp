@@ -3,7 +3,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
-import { ConnectRowView, connectTarget } from "./ConnectRow.tsx";
+import { ConnectRowView, connectTarget, routeTarget } from "./ConnectRow.tsx";
 
 const view = (to: string | null, title: string) =>
   renderToStaticMarkup(
@@ -52,5 +52,41 @@ describe("ConnectRowView", () => {
     expect(markup).toContain('href="/learn/shipped-one"');
     expect(markup).toContain('data-list-row="link"');
     expect(markup).not.toContain("Coming next");
+  });
+});
+
+describe("routeTarget (the to form, T-08-48)", () => {
+  it("keeps an app route that starts with one slash", () => {
+    expect(routeTarget("/watch-gym")).toBe("/watch-gym");
+    expect(routeTarget("/learn/pitch-dimensions?step=a")).toBe("/learn/pitch-dimensions?step=a");
+  });
+
+  it("refuses a scheme, a protocol-relative path, a bare word and control characters", () => {
+    for (const bad of [
+      "https://example.com/",
+      "javascript:alert(1)",
+      "//example.com/",
+      "/\\example.com",
+      "watch-gym",
+      "/a\nb",
+      "",
+    ]) {
+      expect(routeTarget(bad)).toBeNull();
+    }
+    expect(routeTarget(undefined)).toBeNull();
+  });
+
+  it("renders a link row for a route and a plain row, not Coming next, when the route is refused", () => {
+    const link = view(routeTarget("/watch-gym"), "Open the Watch Gym");
+    expect(link).toContain('href="/watch-gym"');
+    expect(link).toContain("Open the Watch Gym");
+    const refused = renderToStaticMarkup(
+      <MemoryRouter>
+        <ConnectRowView to={routeTarget("javascript:alert(1)")} title="Open the Watch Gym" plain />
+      </MemoryRouter>,
+    );
+    expect(refused).not.toContain("<a ");
+    expect(refused).not.toContain("Coming next");
+    expect(refused).toContain('data-list-row="plain"');
   });
 });

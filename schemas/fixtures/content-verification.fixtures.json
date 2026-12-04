@@ -127,6 +127,37 @@
           }
         ]
       }
+    },
+    {
+      "name": "watch-gym-mission-record",
+      "doc": {
+        "file": "content/watch-gym/level-1/wg1-city-liverpool-shot-spot/mission.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "shot-spot/question",
+            "sourceId": "src-wyscout-public-dataset",
+            "url": "https://example.org/data",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          },
+          {
+            "claimId": "watch-items/1",
+            "sourceId": "src-wyscout-public-dataset",
+            "url": "https://example.org/data",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -412,6 +443,49 @@
             "excerpt": "League matches use a 105 by 68 metre pitch.",
             "verdict": "supported",
             "read": "manual-check"
+          }
+        ]
+      }
+    },
+    {
+      "name": "mission-file-outside-the-watch-gym-folder",
+      "reason": "a mission record names a mission.json under content/watch-gym/level-<n>/<id>/, never another path",
+      "expect_path": "/file",
+      "doc": {
+        "file": "content/watch-gym/level-1/../glossary/mission.json",
+        "contentSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "author": "gsd-executor/07-02",
+        "verifier": "gsd-verifier/07-09",
+        "verifierModel": "claude-opus-5-5",
+        "verifiedAt": "2026-11-29T12:00:00Z",
+        "claims": [
+          {
+            "claimId": "pl-standard-pitch-size",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          },
+          {
+            "claimId": "pfsa/courses",
+            "sourceId": "src-pfsa-course-list",
+            "url": "https://thepfsa.co.uk/football-scouting-courses/",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported"
+          },
+          {
+            "claimId": "law1-touchline-range",
+            "sourceId": "src-pl-handbook-2026-27",
+            "url": "https://example.org/handbook",
+            "fetchedAt": "2026-11-29T10:00:00Z",
+            "excerptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "excerpt": "League matches use a 105 by 68 metre pitch.",
+            "verdict": "supported",
+            "excerptId": "law1-touchline-length"
           }
         ]
       }

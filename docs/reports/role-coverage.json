@@ -5,7 +5,9 @@
       "id": "sporting-director",
       "title": "Sporting Director / Director of Football",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "kick-off-and-dropped-ball"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -16,7 +18,14 @@
       "title": "Head Coach / Manager",
       "lessons": {
         "shipped": [
-          "pitch-dimensions"
+          "ball-in-and-out-of-play",
+          "kick-off-and-dropped-ball",
+          "one-question-clips",
+          "pitch-areas",
+          "pitch-dimensions",
+          "pitch-markings",
+          "players-and-substitutions",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
@@ -28,7 +37,12 @@
       "title": "Head of Performance Analysis",
       "lessons": {
         "shipped": [
-          "pitch-dimensions"
+          "ball-in-and-out-of-play",
+          "one-question-clips",
+          "pitch-areas",
+          "pitch-dimensions",
+          "pitch-markings",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
@@ -39,7 +53,9 @@
       "id": "head-of-data-science",
       "title": "Head of Data Science / Head of Analytics",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "one-question-clips"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -81,7 +97,9 @@
       "id": "head-of-performance",
       "title": "Head of Performance / Sports Science",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "players-and-substitutions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -91,7 +109,10 @@
       "id": "assistant-coach",
       "title": "Assistant Coach",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "players-and-substitutions",
+          "referee-team"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -101,7 +122,9 @@
       "id": "set-piece-coach",
       "title": "Set-Piece Coach",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "kick-off-and-dropped-ball"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -132,7 +155,12 @@
       "title": "First-Team Analyst",
       "lessons": {
         "shipped": [
-          "pitch-dimensions"
+          "ball-in-and-out-of-play",
+          "one-question-clips",
+          "pitch-areas",
+          "pitch-dimensions",
+          "pitch-markings",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
@@ -153,7 +181,9 @@
       "id": "data-engineer",
       "title": "Data Engineer",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "one-question-clips"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -176,7 +206,12 @@
       "title": "Reading a match",
       "lessons": {
         "shipped": [
-          "pitch-dimensions"
+          "ball-in-and-out-of-play",
+          "one-question-clips",
+          "pitch-areas",
+          "pitch-dimensions",
+          "pitch-markings",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
@@ -197,7 +232,10 @@
       "id": "in-game-adjustment",
       "title": "In-game tactical adjustment",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "players-and-substitutions",
+          "referee-team"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -207,7 +245,9 @@
       "id": "set-piece-design",
       "title": "Set-piece design",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "kick-off-and-dropped-ball"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -217,7 +257,9 @@
       "id": "team-selection",
       "title": "Team selection",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "players-and-substitutions"
+        ],
         "shippable": [],
         "review": [],
         "draft": []
@@ -347,7 +389,9 @@
       "id": "tracking-data-handling",
       "title": "Working with tracking data",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "one-question-clips"
+        ],
         "shippable": [],
         "review": [],
         "draft": []

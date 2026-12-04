@@ -9,6 +9,9 @@ import { ANSWER_GLYPH_IDS } from "./answerRegistry.ts";
 import { GLYPH_IDS } from "./registry.ts";
 import {
   CornerHandleGlyph,
+  DIMENSION_TICK_PX,
+  DimensionGlyph,
+  DimensionSwatch,
   SizeBoundShape,
   ZONE_DASH,
   ZoneInternationalSwatch,
@@ -33,18 +36,20 @@ function glyphMarkup(markup: string, id: string): string {
 }
 
 describe("size registry (ADR 0016)", () => {
-  it("holds corner-handle, the two zones (ADR 0021) and size-bound, with their legend words", () => {
+  it("holds corner-handle, the two zones (ADR 0021), size-bound and dimension (ADR 0023), with their legend words", () => {
     expect(SIZE_GLYPH_IDS).toEqual([
       "corner-handle",
       "zone-law1",
       "zone-international",
       "size-bound",
+      "dimension",
     ]);
     expect(SIZE_GLYPHS.map((g) => g.label)).toEqual([
       "Pitch corner (drag it)",
       "Law 1 zone",
       "International zone",
       "Law 1 limit",
+      "Measurement",
     ]);
   });
 
@@ -125,6 +130,59 @@ describe("size-bound", () => {
   });
 });
 
+describe("dimension (ADR 0023)", () => {
+  const from = { x: 0, y: 10 };
+  const to = { x: 9.15, y: 10 };
+  const markup = onPitch(<DimensionGlyph from={from} to={to} value="9.15 m" />);
+  const g = glyphMarkup(markup, "dimension");
+  const lines = [...g.matchAll(/<line [^>]*>/g)].map((m) => m[0]);
+
+  it("is a 1 px --ink-muted line with two end ticks, no hex and no other colour token", () => {
+    expect(lines).toHaveLength(3);
+    for (const line of lines) {
+      expect(line).toContain('stroke="var(--ink-muted)"');
+      expect(line).toContain('stroke-width="1"');
+    }
+    expect(g).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    for (const token of ["--highlight", "--answer-yours", "--answer-key", "--team-a", "--team-b"]) {
+      expect(g).not.toContain(token);
+    }
+  });
+
+  it("draws 6 px ticks across each end of the line", () => {
+    const ticks = lines.filter((l) => l.includes('data-part="dimension-tick"'));
+    expect(ticks).toHaveLength(2);
+    // The test pitch has a 120 m frame and 3 m run-off: 126 m across 960 px.
+    const u = 126 / 960;
+    for (const tick of ticks) {
+      const n = (a: string) => Number(new RegExp(` ${a}="([^"]+)"`).exec(tick)?.[1]);
+      expect(n("x1")).toBeCloseTo(n("x2"), 6); // the line runs along x, so the tick is vertical
+      expect(Math.abs(n("y2") - n("y1")) / u).toBeCloseTo(DIMENSION_TICK_PX, 0);
+    }
+  });
+
+  it("holds the value it is given in a chip, never a computed one", () => {
+    expect(g).toContain('data-part="dimension-value"');
+    expect(g).toContain(">9.15 m<");
+    expect(g).toContain('fill="var(--label-bg)"');
+    const other = glyphMarkup(
+      onPitch(<DimensionGlyph from={from} to={{ x: 20, y: 10 }} value="a figure" />),
+      "dimension",
+    );
+    expect(other).toContain(">a figure<");
+  });
+
+  it("draws a swatch and keeps the chip on the pitch for a vertical pitch", () => {
+    expect(renderToStaticMarkup(<DimensionSwatch />)).toContain('data-glyph="dimension"');
+    const vertical = renderToStaticMarkup(
+      <Pitch title="test" orientation="vertical">
+        <DimensionGlyph from={from} to={to} value="9.15 m" />
+      </Pitch>,
+    );
+    expect(vertical).toContain(">9.15 m<");
+  });
+});
+
 describe("legend", () => {
   it("lists a size entry only when that glyph is drawn, after the other entries", () => {
     const none = renderToStaticMarkup(<Legend scene={null} density={false} />);
@@ -147,5 +205,13 @@ describe("legend", () => {
     const order = [...both.matchAll(/data-legend-entry="([^"]+)"/g)].map((m) => m[1]);
     expect(order).toEqual(["zone", "answer-key", "corner-handle", "size-bound"]);
     expect(both).toContain("Law 1 limit");
+  });
+
+  it("lists Measurement for the dimension glyph", () => {
+    const html = renderToStaticMarkup(
+      <Legend scene={null} density={false} sizeGlyphs={["dimension"]} />,
+    );
+    expect(html).toContain('data-legend-entry="dimension"');
+    expect(html).toContain("Measurement");
   });
 });

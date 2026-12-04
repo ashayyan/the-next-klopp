@@ -28,6 +28,13 @@ export interface PitchProps {
    * (ADR 0016, `pitch-size`). Omitted: the stage is the field plus run-off, as before.
    */
   frame?: { length: number; width: number };
+  /**
+   * Shows only part of the stage along its length: canonical x from `from` to `to` metres, with
+   * 0 <= from < to <= the stage length (ADR 0023, the offside board). Positions stay canonical metres
+   * in both orientations and the pointer inverse is unchanged; only the viewBox narrows. Omitted: the
+   * whole stage, as before.
+   */
+  crop?: { from: number; to: number };
   /** Scene label used in the accessible name. */
   title: string;
   desc?: string;
@@ -167,6 +174,7 @@ export function Pitch({
   orientation = "horizontal",
   runoff = 3,
   frame,
+  crop,
   title,
   desc,
   interactive = false,
@@ -196,6 +204,8 @@ export function Pitch({
 
   const frameLength = frame?.length;
   const frameWidth = frame?.width;
+  const cropFrom = crop?.from;
+  const cropTo = crop?.to;
   const view = useMemo(
     () =>
       makeView({
@@ -208,8 +218,12 @@ export function Pitch({
           frameLength !== undefined && frameWidth !== undefined
             ? { length: frameLength, width: frameWidth }
             : undefined,
+        crop:
+          cropFrom !== undefined && cropTo !== undefined
+            ? { from: cropFrom, to: cropTo }
+            : undefined,
       }),
-    [length, width, runoff, orientation, cssWidth, frameLength, frameWidth],
+    [length, width, runoff, orientation, cssWidth, frameLength, frameWidth, cropFrom, cropTo],
   );
   // The run-off rectangle covers the whole stage: the frame when there is one, else the field.
   const stageLength = Math.max(length, frameLength ?? length);

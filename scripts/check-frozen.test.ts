@@ -6,12 +6,14 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  chaptersLite,
   contentLite,
   countEntries,
   type FrozenEntry,
   type FrozenLock,
   findFrozenViolations,
   gitShow,
+  missionLite,
   parseLock,
   pfsaLite,
   placementLite,
@@ -610,6 +612,7 @@ describe("placementLite, roleCardsLite and contentLite", () => {
       roleCardsShipped: false,
       pfsa: ["c1"],
       pfsaShipped: false,
+      chapters: null,
     });
     expect(contentLite({ read: () => null })).toEqual({
       placement: null,
@@ -618,6 +621,7 @@ describe("placementLite, roleCardsLite and contentLite", () => {
       roleCardsShipped: false,
       pfsa: null,
       pfsaShipped: false,
+      chapters: null,
     });
   });
 });
@@ -709,6 +713,373 @@ describe("check-frozen CLI with placement ids", () => {
     const r = run(root, ["--staged"]);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("frozen: role card id “y” was removed or renamed.");
+  });
+});
+
+describe("Watch Gym mission ids (08-15, D-26, ADR 0018)", () => {
+  const missions = { "wg1-one": ["q-a", "q-b"], "wg1-two": ["q-c"] };
+  const base = { ...lock({ one: entry() }), missions };
+  const all = specs({ id: "one", entry: entry() });
+  const files = (status: string, map: Record<string, string[]> = missions) =>
+    Object.fromEntries(
+      Object.entries(map).map(([id, q]) => [id, { shipped: status === "shipped", questions: q }]),
+    );
+  const content = (status = "shipped", map: Record<string, string[]> = missions) => ({
+    placement: null,
+    roleCards: null,
+    missions: files(status, map),
+  });
+  const removed = (id: string) =>
+    `frozen: mission id “${id}” was removed or renamed. Shipped ids only grow; restore it.`;
+  const removedQuestion = (q: string, id: string) =>
+    `frozen: question id “${q}” of mission “${id}” was removed or renamed. Shipped ids only grow; restore it.`;
+
+  it("passes when nothing changed, and an added mission and an added question", () => {
+    expect(findFrozenViolations(base, base, all, content())).toEqual([]);
+    const grown = { "wg1-one": ["q-a", "q-b", "q-new"], "wg1-two": ["q-c"], "wg1-three": ["q-d"] };
+    const head = { ...lock({ one: entry() }), missions: grown };
+    expect(findFrozenViolations(base, head, all, content("shipped", grown))).toEqual([]);
+  });
+
+  it("passes when the base has no missions yet", () => {
+    expect(findFrozenViolations(lock({ one: entry() }), base, all, content())).toEqual([]);
+  });
+
+  it("fails a removed mission id and a removed or renamed question id, with one line each", () => {
+    const head = { ...lock({ one: entry() }), missions: { "wg1-one": ["q-a"] } };
+    expect(findFrozenViolations(base, head, all, content("shipped", head.missions))).toEqual([
+      removedQuestion("q-b", "wg1-one"),
+      removed("wg1-two"),
+    ]);
+    const renamed = { "wg1-one": ["q-a", "q-z"], "wg1-two": ["q-c"] };
+    const lockRenamed = { ...lock({ one: entry() }), missions: renamed };
+    expect(findFrozenViolations(base, lockRenamed, all, content("shipped", renamed))).toEqual([
+      removedQuestion("q-b", "wg1-one"),
+    ]);
+  });
+
+  it("fails when the head lock drops the whole missions section", () => {
+    const found = findFrozenViolations(base, lock({ one: entry() }), all, content());
+    expect(found).toContain(removed("wg1-one"));
+    expect(found).toContain(removed("wg1-two"));
+    // The files still ship both, so the lock is also missing them.
+    expect(found.filter((l) => l.includes("is shipped but its ids are not in"))).toHaveLength(2);
+  });
+
+  it("fails an id that is in the lock but no longer in the mission files", () => {
+    const now = { "wg1-one": ["q-a"] };
+    expect(findFrozenViolations(base, base, all, content("shipped", now))).toEqual([
+      removedQuestion("q-b", "wg1-one"),
+      removed("wg1-two"),
+    ]);
+  });
+
+  it("fails a shipped mission that is not in the lock, and lets a draft one stay out", () => {
+    const found = findFrozenViolations(null, lock({ one: entry() }), all, content());
+    expect(found).toEqual([
+      "check-frozen: mission “wg1-one” is shipped but its ids are not in content/frozen.lock.json. Run npm run content:freeze, then commit the lock.",
+      "check-frozen: mission “wg1-two” is shipped but its ids are not in content/frozen.lock.json. Run npm run content:freeze, then commit the lock.",
+    ]);
+    expect(findFrozenViolations(null, lock({ one: entry() }), all, content("draft"))).toEqual([]);
+  });
+
+  it("keeps the ids of a shipped mission that goes back to draft frozen", () => {
+    expect(findFrozenViolations(base, base, all, content("draft"))).toEqual([]);
+    expect(
+      findFrozenViolations(
+        base,
+        base,
+        all,
+        content("draft", { "wg1-one": ["q-a"], "wg1-two": ["q-c"] }),
+      ),
+    ).toEqual([removedQuestion("q-b", "wg1-one")]);
+  });
+
+  it("leaves the missions alone when the tree cannot list them", () => {
+    expect(findFrozenViolations(base, base, all, { placement: null, roleCards: null })).toEqual([]);
+  });
+
+  it("reads a lock with a missions section and counts its ids", () => {
+    const parsed = parseLock(JSON.stringify(base));
+    expect(parsed.missions).toEqual(missions);
+    expect(countEntries(base)).toBe(countEntries(lock({ one: entry() })) + 2 + 3);
+  });
+
+  it("missionLite reads the id, status and question ids in file order", () => {
+    expect(
+      missionLite({ id: "m", status: "shipped", questions: [{ id: "a" }, { id: "b" }] }),
+    ).toEqual({ id: "m", status: "shipped", questions: ["a", "b"] });
+    expect(missionLite({ status: "shipped" })).toBeNull();
+    expect(missionLite(null)).toBeNull();
+  });
+
+  it("contentLite lists the missions of a tree that can list them, and none when it cannot", () => {
+    const text = (id: string, status: string) =>
+      JSON.stringify({ id, status, questions: [{ id: `${id}-q` }] });
+    const tree: Tree = {
+      read: (p) =>
+        ({
+          "content/watch-gym/level-1/a/mission.json": text("a", "shipped"),
+          "content/watch-gym/level-1/b/mission.json": text("b", "draft"),
+        })[p] ?? null,
+      lessonSpecPaths: () => [],
+      missionPaths: () => [
+        "content/watch-gym/level-1/b/mission.json",
+        "content/watch-gym/level-1/a/mission.json",
+      ],
+    };
+    expect(contentLite(tree).missions).toEqual({
+      a: { shipped: true, questions: ["a-q"] },
+      b: { shipped: false, questions: ["b-q"] },
+    });
+    expect("missions" in contentLite({ read: () => null })).toBe(false);
+  });
+});
+
+describe("check-frozen CLI with mission ids", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+
+  function git(cwd: string, args: string[]): void {
+    const r = spawnSync(
+      "git",
+      [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        ...args,
+      ],
+      { cwd, encoding: "utf8" },
+    );
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+  }
+
+  function put(root: string, rel: string, body: unknown): void {
+    const full = join(root, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, `${JSON.stringify(body, null, 2)}\n`);
+  }
+
+  const mission = (id: string, questions: string[]) => ({
+    id,
+    status: "shipped",
+    questions: questions.map((q) => ({ id: q })),
+  });
+  const lockFor = (map: Record<string, string[]>) => ({
+    schemaVersion: 1,
+    lessons: {},
+    missions: map,
+  });
+
+  function repo(): string {
+    const root = mkdtempSync(join(tmpdir(), "klopp-frozen-wg-"));
+    dirs.push(root);
+    git(root, ["init", "-q"]);
+    put(root, "content/watch-gym/level-1/wg1-one/mission.json", mission("wg1-one", ["q-a", "q-b"]));
+    put(root, "content/_fixtures/watch-gym/level-1/fx/mission.json", mission("fx", ["q-fx"]));
+    put(root, "content/frozen.lock.json", lockFor({ "wg1-one": ["q-a", "q-b"] }));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "base"]);
+    return root;
+  }
+
+  function run(cwd: string, args: string[]) {
+    return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+  }
+
+  it("--base passes when a question and a mission were added, and ignores fixture missions", () => {
+    const root = repo();
+    put(
+      root,
+      "content/watch-gym/level-1/wg1-one/mission.json",
+      mission("wg1-one", ["q-a", "q-b", "q-c"]),
+    );
+    put(root, "content/watch-gym/level-1/wg1-two/mission.json", mission("wg1-two", ["q-d"]));
+    put(
+      root,
+      "content/frozen.lock.json",
+      lockFor({ "wg1-one": ["q-a", "q-b", "q-c"], "wg1-two": ["q-d"] }),
+    );
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "grow"]);
+    expect(run(root, ["--base", "HEAD~1"]).status).toBe(0);
+  });
+
+  it("--base fails when a commit drops a question from the mission and the lock", () => {
+    const root = repo();
+    put(root, "content/watch-gym/level-1/wg1-one/mission.json", mission("wg1-one", ["q-a"]));
+    put(root, "content/frozen.lock.json", lockFor({ "wg1-one": ["q-a"] }));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "drop"]);
+    const r = run(root, ["--base", "HEAD~1"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(
+      "frozen: question id “q-b” of mission “wg1-one” was removed or renamed. Shipped ids only grow; restore it.",
+    );
+  });
+
+  it("--staged fails on a staged removal of a shipped mission", () => {
+    const root = repo();
+    git(root, ["rm", "-q", "content/watch-gym/level-1/wg1-one/mission.json"]);
+    const r = run(root, ["--staged"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("frozen: mission id “wg1-one” was removed or renamed.");
+  });
+});
+
+describe("Chapter ids (08-19, D-02, ADR 0018)", () => {
+  const base = { ...lock({ one: entry() }), chapters: ["the-pitch", "the-ball"] };
+  const all = specs({ id: "one", entry: entry() });
+  const content = (chapters: string[] | null) => ({
+    placement: null,
+    roleCards: null,
+    chapters,
+  });
+  const gone = (id: string) =>
+    `check-frozen: Chapter “${id}” was shipped and its id is frozen. Restore it; shipped ids never go away.`;
+
+  it("passes when nothing changed, and an added chapter", () => {
+    expect(findFrozenViolations(base, base, all, content(["the-pitch", "the-ball"]))).toEqual([]);
+    const grown = { ...lock({ one: entry() }), chapters: ["the-pitch", "the-ball", "the-run"] };
+    expect(
+      findFrozenViolations(base, grown, all, content(["the-pitch", "the-ball", "the-run"])),
+    ).toEqual([]);
+  });
+
+  it("passes when the base has no chapters yet", () => {
+    const head = { ...lock({ one: entry() }), chapters: ["the-pitch"] };
+    expect(findFrozenViolations(lock({ one: entry() }), head, all, content(["the-pitch"]))).toEqual(
+      [],
+    );
+  });
+
+  it("fails a removed chapter id, with one line", () => {
+    const head = { ...lock({ one: entry() }), chapters: ["the-pitch"] };
+    expect(findFrozenViolations(base, head, all, content(["the-pitch"]))).toEqual([
+      gone("the-ball"),
+    ]);
+  });
+
+  it("fails when the head lock drops the whole chapters section", () => {
+    expect(findFrozenViolations(base, lock({ one: entry() }), all, content(["the-pitch"]))).toEqual(
+      [gone("the-pitch"), gone("the-ball")],
+    );
+  });
+
+  it("fails a chapter id that is in the lock but no longer in the chapters file", () => {
+    expect(findFrozenViolations(base, base, all, content(["the-pitch"]))).toEqual([
+      gone("the-ball"),
+    ]);
+    expect(findFrozenViolations(base, base, all, content(null))).toEqual([
+      gone("the-pitch"),
+      gone("the-ball"),
+    ]);
+  });
+
+  it("leaves the chapters alone when the tree is not read for them", () => {
+    expect(findFrozenViolations(base, base, all, { placement: null, roleCards: null })).toEqual([]);
+  });
+
+  it("reads a lock with a chapters section and counts its ids", () => {
+    const parsed = parseLock(JSON.stringify(base));
+    expect(parsed.chapters).toEqual(["the-pitch", "the-ball"]);
+    expect(countEntries(parsed)).toBe(countEntries(lock({ one: entry() })) + 2);
+  });
+
+  it("chaptersLite reads the chapter ids in file order, and contentLite reads them from the tree", () => {
+    expect(chaptersLite({ chapters: [{ id: "a" }, { id: "b" }, {}] })).toEqual(["a", "b"]);
+    expect(chaptersLite(null)).toBeNull();
+    const text = JSON.stringify({ chapters: [{ id: "the-pitch" }] });
+    const tree = {
+      read: (path: string) => (path === "content/tracks/t01-the-game/chapters.json" ? text : null),
+    };
+    expect(contentLite(tree).chapters).toEqual(["the-pitch"]);
+    expect(contentLite({ read: () => null }).chapters).toBeNull();
+  });
+});
+
+describe("check-frozen CLI with chapter ids", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+
+  function git(cwd: string, args: string[]): void {
+    const r = spawnSync(
+      "git",
+      [
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        ...args,
+      ],
+      { cwd, encoding: "utf8" },
+    );
+    if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${r.stderr}`);
+  }
+
+  function put(root: string, rel: string, body: unknown): void {
+    const full = join(root, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, `${JSON.stringify(body, null, 2)}\n`);
+  }
+
+  const CHAPTERS = "content/tracks/t01-the-game/chapters.json";
+  const chaptersFile = (...ids: string[]) => ({ chapters: ids.map((id) => ({ id })) });
+  const lockFor = (ids: string[]) => ({ schemaVersion: 1, lessons: {}, chapters: ids });
+
+  function repo(): string {
+    const root = mkdtempSync(join(tmpdir(), "klopp-frozen-ch-"));
+    dirs.push(root);
+    git(root, ["init", "-q"]);
+    put(root, CHAPTERS, chaptersFile("the-pitch", "the-ball"));
+    put(root, "content/frozen.lock.json", lockFor(["the-pitch", "the-ball"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "base"]);
+    return root;
+  }
+
+  function run(cwd: string, args: string[]) {
+    return spawnSync(process.execPath, [SCRIPT, ...args], { cwd, encoding: "utf8" });
+  }
+
+  it("--base passes when a chapter was added", () => {
+    const root = repo();
+    put(root, CHAPTERS, chaptersFile("the-pitch", "the-ball", "the-run"));
+    put(root, "content/frozen.lock.json", lockFor(["the-pitch", "the-ball", "the-run"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "grow"]);
+    expect(run(root, ["--base", "HEAD~1"]).status).toBe(0);
+  });
+
+  it("--base fails when a commit drops a chapter from the file and the lock", () => {
+    const root = repo();
+    put(root, CHAPTERS, chaptersFile("the-pitch"));
+    put(root, "content/frozen.lock.json", lockFor(["the-pitch"]));
+    git(root, ["add", "-A"]);
+    git(root, ["commit", "-q", "-m", "drop"]);
+    const r = run(root, ["--base", "HEAD~1"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(
+      "Chapter “the-ball” was shipped and its id is frozen. Restore it; shipped ids never go away.",
+    );
+  });
+
+  it("--staged fails on a staged removal of a shipped chapter", () => {
+    const root = repo();
+    put(root, CHAPTERS, chaptersFile("the-pitch"));
+    git(root, ["add", "-A"]);
+    const r = run(root, ["--staged"]);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("Chapter “the-ball” was shipped and its id is frozen.");
   });
 });
 

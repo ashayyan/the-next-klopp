@@ -1,0 +1,1 @@
+content/_fixtures/invalid/watch-gym-clip/lesson.json:109 watch-gym-clip: Step “do-the-goal-rule” plays mission “fx-no-such-mission”, which is not a Level 1 mission. Name a mission from content/watch-gym/level-1.

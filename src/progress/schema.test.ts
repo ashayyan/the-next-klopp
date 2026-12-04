@@ -6,6 +6,7 @@ import { TABLE_NAMES } from "./db.ts";
 import {
   attemptRowSchema,
   cardRowSchema,
+  chapterEndsValueSchema,
   feedbackRowSchema,
   goalsValueSchema,
   LOOP_STAGES,
@@ -400,9 +401,51 @@ describe("goals settings row", () => {
   });
 });
 
+describe("chapterEnds settings row (08-05, D-23)", () => {
+  const AT = "2026-12-01T10:00:00.000Z";
+  const row = (value: unknown) => settingRowSchema.safeParse({ key: "chapterEnds", value });
+
+  it("fits an empty map and a map of kebab chapter ids to instants", () => {
+    expect(row({ version: 1, done: {} }).success).toBe(true);
+    expect(row({ version: 1, done: { "laws-of-the-game": AT, "the-pitch": AT } }).success).toBe(
+      true,
+    );
+    expect(chapterEndsValueSchema.safeParse({ version: 1, done: { x1: AT } }).success).toBe(true);
+  });
+
+  it("refuses a wrong version, a missing map, an extra key, a bad key or a bad instant", () => {
+    for (const bad of [
+      { version: 2, done: {} },
+      { version: 1 },
+      { version: 1, done: {}, count: 1 },
+      { version: 1, done: { "Not Kebab": AT } },
+      { version: 1, done: { "laws-of-the-game": "yesterday" } },
+      { version: 1, done: { "laws-of-the-game": 3 } },
+    ]) {
+      expect(row(bad).success, JSON.stringify(bad)).toBe(false);
+    }
+  });
+
+  it("keeps at most 64 chapters (T-08-11)", () => {
+    const many = (n: number) =>
+      Object.fromEntries(Array.from({ length: n }, (_, i) => [`chapter-${i}`, AT]));
+    expect(row({ version: 1, done: many(64) }).success).toBe(true);
+    expect(row({ version: 1, done: many(65) }).success).toBe(false);
+  });
+});
+
 describe("lastUnit", () => {
   it("accepts a placement unit", () => {
     const value = { kind: "placement", day: "2026-12-01" };
     expect(settingRowSchema.safeParse({ key: "lastUnit", value }).success).toBe(true);
+  });
+
+  it("accepts a watch-gym and a chapter-end unit, and still refuses an unknown kind (08-05)", () => {
+    for (const kind of ["watch-gym", "chapter-end"]) {
+      const value = { kind, day: "2026-12-01" };
+      expect(settingRowSchema.safeParse({ key: "lastUnit", value }).success, kind).toBe(true);
+    }
+    const bad = { kind: "streak", day: "2026-12-01" };
+    expect(settingRowSchema.safeParse({ key: "lastUnit", value: bad }).success).toBe(false);
   });
 });

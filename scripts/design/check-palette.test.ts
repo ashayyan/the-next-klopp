@@ -6,7 +6,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { listTokenInputs, loadTokens } from "./build-tokens.ts";
-import { checkPalette, checkTheme, renderMarkdown, worstDistances } from "./check-palette.ts";
+import {
+  CONTRAST_ROWS,
+  checkPalette,
+  checkTheme,
+  renderMarkdown,
+  worstDistances,
+} from "./check-palette.ts";
 import { contrast } from "./lib/color.ts";
 import { extractTokensBlock, type ResolvedTheme } from "./tokens.ts";
 
@@ -659,5 +665,24 @@ describe("CI gate", () => {
         ).toEqual([]);
       }
     }
+  });
+});
+
+describe("measure and board marks (08-04, ADR 0023)", () => {
+  it("measures ink-muted on the pitch surface at 3:1 or more in both themes", () => {
+    const [dark, light] = checkPalette(loadTokens(root, listTokenInputs(root).system.input));
+    for (const r of [dark, light]) {
+      expect(r?.metrics.contrast["ink-muted-surface"]).toBeGreaterThanOrEqual(3);
+      expect(r?.checks.some((c) => c.id === "contrast:ink-muted-surface")).toBe(true);
+      expect(r?.checks.filter((c) => !c.pass).map((c) => c.id)).toEqual([]);
+    }
+  });
+
+  it("fails an ink-muted under 3:1 on the pitch surface and leaves the threshold at 3", () => {
+    const doc = structuredClone(loadTokens(root, listTokenInputs(root).system.input));
+    doc.resolved.dark.color["ink-muted"] = doc.resolved.dark.pitch["pitch-surface"] as string;
+    const dark = checkPalette(doc).find((r) => r.theme === "dark");
+    expect(dark?.checks.find((c) => c.id === "contrast:ink-muted-surface")?.pass).toBe(false);
+    expect(CONTRAST_ROWS.find((row) => row.id === "ink-muted-surface")?.min).toBe(3);
   });
 });

@@ -209,11 +209,13 @@ export function track0Rows<
 }
 
 /**
- * Line 2 of an activity row (07-UI-SPEC "Track 0 page"): the placement says it has 4 parts of about
- * 3 minutes, an activity with a length says "about {n} min", any other says only "Activity.".
+ * Line 2 of an activity row (07-UI-SPEC "Track 0 page", 08-UI-SPEC "Track 4 page"): the placement says
+ * it has 4 parts of about 3 minutes, the Watch Gym says "one clip at a time", an activity with a
+ * length says "about {n} min", any other says only "Activity.".
  */
 export function activityLine(activity: Pick<BrowseActivity, "id" | "durationMin">): string {
   if (activity.id === "placement") return "Activity, 4 parts of about 3 min.";
+  if (activity.id === "watch-gym") return "Activity, one clip at a time.";
   return activity.durationMin === undefined
     ? "Activity."
     : `Activity, about ${activity.durationMin} min.`;

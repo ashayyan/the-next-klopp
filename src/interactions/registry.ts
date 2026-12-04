@@ -12,11 +12,13 @@ import {
   dragPlayerProps,
   loopStepsProps,
   orderSequenceProps,
+  pitchExplorerProps,
   pitchSizeProps,
   predictThenRevealProps,
   quizChoiceProps,
   scenePlaybackProps,
   tapPitchProps,
+  watchGymClipProps,
 } from "./schemas.ts";
 import type { InteractionComponentProps } from "./types.ts";
 
@@ -106,6 +108,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     oracle: "tests/oracles/pitch-size.ts",
   },
   {
+    id: "pitch-explorer",
+    props: pitchExplorerProps,
+    component: lazyInteraction(() => import("./pitch-explorer/PitchExplorer.tsx")),
+    // The radio list of marking names, driving the same value as the slider and the taps.
+    fallback: lazyInteraction(() => import("./pitch-explorer/PitchExplorerFallback.tsx")),
+    oracle: "tests/oracles/pitch-explorer.ts",
+  },
+  {
     id: "app-replica",
     props: appReplicaProps,
     component: lazyInteraction(() => import("./app-replica/AppReplica.tsx")),
@@ -120,6 +130,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // Every control is a button or the slider, and the stage card is text: its own text version.
     fallback: "same",
     oracle: "tests/oracles/loop-steps.ts",
+  },
+  {
+    id: "watch-gym-clip",
+    props: watchGymClipProps,
+    component: lazyInteraction(() => import("./watch-gym-clip/WatchGymClip.tsx")),
+    // The embedded player carries its own "Text version" switch and lists: its own text version.
+    fallback: "same",
+    oracle: "tests/oracles/watch-gym-clip.ts",
   },
 ];
 

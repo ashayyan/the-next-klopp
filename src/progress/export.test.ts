@@ -15,6 +15,7 @@ import {
 } from "./export.ts";
 import { EXPORT_TABLES, type ProgressExportFile } from "./schema.ts";
 import { memoryStore, type ProgressStore, type TableRows } from "./store.ts";
+import { recordStudyUnit } from "./studyDays.ts";
 import { testStore } from "./testing.ts";
 
 const AT = "2026-03-02T10:00:00.000Z";
@@ -279,6 +280,48 @@ describe("placement and goals rows (D-24, D-29)", () => {
     expect(await target.settings.get("placement")).toEqual(placementRow);
     expect(await target.settings.get("goals")).toEqual(goalsRow);
     expect((await target.attempts.toArray()).map((row) => row.kind)).toContain("placement");
+  });
+
+  it("a chapterEnds row imports back equal and a forged one is damaged (08-05, T-08-10)", async () => {
+    const chapterEndsRow = {
+      key: "chapterEnds" as const,
+      value: { version: 1 as const, done: { "laws-of-the-game": AT } },
+    };
+    const source = await testStore();
+    await fill(source);
+    await source.settings.put(structuredClone(chapterEndsRow));
+    const file = await exportProgress({ store: source });
+    const parsed = accepted(await parseImport(pick(file)));
+    const target = await testStore();
+    await applyImport(parsed.data, target);
+    expect(await target.settings.get("chapterEnds")).toEqual(chapterEndsRow);
+    expect(await snapshot(target)).toEqual(await snapshot(source));
+
+    const forged = structuredClone(file);
+    const settings = forged.data.data.find((entry) => entry.tableName === "settings");
+    (settings as { rows: unknown[] }).rows.push({
+      key: "chapterEnds",
+      value: { version: 1, done: { "Not Kebab": AT } },
+    });
+    expect(await parseImport(pick(forged))).toMatchObject({
+      ok: false,
+      reason: "damaged",
+      table: "settings",
+    });
+  });
+
+  it("a watch-gym and then a chapter-end unit survive export and import (08-05)", async () => {
+    for (const kind of ["watch-gym", "chapter-end"] as const) {
+      const source = await testStore();
+      await fill(source);
+      await recordStudyUnit(kind, 30_000, source);
+      const file = await exportProgress({ store: source });
+      const parsed = accepted(await parseImport(pick(file)));
+      const target = await testStore();
+      await applyImport(parsed.data, target);
+      expect(await snapshot(target)).toEqual(await snapshot(source));
+      expect((await target.settings.get("lastUnit"))?.value).toMatchObject({ kind });
+    }
   });
 
   it("a profile exported before Phase 7 still imports unchanged", async () => {

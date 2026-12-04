@@ -1,0 +1,477 @@
+{
+  "id": "kick-off-positions",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Kick-off: where the players stand",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "kicking",
+      "name": "Kicking team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "opponents",
+      "name": "Opponents",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "kicking-1",
+      "type": "goalkeeper",
+      "team": "kicking",
+      "number": 1
+    },
+    {
+      "id": "kicking-2",
+      "type": "player",
+      "team": "kicking",
+      "number": 2
+    },
+    {
+      "id": "kicking-5",
+      "type": "player",
+      "team": "kicking",
+      "number": 5
+    },
+    {
+      "id": "kicking-4",
+      "type": "player",
+      "team": "kicking",
+      "number": 4
+    },
+    {
+      "id": "kicking-3",
+      "type": "player",
+      "team": "kicking",
+      "number": 3
+    },
+    {
+      "id": "kicking-7",
+      "type": "player",
+      "team": "kicking",
+      "number": 7
+    },
+    {
+      "id": "kicking-8",
+      "type": "player",
+      "team": "kicking",
+      "number": 8
+    },
+    {
+      "id": "kicking-6",
+      "type": "player",
+      "team": "kicking",
+      "number": 6
+    },
+    {
+      "id": "kicking-11",
+      "type": "player",
+      "team": "kicking",
+      "number": 11
+    },
+    {
+      "id": "kicking-10",
+      "type": "player",
+      "team": "kicking",
+      "number": 10
+    },
+    {
+      "id": "kicking-9",
+      "type": "player",
+      "team": "kicking",
+      "number": 9
+    },
+    {
+      "id": "opponents-1",
+      "type": "goalkeeper",
+      "team": "opponents",
+      "number": 1
+    },
+    {
+      "id": "opponents-2",
+      "type": "player",
+      "team": "opponents",
+      "number": 2
+    },
+    {
+      "id": "opponents-5",
+      "type": "player",
+      "team": "opponents",
+      "number": 5
+    },
+    {
+      "id": "opponents-4",
+      "type": "player",
+      "team": "opponents",
+      "number": 4
+    },
+    {
+      "id": "opponents-3",
+      "type": "player",
+      "team": "opponents",
+      "number": 3
+    },
+    {
+      "id": "opponents-7",
+      "type": "player",
+      "team": "opponents",
+      "number": 7
+    },
+    {
+      "id": "opponents-8",
+      "type": "player",
+      "team": "opponents",
+      "number": 8
+    },
+    {
+      "id": "opponents-6",
+      "type": "player",
+      "team": "opponents",
+      "number": 6
+    },
+    {
+      "id": "opponents-11",
+      "type": "player",
+      "team": "opponents",
+      "number": 11
+    },
+    {
+      "id": "opponents-10",
+      "type": "player",
+      "team": "opponents",
+      "number": 10
+    },
+    {
+      "id": "opponents-9",
+      "type": "player",
+      "team": "opponents",
+      "number": 9
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "kicking-1": {
+          "x": 5,
+          "y": 34
+        },
+        "kicking-2": {
+          "x": 24,
+          "y": 56
+        },
+        "kicking-5": {
+          "x": 22,
+          "y": 43
+        },
+        "kicking-4": {
+          "x": 22,
+          "y": 25
+        },
+        "kicking-3": {
+          "x": 24,
+          "y": 12
+        },
+        "kicking-7": {
+          "x": 38,
+          "y": 58
+        },
+        "kicking-8": {
+          "x": 37,
+          "y": 44
+        },
+        "kicking-6": {
+          "x": 37,
+          "y": 24
+        },
+        "kicking-11": {
+          "x": 38,
+          "y": 10
+        },
+        "kicking-10": {
+          "x": 50.5,
+          "y": 42
+        },
+        "kicking-9": {
+          "x": 52,
+          "y": 34
+        },
+        "opponents-1": {
+          "x": 100,
+          "y": 34
+        },
+        "opponents-2": {
+          "x": 84,
+          "y": 12
+        },
+        "opponents-5": {
+          "x": 86,
+          "y": 25
+        },
+        "opponents-4": {
+          "x": 86,
+          "y": 43
+        },
+        "opponents-3": {
+          "x": 84,
+          "y": 56
+        },
+        "opponents-7": {
+          "x": 72,
+          "y": 10
+        },
+        "opponents-8": {
+          "x": 72,
+          "y": 24
+        },
+        "opponents-6": {
+          "x": 72,
+          "y": 44
+        },
+        "opponents-11": {
+          "x": 72,
+          "y": 58
+        },
+        "opponents-10": {
+          "x": 63,
+          "y": 40
+        },
+        "opponents-9": {
+          "x": 63,
+          "y": 28
+        },
+        "ball": {
+          "x": 52.5,
+          "y": 34
+        }
+      }
+    },
+    {
+      "t": 3,
+      "positions": {
+        "kicking-1": {
+          "x": 5,
+          "y": 34
+        },
+        "kicking-2": {
+          "x": 24,
+          "y": 56
+        },
+        "kicking-5": {
+          "x": 22,
+          "y": 43
+        },
+        "kicking-4": {
+          "x": 22,
+          "y": 25
+        },
+        "kicking-3": {
+          "x": 24,
+          "y": 12
+        },
+        "kicking-7": {
+          "x": 38,
+          "y": 58
+        },
+        "kicking-8": {
+          "x": 37,
+          "y": 44
+        },
+        "kicking-6": {
+          "x": 37,
+          "y": 24
+        },
+        "kicking-11": {
+          "x": 38,
+          "y": 10
+        },
+        "kicking-10": {
+          "x": 50.5,
+          "y": 42
+        },
+        "kicking-9": {
+          "x": 52,
+          "y": 34
+        },
+        "opponents-1": {
+          "x": 100,
+          "y": 34
+        },
+        "opponents-2": {
+          "x": 84,
+          "y": 12
+        },
+        "opponents-5": {
+          "x": 86,
+          "y": 25
+        },
+        "opponents-4": {
+          "x": 86,
+          "y": 43
+        },
+        "opponents-3": {
+          "x": 84,
+          "y": 56
+        },
+        "opponents-7": {
+          "x": 72,
+          "y": 10
+        },
+        "opponents-8": {
+          "x": 72,
+          "y": 24
+        },
+        "opponents-6": {
+          "x": 72,
+          "y": 44
+        },
+        "opponents-11": {
+          "x": 72,
+          "y": 58
+        },
+        "opponents-10": {
+          "x": 63,
+          "y": 40
+        },
+        "opponents-9": {
+          "x": 63,
+          "y": 28
+        },
+        "ball": {
+          "x": 52.5,
+          "y": 34
+        }
+      }
+    }
+  ],
+  "events": [],
+  "annotations": [
+    {
+      "id": "zone-opponents-stay-out",
+      "type": "zone",
+      "points": [
+        {
+          "x": 61.65,
+          "y": 34
+        },
+        {
+          "x": 61.34,
+          "y": 36.37
+        },
+        {
+          "x": 60.42,
+          "y": 38.58
+        },
+        {
+          "x": 58.97,
+          "y": 40.47
+        },
+        {
+          "x": 57.08,
+          "y": 41.92
+        },
+        {
+          "x": 54.87,
+          "y": 42.84
+        },
+        {
+          "x": 52.5,
+          "y": 43.15
+        },
+        {
+          "x": 50.13,
+          "y": 42.84
+        },
+        {
+          "x": 47.93,
+          "y": 41.92
+        },
+        {
+          "x": 46.03,
+          "y": 40.47
+        },
+        {
+          "x": 44.58,
+          "y": 38.58
+        },
+        {
+          "x": 43.66,
+          "y": 36.37
+        },
+        {
+          "x": 43.35,
+          "y": 34
+        },
+        {
+          "x": 43.66,
+          "y": 31.63
+        },
+        {
+          "x": 44.58,
+          "y": 29.42
+        },
+        {
+          "x": 46.03,
+          "y": 27.53
+        },
+        {
+          "x": 47.93,
+          "y": 26.08
+        },
+        {
+          "x": 50.13,
+          "y": 25.16
+        },
+        {
+          "x": 52.5,
+          "y": 24.85
+        },
+        {
+          "x": 54.87,
+          "y": 25.16
+        },
+        {
+          "x": 57.08,
+          "y": 26.08
+        },
+        {
+          "x": 58.97,
+          "y": 27.53
+        },
+        {
+          "x": 60.42,
+          "y": 29.42
+        },
+        {
+          "x": 61.34,
+          "y": 31.63
+        }
+      ],
+      "label": "Opponents stay 9.15 m away"
+    }
+  ],
+  "source": {
+    "type": "authored",
+    "sourceIds": ["src-ifab-laws-2026-27#kickoff-distance"],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 8 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}

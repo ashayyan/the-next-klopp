@@ -6,12 +6,18 @@
 import type { ComponentType } from "react";
 import {
   CornerHandleSwatch,
+  DimensionSwatch,
   SizeBoundSwatch,
   ZoneInternationalSwatch,
   ZoneLaw1Swatch,
 } from "./SizeGlyphs.tsx";
 
-export type SizeGlyphId = "corner-handle" | "zone-law1" | "zone-international" | "size-bound";
+export type SizeGlyphId =
+  | "corner-handle"
+  | "zone-law1"
+  | "zone-international"
+  | "size-bound"
+  | "dimension";
 
 export interface SizeGlyphEntry {
   id: SizeGlyphId;
@@ -47,6 +53,12 @@ export const SIZE_GLYPHS: readonly SizeGlyphEntry[] = [
     label: "Law 1 limit",
     description: "Dashed outline: the smallest or largest size a rule allows.",
     sample: SizeBoundSwatch,
+  },
+  {
+    id: "dimension",
+    label: "Measurement",
+    description: "Thin line with end ticks: the distance a Law 1 figure measures.",
+    sample: DimensionSwatch,
   },
 ];
 

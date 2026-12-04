@@ -1,0 +1,1 @@
+content/_fixtures/invalid/chapter-end/chapters.json:12 chapter-end: Chapter “fx-chapter” wrap-up needs a clip, a task and a scout prompt with sources. Missing: clip (mission “fx-no-such-mission” does not exist).

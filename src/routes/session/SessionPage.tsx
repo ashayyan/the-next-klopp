@@ -1,6 +1,7 @@
 // `/session` (06-UI-SPEC "Short session", D-35 to D-37): the one-tap low-energy session of about four
 // minutes. What it holds is picked once, when the route opens (D-36): up to 6 due cards, else one
-// low-effort lesson, else up to 4 early reviews. The cards go through `ReviewCard`, so an answer here
+// clip (08-31, WG-03: the next unplayed one, else the one played longest ago), else one low-effort
+// lesson, else up to 4 early reviews. The cards go through `ReviewCard`, so an answer here
 // is a normal review. The page never shows a clock, a minutes bar or a count of what is left: only
 // "Card i of n". "That’s enough" is on screen all the time, and it ends the session like finishing
 // does, on `/session?end=1`, where the day is counted in full whatever was done (D-37).
@@ -19,7 +20,7 @@ import {
   loadLessons,
   order,
 } from "../../content/lessons.ts";
-import { SESSION_END_HREF as END_HREF, THAT_IS_ENOUGH } from "../../content/runtime/ResumeNote.tsx";
+import { SESSION_END_HREF as END_HREF } from "../../content/runtime/ResumeNote.tsx";
 import type { AnswerReport } from "../../interactions/types.ts";
 import { recordReview } from "../../progress/answers.ts";
 import { now } from "../../progress/clock.ts";
@@ -36,13 +37,21 @@ import {
 } from "../../progress/sessionRunner.ts";
 import { getProgressStore } from "../../progress/store.ts";
 import { Button } from "../../ui/Button.tsx";
-import { Link } from "../../ui/Link.tsx";
 import { AppBar } from "../../ui/shell/AppBar.tsx";
-import { inAppClick } from "../../ui/shell/Breadcrumb.tsx";
 import { ShellFooter } from "../../ui/shell/ShellFooter.tsx";
 import { usePageTitle } from "../../ui/shell/usePageTitle.ts";
+import {
+  loadMissions,
+  type MissionEntry,
+  missionById,
+  sessionClipIds,
+} from "../../watch-gym/missions.ts";
+import { lastPlayedClips } from "../../watch-gym/played.ts";
+import { nextClip } from "../../watch-gym/select.ts";
+import { WatchGymPlayer } from "../../watch-gym/WatchGymPlayer.tsx";
 import { ReviewCard } from "../review/ReviewCard.tsx";
 import { SHELL_H1, SHELL_MAIN } from "../tracks/layout.tsx";
+import { EnoughLink } from "./EnoughLink.tsx";
 import { SESSION_DONE_HEADING, SessionEnd } from "./SessionEnd.tsx";
 
 export const EMPTY_HEADING = "Nothing for a short session yet";
@@ -52,6 +61,7 @@ export const EMPTY_BODY = "Finish one lesson and its questions make a short sess
 export type SessionData =
   | { mode: "end" }
   | { mode: "empty" }
+  | { mode: "clip"; mission: MissionEntry; lastPlayed: Record<string, string> }
   | { mode: "lesson"; lessonId: string; title: string; minutes: number }
   | { mode: "cards"; cards: CardRow[]; lessons: LessonEntry[] };
 
@@ -89,15 +99,36 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<SessionDa
         return r === undefined ? [] : [{ id: card.cardId, r }];
       });
     const due = dueToday(shown, today);
+    // Which clip a session would play: read only when no card can be offered (a scorable due card
+    // always wins, D-36). Due cards whose state cannot be scored are not offered, so they do not
+    // count here: the clip rotates by what was played, as Home's offer does (WR-06).
+    const clipIds = sessionClipIds();
+    const offered = scored(due);
+    const lastPlayed = offered.length === 0 && clipIds.length > 0 ? await lastPlayedClips() : {};
+    const clip = nextClip(clipIds, new Map(Object.entries(lastPlayed)));
     const next = nextLesson({ lessons, order, conceptSummaries }, await finishedLessonIds());
     const content = sessionContent({
-      due: scored(due),
+      due: offered,
+      nextClip: clip,
       nextLesson: next
         ? { id: next.lesson.id, effort: next.lesson.effort, durationMin: next.lesson.durationMin }
         : null,
       learned: scored(shown.filter((card) => card.dueDay > today)),
     });
     if (content === null) return { mode: "empty" };
+    if (content.kind === "clip") {
+      // The mission chunk is lazy; one that fails to load reaches the route error boundary, like a
+      // lesson chunk (it is not "nothing to offer").
+      try {
+        const mission = missionById(await loadMissions(), content.missionId);
+        if (!mission) return { mode: "empty" };
+        startSession([]);
+        return { mode: "clip", mission, lastPlayed };
+      } catch (error) {
+        chunkFailure = error;
+        throw error;
+      }
+    }
     if (content.kind === "lesson") {
       const lesson = findLesson(content.lessonId);
       if (!lesson) return { mode: "empty" };
@@ -132,21 +163,6 @@ export async function loader({ request }: LoaderFunctionArgs): Promise<SessionDa
 }
 
 const BACK_BUTTON = "h-auto w-full whitespace-normal py-2 text-center min-[480px]:w-auto";
-
-/** The standalone "That’s enough" link; a plain click ends the session in place, a modified click is the browser's. */
-function EnoughLink() {
-  const navigate = useNavigate();
-  return (
-    <Link
-      variant="standalone"
-      href={END_HREF}
-      onClick={inAppClick(navigate, END_HREF)}
-      data-enough=""
-    >
-      {THAT_IS_ENOUGH}
-    </Link>
-  );
-}
 
 export default function SessionPage() {
   const data = useLoaderData() as SessionData;
@@ -207,6 +223,33 @@ export default function SessionPage() {
           </Button>
         </div>
       </div>
+    );
+  } else if (data.mode === "clip") {
+    // One clip is the whole session (D-36). "That’s enough" stays on screen all the time; no clock,
+    // no count. "Finish the session" and "One more clip" come with the reveal (the player's session mode).
+    body = (
+      <>
+        <h1 ref={heading} tabIndex={-1} className={SHELL_H1}>
+          Short session
+        </h1>
+        <div
+          data-session-clip=""
+          data-mission={data.mission.id}
+          className="mt-6 flex flex-col gap-4"
+        >
+          <div className="self-end">
+            <EnoughLink />
+          </div>
+          <WatchGymPlayer
+            key={data.mission.id}
+            mission={data.mission}
+            mode="session"
+            lastPlayed={new Map(Object.entries(data.lastPlayed))}
+            onFinish={end}
+            onAnother={(id) => navigate(`/watch-gym/${id}?low=1`)}
+          />
+        </div>
+      </>
     );
   } else if (data.mode === "lesson") {
     body = (
@@ -277,7 +320,8 @@ export default function SessionPage() {
     <>
       <AppBar />
       <main id="content" tabIndex={-1} className={SHELL_MAIN}>
-        <div className="mx-auto max-w-180">{body}</div>
+        {/* The clip needs the Watch Gym player's width; every other session view reads in 720 px. */}
+        <div className={data.mode === "clip" ? "max-w-320" : "mx-auto max-w-180"}>{body}</div>
       </main>
       <ShellFooter />
     </>

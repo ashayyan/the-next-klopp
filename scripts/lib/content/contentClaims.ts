@@ -2,12 +2,16 @@
 // a source. One claim per placement item (id = the item id); for the PFSA course list
 // (content/pfsa/pfsa.json, its own unit since ADR 0020) one claim for the course names
 // (`pfsa/courses`); for role cards, one claim per stated or typical line (`<roleId>/<field>/<n>`,
-// 07-06). Shared by the validator (placement-verified, pfsa-verified: the record must cover exactly
+// 07-06); for a Watch Gym mission (08-15) the match facts, the watch items, and per question the
+// question with its answer key and the reveal text. Shared by the validator (placement-verified, pfsa-verified: the record must cover exactly
 // these ids) and by the verifier helper (scripts/content/verify-content.ts: the worksheet).
 // Pure. Erasable TypeScript only.
+import { cellName } from "../../../src/interactions/tap-pitch/cells.ts";
+import type { Chapter } from "../../../src/schemas/chapters.ts";
 import type { Pfsa } from "../../../src/schemas/pfsa.ts";
 import type { Placement, PlacementItem } from "../../../src/schemas/placement.ts";
 import type { RoleCards, RoleLine } from "../../../src/schemas/roleCards.ts";
+import type { Mission, MissionAnswer } from "../../../src/schemas/watchGym.ts";
 import type { Claim } from "./claims.ts";
 
 /** The claim id of the PFSA course names. */
@@ -136,6 +140,78 @@ export function roleCardsClaims(
   return claims;
 }
 
+/** The claim id of the match facts of a mission (title, dataset, league, local file details, credit). */
+export const MISSION_MATCH_CLAIM_ID = "match-facts";
+
+/** A mission answer in words, in the scene's metres, so a verifier can check it against the scene file. */
+export function describeMissionAnswer(answer: MissionAnswer): string {
+  switch (answer.kind) {
+    case "tap-point":
+      return `a tap at x = ${metres(answer.x)} m, y = ${metres(answer.y)} m (x along the 105 m length, y across the 68 m width of the scene), counted right within ${answer.tolerance} m`;
+    case "pick-zone": {
+      const cells = answer.cells
+        .map((id) => {
+          const m = /^c(d)-r(d)$/.exec(id);
+          return m ? `${id} (${cellName({ col: Number(m[1]), row: Number(m[2]) })})` : id;
+        })
+        .join("; ");
+      const attack = answer.attack === "minus-x" ? "towards x = 0" : "towards x = 105";
+      return `the zone “${answer.zoneName}”, grid cells ${cells}, in the frame of the team attacking ${attack}`;
+    }
+    case "pick-player":
+      return `the player “${answer.entity}”, picked from the positions at their last touch at ${metres(answer.at)} s`;
+    case "choice": {
+      const key = answer.options.find((o) => o.id === answer.answer)?.label ?? "(no such option)";
+      const options = answer.options.map((o) => `${o.id}) ${o.label}`).join("; ");
+      return `the option “${key}” (options shown: ${options})`;
+    }
+  }
+}
+
+/**
+ * Every claim of a Watch Gym mission file: what the match facts say (the title, dataset, league,
+ * local-file details and credit), each watch item, and per question the prompt with its answer key and
+ * the reveal text. A mission cites sources per question, so the match facts and the watch items cite the
+ * union of them. The verifier checks each against the scene file the mission names (08-15, D-26).
+ */
+export function missionClaims(data: Mission): ContentClaim[] {
+  const all = [...new Set(data.questions.flatMap((q) => q.sources))];
+  const recon = data.media.reconstruction ?? data.fallback;
+  const clip = `Clip: scene “${recon.scene}” of ${recon.dataset} ${recon.version}, window ${metres(recon.window[0])}–${metres(recon.window[1])} s.`;
+  const local = data.media.local
+    ? ` Local recording hint: ${data.media.local.match}, ${data.media.local.date}, minute ${data.media.local.minute}.`
+    : "";
+  const claims: ContentClaim[] = [
+    {
+      claimId: MISSION_MATCH_CLAIM_ID,
+      text: `Mission title “${data.title}”, dataset ${data.dataset}, league “${data.league}”. ${clip}${local} Credit shown: ${data.credits}`,
+      sourceIds: all,
+    },
+  ];
+  data.mission.forEach((item, i) => {
+    claims.push({
+      claimId: `watch-items/${i + 1}`,
+      text: `Watch item shown before play: ${item}`,
+      sourceIds: all,
+    });
+  });
+  for (const q of data.questions) {
+    claims.push(
+      {
+        claimId: `${q.id}/question`,
+        text: `Question asked ${q.askAt === "before" ? "before play" : `at ${q.askAt} s`}: ${q.prompt} Correct answer: ${describeMissionAnswer(q.answer)}. ${clip}`,
+        sourceIds: q.sources,
+      },
+      {
+        claimId: `${q.id}/reveal`,
+        text: `Reveal text shown to the learner: ${q.revealText}`,
+        sourceIds: q.sources,
+      },
+    );
+  }
+  return claims;
+}
+
 /** A content claim as the lesson binding check sees a plain fact: no data ref, never a `<Contested>` side. */
 export function asLessonClaim(c: ContentClaim): Claim {
   return {
@@ -147,4 +223,35 @@ export function asLessonClaim(c: ContentClaim): Claim {
     dataRef: null,
     text: c.text,
   };
+}
+
+/**
+ * Every claim of a chapter wrap-up (08-19, D-22): the task prompt, the scout prompt and each model
+ * answer point. Claim ids are `task`, `scout-prompt` and `scout-answer/<n>`. The two prompts cite the
+ * union of the points' sources; each point cites its own. A chapter with no end block has no claims.
+ */
+export function chapterClaims(chapter: Chapter): ContentClaim[] {
+  const end = chapter.end;
+  if (end === undefined) return [];
+  const all = [...new Set(end.scout.modelAnswer.flatMap((p) => p.sources))];
+  const claims: ContentClaim[] = [
+    {
+      claimId: "task",
+      text: `Task shown after the clip of mission “${end.missionId}” at the end of the chapter “${chapter.title}”: ${end.task.prompt}`,
+      sourceIds: all,
+    },
+    {
+      claimId: "scout-prompt",
+      text: `Scout prompt shown at the end of the chapter “${chapter.title}”: ${end.scout.prompt}`,
+      sourceIds: all,
+    },
+  ];
+  end.scout.modelAnswer.forEach((point, i) => {
+    claims.push({
+      claimId: `scout-answer/${i + 1}`,
+      text: `Model answer point ${i + 1} for the scout prompt “${end.scout.prompt}”: ${point.text}`,
+      sourceIds: point.sources,
+    });
+  });
+  return claims;
 }

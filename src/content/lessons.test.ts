@@ -2,13 +2,14 @@
 // every lesson and fixture (scripts/lib/content/select.ts).
 import { describe, expect, it } from "vitest";
 import { chapterLessons } from "./browse.ts";
+import { lessonMetaNow, loadLessonMeta } from "./lessonMeta.ts";
 import {
   buildDate,
   curriculum,
   findLesson,
   lessons,
   order,
-  sourceById,
+  stepHeading,
   trackById,
   whatsNew,
 } from "./lessons.ts";
@@ -33,8 +34,18 @@ describe("content accessors", () => {
     expect(buildDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it("returns undefined for a source no included lesson cites", () => {
-    expect(sourceById("src-not-cited")).toBeUndefined();
-    expect(sourceById("constructor")).toBeUndefined();
+  it("loads a lesson's meta as its own module: headings, sources and terms (08-01)", async () => {
+    expect(stepHeading("fx-pitch-tools", "hook-the-grid")).toBeUndefined();
+    const meta = await loadLessonMeta("fx-pitch-tools");
+    expect(meta?.stepHeadings["hook-the-grid"]).toBe("The pitch is a grid");
+    expect(meta?.glossary["penalty-area"]?.term).toBe("Penalty area");
+    expect(meta?.sources["src-ifab-laws-2026-27"]?.publisher).toBe("The IFAB");
+    expect(lessonMetaNow("fx-pitch-tools")).toBe(meta);
+    expect(stepHeading("fx-pitch-tools", "hook-the-grid")).toBe("The pitch is a grid");
+  });
+
+  it("resolves null for a lesson id the build does not have, never an inherited name", async () => {
+    expect(await loadLessonMeta("no-such-lesson")).toBeNull();
+    expect(await loadLessonMeta("constructor")).toBeNull();
   });
 });

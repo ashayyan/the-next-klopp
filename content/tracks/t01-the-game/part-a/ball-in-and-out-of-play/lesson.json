@@ -1,0 +1,244 @@
+{
+  "id": "ball-in-and-out-of-play",
+  "version": 1,
+  "title": "Is the ball out? Is it a goal?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["ball-in-and-out-of-play", "scoring-a-goal"],
+  "prerequisites": ["pitch-markings"],
+  "durationMin": 7,
+  "effort": "normal",
+  "status": "shipped",
+  "shippedAt": "2026-11-30",
+  "author": "gsd-executor/08-25",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-over-the-line",
+      "stage": "hook",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-whole-ball",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-line-is-in",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-goal-needs",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "touch-tap-the-goal",
+      "stage": "touch",
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-tap-the-goal"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-bar-rebound",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "A shot hits the crossbar and bounces back into the field. Is the ball out of play?",
+          "options": [
+            {
+              "id": "out",
+              "label": "Yes, play stops at once"
+            },
+            {
+              "id": "in",
+              "label": "No, play carries on"
+            },
+            {
+              "id": "check",
+              "label": "Only after the referee checks"
+            }
+          ],
+          "answer": "in",
+          "revealText": "A rebound off a goalpost or the crossbar that stays on the field keeps the ball in play. Over a line, it is out only when the whole ball crosses."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-bar-rebound",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-bar-rebound"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-sane-shot",
+      "stage": "do",
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+          "window": [15.9, 18.97],
+          "phases": [
+            {
+              "fromEvent": 8,
+              "name": "The pass",
+              "nickname": "Pass",
+              "text": "Mendy plays the ball to the spot Sané shoots from, inside the penalty area."
+            },
+            {
+              "fromEvent": 9,
+              "name": "The shot",
+              "nickname": "Shot",
+              "text": "Sané shoots, and the data marks the shot as a goal."
+            }
+          ]
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "lock-in-whole-ball",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-whole-ball"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-ball-on-line",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-ball-on-line"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-goal-needs",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-goal-needs"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-restarts",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-tap-the-goal",
+      "type": "tap-pitch",
+      "question": "Tap the goal at the right-hand end of the pitch, the place a ball must cross the goal line to count.",
+      "answer": {
+        "kind": "zone",
+        "polygon": [[98, 28], [105, 28], [105, 40], [98, 40]]
+      },
+      "zones": [
+        {
+          "id": "goal-right",
+          "label": "The goal at the right-hand end",
+          "polygon": [[98, 28], [105, 28], [105, 40], [98, 40]]
+        },
+        {
+          "id": "centre-mark",
+          "label": "The area round the centre mark",
+          "polygon": [[46, 28], [59, 28], [59, 40], [46, 40]]
+        },
+        {
+          "id": "goal-left",
+          "label": "The goal at the left-hand end",
+          "polygon": [[0, 28], [7, 28], [7, 40], [0, 40]]
+        }
+      ],
+      "explanation": "A ball must cross the goal line between the posts and under the crossbar. The zone is wider than the goal, so a close tap counts."
+    },
+    {
+      "id": "q-whole-ball",
+      "type": "choice",
+      "question": "When is the ball out of play over a touchline or goal line?",
+      "options": [
+        {
+          "id": "any-part",
+          "label": "As soon as any part of it crosses the line"
+        },
+        {
+          "id": "whole-ball",
+          "label": "When the whole ball has passed over the line"
+        },
+        {
+          "id": "centre",
+          "label": "When its centre crosses the line"
+        }
+      ],
+      "answer": "whole-ball",
+      "explanation": "Law 9: the ball is out of play when it has wholly passed over the goal line or touchline, on the ground or in the air."
+    },
+    {
+      "id": "q-ball-on-line",
+      "type": "choice",
+      "question": "A ball touches the touchline and no part of it is beyond. Is it in play?",
+      "options": [
+        {
+          "id": "in-play",
+          "label": "Yes, it is still in play"
+        },
+        {
+          "id": "out",
+          "label": "No, it is out of play"
+        }
+      ],
+      "answer": "in-play",
+      "explanation": "A line belongs to the area it bounds, and the ball must wholly pass over the line to be out. A ball touching the line is still in."
+    },
+    {
+      "id": "q-goal-needs",
+      "type": "choice",
+      "question": "What does a goal need?",
+      "options": [
+        {
+          "id": "whole-ball",
+          "label": "Whole ball over the goal line, between posts, under the bar"
+        },
+        {
+          "id": "any-part",
+          "label": "Any part of the ball over the goal line"
+        },
+        {
+          "id": "net",
+          "label": "The ball touching the net"
+        }
+      ],
+      "answer": "whole-ball",
+      "explanation": "Law 10: the whole ball passes over the goal line, between the goalposts and under the crossbar, with no offence by the scoring team."
+    }
+  ],
+  "sources": ["src-ifab-laws-2026-27", "src-nature-pappalardo-wyscout-events"],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

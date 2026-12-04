@@ -1,5 +1,5 @@
 // What counts as studying today (D-34): any one unit, which is a lesson screen past the hook, one
-// review answered or a low-energy session. No minimum minutes and no streak: a day is a row, and
+// review answered, a low-energy session, a Watch Gym clip or a chapter wrap-up. No minimum minutes and no streak: a day is a row, and
 // `units` and `minutes` only ever grow. `minutes` is stored and never shown. `lastUnit` remembers the
 // latest unit for the "next action" on Home (06-12). Times come from `now()` (clock.ts, D-07).
 import { now } from "./clock.ts";
@@ -7,7 +7,17 @@ import { dayKey, monthKey } from "./days.ts";
 import type { SettingRow, StudyDayRow } from "./schema.ts";
 import { getProgressStore, type ProgressStore } from "./store.ts";
 
-export type UnitKind = "lesson-screen" | "review" | "short-session" | "placement";
+/**
+ * `watch-gym` is one finished Watch Gym clip and `chapter-end` one finished chapter wrap-up (08-05,
+ * D-23). Both count the day like any unit and write no card.
+ */
+export type UnitKind =
+  | "lesson-screen"
+  | "review"
+  | "short-session"
+  | "placement"
+  | "watch-gym"
+  | "chapter-end";
 
 /** Where a unit happened, for `lastUnit`. */
 export interface UnitPlace {

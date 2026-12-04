@@ -2,9 +2,17 @@
 // and every transition is a pure function of its inputs. There are no timers in here: the single
 // requestAnimationFrame loop in loop.ts calls `tick(dtMs)`, and tests call it directly in node.
 // The store is a factory, never a module singleton, so each scene and each test gets its own clock.
+// An optional window { from, to } lets a lesson or mission play only part of a longer scene: the clock
+// starts at `from`, every move is clamped to [from, to], and the sequence ends at `to` (D-31).
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { Scene } from "../schema.ts";
 import { keyframeTimes, type MotionMode, sceneDuration } from "./sample.ts";
+
+/** A part of a scene to play, in scene seconds. */
+export interface PlaybackWindow {
+  from: number;
+  to: number;
+}
 
 export type Speed = 0.25 | 0.5 | 1;
 export const SPEEDS: readonly Speed[] = [0.25, 0.5, 1];
@@ -14,13 +22,18 @@ export const STEP_HOLD_MS = 500;
 const EPSILON = 1e-9;
 
 export interface PlaybackState {
-  /** Playback time in seconds, 0..duration. */
+  /** Playback time in seconds, from..to. */
   t: number;
+  /** Length of the whole scene in seconds. */
   duration: number;
-  /** Sorted unique frame times. */
+  /** First time of the played part: 0, or the window start. */
+  from: number;
+  /** Last time of the played part: the scene duration, or the window end. */
+  to: number;
+  /** Sorted unique frame times inside from..to, plus both ends. */
   keyframes: number[];
   playing: boolean;
-  /** True once playback reached (or was moved to) the last frame; Play then restarts. */
+  /** True once playback reached (or was moved to) the end `to`; Play then restarts at `from`. */
   ended: boolean;
   speed: Speed;
   motion: MotionMode;
@@ -40,7 +53,7 @@ export interface PlaybackState {
   setMotion(motion: MotionMode): void;
   /** Advance the clock by `dtMs` of wall time. Does nothing while paused. */
   tick(dtMs: number): void;
-  /** Reset to a new scene, paused at t 0. */
+  /** Reset to a new scene, paused at its start (the window start when the store has a window). */
   load(scene: Scene): void;
 }
 
@@ -53,25 +66,46 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * The played part of a scene. A window is clamped to the scene (0..duration); one that is empty
+ * after clamping is ignored, so a bad value plays the whole scene instead of nothing (T-08-12).
+ */
+export function resolveWindow(
+  duration: number,
+  requested: PlaybackWindow | undefined,
+): PlaybackWindow {
+  if (requested === undefined) return { from: 0, to: duration };
+  const from = clamp(requested.from, 0, duration);
+  const to = clamp(requested.to, 0, duration);
+  return from < to ? { from, to } : { from: 0, to: duration };
+}
+
 export function createPlaybackStore(
   scene: Scene,
-  options: { motion: MotionMode },
+  options: { motion: MotionMode; window?: PlaybackWindow },
 ): StoreApi<PlaybackState> {
-  const clockFor = (s: Scene) => ({
-    t: 0,
-    duration: sceneDuration(s),
-    keyframes: keyframeTimes(s),
-    playing: false,
-    ended: false,
-    holdMs: 0,
-  });
+  const clockFor = (s: Scene) => {
+    const duration = sceneDuration(s);
+    const { from, to } = resolveWindow(duration, options.window);
+    const inside = keyframeTimes(s).filter((k) => k > from && k < to);
+    return {
+      t: from,
+      duration,
+      from,
+      to,
+      keyframes: [from, ...inside, to],
+      playing: false,
+      ended: false,
+      holdMs: 0,
+    };
+  };
 
   return createStore<PlaybackState>()((set, get) => {
     /** Move to `t`, paused. */
     const moveTo = (t: number) => {
-      const { duration } = get();
-      const next = clamp(t, 0, duration);
-      set({ t: next, playing: false, ended: duration > 0 && next >= duration, holdMs: 0 });
+      const { from, to } = get();
+      const next = clamp(t, from, to);
+      set({ t: next, playing: false, ended: to > from && next >= to, holdMs: 0 });
     };
 
     return {
@@ -80,8 +114,8 @@ export function createPlaybackStore(
       motion: options.motion,
 
       play() {
-        const { duration, ended, playing } = get();
-        if (duration <= 0 || playing) return;
+        const { from, to, ended, playing } = get();
+        if (to <= from || playing) return;
         if (ended) {
           get().replay();
           return;
@@ -96,28 +130,29 @@ export function createPlaybackStore(
         else get().play();
       },
       replay() {
-        if (get().duration <= 0) return;
-        set({ t: 0, ended: false, playing: true, holdMs: 0 });
+        const { from, to } = get();
+        if (to <= from) return;
+        set({ t: from, ended: false, playing: true, holdMs: 0 });
       },
       seek(t) {
         moveTo(t);
       },
       stepNext() {
-        const { t, keyframes, duration } = get();
-        moveTo(keyframes.find((k) => k > t + EPSILON) ?? duration);
+        const { t, keyframes, to } = get();
+        moveTo(keyframes.find((k) => k > t + EPSILON) ?? to);
       },
       stepPrev() {
-        const { t, keyframes } = get();
-        moveTo([...keyframes].reverse().find((k) => k < t - EPSILON) ?? 0);
+        const { t, keyframes, from } = get();
+        moveTo([...keyframes].reverse().find((k) => k < t - EPSILON) ?? from);
       },
       jumpBy(seconds) {
         moveTo(get().t + seconds);
       },
       first() {
-        moveTo(0);
+        moveTo(get().from);
       },
       last() {
-        moveTo(get().duration);
+        moveTo(get().to);
       },
       setSpeed(speed) {
         const allowed = SPEEDS.find((s) => s === speed);
@@ -128,9 +163,9 @@ export function createPlaybackStore(
       },
 
       tick(dtMs) {
-        const { playing, t, duration, speed, motion, keyframes, holdMs } = get();
+        const { playing, t, to, speed, motion, keyframes, holdMs } = get();
         if (!playing || dtMs <= 0) return;
-        const finish = () => set({ t: duration, playing: false, ended: true, holdMs: 0 });
+        const finish = () => set({ t: to, playing: false, ended: true, holdMs: 0 });
 
         if (motion === "stepped") {
           // Hold each keyframe for STEP_HOLD_MS / speed, then jump to the next; no interpolation.
@@ -140,15 +175,15 @@ export function createPlaybackStore(
           while (spent >= hold) {
             spent -= hold;
             const next = keyframes.find((k) => k > at + EPSILON);
-            if (next === undefined || next >= duration) return finish();
+            if (next === undefined || next >= to) return finish();
             at = next;
           }
           set({ t: at, holdMs: spent });
           return;
         }
 
-        const next = Math.min(duration, t + (dtMs / 1000) * speed);
-        if (next >= duration) finish();
+        const next = Math.min(to, t + (dtMs / 1000) * speed);
+        if (next >= to) finish();
         else set({ t: next });
       },
 

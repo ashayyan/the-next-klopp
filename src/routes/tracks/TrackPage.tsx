@@ -6,6 +6,8 @@
 // Track 0, Start here (07-16, D-36), lists its lessons and its three activities as one list in
 // curriculum order instead of the parts. Its loader reads the lesson progress and the placement
 // row before the first render, so the row badges appear with the rows and never shift the layout.
+// Any other track with an activities file (Track 4: the Watch Gym, 08-14, D-34) lists its activity rows
+// under its parts, or under the coming-next panel while it has no lesson.
 // Activities never change the Track 0 badge (it counts shipped lessons only) and never gate a lesson.
 import { useRef } from "react";
 import { type LoaderFunctionArgs, useLoaderData, useParams } from "react-router";
@@ -18,7 +20,7 @@ import {
   trackConceptCount,
   trackLessonCount,
 } from "../../content/browse.ts";
-import type { CurriculumTrack } from "../../content/lessons.ts";
+import type { CurriculumTrack, TrackActivity } from "../../content/lessons.ts";
 import { activities, curriculum, lessons } from "../../content/lessons.ts";
 import { plural } from "../../content/plural.ts";
 import {
@@ -129,10 +131,23 @@ function TrackZeroRows({ data }: { data: TrackData }) {
   );
 }
 
+/** The rows of the activities a track other than Track 0 lists (an empty list for a track with none). */
+function ActivityRows({ items }: { items: readonly TrackActivity[] }) {
+  return items.map((activity) => (
+    <ListRow
+      key={`activity-${activity.id}`}
+      to={activity.route}
+      title={activity.title}
+      meta={activityLine(activity)}
+    />
+  ));
+}
+
 function TrackView({ track, data }: { track: CurriculumTrack; data: TrackData }) {
   const heading = useRef<HTMLHeadingElement>(null);
   usePageTitle(track.title, { heading });
   const ready = trackLessonCount(lessons, track.id);
+  const extra = track.id === TRACK_ZERO ? [] : (activities.byTrack[track.id] ?? []);
 
   return (
     <>
@@ -161,7 +176,15 @@ function TrackView({ track, data }: { track: CurriculumTrack; data: TrackData })
                   { label: "What’s new", to: "/whats-new" },
                 ]}
               />
-            ) : track.id === TRACK_ZERO ? (
+            ) : null}
+            {ready === 0 && extra.length > 0 ? (
+              <div className="mt-6">
+                <RowList label="Activities">
+                  <ActivityRows items={extra} />
+                </RowList>
+              </div>
+            ) : null}
+            {ready === 0 ? null : track.id === TRACK_ZERO ? (
               <TrackZeroRows data={data} />
             ) : (
               <RowList label="Parts">
@@ -183,6 +206,7 @@ function TrackView({ track, data }: { track: CurriculumTrack; data: TrackData })
                     />
                   );
                 })}
+                <ActivityRows items={extra} />
               </RowList>
             )}
           </div>

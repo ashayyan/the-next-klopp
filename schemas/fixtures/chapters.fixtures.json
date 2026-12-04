@@ -1,0 +1,292 @@
+{
+  "valid": [
+    {
+      "name": "one-chapter",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "one-chapter-with-end",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"],
+            "end": {
+              "missionId": "pitch-sizes-clip",
+              "task": {
+                "prompt": "Say in two sentences why the pitch is not one fixed size."
+              },
+              "scout": {
+                "prompt": "What would a scout check before judging a winger on a narrow pitch?",
+                "modelAnswer": [
+                  {
+                    "text": "The width changes how much space a winger has.",
+                    "sources": ["ifab-laws-of-the-game"]
+                  },
+                  {
+                    "text": "A narrow pitch favours short passing.",
+                    "sources": ["ifab-laws-of-the-game"]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "two-chapters",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"]
+          },
+          {
+            "id": "the-ball",
+            "title": "The ball and the players",
+            "concepts": ["the-ball"],
+            "lessons": ["the-ball"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "32-character-title",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "abcdefghij abcdefghij abcdefghij",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"]
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "title-33-characters",
+      "reason": "title is at most 32 characters",
+      "expect_path": "/chapters/0/title",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "abcdefghij abcdefghij abcdefghij1",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-lessons",
+      "reason": "a chapter lists at least one lesson",
+      "expect_path": "/chapters/0/lessons",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "chapter-count-zero",
+      "reason": "chapterCount is 1 to 12",
+      "expect_path": "/chapterCount",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 0,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong-track",
+      "reason": "only Track 1 has chapters",
+      "expect_path": "/track",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t02-language-of-space",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "end-one-model-answer",
+      "reason": "a model answer has 2 or 3 points",
+      "expect_path": "/chapters/0/end/scout/modelAnswer",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"],
+            "end": {
+              "missionId": "pitch-sizes-clip",
+              "task": {
+                "prompt": "Say in two sentences why the pitch is not one fixed size."
+              },
+              "scout": {
+                "prompt": "What would a scout check before judging a winger on a narrow pitch?",
+                "modelAnswer": [
+                  {
+                    "text": "The width changes how much space a winger has.",
+                    "sources": ["ifab-laws-of-the-game"]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "end-point-without-source",
+      "reason": "every model answer point cites a source",
+      "expect_path": "/chapters/0/end/scout/modelAnswer/0/sources",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"],
+            "end": {
+              "missionId": "pitch-sizes-clip",
+              "task": {
+                "prompt": "Say in two sentences why the pitch is not one fixed size."
+              },
+              "scout": {
+                "prompt": "What would a scout check before judging a winger on a narrow pitch?",
+                "modelAnswer": [
+                  {
+                    "text": "The width changes how much space a winger has.",
+                    "sources": []
+                  },
+                  {
+                    "text": "A narrow pitch favours short passing.",
+                    "sources": ["ifab-laws-of-the-game"]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "extra-key",
+      "reason": "no unknown keys",
+      "expect_path": "/chapters/0/locked",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"],
+            "locked": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "id-not-kebab",
+      "reason": "chapter ids are kebab-case",
+      "expect_path": "/chapters/0/id",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "The Pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-lesson-in-one-chapter",
+      "reason": "a chapter lists a lesson once",
+      "expect_path": "/chapters/0/lessons",
+      "doc": {
+        "schemaVersion": 1,
+        "track": "t01-the-game",
+        "chapterCount": 6,
+        "chapters": [
+          {
+            "id": "the-pitch",
+            "title": "The pitch",
+            "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+            "lessons": ["pitch-dimensions", "pitch-dimensions"]
+          }
+        ]
+      }
+    }
+  ]
+}

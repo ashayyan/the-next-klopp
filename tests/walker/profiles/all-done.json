@@ -19,7 +19,7 @@
       {
         "name": "lessonProgress",
         "schema": "lessonId",
-        "rowCount": 6
+        "rowCount": 13
       },
       {
         "name": "cards",
@@ -67,6 +67,32 @@
         "tableName": "lessonProgress",
         "inbound": true,
         "rows": [
+          {
+            "lessonId": "ball-in-and-out-of-play",
+            "lessonVersion": 1,
+            "stepId": "connect-restarts",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-over-the-line",
+              "see-whole-ball",
+              "see-line-is-in",
+              "see-goal-needs",
+              "touch-tap-the-goal",
+              "predict-bar-rebound",
+              "reveal-bar-rebound",
+              "do-sane-shot",
+              "lock-in-whole-ball",
+              "lock-in-ball-on-line",
+              "lock-in-goal-needs",
+              "connect-restarts"
+            ],
+            "startedAt": "2026-10-05T09:00:00.000Z",
+            "updatedAt": "2026-10-05T09:20:00.000Z",
+            "finishedAt": "2026-10-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
           {
             "lessonId": "fx-a-goal-in-ten-actions",
             "lessonVersion": 1,
@@ -124,9 +150,11 @@
               "hook-the-grid",
               "see-the-pitch",
               "touch-the-striker",
+              "touch-explore-markings",
               "predict-the-area",
               "reveal-the-area",
               "do-the-probe",
+              "do-watch-a-clip",
               "lock-in-pitch",
               "lock-in-width",
               "connect-the-grid"
@@ -162,6 +190,88 @@
             }
           },
           {
+            "lessonId": "kick-off-and-dropped-ball",
+            "lessonVersion": 1,
+            "stepId": "connect-fouls",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-goal-just-scored",
+              "see-kick-off",
+              "see-dropped-ball",
+              "see-throw-in",
+              "see-goal-kick",
+              "see-corner-kick",
+              "see-five-second",
+              "touch-tap-goal-kick-opponents",
+              "predict-throw-in-goal",
+              "reveal-throw-in-goal",
+              "do-kick-off-after-goal",
+              "lock-in-kick-off-taker",
+              "lock-in-kick-off-distance",
+              "lock-in-corner-or-goal-kick",
+              "connect-fouls"
+            ],
+            "startedAt": "2026-10-05T09:00:00.000Z",
+            "updatedAt": "2026-10-05T09:20:00.000Z",
+            "finishedAt": "2026-10-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "one-question-clips",
+            "lessonVersion": 1,
+            "stepId": "connect-open-watch-gym",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-ask-first",
+              "see-question-first",
+              "see-answer-on-pitch",
+              "see-event-data",
+              "see-short-first",
+              "touch-tap-centre-mark",
+              "predict-whose-side",
+              "reveal-whose-side",
+              "do-watch-one-clip",
+              "lock-in-question-first",
+              "lock-in-clip-source",
+              "lock-in-session-length",
+              "connect-open-watch-gym"
+            ],
+            "startedAt": "2026-10-05T09:00:00.000Z",
+            "updatedAt": "2026-10-05T09:20:00.000Z",
+            "finishedAt": "2026-10-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "pitch-areas",
+            "lessonVersion": 1,
+            "stepId": "connect-restarts",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-box-inside-box",
+              "see-box-sizes",
+              "see-penalty-kick-rules",
+              "touch-explore-areas",
+              "predict-goal-kick-area",
+              "reveal-goal-kick-area",
+              "do-shot-from-the-box",
+              "lock-in-goal-area-depth",
+              "lock-in-penalty-area-depth",
+              "lock-in-penalty-arc",
+              "lock-in-goal-kick",
+              "connect-restarts"
+            ],
+            "startedAt": "2026-10-05T09:00:00.000Z",
+            "updatedAt": "2026-10-05T09:20:00.000Z",
+            "finishedAt": "2026-10-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
             "lessonId": "pitch-dimensions",
             "lessonVersion": 1,
             "stepId": "connect-markings",
@@ -178,6 +288,86 @@
               "lock-in-goal-line",
               "lock-in-pl-size",
               "connect-markings"
+            ],
+            "startedAt": "2026-10-05T09:00:00.000Z",
+            "updatedAt": "2026-10-05T09:20:00.000Z",
+            "finishedAt": "2026-10-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "pitch-markings",
+            "lessonVersion": 1,
+            "stepId": "connect-areas",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-lines-everywhere",
+              "see-lines-belong",
+              "see-halfway-centre",
+              "touch-explore-markings",
+              "predict-penalty-mark",
+              "reveal-penalty-mark",
+              "do-pass-over-halfway",
+              "lock-in-line-belongs",
+              "lock-in-halfway-line",
+              "lock-in-penalty-mark",
+              "connect-areas"
+            ],
+            "startedAt": "2026-10-05T09:00:00.000Z",
+            "updatedAt": "2026-10-05T09:20:00.000Z",
+            "finishedAt": "2026-10-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "players-and-substitutions",
+            "lessonVersion": 1,
+            "stepId": "connect-referee-team",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-how-few",
+              "see-team-size",
+              "see-substitutes",
+              "see-ten-seconds",
+              "touch-order-substitution",
+              "predict-opportunities",
+              "reveal-opportunities",
+              "do-players-in-the-move",
+              "lock-in-minimum-players",
+              "lock-in-substitutes-count",
+              "lock-in-ten-seconds",
+              "connect-referee-team"
+            ],
+            "startedAt": "2026-10-05T09:00:00.000Z",
+            "updatedAt": "2026-10-05T09:20:00.000Z",
+            "finishedAt": "2026-10-05T09:20:00.000Z",
+            "$types": {
+              "doneStepIds": "arrayNonindexKeys"
+            }
+          },
+          {
+            "lessonId": "referee-team",
+            "lessonVersion": 1,
+            "stepId": "connect-officials",
+            "stage": "connect",
+            "doneStepIds": [
+              "hook-who-decides",
+              "see-referee-final",
+              "see-other-officials",
+              "see-var-categories",
+              "see-pl-corner-review",
+              "see-var-procedure",
+              "see-var-accuracy",
+              "touch-order-var-check",
+              "predict-review-kind",
+              "reveal-review-kind",
+              "do-var-sane-goal",
+              "lock-in-referee-final",
+              "lock-in-clear-obvious",
+              "lock-in-pl-corner",
+              "connect-officials"
             ],
             "startedAt": "2026-10-05T09:00:00.000Z",
             "updatedAt": "2026-10-05T09:20:00.000Z",

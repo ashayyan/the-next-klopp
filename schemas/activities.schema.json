@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://the-next-klopp.example/schemas/activities.schema.json",
-  "title": "Track 0 activities",
-  "$comment": "Activities v1 (T0-01, D-36): content/tracks/t00-start-here/activities.json lists the pages of Start Here that are not lessons (placement, goals, Role Map), listed on the Track 0 page in the order of their concept in the concept map. An activity never gates, unlocks or counts toward a track badge. The route is one of three paths. Unique ids and the check that each concept exists in research/concept-map.json are done by the Zod mirror and the content validator (activities). Frozen once shipped: additive only.",
+  "title": "Track activities",
+  "$comment": "Activities v1 (T0-01, D-36; per track since 08-14, D-34): content/tracks/<track>/activities.json lists the pages of a track that are not lessons (Track 0: placement, goals, Role Map; Track 4: Watch Gym), listed on that track's page. Track 0 lists them in the order of their concept in the concept map. An activity never gates, unlocks or counts toward a track badge. The route is one of four paths (the enum only grows). Unique ids and the check that each concept exists in research/concept-map.json are done by the Zod mirror and the content validator (activities). Frozen once shipped: additive only.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "activities"],
@@ -22,7 +22,7 @@
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/kebabId" },
         "title": { "type": "string", "minLength": 1, "maxLength": 40 },
-        "route": { "enum": ["/start/placement", "/goals", "/roles"] },
+        "route": { "enum": ["/start/placement", "/goals", "/roles", "/watch-gym"] },
         "concept": { "$ref": "common.schema.json#/$defs/kebabId" },
         "durationMin": { "type": "integer", "minimum": 1, "maximum": 60 }
       }

@@ -10,8 +10,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { parseScene } from "../../scene/validate.ts";
+import { loadLessonMeta } from "../lessonMeta.ts";
 import type { DatasetSummary } from "../lessons.ts";
-import { findLesson, type LessonEntry, type SourceSummary } from "../lessons.ts";
+import { type LessonEntry, loadLesson, type SourceSummary } from "../lessons.ts";
 import { LessonFrame } from "../runtime/LessonFrame.tsx";
 import type { LessonModule } from "../runtime/load.ts";
 import { SourceLine } from "../runtime/SourceLine.tsx";
@@ -25,6 +26,7 @@ import { SceneStill, stillTime } from "./SceneStill.tsx";
 import { SourceChip } from "./SourceChip.tsx";
 import { SourcePopover } from "./SourcePopover.tsx";
 import { Stat, StatView, statProblem } from "./Stat.tsx";
+import { ILLUSTRATION_LABEL, IllustrationLabel } from "./Visual.tsx";
 
 const SOURCES: Record<string, SourceSummary> = {
   "src-ifab": {
@@ -44,6 +46,15 @@ const SOURCES: Record<string, SourceSummary> = {
     type: "article",
     licence: "Publisher copyright",
     url: "https://example.org/pf",
+    as_of: "2026-11-27",
+  },
+  "src-pl": {
+    id: "src-pl",
+    title: "What's new in the 2026/27 Laws of the Game (Premier League)",
+    publisher: "Premier League",
+    type: "news",
+    licence: "Publisher copyright",
+    url: "https://example.org/pl",
     as_of: "2026-11-27",
   },
   // An alias resolves to its registry entry.
@@ -159,6 +170,40 @@ describe("Rule", () => {
     expect(html).toMatch(/rounded-lg p-4 md:p-6/);
   });
 
+  describe("a Premier League rule (08-17)", () => {
+    const league = (
+      <Rule source="src-ifab" law="Law 3" premierLeague="src-pl">
+        <p>If a player is late, the substitute waits.</p>
+      </Rule>
+    );
+    const html = render(league, scope({ citations: ["src-ifab", "src-pl"] }));
+
+    it("puts the neutral Badge and its own chip before the text, the Law date line after it", () => {
+      const words = text(html);
+      expect(words.startsWith("Premier League rule2If a player is late")).toBe(true);
+      expect(words).toContain("Effective from 1 July 2026 · As of 27 November 2026");
+      expect(chips(html)).toEqual(["2", "1"]);
+      expect(html).toMatch(/data-badge="neutral"[^>]*>Premier League rule</);
+      expect(html.indexOf("data-pl-rule")).toBeLessThan(html.indexOf("If a player is late"));
+    });
+
+    it("is claim chrome, with no crest, no accent and no new colour", () => {
+      const line = html.match(/<p[^>]*data-pl-rule[^>]*>/)?.[0] ?? "";
+      expect(line).toContain("data-claim-meta");
+      const badge = html.match(/<span[^>]*data-badge="neutral"[^>]*>/)?.[0] ?? "";
+      expect(badge).toContain("border-control-border bg-surface-panel text-ink");
+      expect(badge).not.toMatch(/accent|#[0-9a-fA-F]{3,6}|rgb/);
+      expect(badge).not.toContain("[");
+      expect(html).not.toContain("<img");
+    });
+
+    it("shows nothing extra for a rule with no League source", () => {
+      const plain = render(rule);
+      expect(plain).not.toContain("data-pl-rule");
+      expect(text(plain)).not.toContain("Premier League rule");
+    });
+  });
+
   it("adds Recheck due when as_of is more than 12 months before the build", () => {
     const html = render(rule, scope({ buildDate: "2027-12-01" }));
     expect(text(html)).toContain("Recheck due");
@@ -173,8 +218,11 @@ describe("Rule", () => {
   });
 });
 
+// The full spec, and its meta in the cache, as the lesson route loader leaves them (08-01).
+const fixture = (await loadLesson("fx-a-goal-in-ten-actions")) as LessonEntry;
+await loadLessonMeta("fx-a-goal-in-ten-actions");
+
 describe("regulation template title", () => {
-  const fixture = findLesson("fx-a-goal-in-ten-actions") as LessonEntry;
   const frame = (lesson: LessonEntry) =>
     renderToStaticMarkup(
       <MemoryRouter initialEntries={[`/learn/${lesson.id}`]}>
@@ -355,6 +403,68 @@ describe("Visual scene still", () => {
     expect(html).toContain("<svg");
     expect(text(html)).toContain("Licence: CC-BY-4.0");
     expect(text(html)).toContain("Notation");
+  });
+});
+
+describe("Visual authored scene (08-17, D-06)", () => {
+  const raw = JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, "..", "..", "..", "content", "scenes", "kick-off-positions.json"),
+      "utf8",
+    ),
+  );
+  const parsed = parseScene(raw);
+  if (!parsed.ok) throw new Error("authored scene does not parse");
+  const scene = parsed.scene;
+
+  it("shows the Label line instead of a data credit, directly above the legend", () => {
+    const html = render(<SceneStill scene={scene} at="end" illustration={<IllustrationLabel />} />);
+    const words = text(html);
+    expect(ILLUSTRATION_LABEL).toBe("Illustration, not match data.");
+    expect(words).toContain("Illustration, not match data.");
+    expect(words).not.toContain("Licence:");
+    expect(words).not.toContain("Source:");
+    expect(html).toContain("data-illustration-label");
+    // The Label is the last thing before the legend: nothing sits between them.
+    const label = html.indexOf("data-illustration-label");
+    expect(label).toBeGreaterThan(html.indexOf("</svg>"));
+    expect(label).toBeLessThan(html.indexOf("Notation"));
+  });
+
+  it("places the Label with the legend, inside the frame's legend region", () => {
+    const html = render(
+      <SceneStill
+        scene={scene}
+        at="end"
+        illustration={<IllustrationLabel />}
+        placeLegend={(legend) => <aside data-legend-region>{legend}</aside>}
+      />,
+    );
+    expect(html).toContain('<aside data-legend-region="true"><p data-illustration-label="true"');
+  });
+
+  it("a catalog scene still shows its data credit and no Label", () => {
+    const catalog = JSON.parse(
+      readFileSync(
+        join(
+          import.meta.dirname,
+          "..",
+          "..",
+          "..",
+          "public",
+          "data",
+          "wyscout",
+          "v1-809b8aff1fda",
+          "scene-wyscout-2499754-sane-goal.json",
+        ),
+        "utf8",
+      ),
+    );
+    const open = parseScene(catalog);
+    if (!open.ok) throw new Error("catalog scene does not parse");
+    const html = render(<SceneStill scene={open.scene} at="end" />);
+    expect(text(html)).toContain("Licence: CC-BY-4.0");
+    expect(text(html)).not.toContain("Illustration, not match data.");
   });
 });
 

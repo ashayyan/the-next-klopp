@@ -1,0 +1,243 @@
+{
+  "id": "one-question-clips",
+  "version": 1,
+  "title": "One question per clip",
+  "track": "t04-watch-gym",
+  "chapter": "part-a",
+  "concepts": [
+    "one-question-clips",
+    "answer-on-the-pitch-panel",
+    "reading-a-reconstruction",
+    "short-sessions-first"
+  ],
+  "prerequisites": ["the-lesson-loop", "pitch-markings"],
+  "durationMin": 6,
+  "effort": "low",
+  "status": "shipped",
+  "shippedAt": "2026-11-30",
+  "author": "gsd-executor/08-20",
+  "roles": [
+    "data-engineer",
+    "first-team-analyst",
+    "head-coach",
+    "head-of-data-science",
+    "head-of-performance-analysis"
+  ],
+  "competencies": ["match-reading", "tracking-data-handling"],
+  "template": "concept",
+  "steps": [
+    {
+      "id": "hook-ask-first",
+      "stage": "hook",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-question-first",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-answer-on-pitch",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-event-data",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-short-first",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-tap-centre-mark",
+      "stage": "touch",
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-wg-tap-centre-mark"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-whose-side",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Whose side of the pitch do positions in the data follow?",
+          "options": [
+            {
+              "id": "home",
+              "label": "The home team’s side"
+            },
+            {
+              "id": "attacking",
+              "label": "The attacking team’s side"
+            },
+            {
+              "id": "camera",
+              "label": "The side nearest the camera"
+            }
+          ],
+          "answer": "attacking",
+          "revealText": "Positions follow the attacking team’s side of the pitch, so a clip counts left and right from the team that has the ball."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-whose-side",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-whose-side"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-watch-one-clip",
+      "stage": "do",
+      "interaction": {
+        "id": "watch-gym-clip",
+        "props": {
+          "missionId": "wg1-city-liverpool-flank"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-question-first",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-why-question-first"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-clip-source",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-clip-source"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-session-length",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-session-length"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-open-watch-gym",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-wg-tap-centre-mark",
+      "type": "tap-pitch",
+      "question": "Tap the centre mark of the pitch.",
+      "answer": {
+        "kind": "point",
+        "x": 52.5,
+        "y": 34,
+        "tolerance": 3
+      },
+      "explanation": "The centre mark sits at the midpoint of the halfway line. In Watch Gym you answer the same way, with a tap on the pitch."
+    },
+    {
+      "id": "q-why-question-first",
+      "type": "choice",
+      "question": "Why does Watch Gym ask the question before the clip plays?",
+      "options": [
+        {
+          "id": "focus",
+          "label": "It tells you what to look for"
+        },
+        {
+          "id": "skip",
+          "label": "It lets you skip the clip"
+        },
+        {
+          "id": "shorter",
+          "label": "It makes the clip shorter"
+        }
+      ],
+      "answer": "focus",
+      "explanation": "A question first gives your attention one job. One analyst chooses a focus before watching, and answering before studying helped later learning in lab tests."
+    },
+    {
+      "id": "q-clip-source",
+      "type": "choice",
+      "question": "What is a Watch Gym reconstruction drawn from?",
+      "options": [
+        {
+          "id": "event-data",
+          "label": "Match event data: actions with a place and a time"
+        },
+        {
+          "id": "broadcast",
+          "label": "Broadcast video of the match"
+        },
+        {
+          "id": "cameras",
+          "label": "Cameras fixed above the pitch"
+        }
+      ],
+      "answer": "event-data",
+      "explanation": "A reconstruction is animated from a public set of match events. It is not video, and it does not follow every player’s run."
+    },
+    {
+      "id": "q-session-length",
+      "type": "choice",
+      "question": "What does the evidence say about how long one session should be?",
+      "options": [
+        {
+          "id": "no-fixed-limit",
+          "label": "It sets no fixed limit, so you choose when to go on"
+        },
+        {
+          "id": "fifteen",
+          "label": "Fifteen minutes exactly"
+        },
+        {
+          "id": "five",
+          "label": "Five minutes exactly"
+        }
+      ],
+      "answer": "no-fixed-limit",
+      "explanation": "One review calls the popular lecture attention limit thinly supported. Watch Gym starts short and leaves it to you to go on."
+    }
+  ],
+  "sources": [
+    "src-mastermindsite-how-i-watch",
+    "src-richland-pretesting-2009",
+    "src-jarmac-pan-pretesting-video",
+    "src-mdpi-pct-team-sports-meta",
+    "src-wyscout-public-dataset",
+    "src-nature-pappalardo-wyscout-events",
+    "src-acm-guo-mooc-video-engagement",
+    "src-aps-bradbury-attention-span"
+  ],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

@@ -135,6 +135,93 @@ describe("makeView with a fixed frame (07-04)", () => {
   });
 });
 
+describe("makeView with a crop (08-04, ADR 0023)", () => {
+  const crop = { from: 40, to: 105 };
+
+  it("no crop keeps every number the view had before (pinned)", () => {
+    const h = makeView({ ...base, orientation: "horizontal" });
+    expect(h.viewBox).toBe("-3 -3 111 74");
+    expect(h.cssMatrix).toEqual([960 / 111, 0, 0, 960 / 111, (960 / 111) * 3, (960 / 111) * 3]);
+    const v = makeView({ ...base, orientation: "vertical" });
+    expect(v.viewBox).toBe("-3 -3 74 111");
+    expect(v.groupTransform).toBe("matrix(0 -1 1 0 0 105)");
+    expect(v.cssMatrix).toEqual([0, -(960 / 74), 960 / 74, 0, (960 / 74) * 3, (960 / 74) * 108]);
+    // A crop over the whole stage is the same view.
+    const whole = makeView({ ...base, orientation: "horizontal", crop: { from: 0, to: 105 } });
+    expect(whole.viewBox).toBe(h.viewBox);
+    expect(whole.cssMatrix).toEqual(h.cssMatrix);
+  });
+
+  it("horizontal: x 40 is the left edge, the goal-line end keeps its run-off", () => {
+    const v = makeView({ ...base, orientation: "horizontal", crop });
+    const s = 960 / 68; // 65 m of pitch plus the 3 m run-off at the goal line
+    expect(v.viewBox).toBe("40 -3 68 74");
+    expect(v.vbWidth).toBe(68);
+    expect(v.pxPerMetre).toBeCloseTo(s, 12);
+    expect(canonicalToScreen(v, { x: 40, y: 0 }).x).toBeCloseTo(0, 9);
+    expect(canonicalToScreen(v, { x: 105, y: 0 }).x).toBeCloseTo(s * 65, 9);
+    expect(canonicalToScreen(v, { x: 105, y: 0 }).x + s * 3).toBeCloseTo(960, 9);
+    expect(canonicalToScreen(v, { x: 60, y: 10 }).y).toBeCloseTo(s * 13, 9);
+  });
+
+  it("vertical: x 40 is the bottom edge, x 105 is s * 3 below the top", () => {
+    const v = makeView({ ...base, orientation: "vertical", crop });
+    const s = 960 / 74;
+    expect(v.viewBox).toBe("-3 -3 74 68");
+    expect(v.groupTransform).toBe("matrix(0 -1 1 0 0 105)");
+    expect(v.cssHeight).toBeCloseTo(s * 68, 9);
+    expect(canonicalToScreen(v, { x: 40, y: 0 }).y).toBeCloseTo(v.cssHeight, 9);
+    expect(canonicalToScreen(v, { x: 105, y: 0 }).y).toBeCloseTo(s * 3, 9);
+  });
+
+  it("a cut at both ends has no run-off and fills the width", () => {
+    const v = makeView({ ...base, orientation: "horizontal", crop: { from: 30, to: 70 } });
+    expect(v.viewBox).toBe("30 -3 40 74");
+    expect(canonicalToScreen(v, { x: 30, y: 0 }).x).toBeCloseTo(0, 9);
+    expect(canonicalToScreen(v, { x: 70, y: 0 }).x).toBeCloseTo(960, 9);
+  });
+
+  it("the inverse transform round-trips canonical points in both orientations", () => {
+    for (const orientation of ["horizontal", "vertical"] as const) {
+      const v = makeView({ ...base, orientation, crop });
+      const rand = mulberry32(8);
+      for (let i = 0; i < 50; i += 1) {
+        const p = { x: 40 + rand() * 65, y: rand() * 68 };
+        const s = canonicalToScreen(v, p);
+        const back = screenToCanonical(v, s.x, s.y);
+        expect(back.x).toBeCloseTo(p.x, 9);
+        expect(back.y).toBeCloseTo(p.y, 9);
+      }
+      // The view corners map back to the crop edges.
+      const [a, b, c, d, e, f] = v.cssMatrix;
+      const inv = invertMatrix([a, b, c, d, e, f]);
+      const corner = applyMatrix(inv, { x: 0, y: orientation === "horizontal" ? 0 : v.cssHeight });
+      expect(corner.x).toBeCloseTo(40, 9);
+    }
+  });
+
+  it("crops inside a frame, and rejects a range the stage does not hold", () => {
+    const v = makeView({
+      length: 90,
+      width: 45,
+      runoff: 3,
+      cssWidth: 960,
+      orientation: "horizontal",
+      frame: { length: 120, width: 90 },
+      crop: { from: 60, to: 120 },
+    });
+    expect(v.viewBox).toBe("60 -3 63 96");
+    for (const bad of [
+      { from: -1, to: 50 },
+      { from: 50, to: 50 },
+      { from: 60, to: 40 },
+      { from: 0, to: 106 },
+    ]) {
+      expect(() => makeView({ ...base, orientation: "horizontal", crop: bad })).toThrow(/crop/);
+    }
+  });
+});
+
 describe("matrix helpers", () => {
   it("invertMatrix undoes applyMatrix", () => {
     const m = [2, 0.5, -1, 3, 7, -4] as const;

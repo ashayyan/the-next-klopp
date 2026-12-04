@@ -38,7 +38,7 @@ describe("LessonPage", () => {
 
   it("finds the fixture lesson in the test build", () => {
     expect(lesson?.fixture).toBe(true);
-    expect(lesson?.dir).toBe(`/content/_fixtures/${LESSON_ID}`);
+    expect(lesson?.title).toBe("A goal in ten actions");
   });
 
   it("renders the title as h1 and exactly one step screen", async () => {

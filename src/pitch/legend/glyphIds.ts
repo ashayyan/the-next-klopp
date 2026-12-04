@@ -2,7 +2,30 @@
 // can call them. The legend and the accessible description are derived from scene data, never
 // authored by hand, so what the legend lists is what the pitch draws.
 import type { Scene } from "../../scene/schema.ts";
+import type { AnswerGlyphId } from "../glyphs/answerRegistry.ts";
+import type { BoardGlyphId } from "../glyphs/boardRegistry.ts";
+import type { LawGlyphId } from "../glyphs/lawRegistry.ts";
 import { GLYPH_IDS, type GlyphId } from "../glyphs/registry.ts";
+import type { SizeGlyphId } from "../glyphs/sizeRegistry.ts";
+
+/**
+ * Every id the legend can list that does not come from scene data: the answer notation (ADR 0014),
+ * the size and measure notation (ADR 0016, ADR 0023). Each has its own registry and its own legend
+ * word; a word is never shared between two ids.
+ */
+export type NotationGlyphId = AnswerGlyphId | SizeGlyphId | LawGlyphId | BoardGlyphId;
+
+/**
+ * The four glyphs ADR 0023 adds, each with its own legend word: `dimension` (Measurement, in the
+ * size registry), `offside-line` (Offside line) and `arm-zone` (Arms and hands: never count), both
+ * in the law registry, and `start-ghost` (Start spot) in the board registry.
+ */
+export const ADR_0023_GLYPH_IDS = [
+  "dimension",
+  "offside-line",
+  "arm-zone",
+  "start-ghost",
+] as const satisfies readonly NotationGlyphId[];
 
 /**
  * Glyph ids a scene can draw over its whole duration (all entities, events and annotations, not one

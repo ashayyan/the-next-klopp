@@ -10,6 +10,7 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/tracks/:trackId/:partId/chapters/:chapterEndId/wrap",
       "/progress",
       "/review",
       "/session",
@@ -18,6 +19,9 @@ describe("buildRoutes", () => {
       "/start/placement/:partId",
       "/roles",
       "/goals",
+      "/watch-gym",
+      "/watch-gym/own-clip",
+      "/watch-gym/:missionId",
       "/whats-new",
       "/dev",
       "/dev/pitch",
@@ -38,6 +42,7 @@ describe("buildRoutes", () => {
       "/tracks",
       "/tracks/:trackId",
       "/tracks/:trackId/:chapterId",
+      "/tracks/:trackId/:partId/chapters/:chapterEndId/wrap",
       "/progress",
       "/review",
       "/session",
@@ -46,6 +51,9 @@ describe("buildRoutes", () => {
       "/start/placement/:partId",
       "/roles",
       "/goals",
+      "/watch-gym",
+      "/watch-gym/own-clip",
+      "/watch-gym/:missionId",
       "/whats-new",
       "*",
     ]);
@@ -66,6 +74,43 @@ describe("buildRoutes", () => {
       const resolved = await lazy();
       expect(resolved.Component, `route ${route.path} Component`).toBeTypeOf("function");
     }
+  });
+
+  it("gives the Watch Gym clip route a loader that sends an unknown id to the list (T-08-18)", async () => {
+    const route = buildRoutes({ includeDev: false }).find(
+      (r) => r.path === "/watch-gym/:missionId",
+    );
+    const lazy = route?.lazy as () => Promise<{
+      loader?: (args: { params: Record<string, string> }) => Promise<unknown>;
+    }>;
+    const { loader } = await lazy();
+    expect(loader).toBeTypeOf("function");
+    const answer = await loader?.({ params: { missionId: "../no-such-clip" } });
+    expect(answer).toBeInstanceOf(Response);
+    expect((answer as Response).headers.get("Location")).toBe("/watch-gym?missing=1");
+  });
+
+  it("declares /watch-gym/own-clip before /watch-gym/:missionId and gives it a lazy page without a loader (08-18)", async () => {
+    const paths = buildRoutes({ includeDev: false }).map((r) => r.path);
+    expect(paths.indexOf("/watch-gym/own-clip")).toBeGreaterThan(-1);
+    expect(paths.indexOf("/watch-gym/own-clip")).toBeLessThan(
+      paths.indexOf("/watch-gym/:missionId"),
+    );
+    const route = buildRoutes({ includeDev: false }).find((r) => r.path === "/watch-gym/own-clip");
+    const lazy = route?.lazy as () => Promise<{ Component?: unknown; loader?: unknown }>;
+    const mod = await lazy();
+    expect(mod.Component).toBeTypeOf("function");
+    expect(mod.loader).toBeUndefined();
+  });
+
+  it("gives the chapter wrap-up route a lazy page and a loader (08-22)", async () => {
+    const route = buildRoutes({ includeDev: false }).find(
+      (r) => r.path === "/tracks/:trackId/:partId/chapters/:chapterEndId/wrap",
+    );
+    const lazy = route?.lazy as () => Promise<{ Component?: unknown; loader?: unknown }>;
+    const mod = await lazy();
+    expect(mod.Component).toBeTypeOf("function");
+    expect(mod.loader).toBeTypeOf("function");
   });
 
   it("gives the home route a loader that reads the progress snapshot", async () => {

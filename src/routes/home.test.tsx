@@ -218,7 +218,7 @@ describe("HomePage", () => {
     const finished = row({ finishedAt: "2026-12-01T09:10:00.000Z" });
 
     it("is hidden until a lesson is finished, whatever a short session could offer", () => {
-      for (const session of ["due", "lesson", "early"] as const) {
+      for (const session of ["due", "clip", "lesson", "early"] as const) {
         const html = render({ session });
         expect(html, session).not.toContain("Short session");
         expect(html, session).not.toContain("data-session-button");
@@ -227,7 +227,7 @@ describe("HomePage", () => {
     });
 
     it("sits beside the one primary as a quiet button", () => {
-      for (const session of ["due", "lesson", "early"] as const) {
+      for (const session of ["due", "clip", "lesson", "early"] as const) {
         const html = render({ session, progress: [finished] });
         expect(html).toMatch(/data-variant="quiet"[^>]*>Short session, about 4 min</);
         expect(count(html, 'data-variant="primary"')).toBe(1);

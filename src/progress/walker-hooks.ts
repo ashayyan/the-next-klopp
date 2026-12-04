@@ -7,12 +7,15 @@
 //
 //   ?tnk-profile=<name>   replace the stored progress with tests/walker/profiles/<name>.json
 //   ?tnk-now=<ISO>        fix the clock of every progress module at that instant
+//   ?tnk-clips=none|all   none: a short session sees no Watch Gym mission (the Phase 6 session kinds
+//                         stay walkable in a build that has missions, 08-31); all: back to the build's list
 //
 // Seeding goes through the real import path (`parseImport` then `applyImport`), so a profile the
 // walker can load is a profile the learner could import. Both parameters are removed from the
 // address with `history.replaceState`, so a reload does not seed again; the fixed time is kept in
 // `sessionStorage` for the tab, so later navigations in the same tab keep the date. When the hooks
 // are done the root element gets `data-walker-ready="true"`; the app renders only after that.
+import { setClipIdsForWalker } from "../watch-gym/missions.ts";
 import { setNowForWalker } from "./clock.ts";
 
 /** The text `scripts/lib/bundle.ts` looks for in a built chunk; the warnings below keep it in the bundle. */
@@ -26,6 +29,7 @@ export const WALKER_HOOKS_MARKER = "tnk walker hooks: fixtures build only";
 export const WALKER_PORTS: ReadonlySet<string> = new Set(["4174", "4175", "4176"]);
 
 const NOW_KEY = "tnk:walker-now";
+const CLIPS_KEY = "tnk:walker-clips";
 const PROFILE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const PROFILES = import.meta.glob("../../tests/walker/profiles/*.json", {
@@ -53,6 +57,29 @@ function applyClock(requested: string | null): void {
     sessionStorage.setItem(NOW_KEY, at.toISOString());
   } catch {
     // Not kept for the tab; the address still set the clock for this page.
+  }
+}
+
+/** Apply `?tnk-clips=` (or the value kept for the tab): `none` hides every mission from the short session. */
+function applyClips(requested: string | null): void {
+  let stored: string | null = null;
+  try {
+    stored = sessionStorage.getItem(CLIPS_KEY);
+  } catch {
+    // No sessionStorage: the setting only follows the address.
+  }
+  const value = requested ?? stored;
+  if (value === null) return;
+  if (value !== "none" && value !== "all") {
+    console.warn(`${WALKER_HOOKS_MARKER}: ignored an invalid tnk-clips value`);
+    return;
+  }
+  setClipIdsForWalker(value === "none" ? [] : null);
+  try {
+    if (value === "none") sessionStorage.setItem(CLIPS_KEY, "none");
+    else sessionStorage.removeItem(CLIPS_KEY);
+  } catch {
+    // Not kept for the tab; the address still set it for this page.
   }
 }
 
@@ -85,11 +112,14 @@ export async function applyWalkerHooks(location: Location): Promise<void> {
   const url = new URL(location.href);
   const requestedNow = url.searchParams.get("tnk-now");
   const profile = url.searchParams.get("tnk-profile");
+  const requestedClips = url.searchParams.get("tnk-clips");
   applyClock(requestedNow);
+  applyClips(requestedClips);
   if (profile !== null) await seed(profile);
-  if (requestedNow !== null || profile !== null) {
+  if (requestedNow !== null || profile !== null || requestedClips !== null) {
     url.searchParams.delete("tnk-now");
     url.searchParams.delete("tnk-profile");
+    url.searchParams.delete("tnk-clips");
     history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`);
   }
   // The page's `load` event does not wait for the seeding above, so a walker test waits for this.

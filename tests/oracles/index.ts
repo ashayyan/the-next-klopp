@@ -8,11 +8,13 @@ import * as converterProbe from "./converter-probe.ts";
 import * as dragPlayer from "./drag-player.ts";
 import * as loopSteps from "./loop-steps.ts";
 import * as orderSequence from "./order-sequence.ts";
+import * as pitchExplorer from "./pitch-explorer.ts";
 import * as pitchSize from "./pitch-size.ts";
 import * as predictThenReveal from "./predict-then-reveal.ts";
 import * as quizChoice from "./quiz-choice.ts";
 import * as scenePlayback from "./scene-playback.ts";
 import * as tapPitch from "./tap-pitch.ts";
+import * as watchGymClip from "./watch-gym-clip.ts";
 
 export const ORACLES: Record<string, Oracle<unknown>> = {
   "quiz-choice": quizChoice,
@@ -24,6 +26,8 @@ export const ORACLES: Record<string, Oracle<unknown>> = {
   "tap-pitch": tapPitch,
   "arrange-shape": arrangeShape,
   "pitch-size": pitchSize,
+  "pitch-explorer": pitchExplorer,
   "app-replica": appReplica,
   "loop-steps": loopSteps,
+  "watch-gym-clip": watchGymClip,
 };

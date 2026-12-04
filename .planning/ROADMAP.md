@@ -23,7 +23,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Content Engine, App Shell & Deploy** - Lesson-as-data engine, validator, claim components, Playwright walker, quality gates, shell, protected Vercel deploy (completed 2026-11-29)
 - [x] **Phase 6: Learner Experience & Progress** - Lesson Loop runtime, glossary, focus mode, confusion button, accessibility, local progress, capped FSRS queue, low-energy and welcome-back (completed 2026-11-29)
 - [x] **Phase 7: Golden Lesson & Track 0** - Tracer lesson through every layer, polished golden lesson, app tour, placement diagnostic, goals page, Role Map (completed 2026-11-30)
-- [ ] **Phase 8: Track 1 & Watch Gym Level 1** - Laws, pitch geometry, positions, Tactics Board v1, tactics timeline, Watch Gym clips answered on a pitch panel
+- [ ] **Phase 8: Track 1 & Watch Gym Level 1** - Budget and CI headroom, chapters, Watch Gym Level 1 (clips answered on a pitch panel), Track 1 Chapters 1-2 (pitch, match and officials)
+- [ ] **Phase 8.1: Offside & Chapters 3-4** (INSERTED) - Interactive offside demo, Chapters 3-4 (fouls and offside, positions and numbers), new clips from the learner's data run, PFSA question
+- [ ] **Phase 8.2: Board, timeline, Chapters 5-6 & close-out** (INSERTED) - Tactics Board v1, tactics timeline, Chapters 5-6 (formations, history of tactics), Milestone 1 close-out
 
 ## Phase Details
 
@@ -405,22 +407,107 @@ Plans:
 **Goal:** As a learner, I want to study the laws, pitch, positions, formations and tactics history and then train my eye on short clips, so that I can start learning football properly and begin rebuilding how I watch matches.
 **Mode:** mvp
 **Depends on**: Phase 7 (golden lesson template, Track 0), Phase 3 (pitch recipe for reconstructions), Phase 6 (runtime)
-**Requirements**: T1-01, T1-02, T1-03, T1-04, T1-05, T1-06, WG-01, WG-02, WG-03, WG-04, T0-06
+**Split (2026-11-30):** research measured about 40-46 plans, so Phase 8 was split into 8, 8.1 and 8.2, each ending with a PR to main so the learner studies early chapters while later ones are built (08-RESEARCH.md, Open Question 1). Phase 8 keeps the foundations, Watch Gym Level 1 and Chapters 1-2.
+**Requirements**: T1-02, WG-01, WG-02, WG-03, WG-04
 **Success Criteria** (what must be TRUE):
-  1. Learner studies the Laws of the Game visually, including an interactive offside demo pinned to the current IFAB edition and its date, and explores pitch geometry and markings on the Pitch Standard.
-  2. Learner studies positions and numbering with Premier League examples, morphs between formations on Tactics Board v1 by dragging players and saves and loads scenes, and scrubs an interactive history-of-tactics timeline.
+  1. Adding a lesson no longer grows every route: shell and lesson-route budgets hold (220 KB and 300 KB gzip) with a growth test, and the CI walker is sharded behind the required `build` check.
+  2. Learner explores pitch geometry and markings on the Pitch Standard (Chapter 1) and studies the match and its officials pinned to the current IFAB edition and its date (Chapter 2); both chapters ship and are announced.
   3. Learner watches a 10-30 second clip (an open-data reconstruction or their own local file), sees one question, answers it on a schematic pitch panel beside the clip, and sees the answer revealed; a single clip also runs as a one-tap low-energy session; a fixture mission for Levels 2-5 validates against the Watch Gym data model with no schema change.
-  4. Every Track 1 chapter ends with a Watch Gym mission, a small write/speak task and a "what would a scout look for here?" prompt.
-  5. Every shipped Milestone 1 lesson (Track 0, Track 1, Watch Gym) passes the walker, the separate-verifier fact check and the screenshot review; the role-coverage report is generated, and the "What's new" page announces the milestone so the learner can start studying.
-  6. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build.
-**Plans**: TBD
+  4. Chapters 1 and 2 each end with a Watch Gym mission, a small write/speak task and a "what would a scout look for here?" prompt.
+  5. The `wyscout-moments` recipe is tested in CI and the learner data checkpoint is raised, so new clips can follow in 8.1.
+**Plans:** 32/32 plans executed
+
+Plans:
+**Wave 1**
+- [x] 08-01-PLAN.md — O(1) shell lesson index, growth test, ADR 0026 (wave 1)
+- [x] 08-02-PLAN.md — CI walker shards behind the `build` gate, legend race fix, ADR 0025 (wave 1)
+- [x] 08-03-PLAN.md — `wyscout-moments` recipe, moments list, synthetic pytest, wiring test (wave 1)
+- [x] 08-04-PLAN.md — ADR 0023 glyphs (`dimension`, `offside-line`, `arm-zone`, `start-ghost`), Pitch `crop`, palette row (wave 1)
+- [x] 08-05-PLAN.md — Progress: `watch-gym`/`chapter-end` unit kinds, `chapterEnds` row (wave 1)
+- [x] 08-06-PLAN.md — Windowed scene clock and `scene-playback` `window` prop (wave 1)
+- [x] 08-07-PLAN.md — Watch Gym data model: schema, Level 1 rules and fixtures, attempt mapping (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [x] 08-08-PLAN.md — Watch Gym player tracer: mission route, clip window, tap-point panel, reveal, attempt (wave 2)
+- [x] 08-09-PLAN.md — `pitch-explorer` interaction (T1-02) (wave 2)
+- [x] 08-32-PLAN.md — WG-04 proof: Levels 2-5 fixtures and `nextClip`, split from 08-07 (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [x] 08-10-PLAN.md — `chapters.json`, part page chapter sections, ADR 0022 (wave 3)
+- [x] 08-11-PLAN.md — Panel kinds pick-zone and pick-player, Text version, player modes, `watch-gym-clip` interaction (wave 3)
+- [x] 08-12-PLAN.md — Chapter 1 lessons `pitch-markings`, `pitch-areas` (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [x] 08-13-PLAN.md — `/watch-gym` list and nav item (wave 4)
+- [x] 08-14-PLAN.md — Per-track activities + Track 4 row; rules `chapters`, `chapter-end`, `prereq-shipped` (wave 4)
+- [x] 08-15-PLAN.md — Missions on the published scene; mission records and freeze (wave 4)
+- [x] 08-16-PLAN.md — Rule dates for Law 11 and VAR; Chapter 2 lessons `players-and-substitutions`, `referee-team` (wave 4)
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [x] 08-17-PLAN.md — Authored-scene home, ADR 0024 (wave 5)
+- [x] 08-18-PLAN.md — Local file playback and "Your own clip" page (wave 5)
+- [x] 08-19-PLAN.md — Chapter 1 wrap-up block; chapter records and freeze (wave 5)
+- [x] 08-20-PLAN.md — Watch Gym intro lesson `one-question-clips` (wave 5)
+- [x] 08-21-PLAN.md — Opus verifier: missions and Chapter 2 part A (wave 5)
+- [x] 08-31-PLAN.md — One clip as a low-energy session (WG-03), split from 08-13 (wave 5)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [x] 08-22-PLAN.md — Wrap-up page and wrap-up row (wave 6)
+- [x] 08-23-PLAN.md — Ship Watch Gym Level 1 (wave 6)
+- [x] 08-24-PLAN.md — Opus verifier: Chapter 1, its wrap-up and the intro lesson (wave 6)
+- [x] 08-25-PLAN.md — Chapter 2 lessons `ball-in-and-out-of-play`, `kick-off-and-dropped-ball`, Chapter 2 entry (wave 6)
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [x] 08-26-PLAN.md — Ship Chapter 1 and the intro lesson; announce Chapter 1 and Watch Gym (wave 7)
+- [x] 08-27-PLAN.md — Opus verifier: rest of Chapter 2 and its wrap-up (wave 7)
+
+**Wave 8** *(blocked on Wave 7 completion)*
+- [x] 08-28-PLAN.md — Ship Chapter 2 and announce it (wave 8)
+
+**Wave 9** *(blocked on Wave 8 completion)*
+- [x] 08-29-PLAN.md — Phase gate, open-axis sweep, validation map (wave 9)
+
+**Wave 10** *(blocked on Wave 9 completion)*
+- [x] 08-30-PLAN.md — Learner data checkpoint, non-blocking (wave 10)
+
+**Cross-cutting constraints:** <!-- gsd:generated -->
+- { statement: 'every new lesson step stays at or under 60 words (step-words)', verification: backstop }
+- { statement: 'a chapter entry appears only when every lesson and the wrap-up of that chapter pass every gate', verification: backstop }
+
 **UI hint**: yes
 **Research flag**: none new (depends on the Phase 2 clip-supply decision and Wave 1 findings).
+
+### Phase 8.1: Offside & Chapters 3-4 (INSERTED)
+**Goal:** As a learner, I want an interactive offside demo and the chapters on fouls, offside, positions and numbers, so that I can read the laws that decide matches and know who plays where.
+**Mode:** mvp
+**Depends on**: Phase 8 (chapters, Watch Gym player, budgets)
+**Requirements**: T1-01, T1-03, T0-06
+**Success Criteria** (what must be TRUE):
+  1. Learner studies the Laws of the Game visually, including an interactive offside demo (position and offence) pinned to the current IFAB edition and its date (Chapter 3).
+  2. Learner studies positions and numbering with Premier League examples (Chapter 4).
+  3. Chapters 3 and 4 each end with a Watch Gym mission, a small write/speak task and a scout prompt, and ship when every gate passes.
+  4. When the learner's data run has produced new clips, missions and chapter ends are re-pointed to them and verified.
+  5. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build. This item never blocks the phase.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 8.2: Board, timeline, Chapters 5-6 & close-out (INSERTED)
+**Goal:** As a learner, I want to morph formations on a tactics board and scrub a history of tactics, so that I can finish Track 1 and start Milestone 1 study with every lesson checked.
+**Mode:** mvp
+**Depends on**: Phase 8.1
+**Requirements**: T1-04, T1-05, T1-06
+**Success Criteria** (what must be TRUE):
+  1. Learner morphs between formations on Tactics Board v1 by dragging players, and saves and loads scenes (Chapter 5).
+  2. Learner scrubs an interactive history-of-tactics timeline (Chapter 6 and /timeline).
+  3. Every Track 1 chapter (1-6) ends with a Watch Gym mission, a small write/speak task and a "what would a scout look for here?" prompt.
+  4. Every shipped Milestone 1 lesson (Track 0, Track 1, Watch Gym) passes the walker, the separate-verifier fact check and the screenshot review; the role-coverage report is generated, and the "What's new" page announces the milestone so the learner can start studying.
+**Plans**: TBD
+**UI hint**: yes
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 and 3 are independent after Phase 1 and may run in parallel; Phase 4 waits for both.
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 8.1 -> 8.2. Phases 2 and 3 are independent after Phase 1 and may run in parallel; Phase 4 waits for both.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -431,4 +518,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8. Phases 2 
 | 5. Content Engine, App Shell & Deploy | 20/20 | Complete    | 2026-11-29 |
 | 6. Learner Experience & Progress | 17/17 | Complete    | 2026-11-29 |
 | 7. Golden Lesson & Track 0 | 21/21 | Complete    | 2026-11-30 |
-| 8. Track 1 & Watch Gym Level 1 | 0/TBD | Not started | - |
+| 8. Track 1 & Watch Gym Level 1 | 32/32 | In Progress | - |
+| 8.1. Offside & Chapters 3-4 | 0/TBD | Not started | - |
+| 8.2. Board, timeline, Chapters 5-6 & close-out | 0/TBD | Not started | - |

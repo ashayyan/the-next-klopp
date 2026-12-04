@@ -1,0 +1,128 @@
+{
+  "lessonId": "kick-off-and-dropped-ball",
+  "lessonVersion": 1,
+  "contentSha256": "b99f48fa3bd3999f9b860e9a90e562f6455f56a2c80000f92d47780af4ab7e71",
+  "author": "gsd-executor/08-25",
+  "verifier": "gsd-verifier/08-27",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T21:16:18Z",
+  "claims": [
+    {
+      "claimId": "see-kick-off/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "5a5717fd866032cece222fd75ebc571a8696e5bbed3fe2c9e2ebb5166e0e1543",
+      "excerpt": "Law 8 and 8.1, PDF p.97: kick-off starts each half, follows a goal, taken by the scorers' opponents; opponents 9.15 m away.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-dropped-ball/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "0eb9bfe0d5bed27e66a6e37daaa6bc1e5b830d7b909fe1d62b8c29d5ac99ff35",
+      "excerpt": "Law 8 and 8.2, PDF pp.97-98: dropped ball when no other restart applies; all other players at least 4 m away.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-dropped-ball/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "85ee5fcde2197c0637923d9043d697fbc69b076ec9cef67c8e79c9f12ca5174f",
+      "excerpt": "Law 8.2, PDF p.98: ball inside the penalty area when play stopped is dropped for the defending goalkeeper there.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-throw-in/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "da3c6785aa2a646074ec8c3e10b3896fe6f0fc0deb0dfde7a9fe83008d5dd152",
+      "excerpt": "Law 15 and 15.1, PDF p.141: whole ball over touchline gives the opponents of the last toucher a throw-in; opponents 2 m off.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-goal-kick/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "996b023f11d1f2635c43b176d4b1e2d94cda1f21c26535227d19c0122aa8dd00",
+      "excerpt": "Law 16 and 16.1, PDF p.145: goal kick after whole ball over goal line off an attacker, no goal; opponents outside the area.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-corner-kick/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "8134a0d6337dbbba3ccbfcdaaeb1d76db389f8edfac45ec5e6e8753541258e9a",
+      "excerpt": "Law 17 and 17.1, PDF p.149: corner after whole ball over goal line off a defender, no goal; opponents 9.15 m from the arc.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-five-second/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "610855580e648c923e49d73769100494368aa125caf2f7977f9c87c570672672",
+      "excerpt": "Laws 15.2 and 16.2, PDF pp.142, 145: five-second raised-hand countdown for delay; throw-in reversed, goal kick becomes opponents' corner.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-five-second/fact-1",
+      "sourceId": "src-ifab-law-changes-2026-27",
+      "url": "https://theifab.com/law-changes/latest/",
+      "fetchedAt": "2026-11-30T21:12:56Z",
+      "excerptSha256": "1fc9478357c88e91b64876eabfd242d6676d32348dc5cd5cf2ab2434d678454a",
+      "excerpt": "IFAB 'Law changes 26/27' page lists the five-second visual countdown for delayed throw-ins (Law 15) and goal kicks (Law 16).",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "see-five-second/fact-2",
+      "sourceId": "src-pl-laws-2026-27",
+      "url": "https://www.premierleague.com/en/news/4688755/whats-new-in-202627-laws-of-the-game",
+      "fetchedAt": "2026-11-30T21:12:57Z",
+      "excerptSha256": "25bb4592b3f0d98c26d9471c0780ee35d6fc31be612e35c658b34bdcec2947db",
+      "excerpt": "PL article, 23 Aug 2026: among mandatory 2026/27 Law changes it applies, a five-second countdown for delayed throw-ins and goal kicks.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-throw-in-goal/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "c33c3043f96e593cb1762dd1e81511098b5f84173ff834fcc205ba0eabb50220",
+      "excerpt": "Law 15, PDF p.141: no goal can come straight from a throw-in.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "reveal-throw-in-goal/fact-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "c33c3043f96e593cb1762dd1e81511098b5f84173ff834fcc205ba0eabb50220",
+      "excerpt": "Law 15, PDF p.141: a throw-in that enters the opponents' goal restarts with a goal kick.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-kick-off-after-goal/fact-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T21:12:55Z",
+      "excerptSha256": "270e31bd1b02bc8315751a15755c46bb8700ec4781b95444efd2c59c3d915e27",
+      "excerpt": "Law 8.1, PDF p.97: once a team scores, the opposing team takes the kick-off.",
+      "verdict": "supported"
+    },
+    {
+      "claimId": "do-kick-off-after-goal/fact-2",
+      "sourceId": "src-nature-pappalardo-wyscout-events",
+      "url": "https://www.nature.com/articles/s41597-019-0247-7",
+      "fetchedAt": "2026-11-30T21:12:57Z",
+      "excerptSha256": "989c0b08dc399c07c070c52bc5bad0f71c1c9f5ca9a7b47f7f4b95fbe489205c",
+      "excerpt": "Read via Europe PMC copy PMC6817871 (nature.com not fetched, robots.txt): Pappalardo and six co-authors, one at Wyscout, CC BY 4.0.",
+      "verdict": "supported"
+    }
+  ]
+}

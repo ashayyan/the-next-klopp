@@ -1,0 +1,60 @@
+{
+  "file": "content/tracks/t01-the-game/chapters.json#the-pitch",
+  "contentSha256": "de8c0d9dca4d476707b2b4ad6168a7bf3874622aadae165de74589fc691dfdb6",
+  "author": "gsd-executor/08-19",
+  "verifier": "gsd-verifier/08-24-reverify",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T18:52:20Z",
+  "claims": [
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "f298a9e22ce27f482627cd6616c06ef61836d350518cd30997ae3186769abe48",
+      "excerpt": "Law 1.2 and 1.6, PDF pp.45, 48: lines belong to the areas they bound, so the penalty-area line sorts inside from outside. Shot x 99.5.",
+      "verdict": "supported",
+      "claimId": "task",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "668957ab0ef9432ed8ebc90ee4c7cfd2d6b20c01cc8824f60a58da687f37f7b8",
+      "excerpt": "Law 1.2, PDF p.45: Law 1 lines mark the field and belong to the areas they bound, so they can place a player.",
+      "verdict": "supported",
+      "claimId": "scout-prompt",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "956a7b3ebd391dd01e8af6680710d66ddb8309c7aa81afb8dec7ca46c3f2e14b",
+      "excerpt": "Law 1.6, PDF p.48: the penalty area reaches 16.5 m into the field from the goal line; its line splits inside from outside.",
+      "verdict": "supported",
+      "claimId": "scout-answer/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-11-30T18:46:47Z",
+      "excerptSha256": "b1d07dde4f73bfaeee5df3a813baeb2329e6eeeb16f740d88595a36f5929974c",
+      "excerpt": "Law 1.5, PDF p.48: the goal area reaches 5.5 m from the goal line in front of goal, inside the larger penalty area.",
+      "verdict": "supported",
+      "claimId": "scout-answer/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-mastermindsite-how-i-watch",
+      "url": "https://themastermindsite.com/2022/02/19/how-i-watch-football-matches-for-tactical-analyses/",
+      "fetchedAt": "2026-11-30T18:46:52Z",
+      "excerptSha256": "001b93def61732266837625ca43281f57e37e02ac9f89508d6dbdb1666e2d8e2",
+      "excerpt": "One analyst breaks matches into first, middle and final thirds, not only following the ball. Law 1.2 allows only Law 1 lines; none marks thirds.",
+      "verdict": "supported",
+      "claimId": "scout-answer/3",
+      "read": "automated-fetch"
+    }
+  ]
+}

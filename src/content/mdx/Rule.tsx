@@ -2,6 +2,9 @@
 // regulation date line "Effective from {date} · As of {date}" with its chip, a "Recheck due" badge
 // when the as-of date is more than 12 months before the build, and the standalone link to the
 // official text. The chip sits on the date line so it stays an inline target inside running text.
+// A rule whose Premier League version differs carries `premierLeague` (08-17, UI-SPEC "Track 1
+// lessons"): the neutral Badge "Premier League rule" before the text and its own source chip. No
+// crest and no League colour; the Badge is the one neutral kind every other status label uses.
 // All chrome carries `data-claim-meta`, so neither word counter counts it.
 import type { ReactNode } from "react";
 import { Link } from "../../ui/Link.tsx";
@@ -16,6 +19,11 @@ export interface RuleProps {
   source: string;
   /** The law the paraphrase covers ("Law 10"); kept as data, the paraphrase names it in words. */
   law?: string;
+  /**
+   * The registry id of the Premier League source (`src-pl-laws-2026-27` or `src-pl-handbook-2026-27`)
+   * when the League's rule differs from the Law. `source` stays the dated Law the card paraphrases.
+   */
+  premierLeague?: string;
   children?: ReactNode;
 }
 
@@ -50,12 +58,23 @@ export function RuleDateLine({ cite, className }: { cite: string; className?: st
   );
 }
 
-export function Rule({ source: cite, law, children }: RuleProps) {
+/** "Premier League rule" and the League source's chip, ahead of the rule's text. */
+function PremierLeagueLine({ cite }: { cite: string }) {
+  return (
+    <p data-claim-meta data-pl-rule>
+      <Badge kind="neutral">Premier League rule</Badge>
+      <SourceChip cite={cite} />
+    </p>
+  );
+}
+
+export function Rule({ source: cite, law, premierLeague, children }: RuleProps) {
   const scope = useClaimScope();
   const source = scope.source(cite);
   return (
     <Surface level="panel" className="flex flex-col gap-3 rounded-lg p-4 md:p-6">
       <div data-rule data-law={law} className="flex flex-col gap-2 text-body">
+        {premierLeague ? <PremierLeagueLine cite={premierLeague} /> : null}
         {children}
       </div>
       {source ? (

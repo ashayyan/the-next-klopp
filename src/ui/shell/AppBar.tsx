@@ -1,6 +1,8 @@
 // The shell app bar (05-UI-SPEC "App bar"): skip link, wordmark, from 768 px the nav links, the
 // "I'm confused here" button and the Theme menu; below it the wordmark, the icon-only confusion button
-// and one "Menu" button. The button saves a note from every shell page (06-04, LRN-06). 56 px tall on
+// and one "Menu" button. From 768 px to 1023 px the confusion button stays icon-only (its name is the
+// same) so the wordmark and the four links never overlap (08-23). The button saves a note from every
+// shell page (06-04, LRN-06). 56 px tall on
 // the page ground, no border and no shadow. The current page's link is marked with
 // `aria-current="page"`, weight 600 and a 2 px ink underline, never the accent. The skip link is a
 // plain `#content` anchor: the browser moves focus to the pages’ `main#content` (`tabIndex={-1}`).
@@ -19,7 +21,7 @@ import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../theme.
 import { inAppClick } from "./Breadcrumb.tsx";
 import { SkipLink } from "./SkipLink.tsx";
 
-export type AppBarCurrent = "home" | "tracks" | "progress" | "whats-new";
+export type AppBarCurrent = "home" | "tracks" | "watch-gym" | "progress" | "whats-new";
 
 export interface AppBarProps {
   /** The page the learner is on, so its nav link is marked current. */
@@ -28,6 +30,7 @@ export interface AppBarProps {
 
 const NAV: readonly { id: Exclude<AppBarCurrent, "home">; label: string; href: string }[] = [
   { id: "tracks", label: "Tracks", href: "/tracks" },
+  { id: "watch-gym", label: "Watch Gym", href: "/watch-gym" },
   { id: "progress", label: "Progress", href: "/progress" },
   { id: "whats-new", label: "What\u2019s new", href: "/whats-new" },
 ];
@@ -91,7 +94,7 @@ export function AppBar({ current }: AppBarProps) {
               ))}
             </ul>
           </nav>
-          <ConfusionButton onSave={saveFeedbackLazy} />
+          <ConfusionButton onSave={saveFeedbackLazy} labelFrom="lg" />
           <nav aria-label="Main" className="inline-flex items-center md:hidden">
             <RadioMenu
               label="Menu"

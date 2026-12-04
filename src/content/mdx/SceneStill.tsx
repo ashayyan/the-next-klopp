@@ -64,9 +64,21 @@ export interface SceneStillProps {
    * legend, collapsed so the pitch stays small but is never without its key.
    */
   compact?: boolean;
+  /**
+   * The "Illustration, not match data." Label of an authored scene (08-17): it replaces the source
+   * line and sits directly above the legend, wherever the legend is placed.
+   */
+  illustration?: ReactNode;
 }
 
-export function SceneStill({ scene, at, placeLegend, t: frameTime, compact }: SceneStillProps) {
+export function SceneStill({
+  scene,
+  at,
+  placeLegend,
+  t: frameTime,
+  compact,
+  illustration,
+}: SceneStillProps) {
   const [stageRef, width] = useStageWidth(compact ? 240 : 720);
   const t = frameTime ?? stillTime(scene, at);
   const legend = (
@@ -77,6 +89,14 @@ export function SceneStill({ scene, at, placeLegend, t: frameTime, compact }: Sc
       initialExpanded={!compact}
       columnsClassName={compact ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 xl:grid-cols-1"}
     />
+  );
+  const withLabel = illustration ? (
+    <>
+      {illustration}
+      {legend}
+    </>
+  ) : (
+    legend
   );
   return (
     <>
@@ -91,9 +111,11 @@ export function SceneStill({ scene, at, placeLegend, t: frameTime, compact }: Sc
         >
           <SceneLayer scene={scene} t={t} mode="stepped" />
         </Pitch>
-        <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
+        {illustration ? null : (
+          <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
+        )}
       </div>
-      {placeLegend ? placeLegend(legend) : legend}
+      {placeLegend ? placeLegend(withLabel) : withLabel}
     </>
   );
 }

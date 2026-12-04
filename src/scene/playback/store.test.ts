@@ -226,6 +226,116 @@ describe("playback store: stepped motion", () => {
   });
 });
 
+describe("playback store: window", () => {
+  // authored has frames at 0, 2 and 4 s; reconstruction has frames at 0, 1.33, 3.69, 5.28, 7.66, ...
+  const windowed = (motion: "smooth" | "stepped" = "smooth") =>
+    createPlaybackStore(reconstruction, { motion, window: { from: 6, to: 12 } });
+
+  it("starts paused at from, with from and to as the played part", () => {
+    const s = windowed().getState();
+    expect([s.t, s.from, s.to, s.playing, s.ended]).toEqual([6, 6, 12, false, false]);
+    expect(s.duration).toBeGreaterThan(18.5);
+  });
+
+  it("keeps only the keyframes inside the window plus both ends", () => {
+    expect(windowed().getState().keyframes).toEqual([6, 7.66, 9.74, 11.48, 12]);
+  });
+
+  it("does not advance before play()", () => {
+    const store = windowed();
+    run(store, 5000);
+    expect(store.getState().t).toBe(6);
+  });
+
+  it("play stops at to: t is to, playing false, ended true", () => {
+    const store = windowed();
+    store.getState().play();
+    run(store, 3000);
+    expect(store.getState().t).toBeCloseTo(9, 6);
+    run(store, 6000);
+    const s = store.getState();
+    expect([s.t, s.playing, s.ended]).toEqual([12, false, true]);
+  });
+
+  it("replay and play-after-end return to from", () => {
+    const store = windowed();
+    store.getState().play();
+    run(store, 9000);
+    store.getState().replay();
+    expect(store.getState().t).toBe(6);
+    expect(store.getState().playing).toBe(true);
+    expect(store.getState().ended).toBe(false);
+    run(store, 9000);
+    store.getState().play();
+    expect(store.getState().t).toBe(6);
+    expect(store.getState().playing).toBe(true);
+  });
+
+  it("step never leaves the window", () => {
+    const store = windowed();
+    store.getState().stepPrev(); // already at from
+    expect(store.getState().t).toBe(6);
+    store.getState().stepNext();
+    expect(store.getState().t).toBe(7.66);
+    for (let i = 0; i < 10; i += 1) store.getState().stepNext();
+    expect(store.getState().t).toBe(12);
+    expect(store.getState().ended).toBe(true);
+    for (let i = 0; i < 10; i += 1) store.getState().stepPrev();
+    expect(store.getState().t).toBe(6);
+  });
+
+  it("seek, jumpBy, first and last clamp to the window", () => {
+    const store = windowed();
+    store.getState().seek(0);
+    expect(store.getState().t).toBe(6);
+    store.getState().seek(99);
+    expect(store.getState().t).toBe(12);
+    expect(store.getState().ended).toBe(true);
+    store.getState().jumpBy(-100);
+    expect(store.getState().t).toBe(6);
+    store.getState().last();
+    expect(store.getState().t).toBe(12);
+    store.getState().first();
+    expect([store.getState().t, store.getState().ended]).toEqual([6, false]);
+  });
+
+  it("reduced-motion stepped mode holds only window keyframes and plays nothing before Play", () => {
+    const store = windowed("stepped");
+    run(store, 5000);
+    expect(store.getState().t).toBe(6);
+    store.getState().play();
+    store.getState().tick(500);
+    expect(store.getState().t).toBe(7.66);
+    store.getState().tick(500);
+    expect(store.getState().t).toBe(9.74);
+    store.getState().tick(500);
+    expect(store.getState().t).toBe(11.48);
+    store.getState().tick(500);
+    const s = store.getState();
+    expect([s.t, s.playing, s.ended]).toEqual([12, false, true]);
+  });
+
+  it("clamps a window to the scene and ignores one that is empty after clamping", () => {
+    const past = createPlaybackStore(authored, { motion: "smooth", window: { from: 1, to: 99 } });
+    expect([past.getState().from, past.getState().to]).toEqual([1, 4]);
+    const empty = createPlaybackStore(authored, { motion: "smooth", window: { from: 7, to: 9 } });
+    expect([empty.getState().from, empty.getState().to, empty.getState().t]).toEqual([0, 4, 0]);
+  });
+
+  it("load() returns a windowed store to the window start for a new scene", () => {
+    const store = windowed();
+    store.getState().seek(11);
+    store.getState().load(reconstruction);
+    expect([store.getState().t, store.getState().from, store.getState().to]).toEqual([6, 6, 12]);
+  });
+
+  it("without a window the whole scene plays as before", () => {
+    const s = createPlaybackStore(reconstruction, { motion: "smooth" }).getState();
+    expect([s.t, s.from, s.to]).toEqual([0, 0, s.duration]);
+    expect(s.keyframes).toEqual(reconstruction.frames.map((f) => f.t));
+  });
+});
+
 describe("default motion", () => {
   it("is stepped for reduced motion and smooth otherwise", () => {
     expect(defaultMotion(true)).toBe("stepped");

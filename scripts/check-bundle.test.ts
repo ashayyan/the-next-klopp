@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { missionLeaksFrom } from "./check-bundle.ts";
 import {
   type BundleViolation,
   checkBundle,
@@ -323,6 +324,39 @@ describe("checkBundle", () => {
     ).toEqual([]);
   });
 
+  it("lets a shipped lesson's connect row name the concept of a lesson that is not shipped yet (08-26)", () => {
+    const { files, catalog } = cleanDist();
+    const options = { leakTitles: [], leakIds: ["ball-in-and-out-of-play"] };
+    for (const body of [
+      "jsx(i,{concept:`ball-in-and-out-of-play`,children:x})",
+      'jsx(i,{concept:"ball-in-and-out-of-play",children:x})',
+      "jsx(i,{concept: 'ball-in-and-out-of-play'})",
+    ]) {
+      expect(
+        checkBundle([...files, file("assets/lesson-a.js", body)], MANIFEST, catalog, options),
+        body,
+      ).toEqual([]);
+    }
+    // Any other way the id appears is still a leak, also next to a concept prop.
+    for (const body of [
+      "route(`ball-in-and-out-of-play`)",
+      'href:"/learn/ball-in-and-out-of-play"',
+      "{id:`ball-in-and-out-of-play`,concept:`ball-in-and-out-of-play`}",
+      "{concepts:[`ball-in-and-out-of-play`]}",
+    ]) {
+      const out = checkBundle(
+        [...files, file("assets/lesson-a.js", body)],
+        MANIFEST,
+        catalog,
+        options,
+      );
+      expect(
+        out.map((v) => v.rule),
+        body,
+      ).toEqual(["content-leak"]);
+    }
+  });
+
   it("ignores lesson titles outside code chunks and when no titles are given", () => {
     const { files, catalog } = cleanDist();
     const page = file("notes.txt", "A goal in ten actions");
@@ -458,6 +492,22 @@ describe("check-bundle CLI", () => {
     expect(allowed.status).toBe(0);
   });
 
+  it("exits 1 on a fixture mission title in a chunk (mission leak), and 0 with --allow-fixtures", () => {
+    const dist = makeDist({
+      ...cleanEntries(),
+      "assets/index-abc123.js": `log(${JSON.stringify("Where does Sané shoot from?")})`,
+    });
+    const strict = run(dist);
+    expect(strict.status).toBe(1);
+    expect(`${strict.stdout}${strict.stderr}`).toContain("content-leak");
+    const allowed = spawnSync(
+      process.execPath,
+      ["scripts/check-bundle.ts", "--dist", dist, "--allow-fixtures"],
+      { encoding: "utf8" },
+    );
+    expect(allowed.status).toBe(0);
+  });
+
   it("exits 1 on the walker hook marker in a chunk, and 0 with --allow-fixtures", () => {
     const dist = makeDist({
       ...cleanEntries(),
@@ -495,5 +545,74 @@ describe("check-bundle CLI", () => {
       encoding: "utf8",
     });
     expect(r.status).toBe(2);
+  });
+});
+
+describe("mission leak texts (08-08, T-08-17)", () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+
+  function tree(missions: Record<string, { status: string; title: string; prompt: string }>) {
+    const root = mkdtempSync(join(tmpdir(), "klopp missions "));
+    dirs.push(root);
+    for (const [rel, m] of Object.entries(missions)) {
+      const dir = join(root, ...rel.split("/"));
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, "mission.json"),
+        JSON.stringify({ status: m.status, title: m.title, questions: [{ prompt: m.prompt }] }),
+      );
+    }
+    return root;
+  }
+
+  it("lists the title and question of every mission that is not shipped and of every fixture", () => {
+    const root = tree({
+      "content/watch-gym/level-1/shipped-one": {
+        status: "shipped",
+        title: "Shipped title",
+        prompt: "Shipped question?",
+      },
+      "content/watch-gym/level-1/draft-one": {
+        status: "shippable",
+        title: "Draft title",
+        prompt: "Draft question?",
+      },
+      "content/_fixtures/watch-gym/level-1/fx-one": {
+        status: "shipped",
+        title: "Fixture title",
+        prompt: "Fixture question?",
+      },
+    });
+    expect(missionLeaksFrom(root, false)?.sort()).toEqual([
+      "Draft question?",
+      "Draft title",
+      "Fixture question?",
+      "Fixture title",
+    ]);
+    expect(missionLeaksFrom(root, true)).toEqual([]);
+  });
+
+  it("is empty for a tree with no missions, and null for an unreadable mission file", () => {
+    const empty = mkdtempSync(join(tmpdir(), "klopp missions "));
+    dirs.push(empty);
+    expect(missionLeaksFrom(empty, false)).toEqual([]);
+    const broken = join(empty, "content", "watch-gym", "level-1", "bad");
+    mkdirSync(broken, { recursive: true });
+    writeFileSync(join(broken, "mission.json"), "{ not json");
+    expect(missionLeaksFrom(empty, false)).toBeNull();
+  });
+
+  it("flags a fixture mission's question in a chunk as content-leak", () => {
+    const question = "Where is Sané when he takes the shot?";
+    const violations = checkBundle(
+      [file("assets/WatchGym-abc123.js", `q(${JSON.stringify(question)})`)],
+      MANIFEST,
+      { schemaVersion: 1, datasets: [] },
+      { leakTitles: [], leakTexts: missionLeaksFrom(".", false) ?? [] },
+    );
+    expect(rules(violations)).toContain("content-leak");
   });
 });

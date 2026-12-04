@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type Arc, LAW1, pitchGeometry } from "./geometry.ts";
 
@@ -46,6 +48,7 @@ function expectArc(arc: Arc) {
 describe("LAW1", () => {
   it("holds the IFAB 2026/27 Law 1 values", () => {
     expect(LAW1.goalWidth).toBe(7.32);
+    expect(LAW1.goalHeight).toBe(2.44);
     expect(LAW1.goalAreaDepth).toBe(5.5);
     expect(LAW1.goalAreaWidth).toBeCloseTo(7.32 + 2 * 5.5, DIGITS);
     expect(LAW1.penaltyAreaDepth).toBe(16.5);
@@ -54,6 +57,64 @@ describe("LAW1", () => {
     expect(LAW1.centreCircleRadius).toBe(9.15);
     expect(LAW1.penaltyArcRadius).toBe(9.15);
     expect(LAW1.cornerArcRadius).toBe(1);
+  });
+});
+
+/** The excerpts of src-ifab-laws-2026-27 in the source registry, by excerpt id. */
+function law1Excerpts(): Map<string, string> {
+  const registry = JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "..", "research", "SOURCE_REGISTRY.json"), "utf8"),
+  ) as { id: string; excerpts?: { id: string; paraphrase: string }[] }[];
+  const source = registry.find((entry) => entry.id === "src-ifab-laws-2026-27");
+  return new Map((source?.excerpts ?? []).map((e) => [e.id, e.paraphrase]));
+}
+
+/** Every number written in a paraphrase, as numbers ("7.32 m wide" gives 7.32). */
+const figuresIn = (text: string): number[] => (text.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+describe("LAW1 against the source registry (08-09, T1-02)", () => {
+  const excerpts = law1Excerpts();
+  const figures = (id: string) => figuresIn(excerpts.get(id) ?? "");
+
+  // Each stated value and the excerpt that states it (the header comment of geometry.ts lists the same).
+  const STATED: readonly [keyof typeof LAW1, string][] = [
+    ["goalWidth", "law1-goal-size"],
+    ["goalHeight", "law1-goal-size"],
+    ["goalAreaDepth", "law1-goal-area"],
+    ["penaltyAreaDepth", "law1-penalty-area"],
+    ["penaltyMarkDistance", "law1-penalty-mark"],
+    ["centreCircleRadius", "law1-centre-circle"],
+    ["penaltyArcRadius", "law1-penalty-arc"],
+    ["cornerArcRadius", "law1-corner-area"],
+  ];
+
+  it("reads the Law 1 excerpts of the registry", () => {
+    for (const [, id] of STATED) expect(excerpts.has(id), id).toBe(true);
+  });
+
+  for (const [key, id] of STATED) {
+    it(`${key} ${LAW1[key]} is the figure of ${id}`, () => {
+      expect(figures(id)).toContain(LAW1[key]);
+    });
+  }
+
+  it("derives the two widths from the figures the excerpts state: 7.32 + 2 x depth", () => {
+    // law1-goal-area and law1-penalty-area say the box is drawn that far out from the inside of each post.
+    expect(LAW1.goalAreaWidth).toBeCloseTo(LAW1.goalWidth + 2 * LAW1.goalAreaDepth, DIGITS);
+    expect(LAW1.penaltyAreaWidth).toBeCloseTo(LAW1.goalWidth + 2 * LAW1.penaltyAreaDepth, DIGITS);
+    expect(excerpts.get("law1-goal-area")).toContain("inside of each goalpost");
+    expect(excerpts.get("law1-penalty-area")).toContain("inside of each goalpost");
+  });
+
+  it("accounts for every LAW1 key: stated, derived, or the drawing-only goal depth", () => {
+    const accounted = new Set<string>([
+      ...STATED.map(([key]) => key),
+      "goalAreaWidth",
+      "penaltyAreaWidth",
+      "goalDrawDepth",
+    ]);
+    expect([...accounted].sort()).toEqual(Object.keys(LAW1).sort());
+    expect(STATED.some(([key]) => key === "goalDrawDepth")).toBe(false);
   });
 });
 

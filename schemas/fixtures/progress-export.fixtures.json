@@ -784,6 +784,445 @@
           ]
         }
       }
+    },
+    {
+      "name": "last-unit-watch-gym-and-chapter-end-kinds",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "lastUnit",
+                  "value": {
+                    "kind": "watch-gym",
+                    "day": "2026-03-02"
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "last-unit-chapter-end-kind",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "lastUnit",
+                  "value": {
+                    "kind": "chapter-end",
+                    "day": "2026-03-02"
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "chapter-ends-with-two-chapters",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "chapterEnds",
+                  "value": {
+                    "version": 1,
+                    "done": {
+                      "laws-of-the-game": "2026-03-02T10:00:00.000Z",
+                      "the-pitch": "2026-03-02T10:00:00.000Z"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "chapter-ends-empty-map",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "chapterEnds",
+                  "value": {
+                    "version": 1,
+                    "done": {}
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
     }
   ],
   "invalid": [
@@ -3511,6 +3950,566 @@
                   "notSureYet": false
                 }
               ]
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "last-unit-kind-unknown",
+      "reason": "lastUnit.kind is a closed list; an unknown kind is refused (08-05)",
+      "expect_path": "/data/data/0/rows/0",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "lastUnit",
+                  "value": {
+                    "kind": "streak",
+                    "day": "2026-03-02"
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "chapter-ends-version-2",
+      "reason": "version is 1 only",
+      "expect_path": "/data/data/0/rows/0",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "chapterEnds",
+                  "value": {
+                    "version": 2,
+                    "done": {}
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "chapter-ends-key-is-not-kebab",
+      "reason": "chapter ids are kebab-case",
+      "expect_path": "/data/data/0/rows/0",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "chapterEnds",
+                  "value": {
+                    "version": 1,
+                    "done": {
+                      "Not Kebab": "2026-03-02T10:00:00.000Z"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "chapter-ends-value-is-not-an-instant",
+      "reason": "values are UTC instants",
+      "expect_path": "/data/data/0/rows/0/value/done/laws-of-the-game",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "chapterEnds",
+                  "value": {
+                    "version": 1,
+                    "done": {
+                      "laws-of-the-game": "yesterday"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "studyDays",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "notes",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "feedback",
+              "inbound": true,
+              "rows": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "chapter-ends-has-an-extra-key",
+      "reason": "the value is a closed object",
+      "expect_path": "/data/data/0/rows/0/value/total",
+      "doc": {
+        "formatName": "dexie",
+        "formatVersion": 1,
+        "meta": {
+          "format": "tnk-progress",
+          "exportSchemaVersion": 1,
+          "appVersion": "0.0.0",
+          "exportedAt": "2026-03-02T10:00:00.000Z"
+        },
+        "data": {
+          "databaseName": "tnk",
+          "databaseVersion": 1,
+          "tables": [
+            {
+              "name": "settings",
+              "schema": "key",
+              "rowCount": 1
+            },
+            {
+              "name": "lessonProgress",
+              "schema": "lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "cards",
+              "schema": "cardId,dueDay,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "reviewLogs",
+              "schema": "++id,cardId,reviewedAt",
+              "rowCount": 0
+            },
+            {
+              "name": "attempts",
+              "schema": "++id,lessonId,kind,at,*skills",
+              "rowCount": 0
+            },
+            {
+              "name": "studyDays",
+              "schema": "day",
+              "rowCount": 0
+            },
+            {
+              "name": "notes",
+              "schema": "++id,lessonId",
+              "rowCount": 0
+            },
+            {
+              "name": "feedback",
+              "schema": "++id,createdAt",
+              "rowCount": 0
+            }
+          ],
+          "data": [
+            {
+              "tableName": "settings",
+              "inbound": true,
+              "rows": [
+                {
+                  "key": "chapterEnds",
+                  "value": {
+                    "version": 1,
+                    "done": {},
+                    "total": 1
+                  }
+                }
+              ]
+            },
+            {
+              "tableName": "lessonProgress",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "cards",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "reviewLogs",
+              "inbound": true,
+              "rows": []
+            },
+            {
+              "tableName": "attempts",
+              "inbound": true,
+              "rows": []
             },
             {
               "tableName": "studyDays",

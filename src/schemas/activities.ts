@@ -1,8 +1,8 @@
-// Track 0 activities (T0-01, D-36): a hand-written Zod 4 mirror of schemas/activities.schema.json.
-// content/tracks/t00-start-here/activities.json lists the three parts of Start Here that are pages,
-// not lessons (placement, goals, Role Map), so the Track 0 page can list them with the lessons in
-// curriculum order. An activity never gates, unlocks or counts toward a track badge. The `route` is
-// a closed enum (threat T-07-37): a link is built only from one of these three paths. That each
+// Track activities (T0-01, D-36; any track since 08-14, D-34): a hand-written Zod 4 mirror of schemas/activities.schema.json.
+// content/tracks/<track>/activities.json lists the parts of a track that are pages, not lessons
+// (Track 0: placement, goals, Role Map; Track 4: Watch Gym), so the track page can list them. Track 0
+// lists them with the lessons in curriculum order. An activity never gates, unlocks or counts toward a track badge. The `route` is
+// a closed enum (threat T-07-37): a link is built only from one of these paths. That each
 // concept id exists in research/concept-map.json is a validator rule (scripts/lib/content/rules/
 // activities.ts), not a schema bound, so the terminal copy can explain it. Like
 // src/schemas/lesson.ts this file must not import ./contracts.ts (circular);
@@ -14,8 +14,8 @@ const kebabId = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
-/** The three pages an activity may open. */
-export const ACTIVITY_ROUTES = ["/start/placement", "/goals", "/roles"] as const;
+/** The pages an activity may open (additive: `/watch-gym` joined in 08-14). */
+export const ACTIVITY_ROUTES = ["/start/placement", "/goals", "/roles", "/watch-gym"] as const;
 
 export const activitySchema = z.strictObject({
   id: kebabId,

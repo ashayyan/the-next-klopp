@@ -121,6 +121,15 @@ export const CONTRAST_ROWS = [
     bg: "pitch-surface",
     min: 3,
   },
+  // The `dimension`, `arm-zone` and `start-ghost` marks (ADR 0023) are non-text marks drawn in
+  // --ink-muted on the pitch. The 3:1 threshold is the same as every other pitch mark.
+  {
+    id: "ink-muted-surface",
+    label: "ink-muted / pitch surface",
+    fg: "ink-muted",
+    bg: "pitch-surface",
+    min: 3,
+  },
   // The New mark of the Start Here map (07-08, 07-UI-SPEC colour table) and the fill of the Known and
   // Shaky marks are drawn in the fourth sequential step on the page.
   {

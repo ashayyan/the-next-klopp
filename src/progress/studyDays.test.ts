@@ -84,6 +84,29 @@ describe("a placement unit", () => {
   });
 });
 
+describe("a Watch Gym clip and a chapter wrap-up (08-05, D-23)", () => {
+  it("a watch-gym unit counts the day as one unit and is the last unit, with no card", async () => {
+    const store = await testStore();
+    await recordStudyUnit("watch-gym", 45_000, store);
+    const days = await store.studyDays.toArray();
+    expect(days).toHaveLength(1);
+    expect(days[0]).toMatchObject({ units: 1, lowEnergy: false });
+    expect((await store.settings.get("lastUnit"))?.value).toMatchObject({ kind: "watch-gym" });
+    expect(await store.cards.count()).toBe(0);
+  });
+
+  it("a chapter-end unit adds to the same day and replaces the last unit", async () => {
+    const store = await testStore();
+    await recordStudyUnit("watch-gym", 45_000, store);
+    await recordStudyUnit("chapter-end", 20_000, store);
+    const days = await store.studyDays.toArray();
+    expect(days).toHaveLength(1);
+    expect(days[0]?.units).toBe(2);
+    expect((await store.settings.get("lastUnit"))?.value).toMatchObject({ kind: "chapter-end" });
+    expect(await store.cards.count()).toBe(0);
+  });
+});
+
 describe("wholeMs (WR-A03)", () => {
   it("reads NaN, Infinity and negatives as 0 and rounds the rest", () => {
     expect(wholeMs(Number.NaN)).toBe(0);

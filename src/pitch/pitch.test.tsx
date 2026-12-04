@@ -13,6 +13,25 @@ function markingIds(html: string): string[] {
   return [...html.matchAll(/data-marking="([a-z-]+)"/g)].map((m) => m[1] ?? "");
 }
 
+describe("<Pitch> crop (ADR 0023)", () => {
+  const viewBoxOf = (html: string): string[] =>
+    [...html.matchAll(/viewBox="([^"]+)"/g)].map((m) => m[1] ?? "");
+
+  it("without crop both SVGs keep the whole stage", () => {
+    expect(viewBoxOf(renderToStaticMarkup(<Pitch title="t" />))).toEqual([
+      "-3 -3 111 74",
+      "-3 -3 111 74",
+    ]);
+  });
+
+  it("with crop both SVGs narrow to the same x range and the markings still draw", () => {
+    const html = renderToStaticMarkup(<Pitch title="t" crop={{ from: 40, to: 105 }} />);
+    expect(viewBoxOf(html)).toEqual(["40 -3 68 74", "40 -3 68 74"]);
+    expect(html).toContain('data-marking="field-boundary"');
+    expect(html).toContain("Pitch, 105 by 68 metres");
+  });
+});
+
 describe("<Pitch> static markup", () => {
   const html = renderToStaticMarkup(<Pitch title="Pitch only" />);
 

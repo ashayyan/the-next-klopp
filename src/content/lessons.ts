@@ -1,8 +1,9 @@
 // Typed access to the lessons this build includes. The list and the loaders come from the
 // build-time virtual module (scripts/lib/content/vite-plugin.ts): a lesson missing here was left
-// out of the build on purpose (draft, fixture) and has no chunk. The curriculum, cited sources,
-// concept summaries, study order and What's new come from the same module, so the app never
-// bundles the research files.
+// out of the build on purpose (draft, fixture) and has no chunk. The curriculum, study order and
+// What's new come from the same module, so the app never bundles the research files. A lesson's own
+// words (step headings, cited sources, glossary terms, concept summary) are in its meta chunk
+// (src/content/lessonMeta.ts, 08-01): the shell holds only an index entry per lesson.
 import {
   type ActivitiesSlice,
   type ActivityEntry,
@@ -19,20 +20,15 @@ import {
   activities as moduleActivities,
   appTour as moduleAppTour,
   buildDate as moduleBuildDate,
-  citations as moduleCitations,
-  conceptSummaries as moduleConceptSummaries,
   curriculum as moduleCurriculum,
-  datasets as moduleDatasets,
-  glossary as moduleGlossary,
   order as moduleOrder,
-  ruleSources as moduleRuleSources,
-  sources as moduleSources,
   specs as moduleSpecs,
-  stepHeadings as moduleStepHeadings,
   whatsNew as moduleWhatsNew,
   type SourceSummary,
+  type TrackActivity,
   type WhatsNew,
 } from "virtual:tnk-lessons";
+import { headingIn, lessonMetaNow, loadedConceptSummaries } from "./lessonMeta.ts";
 
 export type {
   ActivitiesSlice,
@@ -46,6 +42,7 @@ export type {
   LessonStepSpec,
   LessonSummary,
   SourceSummary,
+  TrackActivity,
   WhatsNew,
 };
 
@@ -53,21 +50,25 @@ export type {
 export const lessons: readonly LessonSummary[] = includedLessons;
 export const loaders = includedLoaders;
 export const curriculum: Curriculum = moduleCurriculum;
-export const conceptSummaries: Readonly<Record<string, string>> = moduleConceptSummaries;
+/**
+ * The first-concept summaries of the lessons whose meta has loaded, keyed by concept id. A route that
+ * shows a lesson's summary (home's next lesson) reads that lesson's meta in its loader first (08-01).
+ */
+export const conceptSummaries: Readonly<Record<string, string>> = loadedConceptSummaries;
 export const order: readonly string[] = moduleOrder;
 export const whatsNew: WhatsNew = moduleWhatsNew;
 export const buildDate: string = moduleBuildDate;
-/** The Track 0 activities and the concept-map order of that track's concepts (07-16). */
+/** The Track 0 activities and the concept-map order of that track's concepts (07-16), and the activities of other tracks (08-14). */
 export const activities: ActivitiesSlice = moduleActivities;
 /** The app tour lesson when this build includes it, else `null` (the shell footer link, D-14). */
 export const appTour: { id: string; title: string } | null = moduleAppTour;
 
-/** The heading text of one screen as the lesson shows it, or undefined when the screen has none. */
+/**
+ * The heading text of one screen as the lesson shows it, or undefined when the screen has none or
+ * the lesson's meta has not loaded (a route loader reads it first: `loadLessonMeta`, 08-01).
+ */
 export function stepHeading(lessonId: string, stepId: string): string | undefined {
-  const steps = Object.hasOwn(moduleStepHeadings, lessonId)
-    ? moduleStepHeadings[lessonId]
-    : undefined;
-  return steps && Object.hasOwn(steps, stepId) ? steps[stepId] : undefined;
+  return headingIn(lessonMetaNow(lessonId), stepId);
 }
 
 export function findLesson(id: string): LessonSummary | undefined {
@@ -103,31 +104,4 @@ export async function loadLessons(ids: Iterable<string>): Promise<LessonEntry[]>
 
 export function trackById(id: string): CurriculumTrack | undefined {
   return curriculum.tracks.find((track) => track.id === id);
-}
-
-/** The sources cited on one screen, in source-line order (empty for a screen with no claim). */
-export function citationsFor(lessonId: string, stepId: string): readonly string[] {
-  const steps = Object.hasOwn(moduleCitations, lessonId) ? moduleCitations[lessonId] : undefined;
-  return steps && Object.hasOwn(steps, stepId) ? (steps[stepId] ?? []) : [];
-}
-
-/** The published dataset behind a `data:<dataset>/<version>` key or a "<dataset>/<version>" id. */
-export function datasetByKey(key: string): DatasetSummary | undefined {
-  const id = key.startsWith("data:") ? key.slice("data:".length) : key;
-  return Object.hasOwn(moduleDatasets, id) ? moduleDatasets[id] : undefined;
-}
-
-/** The glossary entry behind a `<Term id>`, if an included lesson marks it (D-13). */
-export function glossaryEntry(id: string): GlossarySummary | undefined {
-  return Object.hasOwn(moduleGlossary, id) ? moduleGlossary[id] : undefined;
-}
-
-/** The registry id of a lesson's first `<Rule>`, if it has one. */
-export function firstRuleSource(lessonId: string): string | undefined {
-  return Object.hasOwn(moduleRuleSources, lessonId) ? moduleRuleSources[lessonId] : undefined;
-}
-
-/** The registry entry behind a cited source id (an alias resolves to its target entry). */
-export function sourceById(id: string): SourceSummary | undefined {
-  return Object.hasOwn(moduleSources, id) ? moduleSources[id] : undefined;
 }

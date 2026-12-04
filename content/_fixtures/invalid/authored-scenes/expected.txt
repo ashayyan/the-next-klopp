@@ -1,0 +1,1 @@
+content/_fixtures/invalid/authored-scenes/scene.json:4 authored-scenes: Authored scene “scene” has kind “board”, not authored. Use kind authored, cite Law excerpts and reference it as authored:scene.

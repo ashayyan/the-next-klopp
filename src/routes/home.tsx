@@ -8,7 +8,14 @@
 // by another tab gives the one panel with "Reload page".
 import { type ReactNode, useRef } from "react";
 import { useLoaderData, useNavigate } from "react-router";
-import { finishedIds, type HomeAction, homeAction } from "../content/homeAction.ts";
+import {
+  finishedIds,
+  type HomeAction,
+  homeAction,
+  latestUnfinished,
+  nextLesson,
+} from "../content/homeAction.ts";
+import { loadLessonMetas } from "../content/lessonMeta.ts";
 import {
   appTour,
   conceptSummaries,
@@ -44,9 +51,25 @@ const CTA =
   "h-auto w-full min-w-0 whitespace-normal break-words py-2 text-center min-[480px]:w-auto";
 const STATUS_LINE = "mt-2 break-words text-ink-muted text-label";
 
-/** Reads what home shows before it renders. Never rejects: a failed read is an empty snapshot. */
+/**
+ * Reads what home shows before it renders, then the meta chunks of the lessons home may name (a
+ * screen heading in the recap, the next lesson's summary; 08-01), so the page opens with its words.
+ * Never rejects: a failed read is an empty snapshot, a meta that fails to load leaves its words out.
+ */
 export async function loader(): Promise<HomeSnapshot> {
-  return homeSnapshot();
+  const snapshot = await homeSnapshot();
+  await loadLessonMetas(homeMetaIds(snapshot));
+  return snapshot;
+}
+
+/** The lessons whose words home may show: the last unit's lesson, the one to resume, the next one. */
+export function homeMetaIds(snapshot: Pick<HomeSnapshot, "lastUnit" | "progress">): string[] {
+  const ids = [
+    snapshot.lastUnit?.lessonId,
+    latestUnfinished(lessons, snapshot.progress)?.lesson.id,
+    nextLesson({ lessons, order }, finishedIds(snapshot.progress))?.lesson.id,
+  ];
+  return [...new Set(ids.filter((id): id is string => id !== undefined))];
 }
 
 export interface HomeViewProps {

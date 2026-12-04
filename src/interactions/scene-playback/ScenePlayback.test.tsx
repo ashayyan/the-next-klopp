@@ -3,8 +3,13 @@
 // rules are pure functions and the list is checked through its static HTML. Playing, scrubbing, the
 // "Show on the pitch" presses and the clock reaching the end are driven in a browser by the walker
 // through tests/oracles/scene-playback.ts.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { describeScene } from "../../pitch/legend/glyphIds.ts";
+import { sceneInWindow } from "../../scene/playback/caption.ts";
+import { PlaybackBar } from "../../scene/playback/PlaybackBar.tsx";
 import { createPlaybackStore, defaultMotion } from "../../scene/playback/store.ts";
 import type { Scene } from "../../scene/schema.ts";
 import { parseScene } from "../../scene/validate.ts";
@@ -17,7 +22,7 @@ import {
   SHOW_ON_PITCH,
   showAnnouncement,
 } from "./SceneEventList.tsx";
-import { END_TOLERANCE_S, reachedEnd } from "./ScenePlayback.tsx";
+import { END_TOLERANCE_S, PlaybackStage, reachedEnd } from "./ScenePlayback.tsx";
 
 function mustParse(input: unknown): Scene {
   const result = parseScene(input);
@@ -151,6 +156,42 @@ describe("the text version list", () => {
   });
 });
 
+describe("the text version list inside a window (08-13)", () => {
+  // Events at 0 (pass), 3 (carry) and 6.5 s (shot): the window 2 to 7 holds the carry and the shot.
+  const listed = (window?: readonly [number, number]) =>
+    renderToStaticMarkup(
+      <SceneEventList scene={scene} current={null} onShow={noop} window={window} />,
+    );
+
+  it("lists only the events inside the window", () => {
+    const html = listed([2, 7]);
+    expect(html.split("<li ").length - 1).toBe(2);
+    expect(html).toContain('data-event="ev-carry"');
+    expect(html).toContain('data-event="ev-shot"');
+    expect(html).not.toContain('data-event="ev-pass"');
+  });
+
+  it("keeps an event that starts exactly on a window end and drops the ones outside", () => {
+    const html = listed([3, 6.5]);
+    expect(html).toContain('data-event="ev-carry"');
+    expect(html).toContain('data-event="ev-shot"');
+    expect(html).not.toContain('data-event="ev-pass"');
+    expect(listed([0.5, 2.5]).split("<li ").length - 1).toBe(0);
+  });
+
+  it("lists every event without a window", () => {
+    expect(listed().split("<li ").length - 1).toBe(3);
+  });
+
+  it("describes a windowed clip by its in-window events only", () => {
+    const whole = describeScene(scene);
+    const part = describeScene(sceneInWindow(scene, [2, 7]));
+    expect(whole).toContain("1 pass");
+    expect(part).not.toContain("pass");
+    expect(part).toContain("1 shot");
+  });
+});
+
 describe("done", () => {
   it("is not done at the start and is done on the last frame", () => {
     const store = createPlaybackStore(scene, { motion: "smooth" });
@@ -186,11 +227,99 @@ describe("done", () => {
   });
 });
 
+describe("window", () => {
+  // The published Sane goal, 18.97 s long (the scene the lessons play).
+  const sane = mustParse(
+    JSON.parse(
+      readFileSync(join(process.cwd(), "src", "scene", "fixtures", "reconstruction.json"), "utf8"),
+    ),
+  );
+  const barText = (html: string) => text(html.replace(/<option[^>]*>[^<]*<\/option>/g, ""));
+
+  it("opens the bar on the window start and spans only the window", () => {
+    const store = createPlaybackStore(sane, { motion: "smooth", window: { from: 6, to: 18.97 } });
+    const html = renderToStaticMarkup(<PlaybackBar store={store} />);
+    expect(barText(html)).toContain("6.0 s / 19.0 s");
+    expect(html).toContain('min="6"');
+    expect(html).toContain('max="18.97"');
+  });
+
+  it("reads 0.0 s from the start of the scene without a window", () => {
+    const store = createPlaybackStore(sane, { motion: "smooth" });
+    const html = renderToStaticMarkup(<PlaybackBar store={store} />);
+    expect(barText(html)).toContain("0.0 s / 19.0 s");
+    expect(html).toContain('min="0"');
+  });
+
+  it("is done at the window end, not before, and not at the scene end", () => {
+    const store = createPlaybackStore(sane, { motion: "smooth", window: { from: 6, to: 12 } });
+    expect(reachedEnd(store.getState())).toBe(false);
+    store.getState().seek(11.9);
+    expect(reachedEnd(store.getState())).toBe(false);
+    store.getState().last();
+    expect(store.getState().t).toBe(12);
+    expect(reachedEnd(store.getState())).toBe(true);
+  });
+
+  it("is a Zod tuple of seconds with from before to", () => {
+    const ref = "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json";
+    expect(scenePlaybackProps.safeParse({ scene: ref, window: [6, 18.97] }).success).toBe(true);
+    expect(scenePlaybackProps.safeParse({ scene: ref }).success).toBe(true);
+    for (const bad of [[6, 6], [12, 6], [-1, 6], [6], [6, 7, 8], ["6", 9], [0, Number.NaN]]) {
+      expect(scenePlaybackProps.safeParse({ scene: ref, window: bad }).success, String(bad)).toBe(
+        false,
+      );
+    }
+  });
+});
+
 describe("props schema", () => {
   it("takes one data ref", () => {
     const ref = "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json";
     expect(scenePlaybackProps.safeParse({ scene: ref }).success).toBe(true);
     expect(scenePlaybackProps.safeParse({ scene: "../../etc/passwd" }).success).toBe(false);
     expect(scenePlaybackProps.safeParse({ scene: ref, extra: 1 }).success).toBe(false);
+  });
+});
+
+describe("authored scenes (08-17, D-06, ADR 0024)", () => {
+  const authored = mustParse(
+    JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "..", "..", "..", "content", "scenes", "kick-off-positions.json"),
+        "utf8",
+      ),
+    ),
+  );
+  const words = (html: string) => html.replace(/<[^>]+>/g, "");
+
+  it("takes authored:<kebab id> next to a data ref, and nothing looser", () => {
+    expect(scenePlaybackProps.safeParse({ scene: "authored:kick-off-positions" }).success).toBe(
+      true,
+    );
+    expect(
+      scenePlaybackProps.safeParse({ scene: "authored:kick-off-positions", window: [0, 3] })
+        .success,
+    ).toBe(true);
+    for (const bad of ["authored:", "authored:Bad_Id", "authored:a/../b", "authored:a b"]) {
+      expect(scenePlaybackProps.safeParse({ scene: bad }).success, bad).toBe(false);
+    }
+  });
+
+  it("shows the Label above the legend, in place of a data credit", () => {
+    const store = createPlaybackStore(authored, { motion: "stepped" });
+    const html = renderToStaticMarkup(<PlaybackStage scene={authored} store={store} />);
+    expect(words(html)).toContain("Illustration, not match data.");
+    expect(words(html)).not.toContain("Licence:");
+    expect(html.indexOf("data-illustration-label")).toBeLessThan(html.indexOf("Notation"));
+  });
+
+  it("keeps the source line of a scene that is not authored", () => {
+    const store = createPlaybackStore(scene, { motion: "stepped" });
+    const html = renderToStaticMarkup(
+      <PlaybackStage scene={{ ...scene, kind: "reconstruction" }} store={store} />,
+    );
+    expect(words(html)).toContain("Licence:");
+    expect(words(html)).not.toContain("Illustration, not match data.");
   });
 });

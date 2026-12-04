@@ -1,0 +1,1 @@
+content/_fixtures/invalid/chapters-verified/chapters.json:7 chapters-verified: Chapter “fx-chapter” wrap-up has no current verification record. A separate verifier must record it first.

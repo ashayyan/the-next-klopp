@@ -1,0 +1,220 @@
+{
+  "id": "pitch-markings",
+  "version": 1,
+  "title": "What do the lines on a pitch mean?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["pitch-markings"],
+  "prerequisites": ["pitch-dimensions"],
+  "durationMin": 7,
+  "effort": "normal",
+  "status": "shipped",
+  "shippedAt": "2026-11-30",
+  "author": "gsd-executor/08-12",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-lines-everywhere",
+      "stage": "hook",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-lines-belong",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-halfway-centre",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "touch-explore-markings",
+      "stage": "touch",
+      "interaction": {
+        "id": "pitch-explorer",
+        "props": {
+          "markings": ["halfway-line", "centre-circle", "corner-arc", "goal"],
+          "start": "halfway-line",
+          "prompt": "Tap a marking on the pitch, or step through them, and read its size."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-penalty-mark",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Where does the penalty mark sit at the right-hand end?",
+          "target": "pitch",
+          "options": [
+            {
+              "id": "close",
+              "label": "Close to goal",
+              "zone": [97, 18, 105, 50]
+            },
+            {
+              "id": "middle",
+              "label": "Middle distance",
+              "zone": [89, 18, 97, 50]
+            },
+            {
+              "id": "far",
+              "label": "Well out",
+              "zone": [79, 18, 87, 50]
+            }
+          ],
+          "answer": "middle",
+          "revealText": "The penalty mark sits 11 m from the midpoint between the goalposts, in the middle zone."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-penalty-mark",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-penalty-mark"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-pass-over-halfway",
+      "stage": "do",
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+          "window": [9, 12.5],
+          "phases": [
+            {
+              "fromEvent": 5,
+              "name": "Over halfway",
+              "nickname": "Halfway",
+              "text": "Mangala passes from inside City's own half to De Bruyne, past the halfway line."
+            }
+          ]
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "lock-in-line-belongs",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-line-belongs"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-halfway-line",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-halfway-line-joins"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-penalty-mark",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-penalty-mark-distance"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-areas",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-line-belongs",
+      "type": "choice",
+      "question": "A ball touches the line of an area. Where is it?",
+      "options": [
+        {
+          "id": "inside",
+          "label": "Inside the area the line bounds"
+        },
+        {
+          "id": "outside",
+          "label": "Outside the area"
+        },
+        {
+          "id": "neither",
+          "label": "Neither: the referee decides"
+        }
+      ],
+      "answer": "inside",
+      "explanation": "Law 1 says a line belongs to the area it bounds, so a ball touching the line is inside that area."
+    },
+    {
+      "id": "q-halfway-line-joins",
+      "type": "choice",
+      "question": "What does the halfway line join?",
+      "options": [
+        {
+          "id": "touchline-midpoints",
+          "label": "The midpoints of the two touchlines"
+        },
+        {
+          "id": "goal-line-midpoints",
+          "label": "The midpoints of the two goal lines"
+        },
+        {
+          "id": "penalty-marks",
+          "label": "The two penalty marks"
+        }
+      ],
+      "answer": "touchline-midpoints",
+      "explanation": "Law 1 says the halfway line joins the midpoints of the two touchlines and splits the pitch into halves."
+    },
+    {
+      "id": "q-penalty-mark-distance",
+      "type": "choice",
+      "question": "How far from the midpoint between the goalposts is the penalty mark?",
+      "options": [
+        {
+          "id": "eleven",
+          "label": "11 m"
+        },
+        {
+          "id": "nine-fifteen",
+          "label": "9.15 m"
+        },
+        {
+          "id": "sixteen-five",
+          "label": "16.5 m"
+        }
+      ],
+      "answer": "eleven",
+      "explanation": "Law 1 puts the penalty mark 11 m from the midpoint between the goalposts. The 9.15 m figure is the radius of the centre circle and the penalty arc."
+    }
+  ],
+  "sources": [
+    "src-ifab-laws-2026-27",
+    "src-pl-handbook-2026-27",
+    "src-nature-pappalardo-wyscout-events"
+  ],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

@@ -454,7 +454,14 @@
               "required": ["kind", "day"],
               "properties": {
                 "kind": {
-                  "enum": ["lesson-screen", "review", "short-session", "placement"]
+                  "enum": [
+                    "lesson-screen",
+                    "review",
+                    "short-session",
+                    "placement",
+                    "watch-gym",
+                    "chapter-end"
+                  ]
                 },
                 "day": {
                   "$ref": "common.schema.json#/$defs/isoDate"
@@ -687,6 +694,39 @@
                     "action": {
                       "enum": ["open-short-session", "do-reviews", "start-next-lesson"]
                     }
+                  }
+                }
+              }
+            },
+            "$types": {
+              "$ref": "#/$defs/types"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "value"],
+          "properties": {
+            "key": {
+              "const": "chapterEnds"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "done"],
+              "properties": {
+                "version": {
+                  "const": 1
+                },
+                "done": {
+                  "type": "object",
+                  "maxProperties": 64,
+                  "propertyNames": {
+                    "$ref": "#/$defs/kebab"
+                  },
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/utcDateTime"
                   }
                 }
               }

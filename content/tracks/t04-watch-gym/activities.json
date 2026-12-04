@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "activities": [
+    {
+      "id": "watch-gym",
+      "title": "Watch Gym",
+      "route": "/watch-gym",
+      "concept": "one-question-clips"
+    }
+  ]
+}

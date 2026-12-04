@@ -1,0 +1,196 @@
+{
+  "formatName": "dexie",
+  "formatVersion": 1,
+  "meta": {
+    "format": "tnk-progress",
+    "exportSchemaVersion": 1,
+    "appVersion": "profile",
+    "exportedAt": "2026-11-29T08:00:00.000Z"
+  },
+  "data": {
+    "databaseName": "tnk",
+    "databaseVersion": 1,
+    "tables": [
+      {
+        "name": "settings",
+        "schema": "key",
+        "rowCount": 0
+      },
+      {
+        "name": "lessonProgress",
+        "schema": "lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "cards",
+        "schema": "cardId,dueDay,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "reviewLogs",
+        "schema": "++id,cardId,reviewedAt",
+        "rowCount": 0
+      },
+      {
+        "name": "attempts",
+        "schema": "++id,lessonId,kind,at,*skills",
+        "rowCount": 6
+      },
+      {
+        "name": "studyDays",
+        "schema": "day",
+        "rowCount": 1
+      },
+      {
+        "name": "notes",
+        "schema": "++id,lessonId",
+        "rowCount": 0
+      },
+      {
+        "name": "feedback",
+        "schema": "++id,createdAt",
+        "rowCount": 0
+      }
+    ],
+    "data": [
+      {
+        "tableName": "settings",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "lessonProgress",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "cards",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "reviewLogs",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "attempts",
+        "inbound": true,
+        "rows": [
+          {
+            "kind": "watch-gym",
+            "skills": ["pitch-areas"],
+            "ms": 20000,
+            "at": "2026-12-06T09:00:00.000Z",
+            "itemId": "shot-spot",
+            "correct": false,
+            "payload": {
+              "clipId": "wg1-city-liverpool-shot-spot"
+            },
+            "id": 1,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["one-question-clips"],
+            "ms": 20000,
+            "at": "2026-12-04T09:00:00.000Z",
+            "itemId": "last-pass",
+            "correct": false,
+            "payload": {
+              "clipId": "fx-wg-player"
+            },
+            "id": 2,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["one-question-clips"],
+            "ms": 20000,
+            "at": "2026-12-02T09:00:00.000Z",
+            "itemId": "shot-spot",
+            "correct": false,
+            "payload": {
+              "clipId": "fx-wg-tap"
+            },
+            "id": 3,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["one-question-clips"],
+            "ms": 20000,
+            "at": "2026-12-05T09:00:00.000Z",
+            "itemId": "walker-lane",
+            "correct": false,
+            "payload": {
+              "clipId": "fx-wg-zone"
+            },
+            "id": 4,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["one-question-clips", "answer-on-the-pitch-panel"],
+            "ms": 20000,
+            "at": "2026-12-07T09:00:00.000Z",
+            "itemId": "debruyne-lane",
+            "correct": false,
+            "payload": {
+              "clipId": "wg1-city-liverpool-flank"
+            },
+            "id": 5,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          },
+          {
+            "kind": "watch-gym",
+            "skills": ["scoring-a-goal"],
+            "ms": 20000,
+            "at": "2026-12-08T09:00:00.000Z",
+            "itemId": "shooter",
+            "correct": false,
+            "payload": {
+              "clipId": "wg1-city-liverpool-scorer"
+            },
+            "id": 6,
+            "$types": {
+              "skills": "arrayNonindexKeys"
+            }
+          }
+        ]
+      },
+      {
+        "tableName": "studyDays",
+        "inbound": true,
+        "rows": [
+          {
+            "day": "2026-12-08",
+            "units": 6,
+            "minutes": 12,
+            "lowEnergy": false
+          }
+        ]
+      },
+      {
+        "tableName": "notes",
+        "inbound": true,
+        "rows": []
+      },
+      {
+        "tableName": "feedback",
+        "inbound": true,
+        "rows": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "file": "content/watch-gym/level-1/wg1-city-liverpool-shot-spot/mission.json",
+  "contentSha256": "f7ebb32a4062fa09bc7e3e97a756a792d4e0d94f4bb997af3d924373218bb654",
+  "author": "gsd-executor/08-15",
+  "verifier": "gsd-verifier/08-21",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-11-30T16:10:36Z",
+  "claims": [
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "7e323633c9d1fbb13ccb1c49b6bd96f9213a944ae8f6853516fc5c342877cdb9",
+      "excerpt": "Match table gives City 5-0 Liverpool on 2017-09-09; the shot comes 31 min 11 s into the second half, clock minute 76.",
+      "verdict": "supported",
+      "claimId": "match-facts",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "377bcdbffba6ace7aa3a8f766cc299fe28da31f26ee7310ceec91bd532a6cba1",
+      "excerpt": "Within the window the ball travels by passes to Sané, who ends the move.",
+      "verdict": "supported",
+      "claimId": "watch-items/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "a6a5374fdc7ae90c23305e0d75423579ce7b33822ded69589e7178ceeac4965d",
+      "excerpt": "The shot and Sané's position at it fall inside the clip window.",
+      "verdict": "supported",
+      "claimId": "watch-items/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "feabd2c6deb898903af78d1122fb0fb855eb68a974654c7328bdffdb137a1c6d",
+      "excerpt": "The key is exactly the shot start in the scene, so a tap within 4 m of it is reachable from the data.",
+      "verdict": "supported",
+      "claimId": "shot-spot/question",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-11-30T16:09:51Z",
+      "excerptSha256": "19c7f938985810c29e1df828ae0ba30e8d70b993c881ed458613aedb964b127d",
+      "excerpt": "The shot start is 5.5 m from the goal line and well inside the penalty area, and it follows Mendy's cross to Sané.",
+      "verdict": "supported",
+      "claimId": "shot-spot/reveal",
+      "read": "automated-fetch"
+    }
+  ]
+}

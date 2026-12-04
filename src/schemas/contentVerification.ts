@@ -1,6 +1,8 @@
 // Content-file verification record (D-25, 07-02): a hand-written Zod 4 mirror of
 // schemas/content-verification.schema.json. The record sits next to a checked content file
-// (content/placement/verification.json, content/roles/verification.json, content/pfsa/verification.json), written by a
+// (content/placement/verification.json, content/roles/verification.json, content/pfsa/verification.json,
+// per Watch Gym mission content/watch-gym/level-<n>/<id>/verification.json, and per chapter wrap-up
+// content/tracks/t01-the-game/verification/<chapterId>.json), written by a
 // verifier who is not the file author. It follows the lesson record (src/schemas/lesson.ts
 // verificationSchema), with `file` in place of the lesson id and version, and claim ids that are
 // item ids, or `<roleId>/<field>/<n>` for role cards (07-06). The rules JSON Schema cannot say
@@ -21,6 +23,17 @@ export const CONTENT_VERIFICATION_FILES = [
   "content/roles/role-cards.json",
   "content/pfsa/pfsa.json",
 ] as const;
+
+/** A Watch Gym mission file (08-15, D-26): one record per mission, beside it. */
+export const MISSION_FILE_PATTERN =
+  /^content\/watch-gym\/level-[1-5]\/[a-z0-9]+(?:-[a-z0-9]+)*\/mission\.json$/;
+
+/**
+ * A chapter wrap-up (08-19, D-22): one record per chapter, content/tracks/t01-the-game/verification/<chapterId>.json.
+ * Its `file` names the chapters file and the chapter, `content/tracks/t01-the-game/chapters.json#<chapterId>`.
+ */
+export const CHAPTER_FILE_PATTERN =
+  /^content\/tracks\/t01-the-game\/chapters\.json#[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** One or more kebab ids joined by `/`: an item id, `pfsa/courses`, or `<roleId>/<field>/<n>`. */
 export const contentClaimId = z
@@ -62,7 +75,11 @@ export const contentVerificationClaimSchema = z.discriminatedUnion("read", [
 ]);
 
 export const contentVerificationSchema = z.strictObject({
-  file: z.enum(CONTENT_VERIFICATION_FILES),
+  file: z.union([
+    z.enum(CONTENT_VERIFICATION_FILES),
+    z.string().regex(MISSION_FILE_PATTERN),
+    z.string().regex(CHAPTER_FILE_PATTERN),
+  ]),
   contentSha256: sha256,
   author: z.string().min(1).max(120),
   verifier: z.string().min(1).max(120),

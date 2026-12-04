@@ -3,7 +3,7 @@
 // moves the clock to that event and pauses it. The pitch sits above the list and shows the chosen
 // moment; it has no playback bar and never moves by itself. Done when every event was shown.
 import { useLayoutEffect, useRef, useState } from "react";
-import { describeEvent, eventsInOrder } from "../../scene/playback/caption.ts";
+import { describeEvent, eventsInOrder, eventsInWindow } from "../../scene/playback/caption.ts";
 import type { Scene, SceneEvent } from "../../scene/schema.ts";
 import { Button } from "../../ui/Button.tsx";
 import type { ScenePlaybackProps } from "../schemas.ts";
@@ -30,17 +30,19 @@ export interface SceneEventListProps {
   /** The event shown on the pitch now, or null before the first press. */
   current: string | null;
   onShow: (event: SceneEvent) => void;
+  /** The played part `[from, to]` in scene seconds: only the events inside it are listed (08-13). */
+  window?: readonly [number, number];
 }
 
 /** The numbered list; the markers are the list's own, so the numbers are read as list positions. */
-export function SceneEventList({ scene, current, onShow }: SceneEventListProps) {
+export function SceneEventList({ scene, current, onShow, window }: SceneEventListProps) {
   return (
     <ol
       data-scene-event-list=""
       aria-label="Events of the move"
       className="m-0 flex list-decimal flex-col gap-2 pl-8"
     >
-      {eventsInOrder(scene).map((event) => {
+      {eventsInWindow(scene, window).map((event) => {
         const line = eventLine(scene, event);
         return (
           <li key={event.id} data-event={event.id} aria-current={current === event.id || undefined}>
@@ -66,14 +68,22 @@ export function SceneEventList({ scene, current, onShow }: SceneEventListProps) 
   );
 }
 
-function EventListReady({ scene, onDone }: { scene: Scene; onDone: () => void }) {
+function EventListReady({
+  scene,
+  window,
+  onDone,
+}: {
+  scene: Scene;
+  window?: readonly [number, number];
+  onDone: () => void;
+}) {
   // Stepped, and never played: the pitch only shows the moment the learner asked for.
-  const store = useSceneClock(scene, "stepped");
+  const store = useSceneClock(scene, "stepped", window);
   const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set());
   const [current, setCurrent] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const called = useRef(false);
-  const total = scene.events.length;
+  const total = eventsInWindow(scene, window).length;
   const done = shown.size >= total;
 
   // A layout effect, so the step CTA appears in the same commit as data-done (no frame between).
@@ -97,7 +107,7 @@ function EventListReady({ scene, onDone }: { scene: Scene; onDone: () => void })
       className="flex w-full flex-col gap-4"
     >
       <PlaybackStage scene={scene} store={store} />
-      <SceneEventList scene={scene} current={current} onShow={onShow} />
+      <SceneEventList scene={scene} current={current} onShow={onShow} window={window} />
       <p data-interaction-readout aria-live="polite" className="sr-only">
         {message}
       </p>
@@ -111,7 +121,7 @@ export default function SceneEventListScreen({
 }: InteractionComponentProps<ScenePlaybackProps>) {
   return (
     <SceneLoader sceneRef={props.scene} onUnavailable={onDone}>
-      {(scene) => <EventListReady scene={scene} onDone={onDone} />}
+      {(scene) => <EventListReady scene={scene} window={props.window} onDone={onDone} />}
     </SceneLoader>
   );
 }

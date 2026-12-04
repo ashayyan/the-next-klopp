@@ -1,0 +1,286 @@
+{
+  "id": "kick-off-and-dropped-ball",
+  "version": 1,
+  "title": "How does play restart?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["kick-off-and-dropped-ball", "throw-in", "goal-kick-and-corner-kick"],
+  "prerequisites": ["ball-in-and-out-of-play", "pitch-areas"],
+  "durationMin": 10,
+  "effort": "normal",
+  "status": "shipped",
+  "shippedAt": "2026-11-30",
+  "author": "gsd-executor/08-25",
+  "roles": ["head-coach", "set-piece-coach", "sporting-director"],
+  "competencies": ["set-piece-design"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-goal-just-scored",
+      "stage": "hook",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-kick-off",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-dropped-ball",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "see-throw-in",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-goal-kick",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-corner-kick",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-five-second",
+      "stage": "see",
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "touch-tap-goal-kick-opponents",
+      "stage": "touch",
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-tap-goal-kick-opponents"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-throw-in-goal",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "A player throws the ball in, and it flies straight into the opponents' goal. What is awarded?",
+          "options": [
+            {
+              "id": "goal",
+              "label": "A goal"
+            },
+            {
+              "id": "goal-kick",
+              "label": "A goal kick"
+            },
+            {
+              "id": "corner-kick",
+              "label": "A corner kick"
+            }
+          ],
+          "answer": "goal-kick",
+          "revealText": "A goal cannot be scored directly from a throw-in. If the ball enters the opponents' goal, a goal kick is awarded."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-throw-in-goal",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-throw-in-goal"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-kick-off-after-goal",
+      "stage": "do",
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+          "window": [15.9, 18.97],
+          "phases": [
+            {
+              "fromEvent": 8,
+              "name": "The pass",
+              "nickname": "Pass",
+              "text": "Mendy plays the ball to the spot Sané shoots from, inside the penalty area."
+            },
+            {
+              "fromEvent": 9,
+              "name": "The shot",
+              "nickname": "Shot",
+              "text": "Sané shoots, and the data marks the shot as a goal. By Law 8, City's opponents would take the kick-off."
+            }
+          ]
+        }
+      },
+      "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+    },
+    {
+      "id": "lock-in-kick-off-taker",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-kick-off-taker"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-kick-off-distance",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-kick-off-distance"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-corner-or-goal-kick",
+      "stage": "lock-in",
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-corner-or-goal-kick"
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "connect-fouls",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-tap-goal-kick-opponents",
+      "type": "tap-pitch",
+      "question": "A goal kick is taken at the left-hand end. Tap a place where an opponent may stand until the ball is in play.",
+      "answer": {
+        "kind": "zone",
+        "polygon": [
+          [0, 0],
+          [105, 0],
+          [105, 68],
+          [0, 68],
+          [0, 54.16],
+          [16.5, 54.16],
+          [16.5, 13.84],
+          [0, 13.84]
+        ]
+      },
+      "zones": [
+        {
+          "id": "outside-the-area",
+          "label": "Outside the penalty area",
+          "polygon": [
+            [0, 0],
+            [105, 0],
+            [105, 68],
+            [0, 68],
+            [0, 54.16],
+            [16.5, 54.16],
+            [16.5, 13.84],
+            [0, 13.84]
+          ]
+        },
+        {
+          "id": "inside-the-area",
+          "label": "Inside the penalty area",
+          "polygon": [[0, 13.84], [16.5, 13.84], [16.5, 54.16], [0, 54.16]]
+        },
+        {
+          "id": "goal-area",
+          "label": "Inside the goal area",
+          "polygon": [[0, 24.84], [5.5, 24.84], [5.5, 43.16], [0, 43.16]]
+        }
+      ],
+      "explanation": "At a goal kick, opponents must be outside the penalty area until the ball is in play. Any spot outside it counts, including beside it."
+    },
+    {
+      "id": "q-kick-off-taker",
+      "type": "choice",
+      "question": "A team scores. Who takes the kick-off?",
+      "options": [
+        {
+          "id": "scorers",
+          "label": "The team that scored"
+        },
+        {
+          "id": "opponents",
+          "label": "Their opponents"
+        },
+        {
+          "id": "referee-picks",
+          "label": "Whoever the referee picks"
+        }
+      ],
+      "answer": "opponents",
+      "explanation": "Law 8: after a team scores a goal, the kick-off is taken by their opponents."
+    },
+    {
+      "id": "q-kick-off-distance",
+      "type": "choice",
+      "question": "At a kick-off, how far must the kicking team's opponents stay from the ball?",
+      "options": [
+        {
+          "id": "two",
+          "label": "At least 2 m"
+        },
+        {
+          "id": "four",
+          "label": "At least 4 m"
+        },
+        {
+          "id": "nine",
+          "label": "At least 9.15 m"
+        }
+      ],
+      "answer": "nine",
+      "explanation": "Opponents of the kicking team stay at least 9.15 m from the ball until it is in play. A dropped ball uses 4 m; a throw-in uses 2 m."
+    },
+    {
+      "id": "q-corner-or-goal-kick",
+      "type": "choice",
+      "question": "The whole ball crosses the goal line, last touched by a defender, and no goal is scored. What is awarded?",
+      "options": [
+        {
+          "id": "goal-kick",
+          "label": "A goal kick"
+        },
+        {
+          "id": "corner-kick",
+          "label": "A corner kick"
+        },
+        {
+          "id": "throw-in",
+          "label": "A throw-in"
+        }
+      ],
+      "answer": "corner-kick",
+      "explanation": "A corner kick is awarded when the ball last touched a player of the defending team. A goal kick follows a touch by the attacking team."
+    }
+  ],
+  "sources": [
+    "src-ifab-laws-2026-27",
+    "src-ifab-law-changes-2026-27",
+    "src-pl-laws-2026-27",
+    "src-nature-pappalardo-wyscout-events"
+  ],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

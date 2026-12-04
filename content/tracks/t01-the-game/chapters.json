@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "track": "t01-the-game",
+  "chapterCount": 6,
+  "chapters": [
+    {
+      "id": "the-pitch",
+      "title": "The pitch",
+      "concepts": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "lessons": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "author": "gsd-executor/08-19",
+      "end": {
+        "missionId": "wg1-city-liverpool-shot-spot",
+        "task": {
+          "prompt": "In two sentences, explain how the penalty-area line helps you judge where Sané shot from in the clip."
+        },
+        "scout": {
+          "prompt": "A full-back takes the ball near the penalty area. Which pitch lines help a scout say exactly where he is, and what do they tell the scout?",
+          "modelAnswer": [
+            {
+              "text": "The penalty area reaches 16.5 m into the pitch from the goal line, so a scout can say a shot came from inside the box.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "The goal area is the smaller box, reaching 5.5 m into the pitch from the goal line, right in front of goal.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "No line marks the thirds, but one analyst splits the pitch into thirds, not just following the ball, so a scout can name the third.",
+              "sources": ["src-mastermindsite-how-i-watch", "src-ifab-laws-2026-27"]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-match-and-its-officials",
+      "title": "The match and its officials",
+      "concepts": [
+        "players-and-substitutions",
+        "referee-team",
+        "var-basics",
+        "ball-in-and-out-of-play",
+        "scoring-a-goal",
+        "kick-off-and-dropped-ball",
+        "throw-in",
+        "goal-kick-and-corner-kick"
+      ],
+      "lessons": [
+        "players-and-substitutions",
+        "referee-team",
+        "ball-in-and-out-of-play",
+        "kick-off-and-dropped-ball"
+      ],
+      "author": "gsd-executor/08-25",
+      "end": {
+        "missionId": "wg1-city-liverpool-scorer",
+        "task": {
+          "prompt": "In two sentences, explain what the Laws require for a shot to count as a goal, and who takes the kick-off after the goal."
+        },
+        "scout": {
+          "prompt": "A scout watches a team take a corner kick. Which Law details help the scout describe where the ball is placed and where defenders stand?",
+          "modelAnswer": [
+            {
+              "text": "The ball is placed in the corner area, the 1 m quarter circle at the corner, nearest to where it crossed the goal line.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "Opponents stay at least 9.15 m from the corner arc until the ball is in play, which a scout can check.",
+              "sources": ["src-ifab-laws-2026-27"]
+            },
+            {
+              "text": "The ball is in play once it is kicked and clearly moves. It does not need to leave the corner area.",
+              "sources": ["src-ifab-laws-2026-27"]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

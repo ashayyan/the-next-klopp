@@ -1,7 +1,7 @@
 // The lock-in-count rule (D-12, LRN-01): a lesson that is review, shippable or shipped asks 2 to 4
 // distinct lock-in questions. Also the conformance case: every walked fixture lesson has a real
 // lock-in stage, so the Lesson Loop the walker proves is the whole loop (Success Criterion 1).
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lockInQuestions } from "../../../../src/content/lockIn.ts";
@@ -116,7 +116,8 @@ describe("lock-in-count", () => {
 describe("walker fixture lessons", () => {
   const dir = join(ROOT, "content", "_fixtures");
   const folders = readdirSync(dir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && d.name !== "invalid")
+    // A folder is a lesson fixture when it holds lesson.json (content/_fixtures/watch-gym holds missions).
+    .filter((d) => d.isDirectory() && existsSync(join(dir, d.name, "lesson.json")))
     .map((d) => d.name)
     .sort();
 

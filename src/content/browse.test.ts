@@ -189,6 +189,7 @@ describe("Track 0 rows (07-16, D-36)", () => {
       "Activity, 4 parts of about 3 min.",
     );
     expect(activityLine({ id: "goals" })).toBe("Activity.");
+    expect(activityLine({ id: "watch-gym" })).toBe("Activity, one clip at a time.");
     expect(activityLine({ id: "other", durationMin: 5 })).toBe("Activity, about 5 min.");
   });
 });

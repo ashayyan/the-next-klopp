@@ -1,0 +1,143 @@
+{
+  "id": "fx-a-goal-in-ten-actions",
+  "version": 1,
+  "title": "A goal in ten actions",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["scoring-a-goal", "formation-notation", "formation-vs-structure"],
+  "prerequisites": ["fx-prereq-draft"],
+  "durationMin": 7,
+  "effort": "normal",
+  "status": "shippable",
+  "author": "gsd-executor/phase-05-fixture",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis", "set-piece-coach"],
+  "competencies": ["match-reading", "opposition-analysis"],
+  "template": "data-lab",
+  "steps": [
+    { "id": "hook-ten-actions", "stage": "hook", "dataRefs": [] },
+    {
+      "id": "see-the-chain",
+      "stage": "see",
+      "interaction": {
+        "id": "scene-playback",
+        "props": { "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json" }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "touch-the-order",
+      "stage": "touch",
+      "interaction": {
+        "id": "order-sequence",
+        "props": {
+          "prompt": "Put the first four City actions in the order they happened.",
+          "items": [
+            { "id": "mangala-to-danilo", "label": "Mangala passes to Danilo" },
+            { "id": "danilo-to-mangala", "label": "Danilo passes back to Mangala" },
+            { "id": "mangala-to-stones", "label": "Mangala passes to Stones" },
+            { "id": "stones-to-walker", "label": "Stones passes to Walker" }
+          ],
+          "correctOrder": [
+            "mangala-to-danilo",
+            "danilo-to-mangala",
+            "mangala-to-stones",
+            "stones-to-walker"
+          ]
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "predict-the-shooter",
+      "stage": "predict",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Who takes the shot?",
+          "options": [
+            { "id": "sane", "label": "Leroy Sané" },
+            { "id": "mendy", "label": "Benjamin Mendy" },
+            { "id": "de-bruyne", "label": "Kevin De Bruyne" }
+          ],
+          "answer": "sane",
+          "revealText": "Mendy’s pass goes back to Sané, who shoots and scores."
+        }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "reveal-the-shooter",
+      "stage": "reveal",
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": { "phase": "reveal", "from": "predict-the-shooter" }
+      },
+      "dataRefs": []
+    },
+    {
+      "id": "do-the-goal-rule",
+      "stage": "do",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-goal-line" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-quiz",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-chain-length" } },
+      "dataRefs": []
+    },
+    {
+      "id": "lock-in-recall",
+      "stage": "lock-in",
+      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-first-pass" } },
+      "dataRefs": []
+    },
+    { "id": "connect-shapes", "stage": "connect", "dataRefs": [] }
+  ],
+  "quiz": [
+    {
+      "id": "q-chain-length",
+      "type": "choice",
+      "question": "How many City actions led to the goal?",
+      "options": [
+        { "id": "six", "label": "Six actions" },
+        { "id": "ten", "label": "Ten actions" },
+        { "id": "fifteen", "label": "Fifteen actions" }
+      ],
+      "answer": "ten",
+      "explanation": "The chain had ten City actions: nine passes and Sané’s shot."
+    },
+    {
+      "id": "q-goal-line",
+      "type": "choice",
+      "question": "When does a goal count?",
+      "options": [
+        { "id": "whole", "label": "When the whole ball crosses the line between the posts" },
+        { "id": "most", "label": "When most of the ball is over the line" },
+        { "id": "touch", "label": "When the ball touches the goal line" }
+      ],
+      "answer": "whole",
+      "explanation": "A goal counts only when the whole ball crosses the goal line, between the posts and under the bar."
+    },
+    {
+      "id": "q-first-pass",
+      "type": "choice",
+      "question": "Who made the first pass of the chain?",
+      "options": [
+        { "id": "mangala", "label": "Eliaquim Mangala" },
+        { "id": "stones", "label": "John Stones" },
+        { "id": "de-bruyne", "label": "Kevin De Bruyne" }
+      ],
+      "answer": "mangala",
+      "explanation": "Mangala started the move with a pass to Danilo in City’s own half."
+    }
+  ],
+  "sources": [
+    "src-ifab-laws-2026-27",
+    "src-coachesvoice-formations-explained",
+    "src-planetfootball-formations-whiteboard",
+    "src-nature-pappalardo-wyscout-events"
+  ],
+  "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+}

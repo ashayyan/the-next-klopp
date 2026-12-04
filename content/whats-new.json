@@ -3,6 +3,29 @@
   "entries": [
     {
       "date": "2026-11-30",
+      "title": "Track 1, Chapter 2: The match and its officials is ready",
+      "summary": "4 lessons and a wrap-up. Start with “How many players, and how many changes?”.",
+      "lessonIds": [
+        "players-and-substitutions",
+        "referee-team",
+        "ball-in-and-out-of-play",
+        "kick-off-and-dropped-ball"
+      ]
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Track 1, Chapter 1: The pitch is ready",
+      "summary": "3 lessons and a wrap-up. Start with “How big is a pitch?”.",
+      "lessonIds": ["pitch-dimensions", "pitch-markings", "pitch-areas"]
+    },
+    {
+      "date": "2026-11-30",
+      "title": "Watch Gym Level 1 is ready",
+      "summary": "Short clips with one question each. One clip counts as a short session.",
+      "lessonIds": ["one-question-clips"]
+    },
+    {
+      "date": "2026-11-30",
       "title": "Start here is ready",
       "summary": "How this app works and The Lesson Loop are in Track 0, next to your goals and the Role Map.",
       "lessonIds": ["how-the-app-works", "the-lesson-loop"]

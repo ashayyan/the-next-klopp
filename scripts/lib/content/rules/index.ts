@@ -5,16 +5,20 @@
 import type { Root } from "mdast";
 import type { ZodType } from "zod";
 import type { Activities } from "../../../../src/schemas/activities.ts";
+import type { Chapters } from "../../../../src/schemas/chapters.ts";
 import type { ContentVerification } from "../../../../src/schemas/contentVerification.ts";
 import type { Glossary } from "../../../../src/schemas/glossary.ts";
 import type { LessonSpec, VerificationRecord, WhatsNew } from "../../../../src/schemas/lesson.ts";
 import type { Pfsa } from "../../../../src/schemas/pfsa.ts";
 import type { Placement } from "../../../../src/schemas/placement.ts";
 import type { RoleCards } from "../../../../src/schemas/roleCards.ts";
+import type { Mission } from "../../../../src/schemas/watchGym.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
 import { activitiesRules } from "./activities.ts";
+import { type AuthoredSceneInput, authoredScenesRules } from "./authored-scenes.ts";
+import { chaptersRules } from "./chapters.ts";
 import { claimsRules } from "./claims.ts";
 import { dataRules } from "./data.ts";
 import { glossaryRules } from "./glossary.ts";
@@ -32,6 +36,7 @@ import { shippableRules } from "./shippable.ts";
 import { structureRules } from "./structure.ts";
 import { suitableRules } from "./suitable.ts";
 import { templateRules } from "./template.ts";
+import { watchGymRules } from "./watch-gym.ts";
 import { whatsNewRules } from "./whats-new.ts";
 import { wordsRules } from "./words.ts";
 
@@ -120,11 +125,55 @@ export interface RoleCardsInput {
   verification: PlacementVerificationFile | null;
 }
 
-/** content/tracks/t00-start-here/activities.json (T0-01, D-36): `data` is `null` when the file is not valid JSON or breaks the schema. */
+/** One content/tracks/<track>/activities.json (T0-01, D-36; any track since 08-14): `data` is `null` when the file is not valid JSON or breaks the schema. */
 export interface ActivitiesInput {
   file: string;
   text: string;
   data: Activities | null;
+}
+
+/** content/tracks/t01-the-game/chapters.json (D-02, ADR 0022): `data` is `null` when the file is not valid JSON or breaks the schema. */
+export interface ChaptersInput {
+  file: string;
+  text: string;
+  data: Chapters | null;
+  /**
+   * The wrap-up record of each chapter by chapter id (08-19): <chapters folder>/verification/<id>.json.
+   * A chapter with no key has no record; a hand-built input may leave the whole map out.
+   */
+  verification?: Record<string, PlacementVerificationFile>;
+}
+
+/**
+ * One Watch Gym mission file (WG-04, D-24): content/watch-gym/level-<n>/<id>/mission.json, or a
+ * fixture under content/_fixtures/watch-gym/. `data` is `null` when the file is not valid JSON or
+ * breaks the schema; the rule reads `text` so a broken field is reported by name.
+ */
+export interface MissionInput {
+  file: string;
+  text: string;
+  data: Mission | null;
+  /** True for a file under content/_fixtures/ (the study and Vercel builds never load these). */
+  fixture: boolean;
+  /**
+   * The verification.json beside the mission (08-15, D-26), or `null` when there is none. Left out by
+   * callers that build a mission by hand; the `watch-gym-verified` rule reads a left-out value as none.
+   */
+  verification?: PlacementVerificationFile | null;
+}
+
+/**
+ * One authored Law scene, content/scenes/<id>.json (08-17, D-06, ADR 0024): `json` is `null` when the
+ * file is not valid JSON; the rule reads the raw JSON so each problem is named in plain words.
+ */
+export type { AuthoredSceneInput };
+
+/** What a rule needs to know about one published scene of the catalog (public/data/catalog.json). */
+export interface CatalogSceneInfo {
+  /** Seconds: the time of the last frame. */
+  duration: number;
+  /** Ids of the entities of type `player`. */
+  players: string[];
 }
 
 export interface RuleContext {
@@ -167,8 +216,19 @@ export interface RuleContext {
   pfsa: PfsaInput | null;
   /** content/roles/role-cards.json, or `null` when absent. */
   roleCards: RoleCardsInput | null;
-  /** content/tracks/t00-start-here/activities.json, or `null` when absent. */
-  activities: ActivitiesInput | null;
+  /** Every content/tracks/<track>/activities.json of the tree (empty when there is none). */
+  activities: ActivitiesInput[];
+  /** content/tracks/t01-the-game/chapters.json, or `null` when absent. */
+  chapters: ChaptersInput | null;
+  /** Every Watch Gym mission file of the tree (empty when there are none). */
+  missions: MissionInput[];
+  /** Every authored scene file of content/scenes/ (08-17); absent in a hand-built context means none. */
+  authoredScenes?: AuthoredSceneInput[];
+  /**
+   * The scene files of the catalog, keyed `<dataset>/<version>/<scene id>`; a scene whose file
+   * cannot be read has no key (the rule then skips the checks that need the file).
+   */
+  catalogScenes: Record<string, CatalogSceneInfo>;
 }
 
 export type Rule = (lesson: LessonInput, ctx: RuleContext) => Issue[];
@@ -201,6 +261,9 @@ export const RULES: readonly RuleEntry[] = [
   ...pfsaRules,
   ...roleCardsRules,
   ...activitiesRules,
+  ...chaptersRules, // chapters and chapter-end (08-14)
+  ...watchGymRules,
+  ...authoredScenesRules, // authored Law scenes (08-17)
 ];
 
 export function compareIssues(a: Issue, b: Issue): number {

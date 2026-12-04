@@ -1,0 +1,1 @@
+content/_fixtures/invalid/watch-gym--level-1/mission.json:5 watch-gym: Mission “fx-invalid-wg-format” is Level 1 but its format is “sequence”. Level 1 needs one question asked before play, a 10–30 s window, format clip and a pitch answer kind.

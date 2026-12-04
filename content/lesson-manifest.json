@@ -2,6 +2,272 @@
   "schemaVersion": 1,
   "lessons": [
     {
+      "id": "ball-in-and-out-of-play",
+      "title": "Is the ball out? Is it a goal?",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/ball-in-and-out-of-play",
+      "route": "/learn/ball-in-and-out-of-play",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "steps": [
+        {
+          "id": "hook-over-the-line",
+          "screen": "hook-over-the-line",
+          "stage": "hook",
+          "heading": "Out, or a goal?",
+          "line": 1,
+          "words": 32,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-whole-ball",
+          "screen": "see-whole-ball",
+          "stage": "see",
+          "heading": "Out means the whole ball",
+          "line": 11,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-line-is-in",
+          "screen": "see-line-is-in",
+          "stage": "see",
+          "heading": "A line is still in",
+          "line": 25,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-goal-needs",
+          "screen": "see-goal-needs",
+          "stage": "see",
+          "heading": "A goal needs the whole ball",
+          "line": 39,
+          "words": 36,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-tap-the-goal",
+          "screen": "touch-tap-the-goal",
+          "stage": "touch",
+          "heading": "Tap the goal",
+          "line": 53,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-the-goal"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-bar-rebound",
+          "screen": "predict-bar-rebound",
+          "stage": "predict",
+          "heading": "Off the bar and back",
+          "line": 61,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "A shot hits the crossbar and bounces back into the field. Is the ball out of play?",
+              "options": [
+                {
+                  "id": "out",
+                  "label": "Yes, play stops at once"
+                },
+                {
+                  "id": "in",
+                  "label": "No, play carries on"
+                },
+                {
+                  "id": "check",
+                  "label": "Only after the referee checks"
+                }
+              ],
+              "answer": "in",
+              "revealText": "A rebound off a goalpost or the crossbar that stays on the field keeps the ball in play. Over a line, it is out only when the whole ball crosses."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-bar-rebound",
+          "screen": "reveal-bar-rebound",
+          "stage": "reveal",
+          "heading": "Play carries on",
+          "line": 69,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-bar-rebound"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-sane-shot",
+          "screen": "do-sane-shot",
+          "stage": "do",
+          "heading": "The end of a real move",
+          "line": 77,
+          "words": 27,
+          "visualWords": 8,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "window": [15.9, 18.97],
+              "phases": [
+                {
+                  "fromEvent": 8,
+                  "name": "The pass",
+                  "nickname": "Pass",
+                  "text": "Mendy plays the ball to the spot Sané shoots from, inside the penalty area."
+                },
+                {
+                  "fromEvent": 9,
+                  "name": "The shot",
+                  "nickname": "Shot",
+                  "text": "Sané shoots, and the data marks the shot as a goal."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-whole-ball",
+          "screen": "lock-in-whole-ball",
+          "stage": "lock-in",
+          "heading": "Out of play",
+          "line": 91,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-whole-ball"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-ball-on-line",
+          "screen": "lock-in-ball-on-line",
+          "stage": "lock-in",
+          "heading": "A ball on the line",
+          "line": 99,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-ball-on-line"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-goal-needs",
+          "screen": "lock-in-goal-needs",
+          "stage": "lock-in",
+          "heading": "What a goal needs",
+          "line": 107,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-needs"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-restarts",
+          "screen": "connect-restarts",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 115,
+          "words": 6,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-tap-the-goal",
+          "type": "tap-pitch",
+          "answer": "zone",
+          "item": {
+            "id": "q-tap-the-goal",
+            "type": "tap-pitch",
+            "question": "Tap the goal at the right-hand end of the pitch, the place a ball must cross the goal line to count.",
+            "answer": {
+              "kind": "zone",
+              "polygon": [[98, 28], [105, 28], [105, 40], [98, 40]]
+            },
+            "zones": [
+              {
+                "id": "goal-right",
+                "label": "The goal at the right-hand end",
+                "polygon": [[98, 28], [105, 28], [105, 40], [98, 40]]
+              },
+              {
+                "id": "centre-mark",
+                "label": "The area round the centre mark",
+                "polygon": [[46, 28], [59, 28], [59, 40], [46, 40]]
+              },
+              {
+                "id": "goal-left",
+                "label": "The goal at the left-hand end",
+                "polygon": [[0, 28], [7, 28], [7, 40], [0, 40]]
+              }
+            ],
+            "explanation": "A ball must cross the goal line between the posts and under the crossbar. The zone is wider than the goal, so a close tap counts."
+          }
+        },
+        {
+          "id": "q-whole-ball",
+          "type": "choice",
+          "answer": "whole-ball",
+          "answerLabel": "When the whole ball has passed over the line"
+        },
+        {
+          "id": "q-ball-on-line",
+          "type": "choice",
+          "answer": "in-play",
+          "answerLabel": "Yes, it is still in play"
+        },
+        {
+          "id": "q-goal-needs",
+          "type": "choice",
+          "answer": "whole-ball",
+          "answerLabel": "Whole ball over the goal line, between posts, under the bar"
+        }
+      ]
+    },
+    {
       "id": "fx-a-goal-in-ten-actions",
       "title": "A goal in ten actions",
       "status": "shippable",
@@ -684,11 +950,27 @@
           "dataRefs": []
         },
         {
+          "id": "touch-explore-markings",
+          "screen": "touch-explore-markings",
+          "stage": "touch",
+          "heading": "Read the markings",
+          "line": 27,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-explorer",
+            "props": {
+              "prompt": "Tap a marking on the pitch, or step through them, and read its size."
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "predict-the-area",
           "screen": "predict-the-area",
           "stage": "predict",
           "heading": "Which zone is the penalty area?",
-          "line": 27,
+          "line": 35,
           "words": 26,
           "visualWords": 0,
           "interaction": {
@@ -725,7 +1007,7 @@
           "screen": "reveal-the-area",
           "stage": "reveal",
           "heading": "The box in front of goal",
-          "line": 35,
+          "line": 43,
           "words": 32,
           "visualWords": 0,
           "interaction": {
@@ -742,7 +1024,7 @@
           "screen": "do-the-probe",
           "stage": "do",
           "heading": "Turn a provider's point into metres",
-          "line": 43,
+          "line": 51,
           "words": 27,
           "visualWords": 0,
           "interaction": {
@@ -754,11 +1036,27 @@
           "dataRefs": []
         },
         {
+          "id": "do-watch-a-clip",
+          "screen": "do-watch-a-clip",
+          "stage": "do",
+          "heading": "Watch one clip",
+          "line": 59,
+          "words": 16,
+          "visualWords": 0,
+          "interaction": {
+            "id": "watch-gym-clip",
+            "props": {
+              "missionId": "fx-wg-zone"
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "lock-in-pitch",
           "screen": "lock-in-pitch",
           "stage": "lock-in",
           "heading": "How long is the pitch?",
-          "line": 51,
+          "line": 67,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -774,7 +1072,7 @@
           "screen": "lock-in-width",
           "stage": "lock-in",
           "heading": "How wide is the pitch?",
-          "line": 59,
+          "line": 75,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -790,7 +1088,7 @@
           "screen": "connect-the-grid",
           "stage": "connect",
           "heading": "One pitch for every provider",
-          "line": 67,
+          "line": 83,
           "words": 24,
           "visualWords": 0,
           "interaction": null,
@@ -986,6 +1284,817 @@
           "type": "choice",
           "answer": "this-browser",
           "answerLabel": "In this browser on this computer"
+        }
+      ]
+    },
+    {
+      "id": "kick-off-and-dropped-ball",
+      "title": "How does play restart?",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/kick-off-and-dropped-ball",
+      "route": "/learn/kick-off-and-dropped-ball",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 10,
+      "steps": [
+        {
+          "id": "hook-goal-just-scored",
+          "screen": "hook-goal-just-scored",
+          "stage": "hook",
+          "heading": "A goal has gone in",
+          "line": 1,
+          "words": 30,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-kick-off",
+          "screen": "see-kick-off",
+          "stage": "see",
+          "heading": "The kick-off",
+          "line": 11,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-dropped-ball",
+          "screen": "see-dropped-ball",
+          "stage": "see",
+          "heading": "The dropped ball",
+          "line": 25,
+          "words": 51,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-throw-in",
+          "screen": "see-throw-in",
+          "stage": "see",
+          "heading": "The throw-in",
+          "line": 41,
+          "words": 34,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-goal-kick",
+          "screen": "see-goal-kick",
+          "stage": "see",
+          "heading": "The goal kick",
+          "line": 55,
+          "words": 40,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-corner-kick",
+          "screen": "see-corner-kick",
+          "stage": "see",
+          "heading": "The corner kick",
+          "line": 69,
+          "words": 44,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-five-second",
+          "screen": "see-five-second",
+          "stage": "see",
+          "heading": "The five-second countdown",
+          "line": 83,
+          "words": 51,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-tap-goal-kick-opponents",
+          "screen": "touch-tap-goal-kick-opponents",
+          "stage": "touch",
+          "heading": "Where may opponents stand?",
+          "line": 99,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-tap-goal-kick-opponents"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-throw-in-goal",
+          "screen": "predict-throw-in-goal",
+          "stage": "predict",
+          "heading": "A throw-in straight in",
+          "line": 107,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "A player throws the ball in, and it flies straight into the opponents' goal. What is awarded?",
+              "options": [
+                {
+                  "id": "goal",
+                  "label": "A goal"
+                },
+                {
+                  "id": "goal-kick",
+                  "label": "A goal kick"
+                },
+                {
+                  "id": "corner-kick",
+                  "label": "A corner kick"
+                }
+              ],
+              "answer": "goal-kick",
+              "revealText": "A goal cannot be scored directly from a throw-in. If the ball enters the opponents' goal, a goal kick is awarded."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-throw-in-goal",
+          "screen": "reveal-throw-in-goal",
+          "stage": "reveal",
+          "heading": "A goal kick follows",
+          "line": 115,
+          "words": 25,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-throw-in-goal"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-kick-off-after-goal",
+          "screen": "do-kick-off-after-goal",
+          "stage": "do",
+          "heading": "What follows a real goal",
+          "line": 123,
+          "words": 28,
+          "visualWords": 8,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "window": [15.9, 18.97],
+              "phases": [
+                {
+                  "fromEvent": 8,
+                  "name": "The pass",
+                  "nickname": "Pass",
+                  "text": "Mendy plays the ball to the spot Sané shoots from, inside the penalty area."
+                },
+                {
+                  "fromEvent": 9,
+                  "name": "The shot",
+                  "nickname": "Shot",
+                  "text": "Sané shoots, and the data marks the shot as a goal. By Law 8, City's opponents would take the kick-off."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-kick-off-taker",
+          "screen": "lock-in-kick-off-taker",
+          "stage": "lock-in",
+          "heading": "Who kicks off",
+          "line": 137,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-kick-off-taker"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-kick-off-distance",
+          "screen": "lock-in-kick-off-distance",
+          "stage": "lock-in",
+          "heading": "The kick-off distance",
+          "line": 145,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-kick-off-distance"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-corner-or-goal-kick",
+          "screen": "lock-in-corner-or-goal-kick",
+          "stage": "lock-in",
+          "heading": "Corner or goal kick",
+          "line": 153,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-corner-or-goal-kick"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-fouls",
+          "screen": "connect-fouls",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 161,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-tap-goal-kick-opponents",
+          "type": "tap-pitch",
+          "answer": "zone",
+          "item": {
+            "id": "q-tap-goal-kick-opponents",
+            "type": "tap-pitch",
+            "question": "A goal kick is taken at the left-hand end. Tap a place where an opponent may stand until the ball is in play.",
+            "answer": {
+              "kind": "zone",
+              "polygon": [
+                [0, 0],
+                [105, 0],
+                [105, 68],
+                [0, 68],
+                [0, 54.16],
+                [16.5, 54.16],
+                [16.5, 13.84],
+                [0, 13.84]
+              ]
+            },
+            "zones": [
+              {
+                "id": "outside-the-area",
+                "label": "Outside the penalty area",
+                "polygon": [
+                  [0, 0],
+                  [105, 0],
+                  [105, 68],
+                  [0, 68],
+                  [0, 54.16],
+                  [16.5, 54.16],
+                  [16.5, 13.84],
+                  [0, 13.84]
+                ]
+              },
+              {
+                "id": "inside-the-area",
+                "label": "Inside the penalty area",
+                "polygon": [[0, 13.84], [16.5, 13.84], [16.5, 54.16], [0, 54.16]]
+              },
+              {
+                "id": "goal-area",
+                "label": "Inside the goal area",
+                "polygon": [[0, 24.84], [5.5, 24.84], [5.5, 43.16], [0, 43.16]]
+              }
+            ],
+            "explanation": "At a goal kick, opponents must be outside the penalty area until the ball is in play. Any spot outside it counts, including beside it."
+          }
+        },
+        {
+          "id": "q-kick-off-taker",
+          "type": "choice",
+          "answer": "opponents",
+          "answerLabel": "Their opponents"
+        },
+        {
+          "id": "q-kick-off-distance",
+          "type": "choice",
+          "answer": "nine",
+          "answerLabel": "At least 9.15 m"
+        },
+        {
+          "id": "q-corner-or-goal-kick",
+          "type": "choice",
+          "answer": "corner-kick",
+          "answerLabel": "A corner kick"
+        }
+      ]
+    },
+    {
+      "id": "one-question-clips",
+      "title": "One question per clip",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t04-watch-gym/part-a/one-question-clips",
+      "route": "/learn/one-question-clips",
+      "template": "concept",
+      "track": "t04-watch-gym",
+      "chapter": "part-a",
+      "durationMin": 6,
+      "steps": [
+        {
+          "id": "hook-ask-first",
+          "screen": "hook-ask-first",
+          "stage": "hook",
+          "heading": "Why ask before you watch?",
+          "line": 1,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-question-first",
+          "screen": "see-question-first",
+          "stage": "see",
+          "heading": "The question comes first",
+          "line": 11,
+          "words": 47,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-answer-on-pitch",
+          "screen": "see-answer-on-pitch",
+          "stage": "see",
+          "heading": "You answer on the pitch",
+          "line": 19,
+          "words": 46,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-event-data",
+          "screen": "see-event-data",
+          "stage": "see",
+          "heading": "Clips are drawn from data",
+          "line": 27,
+          "words": 49,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-short-first",
+          "screen": "see-short-first",
+          "stage": "see",
+          "heading": "Short sessions come first",
+          "line": 37,
+          "words": 47,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-tap-centre-mark",
+          "screen": "touch-tap-centre-mark",
+          "stage": "touch",
+          "heading": "Tap the pitch",
+          "line": 49,
+          "words": 21,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-wg-tap-centre-mark"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-whose-side",
+          "screen": "predict-whose-side",
+          "stage": "predict",
+          "heading": "Whose side do positions follow?",
+          "line": 57,
+          "words": 15,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Whose side of the pitch do positions in the data follow?",
+              "options": [
+                {
+                  "id": "home",
+                  "label": "The home team’s side"
+                },
+                {
+                  "id": "attacking",
+                  "label": "The attacking team’s side"
+                },
+                {
+                  "id": "camera",
+                  "label": "The side nearest the camera"
+                }
+              ],
+              "answer": "attacking",
+              "revealText": "Positions follow the attacking team’s side of the pitch, so a clip counts left and right from the team that has the ball."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-whose-side",
+          "screen": "reveal-whose-side",
+          "stage": "reveal",
+          "heading": "Positions follow the attacking team",
+          "line": 65,
+          "words": 26,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-whose-side"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-watch-one-clip",
+          "screen": "do-watch-one-clip",
+          "stage": "do",
+          "heading": "Try one real clip",
+          "line": 73,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": {
+            "id": "watch-gym-clip",
+            "props": {
+              "missionId": "wg1-city-liverpool-flank"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-question-first",
+          "screen": "lock-in-question-first",
+          "stage": "lock-in",
+          "heading": "Why the question first?",
+          "line": 83,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-why-question-first"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-clip-source",
+          "screen": "lock-in-clip-source",
+          "stage": "lock-in",
+          "heading": "What a clip is drawn from",
+          "line": 91,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-clip-source"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-session-length",
+          "screen": "lock-in-session-length",
+          "stage": "lock-in",
+          "heading": "How long a session runs",
+          "line": 99,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-session-length"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-open-watch-gym",
+          "screen": "connect-open-watch-gym",
+          "stage": "connect",
+          "heading": "Next: the Watch Gym",
+          "line": 107,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-wg-tap-centre-mark",
+          "type": "tap-pitch",
+          "answer": "point",
+          "item": {
+            "id": "q-wg-tap-centre-mark",
+            "type": "tap-pitch",
+            "question": "Tap the centre mark of the pitch.",
+            "answer": {
+              "kind": "point",
+              "x": 52.5,
+              "y": 34,
+              "tolerance": 3
+            },
+            "explanation": "The centre mark sits at the midpoint of the halfway line. In Watch Gym you answer the same way, with a tap on the pitch."
+          }
+        },
+        {
+          "id": "q-why-question-first",
+          "type": "choice",
+          "answer": "focus",
+          "answerLabel": "It tells you what to look for"
+        },
+        {
+          "id": "q-clip-source",
+          "type": "choice",
+          "answer": "event-data",
+          "answerLabel": "Match event data: actions with a place and a time"
+        },
+        {
+          "id": "q-session-length",
+          "type": "choice",
+          "answer": "no-fixed-limit",
+          "answerLabel": "It sets no fixed limit, so you choose when to go on"
+        }
+      ]
+    },
+    {
+      "id": "pitch-areas",
+      "title": "What are the boxes on a pitch for?",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/pitch-areas",
+      "route": "/learn/pitch-areas",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-box-inside-box",
+          "screen": "hook-box-inside-box",
+          "stage": "hook",
+          "heading": "Why a box inside a box?",
+          "line": 1,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-box-sizes",
+          "screen": "see-box-sizes",
+          "stage": "see",
+          "heading": "Two boxes, two sizes",
+          "line": 11,
+          "words": 40,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-penalty-kick-rules",
+          "screen": "see-penalty-kick-rules",
+          "stage": "see",
+          "heading": "The penalty arc keeps players back",
+          "line": 25,
+          "words": 49,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-explore-areas",
+          "screen": "touch-explore-areas",
+          "stage": "touch",
+          "heading": "Tap each area and mark",
+          "line": 41,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-explorer",
+            "props": {
+              "markings": ["penalty-area", "goal-area", "penalty-mark", "penalty-arc"],
+              "start": "penalty-area",
+              "prompt": "Tap an area or a mark on the pitch, or step through them, and read its size."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-goal-kick-area",
+          "screen": "predict-goal-kick-area",
+          "stage": "predict",
+          "heading": "Which area clears at a goal kick?",
+          "line": 49,
+          "words": 31,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "At a goal kick, which area must opponents be outside until the ball is in play?",
+              "options": [
+                {
+                  "id": "goal-area",
+                  "label": "The goal area"
+                },
+                {
+                  "id": "penalty-area",
+                  "label": "The penalty area"
+                },
+                {
+                  "id": "centre-circle",
+                  "label": "The centre circle"
+                }
+              ],
+              "answer": "penalty-area",
+              "revealText": "Law 16 asks opponents to be outside the penalty area until the goal kick is in play. That box reaches 16.5 m into the field."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-goal-kick-area",
+          "screen": "reveal-goal-kick-area",
+          "stage": "reveal",
+          "heading": "The big box clears",
+          "line": 57,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-goal-kick-area"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-shot-from-the-box",
+          "screen": "do-shot-from-the-box",
+          "stage": "do",
+          "heading": "A real goal from inside the box",
+          "line": 65,
+          "words": 42,
+          "visualWords": 0,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "window": [15.9, 18.97],
+              "phases": [
+                {
+                  "fromEvent": 8,
+                  "name": "Into the box",
+                  "nickname": "Into box",
+                  "text": "The ball is played to the spot Sané shoots from, inside the penalty area."
+                },
+                {
+                  "fromEvent": 9,
+                  "name": "Shot",
+                  "nickname": "Shot",
+                  "text": "Sané shoots from inside the penalty area and scores."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-goal-area-depth",
+          "screen": "lock-in-goal-area-depth",
+          "stage": "lock-in",
+          "heading": "The goal area",
+          "line": 75,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-area-depth"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-penalty-area-depth",
+          "screen": "lock-in-penalty-area-depth",
+          "stage": "lock-in",
+          "heading": "The penalty area",
+          "line": 83,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-area-depth"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-penalty-arc",
+          "screen": "lock-in-penalty-arc",
+          "stage": "lock-in",
+          "heading": "The penalty arc",
+          "line": 91,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-arc-radius"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-goal-kick",
+          "screen": "lock-in-goal-kick",
+          "stage": "lock-in",
+          "heading": "The goal kick",
+          "line": 99,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-goal-kick-opponents"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-restarts",
+          "screen": "connect-restarts",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 107,
+          "words": 14,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-goal-area-depth",
+          "type": "choice",
+          "answer": "five-five",
+          "answerLabel": "5.5 m"
+        },
+        {
+          "id": "q-penalty-area-depth",
+          "type": "choice",
+          "answer": "sixteen-five",
+          "answerLabel": "16.5 m"
+        },
+        {
+          "id": "q-penalty-arc-radius",
+          "type": "choice",
+          "answer": "nine-fifteen",
+          "answerLabel": "9.15 m"
+        },
+        {
+          "id": "q-goal-kick-opponents",
+          "type": "choice",
+          "answer": "outside-penalty-area",
+          "answerLabel": "Outside the penalty area"
         }
       ]
     },
@@ -1219,6 +2328,774 @@
           "type": "choice",
           "answer": "pl-size",
           "answerLabel": "105 m by 68 m"
+        }
+      ]
+    },
+    {
+      "id": "pitch-markings",
+      "title": "What do the lines on a pitch mean?",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/pitch-markings",
+      "route": "/learn/pitch-markings",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "steps": [
+        {
+          "id": "hook-lines-everywhere",
+          "screen": "hook-lines-everywhere",
+          "stage": "hook",
+          "heading": "Why so many lines and circles?",
+          "line": 1,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-lines-belong",
+          "screen": "see-lines-belong",
+          "stage": "see",
+          "heading": "A line belongs to its area",
+          "line": 11,
+          "words": 36,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-halfway-centre",
+          "screen": "see-halfway-centre",
+          "stage": "see",
+          "heading": "The halfway line and centre circle",
+          "line": 25,
+          "words": 45,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-explore-markings",
+          "screen": "touch-explore-markings",
+          "stage": "touch",
+          "heading": "Tap each marking",
+          "line": 39,
+          "words": 31,
+          "visualWords": 0,
+          "interaction": {
+            "id": "pitch-explorer",
+            "props": {
+              "markings": ["halfway-line", "centre-circle", "corner-arc", "goal"],
+              "start": "halfway-line",
+              "prompt": "Tap a marking on the pitch, or step through them, and read its size."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-penalty-mark",
+          "screen": "predict-penalty-mark",
+          "stage": "predict",
+          "heading": "Where is the penalty mark?",
+          "line": 47,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Where does the penalty mark sit at the right-hand end?",
+              "target": "pitch",
+              "options": [
+                {
+                  "id": "close",
+                  "label": "Close to goal",
+                  "zone": [97, 18, 105, 50]
+                },
+                {
+                  "id": "middle",
+                  "label": "Middle distance",
+                  "zone": [89, 18, 97, 50]
+                },
+                {
+                  "id": "far",
+                  "label": "Well out",
+                  "zone": [79, 18, 87, 50]
+                }
+              ],
+              "answer": "middle",
+              "revealText": "The penalty mark sits 11 m from the midpoint between the goalposts, in the middle zone."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-penalty-mark",
+          "screen": "reveal-penalty-mark",
+          "stage": "reveal",
+          "heading": "The mark sits in the middle zone",
+          "line": 55,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-penalty-mark"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-pass-over-halfway",
+          "screen": "do-pass-over-halfway",
+          "stage": "do",
+          "heading": "A real pass over the halfway line",
+          "line": 67,
+          "words": 58,
+          "visualWords": 0,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "window": [9, 12.5],
+              "phases": [
+                {
+                  "fromEvent": 5,
+                  "name": "Over halfway",
+                  "nickname": "Halfway",
+                  "text": "Mangala passes from inside City's own half to De Bruyne, past the halfway line."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-line-belongs",
+          "screen": "lock-in-line-belongs",
+          "stage": "lock-in",
+          "heading": "A ball on the line",
+          "line": 77,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-line-belongs"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-halfway-line",
+          "screen": "lock-in-halfway-line",
+          "stage": "lock-in",
+          "heading": "The halfway line",
+          "line": 85,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-halfway-line-joins"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-penalty-mark",
+          "screen": "lock-in-penalty-mark",
+          "stage": "lock-in",
+          "heading": "The penalty mark",
+          "line": 93,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-mark-distance"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-areas",
+          "screen": "connect-areas",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 101,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-line-belongs",
+          "type": "choice",
+          "answer": "inside",
+          "answerLabel": "Inside the area the line bounds"
+        },
+        {
+          "id": "q-halfway-line-joins",
+          "type": "choice",
+          "answer": "touchline-midpoints",
+          "answerLabel": "The midpoints of the two touchlines"
+        },
+        {
+          "id": "q-penalty-mark-distance",
+          "type": "choice",
+          "answer": "eleven",
+          "answerLabel": "11 m"
+        }
+      ]
+    },
+    {
+      "id": "players-and-substitutions",
+      "title": "How many players, and how many changes?",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/players-and-substitutions",
+      "route": "/learn/players-and-substitutions",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-how-few",
+          "screen": "hook-how-few",
+          "stage": "hook",
+          "heading": "How few players can a team have?",
+          "line": 1,
+          "words": 34,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-team-size",
+          "screen": "see-team-size",
+          "stage": "see",
+          "heading": "A team needs at least seven",
+          "line": 11,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-substitutes",
+          "screen": "see-substitutes",
+          "stage": "see",
+          "heading": "Substitutes come from the bench",
+          "line": 25,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-ten-seconds",
+          "screen": "see-ten-seconds",
+          "stage": "see",
+          "heading": "A replaced player must leave quickly",
+          "line": 35,
+          "words": 43,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-order-substitution",
+          "screen": "touch-order-substitution",
+          "stage": "touch",
+          "heading": "Put a substitution in order",
+          "line": 55,
+          "words": 20,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put a normal substitution in order.",
+              "items": [
+                {
+                  "id": "board-up",
+                  "label": "The substitution board goes up"
+                },
+                {
+                  "id": "player-leaves",
+                  "label": "The replaced player leaves the field"
+                },
+                {
+                  "id": "substitute-enters",
+                  "label": "The substitute comes on"
+                }
+              ],
+              "correctOrder": ["board-up", "player-leaves", "substitute-enters"]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-opportunities",
+          "screen": "predict-opportunities",
+          "stage": "predict",
+          "heading": "How many windows for five changes?",
+          "line": 63,
+          "words": 25,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "A top-division match allows five substitutes. Half-time changes do not count. At most how many substitution opportunities does each team get?",
+              "options": [
+                {
+                  "id": "five",
+                  "label": "Five, one for each substitute"
+                },
+                {
+                  "id": "three",
+                  "label": "Three at most"
+                },
+                {
+                  "id": "one",
+                  "label": "Just one"
+                }
+              ],
+              "answer": "three",
+              "revealText": "In top-division first-team matches and senior international matches that allow five substitutes, each team gets at most three substitution opportunities. Changes at half-time do not use one."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-opportunities",
+          "screen": "reveal-opportunities",
+          "stage": "reveal",
+          "heading": "At most three windows",
+          "line": 71,
+          "words": 32,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-opportunities"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-players-in-the-move",
+          "screen": "do-players-in-the-move",
+          "stage": "do",
+          "heading": "The players in a real goal",
+          "line": 79,
+          "words": 25,
+          "visualWords": 8,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "phases": [
+                {
+                  "fromEvent": 0,
+                  "name": "Build-up",
+                  "nickname": "Build-up",
+                  "text": "Mangala, Danilo, Stones and Walker pass among themselves."
+                },
+                {
+                  "fromEvent": 5,
+                  "name": "Progression",
+                  "nickname": "Progress",
+                  "text": "Mangala finds De Bruyne, who passes to Sané."
+                },
+                {
+                  "fromEvent": 7,
+                  "name": "The finish",
+                  "nickname": "Finish",
+                  "text": "Sané and Mendy combine, then Sané shoots and scores."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-minimum-players",
+          "screen": "lock-in-minimum-players",
+          "stage": "lock-in",
+          "heading": "The smallest team that can play",
+          "line": 93,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-minimum-players"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-substitutes-count",
+          "screen": "lock-in-substitutes-count",
+          "stage": "lock-in",
+          "heading": "How many substitutes",
+          "line": 101,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-substitutes-count"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-ten-seconds",
+          "screen": "lock-in-ten-seconds",
+          "stage": "lock-in",
+          "heading": "Leaving the field",
+          "line": 109,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-ten-seconds"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-referee-team",
+          "screen": "connect-referee-team",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 117,
+          "words": 6,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-minimum-players",
+          "type": "choice",
+          "answer": "seven",
+          "answerLabel": "Seven"
+        },
+        {
+          "id": "q-substitutes-count",
+          "type": "choice",
+          "answer": "up-to-five",
+          "answerLabel": "Up to five"
+        },
+        {
+          "id": "q-ten-seconds",
+          "type": "choice",
+          "answer": "ten-seconds",
+          "answerLabel": "Ten seconds"
+        }
+      ]
+    },
+    {
+      "id": "referee-team",
+      "title": "Who runs a match?",
+      "status": "shipped",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/referee-team",
+      "route": "/learn/referee-team",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 11,
+      "steps": [
+        {
+          "id": "hook-who-decides",
+          "screen": "hook-who-decides",
+          "stage": "hook",
+          "heading": "Who runs a match?",
+          "line": 1,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-referee-final",
+          "screen": "see-referee-final",
+          "stage": "see",
+          "heading": "The referee has the last word",
+          "line": 11,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-other-officials",
+          "screen": "see-other-officials",
+          "stage": "see",
+          "heading": "The other officials assist",
+          "line": 25,
+          "words": 36,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-var-categories",
+          "screen": "see-var-categories",
+          "stage": "see",
+          "heading": "When can the VAR help?",
+          "line": 41,
+          "words": 43,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-pl-corner-review",
+          "screen": "see-pl-corner-review",
+          "stage": "see",
+          "heading": "The Premier League skips corner review",
+          "line": 55,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-var-procedure",
+          "screen": "see-var-procedure",
+          "stage": "see",
+          "heading": "How a review works",
+          "line": 69,
+          "words": 39,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "see-var-accuracy",
+          "screen": "see-var-accuracy",
+          "stage": "see",
+          "heading": "Has VAR changed the game?",
+          "line": 79,
+          "words": 52,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "touch-order-var-check",
+          "screen": "touch-order-var-check",
+          "stage": "touch",
+          "heading": "Put a VAR check in order",
+          "line": 93,
+          "words": 21,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put a VAR check in the order it happens.",
+              "items": [
+                {
+                  "id": "referee-decides",
+                  "label": "The referee makes a decision"
+                },
+                {
+                  "id": "var-checks",
+                  "label": "The VAR checks the situation"
+                },
+                {
+                  "id": "var-recommends",
+                  "label": "The VAR recommends a review"
+                },
+                {
+                  "id": "referee-final",
+                  "label": "The referee takes the final decision"
+                }
+              ],
+              "correctOrder": ["referee-decides", "var-checks", "var-recommends", "referee-final"]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-review-kind",
+          "screen": "predict-review-kind",
+          "stage": "predict",
+          "heading": "Which review fits a handball?",
+          "line": 101,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "The VAR spots a possible handball in the build-up to a goal. Which review fits best?",
+              "options": [
+                {
+                  "id": "var-only",
+                  "label": "A VAR-only review"
+                },
+                {
+                  "id": "on-field",
+                  "label": "An on-field review"
+                },
+                {
+                  "id": "no-review",
+                  "label": "No review: handball is never checked"
+                }
+              ],
+              "answer": "on-field",
+              "revealText": "Handball is a subjective decision, so an on-field review fits. A VAR-only review fits factual decisions such as offside position."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-review-kind",
+          "screen": "reveal-review-kind",
+          "stage": "reveal",
+          "heading": "An on-field review fits",
+          "line": 109,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-review-kind"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-var-sane-goal",
+          "screen": "do-var-sane-goal",
+          "stage": "do",
+          "heading": "Run the check on a real goal",
+          "line": 117,
+          "words": 40,
+          "visualWords": 8,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json",
+              "phases": [
+                {
+                  "fromEvent": 0,
+                  "name": "Build-up",
+                  "nickname": "Build-up",
+                  "text": "An attacking-team offence in the build-up can undo a goal."
+                },
+                {
+                  "fromEvent": 5,
+                  "name": "Progression",
+                  "nickname": "Progress",
+                  "text": "On a close pass, offside position is a factual check, usually VAR-only."
+                },
+                {
+                  "fromEvent": 9,
+                  "name": "The goal",
+                  "nickname": "Goal",
+                  "text": "The scene ends in a goal. The referee would decide first, then the VAR would check."
+                }
+              ]
+            }
+          },
+          "dataRefs": ["wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json"]
+        },
+        {
+          "id": "lock-in-referee-final",
+          "screen": "lock-in-referee-final",
+          "stage": "lock-in",
+          "heading": "The final decision",
+          "line": 131,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-referee-final"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-clear-obvious",
+          "screen": "lock-in-clear-obvious",
+          "stage": "lock-in",
+          "heading": "When a review changes a call",
+          "line": 139,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-clear-obvious"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-pl-corner",
+          "screen": "lock-in-pl-corner",
+          "stage": "lock-in",
+          "heading": "The Premier League and corners",
+          "line": 147,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-pl-corner"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-officials",
+          "screen": "connect-officials",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 155,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-referee-final",
+          "type": "choice",
+          "answer": "referee",
+          "answerLabel": "The referee"
+        },
+        {
+          "id": "q-clear-obvious",
+          "type": "choice",
+          "answer": "clear-obvious",
+          "answerLabel": "When it shows a clear and obvious error"
+        },
+        {
+          "id": "q-pl-corner",
+          "type": "choice",
+          "answer": "no",
+          "answerLabel": "No, it does not adopt it"
         }
       ]
     },

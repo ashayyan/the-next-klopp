@@ -7,6 +7,7 @@ import { join } from "node:path";
 import type { Root } from "mdast";
 import { INTERACTION_PROPS } from "../../../src/interactions/schemas.ts";
 import { activitiesSchema } from "../../../src/schemas/activities.ts";
+import { chaptersSchema } from "../../../src/schemas/chapters.ts";
 import {
   type ContentVerification,
   contentVerificationSchema,
@@ -16,14 +17,19 @@ import { lessonSchema, verificationSchema, whatsNewSchema } from "../../../src/s
 import { pfsaSchema } from "../../../src/schemas/pfsa.ts";
 import { placementSchema } from "../../../src/schemas/placement.ts";
 import { roleCardsSchema } from "../../../src/schemas/roleCards.ts";
+import { missionSchema } from "../../../src/schemas/watchGym.ts";
 import { DenyManifestSchema } from "../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "./curriculum.ts";
 import { discoverLessonDirs, INVALID_FIXTURES_DIR } from "./discover.ts";
 import { parseLesson } from "./parse.ts";
 import type {
   ActivitiesInput,
+  AuthoredSceneInput,
+  CatalogSceneInfo,
+  ChaptersInput,
   GlossaryInput,
   LessonInput,
+  MissionInput,
   ParseError,
   PfsaInput,
   PlacementInput,
@@ -299,7 +305,7 @@ export function loadPfsa(root: string, rel: string = PFSA_PATH): PfsaInput | nul
   return parsePfsa(rel, text, recordText === null ? null : { file: recordFile, text: recordText });
 }
 
-/** The Track 0 activities (T0-01, D-36). */
+/** The Track 0 activities (T0-01, D-36); other tracks keep theirs at content/tracks/<track>/activities.json (08-14, D-34). */
 export const ACTIVITIES_PATH = "content/tracks/t00-start-here/activities.json";
 
 /** An activities input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
@@ -314,13 +320,183 @@ export function parseActivities(file: string, text: string): ActivitiesInput {
   return { file, text, data };
 }
 
-/** The Track 0 activities (default content/tracks/t00-start-here/activities.json), or `null` when absent. */
+/** One activities file (default content/tracks/t00-start-here/activities.json), or `null` when absent. */
 export function loadActivities(
   root: string,
   rel: string = ACTIVITIES_PATH,
 ): ActivitiesInput | null {
   const text = readText(root, rel);
   return text === null ? null : parseActivities(rel, text);
+}
+
+/** Every track's activities file under content/tracks/<track>/activities.json, in track-folder order; none when there is no file. */
+export function discoverActivities(root: string): ActivitiesInput[] {
+  const found: ActivitiesInput[] = [];
+  for (const track of subdirs(abs(root, "content/tracks"))) {
+    const input = loadActivities(root, `content/tracks/${track}/activities.json`);
+    if (input !== null) found.push(input);
+  }
+  return found;
+}
+
+/** The Track 1 chapters (D-02, ADR 0022). */
+export const CHAPTERS_PATH = "content/tracks/t01-the-game/chapters.json";
+
+/** A chapters input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
+export function parseChapters(
+  file: string,
+  text: string,
+  verification: Record<string, { file: string; text: string }> = {},
+): ChaptersInput {
+  let data: ChaptersInput["data"] = null;
+  try {
+    const parsed = chaptersSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  const records: NonNullable<ChaptersInput["verification"]> = {};
+  for (const [id, found] of Object.entries(verification)) {
+    const record = parseRecord(found);
+    if (record !== null) records[id] = record;
+  }
+  return { file, text, data, verification: records };
+}
+
+/** The folder beside a chapters file that holds one wrap-up record per chapter (08-19). */
+export const CHAPTER_RECORDS_DIR = "verification";
+
+/** The Track 1 chapters file (default content/tracks/t01-the-game/chapters.json), or `null` when absent. */
+export function loadChapters(root: string, rel: string = CHAPTERS_PATH): ChaptersInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  // One record per chapter: <folder of the chapters file>/verification/<chapterId>.json.
+  const folder = rel.slice(0, rel.lastIndexOf("/") + 1);
+  const records: Record<string, { file: string; text: string }> = {};
+  try {
+    const ids = (JSON.parse(text) as { chapters?: unknown })?.chapters;
+    for (const entry of Array.isArray(ids) ? ids : []) {
+      const id = (entry as { id?: unknown } | null)?.id;
+      // An id with a slash or dot never names a file here; the schema check reports it.
+      if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) continue;
+      const recordFile = `${folder}${CHAPTER_RECORDS_DIR}/${id}.json`;
+      const recordText = readText(root, recordFile);
+      if (recordText !== null) records[id] = { file: recordFile, text: recordText };
+    }
+  } catch {
+    // Text that is not JSON has no chapters; the `chapters` rule reports it.
+  }
+  return parseChapters(rel, text, records);
+}
+
+/** The Watch Gym missions (WG-04, D-24): one folder per mission, one level folder per level. */
+export const WATCH_GYM_DIRS = ["content/watch-gym/level-1", "content/_fixtures/watch-gym/level-1"];
+export const MISSION_FILE = "mission.json";
+
+/** A mission input from its text; `data` is `null` when the file is not valid JSON or breaks the schema. */
+export function parseMission(
+  file: string,
+  text: string,
+  fixture: boolean,
+  verification: { file: string; text: string } | null = null,
+): MissionInput {
+  let data: MissionInput["data"] = null;
+  try {
+    const parsed = missionSchema.safeParse(JSON.parse(text));
+    if (parsed.success) data = parsed.data;
+  } catch {
+    data = null;
+  }
+  return { file, text, data, fixture, verification: parseRecord(verification) };
+}
+
+/** One mission file (repo-relative path) with the verification.json beside it, or `null` when it is absent. */
+export function loadMissionFile(root: string, rel: string): MissionInput | null {
+  const text = readText(root, rel);
+  if (text === null) return null;
+  const recordFile = rel.replace(/[^/]+$/, VERIFICATION_FILE);
+  const recordText = readText(root, recordFile);
+  return parseMission(
+    rel,
+    text,
+    rel.startsWith("content/_fixtures/"),
+    recordText === null ? null : { file: recordFile, text: recordText },
+  );
+}
+
+/**
+ * Every mission of content/watch-gym/level-1/<id>/mission.json and of the fixtures under
+ * content/_fixtures/watch-gym/level-1/<id>/ (fixture by path); a folder without the file is skipped.
+ */
+export function loadMissions(root: string): MissionInput[] {
+  return WATCH_GYM_DIRS.flatMap((dir) =>
+    subdirs(abs(root, dir)).flatMap((name) => {
+      const mission = loadMissionFile(root, `${dir}/${name}/${MISSION_FILE}`);
+      return mission === null ? [] : [mission];
+    }),
+  );
+}
+
+/** The authored Law scenes (08-17, D-06, ADR 0024): one file per scene, content/scenes/<id>.json. */
+export const AUTHORED_SCENES_DIR = "content/scenes";
+
+/** An authored scene input from its text; `json` is `null` when the text is not valid JSON. */
+export function parseAuthoredScene(file: string, text: string): AuthoredSceneInput {
+  let json: unknown = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  return { file, text, json };
+}
+
+/** One authored scene file (repo-relative path), or `null` when it is absent. */
+export function loadAuthoredSceneFile(root: string, rel: string): AuthoredSceneInput | null {
+  const text = readText(root, rel);
+  return text === null ? null : parseAuthoredScene(rel, text);
+}
+
+/** Every content/scenes/<id>.json, in name order; none when the folder is absent. */
+export function loadAuthoredScenes(root: string): AuthoredSceneInput[] {
+  const base = abs(root, AUTHORED_SCENES_DIR);
+  if (!existsSync(base)) return [];
+  return readdirSync(base, { withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".json"))
+    .map((d) => d.name)
+    .sort()
+    .flatMap((name) => {
+      const input = loadAuthoredSceneFile(root, `${AUTHORED_SCENES_DIR}/${name}`);
+      return input === null ? [] : [input];
+    });
+}
+
+/** Duration and players of every scene the catalog lists, keyed `<dataset>/<version>/<scene id>`. */
+function readCatalogScenes(root: string, catalog: unknown): Record<string, CatalogSceneInfo> {
+  const out: Record<string, CatalogSceneInfo> = {};
+  const datasets = (catalog as { datasets?: unknown } | null)?.datasets;
+  for (const raw of arrayOrEmpty(datasets)) {
+    const d = raw as { dataset?: unknown; version?: unknown; scenes?: unknown };
+    if (typeof d.dataset !== "string" || typeof d.version !== "string") continue;
+    for (const entry of arrayOrEmpty(d.scenes)) {
+      const e = entry as { id?: unknown; path?: unknown };
+      if (typeof e.id !== "string" || typeof e.path !== "string") continue;
+      const scene = readJson(root, `public/data/${e.path}`) as {
+        frames?: { t?: unknown }[];
+        entities?: { id?: unknown; type?: unknown }[];
+      } | null;
+      if (scene === null || !Array.isArray(scene.frames)) continue;
+      const last = scene.frames[scene.frames.length - 1]?.t;
+      out[`${d.dataset}/${d.version}/${e.id}`] = {
+        duration: typeof last === "number" ? last : 0,
+        players: arrayOrEmpty(scene.entities).flatMap((x) => {
+          const ent = x as { id?: unknown; type?: unknown };
+          return ent.type === "player" && typeof ent.id === "string" ? [ent.id] : [];
+        }),
+      };
+    }
+  }
+  return out;
 }
 
 function arrayOrEmpty(value: unknown): unknown[] {
@@ -394,7 +570,11 @@ export function loadSharedInputs(root: string): RuleContext {
     placement: loadPlacement(root),
     pfsa: loadPfsa(root),
     roleCards: loadRoleCards(root),
-    activities: loadActivities(root),
+    activities: discoverActivities(root),
+    chapters: loadChapters(root),
+    missions: loadMissions(root),
+    authoredScenes: loadAuthoredScenes(root),
+    catalogScenes: readCatalogScenes(root, catalog),
   };
 }
 

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://the-next-klopp.example/schemas/watch-gym.schema.json",
+  "title": "Watch Gym mission",
+  "$comment": "Watch Gym mission v1 (WG-04, D-24, D-25, ADR 0008): content/watch-gym/level-<n>/<id>/mission.json. One shape holds Levels 1-5 and every format, so a later level needs no schema change. The Level 1 limits (one question asked before play, a 10-30 s window inside the scene, format clip, a pitch answer kind, word limits, wyscout or dfl data only, no Premier League wording for other leagues), registry ids in sources, the scene in public/data/catalog.json and window order are checked by the content validator (watch-gym), not by JSON Schema. Duplicate question ids: JSON Schema can only reject identical questions (uniqueItems); the Zod mirror and the validator reject any repeated id. Frozen once shipped: additive only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "level",
+    "format",
+    "title",
+    "concepts",
+    "status",
+    "author",
+    "media",
+    "fallback",
+    "dataset",
+    "league",
+    "mission",
+    "questions",
+    "credits"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+    "level": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "format": { "enum": ["clip", "sequence", "condensed", "half", "full"] },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/kebabId" }
+    },
+    "chapterId": { "$ref": "common.schema.json#/$defs/kebabId" },
+    "status": { "enum": ["draft", "review", "shippable", "shipped"] },
+    "author": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reconstruction": { "$ref": "#/$defs/reconstruction" },
+        "local": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["match", "date", "minute"],
+          "properties": {
+            "match": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "date": { "$ref": "common.schema.json#/$defs/isoDate" },
+            "minute": { "type": "integer", "minimum": 0, "maximum": 130 }
+          }
+        }
+      }
+    },
+    "fallback": { "$ref": "#/$defs/reconstruction" },
+    "dataset": { "$ref": "common.schema.json#/$defs/kebabId" },
+    "league": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "mission": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/question" }
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "end", "focus"],
+        "properties": {
+          "start": { "$ref": "#/$defs/seconds" },
+          "end": { "$ref": "#/$defs/seconds" },
+          "focus": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
+    "noteTemplate": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    },
+    "credits": { "type": "string", "minLength": 1, "maxLength": 400 }
+  },
+  "$defs": {
+    "seconds": { "type": "number", "minimum": 0, "maximum": 10800 },
+    "reconstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "version", "scene", "window"],
+      "properties": {
+        "dataset": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "version": { "type": "string", "pattern": "^v\\d+-[a-z0-9]+$" },
+        "scene": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "window": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [{ "$ref": "#/$defs/seconds" }, { "$ref": "#/$defs/seconds" }],
+          "items": false
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt", "askAt", "answer", "revealText", "sources"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "askAt": {
+          "anyOf": [{ "const": "before" }, { "$ref": "#/$defs/seconds" }]
+        },
+        "answer": { "$ref": "#/$defs/answer" },
+        "revealText": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/kebabId" }
+        }
+      }
+    },
+    "answer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "x", "y", "tolerance"],
+          "properties": {
+            "kind": { "const": "tap-point" },
+            "x": { "type": "number", "minimum": 0, "maximum": 105 },
+            "y": { "type": "number", "minimum": 0, "maximum": 68 },
+            "tolerance": { "type": "number", "minimum": 1, "maximum": 20 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "entity", "at"],
+          "properties": {
+            "kind": { "const": "pick-player" },
+            "entity": { "$ref": "common.schema.json#/$defs/kebabId" },
+            "at": { "$ref": "#/$defs/seconds" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "cells", "zoneName"],
+          "properties": {
+            "kind": { "const": "pick-zone" },
+            "cells": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 24,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^c[0-5]-r[0-3]$" }
+            },
+            "zoneName": { "type": "string", "minLength": 1, "maxLength": 40 },
+            "attack": { "enum": ["plus-x", "minus-x"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "options", "answer"],
+          "properties": {
+            "kind": { "const": "choice" },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "label"],
+                "properties": {
+                  "id": { "$ref": "common.schema.json#/$defs/kebabId" },
+                  "label": { "type": "string", "minLength": 1, "maxLength": 120 }
+                }
+              }
+            },
+            "answer": { "$ref": "common.schema.json#/$defs/kebabId" }
+          }
+        }
+      ]
+    }
+  }
+}

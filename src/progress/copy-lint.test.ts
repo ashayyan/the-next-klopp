@@ -197,6 +197,8 @@ const SCANNED = [
   "src/progress",
   "src/content/runtime",
   "src/interactions",
+  // The Watch Gym player and its copy (08-08, UI-SPEC Copywriting "Decided").
+  "src/watch-gym",
 ] as const;
 
 const SKIPPED_FILES = new Set(["src/progress/no-streak.ts"]);

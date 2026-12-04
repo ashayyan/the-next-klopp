@@ -1,0 +1,1 @@
+content/_fixtures/invalid/watch-gym-verified/mission.json:9 watch-gym-verified: Mission “fx-invalid-wg-verified” is shippable but has no current verification record. A separate verifier must record it first.

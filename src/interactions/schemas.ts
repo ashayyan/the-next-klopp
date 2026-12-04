@@ -127,14 +127,27 @@ export const orderSequenceProps = z
   });
 
 /**
- * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`. The pitch, the
- * playback bar and the legend come from the scene; the file must be listed in the lesson dataRefs.
+ * An authored Law scene, `authored:<id>` (08-17, D-06, ADR 0024): a file of content/scenes, not a
+ * published data file, so it needs no entry in the lesson dataRefs.
+ */
+export const authoredRef = z.string().regex(/^authored:[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+/**
+ * `scene-playback`: a published scene by data ref, `<dataset>/<version>/<file>`, or an authored Law
+ * scene, `authored:<id>`. The pitch, the playback bar and the legend come from the scene; a data-ref
+ * file must be listed in the lesson dataRefs, an authored scene is labelled "Illustration, not match data."
  * `phases` (optional, D-45) names the phases of play, each anchored on a scene event, for the
  * caption under the bar; without it the caption is the latest event's sentence alone.
+ * `window` (optional, D-31) is `[from, to]` in scene seconds: only that part plays, and the bar
+ * spans only it. `from` must be below `to`; the clock also clamps it to the scene's length.
  */
 export const scenePlaybackProps = z.strictObject({
-  scene: dataRef,
+  scene: z.union([dataRef, authoredRef]),
   phases: scenePhases.optional(),
+  window: z
+    .tuple([z.number().min(0).max(3600), z.number().min(0).max(3600)])
+    .refine(([from, to]) => from < to, { message: "window must start before it ends" })
+    .optional(),
 });
 
 const dragPlayerOne = z.strictObject({
@@ -218,6 +231,43 @@ export const pitchSizeProps = z.strictObject({
 });
 
 /**
+ * `pitch-explorer` (08-09, D-11): the learner taps or steps through the Law 1 markings and reads each
+ * one's sizes. `markings` is the order of the stops (default all eight, in Law 1 order), `start` the
+ * one the explorer opens on (default the first), `prompt` at most 25 words (a validator check). The
+ * figures come from `LAW1`, never from props. The ids repeat model.ts `MARKING_IDS`, so this file stays
+ * free of the geometry; a test holds the two lists equal.
+ */
+const markingId = z.enum([
+  "halfway-line",
+  "centre-circle",
+  "penalty-area",
+  "goal-area",
+  "penalty-mark",
+  "penalty-arc",
+  "corner-arc",
+  "goal",
+]);
+export const pitchExplorerProps = z
+  .strictObject({
+    markings: z.array(markingId).min(1).max(8).optional(),
+    start: markingId.optional(),
+    prompt: text(200).optional(),
+  })
+  .superRefine((p, ctx) => {
+    const markings = p.markings ?? [];
+    if (new Set(markings).size !== markings.length) {
+      ctx.addIssue({ code: "custom", path: ["markings"], message: "markings must not repeat" });
+    }
+    if (p.start !== undefined && p.markings !== undefined && !p.markings.includes(p.start)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["start"],
+        message: "start must be one of the markings",
+      });
+    }
+  });
+
+/**
  * `app-replica` (D-12): one practice copy of a real screen with the one control a step asks the
  * learner to use. A task names the screen its control lives on, so a mismatched pair is refused.
  */
@@ -250,7 +300,15 @@ export const loopStepsProps = z.strictObject({
     .length(LESSON_STAGES.length),
 });
 
+/**
+ * `watch-gym-clip` (08-11, D-35, D-39): one Watch Gym mission embedded in a lesson step, by id. The
+ * validator (08-15) checks the mission exists, and that a shipped lesson names a shipped mission; an
+ * unknown id at run time shows the clip data error panel (T-08-25).
+ */
+export const watchGymClipProps = z.strictObject({ missionId: kebabId });
+
 export type QuizChoiceProps = z.infer<typeof quizChoiceProps>;
+export type WatchGymClipProps = z.infer<typeof watchGymClipProps>;
 export type TapPitchProps = z.infer<typeof tapPitchProps>;
 export type AppReplicaProps = z.infer<typeof appReplicaProps>;
 export type ArrangeShapeProps = z.infer<typeof arrangeShapeProps>;
@@ -261,6 +319,7 @@ export type DragPlayerProps = z.infer<typeof dragPlayerProps>;
 export type ConverterProbeProps = z.infer<typeof converterProbeProps>;
 export type LoopStepsProps = z.infer<typeof loopStepsProps>;
 export type PitchSizeProps = z.infer<typeof pitchSizeProps>;
+export type PitchExplorerProps = z.infer<typeof pitchExplorerProps>;
 export type PitchZone = z.infer<typeof pitchZone>;
 export type PredictOption = z.infer<typeof predictOption>;
 export type PredictPhaseProps = z.infer<typeof predictPhaseProps>;
@@ -278,8 +337,10 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "tap-pitch": tapPitchProps,
   "arrange-shape": arrangeShapeProps,
   "pitch-size": pitchSizeProps,
+  "pitch-explorer": pitchExplorerProps,
   "app-replica": appReplicaProps,
   "loop-steps": loopStepsProps,
+  "watch-gym-clip": watchGymClipProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

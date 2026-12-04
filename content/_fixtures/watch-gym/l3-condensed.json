@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "fx-wg-l3-condensed",
+  "level": 3,
+  "format": "condensed",
+  "title": "One move, three things to watch",
+  "concepts": ["watch-one-unit"],
+  "status": "draft",
+  "author": "gsd-executor/phase-08-fixture",
+  "media": {
+    "reconstruction": {
+      "dataset": "wyscout",
+      "version": "v1-809b8aff1fda",
+      "scene": "wyscout-2499754-sane-goal",
+      "window": [0, 18.97]
+    }
+  },
+  "fallback": {
+    "dataset": "wyscout",
+    "version": "v1-809b8aff1fda",
+    "scene": "wyscout-2499754-sane-goal",
+    "window": [0, 18.97]
+  },
+  "dataset": "wyscout",
+  "league": "Premier League",
+  "mission": [
+    "Watch where the ball goes first.",
+    "Watch who offers the pass.",
+    "Watch where the move ends."
+  ],
+  "questions": [
+    {
+      "id": "who-takes-from-stones",
+      "prompt": "Pause here. Who is about to take the ball from Stones?",
+      "askAt": 4.5,
+      "answer": {
+        "kind": "choice",
+        "options": [
+          { "id": "walker", "label": "Walker" },
+          { "id": "mangala", "label": "Mangala" },
+          { "id": "mendy", "label": "Mendy" }
+        ],
+        "answer": "walker"
+      },
+      "revealText": "Stones passes to Walker, and Walker then plays the ball back across to Mangala.",
+      "sources": ["src-wyscout-public-dataset"]
+    },
+    {
+      "id": "shot-spot",
+      "prompt": "Pause here. Where will Sané take the shot from?",
+      "askAt": 14,
+      "answer": { "kind": "tap-point", "x": 99.5, "y": 24.84, "tolerance": 4 },
+      "revealText": "Sané shoots from the corner of the six-yard box, right after Mendy’s pass. The key allows 4 m either way.",
+      "sources": ["src-wyscout-public-dataset"]
+    }
+  ],
+  "credits": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7. Licence CC BY 4.0."
+}
