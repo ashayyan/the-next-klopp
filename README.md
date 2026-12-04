@@ -54,7 +54,19 @@ Built phase by phase with [GSD](https://github.com/open-gsd/gsd-core). See `.pla
 | `npm run verify:setup` | Verify the local toolchain |
 | `npm run data:coverage` | Rebuild the open-data coverage matrix |
 | `npm run coverage:check` | Coverage gate over the brief ledger (`-- --level ship` for the pull-request level); runs in pre-push and CI |
-| `npm run coverage:write` | Regenerate the coverage matrix and the generated ROADMAP and REQUIREMENTS blocks |
+| `npm run coverage:write` | Regenerate the coverage matrix, the generated ROADMAP and REQUIREMENTS blocks and the build position for What's new |
+| `npm run preview:push` | Check the coverage gate, then force-push the current branch to the long-lived `preview` branch (see Stable URLs). Refuses on `main` or a dirty tree; `-- --dry-run` only checks |
+
+## Stable URLs
+
+Both sit behind Vercel Authentication (log in to Vercel to open them).
+
+| URL | Serves |
+| --- | ------ |
+| https://the-next-klopp.vercel.app | Production: merged work only (`main`). The stable address for what is finished. |
+| https://the-next-klopp-git-preview-ashayyans-projects.vercel.app | The latest build you chose to preview: whatever `npm run preview:push` last pushed to the `preview` branch. The address never changes. |
+
+`npm run preview:push` runs the coverage gate, then force-pushes your current branch to `refs/heads/preview`. It refuses on `main`, with a detached HEAD or with uncommitted files. Vercel builds the branch and moves the alias. There are no share links and no bypass tokens. `/whats-new` on either URL shows the build feed and how far the build has got. Decision record: `.planning/phases/14-build-feed-and-stable-preview/14-CONTEXT.md`.
 
 ## Repo layout
 

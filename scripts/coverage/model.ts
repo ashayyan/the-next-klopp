@@ -109,6 +109,8 @@ export interface CoverageInput {
   shippedMissions: Set<string>;
   /** The phase the current branch builds, or null outside a phase branch. */
   currentPhase: string | null;
+  /** The `phase` of every entry in content/whats-new.json (FEED-01); empty when the file is absent. */
+  whatsNewPhases: Set<string>;
 }
 
 export interface MatrixRow {
@@ -258,6 +260,11 @@ export function loadCoverage(root: string, currentPhase: string | null): Coverag
     const m = readJson<{ id: string; status: string }>(file);
     if (m.status === "shipped") shippedMissions.add(m.id);
   }
+  const feedPath = join(root, "content", "whats-new.json");
+  const whatsNewPhases = new Set<string>();
+  if (existsSync(feedPath))
+    for (const entry of readJson<{ entries?: { phase?: unknown }[] }>(feedPath).entries ?? [])
+      if (typeof entry.phase === "string") whatsNewPhases.add(entry.phase);
   return {
     ledger: readJson<Ledger>(join(dir, "brief-items.json")),
     atoms: readJson<{ atoms: Atom[] }>(join(dir, "atoms.json")).atoms,
@@ -270,5 +277,6 @@ export function loadCoverage(root: string, currentPhase: string | null): Coverag
     lessons,
     shippedMissions,
     currentPhase,
+    whatsNewPhases,
   };
 }
