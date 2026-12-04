@@ -180,7 +180,11 @@ describe("TracksPage", () => {
     expect(room("T02")).not.toContain("<a");
     expect(room("T02")).not.toContain("tabindex");
     expect(html).not.toMatch(/href="\/tracks\/t01-the-game"/);
-    expect(count(html, '<a href="/tracks/')).toBe(1);
+    // The ready track is a link twice (its row and its room on the map); no other track is.
+    expect([...html.matchAll(/<a href="\/tracks\/([^"]+)"/g)].map((m) => m[1])).toEqual([
+      "t00-start-here",
+      "t00-start-here",
+    ]);
   });
 
   it("shows only the empty line and the map with no room link when no track has a lesson", () => {

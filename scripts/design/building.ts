@@ -31,16 +31,15 @@ export interface BuildingFloor {
 }
 
 /**
- * Floor names. The brief numbers its parts A to G and names none of them, so these are the
- * Phase 12 names (12-CONTEXT D-01): each says what the tracks on that floor teach.
+ * Floor names: the brief's own names for its seven parts (brief §7, ledger row MP-7-00-R1).
  */
 export const PART_NAMES: Readonly<Record<Part, string>> = {
-  A: "The game",
-  B: "Playing and coaching",
-  C: "Analysis and voice",
+  A: "Foundations",
+  B: "Tactics and coaching",
+  C: "Analysis and communication",
   D: "Data and AI",
-  E: "Scouting and transfers",
-  F: "Running a club",
+  E: "Recruitment and money",
+  F: "Club leadership",
   G: "Capstone",
 };
 

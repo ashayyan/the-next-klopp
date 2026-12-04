@@ -3,7 +3,7 @@
 import type { BuildingFloor } from "../../../scripts/design/building.ts";
 
 export const FLOORS: readonly BuildingFloor[] = [
-  { letter: "A", name: "The game", tracks: [
+  { letter: "A", name: "Foundations", tracks: [
     { n: 0, title: "Start here", chapters: 2, minutes: 58, micro: 9 },
     { n: 1, title: "The game", chapters: 6, minutes: 172, micro: 27 },
     { n: 4, title: "Watch Gym", chapters: 7, minutes: 167, micro: 29 },
@@ -11,7 +11,7 @@ export const FLOORS: readonly BuildingFloor[] = [
     { n: 3, title: "Phases of play", chapters: 3, minutes: 74, micro: 12 },
     { n: 29, title: "Goalkeeping and Individual Technique", chapters: 5, minutes: 180, micro: 30 },
   ] },
-  { letter: "B", name: "Playing and coaching", tracks: [
+  { letter: "B", name: "Tactics and coaching", tracks: [
     { n: 5, title: "Attacking play", chapters: 4, minutes: 123, micro: 20 },
     { n: 30, title: "Principles of Play and Game-State Management", chapters: 5, minutes: 144, micro: 24 },
     { n: 6, title: "Defending", chapters: 4, minutes: 84, micro: 14 },
@@ -26,7 +26,7 @@ export const FLOORS: readonly BuildingFloor[] = [
     { n: 12, title: "Training, sports science and medical", chapters: 5, minutes: 105, micro: 17 },
     { n: 31, title: "Medical Department, Ramadan and Heat", chapters: 5, minutes: 162, micro: 27 },
   ] },
-  { letter: "C", name: "Analysis and voice", tracks: [
+  { letter: "C", name: "Analysis and communication", tracks: [
     { n: 14, title: "Write and Speak football", chapters: 4, minutes: 172, micro: 29 },
     { n: 13, title: "Performance analysis and the head of performance analysis", chapters: 6, minutes: 203, micro: 33 },
     { n: 32, title: "Officiating, VAR and Match Integrity", chapters: 5, minutes: 162, micro: 27 },
@@ -40,14 +40,14 @@ export const FLOORS: readonly BuildingFloor[] = [
     { n: 40, title: "The Analytics Vendor Landscape", chapters: 4, minutes: 90, micro: 15 },
     { n: 20, title: "The Head of Data Science: building and running a club data department", chapters: 6, minutes: 181, micro: 30 },
   ] },
-  { letter: "E", name: "Scouting and transfers", tracks: [
+  { letter: "E", name: "Recruitment and money", tracks: [
     { n: 21, title: "Scouting I: the scout's eye", chapters: 7, minutes: 197, micro: 32 },
     { n: 22, title: "Scouting II: the recruitment system and the head of recruitment", chapters: 6, minutes: 176, micro: 28 },
     { n: 41, title: "Recruitment Due Diligence and Negotiation", chapters: 2, minutes: 36, micro: 6 },
     { n: 23, title: "Transfers, salaries and player valuation", chapters: 10, minutes: 438, micro: 71 },
     { n: 34, title: "Registration Mechanics", chapters: 4, minutes: 72, micro: 12 },
   ] },
-  { letter: "F", name: "Running a club", tracks: [
+  { letter: "F", name: "Club leadership", tracks: [
     { n: 24, title: "Academy, player development and the academy director", chapters: 6, minutes: 134, micro: 22 },
     { n: 35, title: "Financial Regimes Compared", chapters: 6, minutes: 126, micro: 21 },
     { n: 25, title: "The sporting director / director of football", chapters: 10, minutes: 339, micro: 56 },
