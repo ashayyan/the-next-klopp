@@ -24,8 +24,8 @@ vi.mock("../content/lessons.ts", () => ({
 // The generated build position is fixed here so the test does not move with the roadmap.
 vi.mock("./whats-new/position.generated.ts", () => ({
   buildPosition: {
-    doneThrough: "12",
-    total: 458,
+    phasesDone: 12,
+    phasesTotal: 29,
     nextAtoms: [
       { id: "T01.3.1", title: "Fouls, cards and penalties", phase: "8.1" },
       { id: "T01.3.2", title: "Offside", phase: "8.1" },
@@ -123,7 +123,7 @@ describe("WhatsNewPage", () => {
   it("shows where the build is and the next three atoms", () => {
     const html = render();
     expect(html).toMatch(/<h2[^>]*>Where the build is<\/h2>/);
-    expect(html).toContain("Phase 12 of 458");
+    expect(html).toMatch(/12 of 29<\/span> phases done/);
     expect(html).toMatch(/<span[^>]*font-mono[^>]*>T01\.3\.1<\/span> Fouls, cards and penalties/);
     expect(count(html, "T01.4.1")).toBe(1);
     // The learner's own line is read after the first render, so the server markup has none.

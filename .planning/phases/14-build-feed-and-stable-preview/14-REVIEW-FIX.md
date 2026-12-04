@@ -25,9 +25,9 @@ status: partial
 ### WR-01: "Phase 9 of 458 done" came from inference
 
 **Files modified:** `docs/coverage/phases.json`, `scripts/coverage/model.ts`, `scripts/feed/position.ts`, `scripts/feed/position.test.ts`
-**Commit:** 10653a9
+**Commits:** 10653a9, abe073b, and the count change (fix(14): count done phases, not a prefix)
 **Status:** fixed: requires human verification (logic change)
-**Applied fix:** `Phase` gains an optional `status: "complete"`. Phases 1 to 9 (including 8.1 and 8.2) carry it in `docs/coverage/phases.json`; phases 10 to 14 get it from their own merging PRs. `phaseDone` now reads only that field; the ledger-row and What's new entry inference is gone, as is `entryPhases` from `PositionInput`. The generated module still reads phase 9 (correct by the new source of truth) and the roadmap and ship checks stay green. Tests were written first and failed against the old inference: complete-only, no inference from shipped rows, frontier gap, empty roadmap.
+**Applied fix:** `Phase` gains an optional `status: "complete"`. Phases 1 to 8 and 9 (the merged ones; 8.1 and 8.2 are not started) carry it, and a test ties each to a Complete row in the ROADMAP progress table in `docs/coverage/phases.json`; phases 10 to 14 get it from their own merging PRs. `phaseDone` now reads only that field; the ledger-row and What's new entry inference is gone, as is `entryPhases` from `PositionInput`. The page shows a count, "N of M phases done" (phases marked complete over all phases in phases.json), not a contiguous prefix, because phases run out of numeric order; next atoms are the unshipped atoms whose phase is not complete, in roadmap order. The roadmap and ship checks stay green. Tests were written first and failed against the old inference: complete-only, no inference from shipped rows, frontier gap, empty roadmap.
 
 ### WR-02: failed `git status` read as a clean tree
 

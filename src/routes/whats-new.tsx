@@ -50,7 +50,7 @@ function useChaptersAhead(chapterIds: readonly string[]): number | null {
 }
 
 function BuildPosition() {
-  const { doneThrough, total, nextAtoms, chapterIds } = buildPosition;
+  const { phasesDone, phasesTotal, nextAtoms, chapterIds } = buildPosition;
   const ahead = useChaptersAhead(chapterIds);
   return (
     <section aria-labelledby="build-position" className="mt-8 border-control-border border-y py-6">
@@ -59,9 +59,9 @@ function BuildPosition() {
       </h2>
       <p className="mt-2 text-body">
         <span className="font-mono font-semibold tabular-nums">
-          {`Phase ${doneThrough} of ${total}`}
+          {`${phasesDone} of ${phasesTotal}`}
         </span>{" "}
-        done.
+        phases done.
       </p>
       <p className="mt-1 text-body" aria-live="polite">
         {aheadLine(ahead)}

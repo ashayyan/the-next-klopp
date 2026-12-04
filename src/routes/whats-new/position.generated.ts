@@ -2,15 +2,15 @@
 // `npm run build:vercel` rewrites it first, `coverage:check` fails when it is stale.
 // Only the lazy /whats-new route imports it, so it stays out of the shell chunk.
 export interface BuildPosition {
-  doneThrough: string;
-  total: number;
+  phasesDone: number;
+  phasesTotal: number;
   nextAtoms: { id: string; title: string; phase: string }[];
   chapterIds: string[];
 }
 
 export const buildPosition: BuildPosition = {
-  "doneThrough": "8",
-  "total": 458,
+  "phasesDone": 9,
+  "phasesTotal": 460,
   "nextAtoms": [
     {
       "id": "T01.3.1",

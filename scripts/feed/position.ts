@@ -1,5 +1,5 @@
-// Build position for the What's new page (FEED-02, Phase 14 CONTEXT D-02): where the build
-// is on the roadmap and which atoms come next, computed from the coverage files and written into one
+// Build position for the What's new page (FEED-02, Phase 14 CONTEXT D-02): how many roadmap phases
+// are done and which atoms come next, computed from the coverage files and written into one
 // tiny generated module that only the lazy /whats-new route chunk imports.
 //   node scripts/feed/position.ts [--root <dir>] [--write | --check]
 // --write regenerates src/routes/whats-new/position.generated.ts; --check exits 1 when it is stale;
@@ -25,11 +25,11 @@ export interface PositionInput {
 }
 
 export interface BuildPosition {
-  /** The highest phase such that it and every phase before it (roadmap order) is done. */
-  doneThrough: string;
-  /** The highest whole phase number on the roadmap. */
-  total: number;
-  /** The first atoms not yet shipped, in study order. */
+  /** Phases marked `status: "complete"` in docs/coverage/phases.json. A count, not a prefix. */
+  phasesDone: number;
+  /** Every phase in docs/coverage/phases.json. */
+  phasesTotal: number;
+  /** The first atoms not yet shipped whose phase is not complete, in roadmap order. */
   nextAtoms: { id: string; title: string; phase: string }[];
   chapterIds: string[];
 }
@@ -43,12 +43,9 @@ export function phaseDone(phase: Pick<Phase, "number" | "status">): boolean {
 }
 
 export function computePosition(input: PositionInput): BuildPosition {
-  let doneThrough = "0";
-  for (const phase of input.phases) {
-    if (!phaseDone(phase)) break;
-    doneThrough = phase.number;
-  }
-  const total = Math.max(0, ...input.phases.map((p) => Math.floor(Number(p.number))));
+  const phasesDone = input.phases.filter(phaseDone).length;
+  const phasesTotal = input.phases.length;
+  const complete = new Set(input.phases.filter(phaseDone).map((p) => p.number));
 
   const order = new Map(input.phases.map((p, i) => [p.number, i]));
   const shipped = (atomId: string) => {
@@ -57,12 +54,12 @@ export function computePosition(input: PositionInput): BuildPosition {
   };
   const nextAtoms = input.atoms
     .map((atom, index) => ({ atom, index, at: order.get(atom.phase) ?? Number.MAX_SAFE_INTEGER }))
-    .filter(({ atom }) => !shipped(atom.id))
+    .filter(({ atom }) => !complete.has(atom.phase) && !shipped(atom.id))
     .sort((a, b) => a.at - b.at || a.index - b.index)
     .slice(0, NEXT_ATOMS)
     .map(({ atom }) => ({ id: atom.id, title: atom.title, phase: atom.phase }));
 
-  return { doneThrough, total, nextAtoms, chapterIds: [...input.chapterIds] };
+  return { phasesDone, phasesTotal, nextAtoms, chapterIds: [...input.chapterIds] };
 }
 
 /** The text of the generated module. */
@@ -72,8 +69,8 @@ export function renderModule(position: BuildPosition): string {
     "// `npm run build:vercel` rewrites it first, `coverage:check` fails when it is stale.",
     "// Only the lazy /whats-new route imports it, so it stays out of the shell chunk.",
     "export interface BuildPosition {",
-    "  doneThrough: string;",
-    "  total: number;",
+    "  phasesDone: number;",
+    "  phasesTotal: number;",
     "  nextAtoms: { id: string; title: string; phase: string }[];",
     "  chapterIds: string[];",
     "}",
@@ -132,7 +129,7 @@ function main(argv: string[]): number {
   }
   const next = position.nextAtoms.map((a) => a.id).join(", ") || "none";
   console.log(
-    `feed: phase ${position.doneThrough} of ${position.total} done · next ${next} · ${position.chapterIds.length} chapters · ${mode === "write" ? "written" : mode === "check" ? "current" : "not written"}`,
+    `feed: ${position.phasesDone} of ${position.phasesTotal} phases done · next ${next} · ${position.chapterIds.length} chapters · ${mode === "write" ? "written" : mode === "check" ? "current" : "not written"}`,
   );
   return 0;
 }
