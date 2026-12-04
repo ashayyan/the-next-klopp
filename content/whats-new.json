@@ -13,6 +13,16 @@
     },
     {
       "date": "2026-12-04",
+      "title": "Libero can see your progress, speak and remember",
+      "summary": "Libero can read your progress and, after one tap from you, open a lesson or start a review. Turn Voice on to hear answers. It keeps notes about you that you can see, approve or undo.",
+      "lessonIds": [],
+      "phase": "40",
+      "atom": null,
+      "kind": "platform",
+      "href": "/whats-new"
+    },
+    {
+      "date": "2026-12-04",
       "title": "Meet Libero, your study companion",
       "summary": "Start it on your PC with npm run buddy, pair once, and ask about your lessons. It cites the lesson or says it doesn't know yet.",
       "lessonIds": [],

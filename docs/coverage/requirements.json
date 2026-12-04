@@ -557,12 +557,14 @@
     {
       "id": "BUD-03",
       "text": "Read-only app-awareness tools: progress snapshot, due cards, open lesson.",
-      "phase": "28"
+      "phase": "28",
+      "status": "complete"
     },
     {
       "id": "BUD-04",
       "text": "Voice out: in-browser TTS with sentence streaming and text-only fallback.",
-      "phase": "32"
+      "phase": "32",
+      "status": "complete"
     },
     {
       "id": "BUD-05",
@@ -572,7 +574,8 @@
     {
       "id": "BUD-06",
       "text": "Memory core: human-readable memory files with caps, injection scanning, 'what do you remember' and 'forget this'.",
-      "phase": "40"
+      "phase": "40",
+      "status": "complete"
     },
     {
       "id": "BUD-07",

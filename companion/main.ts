@@ -7,13 +7,18 @@
 // After it listens, Libero builds its lesson index (ADR 0031) into the data folder; until that is
 // done (or when the build fails), football questions get a fixed line and every other reply is
 // checked by the chat gate before it is shown (WR-02).
+// Libero's memory (ADR 0034) lives in the same folder: USER.md, MEMORY.md, SOUL.md and journal/,
+// one git commit per change; without git it is read-only.
 // The pairing token is printed on the first run only (or with --show-token); it is never logged.
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUDDY_BIND, configFromEnv } from "./config.ts";
 import { createEngine, type Engine } from "./grounding/engine.ts";
 import { type CompanionHome, HomeError, initHome } from "./home.ts";
+import { createMemory, type Memory } from "./memory/service.ts";
 import { modelInstalled } from "./ollama.ts";
 import { createCompanionServer, listenLoopback } from "./server.ts";
+import { type Catalogue, loadCatalogue } from "./tools/catalogue.ts";
 
 const out = (line: string) => process.stdout.write(`${line}\n`);
 const err = (line: string) => process.stderr.write(`${line}\n`);
@@ -36,8 +41,29 @@ async function main(argv: string[]): Promise<number> {
     throw error;
   }
 
+  let memory: Memory | undefined;
+  try {
+    memory = createMemory({
+      home: home.dir,
+      ollamaHost: config.ollamaHost,
+      model: config.model,
+      secrets: [home.token],
+      log: (line) => out(`buddy: ${line}`),
+    });
+  } catch (error) {
+    // The chat works without memory; the cause by name only (never a path or a note).
+    err(`buddy: memory is off this run (${error instanceof Error ? error.name : typeof error}).`);
+  }
+
   let engine: Engine | null = null;
   let indexState: "building" | "failed" = "building";
+  // The app tools (BUD-03) name and open only shipped lessons; without the manifest they stay off.
+  let catalogue: Catalogue | null = null;
+  try {
+    catalogue = loadCatalogue(appRoot);
+  } catch {
+    err("buddy: could not read content/lesson-manifest.json; the app tools are off.");
+  }
   const server = createCompanionServer({
     port: config.port,
     token: home.token,
@@ -47,7 +73,15 @@ async function main(argv: string[]): Promise<number> {
     log: (line) => out(`buddy: ${line}`),
     engine: () => engine,
     indexState: () => indexState,
+    catalogue,
+    // Voice files (BUD-04): downloaded by npm run buddy:voices; the runtime wasm from node_modules.
+    voiceDirs: {
+      voices: join(home.dir, "voices"),
+      runtime: join(appRoot, "node_modules", "onnxruntime-web", "dist"),
+    },
+    ...(memory ? { memory } : {}),
   });
+
   try {
     await listenLoopback(server, config.port);
   } catch (error) {
@@ -120,6 +154,7 @@ async function main(argv: string[]): Promise<number> {
   const stop = () => {
     stopping = true;
     building.abort();
+    memory?.close();
     engine?.close();
     engine = null;
     server.close();

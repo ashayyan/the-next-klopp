@@ -3,6 +3,13 @@
 //   POST /pair/check  token; {ok, model, modelReachable}
 //   POST /chat        token; NDJSON stream of {"type":"token","text"} lines, then (grounded answers)
 //                     one {"type":"cites","items"} line, then {"type":"done"} or {"type":"error","code"}
+//                     With app tools (BUD-03) the stream may carry {"type":"tool_call",...} lines.
+//   POST /chat/tool-result  token; the page's answer to one tool_call of the open chat
+//   POST /memory/*    token; the memory card's calls (ADR 0034), answered by companion/memory/
+// With a memory (ADR 0034) a memory command ("What do you remember about me?", "Forget this note") is
+// answered from the notes without a model call, the notes go to the model as quoted data only and
+// only on the plain, non-football path (never into a grounded answer: engine.ts AskExtra), and
+// a finished reply may start the background review.
 // With a grounding engine (ADR 0031) a reply is checked by the citation verifier before any word is
 // sent. Without one (the index is still building, or its build failed) no reply goes out unchecked
 // either (WR-02): a deny-list message gets the refusal and a football question the fixed "still
@@ -27,8 +34,13 @@ import {
   RateLimiter,
   tokensEqual,
 } from "./guard.ts";
+import type { Memory } from "./memory/service.ts";
 import { type ChatMessage, ModelError, modelReachable, streamChat } from "./ollama.ts";
 import { corePrompt, PROMPT_CANARY } from "./persona.ts";
+import { askWithTools } from "./tools/agent.ts";
+import type { Catalogue } from "./tools/catalogue.ts";
+import { ACT_TIMEOUT_MS, CALL_ID, READ_TIMEOUT_MS, ToolRelay } from "./tools/relay.ts";
+import { sendVoiceFile, type VoiceDirs } from "./voice/route.ts";
 
 /** What a football question gets while the lesson index is still being built (WR-02). */
 export const INDEX_BUILDING_LINE =
@@ -51,6 +63,12 @@ const MAX_PLAIN_REPLY_CHARS = 4000;
 export const MAX_BODY_BYTES = 64 * 1024;
 export const MAX_MESSAGES = 40;
 export const MAX_MESSAGE_CHARS = 4000;
+/**
+ * Largest tool result body, in bytes (T-28-04, WR-03). Sized from the limits, in bytes: ten notes of
+ * 1,000 Arabic characters are about 21 KB and 200 lessons about 24 KB, so this is the chat body
+ * limit. The page also trims its answer to fit and marks it `truncated` (src/companion/tools.ts).
+ */
+export const MAX_TOOL_RESULT_BYTES = MAX_BODY_BYTES;
 
 export interface CompanionServerOptions {
   /** The port the Host check expects; 0 in tests (the bound port is read back on `listening`). */
@@ -69,6 +87,14 @@ export interface CompanionServerOptions {
   engine?: () => Engine | null;
   /** Why there is no engine yet: the index is still building (default) or its build failed. */
   indexState?: () => "building" | "failed";
+  /** The shipped lessons the app tools may name; absent turns the tools off (BUD-03). */
+  catalogue?: Catalogue | null;
+  /** How long a read and an action wait for the page (tests shorten them). */
+  toolTimeouts?: { readMs: number; actMs: number };
+  /** Where the voice files live (BUD-04, ADR 0033); absent turns /voice/* off. */
+  voiceDirs?: VoiceDirs | null;
+  /** The learner's memory (ADR 0034); absent means no memory routes and no commands. */
+  memory?: Memory;
 }
 
 type Json = Record<string, unknown>;
@@ -103,7 +129,7 @@ const DRAIN_LIMIT = 1024 * 1024;
  * Read the whole body up to MAX_BODY_BYTES. A larger body is never buffered: up to 1 MB it is read
  * and thrown away so the client gets a clean 413; beyond that the connection is dropped.
  */
-function readBody(req: IncomingMessage): Promise<string> {
+function readBody(req: IncomingMessage, limit = MAX_BODY_BYTES): Promise<string> {
   const declared = Number(req.headers["content-length"] ?? "0");
   if (Number.isFinite(declared) && declared > DRAIN_LIMIT) {
     req.destroy();
@@ -119,10 +145,10 @@ function readBody(req: IncomingMessage): Promise<string> {
         reject(new HttpError(413, "too-large"));
         return;
       }
-      if (size <= MAX_BODY_BYTES) parts.push(chunk);
+      if (size <= limit) parts.push(chunk);
     });
     req.on("end", () => {
-      if (size > MAX_BODY_BYTES) reject(new HttpError(413, "too-large"));
+      if (size > limit) reject(new HttpError(413, "too-large"));
       else resolve(Buffer.concat(parts).toString("utf8"));
     });
     req.on("error", reject);
@@ -160,12 +186,41 @@ export function parseChatBody(text: string): ChatMessage[] | null {
   return messages;
 }
 
+/** The callId and result of a /chat/tool-result body, or null when it is not that shape. */
+export function parseToolResultBody(text: string): { callId: string; result: unknown } | null {
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
+  const keys = Object.keys(body);
+  if (keys.length !== 2 || !keys.includes("callId") || !keys.includes("result")) return null;
+  const { callId, result } = body as { callId: unknown; result: unknown };
+  if (typeof callId !== "string" || !CALL_ID.test(callId)) return null;
+  return { callId, result };
+}
+
 export function createCompanionServer(options: CompanionServerOptions): Server {
   const allowed = new Set(options.origins);
   const log = options.log ?? (() => undefined);
   const limiter = new RateLimiter(options.rate?.capacity ?? 20, options.rate?.perSecond ?? 0.5);
   let port = options.port;
   let active: AbortController | null = null;
+  const relay = new ToolRelay();
+  const toolTimeouts = options.toolTimeouts ?? { readMs: READ_TIMEOUT_MS, actMs: ACT_TIMEOUT_MS };
+
+  async function toolResult(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const type = String(req.headers["content-type"] ?? "");
+    if (!/^application\/json\b/i.test(type)) throw new HttpError(415, "json-only");
+    const body = parseToolResultBody(await readBody(req, MAX_TOOL_RESULT_BYTES));
+    if (body === null) throw new HttpError(400, "bad-result");
+    const delivered = relay.deliver(body.callId, req.headers.origin ?? null, body.result);
+    if (delivered === "origin") throw new HttpError(403, "origin");
+    if (delivered === "unknown") throw new HttpError(404, "no-call");
+    sendJson(res, 200, { ok: true });
+  }
 
   async function chat(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const type = String(req.headers["content-type"] ?? "");
@@ -190,9 +245,49 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
     const started = Date.now();
     let pieces = 0;
     const engine = options.engine?.() ?? null;
+    const catalogue = options.catalogue ?? null;
+    const origin = req.headers.origin ?? null;
+    const memory = options.memory;
     try {
+      const remembered = memory ? await memory.command(messages) : null;
+      if (remembered !== null) {
+        for (const piece of remembered.match(/\S+\s*/g) ?? []) {
+          if (controller.signal.aborted) break;
+          pieces += 1;
+          write({ type: "token", text: piece });
+        }
+        if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
+        write({ type: "done" });
+        log(`chat: memory command in ${Date.now() - started} ms`);
+        return;
+      }
+      const notes = memory?.promptNotes() ?? "";
       if (engine) {
-        const outcome = await engine.ask(messages, controller.signal);
+        // With the app tools, a message about the learner's own study may run a tool on the page
+        // first (BUD-03); every other message is the engine's, unchanged. The notes pass through
+        // and the engine never puts them in a grounded prompt (AskExtra).
+        const outcome = catalogue
+          ? await askWithTools(
+              engine,
+              messages,
+              controller.signal,
+              {
+                catalogue,
+                host: options.ollamaHost,
+                model: options.model,
+                origin,
+                invoke: (name, args, confirm) =>
+                  relay.call(
+                    write,
+                    { name, args, confirm },
+                    origin,
+                    controller.signal,
+                    confirm ? toolTimeouts.actMs : toolTimeouts.readMs,
+                  ),
+              },
+              { notes },
+            )
+          : await engine.ask(messages, controller.signal, { notes });
         // Words go out one by one so the panel keeps its live feel; the text is already verified.
         for (const piece of outcome.text.match(/\S+\s*/g) ?? []) {
           if (controller.signal.aborted) break;
@@ -202,6 +297,7 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
         if (outcome.cites.length > 0) write({ type: "cites", items: outcome.cites });
         write({ type: "done" });
+        memory?.afterReply(messages);
         log(
           `chat: ${outcome.kind}${outcome.detail.reason ? ` (${outcome.detail.reason})` : ""}, ${outcome.cites.length} cites in ${Date.now() - started} ms`,
         );
@@ -226,10 +322,11 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         // Earlier turns pass the same filters and go as quoted data, not as the model's own turns
         // (WR-05).
         const earlier = framedEarlier(earlierTurns(messages.slice(0, -1), PLAIN_HISTORY_TURNS));
+        const context = [notes, earlier].filter((part) => part !== "").join("\n\n");
         const userContent =
-          earlier === ""
+          context === ""
             ? question
-            : `${earlier}
+            : `${context}
 
 The learner's message:
 ${question}`;
@@ -265,6 +362,7 @@ ${question}`;
       }
       if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
       write({ type: "done" });
+      memory?.afterReply(messages);
       log(`chat: plain path, ${outcome}, ${pieces} pieces in ${Date.now() - started} ms`);
     } catch (error) {
       if (controller.signal.aborted) {
@@ -305,12 +403,31 @@ ${question}`;
       return;
     }
 
+    // Voice files (ADR 0033): public model files, no token, only names from the manifest.
+    if (url.pathname.startsWith("/voice/")) {
+      if (req.method !== "GET") throw new HttpError(405, "method");
+      const name = url.pathname.slice("/voice/".length);
+      if (
+        !options.voiceDirs ||
+        !sendVoiceFile(res, name, options.voiceDirs, req.headers["if-none-match"])
+      ) {
+        throw new HttpError(404, "not-found");
+      }
+      return;
+    }
+
     if (url.pathname === "/health") {
       if (req.method !== "GET") throw new HttpError(405, "method");
       sendJson(res, 200, { ok: true, name: BUDDY_NAME, version: BUDDY_VERSION });
       return;
     }
-    if (url.pathname !== "/chat" && url.pathname !== "/pair/check") {
+    const memoryPath = options.memory !== undefined && url.pathname.startsWith("/memory/");
+    if (
+      url.pathname !== "/chat" &&
+      url.pathname !== "/pair/check" &&
+      url.pathname !== "/chat/tool-result" &&
+      !memoryPath
+    ) {
       throw new HttpError(404, "not-found");
     }
     if (req.method !== "POST") throw new HttpError(405, "method");
@@ -324,6 +441,19 @@ ${question}`;
       throw new HttpError(401, "token");
     }
 
+    if (memoryPath && options.memory) {
+      const type = String(req.headers["content-type"] ?? "");
+      if (!/^application\/json\b/i.test(type)) throw new HttpError(415, "json-only");
+      let body: unknown;
+      try {
+        body = JSON.parse((await readBody(req)) || "{}");
+      } catch {
+        throw new HttpError(400, "bad-request");
+      }
+      const reply = await options.memory.route(url.pathname, body);
+      sendJson(res, reply.status, reply.body);
+      return;
+    }
     if (url.pathname === "/pair/check") {
       await readBody(req);
       sendJson(res, 200, {
@@ -332,6 +462,10 @@ ${question}`;
         model: options.model,
         modelReachable: await modelReachable(options.ollamaHost),
       });
+      return;
+    }
+    if (url.pathname === "/chat/tool-result") {
+      await toolResult(req, res);
       return;
     }
     await chat(req, res);

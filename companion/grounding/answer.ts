@@ -305,6 +305,17 @@ export function coversClaim(text: string, claim: string): boolean {
   return hits / content.length >= 0.6;
 }
 
+/**
+ * True when a sentence talks about the lesson data instead of answering from it ("The provided data
+ * mentions gegenpressing in the context of ..."): it names the topic without saying what is true,
+ * so it is not an answer (measured live 2026-12-04, u03).
+ */
+export function aboutTheData(text: string): boolean {
+  return /\b(?:the|this|these|provided|given)\s+(?:provided\s+|given\s+)?(?:lesson\s+)?(?:data|blocks?|text|context|sources?|information)\s+(?:only\s+)?(?:mentions?|mentioned|refers?|referred|says?|said|contains?|includes?|discuss(?:es)?|lists?|names?|does\s+not|doesn't)\b/i.test(
+    text,
+  );
+}
+
 export function verify(input: VerifyInput): Verdict {
   const parsed = parseReply(input.raw);
   if (parsed === null) return { kind: "decline", reason: "bad-json" };
@@ -339,6 +350,7 @@ export function verify(input: VerifyInput): Verdict {
   // WR-01: a sentence stays only when the blocks it cites say what it says.
   const byId = new Map(input.blocks.map((b) => [b.id, b]));
   const kept = withCites
+    .filter((s) => !aboutTheData(s.text))
     .filter((s) => {
       const text = s.cites
         .map((id) => byId.get(id))

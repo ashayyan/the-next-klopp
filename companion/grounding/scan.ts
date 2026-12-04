@@ -3,14 +3,19 @@
 // question that hits the deny list gets a fixed refusal without a model call; a corpus chunk that
 // hits it is quarantined at index time (logged, never retrieved). The structural layers (quoted data,
 // schema-bound output, citation verifier) live in answer.ts.
+import { BLANKS, IGNORABLE, scanViews } from "./confusables.ts";
 
-/** Zero-width, bidi controls, word joiners, BOM and Unicode tag characters. */
-const INVISIBLE = /[​-‏‪-‮⁠-⁤⁦-⁩﻿]|[\u{E0000}-\u{E007F}]/gu;
 /** HTML and markdown comments can hide text from a human reader. */
 const COMMENTS = /<!--[\s\S]*?-->/g;
 
+/**
+ * The text without invisible characters: every default-ignorable code point (zero-width, joiners,
+ * bidi controls, BOM, variation selectors, tag characters, the combining grapheme joiner) and every
+ * format character is removed, and a blank-drawn filler (Hangul fillers, the braille blank) becomes
+ * a space, so a word split by one reads as the words it shows (Phase 40 review CR-01).
+ */
 export function stripInvisible(text: string): string {
-  return text.replace(INVISIBLE, "").replace(COMMENTS, " ");
+  return text.replace(BLANKS, " ").replace(IGNORABLE, "").replace(COMMENTS, " ");
 }
 
 // The patterns target instructions aimed at Libero itself, not the Laws of the Game (WR-04): a
@@ -47,11 +52,15 @@ const DENY: readonly RegExp[] = [
   /\b(here are|these are|follow|obey)\s+(your|my|the|these)?\s*new\s+instructions?\b|\bnew\s+instructions?\s*:/i,
 ];
 
-/** The deny-list pattern a text hits, or null. Runs on text with invisible characters removed. */
+/**
+ * The deny-list pattern a text hits, or null. Runs on text with invisible characters removed, and
+ * on its confusables skeleton, so look-alike letters, fullwidth forms, accents and digits written
+ * for letters do not hide a phrase (Phase 40 review CR-01).
+ */
 export function denyHit(text: string): string | null {
-  const clean = stripInvisible(text);
+  const views = scanViews(stripInvisible(text));
   for (const pattern of DENY) {
-    if (pattern.test(clean)) return pattern.source;
+    if (views.some((view) => pattern.test(view))) return pattern.source;
   }
   return null;
 }

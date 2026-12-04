@@ -9,6 +9,9 @@
 //   ?tnk-now=<ISO>        fix the clock of every progress module at that instant
 //   ?tnk-clips=none|all   none: a short session sees no Watch Gym mission (the Phase 6 session kinds
 //                         stay walkable in a build that has missions, 08-31); all: back to the build's list
+//   ?tnk-buddy=<port>     the companion panel talks to a test service on 127.0.0.1:<port> (BUD-03:
+//                         tool calls need the live stream, which page.route cannot relay)
+//   ?tnk-voice=stub       Libero's voice uses a silent stub synth: no worker, no model (BUD-04)
 //
 // Seeding goes through the real import path (`parseImport` then `applyImport`), so a profile the
 // walker can load is a profile the learner could import. Both parameters are removed from the
@@ -109,13 +112,38 @@ export async function applyWalkerHooks(location: Location): Promise<void> {
   const requestedNow = url.searchParams.get("tnk-now");
   const profile = url.searchParams.get("tnk-profile");
   const requestedClips = url.searchParams.get("tnk-clips");
+  const buddy = url.searchParams.get("tnk-buddy");
+  const voice = url.searchParams.get("tnk-voice");
+  if (voice === "stub") {
+    const { setVoiceStubForWalker } = await import("../companion/voice/speaker.ts");
+    setVoiceStubForWalker(true);
+  }
   applyClock(requestedNow);
   applyClips(requestedClips);
+  if (buddy !== null) {
+    const port = Number(buddy);
+    if (Number.isInteger(port) && port >= 1024 && port <= 65535) {
+      const { setBuddyPortForWalker } = await import("../companion/client.ts");
+      setBuddyPortForWalker(port);
+    } else {
+      console.warn(`${WALKER_HOOKS_MARKER}: ignored an invalid tnk-buddy value`);
+    }
+  }
   if (profile !== null) await seed(profile);
-  if (requestedNow !== null || profile !== null || requestedClips !== null) {
+  if (
+    requestedNow !== null ||
+    profile !== null ||
+    requestedClips !== null ||
+    buddy !== null ||
+    voice !== null
+  ) {
+    url.searchParams.delete("tnk-voice");
+
     url.searchParams.delete("tnk-now");
     url.searchParams.delete("tnk-profile");
     url.searchParams.delete("tnk-clips");
+    url.searchParams.delete("tnk-buddy");
+
     history.replaceState(history.state, "", `${url.pathname}${url.search}${url.hash}`);
   }
   // The page's `load` event does not wait for the seeding above, so a walker test waits for this.

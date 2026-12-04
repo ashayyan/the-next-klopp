@@ -6854,5 +6854,8 @@ Phases 1 -> 8 ran in numeric order (Phases 2 and 3 in parallel). From Phase 8 th
 | 14. Build feed and stable preview | 1/1 | Complete | 2026-12-04 |
 | 17. Companion: text chat shell and pairing | 1/1 | Complete | 2026-12-04 |
 | 24. Companion: grounded answers and evaluation gate | 1/1 | Complete | 2026-12-04 |
+| 28. Companion: app-awareness tools | 1/1 | Complete | 2026-12-04 |
+| 32. Companion: voice out | 1/1 | Complete | 2026-12-04 |
+| 40. Companion: memory core | 1/1 | Complete | 2026-12-04 |
 | 8.1. Offside & Chapters 3-4 | 0/TBD | Not started | - |
 | 8.2. Board, timeline, Chapters 5-6 & close-out | 0/TBD | Not started | - |

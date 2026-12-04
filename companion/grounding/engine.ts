@@ -31,7 +31,8 @@ export interface Cite {
   href: string | null;
 }
 
-export type OutcomeKind = "answer" | "decline" | "chat" | "refuse";
+/** "tool": an app-awareness reply written from tool results (companion/tools/agent.ts, BUD-03). */
+export type OutcomeKind = "answer" | "decline" | "chat" | "refuse" | "tool";
 
 export interface Outcome {
   kind: OutcomeKind;
@@ -50,6 +51,8 @@ export interface Outcome {
     expanded?: string[];
     /** True when a reply citing outside the retrieved set was asked for once more. */
     retried?: boolean;
+    /** The app tools a "tool" reply ran, with each result's status (never the data). */
+    tools?: { name: string; status: string }[];
   };
 }
 
@@ -81,6 +84,17 @@ export interface EngineStatus {
   rebuilt: boolean;
 }
 
+export interface AskExtra {
+  /**
+   * The learner's notes (ADR 0034). Accepted and deliberately never used: learner notes never
+   * enter a grounded answer's prompt. With notes beside the lesson blocks the model's contested
+   * answers fell below the support verifier (the Phase 40 `--notes` eval: contested both sides
+   * 60 %), so notes may shape only the plain, non-football path (server.ts). The server and
+   * `buddy:eval --notes` still pass them, so the real-use condition stays tested.
+   */
+  notes?: string;
+}
+
 export interface Engine {
   status: EngineStatus;
   retrieve(
@@ -88,7 +102,8 @@ export interface Engine {
     signal?: AbortSignal,
     terms?: readonly string[],
   ): Promise<{ ranked: Ranked[]; query: Float32Array | null }>;
-  ask(messages: ChatMessage[], signal: AbortSignal): Promise<Outcome>;
+  /** `extra.notes` is never placed in the prompt (see AskExtra). */
+  ask(messages: ChatMessage[], signal: AbortSignal, extra?: AskExtra): Promise<Outcome>;
   close(): void;
 }
 
@@ -217,7 +232,11 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
     return { id, label: chunk?.label ?? id, href: chunk?.href ?? null };
   }
 
-  async function ask(messages: ChatMessage[], signal: AbortSignal): Promise<Outcome> {
+  async function ask(
+    messages: ChatMessage[],
+    signal: AbortSignal,
+    _extra: AskExtra = {},
+  ): Promise<Outcome> {
     const started = Date.now();
     const turns = messages.filter((m) => m.role === "user" || m.role === "assistant");
     const last = turns[turns.length - 1];
@@ -270,7 +289,11 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
     const ids = blocks.map((b) => b.id);
     const conversation: ChatMessage[] = [
       { role: "system", content: systemPrompt },
-      { role: "user", content: framedQuestion(blocks, question, framedEarlier(earlier)) },
+      {
+        role: "user",
+        // Learner notes never enter this prompt (AskExtra): only earlier turns, as quoted data.
+        content: framedQuestion(blocks, question, framedEarlier(earlier)),
+      },
     ];
     const reply = (messages: ChatMessage[]) =>
       complete({
