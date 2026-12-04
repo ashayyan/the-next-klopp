@@ -112,6 +112,8 @@ export interface EnsureOptions {
   fetchImpl?: typeof fetch;
   log?: (line: string) => void;
   files?: readonly VoiceFile[];
+  /** Also fetch the optional files (the fp32 model for WebGPU; `buddy:voices` does unless --small). */
+  withOptional?: boolean;
 }
 
 /** Make every manifest file present and checked in `dir`. Returns the names it downloaded. */
@@ -120,6 +122,8 @@ export async function ensureVoices(dir: string, options: EnsureOptions = {}): Pr
   mkdirSync(dir, { recursive: true });
   const fetched: string[] = [];
   for (const file of options.files ?? VOICE_FILES) {
+    if (file.optional && !options.withOptional) continue;
+
     if (await fileReady(dir, file)) {
       log(`ok       ${file.name}`);
       continue;

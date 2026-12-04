@@ -1,9 +1,11 @@
-// `npm run buddy:voices`: download Libero's voice files once (BUD-04, ADR 0033). Kokoro-82M q8 (92 MB),
-// its tokenizer, two voices and the en-us pronouncing dictionary go into <BUDDY_HOME>/voices/, each
+// `npm run buddy:voices`: download Libero's voice files once (BUD-04, ADR 0033). Kokoro-82M (fp32 326 MB
+// for WebGPU, q8 92 MB for WASM), its tokenizer, two voices and the en-us pronouncing dictionary go
+// into <BUDDY_HOME>/voices/, each
 // checked against its pinned hash; files already there and correct are kept, so it is safe to rerun.
 // The folder's .gitignore names voices/, so the weights never enter its history. Needs the internet
 // once (huggingface.co and registry.npmjs.org); after that voice works offline.
-//   node companion/voice/main.ts
+//   node companion/voice/main.ts [--small]
+// --small skips the fp32 model: speech then runs on the q8 model only (slower, about real time).
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { configFromEnv } from "../config.ts";
@@ -26,7 +28,11 @@ async function main(): Promise<number> {
     throw error;
   }
   out(`buddy:voices: voice files in ${dir}`);
-  const fetched = await ensureVoices(dir, { log: (line) => out(`  ${line}`) });
+  const fetched = await ensureVoices(dir, {
+    log: (line) => out(`  ${line}`),
+    withOptional: !process.argv.includes("--small"),
+  });
+
   out(
     fetched.length === 0
       ? "buddy:voices: everything was already here and checked."

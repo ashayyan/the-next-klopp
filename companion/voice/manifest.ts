@@ -17,7 +17,13 @@ export const HEADTTS_TARBALL = {
     "qAz+aCFEnK4zFU3909WQPo75nEhYM7FpvtRqP/SVzfD9arBk2u+2bX6lx1KaendYw83kYdo+ACG3JpDvwkkPOQ==",
 } as const;
 
-export type VoiceFileKind = "model" | "tokenizer" | "voice" | "dictionary" | "runtime";
+export type VoiceFileKind =
+  | "model"
+  | "model-webgpu"
+  | "tokenizer"
+  | "voice"
+  | "dictionary"
+  | "runtime";
 
 export interface VoiceFile {
   /** The name under /voice/ and in the voices folder. */
@@ -28,6 +34,8 @@ export interface VoiceFile {
   /** Where buddy:voices gets it: a URL, or a file inside the HeadTTS tarball. */
   source: { url: string } | { tarball: "headtts"; path: string } | { runtime: string };
   contentType: string;
+  /** Skipped by `npm run buddy:voices -- --small`; voice still works without it (q8 only). */
+  optional?: boolean;
 }
 
 export const VOICE_FILES: readonly VoiceFile[] = [
@@ -40,7 +48,19 @@ export const VOICE_FILES: readonly VoiceFile[] = [
     contentType: "application/octet-stream",
   },
   {
+    // fp32, HeadTTS's WebGPU default: on WebGPU it speaks 4.5 s in 0.3 s, where q8 (nodes left on
+    // the CPU) takes 4 s (measured 2026-12-04, RX 7900 XT, Chrome).
+    name: "model.onnx",
+    kind: "model-webgpu",
+    bytes: 325_532_171,
+    sha256: "651ea8291843a92276a4a003581a215cb07d15e47dde6fcfb1b768f9a1682054",
+    source: { url: `${KOKORO}/onnx/model.onnx` },
+    contentType: "application/octet-stream",
+    optional: true,
+  },
+  {
     name: "tokenizer.json",
+
     kind: "tokenizer",
     bytes: 3_497,
     sha256: "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",

@@ -13,7 +13,7 @@ import { DEFAULT_ORIGINS } from "../config.ts";
 import { newToken } from "../home.ts";
 import { createCompanionServer, listenLoopback } from "../server.ts";
 import { downloadChecked, ensureVoices, tarEntry, VoiceDownloadError } from "./fetch.ts";
-import { RUNTIME_FILES, VOICE_FILES } from "./manifest.ts";
+import { RUNTIME_FILES, VOICE_FILES, type VoiceFile } from "./manifest.ts";
 import { voiceIndex, voiceTarget } from "./route.ts";
 
 let dir = "";
@@ -147,10 +147,10 @@ describe("downloads", () => {
 
   it("skips files already present and checked, and fetches the rest", async () => {
     const target = join(dir, "ensure");
-    const files = [
+    const files: VoiceFile[] = [
       {
         name: "x.bin",
-        kind: "voice" as const,
+        kind: "voice",
         bytes: body.length,
         sha256: sha,
         source: { url: "https://x.example/x" },
@@ -159,6 +159,11 @@ describe("downloads", () => {
     ];
     expect(await ensureVoices(target, { files, fetchImpl: fakeFetch })).toEqual(["x.bin"]);
     expect(await ensureVoices(target, { files, fetchImpl: fakeFetch })).toEqual([]);
+    const optional: VoiceFile[] = files.map((f) => ({ ...f, name: "big.onnx", optional: true }));
+    expect(await ensureVoices(target, { files: optional, fetchImpl: fakeFetch })).toEqual([]);
+    expect(
+      await ensureVoices(target, { files: optional, fetchImpl: fakeFetch, withOptional: true }),
+    ).toEqual(["big.onnx"]);
   });
 
   it("reads one file out of an npm-style tarball", () => {

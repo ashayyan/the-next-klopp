@@ -33,6 +33,7 @@ export function voiceTarget(name: string, dirs: VoiceDirs): VoiceTarget | null {
 export function voiceIndex(dirs: VoiceDirs): Record<string, unknown> {
   const missing: string[] = [];
   for (const f of VOICE_FILES) {
+    if (f.optional) continue;
     const path = join(dirs.voices, f.name);
     if (!existsSync(path) || statSync(path).size !== f.bytes) missing.push(f.name);
   }
@@ -43,6 +44,12 @@ export function voiceIndex(dirs: VoiceDirs): Record<string, unknown> {
     ready: missing.length === 0,
     missing,
     model: VOICE_FILES.find((f) => f.kind === "model")?.name ?? null,
+    // The fp32 model for WebGPU, when it was downloaded (complete).
+    webgpuModel:
+      VOICE_FILES.filter((f) => f.kind === "model-webgpu")
+        .map((f) => ({ f, path: join(dirs.voices, f.name) }))
+        .find(({ f, path }) => existsSync(path) && statSync(path).size === f.bytes)?.f.name ?? null,
+
     runtime: RUNTIME_FILES[0]?.name ?? null,
     voices: VOICES,
     defaultVoice: DEFAULT_VOICE,
