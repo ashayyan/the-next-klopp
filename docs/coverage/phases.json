@@ -153,7 +153,8 @@
       "title": "Companion: text chat shell and pairing",
       "kind": "companion",
       "atom": null,
-      "requirements": ["BUD-01"]
+      "requirements": ["BUD-01"],
+      "status": "complete"
     },
     {
       "number": "18",
@@ -202,7 +203,8 @@
       "title": "Companion: grounded answers and evaluation gate",
       "kind": "companion",
       "atom": null,
-      "requirements": ["BUD-02"]
+      "requirements": ["BUD-02"],
+      "status": "complete"
     },
     {
       "number": "25",

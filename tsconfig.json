@@ -18,6 +18,7 @@
   },
   "include": [
     "src",
+    "companion",
     "scripts",
     "schemas",
     "tests",

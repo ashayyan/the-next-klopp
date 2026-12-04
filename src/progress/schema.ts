@@ -141,6 +141,17 @@ export const chapterEndsValueSchema = z.strictObject({
 
 const badgeValue = z.strictObject({ earnedAt: instant, lessonIds: z.array(id).max(200) });
 
+/**
+ * The pairing with Libero, the local companion service (ADR 0030, BUD-01): the 32-byte token as
+ * base64url (43 characters) and when it was checked. Per origin like every row; a progress export
+ * never carries it (src/progress/export.ts), and an import keeps this device's own pairing.
+ */
+export const companionValueSchema = z.strictObject({
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  pairedAt: instant,
+});
+export type CompanionValue = z.infer<typeof companionValueSchema>;
+
 export const settingRowSchema = z.union([
   z.strictObject({ key: z.literal("focus"), value: z.boolean() }),
   z.strictObject({ key: z.literal("captions"), value: z.boolean() }),
@@ -152,6 +163,7 @@ export const settingRowSchema = z.union([
   z.strictObject({ key: z.literal("placement"), value: placementValueSchema }),
   z.strictObject({ key: z.literal("goals"), value: goalsValueSchema }),
   z.strictObject({ key: z.literal("chapterEnds"), value: chapterEndsValueSchema }),
+  z.strictObject({ key: z.literal("companion"), value: companionValueSchema }),
   z.strictObject({ key: z.string().regex(/^badge:[a-z0-9]+(?:-[a-z0-9]+)*$/), value: badgeValue }),
 ]);
 

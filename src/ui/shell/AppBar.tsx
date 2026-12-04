@@ -6,9 +6,11 @@
 // the page ground, no border and no shadow. The current page's link is marked with
 // `aria-current="page"`, weight 600 and a 2 px ink underline, never the accent. The skip link is a
 // plain `#content` anchor: the browser moves focus to the pages’ `main#content` (`tabIndex={-1}`).
-// Shell pages render it themselves, so the route list stays flat.
+// Shell pages render it themselves, so the route list stays flat. Libero's button (ADR 0030) sits
+// after the links and before the confusion button; its panel loads on the first press.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { CompanionButton } from "../../companion/CompanionButton.tsx";
 import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
 import { saveFeedbackLazy } from "../../progress/feedbackLazy.ts";
 import { MoreIcon, ThemeIcon } from "../icons/index.tsx";
@@ -76,7 +78,8 @@ export function AppBar({ current }: AppBarProps) {
             </span>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        {/* 12 px apart below 1024 px so Libero fits beside the four links at 768 px (08-23 rule: 8 px). */}
+        <div className="flex shrink-0 items-center gap-3 lg:gap-4">
           <nav aria-label="Main" className="hidden items-center md:flex">
             <ul className="m-0 flex list-none items-center gap-4 p-0">
               {NAV.map((item) => (
@@ -94,6 +97,7 @@ export function AppBar({ current }: AppBarProps) {
               ))}
             </ul>
           </nav>
+          <CompanionButton />
           <ConfusionButton onSave={saveFeedbackLazy} labelFrom="lg" />
           <nav aria-label="Main" className="inline-flex items-center md:hidden">
             <RadioMenu

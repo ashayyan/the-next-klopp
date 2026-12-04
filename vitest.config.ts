@@ -5,7 +5,12 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts", "schemas/**/*.test.ts"],
+      include: [
+        "src/**/*.test.{ts,tsx}",
+        "scripts/**/*.test.ts",
+        "schemas/**/*.test.ts",
+        "companion/**/*.test.ts",
+      ],
       environment: "node",
     },
   }),

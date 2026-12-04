@@ -3,6 +3,16 @@
   "entries": [
     {
       "date": "2026-12-04",
+      "title": "Meet Libero, your study companion",
+      "summary": "Start it on your PC with npm run buddy, pair once, and ask about your lessons. It cites the lesson or says it doesn't know yet.",
+      "lessonIds": [],
+      "phase": "24",
+      "atom": null,
+      "kind": "platform",
+      "href": "/whats-new"
+    },
+    {
+      "date": "2026-12-04",
       "title": "The build feed and a stable preview link",
       "summary": "What’s new now shows each change with its phase and atom, and how far the build has got. One fixed preview address always serves the latest build.",
       "lessonIds": [],
