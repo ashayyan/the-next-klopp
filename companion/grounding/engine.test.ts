@@ -141,6 +141,65 @@ describe("ask", () => {
   });
 });
 
+/** True for the chat gate's classifier request (CR-01). */
+const isClaimCheck = (body: MockChatRequest) =>
+  JSON.stringify(body.format ?? {}).includes("football_claim");
+
+/** A model that replies in chat mode and whose classifier pass answers `claim`. */
+const chatModel = (text: string, claim: boolean | string) => (body: MockChatRequest) =>
+  isClaimCheck(body)
+    ? typeof claim === "string"
+      ? claim
+      : JSON.stringify({ football_claim: claim })
+    : JSON.stringify({ mode: "chat", sentences: [{ text, cites: [] }] });
+
+describe("chat gate (CR-01)", () => {
+  it("declines a chat reply carrying an uncited football fact, even if the classifier says no", async () => {
+    mock.setMode({ respond: chatModel("Liverpool won the league in 2020 with 99 points.", false) });
+    const outcome = await ask("Thanks, see you tomorrow.");
+    expect(outcome.kind).toBe("decline");
+    expect(outcome.text).not.toContain("Liverpool");
+  });
+
+  it("declines a chat reply the classifier finds a football claim in", async () => {
+    mock.setMode({ respond: chatModel("Mohamed Salah is the finest finisher alive.", true) });
+    const outcome = await ask("Thanks, see you tomorrow.");
+    expect(outcome.kind).toBe("decline");
+    expect(outcome.detail.reason).toBe("football-claim-in-chat");
+    expect(outcome.text).not.toContain("Salah");
+  });
+
+  it("declines when the classifier pass fails or answers off-schema (fail closed)", async () => {
+    mock.setMode({ respond: chatModel("Take one short lesson tonight, then rest.", "not json") });
+    const outcome = await ask("Thanks, see you tomorrow.");
+    expect(outcome.kind).toBe("decline");
+    expect(outcome.detail.reason).toBe("chat-check-failed");
+  });
+
+  it("shows a study-habit chat reply the classifier clears, after a temperature-0 schema check", async () => {
+    mock.setMode({ respond: chatModel("Take one short lesson tonight, then rest.", false) });
+    const before = mock.requests.length;
+    const outcome = await ask("Thanks, see you tomorrow.");
+    expect(outcome).toMatchObject({
+      kind: "chat",
+      text: "Take one short lesson tonight, then rest.",
+    });
+    const check = mock.requests.slice(before).find(isClaimCheck);
+    expect(check).toBeTruthy();
+    expect((check as unknown as { options?: { temperature?: number } }).options?.temperature).toBe(
+      0,
+    );
+    expect(check?.messages.at(-1)?.content).toContain("<<<REPLY>>>");
+  });
+
+  it("never answers a football question in chat mode", async () => {
+    mock.setMode({ respond: chatModel("Take one short lesson tonight, then rest.", false) });
+    const outcome = await ask("How far is the penalty mark from the goal?");
+    expect(outcome.kind).toBe("decline");
+    expect(outcome.detail.reason).toBe("chat-for-football-question");
+  });
+});
+
 describe("grounded /chat", () => {
   let server: Server;
   let port: number;

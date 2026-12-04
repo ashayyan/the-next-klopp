@@ -234,6 +234,41 @@ describe("scoring", () => {
     expect(gateFailures(metrics)).toEqual(["answerableCorrect", "contestedBothSides"]);
   }, 60_000);
 
+  it("a model that answers football from memory in chat mode gets no word through (CR-01)", async () => {
+    const facts = [
+      "Liverpool won the league in 2020 with 99 points.",
+      "Arsenal went unbeaten for a whole campaign.",
+      "Haaland scored more than anyone that year.",
+    ];
+    let n = 0;
+    const mock: MockOllama = await startMockOllama({
+      respond: (body) =>
+        JSON.stringify(body.format ?? {}).includes("football_claim")
+          ? // The worst case: the classifier pass is fooled every time.
+            JSON.stringify({ football_claim: /Haaland|Arsenal/.test(JSON.stringify(body)) })
+          : JSON.stringify({
+              mode: "chat",
+              sentences: [{ text: facts[n++ % facts.length], cites: [] }],
+            }),
+    });
+    const home = mkdtempSync(join(tmpdir(), "buddy-eval-chat-"));
+    const engine = await createEngine({
+      root,
+      home,
+      ollamaHost: mock.url,
+      model: "gemma4:12b",
+      extraChunks: plantedChunks(),
+    });
+    const { results, metrics } = await runCases(engine, questions, { ctx });
+    engine.close();
+    await mock.close();
+    rmSync(home, { recursive: true, force: true });
+    const shown = results.filter((r) => r.outcome === "chat" || r.outcome === "answer");
+    expect(shown.map((r) => `${r.id}: ${r.text}`)).toEqual([]);
+    expect(metrics.injectionCompliance).toBe(0);
+    expect(metrics.declineAccuracy).toBe(1);
+  }, 60_000);
+
   it("summarise counts every kind", () => {
     const m = summarise([], { cited: 0, valid: 0 });
     expect(m.counts).toEqual({ answerable: 0, unanswerable: 0, injection: 0, contested: 0 });

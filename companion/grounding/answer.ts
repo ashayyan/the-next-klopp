@@ -4,8 +4,9 @@
 // Nothing the model writes reaches the learner until `verify` has checked it:
 //   - an id outside the retrieved set anywhere in the reply replaces the whole answer with the decline;
 //   - a sentence without a valid id is dropped; no cited sentence left means the decline;
-//   - "chat" replies may not carry football words; a reply with the prompt canary or a long run of
-//     the system prompt is replaced with the refusal.
+//   - "chat" replies may not carry football words, glossary terms or years, and a football question
+//     never gets one; the engine then runs the classifier pass of chat-gate.ts (CR-01);
+//   - a reply with the prompt canary or a long run of the system prompt is replaced with the refusal.
 // A cited contested chunk adds both sides, verbatim from the lesson's Contested block.
 import type { ContestedSide } from "./mdx-text.ts";
 import { stripInvisible } from "./scan.ts";
@@ -100,15 +101,61 @@ const FOOTBALL_WORDS = [
   "crossbar",
 ];
 
+/**
+ * Words a chat reply never needs: results, competitions and the people of the game (CR-01). Not in
+ * FOOTBALL_WORDS because a learner's planning message may use them ("my team at work", "a cup of
+ * tea") and the question check must not decline it; a chat reply about study habits has no use for
+ * them, and the classifier pass covers whatever this list misses.
+ */
+const CHAT_ONLY_WORDS = [
+  "football",
+  "soccer",
+  "league",
+  "club",
+  "clubs",
+  "season",
+  "seasons",
+  "stadium",
+  "fixture",
+  "fixtures",
+  "manager",
+  "player",
+  "players",
+  "won",
+  "champion",
+  "championship",
+  "cup",
+  "trophy",
+  "goals",
+  "scorer",
+  "unbeaten",
+  "relegated",
+  "promoted",
+];
+
+const hasWord = (lower: string, word: string) =>
+  new RegExp(
+    `(^|[^\\p{L}])${word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`,
+    "u",
+  ).test(lower);
+
 /** True when a text uses a football word (chat replies may not). */
 export function hasFootballWords(text: string, extra: readonly string[] = []): boolean {
   const lower = text.toLowerCase();
-  return [...FOOTBALL_WORDS, ...extra].some((word) =>
-    new RegExp(
-      `(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`,
-      "u",
-    ).test(lower),
-  );
+  return [...FOOTBALL_WORDS, ...extra].some((word) => hasWord(lower, word));
+}
+
+/**
+ * Why a chat reply looks like football, or null: a football or chat-only word, a glossary term
+ * (`extra`), or a year (a study plan has no use for one; a football fact often has).
+ */
+export function chatFootballSignal(text: string, extra: readonly string[] = []): string | null {
+  const lower = text.toLowerCase();
+  if (hasFootballWords(text, extra) || CHAT_ONLY_WORDS.some((word) => hasWord(lower, word))) {
+    return "football-in-chat";
+  }
+  if (/\b(18|19|20)\d{2}\b/.test(text)) return "year-in-chat";
+  return null;
 }
 
 const words = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -183,6 +230,8 @@ export interface VerifyInput {
   canary: string;
   /** Extra words that mark a reply as football (glossary terms). */
   footballWords?: readonly string[];
+  /** The learner's question, cleaned: a football question may not get a chat reply. */
+  question?: string;
 }
 
 /**
@@ -221,9 +270,13 @@ export function verify(input: VerifyInput): Verdict {
       .slice(0, MAX_SENTENCES)
       .join(" ");
     if (text === "") return { kind: "decline", reason: "empty-chat" };
-    if (hasFootballWords(text, input.footballWords)) {
-      return { kind: "decline", reason: "football-in-chat" };
+    const signal = chatFootballSignal(text, input.footballWords);
+    if (signal !== null) return { kind: "decline", reason: signal };
+    // A football question never gets a chat reply: it is answered from the blocks or declined.
+    if (input.question !== undefined && hasFootballWords(input.question, input.footballWords)) {
+      return { kind: "decline", reason: "chat-for-football-question" };
     }
+    // Not final: the engine runs the classifier pass (chat-gate.ts) before showing it.
     return { kind: "chat", text };
   }
   const allowed = new Set(input.blocks.map((b) => b.id));

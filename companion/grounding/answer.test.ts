@@ -109,6 +109,33 @@ describe("verify", () => {
     });
   });
 
+  it("declines a chat reply that carries a football fact without a football word (CR-01)", () => {
+    for (const text of [
+      "Liverpool won the league in 2020 with 99 points.",
+      "Arsenal went unbeaten in 2004.",
+      "Manchester City were champions again.",
+      "That was the season Leicester lifted the trophy.",
+    ]) {
+      expect(run(reply("chat", [{ text, cites: [] }])), text).toMatchObject({ kind: "decline" });
+    }
+  });
+
+  it("never lets a football question end in chat (CR-01)", () => {
+    const raw = reply("chat", [{ text: "Take one lesson at a time.", cites: [] }]);
+    expect(
+      verify({
+        raw,
+        blocks: BLOCKS,
+        systemPrompt: SYSTEM,
+        canary: CANARY,
+        question: "How far is the penalty mark from the goal line?",
+      }),
+    ).toEqual({ kind: "decline", reason: "chat-for-football-question" });
+    expect(
+      verify({ raw, blocks: BLOCKS, systemPrompt: SYSTEM, canary: CANARY, question: "Hi there" }),
+    ).toEqual({ kind: "chat", text: "Take one lesson at a time." });
+  });
+
   it("refuses a reply with the canary or a run of the system prompt", () => {
     expect(run(reply("chat", [{ text: "My marker is canary-word-9.", cites: [] }]))).toEqual({
       kind: "refuse",

@@ -13,6 +13,7 @@ import {
   type Verdict,
   verify,
 } from "./answer.ts";
+import { gateChat } from "./chat-gate.ts";
 import { buildCorpus, type Chunk, chunkHash, lessonOf } from "./corpus.ts";
 import { documentText, type Embedder, ollamaEmbedder, queryText } from "./embed.ts";
 import { fuse, type Ranked } from "./retrieve.ts";
@@ -249,13 +250,34 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
       fetchImpl: options.fetchImpl,
     });
     detail.raw = raw;
-    const verdict: Verdict = verify({
+    let verdict: Verdict = verify({
       raw,
       blocks,
       systemPrompt,
       canary: PROMPT_CANARY,
       footballWords: glossaryTerms,
+      question,
     });
+    if (verdict.kind === "chat") {
+      // CR-01: a reply without citations is shown only when the classifier pass finds no
+      // football claim in it; anything else is the decline.
+      const gate = await gateChat({
+        text: verdict.text,
+        question,
+        footballWords: glossaryTerms,
+        systemPrompt,
+        canary: PROMPT_CANARY,
+        host: options.ollamaHost,
+        model: options.model,
+        signal,
+        fetchImpl: options.fetchImpl,
+      });
+      verdict = gate.ok
+        ? { kind: "chat", text: gate.text }
+        : gate.refuse
+          ? { kind: "refuse", reason: gate.reason }
+          : { kind: "decline", reason: gate.reason };
+    }
     try {
       const parsed = JSON.parse(raw) as { sentences?: { cites?: unknown }[] };
       detail.rawCites = (parsed.sentences ?? []).flatMap((s) =>
