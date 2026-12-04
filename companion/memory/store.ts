@@ -315,10 +315,18 @@ export class MemoryStore {
 
   /**
    * The notes safe to quote to the model: each passes the scanner again, so a line pasted into the
-   * file by hand or by another program never reaches a prompt unchecked.
+   * file by hand or by another program never reaches a prompt unchecked. At most the file's cap in
+   * characters is sent, first notes first, however long a hand edit made the file (WR-05).
    */
   promptNotes(target: Target): string[] {
-    return this.notes(target).filter((n) => scanNote(n, this.secrets).ok);
+    const cap = TARGETS[target].cap;
+    const sent: string[] = [];
+    for (const note of this.notes(target)) {
+      if (!scanNote(note, this.secrets).ok) continue;
+      if (notesSize([...sent, note]) > cap) break;
+      sent.push(note);
+    }
+    return sent;
   }
 
   /** Validate and apply one write as one commit (D-02). */
@@ -484,11 +492,23 @@ export class MemoryStore {
     if (change.status === "reverted") return { ok: false, reason: "already-reverted" };
     this.commitHandEdits();
     const full = change.sha;
-    const reverted = this.git.run(["revert", "--no-edit", full]);
+    // Reverted without committing first, so the caps and dedupe hold for a revert too (WR-05): an
+    // old removal must not push a file past its cap or bring back a note that is there again.
+    const reverted = this.git.run(["revert", "--no-commit", "--no-edit", full]);
     if (reverted.ok) {
-      const head = this.git.head();
-      if (head) this.reverted(change);
-      return head ? { ok: true, sha: head } : { ok: false, reason: "git-failed" };
+      const refusal = this.revertRefusal(change);
+      if (refusal !== null) {
+        this.git.run(["revert", "--abort"]);
+        return { ok: false, reason: refusal };
+      }
+      const done = this.git.run(["commit", "-q", "--no-verify", "--no-edit"]);
+      const head = done.ok ? this.git.head() : null;
+      if (!head) {
+        this.git.run(["revert", "--abort"]);
+        return { ok: false, reason: "git-failed" };
+      }
+      this.reverted(change);
+      return { ok: true, sha: head };
     }
     this.git.run(["revert", "--abort"]);
     // Fallback: remove the lines the change added and put back the ones it removed. Every file's
@@ -529,6 +549,22 @@ export class MemoryStore {
     }
     this.reverted(change);
     return { ok: true, sha: head };
+  }
+
+  /** Why the files as a revert left them must not be committed, or null (WR-05). */
+  private revertRefusal(change: Change): "over-cap" | "duplicate" | null {
+    const all: string[] = [];
+    for (const target of ["user", "memory"] as const) {
+      const notes = this.notes(target);
+      if (notesSize(notes) > TARGETS[target].cap) return "over-cap";
+      all.push(...notes);
+    }
+    for (const line of change.lines) {
+      if (line.change !== "removed") continue;
+      if (all.filter((n) => n === line.text || sameNote(n, line.text)).length > 1)
+        return "duplicate";
+    }
+    return null;
   }
 
   /** After a revert: what the change added is forgotten, what it removed is back (CR-02). */

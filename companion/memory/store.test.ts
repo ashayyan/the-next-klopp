@@ -177,6 +177,46 @@ describe("memory files", { timeout: 30_000 }, () => {
     expect(store.notes("user")).toEqual(["Studies best in the mornings."]);
   });
 
+  it("a clean git revert that would pass the cap or bring back a duplicate is refused (WR-05)", () => {
+    const clean = () =>
+      spawnSync("git", ["-C", dir, "status", "--porcelain"], { encoding: "utf8" }).stdout.trim();
+    store.apply({ op: "add", target: "user", text: "Studies best in the mornings." }, "learner");
+    store.apply({ op: "add", target: "user", text: "Gets bored by long text." }, "learner");
+    const removed = store.apply(
+      { op: "remove", target: "user", old: "Studies best in the mornings." },
+      "learner",
+    );
+    if (!removed.ok) throw new Error("remove failed");
+    // The same note again, typed back in: reverting the removal would list it twice.
+    store.apply({ op: "add", target: "user", text: "Studies best in the mornings." }, "learner");
+    expect(store.revert(removed.sha)).toEqual({ ok: false, reason: "duplicate" });
+    expect(store.notes("user")).toEqual([
+      "Gets bored by long text.",
+      "Studies best in the mornings.",
+    ]);
+    expect(clean()).toBe("");
+    // Now a long hand-written note fills USER.md: the note can no longer come back.
+    store.apply({ op: "remove", target: "user", old: "Studies best in the mornings." }, "learner");
+    const room = 1400 - "Gets bored by long text.".length - 2;
+    const filler = `- Keeps a long reading list ${"of books and match reports ".repeat(60)}`.slice(
+      0,
+      room,
+    );
+    writeFileSync(join(dir, "USER.md"), `${fileText("USER.md")}${filler}\n`);
+    expect(store.revert(removed.sha)).toEqual({ ok: false, reason: "over-cap" });
+    expect(store.notes("user")).not.toContain("Studies best in the mornings.");
+    expect(clean()).toBe("");
+  });
+
+  it("promptNotes stops at the file's cap however long the file grows (WR-05)", () => {
+    const lines = Array.from({ length: 400 }, (_, i) => `- Note number ${i} about study habits.`);
+    writeFileSync(join(dir, "USER.md"), `${fileText("USER.md")}${lines.join("\n")}\n`);
+    const sent = store.promptNotes("user");
+    expect(sent.length).toBeGreaterThan(10);
+    expect(sent.join("\n").length).toBeLessThanOrEqual(1400);
+    expect(sent[0]).toBe("Note number 0 about study habits.");
+  });
+
   it("a refused fallback revert leaves no file half-written (WR-06)", () => {
     const plan = "Plans to finish the pressing track.";
     store.apply({ op: "add", target: "memory", text: plan }, "learner");
