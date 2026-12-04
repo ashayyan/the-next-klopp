@@ -43,7 +43,7 @@ import {
   runRead,
   saveNote,
 } from "./tools.ts";
-import { initialVoice, readVoicePref, writeVoicePref } from "./voice/prefs.ts";
+import { initialVoice, readVoicePref, tryWake, writeVoicePref } from "./voice/prefs.ts";
 import { SentenceChunker } from "./voice/sentences.ts";
 import type { Speaker, VoiceState } from "./voice/speaker.ts";
 
@@ -266,11 +266,20 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     void next.start();
   }
 
+  /** Wake the voice; a failure shows the calm line and leaves the chat as it was (WR-04). */
+  function wakeSafely(): Promise<boolean> {
+    return tryWake(wakeVoice, () => {
+      speaker.current = null;
+      setVoiceState("unavailable");
+      setVoiceNote(COPY.voiceFailed);
+    });
+  }
+
   function toggleVoice() {
     const next = !voiceOn;
     setVoiceOn(next);
     writeVoicePref(next);
-    if (next) void wakeVoice();
+    if (next) void wakeSafely();
     else {
       speaker.current?.stop();
       setVoiceNote(null);
@@ -375,7 +384,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     const appendTo = (update: (t: Turn) => Turn) => updateTurn(replyId, update);
     const key = token;
     // Voice remembered as on: the first message (a key press or tap) wakes it.
-    if (voiceOn && !speaker.current) await wakeVoice();
+    if (voiceOn && !speaker.current) await wakeSafely();
     // Voice: each completed sentence is spoken while the rest still arrives.
 
     const voice = voiceOn ? speaker.current : null;
@@ -546,11 +555,14 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                         {turn.content}
                       </span>
                       {turn.ask ? (
-                        <div
-                          className="flex flex-col gap-2 rounded-sm border border-control-border p-3"
+                        <fieldset
+                          aria-labelledby={`ask-${turn.id}`}
+                          className="m-0 flex min-w-0 flex-col gap-2 rounded-sm border border-control-border p-3"
                           data-turn-ask={turn.ask.plan.kind}
                         >
-                          <p className="text-body">{askWords(turn.ask.plan).question}</p>
+                          <p id={`ask-${turn.id}`} className="text-body">
+                            {askWords(turn.ask.plan).question}
+                          </p>
                           {turn.ask.plan.kind === "note" ? (
                             <blockquote className="m-0 border-control-border border-l-2 pl-3 text-label">
                               {turn.ask.plan.text}
@@ -575,7 +587,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                               {COPY.notNow}
                             </Button>
                           </div>
-                        </div>
+                        </fieldset>
                       ) : null}
 
                       {turn.cites && turn.cites.length > 0 ? (
@@ -629,14 +641,17 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                     <Button variant="quiet" onClick={stop}>
                       Stop
                     </Button>
-                  ) : voiceState === "speaking" ? (
-                    <Button variant="quiet" onClick={() => speaker.current?.stop()}>
-                      {COPY.stopSpeaking}
-                    </Button>
                   ) : (
-                    <Button type="submit" disabled={draft.trim() === ""}>
-                      Send
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button type="submit" disabled={draft.trim() === ""}>
+                        Send
+                      </Button>
+                      {voiceState === "speaking" ? (
+                        <Button variant="quiet" onClick={() => speaker.current?.stop()}>
+                          {COPY.stopSpeaking}
+                        </Button>
+                      ) : null}
+                    </div>
                   )}
                   <Button
                     variant="quiet"

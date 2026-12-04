@@ -34,3 +34,17 @@ function safeStorage(): Storage | null {
     return null;
   }
 }
+
+/**
+ * Wake the voice without ever throwing (WR-04): a stale chunk after a deploy or an audio device that
+ * will not open must leave the chat usable. Returns false after calling `onFail`.
+ */
+export async function tryWake(wake: () => Promise<void>, onFail: () => void): Promise<boolean> {
+  try {
+    await wake();
+    return true;
+  } catch {
+    onFail();
+    return false;
+  }
+}

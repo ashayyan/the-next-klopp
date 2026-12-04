@@ -78,7 +78,11 @@ export class Speaker {
     }
     try {
       const index = (await (
-        await fetch(`${voiceBase()}index.json`, { credentials: "omit" })
+        await fetch(`${voiceBase()}index.json`, {
+          credentials: "omit",
+          // The deployed https page reaches the loopback service the way client.ts does (IN-01).
+          targetAddressSpace: "loopback",
+        } as RequestInit)
       ).json()) as {
         ready?: unknown;
         model?: unknown;
@@ -126,7 +130,16 @@ export class Speaker {
             detail: { ms: audio.ms ?? null, seconds: audio.samples.length / audio.sampleRate },
           });
           this.play(audio);
-        } else if (event.data.type === "error") this.settle();
+        } else if (event.data.type === "error") {
+          // This sentence is lost; the others still play, and the state must not wait for it (WR-05).
+          this.asked.delete((event.data as { id?: number }).id ?? -1);
+          this.settle();
+        }
+      };
+      // A worker that dies later drops what it still owed; never leave "speaking" waiting for it.
+      worker.onerror = () => {
+        this.asked.clear();
+        this.settle();
       };
       this.set("ready", ready.device);
       this.flushWaiting();
@@ -191,6 +204,11 @@ export class Speaker {
     const generation = this.asked.get(audio.id);
     this.asked.delete(audio.id);
     if (generation !== this.generation) return;
+    // No samples (an emoji-only sentence) means no sound, and createBuffer would throw on it.
+    if (audio.samples.length === 0) {
+      this.settle();
+      return;
+    }
     const buffer = this.ctx.createBuffer(1, audio.samples.length, audio.sampleRate);
     buffer.copyToChannel(audio.samples as Float32Array<ArrayBuffer>, 0);
     const source = this.ctx.createBufferSource();

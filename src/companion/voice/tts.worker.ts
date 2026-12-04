@@ -67,7 +67,10 @@ const post = (message: unknown, transfer: Transferable[] = []) =>
   (self as unknown as Worker).postMessage(message, transfer);
 
 async function fetchOk(name: string): Promise<Response> {
-  const response = await fetch(`${base}${name}`, { credentials: "omit" });
+  const response = await fetch(`${base}${name}`, {
+    credentials: "omit",
+    targetAddressSpace: "loopback",
+  } as RequestInit);
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
   return response;
 }

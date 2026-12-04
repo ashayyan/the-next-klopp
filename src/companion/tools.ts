@@ -93,8 +93,36 @@ export interface ReadOptions {
 const LIMITS = { lessons: 200, topics: 5, skills: 5, attempts: 10, notes: 10 } as const;
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/**
+ * The most bytes one answer may take (JSON, UTF-8). The service takes 64 KB (MAX_TOOL_RESULT_BYTES);
+ * this leaves room for the call id and the wrapper. Past it the oldest lessons or notes are dropped
+ * and the data says `truncated: true`, so the reply can say a long list was cut.
+ */
+export const MAX_ANSWER_BYTES = 56 * 1024;
+
+const bytesOf = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+
+/** Drop the oldest items (the lists are newest first) until the answer fits, and mark the cut. */
+export function fitAnswer(answer: ToolAnswer, max = MAX_ANSWER_BYTES): ToolAnswer {
+  if (answer.status !== "ok" || bytesOf(answer) <= max) return answer;
+  const data = answer.data as { lessons?: unknown[]; notes?: unknown[] };
+  const key = Array.isArray(data.lessons) ? "lessons" : Array.isArray(data.notes) ? "notes" : null;
+  if (key === null) return { status: "unavailable" };
+  const items = [...(data[key] as unknown[])];
+  while (items.length > 0) {
+    items.pop();
+    const next = { status: "ok" as const, data: { ...answer.data, [key]: items, truncated: true } };
+    if (bytesOf(next) <= max) return next;
+  }
+  return { status: "unavailable" };
+}
+
 /** Run one read against this origin's store. Never writes; a failed store reads as "unavailable". */
 export async function runRead(name: ToolName, options: ReadOptions = {}): Promise<ToolAnswer> {
+  return fitAnswer(await readOnce(name, options));
+}
+
+async function readOnce(name: ToolName, options: ReadOptions): Promise<ToolAnswer> {
   try {
     const store = options.store ?? (await getProgressStore());
     if (store.status !== "ready") return { status: "unavailable" };

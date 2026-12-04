@@ -12,7 +12,15 @@ import { setNowForWalker } from "../progress/clock.ts";
 import type { CardRow } from "../progress/schema.ts";
 import type { ProgressStore } from "../progress/store.ts";
 import { testStore } from "../progress/testing.ts";
-import { parseToolCall, planAction, runRead, saveNote, TOOL_ARGS } from "./tools.ts";
+import {
+  fitAnswer,
+  MAX_ANSWER_BYTES,
+  parseToolCall,
+  planAction,
+  runRead,
+  saveNote,
+  TOOL_ARGS,
+} from "./tools.ts";
 
 const ORIGIN = "http://localhost:4176";
 const CALL = "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e";
@@ -71,6 +79,44 @@ beforeEach(async () => {
   store = await testStore();
 });
 afterEach(() => setNowForWalker(null));
+
+describe("answers that would be too big (WR-03)", () => {
+  const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
+  const notes = (n: number, text: string) =>
+    Array.from({ length: n }, (_, i) => ({
+      createdAt: `2026-12-04T10:00:${String(i % 60).padStart(2, "0")}.000Z`,
+      text,
+    }));
+
+  it("leaves a normal answer alone, including ten long Arabic notes", () => {
+    const answer = {
+      status: "ok" as const,
+      data: { origin: ORIGIN, notes: notes(10, "ل".repeat(1000)) },
+    };
+    expect(bytes(answer)).toBeGreaterThan(20_000);
+    expect(fitAnswer(answer)).toBe(answer);
+  });
+
+  it("cuts the oldest items and marks it when the answer is over the limit", () => {
+    const answer = {
+      status: "ok" as const,
+      data: { origin: ORIGIN, notes: notes(10, "x".repeat(1000)) },
+    };
+    const cut = fitAnswer(answer, 4000);
+    expect(bytes(cut)).toBeLessThanOrEqual(4000);
+    const data = (cut as unknown as { data: { notes: unknown[]; truncated?: boolean } }).data;
+    expect(data.truncated).toBe(true);
+    expect(data.notes.length).toBeGreaterThan(0);
+    expect(data.notes.length).toBeLessThan(10);
+    expect(checkResult("get_confusion_notes", cut, ORIGIN)?.status).toBe("ok");
+    expect(MAX_ANSWER_BYTES).toBeLessThan(64 * 1024);
+  });
+
+  it("falls back to unavailable when nothing can fit", () => {
+    const answer = { status: "ok" as const, data: { origin: ORIGIN, notes: notes(2, "x") } };
+    expect(fitAnswer(answer, 10)).toEqual({ status: "unavailable" });
+  });
+});
 
 describe("argument schemas", () => {
   it("are the service's JSON Schemas, tool by tool", () => {

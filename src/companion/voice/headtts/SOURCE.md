@@ -16,7 +16,7 @@ see `LICENSE` in this folder): the English grapheme-to-phoneme front end Libero'
 
 Why vendored and not installed: the package's `postinstall` (`mkdir -p -m 777 …`) fails under
 Windows cmd, and its dependency `@huggingface/transformers` pulls `sharp` and `onnxruntime-node`
-(291 MB) that a browser-only voice does not use. `src/companion/voice/headtts.test.ts` fails if a
+(291 MB) that a browser-only voice does not use. `src/companion/voice/voice.test.ts` fails if a
 file here changes. The `.d.mts` files are ours: types for the parts the worker calls.
 
 The en-us pronouncing dictionary (CMUdict-derived, 2.8 MB) is not in the repo: `npm run
