@@ -36,7 +36,7 @@ const pct = (n: number) => `${(n * 100).toFixed(1)} %`;
 
 async function main(argv: string[]): Promise<number> {
   const host = normaliseOllamaHost(process.env.OLLAMA_HOST);
-  const model = arg(argv, "--model") ?? process.env.BUDDY_MODEL?.trim() ?? DEFAULT_MODEL;
+  const model = arg(argv, "--model") || process.env.BUDDY_MODEL?.trim() || DEFAULT_MODEL;
   const embedModel = arg(argv, "--embed-model") ?? DEFAULT_EMBED_MODEL;
   const only = arg(argv, "--only")
     ?.split(",")
