@@ -92,7 +92,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
   const [streaming, setStreaming] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const nextId = useRef(1);
-  const logRef = useRef<HTMLOListElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const fieldId = useId();
 
   async function find(): Promise<void> {
@@ -302,31 +302,33 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
 
           {view === "chat" ? (
             <div className="flex min-h-0 flex-1 flex-col gap-3" data-companion-chat>
-              <ol
+              <div
                 ref={logRef}
                 role="log"
                 aria-live="polite"
                 aria-busy={streaming}
                 aria-label="Conversation with Libero"
-                className="m-0 flex min-h-32 flex-1 list-none flex-col gap-3 overflow-y-auto p-0"
+                className="min-h-32 flex-1 overflow-y-auto"
               >
-                {turns.length === 0 ? <li className={MUTED}>{COPY.empty}</li> : null}
-                {turns.map((turn) => (
-                  <li
-                    key={turn.id}
-                    data-turn={turn.role}
-                    className={`flex flex-col gap-1 rounded-md px-3 py-2 ${turn.role === "user" ? "ml-8 bg-surface-panel" : "mr-8 border border-control-border"}`}
-                  >
-                    <span className="text-label font-semibold">
-                      {turn.role === "user" ? "You" : "Libero"}
-                    </span>
-                    <span className="whitespace-pre-wrap break-words text-body" data-turn-text>
-                      {turn.content}
-                    </span>
-                    {turn.stopped ? <span className={MUTED}>{COPY.stopped}</span> : null}
-                  </li>
-                ))}
-              </ol>
+                <ol className="m-0 flex list-none flex-col gap-3 p-0">
+                  {turns.length === 0 ? <li className={MUTED}>{COPY.empty}</li> : null}
+                  {turns.map((turn) => (
+                    <li
+                      key={turn.id}
+                      data-turn={turn.role}
+                      className={`flex flex-col gap-1 rounded-md px-3 py-2 ${turn.role === "user" ? "ml-8 bg-surface-panel" : "mr-8 border border-control-border"}`}
+                    >
+                      <span className="text-label font-semibold">
+                        {turn.role === "user" ? "You" : "Libero"}
+                      </span>
+                      <span className="whitespace-pre-wrap break-words text-body" data-turn-text>
+                        {turn.content}
+                      </span>
+                      {turn.stopped ? <span className={MUTED}>{COPY.stopped}</span> : null}
+                    </li>
+                  ))}
+                </ol>
+              </div>
               {notice ? <ErrorLine>{notice}</ErrorLine> : null}
               <form
                 className="flex flex-col gap-2"

@@ -5,7 +5,6 @@ import designMd from "../../../../docs/DESIGN.md?raw";
 import { composite, contrast, parseCssColor, toHex } from "../../../../scripts/design/lib/color.ts";
 import { extractTokensBlock, parseTokens } from "../../../../scripts/design/tokens.ts";
 import {
-  BuddyIcon,
   CheckIcon,
   ChevronIcon,
   CloseIcon,
@@ -219,7 +218,6 @@ const ICONS = [
   { name: "More", Icon: MoreIcon },
   { name: "Close", Icon: CloseIcon },
   { name: "Chevron", Icon: ChevronIcon },
-  { name: "Buddy", Icon: BuddyIcon },
 ] as const;
 
 export function IconsDemo({ state }: { state: string }) {

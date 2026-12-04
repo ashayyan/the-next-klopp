@@ -78,7 +78,8 @@ export function AppBar({ current }: AppBarProps) {
             </span>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        {/* 12 px apart below 1024 px so Libero fits beside the four links at 768 px (08-23 rule: 8 px). */}
+        <div className="flex shrink-0 items-center gap-3 lg:gap-4">
           <nav aria-label="Main" className="hidden items-center md:flex">
             <ul className="m-0 flex list-none items-center gap-4 p-0">
               {NAV.map((item) => (
