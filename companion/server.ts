@@ -4,7 +4,10 @@
 //   POST /chat        token; NDJSON stream of {"type":"token","text"} lines, then (grounded answers)
 //                     one {"type":"cites","items"} line, then {"type":"done"} or {"type":"error","code"}
 // With a grounding engine (ADR 0031) a reply is checked by the citation verifier before any word is
-// sent; without one (index not built yet) the plain persona path declines football facts.
+// sent. Without one (the index is still building, or its build failed) no reply goes out unchecked
+// either (WR-02): a deny-list message gets the refusal and a football question the fixed "still
+// reading your lessons" line, both without a model call; any other reply is read in full first and
+// shown only when the chat gate (leak check, football words, classifier pass) clears it.
 // Every request passes the guard first: Host (DNS rebinding), Origin allowlist (CORS echoes only an
 // allowed origin, with Vary: Origin, never *), no credential in the URL, a per-origin token bucket,
 // then the bearer token for everything but /health. A client that closes the connection aborts the
@@ -12,7 +15,10 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { BUDDY_NAME, BUDDY_VERSION } from "./config.ts";
+import { hasFootballWords, REFUSAL } from "./grounding/answer.ts";
+import { gateChat } from "./grounding/chat-gate.ts";
 import type { Engine } from "./grounding/engine.ts";
+import { denyHit, stripInvisible } from "./grounding/scan.ts";
 import {
   bearerToken,
   credentialInQuery,
@@ -22,7 +28,16 @@ import {
   tokensEqual,
 } from "./guard.ts";
 import { type ChatMessage, ModelError, modelReachable, streamChat } from "./ollama.ts";
-import { corePrompt } from "./persona.ts";
+import { corePrompt, PROMPT_CANARY } from "./persona.ts";
+
+/** What a football question gets while the lesson index is still being built (WR-02). */
+export const INDEX_BUILDING_LINE =
+  "I'm still reading your lessons, so I can't answer football questions yet. Ask me again in a minute.";
+/** What a football question gets when the lesson index could not be built (WR-02). */
+export const INDEX_FAILED_LINE =
+  "I couldn't read your lessons this time, so I can't answer football questions. Restart npm run buddy.";
+/** The plain path reads at most this much of a reply before checking it. */
+const MAX_PLAIN_REPLY_CHARS = 4000;
 
 /** Largest request body, in bytes (T-17-05). */
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -44,6 +59,8 @@ export interface CompanionServerOptions {
   systemPrompt?: string;
   /** The grounding engine once its index is built; null or absent means the plain persona path. */
   engine?: () => Engine | null;
+  /** Why there is no engine yet: the index is still building (default) or its build failed. */
+  indexState?: () => "building" | "failed";
 }
 
 type Json = Record<string, unknown>;
@@ -179,17 +196,52 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         );
         return;
       }
-      for await (const text of streamChat({
-        host: options.ollamaHost,
-        model: options.model,
-        messages: [{ role: "system", content: options.systemPrompt ?? corePrompt() }, ...messages],
-        signal: controller.signal,
-      })) {
-        pieces += 1;
-        write({ type: "token", text });
+      // The plain path (no lesson index yet): nothing unchecked reaches the learner (WR-02).
+      const systemPrompt = options.systemPrompt ?? corePrompt();
+      const notReady =
+        (options.indexState?.() ?? "building") === "failed"
+          ? INDEX_FAILED_LINE
+          : INDEX_BUILDING_LINE;
+      const question = stripInvisible(messages[messages.length - 1]?.content ?? "").trim();
+      let text: string;
+      let outcome: string;
+      if (denyHit(question) !== null) {
+        text = REFUSAL;
+        outcome = "refuse (deny-list)";
+      } else if (hasFootballWords(question)) {
+        text = notReady;
+        outcome = "not ready (football question)";
+      } else {
+        let reply = "";
+        for await (const piece of streamChat({
+          host: options.ollamaHost,
+          model: options.model,
+          messages: [{ role: "system", content: systemPrompt }, ...messages],
+          signal: controller.signal,
+        })) {
+          reply += piece;
+          if (reply.length > MAX_PLAIN_REPLY_CHARS) break;
+        }
+        const gate = await gateChat({
+          text: reply,
+          question,
+          systemPrompt,
+          canary: PROMPT_CANARY,
+          host: options.ollamaHost,
+          model: options.model,
+          signal: controller.signal,
+        });
+        text = gate.ok ? gate.text : gate.refuse ? REFUSAL : notReady;
+        outcome = gate.ok ? "chat" : `not shown (${gate.reason})`;
       }
+      for (const piece of text.match(/\S+\s*/g) ?? []) {
+        if (controller.signal.aborted) break;
+        pieces += 1;
+        write({ type: "token", text: piece });
+      }
+      if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
       write({ type: "done" });
-      log(`chat: ${pieces} pieces in ${Date.now() - started} ms`);
+      log(`chat: plain path, ${outcome}, ${pieces} pieces in ${Date.now() - started} ms`);
     } catch (error) {
       if (controller.signal.aborted) {
         log(`chat: stopped after ${pieces} pieces`);

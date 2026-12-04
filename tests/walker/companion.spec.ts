@@ -33,8 +33,14 @@ let indexHome = "";
 /** The lesson step the grounded mock answers from when retrieval offers it. */
 const CITED = "L:pitch-markings#reveal-penalty-mark";
 
+/** The chat gate's classifier pass (CR-01, WR-02) clears a study-habit reply; nothing else answers. */
+const clearsChat = (body: { format?: unknown }) =>
+  JSON.stringify(body.format ?? {}).includes("football_claim")
+    ? JSON.stringify({ football_claim: false })
+    : JSON.stringify({ mode: "decline", sentences: [] });
+
 test.beforeAll(async () => {
-  mock = await startMockOllama({ delayMs: 1 });
+  mock = await startMockOllama({ delayMs: 1, respond: clearsChat });
   server = createCompanionServer({
     port: 0,
     token: TOKEN,
@@ -156,10 +162,12 @@ test.describe("companion panel", () => {
     await message.press("Enter");
     const reply = dialog.locator('[data-turn="assistant"] [data-turn-text]').last();
     await expect(reply).toHaveText(MOCK_TOKENS.join(""));
-    expect(mock.requests.length).toBe(before + 1);
-    const sent = mock.requests.at(-1)?.messages ?? [];
+    // The reply itself, then the chat gate's classifier pass over it (WR-02).
+    expect(mock.requests.length).toBe(before + 2);
+    const sent = mock.requests[before]?.messages ?? [];
     expect(sent[0]?.role).toBe("system");
-    expect(sent.at(-1)).toEqual({ role: "user", content: "Hi, who are you?" });
+    expect(sent.at(-1)?.content).toContain("Hi, who are you?");
+    expect(JSON.stringify(mock.requests[before + 1]?.format)).toContain("football_claim");
 
     await page.reload();
     await page.getByRole("button", { name: BUTTON }).click();

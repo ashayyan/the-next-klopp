@@ -5,7 +5,8 @@
 //      BUDDY_HOME (data folder, default %USERPROFILE%\.klopp-companion),
 //      BUDDY_EMBED_MODEL (default embeddinggemma:300m; "off" for full-text search only).
 // After it listens, Libero builds its lesson index (ADR 0031) into the data folder; until that is
-// done, football questions get the plain decline.
+// done (or when the build fails), football questions get a fixed line and every other reply is
+// checked by the chat gate before it is shown (WR-02).
 // The pairing token is printed on the first run only (or with --show-token); it is never logged.
 import { fileURLToPath } from "node:url";
 import { BUDDY_BIND, configFromEnv } from "./config.ts";
@@ -36,6 +37,7 @@ async function main(argv: string[]): Promise<number> {
   }
 
   let engine: Engine | null = null;
+  let indexState: "building" | "failed" = "building";
   const server = createCompanionServer({
     port: config.port,
     token: home.token,
@@ -44,6 +46,7 @@ async function main(argv: string[]): Promise<number> {
     model: config.model,
     log: (line) => out(`buddy: ${line}`),
     engine: () => engine,
+    indexState: () => indexState,
   });
   try {
     await listenLoopback(server, config.port);
@@ -95,7 +98,10 @@ async function main(argv: string[]): Promise<number> {
       engine = built;
       out("buddy: lesson index ready; football answers now come with citations.");
     },
-    () => err("buddy: the lesson index could not be built; football questions get the decline."),
+    () => {
+      indexState = "failed";
+      err("buddy: the lesson index could not be built; football questions get the decline.");
+    },
   );
 
   const stop = () => {
