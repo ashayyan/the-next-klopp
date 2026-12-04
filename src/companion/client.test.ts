@@ -4,9 +4,11 @@
 import { describe, expect, it } from "vitest";
 import {
   BUDDY_URL,
+  CHAT_LIMITS,
   CompanionError,
   checkHealth,
   checkPairing,
+  fitHistory,
   parseCites,
   readNdjson,
   streamChat,
@@ -210,5 +212,55 @@ describe("citations (ADR 0031)", () => {
       href: null,
     }));
     expect(parseCites(many)).toHaveLength(8);
+  });
+});
+
+describe("history that fits the service (WR-03)", () => {
+  const bytes = (messages: unknown) =>
+    new TextEncoder().encode(JSON.stringify({ messages })).length;
+
+  it("keeps a long Arabic conversation under the service's 64 KB body limit", () => {
+    const turns = Array.from({ length: 39 }, (_, i) => ({
+      role: i % 2 === 0 ? ("user" as const) : ("assistant" as const),
+      content: "ب".repeat(4000),
+    }));
+    turns.push({ role: "user", content: "ما هو التسلل؟" });
+    const sent = fitHistory(turns);
+    expect(bytes(sent)).toBeLessThanOrEqual(CHAT_LIMITS.bodyBytes);
+    expect(bytes(sent)).toBeLessThan(64 * 1024);
+    expect(sent.at(-1)).toEqual({ role: "user", content: "ما هو التسلل؟" });
+    expect(sent.length).toBeGreaterThan(1);
+  });
+
+  it("cuts a long reply to the per-turn limit and never sends more than 40 turns", () => {
+    const long = { role: "assistant" as const, content: "x".repeat(6000) };
+    const sent = fitHistory([
+      { role: "user", content: "plan" },
+      long,
+      { role: "user", content: "and?" },
+    ]);
+    expect(sent[1]?.content).toHaveLength(CHAT_LIMITS.turnChars);
+    const many = Array.from({ length: 60 }, () => ({ role: "user" as const, content: "a" }));
+    expect(fitHistory(many)).toHaveLength(40);
+  });
+
+  it("maps 413 and 400 to too-long and 429 to busy, never to a plain refusal", async () => {
+    for (const [status, reason] of [
+      [413, "too-long"],
+      [400, "too-long"],
+      [429, "busy"],
+      [403, "refused"],
+    ] as const) {
+      const { impl } = fakeFetch(() => Response.json({ ok: false }, { status }));
+      await expect(
+        streamChat({
+          token: TOKEN,
+          messages: [{ role: "user", content: "Hi" }],
+          signal: new AbortController().signal,
+          onToken: () => undefined,
+          fetchImpl: impl,
+        }),
+      ).rejects.toMatchObject({ reason });
+    }
   });
 });

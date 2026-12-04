@@ -14,12 +14,14 @@ import { TextInput } from "../ui/Field.tsx";
 import { CloseIcon, CrossIcon } from "../ui/icons/index.tsx";
 import type { CompanionPanelProps } from "./CompanionButton.tsx";
 import {
+  CHAT_LIMITS,
   type ChatTurn,
   type Cite,
   CompanionError,
   type CompanionFailure,
   checkHealth,
   checkPairing,
+  fitHistory,
   streamChat,
 } from "./client.ts";
 import { cleanToken, forgetPairing, readPairing, savePairing } from "./pairing.ts";
@@ -33,9 +35,7 @@ interface Turn extends ChatTurn {
 }
 
 /** Longest message, in characters; the service holds the same limit. */
-export const MESSAGE_LIMIT = 4000;
-/** The service accepts at most 40 turns; the panel sends the latest ones. */
-const HISTORY_TURNS = 39;
+export const MESSAGE_LIMIT = CHAT_LIMITS.turnChars;
 
 export const COPY = {
   title: "Libero",
@@ -59,7 +59,11 @@ export const COPY = {
   modelDown: "Libero is running but its model isn’t answering. Start Ollama, then send again.",
   stopped: "Stopped.",
   lost: "Libero stopped answering. Check that npm run buddy is still running.",
-  refused: "Libero refused this request. Wait a moment, then send again.",
+  refused:
+    "Libero refused this request. If you opened the app at a new address, add it to BUDDY_ORIGINS and restart Libero.",
+  busy: "Libero is getting messages faster than it can answer. Wait a few seconds, then send again.",
+  tooLong:
+    "That conversation got too long for Libero, so it starts fresh from here. Your message is back in the box: send it again.",
 } as const;
 
 function modelMissing(model: string): string {
@@ -213,6 +217,8 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     if (reason === "model-missing") return modelMissing(model);
     if (reason === "model-unavailable") return COPY.modelDown;
     if (reason === "refused") return COPY.refused;
+    if (reason === "busy") return COPY.busy;
+    if (reason === "too-long") return COPY.tooLong;
     return COPY.lost;
   }
 
@@ -221,10 +227,8 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     if (text === "" || streaming || !token) return;
     const userTurn: Turn = { id: nextId.current++, role: "user", content: text };
     const replyId = nextId.current++;
-    const history = [...turns, userTurn]
-      .filter((t) => t.content.trim() !== "")
-      .slice(-HISTORY_TURNS)
-      .map(({ role, content }) => ({ role, content }));
+    // Only what fits the service's limits goes out (WR-03); the panel keeps the whole conversation.
+    const history = fitHistory([...turns, userTurn]);
     setTurns((prev) => [...prev, userTurn, { id: replyId, role: "assistant", content: "" }]);
     setDraft("");
     setNotice(null);
@@ -244,8 +248,17 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
       if (result === "stopped") appendTo((t) => ({ ...t, stopped: true }));
     } catch (error) {
       const reason = error instanceof CompanionError ? error.reason : "offline";
-      // Drop an empty reply bubble; keep any words that did arrive.
-      setTurns((prev) => prev.filter((t) => t.id !== replyId || t.content !== ""));
+      const answered = (prev: Turn[]) => prev.some((t) => t.id === replyId && t.content !== "");
+      setTurns((prev) => {
+        // A conversation the service cannot take starts fresh (WR-03).
+        if (reason === "too-long") return [];
+        // Drop an empty reply bubble; keep any words that did arrive.
+        if (answered(prev)) return prev;
+        // Nothing came back: the failed message leaves the log, so a retry does not grow it.
+        return prev.filter((t) => t.id !== replyId && t.id !== userTurn.id);
+      });
+      // The unsent message goes back into the box to send again.
+      if (reason !== "unpaired") setDraft((current) => (current === "" ? text : current));
       if (reason === "unpaired") {
         setCodeError(COPY.savedRefused);
         setView("unpaired");

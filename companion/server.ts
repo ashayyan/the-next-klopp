@@ -41,7 +41,13 @@ const PLAIN_HISTORY_TURNS = 8;
 /** The plain path reads at most this much of a reply before checking it. */
 const MAX_PLAIN_REPLY_CHARS = 4000;
 
-/** Largest request body, in bytes (T-17-05). */
+/**
+ * Largest request body, in bytes (T-17-05). This is the binding limit: 40 turns of 4,000 characters
+ * would be far larger, so the per-turn limits only stop a single runaway turn. The panel trims its
+ * history to fit under it (src/companion/client.ts fitHistory, WR-03); a body over it gets 413
+ * "too-large" and a body that breaks a turn rule 400 "bad-chat", which the panel turns into "start
+ * fresh" rather than a retry that can never pass.
+ */
 export const MAX_BODY_BYTES = 64 * 1024;
 export const MAX_MESSAGES = 40;
 export const MAX_MESSAGE_CHARS = 4000;

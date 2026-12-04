@@ -20,8 +20,12 @@ export type CompanionFailure =
   /** The service is up but the model (Ollama) is not answering or not pulled. */
   | "model-unavailable"
   | "model-missing"
-  /** The service refused the request (origin, rate limit) or answered something unexpected. */
-  | "refused";
+  /** The service refused the request (origin, content type) or answered something unexpected. */
+  | "refused"
+  /** The conversation no longer fits the service's limits (413, 400): start fresh (WR-03). */
+  | "too-long"
+  /** The service's rate limit (429): wait, then send again. */
+  | "busy";
 
 export class CompanionError extends Error {
   readonly reason: CompanionFailure;
@@ -54,7 +58,34 @@ async function call(path: string, options: RequestInit, fetchImpl: Fetch): Promi
 }
 
 function failureOf(status: number): CompanionError {
-  return new CompanionError(status === 401 ? "unpaired" : "refused");
+  if (status === 401) return new CompanionError("unpaired");
+  if (status === 413 || status === 400) return new CompanionError("too-long");
+  if (status === 429) return new CompanionError("busy");
+  return new CompanionError("refused");
+}
+
+/**
+ * The service's /chat limits (companion/server.ts): at most 40 turns of 4,000 characters, in a body
+ * of at most 64 KB. The body size binds first (40 x 4,000 characters is far more than 64 KB), so
+ * the panel keeps a margin under it.
+ */
+export const CHAT_LIMITS = { turns: 40, turnChars: 4000, bodyBytes: 60_000 } as const;
+
+const bodyBytes = (messages: ChatTurn[]) =>
+  new TextEncoder().encode(JSON.stringify({ messages })).length;
+
+/**
+ * The latest turns that fit the service's limits (WR-03): blank turns dropped, a long reply cut to
+ * the turn limit, then the oldest turns dropped until the count and the encoded body fit. The last
+ * turn (the learner's new message) is always kept.
+ */
+export function fitHistory(turns: readonly ChatTurn[], limits = CHAT_LIMITS): ChatTurn[] {
+  const clean = turns
+    .filter((t) => t.content.trim() !== "")
+    .map(({ role, content }) => ({ role, content: content.slice(0, limits.turnChars) }));
+  let start = Math.max(0, clean.length - limits.turns);
+  while (start < clean.length - 1 && bodyBytes(clean.slice(start)) > limits.bodyBytes) start += 1;
+  return clean.slice(start);
 }
 
 /** True when the service answers /health as Libero. */
