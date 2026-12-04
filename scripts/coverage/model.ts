@@ -78,6 +78,8 @@ export interface Requirement {
   id: string;
   text: string;
   phase: string;
+  /** Set when the requirement is delivered; the generated REQUIREMENTS block ticks it. */
+  status?: "complete";
 }
 
 export interface Ownership {

@@ -92,7 +92,8 @@
       "title": "Rebrand: direction and design documents",
       "kind": "platform",
       "atom": null,
-      "requirements": ["RB-01", "RB-02", "RB-03", "RB-04", "RB-05"]
+      "requirements": ["RB-01", "RB-02", "RB-03", "RB-04", "RB-05"],
+      "status": "complete"
     },
     {
       "number": "11",
@@ -120,7 +121,8 @@
       "title": "Build feed and stable preview",
       "kind": "platform",
       "atom": null,
-      "requirements": ["FEED-01", "FEED-02", "FEED-03"]
+      "requirements": ["FEED-01", "FEED-02", "FEED-03"],
+      "status": "complete"
     },
     {
       "number": "15",

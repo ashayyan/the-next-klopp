@@ -75,7 +75,8 @@ export const REQUIRED_DATA_KEYS = [
 export const SPACE_KEYS = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
 export const TEXT_KEYS = ["label", "body", "heading", "display"] as const;
 export const RADIUS_KEYS = ["sm", "md", "lg"] as const;
-export const FONT_KEYS = ["sans", "mono", "display"] as const;
+/** `pixel` (Geist Pixel numerals, Phase 10 D-06) is optional; the other three are required. */
+export const FONT_KEYS = ["sans", "mono", "display", "pixel"] as const;
 
 const colourValue = z.string().refine((s) => HEX_COLOUR.test(s) || ALIAS.test(s), {
   message: "colour must be #RRGGBB, #RRGGBBAA (upper case) or an alias like {color.accent}",
@@ -171,7 +172,12 @@ export const tokenDocumentSchema = z.strictObject({
   color: z.strictObject({ light: themeMap, dark: themeMap }),
   pitch: z.strictObject({ light: themeMap, dark: themeMap, glyphText: typographyLeaf }),
   data: z.strictObject({ light: themeMap, dark: themeMap }),
-  font: z.strictObject({ display: fontLeaf, sans: fontLeaf, mono: fontLeaf }),
+  font: z.strictObject({
+    display: fontLeaf,
+    sans: fontLeaf,
+    mono: fontLeaf,
+    pixel: fontLeaf.optional(),
+  }),
   text: z.strictObject({
     label: typographyLeaf,
     body: typographyLeaf,

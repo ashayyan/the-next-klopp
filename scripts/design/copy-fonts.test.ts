@@ -65,12 +65,15 @@ describe("the system families", () => {
   const refs = collectReferences(root);
   const files = [...new Set(refs.flatMap((i) => i.refs.map((x) => x.src)))];
 
-  it("references the two DESIGN.md families (Mona Sans, Geist Mono) and nothing else", () => {
-    expect(refs.map((i) => i.input)).toEqual([SYSTEM_INPUT]);
-    expect(new Set(refs.flatMap((i) => i.refs.map((x) => x.family)))).toEqual(
+  it("references the DESIGN.md families plus Geist Pixel from the Phase 10 direction sets", () => {
+    expect(refs[0]?.input).toBe(SYSTEM_INPUT);
+    expect(new Set(refs[0]?.refs.map((x) => x.family))).toEqual(
       new Set(["mona-sans", "geist-mono"]),
     );
-    expect(files).toHaveLength(2);
+    expect(new Set(refs.flatMap((i) => i.refs.map((x) => x.family)))).toEqual(
+      new Set(["mona-sans", "geist-mono", "geist-pixel"]),
+    );
+    expect(files).toHaveLength(3);
   });
 
   it("holds exactly one folder per referenced family under public/fonts", () => {
@@ -98,12 +101,13 @@ describe("the system families", () => {
     }
   });
 
-  it("lists one OFL-1.1 section per shipped family with version 5.3.0 and the licence text", () => {
+  it("lists one OFL-1.1 section per shipped family with its pinned version and the licence text", () => {
     const md = readFileSync(join(root, "public", "fonts", "LICENSES.md"), "utf8");
-    expect(md.match(/^## /gm)).toHaveLength(2);
-    expect(md.match(/- Licence: OFL-1\.1/g)).toHaveLength(2);
+    expect(md.match(/^## /gm)).toHaveLength(3);
+    expect(md.match(/- Licence: OFL-1\.1/g)).toHaveLength(3);
     expect(md.match(/ 5\.3\.0$/gm)).toHaveLength(2);
-    expect(md.match(/SIL Open Font License, Version 1\.1/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(md.match(/geist-pixel 5\.3\.1$/gm)).toHaveLength(1);
+    expect(md.match(/SIL Open Font License, Version 1\.1/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
   it("--check exits 0 on the repo tree", () => {

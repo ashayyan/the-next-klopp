@@ -134,16 +134,16 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [ ] **DATA-01** (Phase 215): Tracks 15-20 content incl. Python lab (Pyodide/DuckDB-WASM) (existing v2 id; delivered as content atoms).
 - [ ] **RSCH-07** (Phase 15): Each brief 6.2 domain deferred in GAPS.md is researched just in time (findings, sources, visual ideas, verifier pass) before the first atom of the track it gates.
 - [ ] **RSCH-08** (Phase 15): Each 6.3 seed source not yet in SOURCE_REGISTRY.json is verified (status, licence, terms) and registered in the research of the first track that needs it.
-- [ ] **COV-01** (Phase 9): The brief-item ledger (brief rows plus review additions) is committed and every row is owned by exactly one atom or requirement; listed minimums (roles, components) are floors the ledger may extend.
-- [ ] **COV-02** (Phase 9): A generated coverage matrix shows each ledger row's owner, phase and status (shipped or planned).
-- [ ] **COV-03** (Phase 9): npm run coverage:check fails on any unowned row, unknown requirement or phase, and any role competency lacking at least one lesson, one practice task and one assessment.
-- [ ] **COV-04** (Phase 9): coverage:check runs in the pre-push hook and as a required CI check.
-- [ ] **COV-05** (Phase 9): At every milestone close an independent reviewer re-reads the brief against the ledger and records gaps before the next milestone is planned.
-- [ ] **RB-01** (Phase 10): REBRAND.md records why the current look is replaced, what must survive (Pitch Standard meaning, accessibility, anti-slop rules) and the success test.
-- [ ] **RB-02** (Phase 10): 2-3 rebrand directions are rendered as real screens at 3 widths and the learner picks one (checkpoint, recorded in docs/decisions).
-- [ ] **RB-03** (Phase 10): BRAND.md defines name and wordmark use, voice and imagery rules.
-- [ ] **RB-04** (Phase 10): DESIGN.md is rewritten for the chosen direction and still covers every brief 9 section with the colour-blind gate passing.
-- [ ] **RB-05** (Phase 10): STYLE.md sets copy and microcopy rules (plain words, short sentences, no guilt or hype language).
+- [x] **COV-01** (Phase 9): The brief-item ledger (brief rows plus review additions) is committed and every row is owned by exactly one atom or requirement; listed minimums (roles, components) are floors the ledger may extend.
+- [x] **COV-02** (Phase 9): A generated coverage matrix shows each ledger row's owner, phase and status (shipped or planned).
+- [x] **COV-03** (Phase 9): npm run coverage:check fails on any unowned row, unknown requirement or phase, and any role competency lacking at least one lesson, one practice task and one assessment.
+- [x] **COV-04** (Phase 9): coverage:check runs in the pre-push hook and as a required CI check.
+- [x] **COV-05** (Phase 9): At every milestone close an independent reviewer re-reads the brief against the ledger and records gaps before the next milestone is planned.
+- [x] **RB-01** (Phase 10): REBRAND.md records why the current look is replaced, what must survive (Pitch Standard meaning, accessibility, anti-slop rules) and the success test.
+- [x] **RB-02** (Phase 10): 2-3 rebrand directions are rendered as real screens at 3 widths and the learner picks one (checkpoint, recorded in docs/decisions).
+- [x] **RB-03** (Phase 10): BRAND.md defines name and wordmark use, voice and imagery rules.
+- [x] **RB-04** (Phase 10): DESIGN.md is rewritten for the chosen direction and still covers every brief 9 section with the colour-blind gate passing.
+- [x] **RB-05** (Phase 10): STYLE.md sets copy and microcopy rules (plain words, short sentences, no guilt or hype language).
 - [ ] **RB-06** (Phase 11): Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.
 - [ ] **RB-07** (Phase 11): Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.
 - [ ] **RB-08** (Phase 11): The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.
@@ -157,9 +157,9 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [ ] **PH-03** (Phase 13): Pitch interactions (drag, tap, scrub) work by touch with 44 px targets.
 - [ ] **PH-04** (Phase 13): A web app manifest lets the learner install the app on the phone home screen.
 - [ ] **PH-05** (Phase 13): Export and import move progress between PC localhost and the phone origin in two taps.
-- [ ] **FEED-01** (Phase 14): 'What's new' becomes a build feed generated from merged chapters and fixes.
-- [ ] **FEED-02** (Phase 14): The learner sees the build's roadmap position next to their own (chapters ahead).
-- [ ] **FEED-03** (Phase 14): A stable protected preview URL always serves the latest build.
+- [x] **FEED-01** (Phase 14): 'What's new' becomes a build feed generated from merged chapters and fixes.
+- [x] **FEED-02** (Phase 14): The learner sees the build's roadmap position next to their own (chapters ahead).
+- [x] **FEED-03** (Phase 14): A stable protected preview URL always serves the latest build.
 - [ ] **BUD-01** (Phase 17): Local companion service with streamed text chat from a local model, token pairing and an offline state.
 - [ ] **BUD-02** (Phase 24): Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).
 - [ ] **BUD-03** (Phase 28): Read-only app-awareness tools: progress snapshot, due cards, open lesson.

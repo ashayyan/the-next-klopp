@@ -68,10 +68,12 @@ describe("floodlit tracer: schema, generator, Tailwind", () => {
     expect(read(SYSTEM_OUT)).toBe(css);
   });
 
-  it("lists the system file and no direction sets (04-13 collapse)", () => {
+  it("lists the system file and the three Phase 10 direction sets", () => {
     const inputs = listTokenInputs(root);
     expect(inputs.system).toEqual({ input: SYSTEM_INPUT, out: SYSTEM_OUT, scope: null });
-    expect(inputs.directions).toEqual([]);
+    expect(inputs.directions.map((d) => d.input)).toEqual(
+      ["blueprint", "dither", "section"].map((id) => `${DIRECTION_DIR}/${id}.tokens.json`),
+    );
   });
 
   it("keeps every Phase 3 variable name in the light and in the dark block", () => {
@@ -125,10 +127,11 @@ const SCRIPT = join(root, "scripts", "design", "build-tokens.ts");
 const run = (args: string[]) =>
   spawnSync(process.execPath, [SCRIPT, ...args], { cwd: root, encoding: "utf8" });
 
-describe("the direction token files are gone", () => {
-  it("the folder is deleted and a missing folder gives no direction sets", () => {
-    expect(existsSync(join(root, DIRECTION_DIR))).toBe(false);
-    expect(listTokenInputs(root).directions).toEqual([]);
+describe("direction token files", () => {
+  it("holds only the Phase 10 candidates (floodlit stays in DESIGN.md); a missing folder gives none", () => {
+    expect(existsSync(join(root, DIRECTION_DIR, "floodlit.tokens.json"))).toBe(false);
+    expect(listTokenInputs(root).directions).toHaveLength(3);
+    expect(listTokenInputs(join(root, "no-such-root")).directions).toEqual([]);
   });
 
   it("DESIGN.md is the one token source: floodlit, dark primary", () => {
@@ -211,7 +214,7 @@ describe("CLI", () => {
   it("--check exits 0 on the unchanged tree and prints one output file", () => {
     const r = run(["--check"]);
     expect(r.status).toBe(0);
-    expect(r.stdout).toContain("tokens ok: 1 file(s)");
+    expect(r.stdout).toContain("tokens ok: 4 file(s)");
   });
 
   it("--check exits 1 and prints 'tokens drift:' after one changed byte", () => {

@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 10
-current_phase_name: Rebrand: direction and design documents
+current_phase: 11
+current_phase_name: "Re-skin: tokens, primitives and pitch"
 current_plan: 0
 status: executing
-stopped_at: Phase 9 closed out (09-01 complete, verification and security written)
-last_updated: "2026-12-04T04:03:17.022Z"
+stopped_at: "Phase 10 complete: Section direction picked (ADR 0032), REBRAND/BRAND/DESIGN/STYLE written"
+last_updated: "2026-12-04T05:21:47.098Z"
 last_activity: 2026-12-04
-last_activity_desc: Phase 9 complete, transitioned to Phase 10
+last_activity_desc: Phase 10 complete, transitioned to Phase 11
 state_head: aea335c9c7f1fb97747c54143ea0aa086177cb84
 progress:
   total_phases: 460
-  completed_phases: 9
-  total_plans: 149
-  completed_plans: 149
+  completed_phases: 10
+  total_plans: 150
+  completed_plans: 150
   percent: 2
 ---
 
@@ -24,7 +24,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-27)
 
 **Core value:** Every concept is shown, then touched, then practised in a short visual lesson grounded in real Premier League examples and traceable free sources, so a visual, ADHD learner builds professional-level football understanding.
-**Current focus:** Phase 10 — Rebrand: direction and design documents
+**Current focus:** Phase 11 — Re-skin: tokens, primitives and pitch (Section direction, ADR 0032)
 
 ## Current Position
 

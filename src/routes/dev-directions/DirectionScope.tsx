@@ -19,12 +19,20 @@ import {
   type ThemeChoice,
   type ThemeName,
 } from "../../ui/theme.ts";
+// The Phase 10 direction token sets: each only applies under its own [data-direction="<id>"].
+import "./tokens/blueprint.css";
+import "./tokens/dither.css";
+import "./tokens/section.css";
+import "./rebrand/rebrand.css";
 
 export type { ThemeName };
 
 export interface Direction {
-  /** Only the picked direction (ADR 0010); programme and notebook live in git history only. */
-  id: "floodlit";
+  /**
+   * floodlit is the ADR 0010 pick (programme and notebook live in git history only); blueprint,
+   * dither and section are the Phase 10 rebrand candidates, each with its own scoped token set.
+   */
+  id: "floodlit" | "blueprint" | "dither" | "section";
   name: string;
   idea: string;
   primaryTheme: ThemeName;
@@ -49,6 +57,24 @@ export const DIRECTIONS: readonly Direction[] = [
     name: "Floodlit",
     idea: "The analysts’ video room at night: the pitch is the one lit object.",
     primaryTheme: primaryOf(systemMeta),
+  },
+  {
+    id: "blueprint",
+    name: "Touchline Blueprint",
+    idea: "A hairline drawing set: plan views, dimension lines, drafting frames, mono coordinates.",
+    primaryTheme: "dark",
+  },
+  {
+    id: "dither",
+    name: "Floodlight Dither",
+    idea: "Every count is a 4 px cell; one ordered-dither field per screen; big pixel numerals.",
+    primaryTheme: "dark",
+  },
+  {
+    id: "section",
+    name: "Chalk Section",
+    idea: "Chalk line art on blueprint paper: sections, elevations and the club as a building.",
+    primaryTheme: "dark",
   },
 ];
 
