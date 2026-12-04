@@ -120,11 +120,52 @@ export async function* readNdjson(stream: ReadableStream<Uint8Array>): AsyncGene
   }
 }
 
+/** One citation of a grounded answer (ADR 0031): a lesson step, mission, glossary term or source. */
+export interface Cite {
+  id: string;
+  label: string;
+  /** In-app route (`/learn/…`, `/watch-gym/…`) or an https source URL; null when it opens nothing. */
+  href: string | null;
+}
+
+const IN_APP_HREF = /^\/(learn|watch-gym)\/[a-z0-9-]+(\?step=[a-z0-9-]+)?$/;
+const CITE_ID = /^[LGWS]:[a-z0-9-]+(#[a-z0-9-]+)?$/;
+
+/**
+ * The citations of a `cites` line, checked: known id shapes only, labels capped, and a link only
+ * when it is an in-app lesson or mission route or an https URL (T-24-07). At most eight.
+ */
+export function parseCites(items: unknown): Cite[] {
+  if (!Array.isArray(items)) return [];
+  const cites: Cite[] = [];
+  for (const item of items.slice(0, 8)) {
+    if (typeof item !== "object" || item === null) continue;
+    const { id, label, href } = item as Record<string, unknown>;
+    if (typeof id !== "string" || !CITE_ID.test(id)) continue;
+    if (typeof label !== "string" || label.trim() === "") continue;
+    let safe: string | null = null;
+    if (typeof href === "string") {
+      if (IN_APP_HREF.test(href)) safe = href;
+      else if (/^https:\/\//.test(href)) {
+        try {
+          safe = new URL(href).protocol === "https:" ? href : null;
+        } catch {
+          safe = null;
+        }
+      }
+    }
+    cites.push({ id, label: label.slice(0, 120), href: safe });
+  }
+  return cites;
+}
+
 export interface StreamChatOptions {
   token: string;
   messages: ChatTurn[];
   signal: AbortSignal;
   onToken: (text: string) => void;
+  /** The verified citations of a grounded answer, sent once before `done`. */
+  onCites?: (cites: Cite[]) => void;
   fetchImpl?: Fetch;
 }
 
@@ -152,8 +193,9 @@ export async function streamChat(options: StreamChatOptions): Promise<"done" | "
   if (!response.ok || response.body === null) throw failureOf(response.status);
   try {
     for await (const value of readNdjson(response.body)) {
-      const line = value as { type?: unknown; text?: unknown; code?: unknown };
+      const line = value as { type?: unknown; text?: unknown; code?: unknown; items?: unknown };
       if (line.type === "token" && typeof line.text === "string") options.onToken(line.text);
+      else if (line.type === "cites") options.onCites?.(parseCites(line.items));
       else if (line.type === "done") return "done";
       else if (line.type === "error") {
         throw new CompanionError(

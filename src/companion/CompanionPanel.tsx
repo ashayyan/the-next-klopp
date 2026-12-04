@@ -3,15 +3,19 @@
 // returns to the button). Four views: checking, offline (the service is not running: lessons never
 // depend on it), unpaired (paste the code once; kept in Dexie settings) and chat (tokens appear as
 // they stream; Stop aborts the reply). The streamed text is the caption; nothing is spoken yet.
+// A grounded answer (ADR 0031) ends with citation chips: a lesson chip opens that lesson step and
+// closes the panel; a source chip opens the registry page in a new tab.
 // The conversation lives in memory only until the memory phase.
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router";
 import { Button } from "../ui/Button.tsx";
 import { TextInput } from "../ui/Field.tsx";
 import { CloseIcon, CrossIcon } from "../ui/icons/index.tsx";
 import type { CompanionPanelProps } from "./CompanionButton.tsx";
 import {
   type ChatTurn,
+  type Cite,
   CompanionError,
   type CompanionFailure,
   checkHealth,
@@ -25,6 +29,7 @@ type View = "checking" | "offline" | "unpaired" | "chat";
 interface Turn extends ChatTurn {
   id: number;
   stopped?: boolean;
+  cites?: Cite[];
 }
 
 /** Longest message, in characters; the service holds the same limit. */
@@ -48,7 +53,9 @@ export const COPY = {
   wrongCode: "Libero didn’t accept that code. Copy it again from the terminal.",
   savedRefused: "Libero didn’t accept the saved code. Paste the code from the terminal again.",
   empty:
-    "Ask about a study plan or how the app works. Football questions come once Libero’s lesson index is built.",
+    "Ask about your lessons or a study plan. Each answer shows where it is taught; what isn’t taught yet, Libero says so.",
+  citesLabel: "Where this is taught",
+  newTab: "(opens in a new tab)",
   modelDown: "Libero is running but its model isn’t answering. Start Ollama, then send again.",
   stopped: "Stopped.",
   lost: "Libero stopped answering. Check that npm run buddy is still running.",
@@ -69,6 +76,40 @@ const BACKDROP =
 const TITLE = "font-display text-heading [font-stretch:var(--font-display-stretch)]";
 const LINE = "text-body text-ink";
 const MUTED = "text-label text-ink-muted";
+
+const CHIP =
+  "inline-flex min-h-11 max-w-full items-center rounded-sm border border-control-border px-2 font-semibold text-label text-ink no-underline hov:bg-surface-panel fv:outline-2 fv:outline-offset-2 fv:outline-focus-ring";
+
+/** One citation: an in-app link, an external https link in a new tab, or plain text. */
+function CiteChip({ cite, onFollow }: { cite: Cite; onFollow: () => void }) {
+  const label = <span className="min-w-0 truncate">{cite.label}</span>;
+  if (cite.href?.startsWith("/")) {
+    return (
+      <Link to={cite.href} onClick={onFollow} className={CHIP} data-cite={cite.id}>
+        {label}
+      </Link>
+    );
+  }
+  if (cite.href) {
+    return (
+      <a
+        href={cite.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={CHIP}
+        data-cite={cite.id}
+      >
+        {label}
+        <span className="sr-only"> {COPY.newTab}</span>
+      </a>
+    );
+  }
+  return (
+    <span className={CHIP} data-cite={cite.id}>
+      {label}
+    </span>
+  );
+}
 
 function ErrorLine({ children }: { children: string }) {
   return (
@@ -198,6 +239,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
         messages: history,
         signal: abort.signal,
         onToken: (piece) => appendTo((t) => ({ ...t, content: t.content + piece })),
+        onCites: (cites) => appendTo((t) => ({ ...t, cites })),
       });
       if (result === "stopped") appendTo((t) => ({ ...t, stopped: true }));
     } catch (error) {
@@ -324,6 +366,19 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                       <span className="whitespace-pre-wrap break-words text-body" data-turn-text>
                         {turn.content}
                       </span>
+                      {turn.cites && turn.cites.length > 0 ? (
+                        <ul
+                          aria-label={COPY.citesLabel}
+                          className="m-0 flex list-none flex-wrap gap-2 p-0 pt-1"
+                          data-turn-cites
+                        >
+                          {turn.cites.map((cite) => (
+                            <li key={cite.id} className="min-w-0 max-w-full">
+                              <CiteChip cite={cite} onFollow={() => onOpenChange(false)} />
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                       {turn.stopped ? <span className={MUTED}>{COPY.stopped}</span> : null}
                     </li>
                   ))}
