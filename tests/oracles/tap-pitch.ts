@@ -97,8 +97,10 @@ export async function pickWithKeyboard(
     }
   }
   await d.press("Enter");
-  await expect(trigger, `tap-pitch: the list shows “${label}”`).toHaveText(label);
+  // The close is awaited first: asserting the trigger text while the popup is still unmounting raced
+  // the list under load (08.1 carried item; own-clip and review-pitch keyboard-Select flakes).
   await expect(d.read.getByRole("listbox"), "tap-pitch: the list closed").toHaveCount(0);
+  await expect(trigger, `tap-pitch: the list shows “${label}”`).toHaveText(label);
 }
 
 async function completeText(

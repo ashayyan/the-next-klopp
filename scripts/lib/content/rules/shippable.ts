@@ -13,7 +13,7 @@ import {
   type ContentVerificationClaim,
   isNotRead,
 } from "../../../../src/schemas/contentVerification.ts";
-import type { VerificationRecord } from "../../../../src/schemas/lesson.ts";
+import { isLessonClaimNotRead, type VerificationRecord } from "../../../../src/schemas/lesson.ts";
 import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { countWords } from "../../words.ts";
 import type { Claim } from "../claims.ts";
@@ -250,7 +250,7 @@ function checkRecord(
     );
   }
   for (const claim of record.claims) {
-    if (claim.excerptId === undefined) continue;
+    if (isLessonClaimNotRead(claim) || claim.excerptId === undefined) continue;
     if (registryExcerptSha(claim.sourceId, claim.excerptId, ctx) === claim.excerptSha256) continue;
     gate(
       file,
@@ -395,6 +395,7 @@ function excerptLength(lesson: LessonInput, ctx: RuleContext): Issue[] {
   if (found?.record == null) return [];
   const issues: Issue[] = [];
   for (const claim of found.record.claims) {
+    if (isLessonClaimNotRead(claim)) continue;
     for (const message of excerptProblems(claim, ctx)) {
       issues.push({
         file: found.file,

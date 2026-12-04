@@ -239,6 +239,32 @@ export const verificationClaimSchema = z.strictObject({
   verdict: z.enum(VERIFICATION_VERDICTS),
 });
 
+/**
+ * A claim a person read in a browser (ADR 0017, 08.1-02): the source's terms forbid automated
+ * access, so the verifier passed --manual-check. A claim without `read` is an automated fetch.
+ */
+export const verificationReadClaimSchema = verificationClaimSchema.extend({
+  read: z.enum(["automated-fetch", "manual-check"]).optional(),
+});
+
+/**
+ * A claim nobody has read yet, recorded honestly: no fetch time, passage hash or excerpt, and the
+ * verdict `unsupported`, so the shippable gate keeps the lesson from shipping until a person checks it.
+ */
+export const verificationNotReadClaimSchema = z.strictObject({
+  claimId: verificationClaimSchema.shape.claimId,
+  sourceId: verificationClaimSchema.shape.sourceId,
+  dataRef: verificationClaimSchema.shape.dataRef,
+  url: verificationClaimSchema.shape.url,
+  read: z.literal("not-read"),
+  verdict: z.literal("unsupported"),
+});
+
+export const verificationRecordClaimSchema = z.discriminatedUnion("read", [
+  verificationReadClaimSchema,
+  verificationNotReadClaimSchema,
+]);
+
 /** verification.json next to a lesson (QA-01). Semantic checks are the validator's (05-13). */
 export const verificationSchema = z.strictObject({
   lessonId: kebabId,
@@ -248,10 +274,21 @@ export const verificationSchema = z.strictObject({
   verifier: text(120),
   verifierModel: text(80),
   verifiedAt: utcDateTime,
-  claims: z.array(verificationClaimSchema).max(200),
+  claims: z.array(verificationRecordClaimSchema).max(200),
 });
 
-export type VerificationClaim = z.infer<typeof verificationClaimSchema>;
+/** A claim whose source was read (by a fetch or by a person): the shape every excerpt check needs. */
+export type VerificationClaim = z.infer<typeof verificationReadClaimSchema>;
+export type VerificationNotReadClaim = z.infer<typeof verificationNotReadClaimSchema>;
+/** One claim of a lesson's verification.json: read, or not read yet. */
+export type VerificationRecordClaim = z.infer<typeof verificationRecordClaimSchema>;
+
+/** True for a claim nobody has read (`read: "not-read"`). */
+export function isLessonClaimNotRead(
+  claim: VerificationRecordClaim,
+): claim is VerificationNotReadClaim {
+  return claim.read === "not-read";
+}
 export type VerificationRecord = z.infer<typeof verificationSchema>;
 
 /** What kind of build change a What's new entry announces (FEED-01). */

@@ -4,7 +4,11 @@
 // excerpt-length and whats-new rules in memory.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { LessonSpec, VerificationRecord } from "../../../../src/schemas/lesson.ts";
+import {
+  isLessonClaimNotRead,
+  type LessonSpec,
+  type VerificationRecord,
+} from "../../../../src/schemas/lesson.ts";
 import { excerptSha256 } from "../../../research/lib/excerpt-hash.ts";
 import { loadLesson, loadSharedInputs, loadVerification } from "../context.ts";
 import { formatIssue, type LessonInput, RULES, runRules, type VerificationFile } from "./index.ts";
@@ -18,7 +22,10 @@ const baseFile = loadVerification(ROOT, DIR) as VerificationFile;
 const baseRecord = baseFile.record as VerificationRecord;
 const supported: VerificationRecord = {
   ...baseRecord,
-  claims: baseRecord.claims.map((c) => ({ ...c, verdict: "supported" as const })),
+  claims: baseRecord.claims.map((c) => {
+    if (isLessonClaimNotRead(c)) throw new Error("shippable--unsupported must start read");
+    return { ...c, verdict: "supported" as const };
+  }),
 };
 const gate = RULES.filter((r) => r.id === "shippable");
 

@@ -33,10 +33,11 @@ const PASSAGE = "Test passage: the  ball is wholly past the line\nbetween the po
 
 let tmp = "";
 
-function writeRegistry(derivative: string) {
+function writeRegistry(derivative: string, access?: string) {
   const registry = JSON.parse(readFileSync(join(ROOT, "research", "SOURCE_REGISTRY.json"), "utf8"));
   const entry = registry.find((e: { id: string }) => e.id === IFAB);
   entry.license.derivative.value = derivative;
+  if (access !== undefined) entry.license.automated_access.value = access;
   writeFileSync(join(tmp, "research", "SOURCE_REGISTRY.json"), JSON.stringify([entry]), "utf8");
 }
 
@@ -87,8 +88,18 @@ function verdicts(claimIds: string[], patch: Record<string, unknown> = {}): stri
 
 const recordPath = (dir: string) => join(tmp, "content", "_fixtures", dir, "verification.json");
 
-function record(lesson: string, file: string, verifier: string, model: string) {
-  return cli("--record", lesson, "--verdicts", file, "--verifier", verifier, "--model", model);
+function record(lesson: string, file: string, verifier: string, model: string, ...extra: string[]) {
+  return cli(
+    "--record",
+    lesson,
+    "--verdicts",
+    file,
+    "--verifier",
+    verifier,
+    "--model",
+    model,
+    ...extra,
+  );
 }
 
 describe("verify-lesson --worksheet", () => {
@@ -150,8 +161,9 @@ describe("verify-lesson --record", () => {
       verifiedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
     });
     expect(rec.claims.map((c) => c.claimId)).toEqual(["do-the-check/fact-1"]);
-    expect(rec.claims[0]?.excerptSha256).toBe(excerptSha256(PASSAGE));
-    expect(rec.claims[0]?.fetchedAt).toBe("2026-11-28T10:00:00Z");
+    const first = rec.claims[0] as { excerptSha256?: string; fetchedAt?: string } | undefined;
+    expect(first?.excerptSha256).toBe(excerptSha256(PASSAGE));
+    expect(first?.fetchedAt).toBe("2026-11-28T10:00:00Z");
 
     // The gate accepts the record once the lesson is shippable (it already is).
     const ctx = loadContext(tmp);
@@ -235,5 +247,93 @@ describe("verify-lesson --record", () => {
   it("exits 2 for a verdicts file that breaks its shape", () => {
     const file = verdicts(["do-the-check/fact-1"], { verdict: "maybe" });
     expect(record(FACT_LESSON, file, "gsd-verifier/test", "claude-opus-5-5").code).toBe(2);
+  });
+});
+
+describe("verify-lesson --manual-check and not-read (ADR 0017 parity)", () => {
+  const CLAIM = "do-the-check/fact-1";
+  const WHO = "gsd-verifier/test";
+  const OPUS_MODEL = "claude-opus-5-5";
+  const URL_OF_IFAB =
+    "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en";
+
+  /** A verdicts file holding one not-read entry for the claim. */
+  function notRead(extra: Record<string, unknown> = {}): string {
+    const file = join(tmp, "test-results", "verdicts.json");
+    mkdirSync(join(tmp, "test-results"), { recursive: true });
+    writeFileSync(
+      file,
+      JSON.stringify([
+        { claimId: CLAIM, sourceId: IFAB, url: URL_OF_IFAB, read: "not-read", ...extra },
+      ]),
+      "utf8",
+    );
+    return file;
+  }
+
+  it("records read: manual-check for a claim on a source named in --manual-check", () => {
+    writeRegistry("conditional", "no");
+    const r = record(FACT_LESSON, verdicts([CLAIM]), WHO, OPUS_MODEL, "--manual-check", IFAB);
+    expect(r.code).toBe(0);
+    const rec = verificationSchema.parse(JSON.parse(readFileSync(recordPath("fx-fact"), "utf8")));
+    expect(rec.claims[0]).toMatchObject({ claimId: CLAIM, read: "manual-check" });
+  });
+
+  it("records read: automated-fetch for a source that allows it", () => {
+    const r = record(FACT_LESSON, verdicts([CLAIM]), WHO, OPUS_MODEL);
+    expect(r.code).toBe(0);
+    const rec = JSON.parse(readFileSync(recordPath("fx-fact"), "utf8"));
+    expect(rec.claims[0]).toMatchObject({ read: "automated-fetch" });
+  });
+
+  it("refuses a source whose terms forbid automated access when --manual-check is missing", () => {
+    writeRegistry("conditional", "no");
+    const r = record(FACT_LESSON, verdicts([CLAIM]), WHO, OPUS_MODEL);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("forbids automated access");
+    expect(r.err).toContain(`--manual-check ${IFAB}`);
+    expect(existsSync(recordPath("fx-fact"))).toBe(false);
+  });
+
+  it("refuses --manual-check that names a source no read verdict cites", () => {
+    const r = record(
+      FACT_LESSON,
+      verdicts([CLAIM]),
+      WHO,
+      OPUS_MODEL,
+      "--manual-check",
+      "src-nowhere",
+    );
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("--manual-check names “src-nowhere”, but no read verdict cites it.");
+    expect(existsSync(recordPath("fx-fact"))).toBe(false);
+  });
+
+  it("accepts a not-read entry and records it as unsupported with no fetch time", () => {
+    const r = record(FACT_LESSON, notRead(), WHO, OPUS_MODEL);
+    expect(r.code).toBe(0);
+    const rec = verificationSchema.parse(JSON.parse(readFileSync(recordPath("fx-fact"), "utf8")));
+    expect(rec.claims[0]).toEqual({
+      claimId: CLAIM,
+      sourceId: IFAB,
+      url: URL_OF_IFAB,
+      read: "not-read",
+      verdict: "unsupported",
+    });
+    // The shippable gate keeps the lesson from shipping on it.
+    const gate = RULES.filter((x) => x.id === "shippable");
+    const issues = runRules(loadContext(tmp), gate).map(formatIssue);
+    expect(issues.some((l) => l.includes("has an unsupported claim"))).toBe(true);
+  });
+
+  it("refuses a not-read entry on a source that --manual-check says a person read", () => {
+    const r = record(FACT_LESSON, notRead(), WHO, OPUS_MODEL, "--manual-check", IFAB);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("is marked not-read, but --manual-check says a person read");
+  });
+
+  it("exits 2 for a not-read entry that carries read-only fields", () => {
+    const file = notRead({ passage: PASSAGE });
+    expect(record(FACT_LESSON, file, WHO, OPUS_MODEL).code).toBe(2);
   });
 });
