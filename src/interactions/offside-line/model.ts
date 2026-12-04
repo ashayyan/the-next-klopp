@@ -31,6 +31,9 @@ export const LAW_QUOTES = {
     "There is no offside offence if a player receives the ball directly from: a goal kick, a throw-in or a corner kick",
 } as const;
 
+export const SANCTION =
+  "If an offside offence occurs, the referee awards an indirect free kick where the offence occurred, including if it is in the player's own half of the field of play.";
+
 export type Restart = "throw-in" | "goal-kick" | "corner";
 
 export type PositionCase =
@@ -58,6 +61,55 @@ export interface PositionDetail {
   distanceDm: number;
   armOnly: boolean;
 }
+
+export type Involvement =
+  | "stays-out"
+  | "plays-ball"
+  | "blocks-view"
+  | "rebound"
+  | "deliberate-save"
+  | "deliberate-play"
+  | "unsuccessful-deliberate-play"
+  | "restart";
+
+export type OffenceReason =
+  | "onside"
+  | "position-only"
+  | "interfering-with-play"
+  | "interfering-with-opponent"
+  | "gaining-advantage"
+  | "deliberate-play-resets"
+  | "restart";
+
+export interface OffenceResult {
+  offence: boolean;
+  reason: OffenceReason;
+}
+
+export type JudgeVerdict = "onside" | "offside-position-only" | "offside-offence";
+
+export interface OffenceChoice {
+  id: string;
+  label: string;
+  involvement: Involvement;
+}
+
+export const OFFENCE_CHOICES: readonly OffenceChoice[] = [
+  { id: "stays-out", label: "Stays out of it", involvement: "stays-out" },
+  { id: "plays-ball", label: "Plays the ball", involvement: "plays-ball" },
+  { id: "blocks-view", label: "Blocks the goalkeeper’s view", involvement: "blocks-view" },
+  { id: "rebound", label: "Plays a rebound off the post", involvement: "rebound" },
+  {
+    id: "deliberate-play",
+    label: "Receives a defender’s deliberate pass",
+    involvement: "deliberate-play",
+  },
+  {
+    id: "restart",
+    label: "Receives it straight from a throw-in",
+    involvement: "restart",
+  },
+];
 
 /** Convert metres at the UI edge to the model's integer decimetres. */
 export function toDm(metres: number): number {
@@ -203,3 +255,37 @@ export const PRESETS = {
     restart: null,
   },
 } as const satisfies Record<string, OffsidePreset>;
+
+/** Whether an attacker in an offside position commits an offside offence. */
+export function offenceOf(positionCase: PositionCase, involvement: Involvement): OffenceResult {
+  if (
+    positionCase === "restart-no-offence" ||
+    (positionCase === "offside-position" && involvement === "restart")
+  ) {
+    return { offence: false, reason: "restart" };
+  }
+  if (positionCase !== "offside-position") return { offence: false, reason: "onside" };
+
+  switch (involvement) {
+    case "plays-ball":
+      return { offence: true, reason: "interfering-with-play" };
+    case "blocks-view":
+      return { offence: true, reason: "interfering-with-opponent" };
+    case "rebound":
+    case "deliberate-save":
+      return { offence: true, reason: "gaining-advantage" };
+    case "deliberate-play":
+    case "unsuccessful-deliberate-play":
+      return { offence: false, reason: "deliberate-play-resets" };
+    case "stays-out":
+      return { offence: false, reason: "position-only" };
+    case "restart":
+      return { offence: false, reason: "restart" };
+  }
+}
+
+/** The chapter-assessment answer for a frozen frame and the attacker's next action. */
+export function judgeVerdict(positionCase: PositionCase, involvement: Involvement): JudgeVerdict {
+  if (positionCase !== "offside-position" && positionCase !== "restart-no-offence") return "onside";
+  return offenceOf(positionCase, involvement).offence ? "offside-offence" : "offside-position-only";
+}

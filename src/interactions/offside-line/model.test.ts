@@ -7,13 +7,17 @@ import {
   fromDm,
   GOAL_LINE_DM,
   HALFWAY_DM,
+  judgeVerdict,
   LAW_QUOTES,
   LEVEL_BAND_DM,
   lineX,
   nudge,
+  OFFENCE_CHOICES,
+  offenceOf,
   PRESETS,
   positionDetail,
   positionVerdict,
+  SANCTION,
   SNAP_DM,
   signedDistance,
   toDm,
@@ -175,5 +179,97 @@ describe("nudge and clampAttacker", () => {
     expect(clampAttacker(1041)).toBe(1040);
     expect(nudge(1040, "ArrowRight")).toBe(1040);
     expect(nudge(400, "ArrowLeft")).toBe(400);
+  });
+});
+
+describe("offenceOf", () => {
+  it("does not penalise an attacker who stays out of active play", () => {
+    expect(offenceOf("offside-position", "stays-out")).toEqual({
+      offence: false,
+      reason: "position-only",
+    });
+  });
+
+  it("names the three ways to commit the offence", () => {
+    expect(offenceOf("offside-position", "plays-ball")).toEqual({
+      offence: true,
+      reason: "interfering-with-play",
+    });
+    expect(offenceOf("offside-position", "blocks-view")).toEqual({
+      offence: true,
+      reason: "interfering-with-opponent",
+    });
+    expect(offenceOf("offside-position", "rebound")).toEqual({
+      offence: true,
+      reason: "gaining-advantage",
+    });
+  });
+
+  it("keeps a deliberate save as gaining an advantage", () => {
+    expect(offenceOf("offside-position", "deliberate-save")).toEqual({
+      offence: true,
+      reason: "gaining-advantage",
+    });
+  });
+
+  it("treats a deliberate play, successful or not, as a reset", () => {
+    expect(offenceOf("offside-position", "deliberate-play")).toEqual({
+      offence: false,
+      reason: "deliberate-play-resets",
+    });
+    expect(offenceOf("offside-position", "unsuccessful-deliberate-play")).toEqual({
+      offence: false,
+      reason: "deliberate-play-resets",
+    });
+  });
+
+  it("gives no offence straight from a goal kick, throw-in or corner", () => {
+    expect(offenceOf("offside-position", "restart")).toEqual({ offence: false, reason: "restart" });
+    expect(offenceOf("restart-no-offence", "plays-ball")).toEqual({
+      offence: false,
+      reason: "restart",
+    });
+  });
+
+  it("gives no offence when the position case is onside", () => {
+    for (const positionCase of ["in-own-half", "not-ahead-of-ball", "level", "short"] as const) {
+      expect(offenceOf(positionCase, "plays-ball")).toEqual({ offence: false, reason: "onside" });
+    }
+  });
+});
+
+describe("judgeVerdict and offence choices", () => {
+  it("maps position and involvement to the three judge answers", () => {
+    expect(judgeVerdict("level", "plays-ball")).toBe("onside");
+    expect(judgeVerdict("offside-position", "stays-out")).toBe("offside-position-only");
+    expect(judgeVerdict("offside-position", "deliberate-play")).toBe("offside-position-only");
+    expect(judgeVerdict("offside-position", "restart")).toBe("offside-position-only");
+    expect(judgeVerdict("restart-no-offence", "plays-ball")).toBe("offside-position-only");
+    expect(judgeVerdict("offside-position", "plays-ball")).toBe("offside-offence");
+  });
+
+  it("maps the six UI choices in UI-SPEC order", () => {
+    expect(OFFENCE_CHOICES.map((choice) => choice.label)).toEqual([
+      "Stays out of it",
+      "Plays the ball",
+      "Blocks the goalkeeper’s view",
+      "Plays a rebound off the post",
+      "Receives a defender’s deliberate pass",
+      "Receives it straight from a throw-in",
+    ]);
+    expect(OFFENCE_CHOICES.map((choice) => choice.involvement)).toEqual([
+      "stays-out",
+      "plays-ball",
+      "blocks-view",
+      "rebound",
+      "deliberate-play",
+      "restart",
+    ]);
+  });
+
+  it("quotes the sanction", () => {
+    expect(SANCTION).toBe(
+      "If an offside offence occurs, the referee awards an indirect free kick where the offence occurred, including if it is in the player's own half of the field of play.",
+    );
   });
 });
