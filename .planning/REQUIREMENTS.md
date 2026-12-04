@@ -157,9 +157,9 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [ ] **PH-03** (Phase 13): Pitch interactions (drag, tap, scrub) work by touch with 44 px targets.
 - [ ] **PH-04** (Phase 13): A web app manifest lets the learner install the app on the phone home screen.
 - [ ] **PH-05** (Phase 13): Export and import move progress between PC localhost and the phone origin in two taps.
-- [ ] **FEED-01** (Phase 14): 'What's new' becomes a build feed generated from merged chapters and fixes.
-- [ ] **FEED-02** (Phase 14): The learner sees the build's roadmap position next to their own (chapters ahead).
-- [ ] **FEED-03** (Phase 14): A stable protected preview URL always serves the latest build.
+- [x] **FEED-01** (Phase 14): 'What's new' becomes a build feed generated from merged chapters and fixes.
+- [x] **FEED-02** (Phase 14): The learner sees the build's roadmap position next to their own (chapters ahead).
+- [x] **FEED-03** (Phase 14): A stable protected preview URL always serves the latest build.
 - [x] **BUD-01** (Phase 17): Local companion service with streamed text chat from a local model, token pairing and an offline state.
 - [x] **BUD-02** (Phase 24): Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).
 - [ ] **BUD-03** (Phase 28): Read-only app-awareness tools: progress snapshot, due cards, open lesson.

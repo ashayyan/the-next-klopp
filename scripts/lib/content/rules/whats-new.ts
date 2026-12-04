@@ -4,6 +4,7 @@
 // check runs once per validation (`runOnce`), also in a tree with no lessons (IN-04), so a bad id is
 // reported a single time. Messages follow the 05-13 plan copy.
 // Erasable TypeScript only.
+import { hrefIsRoute } from "../../feed.ts";
 import { lineIn } from "./ids.ts";
 import type { Issue, LessonInput, RuleContext, RuleEntry } from "./index.ts";
 
@@ -39,6 +40,27 @@ function whatsNewFeed(ctx: RuleContext): Issue[] {
         "content/whats-new.json breaks the What’s new schema (schemas/whats-new.schema.json). Fix it, then validate again.",
     });
     return issues;
+  }
+  // The build feed fields (FEED-01): a deep link is one of the study routes, an atom id is on the roadmap.
+  const refs = ctx.feedRefs;
+  if (refs) {
+    const atoms = new Set(refs.atomIds);
+    for (const entry of feed.data.entries) {
+      if (entry.href !== undefined && !hrefIsRoute(entry.href, refs.routes))
+        issues.push({
+          file: feed.file,
+          line: lineIn(feed.text, entry.href),
+          ruleId: "whats-new",
+          message: `content/whats-new.json entry “${entry.title}” links to “${entry.href}”, which is not a route of the app. Use an internal path such as /tracks or /learn/<lesson-id>.`,
+        });
+      if (typeof entry.atom === "string" && !atoms.has(entry.atom))
+        issues.push({
+          file: feed.file,
+          line: lineIn(feed.text, entry.atom),
+          ruleId: "whats-new",
+          message: `content/whats-new.json entry “${entry.title}” names atom “${entry.atom}”, which is not in docs/coverage/atoms.json. Fix the id.`,
+        });
+    }
   }
   const byId = new Map<string, LessonInput>();
   for (const l of ctx.lessons) if (l.spec && !byId.has(l.spec.id)) byId.set(l.spec.id, l);

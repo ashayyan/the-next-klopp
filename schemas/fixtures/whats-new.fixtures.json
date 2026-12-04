@@ -33,6 +33,34 @@
           }
         ]
       }
+    },
+    {
+      "name": "build-feed-entry",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "date": "2026-11-30",
+            "title": "Track 1, Chapter 2 is ready",
+            "summary": "4 lessons and a wrap-up.",
+            "lessonIds": ["referee-team"],
+            "phase": "8",
+            "atom": "T01.2.1",
+            "kind": "chapter",
+            "href": "/tracks/t01-the-game/part-a"
+          },
+          {
+            "date": "2026-12-04",
+            "title": "The build feed",
+            "summary": "A platform change with no atom.",
+            "lessonIds": [],
+            "phase": "8.1",
+            "atom": null,
+            "kind": "platform",
+            "href": "/whats-new"
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -113,6 +141,91 @@
             "title": "The app is ready for lessons",
             "summary": "Tracks, What’s new and the lesson player are in place. Track 0, Start here, is the first track to ship.",
             "lessonIds": ["Role Map"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "external-href",
+      "reason": "href is an internal path, never a URL",
+      "expect_path": "/entries/0/href",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "date": "2026-12-04",
+            "title": "T",
+            "summary": "S",
+            "lessonIds": [],
+            "href": "https://example.com/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "protocol-relative-href",
+      "reason": "href has one leading slash, not two",
+      "expect_path": "/entries/0/href",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "date": "2026-12-04",
+            "title": "T",
+            "summary": "S",
+            "lessonIds": [],
+            "href": "//example.com/"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown-kind",
+      "reason": "kind is chapter, atom, platform or fix",
+      "expect_path": "/entries/0/kind",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "date": "2026-12-04",
+            "title": "T",
+            "summary": "S",
+            "lessonIds": [],
+            "kind": "news"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-atom-id",
+      "reason": "atom is a Txx.c.a id",
+      "expect_path": "/entries/0/atom",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "date": "2026-12-04",
+            "title": "T",
+            "summary": "S",
+            "lessonIds": [],
+            "atom": "pitch"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-phase",
+      "reason": "phase is a roadmap number",
+      "expect_path": "/entries/0/phase",
+      "doc": {
+        "schemaVersion": 1,
+        "entries": [
+          {
+            "date": "2026-12-04",
+            "title": "T",
+            "summary": "S",
+            "lessonIds": [],
+            "phase": "phase-14"
           }
         ]
       }

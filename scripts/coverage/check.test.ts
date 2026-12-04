@@ -70,6 +70,7 @@ function input(over: Partial<CoverageInput> = {}): CoverageInput {
     lessons: new Map([["l1", lesson("l1")]]),
     shippedMissions: new Set(),
     currentPhase: null,
+    whatsNewPhases: new Set(),
     ...over,
   };
 }
@@ -176,8 +177,25 @@ describe("coverage check, ship level", () => {
     expect(runCheck(i, opts({ level: "ship" })).failures.join("\n")).toMatch(/competency c2/);
   });
 
-  it("passes a shipped atom phase", () => {
-    expect(runCheck(input({ currentPhase: "20" }), opts({ level: "ship" })).failures).toEqual([]);
+  it("passes a shipped atom phase that has a What's new entry", () => {
+    const i = input({ currentPhase: "20", whatsNewPhases: new Set(["20"]) });
+    expect(runCheck(i, opts({ level: "ship" })).failures).toEqual([]);
+  });
+
+  it("fails a phase that ships rows with no What's new entry carrying its phase (FEED-01)", () => {
+    const missing = runCheck(input({ currentPhase: "20" }), opts({ level: "ship" }));
+    expect(missing.failures.join("\n")).toMatch(
+      /phase 20 ships rows but content\/whats-new\.json has no entry with "phase": "20"/,
+    );
+    const other = input({ currentPhase: "20", whatsNewPhases: new Set(["19", "21"]) });
+    expect(runCheck(other, opts({ level: "ship" })).failures.join("\n")).toMatch(/phase 20 ships/);
+  });
+
+  it("does not ask for an entry at push level, or for a phase that ships no rows", () => {
+    expect(runCheck(input({ currentPhase: "20" }), opts()).failures).toEqual([]);
+    const none = input({ currentPhase: "20", lessons: new Map([["l1", lesson("l1", "draft")]]) });
+    const failures = runCheck(none, opts({ level: "ship" })).failures.join("\n");
+    expect(failures).not.toMatch(/whats-new/);
   });
 });
 

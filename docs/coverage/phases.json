@@ -6,56 +6,64 @@
       "title": "Phase 1 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "2",
       "title": "Phase 2 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "3",
       "title": "Phase 3 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "4",
       "title": "Phase 4 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "5",
       "title": "Phase 5 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "6",
       "title": "Phase 6 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "7",
       "title": "Phase 7 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "8",
       "title": "Phase 8 (hand-written in ROADMAP.md)",
       "kind": "existing",
       "atom": null,
-      "requirements": []
+      "requirements": [],
+      "status": "complete"
     },
     {
       "number": "8.1",
@@ -76,14 +84,16 @@
       "title": "Coverage ledger and gate",
       "kind": "platform",
       "atom": null,
-      "requirements": ["COV-01", "COV-02", "COV-03", "COV-04", "COV-05"]
+      "requirements": ["COV-01", "COV-02", "COV-03", "COV-04", "COV-05"],
+      "status": "complete"
     },
     {
       "number": "10",
       "title": "Rebrand: direction and design documents",
       "kind": "platform",
       "atom": null,
-      "requirements": ["RB-01", "RB-02", "RB-03", "RB-04", "RB-05"]
+      "requirements": ["RB-01", "RB-02", "RB-03", "RB-04", "RB-05"],
+      "status": "complete"
     },
     {
       "number": "11",
@@ -111,7 +121,8 @@
       "title": "Build feed and stable preview",
       "kind": "platform",
       "atom": null,
-      "requirements": ["FEED-01", "FEED-02", "FEED-03"]
+      "requirements": ["FEED-01", "FEED-02", "FEED-03"],
+      "status": "complete"
     },
     {
       "number": "15",
@@ -142,7 +153,8 @@
       "title": "Companion: text chat shell and pairing",
       "kind": "companion",
       "atom": null,
-      "requirements": ["BUD-01"]
+      "requirements": ["BUD-01"],
+      "status": "complete"
     },
     {
       "number": "18",
@@ -191,7 +203,8 @@
       "title": "Companion: grounded answers and evaluation gate",
       "kind": "companion",
       "atom": null,
-      "requirements": ["BUD-02"]
+      "requirements": ["BUD-02"],
+      "status": "complete"
     },
     {
       "number": "25",

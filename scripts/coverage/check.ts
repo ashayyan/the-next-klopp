@@ -7,7 +7,8 @@
 //     is current; locally, the brief's hash matches the ledger.
 //   ship (CI on pull requests to main, /gsd-ship): push checks plus every row owned by the current
 //     phase is shipped (topics: a shipped lesson, a practice task and an assessment) and every
-//     competency the phase's atoms assess has a shipped lesson with a practice step and a quiz.
+//     competency the phase's atoms assess has a shipped lesson with a practice step and a quiz;
+//     a phase that ships rows has an entry with its `phase` in content/whats-new.json (FEED-01).
 // Exit 1 on any failure; every failure is one line starting with "coverage: FAIL".
 
 import { execFileSync } from "node:child_process";
@@ -134,6 +135,16 @@ export function runCheck(input: CoverageInput, opts: CheckOptions): CheckResult 
     else if (open.length > 0)
       notes.push(
         `phase ${phase}: ${open.length} of ${owned.length} owned rows not shipped yet (ship level blocks the merge)`,
+      );
+    // A phase that ships rows is announced in What's new (FEED-01, Phase 14 D-03). A phase with no
+    // learner-visible change adds an entry of kind "platform"; a phase that owns no rows has nothing to announce.
+    if (
+      opts.level === "ship" &&
+      owned.some((r) => r.status === "shipped") &&
+      !input.whatsNewPhases.has(phase)
+    )
+      failures.push(
+        `phase ${phase} ships rows but content/whats-new.json has no entry with "phase": "${phase}" (kind "platform" for work with no learner-visible change)`,
       );
     if (opts.level === "ship") {
       const lessons = [...input.lessons.values()].filter(

@@ -519,17 +519,20 @@
     {
       "id": "FEED-01",
       "text": "'What's new' becomes a build feed generated from merged chapters and fixes.",
-      "phase": "14"
+      "phase": "14",
+      "status": "complete"
     },
     {
       "id": "FEED-02",
       "text": "The learner sees the build's roadmap position next to their own (chapters ahead).",
-      "phase": "14"
+      "phase": "14",
+      "status": "complete"
     },
     {
       "id": "FEED-03",
       "text": "A stable protected preview URL always serves the latest build.",
-      "phase": "14"
+      "phase": "14",
+      "status": "complete"
     },
     {
       "id": "BUD-01",

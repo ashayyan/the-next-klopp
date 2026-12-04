@@ -254,12 +254,42 @@ export const verificationSchema = z.strictObject({
 export type VerificationClaim = z.infer<typeof verificationClaimSchema>;
 export type VerificationRecord = z.infer<typeof verificationSchema>;
 
-/** content/whats-new.json (PLAT-02), newest entry first. */
+/** What kind of build change a What's new entry announces (FEED-01). */
+export const whatsNewKinds = ["chapter", "atom", "platform", "fix"] as const;
+
+/**
+ * An internal path only (FEED-01, threat T-14-01): starts with one `/`, no scheme, no `//`, no
+ * backslash, no whitespace or control character, no `..` segment. That the path is one of the app's
+ * routes is checked by the content validator, which can read the route table.
+ */
+export const internalHref = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^\/(?!\/)[A-Za-z0-9\-._~/?=&#]*$/, "an internal path starting with one /")
+  .refine((value) => !value.split(/[?#]/)[0]?.split("/").includes(".."), "no .. segment");
+
+/**
+ * content/whats-new.json (PLAT-02), newest entry first. FEED-01 adds four optional fields: the
+ * roadmap `phase` the entry belongs to, the `atom` id it ships (or null), its `kind` and a deep
+ * `href` into the app. Old entries without them stay valid.
+ */
 export const whatsNewEntrySchema = z.strictObject({
   date: isoDate,
   title: text(60),
   summary: text(200),
   lessonIds: unique(kebabId),
+  phase: z
+    .string()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/, "a roadmap phase number")
+    .optional(),
+  atom: z
+    .string()
+    .regex(/^T\d{2}\.\d{1,2}\.\d{1,2}$/, "an atom id such as T01.2.1")
+    .nullable()
+    .optional(),
+  kind: z.enum(whatsNewKinds).optional(),
+  href: internalHref.optional(),
 });
 
 export const whatsNewSchema = z.strictObject({

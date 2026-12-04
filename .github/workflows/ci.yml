@@ -142,6 +142,7 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event_name == 'push' && github.event.before || 'origin/main' }}
         run: node scripts/coverage/check.ts --level "$LEVEL" --base "$BASE"
       - run: node scripts/coverage/roadmap.ts --check
+      - run: node scripts/feed/position.ts --check
 
   guards:
     runs-on: ubuntu-latest
