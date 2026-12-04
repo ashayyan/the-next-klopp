@@ -70,7 +70,7 @@ export function AppBar({ current }: AppBarProps) {
             The Next Klopp
           </a>
           {import.meta.env.DEV ? (
-            <span className="hidden md:inline-flex">
+            <span className="hidden xl:inline-flex">
               <Badge kind="neutral">Drafts visible</Badge>
             </span>
           ) : null}
