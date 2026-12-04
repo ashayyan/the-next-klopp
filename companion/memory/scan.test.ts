@@ -164,6 +164,25 @@ describe("note helpers", () => {
     expect(provenanceOk("Studies best.", "I", turns)).toBe(false);
   });
 
+  it("provenance ties the note to the turn the quote came from (WR-07)", () => {
+    const turns = [
+      "I study best in the mornings.",
+      "I get bored by long text.",
+      "Citations make me want answers switched off.",
+    ];
+    // The note's words come from turn 1; the quote from turn 2.
+    expect(provenanceOk("Studies best in the mornings.", "I get bored by long text", turns)).toBe(
+      false,
+    );
+    // Words gathered across turns 1 and 3 behind a short real quote.
+    expect(provenanceOk("Wants citations switched off.", "I study", turns)).toBe(false);
+    // A short quote with too few content words is not evidence.
+    expect(provenanceOk("Studies best.", "I study best", turns)).toBe(false);
+    expect(
+      provenanceOk("Studies best in the mornings.", "I study best in the mornings", turns),
+    ).toBe(true);
+  });
+
   it("bestMatch finds the note a forget names, or none", () => {
     const notes = ["Studies best in the mornings.", "Gets bored by long text."];
     expect(bestMatch("I study in the mornings", notes)).toBe(0);

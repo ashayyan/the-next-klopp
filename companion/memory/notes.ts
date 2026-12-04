@@ -114,13 +114,18 @@ export function sameNote(a: string, b: string): boolean {
 
 /** Shortest evidence quote, in characters. */
 export const MIN_EVIDENCE = 6;
+/** A quote shorter than this many characters must hold at least MIN_EVIDENCE_STEMS content words. */
+export const SHORT_EVIDENCE = 15;
+export const MIN_EVIDENCE_STEMS = 3;
 /** Share of a note's stems that must come from the learner's own words. */
 export const PROVENANCE_SHARE = 0.6;
 
 /**
  * Provenance (D-02, T-40-02): `evidence` must be a verbatim quote (case and spacing aside) of one of
- * the learner's own turns, and most of the note's words must come from the learner's turns. A note
- * the model built from lesson text, its own replies or its general knowledge fails one of the two.
+ * the learner's own turns, and most of the note's words must come from that same turn. A note the
+ * model built from lesson text, its own replies or its general knowledge fails one of the two, and
+ * so does a note assembled from words scattered across several turns and backed by an unrelated
+ * short quote (WR-07): the quote must be at least 15 characters or 3 content words.
  */
 export function provenanceOk(
   note: string,
@@ -129,11 +134,13 @@ export function provenanceOk(
 ): boolean {
   const quote = normalise(evidence);
   if (quote.length < MIN_EVIDENCE) return false;
-  const turns = learnerTurns.map(normalise);
-  if (!turns.some((t) => t.includes(quote))) return false;
+  if (quote.length < SHORT_EVIDENCE && stems(quote).length < MIN_EVIDENCE_STEMS) return false;
   const noteStems = stems(note);
   if (noteStems.length === 0) return false;
-  return coverage(noteStems, learnerTurns.flatMap(stems)) >= PROVENANCE_SHARE;
+  return learnerTurns.some(
+    (turn) =>
+      normalise(turn).includes(quote) && coverage(noteStems, stems(turn)) >= PROVENANCE_SHARE,
+  );
 }
 
 /** Share of a note's stems a forget query must name before that note is removed (WR-02). */
