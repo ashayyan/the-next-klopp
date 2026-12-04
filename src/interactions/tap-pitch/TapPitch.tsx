@@ -30,6 +30,7 @@ import { discDiameter, unitsPerPx } from "../../pitch/glyphs/glyphSize.ts";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Pitch, usePitch } from "../../pitch/Pitch.tsx";
+import { TouchDragAid } from "../../pitch/TouchDragAid.tsx";
 import { useDraggableEntity } from "../../pitch/useDraggableEntity.ts";
 import { autoOrientation, type Orientation, type Pt } from "../../pitch/view.ts";
 import { contextCaption } from "../../scene/playback/caption.ts";
@@ -330,6 +331,7 @@ function AnswerHandle({
         style={{ cursor: binding.dragging ? "grabbing" : "grab", touchAction: "none" }}
         {...binding.hit}
       />
+      {binding.lifted ? <TouchDragAid x={at.x} y={at.y} /> : null}
     </g>
   );
 }

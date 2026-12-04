@@ -187,14 +187,20 @@ export function NoteGlyph({
   text,
   at,
   anchor,
+  n,
 }: {
   text: string;
   at: ScenePoint;
   anchor?: ScenePoint;
+  /**
+   * The callout number on a phone (PH-03, STYLE.md §6 "Redraw, do not shrink"): the chip shows the
+   * number and the text moves to the numbered list under the figure (`SceneNotesList`).
+   */
+  n?: number;
 }) {
   const { view, orientation } = usePitch();
   const u = unitsPerPx(view.pxPerMetre);
-  const label = truncateNote(text);
+  const label = n === undefined ? truncateNote(text) : String(n);
   // The chip is placed in screen space after the orientation transform, so it never crosses the
   // SVG edge in either orientation (04-UI-SPEC Phase 3 observation 2).
   const centre = placeChip({ anchor: canonicalToScreen(view, at), ...chipSizePx(label), view });

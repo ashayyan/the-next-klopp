@@ -126,3 +126,12 @@ export function rootClientToCanonical(
 export function dragOutcome(start: Pt, last: Pt): "tap" | "end" {
   return last.x !== start.x || last.y !== start.y ? "end" : "tap";
 }
+
+/**
+ * Touch drag (PH-03, STYLE.md §6): under a finger the disc is lifted this many CSS pixels above the
+ * contact point, so the thumb never hides it, and the drop point is the disc's centre (what the
+ * learner sees is where it lands). The lift starts once the finger has moved more than
+ * `TOUCH_SLOP_PX`, so a tap stays a tap.
+ */
+export const TOUCH_LIFT_PX = 48;
+export const TOUCH_SLOP_PX = 6;

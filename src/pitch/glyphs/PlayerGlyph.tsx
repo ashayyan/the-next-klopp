@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { SceneEntity, SceneTeam } from "../../scene/schema.ts";
 import { usePitch } from "../Pitch.tsx";
+import { TouchDragAid } from "../TouchDragAid.tsx";
 import { useDraggableEntity } from "../useDraggableEntity.ts";
 import type { Pt } from "../view.ts";
 import { discDiameter, fitLabel, GLYPH_TEXT_PX, unitsPerPx } from "./glyphSize.ts";
@@ -250,6 +251,7 @@ export function DraggableHandle({
         style={{ cursor: binding.dragging ? "grabbing" : "grab", touchAction: "none" }}
         {...binding.hit}
       />
+      {binding.lifted ? <TouchDragAid x={x} y={y} label={entity.label ?? entity.name} /> : null}
     </g>
   );
 }

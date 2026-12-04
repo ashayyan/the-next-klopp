@@ -43,6 +43,19 @@ export interface SceneLayerProps {
   onEntityEnd?: (id: string, p: Pt) => void;
   /** A tap on a draggable entity (pointer-up with no movement). */
   onEntityTap?: (id: string, p: Pt) => void;
+  /**
+   * How note annotations draw: "chips" (default) puts the text on the pitch; "numbered" puts a
+   * numbered callout there and leaves the text to a numbered list under the figure (PH-03, on a
+   * phone; `visibleNotes` gives the list in the same order).
+   */
+  notes?: "chips" | "numbered";
+}
+
+/** The note annotations shown at time t, in scene order: the numbered callouts 1, 2, 3 ... */
+export function visibleNotes(scene: Scene, t: number): { id: string; text: string }[] {
+  return scene.annotations.flatMap((a) =>
+    a.type === "note" && inRange(a, t) ? [{ id: a.id, text: a.text }] : [],
+  );
 }
 
 /** Tab order for draggable players: team A by shirt number, then team B by shirt number. */
@@ -106,6 +119,7 @@ export function SceneLayer({
   onEntityMove,
   onEntityEnd,
   onEntityTap,
+  notes = "chips",
 }: SceneLayerProps) {
   const { view } = usePitch();
   const [drag, setDrag] = useState<{ id: string; start: Pt } | null>(null);
@@ -268,7 +282,11 @@ export function SceneLayer({
       <g data-layer="notes">
         {annotations.map((a) => {
           if (a.type === "note") {
-            return <NoteGlyph key={a.id} text={a.text} at={a.at} anchor={a.anchor} />;
+            const n =
+              notes === "numbered"
+                ? annotations.filter((b) => b.type === "note").indexOf(a) + 1
+                : undefined;
+            return <NoteGlyph key={a.id} text={a.text} at={a.at} anchor={a.anchor} n={n} />;
           }
           if (a.type === "sequence") {
             return (
