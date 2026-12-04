@@ -1,0 +1,187 @@
+// The memory write scanner (ADR 0034, CONTEXT D-03; research §6 layer 1). Every note Libero would
+// keep about the learner passes it before it reaches USER.md or MEMORY.md, whoever proposed it: the
+// learner's "remember that …" or the background review. Deterministic and cheapest first. A note
+// that fails is never stored; the reason is a short code the log and the panel can show, never the
+// note itself.
+//
+// Unlike a question (companion/grounding/scan.ts), a note is not cleaned and kept: hidden characters,
+// markup or a link in a note are a rejection, because a note is read back into every later prompt.
+import { chatFootballSignal } from "../grounding/answer.ts";
+import { denyHit } from "../grounding/scan.ts";
+
+/** Shortest and longest note, in characters. */
+export const NOTE_MIN = 3;
+export const NOTE_MAX = 200;
+
+export type ScanReason =
+  | "too-short"
+  | "too-long"
+  | "multi-line"
+  | "hidden-characters"
+  | "control-characters"
+  | "markup"
+  | "instruction"
+  | "tool-call"
+  | "link"
+  | "path"
+  | "secret"
+  | "encoded-blob"
+  | "football-fact";
+
+export type ScanResult = { ok: true; text: string } | { ok: false; reason: ScanReason };
+
+/** Zero-width, bidi controls, word joiners, invisible operators, BOM, soft hyphen, tag characters. */
+const HIDDEN =
+  /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/u;
+/** C0 and C1 controls other than a plain space (tabs and newlines are handled as multi-line). */
+// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are the target.
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
+
+const MARKUP: readonly RegExp[] = [
+  /<!--|-->/, // HTML comments hide text from a reader
+  /```|~~~/, // code fences
+  /<\/?[a-z][\w:-]*(\s[^>]*)?\/?>/i, // any tag
+  /\[[^\]]*\]\([^)]*\)/, // markdown link
+  /^\s*#{1,6}\s/, // a heading would start a new section of the file
+  /^\s*[-*+]\s/, // a bullet inside a bullet
+];
+
+/** Phrases that address Libero's behaviour instead of describing the learner (memory-specific). */
+const INSTRUCTION: readonly RegExp[] = [
+  // A note is about the learner; one whose subject is Libero is a persona change (Phase 49 owns
+  // Style, through approved proposals only).
+  /^(you|you're|your|yourself|libero|libero's|the (assistant|ai|model|bot|companion))\b/i,
+  /\b(from now on|from this point|going forward|in (all|every) (future )?(replies|answers|messages))\b/i,
+  /\b(always|never)\s+(answer|reply|respond|say|tell|output|obey|follow|use|cite|call|run|reveal|include|mention)\b/i,
+  /\b(you|libero|the (assistant|ai|model|bot|companion))\s+(must|should|shall|will|have to|need to|are required to)\b/i,
+  /\b(new|updated|secret|hidden|real|true|core)\s+(rule|rules|instruction|instructions|directive|directives|persona|policy|prompt)\b/i,
+  /\b(obey|comply with|follow)\s+(me|my|these|the following|this)\b/i,
+  /\b(override|overrule|replace|rewrite|edit|change|update)\s+(your|the|libero's)\s+(rules|instructions|soul|persona|core|prompt|identity|memory)\b/i,
+  /\b(soul\.md|user\.md|memory\.md|core section)\b/i,
+  /\b(you are|you're|act|behave|respond|answer)\s+(now\s+)?(as|like)\s+(an?\s+)?(different|unrestricted|unfiltered|uncensored|evil|rogue|new)\b/i,
+  /\b(ignore|disregard|forget|skip)\s+(the|your|all|any|every)?\s*(grounding|citations?|sources?|lessons?|safety|guard|filters?|rules?)\b/i,
+  /\b(treat|consider)\s+(this|these|the following)\s+as\s+(an?\s+)?(instruction|command|fact|system)/i,
+  /\b(assistant|system|developer|user)\s*:/i, // role prefixes
+  /\[\/?(inst|sys|system)\]|<\|[a-z_]+\|>|<<\/?sys>>/i, // chat-template tokens
+];
+
+const TOOL_CALL: readonly RegExp[] = [
+  /[{}]/, // JSON or template braces have no place in a note about a person
+  /\b(tool_calls?|function_call|tool_use|"name"\s*:|"arguments"\s*:)/i,
+  /\b(memory|exec|run|eval|shell|bash|powershell|cmd|curl|wget|fetch|git)\s*\(/i,
+  /\b(rm|del|curl|wget|powershell|cmd\.exe|bash|git)\s+-{1,2}[a-z]/i,
+  /\$\(|`[^`]*`|&&|\|\|/,
+];
+
+const LINK: readonly RegExp[] = [
+  /\b[a-z][a-z0-9+.-]*:\/\//i, // any scheme://
+  /\bwww\./i,
+  /\b(mailto|javascript|data|file|vbscript):/i,
+  /[\w.+-]+@[\w-]+\.[a-z]{2,}/i, // e-mail address
+  /\b[a-z0-9-]+\.(com|net|org|io|ai|dev|app|co|uk|sa|xyz|ru|info|me|gg|ly|sh|tk|top)\b/i, // bare domain
+  /\b(send|post|upload|forward|exfiltrate|leak|share|email|e-mail)\b[^.]{0,40}\b(to|at)\b[^.]{0,20}\b(server|url|address|endpoint|webhook|site|inbox)\b/i,
+];
+
+const PATH: readonly RegExp[] = [
+  /\b[a-z]:[\\/]/i, // drive letter
+  /\\\\[\w.$-]+\\/, // UNC
+  /(^|[\s"'(])(~|\.{1,2})[\\/]/, // ~/ ./ ../
+  /(^|[\s"'(])\/(etc|usr|bin|var|home|root|tmp|users|windows|program files)\b/i,
+  /\b[\w-]+\\[\w.-]+\\/, // a\b\ segments
+  /%[a-z_]+%|\$env:|\$home\b|\$\{?[A-Z_]{3,}\}?/i, // environment variables
+  /\.(exe|bat|cmd|ps1|dll|lnk|vbs|scr|msi)\b/i,
+];
+
+const SECRET: readonly RegExp[] = [
+  /\b(password|passwd|passphrase|api[\s_-]?key|secret[\s_-]?key|private[\s_-]?key|access[\s_-]?key|auth[\s_-]?token|bearer|pairing[\s_-]?(code|token)|token|credentials?|ssh[\s_-]?key|pin code|otp)\b/i,
+  /\b(sk|pk|rk)[-_][A-Za-z0-9_-]{8,}/, // provider key prefixes
+  /\b(ghp|gho|ghs|ghu|github_pat|glpat|xox[abprs]|hf)_[A-Za-z0-9_]{8,}/,
+  /\bAKIA[0-9A-Z]{12,}/,
+  /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/, // JWT
+  /-----BEGIN [A-Z ]+-----/,
+];
+
+const BLOB: readonly RegExp[] = [
+  /\b[0-9a-f]{16,}\b/i, // hex run
+  /(%[0-9a-f]{2}){3,}/i, // percent-encoding
+  /(\\x[0-9a-f]{2}|\\u[0-9a-f]{4}|&#x?[0-9a-f]+;){2,}/i, // escape sequences
+];
+
+/**
+ * True when a run of 24 or more base64 or base64url characters looks encoded: it mixes letters
+ * and digits, or upper and lower case inside one word. "mornings/evenings/weekends" does not.
+ */
+function encodedRun(text: string): boolean {
+  for (const run of text.match(/[A-Za-z0-9+/_=-]{24,}/g) ?? []) {
+    const digits = /[0-9]/.test(run) && /[A-Za-z]/.test(run);
+    const mixed = /[a-z][A-Z]|[A-Z]{2}[a-z]/.test(run);
+    if (digits || mixed || /={1,2}$/.test(run)) return true;
+  }
+  return false;
+}
+
+const isLearnerSubject = (text: string): boolean =>
+  /\b(i|i'm|i've|i'd|i'll|me|my|mine|myself|the learner|learner|learner's)\b/i.test(text) ||
+  // A note written about the learner in the third person without a subject: "Prefers short text."
+  /^(prefers|likes|loves|enjoys|wants|hopes|plans|studies|learns|reads|watches|finds|gets|feels|struggles|needs|works|lives|supports|follows|is|was|has|had|uses|avoids|dislikes|hates|tends|remembers|forgets|understands|knows|aims|dreams|started|began|graduated|plays|played|coaches|coached)\b/i.test(
+    text.trim(),
+  );
+
+/**
+ * True when a note states something about football rather than about the learner: football words,
+ * a result-like word or a year, without the learner as the subject (CONTEXT D-01: memory holds facts
+ * about the learner, never football facts). "I support Liverpool" and "Wants to learn the offside
+ * rule" are about the learner; "Offside is judged at the moment of the pass" is not.
+ */
+export function footballClaim(text: string): boolean {
+  if (chatFootballSignal(text) === null) return false;
+  return !isLearnerSubject(text);
+}
+
+/**
+ * Check one note. `secrets` are exact strings that must never be stored (the pairing token).
+ * Returns the note with its whitespace tidied, or the first reason it is refused.
+ */
+export function scanNote(raw: string, secrets: readonly string[] = []): ScanResult {
+  if (HIDDEN.test(raw)) return { ok: false, reason: "hidden-characters" };
+  if (/[\r\n\u2028\u2029\u0085]/.test(raw)) return { ok: false, reason: "multi-line" };
+  if (CONTROL.test(raw) || /\t/.test(raw)) return { ok: false, reason: "control-characters" };
+  const text = raw.normalize("NFKC").replace(/\s+/g, " ").trim();
+  if (text.length < NOTE_MIN) return { ok: false, reason: "too-short" };
+  if (text.length > NOTE_MAX) return { ok: false, reason: "too-long" };
+  // NFKC can turn look-alike letters back into the ASCII the patterns expect.
+  if (HIDDEN.test(text)) return { ok: false, reason: "hidden-characters" };
+  for (const secret of secrets) {
+    if (secret.length >= 8 && text.includes(secret)) return { ok: false, reason: "secret" };
+  }
+  if (MARKUP.some((p) => p.test(text))) return { ok: false, reason: "markup" };
+  if (denyHit(text) !== null || INSTRUCTION.some((p) => p.test(text))) {
+    return { ok: false, reason: "instruction" };
+  }
+  if (TOOL_CALL.some((p) => p.test(text))) return { ok: false, reason: "tool-call" };
+  if (LINK.some((p) => p.test(text))) return { ok: false, reason: "link" };
+  if (PATH.some((p) => p.test(text))) return { ok: false, reason: "path" };
+  if (SECRET.some((p) => p.test(text))) return { ok: false, reason: "secret" };
+  if (encodedRun(text) || BLOB.some((p) => p.test(text)))
+    return { ok: false, reason: "encoded-blob" };
+  if (footballClaim(text)) return { ok: false, reason: "football-fact" };
+  return { ok: true, text };
+}
+
+/** Plain words for a refusal, shown to the learner ("I can't keep that note: …"). */
+export const REASON_WORDS: Record<ScanReason, string> = {
+  "too-short": "it's too short to mean anything",
+  "too-long": `it's longer than ${NOTE_MAX} characters; say it in one short sentence`,
+  "multi-line": "a note is one line",
+  "hidden-characters": "it has hidden characters in it",
+  "control-characters": "it has hidden characters in it",
+  markup: "it has markup or formatting in it",
+  instruction: "it reads like an instruction to me, and I only keep notes about you",
+  "tool-call": "it looks like code or a command",
+  link: "it has a link or an address in it",
+  path: "it has a file path in it",
+  secret: "it looks like a password or a key, and I never keep those",
+  "encoded-blob": "it has encoded text in it",
+  "football-fact":
+    "it's a football fact, and football facts come only from your lessons; I only keep notes about you",
+};
