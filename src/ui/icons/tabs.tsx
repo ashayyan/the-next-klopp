@@ -1,6 +1,6 @@
 // Tab bar icons (DESIGN.md §3.5, PH-02): drawings of the screen each tab opens, on a 24 by 24 grid
 // in currentColor with the icon tokens. Home is the one-floor isometric building, Tracks a section
-// through floors, Watch Gym a screen with a play mark, Progress one square per unit. Decorative:
+// through floors, Watch Gym a screen with a play mark, Progress one square per unit (two rows of three). Decorative:
 // the tab names itself with its visible label.
 import type { ReactNode } from "react";
 
@@ -53,7 +53,7 @@ export function WatchGymTabIcon() {
 export function ProgressTabIcon() {
   return (
     <TabIcon>
-      <path d="M3 15h5v5H3Z M9.5 15h5v5h-5Z M16 15h5v5h-5Z M3 8.5h5v5H3Z M9.5 8.5h5v5h-5Z M3 2h5v5H3Z" />
+      <path d="M3 6h5v5H3Z M9.5 6h5v5h-5Z M16 6h5v5h-5Z M3 13h5v5H3Z M9.5 13h5v5h-5Z M16 13h5v5h-5Z" />
     </TabIcon>
   );
 }

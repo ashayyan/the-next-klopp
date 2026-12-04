@@ -21,7 +21,8 @@ body {
 }
 
 /*
- * The phone tab bar (src/ui/shell/TabBar.tsx, PH-02): 64 px (--space-3xl) plus the bottom safe area,
+ * The phone tab bar (src/ui/shell/TabBar.tsx, PH-02): 64 px tabs (--space-3xl), its 1 px top rule
+ * (--border-rule) and the bottom safe area,
  * below 768 px and only on a page that shows it. The body reserves the space so the last control
  * clears the bar, and fixed things at the bottom (toasts) sit above it.
  */
@@ -30,7 +31,7 @@ body {
 }
 @media (max-width: 767.98px) {
   :root:has([data-tab-bar]) {
-    --tab-bar-offset: calc(var(--space-3xl) + env(safe-area-inset-bottom));
+    --tab-bar-offset: calc(var(--space-3xl) + var(--border-rule) + env(safe-area-inset-bottom));
   }
 }
 
