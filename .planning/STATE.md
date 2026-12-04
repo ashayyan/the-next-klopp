@@ -3,18 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.1
 current_phase: 8.1
 current_phase_name: "Offside & Chapters 3-4"
-current_plan: 8
+current_plan: 9
 status: executing
-stopped_at: Completed 08.1-07-PLAN.md; ready for 08.1-08
+stopped_at: Completed 08.1-08-PLAN.md; ready for 08.1-09
 last_updated: "2026-12-04T21:15:52.325Z"
 last_activity: 2026-12-04
-last_activity_desc: Phase 8.1 plan 07 complete (carried design questions), ready for plan 08
+last_activity_desc: Phase 8.1 plan 08 complete (glossary terms), ready for plan 09
 state_head: 9ccc5d1cfeb83faed96abc908bea9f9a77d0360b
 progress:
   total_phases: 460
   completed_phases: 15
   total_plans: 193
-  completed_plans: 165
+  completed_plans: 166
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 8.1 (Offside & Chapters 3-4) — plans 01-07 complete
-Current Plan: 8
+Phase: 8.1 (Offside & Chapters 3-4) — plans 01-08 complete
+Current Plan: 9
 Total Plans in Phase: 35
 Status: executing
-Last activity: 2026-12-04 — Phase 8.1 plan 07 complete (session readout and source tooltip)
+Last activity: 2026-12-04 — Phase 8.1 plan 08 complete (Chapter 3-4 glossary terms)
 
 Progress: [░░░░░░░░░░] 2% (9 of 460 phases; Phases 10-458 are generated from the coverage ledger)
 
@@ -485,5 +485,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-12-04T21:15:50.892Z
-Stopped at: Completed 08.1-07-PLAN.md; ready for 08.1-08
+Stopped at: Completed 08.1-08-PLAN.md; ready for 08.1-09
 Resume file: None

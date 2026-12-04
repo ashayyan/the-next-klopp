@@ -501,7 +501,7 @@ Plans:
 - [x] 08.1-05-PLAN.md — Offside law glyphs, legend pass-through, DESIGN.md/STYLE.md entries, ADR 0037 (wave 1)
 - [x] 08.1-06-PLAN.md — `itemIdsOf` helper: judge frames count as lock-in items, ADR 0038 (wave 1)
 - [x] 08.1-07-PLAN.md — Session clip read-out and popover tooltip carried items (wave 1)
-- [ ] 08.1-08-PLAN.md — Glossary terms for Chapters 3-4 (wave 1)
+- [x] 08.1-08-PLAN.md — Glossary terms for Chapters 3-4 (wave 1)
 - [ ] 08.1-09-PLAN.md — Four draft Watch Gym missions on `wyscout/v1-cdc7979a5ddd` (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
