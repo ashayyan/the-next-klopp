@@ -125,8 +125,48 @@ async function post(
   }
   if (response.status === 401) throw new CompanionError("unpaired");
   if (response.status === 429) throw new CompanionError("busy");
+  if (response.status === 404 || response.status === 409) {
+    // A declined memory action names why (IN-04): the card says it in plain words.
+    let code: unknown = null;
+    try {
+      code = ((await response.json()) as { error?: unknown } | null)?.error;
+    } catch {
+      // No reason given: a plain refusal below.
+    }
+    if (typeof code === "string" && Object.hasOwn(REFUSAL_WORDS, code)) {
+      throw new MemoryRefusal(code);
+    }
+  }
   if (!response.ok) throw new CompanionError("refused");
-  return response.json();
+  try {
+    return await response.json();
+  } catch {
+    // A reply that is not JSON is not the service (IN-04): a refusal, never an unhandled error.
+    throw new CompanionError("refused");
+  }
+}
+
+/** Plain words for a memory action the service declined (IN-04). */
+export const REFUSAL_WORDS: Record<string, string> = {
+  "already-reverted": "That change was already undone.",
+  "nothing-to-undo": "That note is no longer there, so there was nothing to undo.",
+  "over-cap": "Undoing that would make your notes too long. Forget a note first, then try again.",
+  duplicate: "Undoing that would list the same note twice, so I left it as it is.",
+  "unknown-change": "That change is no longer in the list.",
+  "unknown-proposal": "That suggestion is no longer waiting.",
+  "not-found": "That note is no longer there.",
+  "git-failed": "Git could not save that change. Try again in a moment.",
+  "read-only": "Git isn’t installed on this PC, so Libero can’t change its notes.",
+};
+
+/** A memory action the service declined, with its reason code (IN-04). */
+export class MemoryRefusal extends Error {
+  readonly code: string;
+  constructor(code: string) {
+    super(code);
+    this.name = "MemoryRefusal";
+    this.code = code;
+  }
 }
 
 export const readMemory = async (token: string, fetchImpl: Fetch = fetch) =>

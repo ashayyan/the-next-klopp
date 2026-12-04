@@ -9,6 +9,7 @@ import {
   endSession,
   parseRecord,
   proposalWords,
+  REFUSAL_WORDS,
   readMemory,
   revertChange,
 } from "./memory-client.ts";
@@ -50,6 +51,26 @@ describe("memory client", () => {
   it("reads how many hand-typed lines were held back, and nothing else (WR-03)", () => {
     expect(parseRecord({ heldBack: 2 }).heldBack).toBe(2);
     for (const bad of [-1, 1.5, "3", null]) expect(parseRecord({ heldBack: bad }).heldBack).toBe(0);
+  });
+
+  it("a declined revert names its reason; a non-JSON reply is a refusal (IN-04)", async () => {
+    const declined = revertChange(
+      TOKEN,
+      SHA,
+      fake(() => Response.json({ ok: false, error: "already-reverted" }, { status: 409 })).impl,
+    );
+    await expect(declined).rejects.toMatchObject({
+      name: "MemoryRefusal",
+      code: "already-reverted",
+    });
+    expect(REFUSAL_WORDS["already-reverted"]).toBe("That change was already undone.");
+    // An unknown code stays a plain refusal.
+    await expect(
+      revertChange(TOKEN, SHA, fake(() => Response.json({ error: "x" }, { status: 409 })).impl),
+    ).rejects.toMatchObject({ reason: "refused" });
+    await expect(
+      readMemory(TOKEN, fake(() => new Response("<html>", { status: 200 })).impl),
+    ).rejects.toMatchObject({ reason: "refused" });
   });
 
   it("maps failures like the chat client", async () => {

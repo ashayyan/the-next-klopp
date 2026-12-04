@@ -6,12 +6,13 @@
 // review may have learned something.
 import { useEffect, useId, useState } from "react";
 import { Button } from "../ui/Button.tsx";
-import { CompanionError } from "./client.ts";
 import {
   approveChange,
   changeWords,
   type MemoryRecord,
+  MemoryRefusal,
   proposalWords,
+  REFUSAL_WORDS,
   readMemory,
   resolveProposal,
   revertChange,
@@ -54,6 +55,7 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
   const [record, setRecord] = useState<MemoryRecord | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const regionId = useId();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: refreshKey is the reload signal.
@@ -76,12 +78,25 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
 
   async function act(key: string, run: () => Promise<MemoryRecord>) {
     setBusy(key);
+    setNotice(null);
     try {
       setRecord(await run());
       setFailed(false);
     } catch (error) {
-      if (!(error instanceof CompanionError)) throw error;
-      setFailed(true);
+      if (error instanceof MemoryRefusal) {
+        // A declined action says why in plain words, and the list is read again (IN-04): the
+        // service is running, so "notes didn't load" would be wrong.
+        setNotice(REFUSAL_WORDS[error.code] ?? null);
+        setFailed(false);
+        try {
+          setRecord(await readMemory(token));
+        } catch {
+          setFailed(true);
+        }
+      } else {
+        // Any other failure, CompanionError or not, is shown, never thrown out of a click.
+        setFailed(true);
+      }
     } finally {
       setBusy(null);
     }
@@ -109,6 +124,11 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
           {failed ? (
             <p role="alert" className="text-label text-danger">
               {MEMORY_COPY.failed}
+            </p>
+          ) : null}
+          {notice ? (
+            <p role="status" className="text-label" data-memory-notice>
+              {notice}
             </p>
           ) : null}
           {record === null && !failed ? (
