@@ -1,7 +1,8 @@
 // A stand-in for Ollama (ADR 0030, CONTEXT D-02), so tests, the walker and CI never need the real
-// model. It answers `/api/version`, `/api/tags` and a streamed `/api/chat` in Ollama's NDJSON shape,
-// records every chat request, can hang after its tokens (for Stop and abort tests) and counts the
-// requests a client closed before the end.
+// model. It answers `/api/version`, `/api/tags`, a streamed `/api/chat` in Ollama's NDJSON shape, a
+// non-streamed `/api/chat` (structured outputs, ADR 0031) from a `respond` function, and
+// `/api/embed` with deterministic bag-of-words vectors. It records every chat request, can hang
+// after its tokens (for Stop and abort tests) and counts the requests a client closed before the end.
 //   node companion/test/mock-ollama.ts [port]   runs it by hand (default port 11435)
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -18,18 +19,42 @@ export interface MockOllamaMode {
   status: number;
   /** Refuse a request that carries `think` with 400, like a model without the thinking switch. */
   refuseThink: boolean;
+  /** The content of a non-streamed reply (`stream: false`), from the request. */
+  respond: (request: MockChatRequest) => string;
+  /** Answer /api/embed with this status instead of vectors. */
+  embedStatus: number;
+}
+
+export interface MockChatRequest {
+  model: string;
+  messages: { role: string; content: string }[];
+  think?: boolean;
+  stream?: boolean;
+  format?: unknown;
+}
+
+/** Dimensions of the mock embedding. */
+export const MOCK_DIMS = 64;
+
+/** Deterministic bag-of-words vector: each lower-case word adds 1 to a hashed slot. */
+export function mockVector(text: string): number[] {
+  const v = new Array<number>(MOCK_DIMS).fill(0);
+  for (const word of text.toLowerCase().match(/[a-z0-9]+/g) ?? []) {
+    let h = 2166136261;
+    for (let i = 0; i < word.length; i += 1) h = Math.imul(h ^ word.charCodeAt(i), 16777619);
+    const slot = (h >>> 0) % MOCK_DIMS;
+    v[slot] = (v[slot] ?? 0) + 1;
+  }
+  return v;
 }
 
 export interface MockOllama {
   url: string;
   port: number;
   /** The parsed body of every /api/chat request. */
-  requests: {
-    model: string;
-    messages: { role: string; content: string }[];
-    think?: boolean;
-    stream?: boolean;
-  }[];
+  requests: MockChatRequest[];
+  /** How many /api/embed requests arrived. */
+  embedCalls(): number;
   /** How many chat streams the client closed before the end. */
   aborts(): number;
   setMode(mode: Partial<MockOllamaMode>): void;
@@ -48,10 +73,13 @@ export async function startMockOllama(
     hang: false,
     status: 200,
     refuseThink: false,
+    respond: () => JSON.stringify({ mode: "decline", sentences: [] }),
+    embedStatus: 200,
     ...mode,
   };
   const requests: MockOllama["requests"] = [];
   let aborted = 0;
+  let embeds = 0;
 
   const server: Server = createServer((req, res) => {
     const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
@@ -63,6 +91,22 @@ export async function startMockOllama(
     if (req.method === "GET" && path === "/api/tags") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ models: [{ name: "gemma4:12b" }] }));
+      return;
+    }
+    if (req.method === "POST" && path === "/api/embed") {
+      const parts: Buffer[] = [];
+      req.on("data", (chunk: Buffer) => parts.push(chunk));
+      req.on("end", () => {
+        embeds += 1;
+        if (current.embedStatus !== 200) {
+          res.writeHead(current.embedStatus, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: `mock status ${current.embedStatus}` }));
+          return;
+        }
+        const body = JSON.parse(Buffer.concat(parts).toString("utf8")) as { input: string[] };
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ embeddings: body.input.map(mockVector) }));
+      });
       return;
     }
     if (req.method !== "POST" || path !== "/api/chat") {
@@ -84,6 +128,17 @@ export async function startMockOllama(
       if (status !== 200) {
         res.writeHead(status, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: `mock status ${status}` }));
+        return;
+      }
+      if (body.stream === false) {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            model: body.model,
+            message: { role: "assistant", content: current.respond(body) },
+            done: true,
+          }),
+        );
         return;
       }
       let finished = false;
@@ -127,6 +182,7 @@ export async function startMockOllama(
     port: bound,
     requests,
     aborts: () => aborted,
+    embedCalls: () => embeds,
     setMode(next) {
       current = { ...current, ...next };
     },
