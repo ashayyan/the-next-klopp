@@ -13,7 +13,7 @@
 import type { ReactNode } from "react";
 import { usePitch } from "../Pitch.tsx";
 import { canonicalToScreen, screenToCanonical } from "../view.ts";
-import { unitsPerPx } from "./glyphSize.ts";
+import { ballDiameter, discDiameter, GLYPH_TEXT_PX, unitsPerPx } from "./glyphSize.ts";
 import { Chip } from "./MarkGlyphs.tsx";
 import { chipSizePx, placeChip } from "./placement.ts";
 import { SwatchFrame } from "./Swatch.tsx";
@@ -129,6 +129,90 @@ export function ArmZoneShape({
   );
 }
 
+/**
+ * The attacker the offside call is about: the one orange thing in a position or judge frame
+ * (08.1-UI-SPEC "Reserved orange"). `x` is the canonical x of the foremost counting body part, so
+ * the disc centre sits one radius behind it in the attacking direction (positive canonical x).
+ */
+export function OffsideAttackerGlyph({ x, y, number }: { x: number; y: number; number: number }) {
+  const { view, upright } = usePitch();
+  const u = unitsPerPx(view.pxPerMetre);
+  const d = discDiameter(view.pxPerMetre);
+  const cx = x - d / 2;
+  return (
+    <g data-glyph="offside-attacker">
+      <circle
+        data-part="offside-attacker-disc"
+        cx={cx}
+        cy={y}
+        r={d / 2}
+        fill="var(--accent)"
+        stroke="var(--ball-ring)"
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+      />
+      <text
+        x={cx}
+        y={y}
+        transform={upright(cx, y)}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={GLYPH_TEXT_PX * u}
+        fontWeight={600}
+        fill="var(--accent-ink)"
+        style={{ fontFamily: "var(--font-sans)", userSelect: "none" }}
+      >
+        {number}
+      </text>
+    </g>
+  );
+}
+
+/**
+ * The foremost counting part of the attacker: a 2 px chalk line through the disc's front edge,
+ * perpendicular to the attacking direction and the disc diameter plus 8 px long.
+ */
+export function LeadingPartGlyph({ x, y }: { x: number; y: number }) {
+  const { view } = usePitch();
+  const u = unitsPerPx(view.pxPerMetre);
+  const half = (discDiameter(view.pxPerMetre) + 8 * u) / 2;
+  return (
+    <g data-glyph="leading-part">
+      <line
+        data-part="leading-part-line"
+        x1={x}
+        y1={y - half}
+        x2={x}
+        y2={y + half}
+        stroke="var(--ink)"
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+      />
+    </g>
+  );
+}
+
+/** The ball where it is played: ball-sized chalk ring and centre dot, never the orange ball token. */
+export function BallPlayedGlyph({ x, y }: { x: number; y: number }) {
+  const { view } = usePitch();
+  const u = unitsPerPx(view.pxPerMetre);
+  return (
+    <g data-glyph="ball-played">
+      <circle
+        data-part="ball-played-ring"
+        cx={x}
+        cy={y}
+        r={ballDiameter(view.pxPerMetre) / 2}
+        fill="var(--pitch-surface)"
+        stroke="var(--ink)"
+        strokeWidth={2}
+        vectorEffect="non-scaling-stroke"
+      />
+      <circle data-part="ball-played-centre" cx={x} cy={y} r={u} fill="var(--ink)" stroke="none" />
+    </g>
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Legend swatches, 32 x 20 px, one unit per pixel.
 
@@ -154,6 +238,63 @@ export function ArmZoneSwatch() {
   return (
     <SwatchFrame>
       <ArmZoneShape from={{ x: 9, y: 10 }} to={{ x: 23, y: 10 }} thickness={8} />
+    </SwatchFrame>
+  );
+}
+
+export function OffsideAttackerSwatch() {
+  return (
+    <SwatchFrame>
+      <g data-glyph="offside-attacker">
+        <circle
+          cx={12}
+          cy={10}
+          r={7}
+          fill="var(--accent)"
+          stroke="var(--ball-ring)"
+          strokeWidth={2}
+        />
+        <text
+          x={12}
+          y={10}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={9}
+          fontWeight={600}
+          fill="var(--accent-ink)"
+          style={{ fontFamily: "var(--font-sans)", userSelect: "none" }}
+        >
+          9
+        </text>
+      </g>
+    </SwatchFrame>
+  );
+}
+
+export function LeadingPartSwatch() {
+  return (
+    <SwatchFrame>
+      <g data-glyph="leading-part">
+        <line x1={16} y1={3} x2={16} y2={17} stroke="var(--ink)" strokeWidth={2} />
+      </g>
+    </SwatchFrame>
+  );
+}
+
+export function BallPlayedSwatch() {
+  return (
+    <SwatchFrame>
+      <g data-glyph="ball-played">
+        <circle
+          cx={16}
+          cy={10}
+          r={6}
+          fill="var(--pitch-surface)"
+          stroke="var(--ink)"
+          strokeWidth={2}
+        />
+        <circle data-part="ball-played-centre" cx={16} cy={10} r={1} fill="var(--ink)" />
+      </g>
     </SwatchFrame>
   );
 }

@@ -5,6 +5,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BallShape } from "./glyphs/BallGlyph.tsx";
+import { BallPlayedGlyph } from "./glyphs/LawGlyphs.tsx";
 import { PlayerShape } from "./glyphs/PlayerGlyph.tsx";
 import { GLYPHS } from "./glyphs/registry.ts";
 import { formatMetres, GRID_STEP_M, gridPoints, MEASURE_RUNOFF, Pitch } from "./Pitch.tsx";
@@ -110,6 +111,21 @@ describe("team identity and the one orange", () => {
       </svg>,
     );
     expect(players).not.toMatch(/accent|ball-fill/);
+  });
+
+  it("draws ball-played in chalk without the orange ball token", () => {
+    const frame = renderToStaticMarkup(
+      <Pitch title="t">
+        <BallPlayedGlyph x={52.5} y={34} />
+      </Pitch>,
+    );
+    const glyph = frame.slice(
+      frame.indexOf('<g data-glyph="ball-played"'),
+      frame.indexOf("</g>", frame.indexOf('<g data-glyph="ball-played"')),
+    );
+    expect(glyph).toContain('fill="var(--pitch-surface)"');
+    expect(glyph).not.toContain("var(--ball-fill)");
+    expect(glyph).not.toContain("var(--accent)");
   });
 
   it("keeps every legend label and meaning; only the drawing words changed", () => {

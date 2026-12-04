@@ -14,7 +14,13 @@ import {
   ARM_ZONE_DASH,
   ArmZoneShape,
   ArmZoneSwatch,
+  BallPlayedGlyph,
+  BallPlayedSwatch,
+  LeadingPartGlyph,
+  LeadingPartSwatch,
   OFFSIDE_LINE_DASH,
+  OffsideAttackerGlyph,
+  OffsideAttackerSwatch,
   OffsideLineGlyph,
   OffsideLineSwatch,
 } from "./LawGlyphs.tsx";
@@ -56,8 +62,20 @@ const ALL_IDS: string[] = [
 
 describe("law and board registries (ADR 0023)", () => {
   it("hold the three glyphs with their legend words, in legend order", () => {
-    expect(LAW_GLYPH_IDS).toEqual(["offside-line", "arm-zone"]);
-    expect(LAW_GLYPHS.map((g) => g.label)).toEqual(["Offside line", "Arms and hands: never count"]);
+    expect(LAW_GLYPH_IDS).toEqual([
+      "offside-line",
+      "arm-zone",
+      "offside-attacker",
+      "leading-part",
+      "ball-played",
+    ]);
+    expect(LAW_GLYPHS.map((g) => g.label)).toEqual([
+      "Offside line",
+      "Arms and hands: never count",
+      "Attacker the call is about",
+      "Front of the body: head, body or feet",
+      "Ball, where it is played",
+    ]);
     expect(BOARD_GLYPH_IDS).toEqual(["start-ghost"]);
     expect(BOARD_GLYPHS.map((g) => g.label)).toEqual(["Start spot"]);
   });
@@ -82,6 +100,10 @@ describe("law and board registries (ADR 0023)", () => {
       "offside-line",
       "arm-zone",
     ]);
+    expect(lawGlyphsFor(["ball-played", "offside-attacker"]).map((g) => g.id)).toEqual([
+      "offside-attacker",
+      "ball-played",
+    ]);
     expect(lawGlyphsFor([])).toEqual([]);
     expect(boardGlyphsFor([])).toEqual([]);
     expect(() => lawGlyph("nonsense")).toThrow(/unknown law glyph id/);
@@ -91,6 +113,11 @@ describe("law and board registries (ADR 0023)", () => {
   it("draw a swatch each", () => {
     expect(renderToStaticMarkup(<OffsideLineSwatch />)).toContain('data-glyph="offside-line"');
     expect(renderToStaticMarkup(<ArmZoneSwatch />)).toContain('data-glyph="arm-zone"');
+    expect(renderToStaticMarkup(<OffsideAttackerSwatch />)).toContain(
+      'data-glyph="offside-attacker"',
+    );
+    expect(renderToStaticMarkup(<LeadingPartSwatch />)).toContain('data-glyph="leading-part"');
+    expect(renderToStaticMarkup(<BallPlayedSwatch />)).toContain('data-glyph="ball-played"');
     expect(renderToStaticMarkup(<StartGhostSwatch />)).toContain('data-glyph="start-ghost"');
   });
 });
@@ -140,6 +167,55 @@ describe("arm-zone", () => {
   });
 });
 
+describe("offside law glyphs (ADR 0037)", () => {
+  it("draw the attacker as the one orange, with the front edge on the canonical x", () => {
+    const markup = onPitch(<OffsideAttackerGlyph x={80} y={30} number={9} />);
+    const g = glyphMarkup(markup, "offside-attacker");
+    expect(g).toContain('fill="var(--accent)"');
+    expect(g).toContain('stroke="var(--ball-ring)"');
+    expect(g).toContain('stroke-width="2"');
+    expect(g).toContain('fill="var(--accent-ink)"');
+    expect(g).toContain(">9<");
+    const cx = Number(/cx="([^"]+)"/.exec(g)?.[1]);
+    const r = Number(/ r="([^"]+)"/.exec(g)?.[1]);
+    expect(cx + r).toBeCloseTo(80, 6);
+    expect(g).not.toContain("--ball-fill");
+  });
+
+  it("draw the leading-part line through the front edge in chalk ink", () => {
+    const g = glyphMarkup(
+      onPitch(
+        <>
+          <OffsideAttackerGlyph x={80} y={30} number={9} />
+          <LeadingPartGlyph x={80} y={30} />
+        </>,
+      ),
+      "leading-part",
+    );
+    expect(g).toContain('x1="80"');
+    expect(g).toContain('x2="80"');
+    expect(g).toContain('stroke="var(--ink)"');
+    expect(g).toContain('stroke-width="2"');
+    expect(g).not.toContain("--accent");
+  });
+
+  it("draw the played ball as a chalk ball, not the orange ball token", () => {
+    const g = glyphMarkup(onPitch(<BallPlayedGlyph x={78} y={30} />), "ball-played");
+    expect(g).toContain('fill="var(--pitch-surface)"');
+    expect(g).toContain('stroke="var(--ink)"');
+    expect(g).toContain('stroke-width="2"');
+    expect(g).toContain('data-part="ball-played-centre"');
+    expect(g).not.toContain("--accent");
+    expect(g).not.toContain("--ball-fill");
+  });
+
+  it("keep the chalk glyphs upright in a vertical pitch", () => {
+    const vertical = onPitch(<OffsideAttackerGlyph x={80} y={30} number={9} />, "vertical");
+    expect(vertical).toContain('data-glyph="offside-attacker"');
+    expect(vertical).toContain("rotate(90");
+  });
+});
+
 describe("start-ghost", () => {
   const g = glyphMarkup(onPitch(<StartGhostGlyph at={{ x: 30, y: 20 }} />), "start-ghost");
 
@@ -169,12 +245,19 @@ describe("legend", () => {
         scene={null}
         density={false}
         sizeGlyphs={["dimension"]}
-        lawGlyphs={["arm-zone", "offside-line"]}
+        lawGlyphs={["arm-zone", "offside-line", "ball-played", "offside-attacker"]}
         boardGlyphs={["start-ghost"]}
       />,
     );
     const order = [...all.matchAll(/data-legend-entry="([^"]+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(["dimension", "offside-line", "arm-zone", "start-ghost"]);
+    expect(order).toEqual([
+      "dimension",
+      "offside-line",
+      "arm-zone",
+      "offside-attacker",
+      "ball-played",
+      "start-ghost",
+    ]);
     for (const word of [
       "Measurement",
       "Offside line",

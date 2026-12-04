@@ -2,6 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import wyscout from "../../../public/data/wyscout/v1-809b8aff1fda/scene-wyscout-2499754-sane-goal.json";
+import { SceneLegend } from "../../interactions/SceneLegend.tsx";
 import city from "../../routes/dev-directions/scenes/city-2022-23-shapes.json";
 import board from "../../scene/fixtures/board.json";
 import type { Scene } from "../../scene/schema.ts";
@@ -211,5 +212,16 @@ describe("player swatches draw the pitch's smallest disc", () => {
     // Condensed width only: no textLength squeeze, as on a 22 px pitch disc.
     expect(entry?.[3]).not.toContain("textLength");
     expect(fitLabel("CB", 22, 3)).toEqual({ stretch: "75%" });
+  });
+});
+
+describe("SceneLegend law pass-through", () => {
+  it("lists a drawn law glyph and no law glyph when none is drawn", () => {
+    const drawn = renderToStaticMarkup(<SceneLegend scene={null} lawGlyphs={["offside-line"]} />);
+    expect(drawn).toContain("Offside line");
+    expect(drawn).not.toContain("Arms and hands: never count");
+    const bare = renderToStaticMarkup(<SceneLegend scene={null} />);
+    expect(bare).not.toContain("Offside line");
+    expect(bare).not.toContain("Arms and hands: never count");
   });
 });

@@ -4,9 +4,20 @@
 // glyph-sheet scene to contain every id. The legend takes every list. The words change only
 // through a decision record. The order of LAW_GLYPHS is the legend order.
 import type { ComponentType } from "react";
-import { ArmZoneSwatch, OffsideLineSwatch } from "./LawGlyphs.tsx";
+import {
+  ArmZoneSwatch,
+  BallPlayedSwatch,
+  LeadingPartSwatch,
+  OffsideAttackerSwatch,
+  OffsideLineSwatch,
+} from "./LawGlyphs.tsx";
 
-export type LawGlyphId = "offside-line" | "arm-zone";
+export type LawGlyphId =
+  | "offside-line"
+  | "arm-zone"
+  | "offside-attacker"
+  | "leading-part"
+  | "ball-played";
 
 export interface LawGlyphEntry {
   id: LawGlyphId;
@@ -30,6 +41,24 @@ export const LAW_GLYPHS: readonly LawGlyphEntry[] = [
     label: "Arms and hands: never count",
     description: "Dashed outline, no fill: the part of the body that never counts for offside.",
     sample: ArmZoneSwatch,
+  },
+  {
+    id: "offside-attacker",
+    label: "Attacker the call is about",
+    description: "Orange disc with a shirt number: the attacker whose position the call judges.",
+    sample: OffsideAttackerSwatch,
+  },
+  {
+    id: "leading-part",
+    label: "Front of the body: head, body or feet",
+    description: "Short chalk line: the foremost part of the attacker that counts for offside.",
+    sample: LeadingPartSwatch,
+  },
+  {
+    id: "ball-played",
+    label: "Ball, where it is played",
+    description: "Chalk ring and centre dot: the ball at the moment it is played.",
+    sample: BallPlayedSwatch,
   },
 ];
 

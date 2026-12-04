@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLessonFrame } from "../content/runtime/context.ts";
 import type { AnswerGlyphId } from "../pitch/glyphs/answerRegistry.ts";
+import type { LawGlyphId } from "../pitch/glyphs/lawRegistry.ts";
 import type { GlyphId } from "../pitch/glyphs/registry.ts";
 import type { SizeGlyphId } from "../pitch/glyphs/sizeRegistry.ts";
 import { Legend } from "../pitch/legend/Legend.tsx";
@@ -15,6 +16,7 @@ export function SceneLegend({
   extraGlyphs,
   answerGlyphs,
   sizeGlyphs,
+  lawGlyphs,
   lead,
 }: {
   scene: Scene | null;
@@ -24,6 +26,8 @@ export function SceneLegend({
   answerGlyphs?: readonly AnswerGlyphId[];
   /** Pitch-size notation drawn on this screen (ADR 0016), listed after the answer entries. */
   sizeGlyphs?: readonly SizeGlyphId[];
+  /** Law notation drawn on this screen (ADR 0023 and ADR 0037), listed after the size entries. */
+  lawGlyphs?: readonly LawGlyphId[];
   /** A line directly above the legend: the "Illustration, not match data." Label of an authored scene (08-17). */
   lead?: ReactNode;
 }) {
@@ -35,6 +39,7 @@ export function SceneLegend({
       extraGlyphs={extraGlyphs}
       answerGlyphs={answerGlyphs}
       sizeGlyphs={sizeGlyphs}
+      lawGlyphs={lawGlyphs}
       sticky={false}
       columnsClassName="grid-cols-1 md:grid-cols-2 xl:grid-cols-1"
     />
