@@ -18,7 +18,7 @@ import { buildCorpus, type Chunk, chunkHash, lessonOf } from "./corpus.ts";
 import { documentText, type Embedder, ollamaEmbedder, queryText } from "./embed.ts";
 import { fuse, type Ranked } from "./retrieve.ts";
 import { declineText, type Route, routeByFts, routeByVector } from "./route.ts";
-import { denyHit, stripInvisible } from "./scan.ts";
+import { denyHit, earlierTurns, framedEarlier, stripInvisible } from "./scan.ts";
 import { atomText, openStore, type Store } from "./store.ts";
 
 export const DEFAULT_CHAT_OPTIONS = { temperature: 0, seed: 7, num_ctx: 8192 } as const;
@@ -229,11 +229,14 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
       detail.reason = "deny-list";
       return done("refuse", REFUSAL);
     }
+    // Earlier turns pass the same filters as the question and reach the model only as quoted data
+    // (WR-05): a refused turn is not resent, and a client-written reply is not the model's own.
+    const earlier = earlierTurns(turns.slice(0, -1), HISTORY_TURNS);
     // A short follow-up ("and for internationals?") is searched together with the turn before it.
-    const previousUser = [...turns.slice(0, -1)].reverse().find((m) => m.role === "user");
+    const previousUser = [...earlier].reverse().find((m) => m.role === "user");
     const searchText =
       question.split(/\s+/).length < 5 && previousUser
-        ? `${stripInvisible(previousUser.content)} ${question}`
+        ? `${previousUser.content} ${question}`
         : question;
     const { ranked, query } = await retrieve(searchText, signal);
     detail.retrieved = ranked.map((r) => r.chunk.id);
@@ -244,14 +247,12 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
       contested: r.chunk.contested,
     }));
 
-    const history = turns.slice(0, -1).slice(-HISTORY_TURNS);
     const raw = await complete({
       host: options.ollamaHost,
       model: options.model,
       messages: [
         { role: "system", content: systemPrompt },
-        ...history,
-        { role: "user", content: framedQuestion(blocks, question) },
+        { role: "user", content: framedQuestion(blocks, question, framedEarlier(earlier)) },
       ],
       signal,
       format: ANSWER_SCHEMA as unknown as Record<string, unknown>,

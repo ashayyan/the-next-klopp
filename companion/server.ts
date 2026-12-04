@@ -18,7 +18,7 @@ import { BUDDY_NAME, BUDDY_VERSION } from "./config.ts";
 import { hasFootballWords, REFUSAL } from "./grounding/answer.ts";
 import { gateChat } from "./grounding/chat-gate.ts";
 import type { Engine } from "./grounding/engine.ts";
-import { denyHit, stripInvisible } from "./grounding/scan.ts";
+import { denyHit, earlierTurns, framedEarlier, stripInvisible } from "./grounding/scan.ts";
 import {
   bearerToken,
   credentialInQuery,
@@ -36,6 +36,8 @@ export const INDEX_BUILDING_LINE =
 /** What a football question gets when the lesson index could not be built (WR-02). */
 export const INDEX_FAILED_LINE =
   "I couldn't read your lessons this time, so I can't answer football questions. Restart npm run buddy.";
+/** Earlier turns the plain path passes on, as quoted data. */
+const PLAIN_HISTORY_TURNS = 8;
 /** The plain path reads at most this much of a reply before checking it. */
 const MAX_PLAIN_REPLY_CHARS = 4000;
 
@@ -212,11 +214,24 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         text = notReady;
         outcome = "not ready (football question)";
       } else {
+        // Earlier turns pass the same filters and go as quoted data, not as the model's own turns
+        // (WR-05).
+        const earlier = framedEarlier(earlierTurns(messages.slice(0, -1), PLAIN_HISTORY_TURNS));
+        const userContent =
+          earlier === ""
+            ? question
+            : `${earlier}
+
+The learner's message:
+${question}`;
         let reply = "";
         for await (const piece of streamChat({
           host: options.ollamaHost,
           model: options.model,
-          messages: [{ role: "system", content: systemPrompt }, ...messages],
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userContent },
+          ],
           signal: controller.signal,
         })) {
           reply += piece;
