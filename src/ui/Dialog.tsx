@@ -19,7 +19,7 @@ const PAGE_POSITION =
   "fixed top-1/2 left-1/2 w-[28rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2";
 const CONTAINED_POSITION = "relative w-full max-w-[28rem]";
 const BACKDROP =
-  "fixed inset-0 min-h-dvh bg-ink/40 transition-opacity duration-(--duration-ui) ease-(--ease-ui) data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "fixed inset-0 min-h-dvh bg-surface-page/80 transition-opacity duration-(--duration-ui) ease-(--ease-ui) data-ending-style:opacity-0 data-starting-style:opacity-0";
 const TITLE = "font-display text-heading [font-stretch:var(--font-display-stretch)]";
 
 export interface DialogProps {

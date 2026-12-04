@@ -5,7 +5,7 @@ import { CheckIcon } from "./icons/index.tsx";
 
 /**
  * A tick box on Base UI. The whole row is the label (a 44 px target, 8 px from the next row), the
- * box is 24 px and the checked box is filled with the accent token only. The tick is an icon, so the
+ * box is 24 px and the checked box is a chalk fill with a page-coloured tick (DESIGN.md §5). The tick is an icon, so the
  * state never rests on colour alone. Use it inside a `CheckboxGroup`, which names it by `value`.
  */
 export interface CheckboxProps {
@@ -22,7 +22,7 @@ export interface CheckboxProps {
 const TARGET =
   "group inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md outline-offset-[-2px] fv:outline-2 fv:outline-focus-ring data-disabled:cursor-not-allowed";
 const FACE =
-  "inline-flex size-6 items-center justify-center rounded-sm border-2 border-control-border bg-surface-page text-accent-ink group-data-checked:border-accent group-data-checked:bg-accent";
+  "inline-flex size-6 items-center justify-center rounded-sm border-2 border-control-border bg-surface-page text-surface-page group-data-checked:border-ink group-data-checked:bg-ink";
 
 export function Checkbox({ value, label, disabled, className }: CheckboxProps) {
   const id = useId();

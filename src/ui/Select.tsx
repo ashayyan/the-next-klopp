@@ -85,12 +85,14 @@ export function Select({
       modal={false}
     >
       <div className={`flex w-full flex-col items-start gap-1${className ? ` ${className}` : ""}`}>
-        <BaseSelect.Label className={hideLabel ? "sr-only" : "text-label font-semibold text-ink"}>
+        <BaseSelect.Label
+          className={hideLabel ? "sr-only" : "font-mono text-label font-semibold text-ink"}
+        >
           {label}
         </BaseSelect.Label>
         <BaseSelect.Trigger
           data-state={state}
-          className="inline-flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-control-border bg-surface-page px-3 text-body text-ink outline-offset-2 hov:bg-surface-panel fv:outline-2 fv:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-md border border-control-border bg-well px-3 text-body text-ink outline-offset-2 hov:border-ink fv:outline-2 fv:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
         >
           <BaseSelect.Value
             placeholder={placeholder}
@@ -109,7 +111,7 @@ export function Select({
           className="z-10 outline-none"
         >
           <BaseSelect.Popup
-            className={`max-h-[60vh] min-w-(--anchor-width) max-w-[calc(100vw-32px)] overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface-raised py-1 font-sans text-body text-ink outline-none ${POPUP_MOTION}`}
+            className={`max-h-[60vh] min-w-(--anchor-width) max-w-[calc(100vw-32px)] overflow-y-auto overscroll-contain rounded-lg border border-control-border bg-surface-raised py-1 font-sans text-body text-ink outline-none ${POPUP_MOTION}`}
           >
             <BaseSelect.List className="flex flex-col gap-2 px-1">
               {groups

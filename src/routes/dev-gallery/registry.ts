@@ -17,6 +17,7 @@ import {
   SpaceRadiusDemo,
   TypeDemo,
 } from "./demos/foundations.tsx";
+import { REGISTERED_INTERACTION_IDS, RegisteredInteractionDemo } from "./demos/interactions.tsx";
 import {
   BadgeDemo,
   ConfusionButtonDemo,
@@ -55,6 +56,7 @@ export const GROUPS = [
   "Data",
   "Pitch",
   "Interactions",
+  "Registered interactions",
 ] as const;
 
 export type GroupName = (typeof GROUPS)[number];
@@ -101,14 +103,14 @@ export const GALLERY: readonly Primitive[] = [
     id: "icons",
     group: "Foundations",
     label: "Icons",
-    states: ["ink", "muted", "on-accent"],
+    states: ["ink", "muted", "on-chalk"],
     Demo: IconsDemo,
   },
   {
     id: "motion",
     group: "Foundations",
     label: "Motion",
-    states: ["ui", "draw", "morph", "reduced-motion"],
+    states: ["press", "ui", "panel", "draw", "morph", "scene", "reduced-motion"],
     Demo: MotionDemo,
   },
   {
@@ -365,7 +367,25 @@ export const GALLERY: readonly Primitive[] = [
     states: ["idle", "valid", "range-error"],
     Demo: ConverterProbeDemo,
   },
+  // Every registered interaction, drawn in its lesson slot with the settings of the first lesson that
+  // uses it (RB-07): the chrome a learner sees, re-skinned with the primitives. The one state is the id.
+  ...REGISTERED_INTERACTION_IDS.map(
+    (id): Primitive => ({
+      id: `interaction-${id}`,
+      group: "Registered interactions",
+      label: interactionLabel(id),
+      states: [id],
+      Demo: RegisteredInteractionDemo,
+      wide: true,
+    }),
+  ),
 ];
+
+/** "pitch-size" reads "Pitch size". */
+function interactionLabel(id: string): string {
+  const words = id.replaceAll("-", " ");
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+}
 
 export function findPrimitive(id: string | undefined): Primitive | undefined {
   return GALLERY.find((p) => p.id === id);

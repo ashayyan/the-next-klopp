@@ -38,17 +38,23 @@ function LoadingMark() {
   );
 }
 
-/** Shared by every control: 44 px target, 2 px focus ring with a 2 px gap, motion on opacity and transform only. */
+/**
+ * Shared by every control: 44 px target, 2 px focus ring with a 2 px gap, motion on opacity and
+ * scale only (DESIGN.md §3.6): press scales to 0.97 over --duration-press. Colour changes are instant.
+ */
 export const CONTROL_BASE =
-  "inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 text-label outline-offset-2 transition-[opacity,transform,translate] duration-(--duration-ui) ease-(--ease-ui) fv:outline-2 fv:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 text-label outline-offset-2 transition-[opacity,scale] duration-(--duration-press) ease-(--ease-ui) fv:outline-2 fv:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  // Accent fill: reserved for the one primary action per screen (04-UI-SPEC "Accent reserved for").
+  // DESIGN.md §5 "How the primitives look in Section": the one primary action per screen is a chalk
+  // fill with page-coloured text and a 2 px chalk border, never orange; under the pointer it inverts
+  // to the chalk outline. 48 px tall.
   primary:
-    "rounded-md border-2 border-transparent bg-accent font-semibold px-6 text-accent-ink hov:bg-accent-strong act:translate-y-px",
+    "min-h-12 rounded-md border-2 border-ink bg-ink px-6 font-semibold text-surface-page hov:bg-transparent hov:text-ink act:scale-97",
+  // Secondary: a 2 px control-border outline with chalk text; the edge turns chalk under the pointer.
   quiet:
-    "rounded-md border border-control-border bg-transparent px-4 font-semibold text-ink hov:bg-surface-panel act:translate-y-px",
-  icon: "size-11 rounded-md border border-control-border bg-transparent text-ink hov:bg-surface-panel act:translate-y-px",
+    "rounded-md border-2 border-control-border bg-transparent px-4 font-semibold text-ink hov:border-ink act:scale-97",
+  icon: "size-11 rounded-md border border-control-border bg-transparent text-ink hov:border-ink act:scale-97",
 };
 
 /** Primary, quiet and icon-only buttons on Base UI. An icon-only button needs `aria-label`. */

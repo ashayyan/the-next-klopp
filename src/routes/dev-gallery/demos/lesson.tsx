@@ -48,7 +48,6 @@ export function ShellBarDemo({ state }: { state: string }) {
         onThemeChange={setTheme}
         confusion={<ConfusionButton />}
         className="border-control-border border-b"
-        wordmarkClassName="font-display font-semibold"
         openMenu={open && cell.el ? (wide ? "theme" : "overflow") : undefined}
         menuContainer={open ? cell.el : undefined}
       />

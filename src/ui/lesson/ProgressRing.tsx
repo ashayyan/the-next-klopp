@@ -2,12 +2,12 @@ import { Meter } from "@base-ui/react/meter";
 import { ringPercent } from "../../progress/mastery.ts";
 
 export interface ProgressRingProps {
-  /** The secure share: the accent arc. */
+  /** The secure share: the chalk arc. */
   value: number;
   max: number;
   /** The visible words and the meter's name, for example "4 of 10 concepts". */
   label: string;
-  /** Cards still learning: a second, thinner arc in muted ink after the accent arc (D-31). */
+  /** Cards still learning: a second, thinner arc in muted ink after the chalk arc (D-31). */
   learning?: number;
   /** A 32 px ring with no centre text, for list rows; the visible counts beside it are its name. */
   compact?: boolean;
@@ -31,8 +31,8 @@ const tidy = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * An SVG progress ring with Base UI Meter semantics (`role="meter"` with value, min, max and the
- * label as its name). From 12 o'clock clockwise: the secure share in the accent at 4 px (04-UI-SPEC
- * "Accent reserved for", item 5), then the learning share in muted ink at 2 px on the same radius
+ * label as its name). From 12 o'clock clockwise: the secure share in chalk at 4 px (never orange:
+ * DESIGN.md §3.1 lists progress rings under "Never orange"), then the learning share in muted ink at 2 px on the same radius
  * (thinner, so it differs by shape and not by colour alone), then the track in the panel tone for
  * what is still new. The secure share is also written as a number in the middle (64 px ring), so the
  * fill is never the only carrier. Static: no fill animation and no count-up (D-48). There is no
@@ -108,7 +108,7 @@ export function ProgressRing({
               strokeWidth={SECURE_PX * unit}
               pathLength={100}
               strokeDasharray={`${tidy(secureArc)} ${tidy(100 - secureArc)}`}
-              className="stroke-accent"
+              className="stroke-ink"
             />
           ) : null}
         </svg>

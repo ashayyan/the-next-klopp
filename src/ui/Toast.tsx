@@ -50,7 +50,7 @@ function ToastList() {
     <BaseToast.Root
       key={toast.id}
       toast={toast}
-      className={`flex items-center justify-between gap-3 rounded-md border border-control-border bg-surface-raised p-3 font-sans text-body text-ink outline-offset-2 fv:outline-2 fv:outline-focus-ring ${POPUP_MOTION}`}
+      className={`flex items-center justify-between gap-3 rounded-lg border border-control-border bg-surface-raised p-3 font-sans text-body text-ink outline-offset-2 fv:outline-2 fv:outline-focus-ring ${POPUP_MOTION}`}
     >
       <BaseToast.Content className="flex min-w-0 flex-1 flex-col gap-1">
         <BaseToast.Title className="font-semibold" />

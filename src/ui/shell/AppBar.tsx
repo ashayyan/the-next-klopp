@@ -20,6 +20,7 @@ import { RadioMenu } from "../Menu.tsx";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../theme.ts";
 import { inAppClick } from "./Breadcrumb.tsx";
 import { SkipLink } from "./SkipLink.tsx";
+import { WORDMARK } from "./wordmark.ts";
 
 export type AppBarCurrent = "home" | "tracks" | "watch-gym" | "progress" | "whats-new";
 
@@ -34,8 +35,6 @@ const NAV: readonly { id: Exclude<AppBarCurrent, "home">; label: string; href: s
   { id: "progress", label: "Progress", href: "/progress" },
   { id: "whats-new", label: "What\u2019s new", href: "/whats-new" },
 ];
-
-const DISPLAY = "font-display [font-stretch:var(--font-display-stretch)]";
 
 export function AppBar({ current }: AppBarProps) {
   const navigate = useNavigate();
@@ -66,7 +65,7 @@ export function AppBar({ current }: AppBarProps) {
           <a
             href="/"
             onClick={inAppClick(navigate, "/")}
-            className={`inline-flex min-h-11 items-center whitespace-nowrap text-ink text-label no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${DISPLAY}`}
+            className={`inline-flex min-h-11 items-center no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring ${WORDMARK}`}
           >
             The Next Klopp
           </a>

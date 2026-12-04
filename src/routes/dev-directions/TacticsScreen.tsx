@@ -246,7 +246,6 @@ export function TacticsScreen({ direction }: { direction: Direction }) {
         focus={focus}
         onFocusChange={setFocus}
         className={className}
-        wordmarkClassName={DISPLAY}
       />
     ),
     rail: (form) => (focus ? null : <StepRail current="touch-it" form={form} />),

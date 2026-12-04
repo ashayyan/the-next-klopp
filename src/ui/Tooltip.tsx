@@ -14,7 +14,7 @@ export interface TooltipProps {
 
 /** Popup look shared by the tooltip, the menus and the popovers. */
 export const POPUP_MOTION =
-  "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-ui) ease-(--ease-ui) data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0";
+  "origin-(--transform-origin) transition-[opacity,scale] duration-(--duration-panel) ease-(--ease-ui) data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-97 data-starting-style:opacity-0";
 
 /**
  * A name for an icon-only button (04-UI-SPEC: tooltips name icon-only buttons only). Opens on hover

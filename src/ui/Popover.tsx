@@ -64,7 +64,7 @@ export function Popover({
         >
           <BasePopover.Popup
             initialFocus={initialFocus}
-            className={`flex max-h-[60vh] max-w-[calc(100vw-32px)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-md border border-control-border bg-surface-raised p-4 font-sans text-body text-ink outline-none ${POPUP_MOTION} ${className ?? "w-80"}`}
+            className={`flex max-h-[60vh] max-w-[calc(100vw-32px)] flex-col gap-3 overflow-y-auto overscroll-contain rounded-lg border border-control-border bg-surface-raised p-4 font-sans text-body text-ink outline-none ${POPUP_MOTION} ${className ?? "w-80"}`}
           >
             {title ? (
               <BasePopover.Title className={titleClassName ?? "text-heading font-semibold"}>
