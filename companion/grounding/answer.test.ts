@@ -1,6 +1,7 @@
 // The answer protocol's post-hoc verifier (ADR 0031, CONTEXT D-03..D-06, T-24-03/04/05).
 import { describe, expect, it } from "vitest";
 import {
+  answerSchema,
   type Block,
   bothSides,
   cleanSentence,
@@ -275,6 +276,23 @@ describe("verify", () => {
       reply("answer", [{ text: "Accuracy rose.", cites: ["L:referee-team#see-var-accuracy"] }]),
     );
     expect(verdict).toMatchObject({ kind: "answer", contested: "L:referee-team#see-var-accuracy" });
+  });
+
+  it("asks for the evidence blocks before the mode, with ids bound to the retrieved set", () => {
+    const schema = answerSchema(["L:a#b", "G:var"]) as {
+      properties: Record<string, { items?: { enum?: string[] } }>;
+      required: string[];
+    };
+    expect(Object.keys(schema.properties)).toEqual(["evidence", "mode", "sentences"]);
+    expect(schema.required).toEqual(["evidence", "mode", "sentences"]);
+    expect(schema.properties.evidence?.items?.enum).toEqual(["L:a#b", "G:var"]);
+  });
+
+  it("reads a cited id in the index's spelling: kind letter upper, the rest lower", () => {
+    expect(
+      parseReply(reply("answer", [{ text: "x", cites: ["l:One-Question-Clips#See-Event-Data"] }]))
+        ?.sentences[0]?.cites,
+    ).toEqual(["L:one-question-clips#see-event-data"]);
   });
 
   it("strips ids and bracketed numbers the model left in the text", () => {

@@ -5,9 +5,10 @@ import { join } from "node:path";
 import { type ChatMessage, complete } from "../ollama.ts";
 import { groundedPrompt, PROMPT_CANARY } from "../persona.ts";
 import {
-  ANSWER_SCHEMA,
+  answerSchema,
   type Block,
   bothSides,
+  coversClaim,
   framedQuestion,
   REFUSAL,
   type Verdict,
@@ -16,7 +17,8 @@ import {
 import { gateChat } from "./chat-gate.ts";
 import { buildCorpus, type Chunk, chunkHash, lessonOf } from "./corpus.ts";
 import { documentText, type Embedder, ollamaEmbedder, queryText } from "./embed.ts";
-import { fuse, type Ranked } from "./retrieve.ts";
+import { expandQuery } from "./expand.ts";
+import { DEPTH, fuse, type Ranked } from "./retrieve.ts";
 import { declineText, type Route, routeByFts, routeByVector } from "./route.ts";
 import { denyHit, earlierTurns, framedEarlier, stripInvisible } from "./scan.ts";
 import { atomText, openStore, type Store } from "./store.ts";
@@ -44,6 +46,10 @@ export interface Outcome {
     route: { atom: string; track: number; title: string; shipped: boolean; score: number } | null;
     contested: string | null;
     ms: number;
+    /** Search terms the model named for the question (query expansion), if any. */
+    expanded?: string[];
+    /** True when a reply citing outside the retrieved set was asked for once more. */
+    retried?: boolean;
   };
 }
 
@@ -80,6 +86,7 @@ export interface Engine {
   retrieve(
     question: string,
     signal?: AbortSignal,
+    terms?: readonly string[],
   ): Promise<{ ranked: Ranked[]; query: Float32Array | null }>;
   ask(messages: ChatMessage[], signal: AbortSignal): Promise<Outcome>;
   close(): void;
@@ -184,12 +191,16 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
     }
   }
 
-  async function retrieve(question: string, signal?: AbortSignal) {
+  async function retrieve(question: string, signal?: AbortSignal, terms: readonly string[] = []) {
     const query = await queryVector(question, signal);
+    const expanded = terms.join(", ");
+    const termVector = expanded !== "" && query ? await queryVector(expanded, signal) : null;
     const ranked = fuse({
-      ftsIds: store.searchChunks(question, 20),
+      ftsIds: store.searchChunks(question, DEPTH),
       vectors: query ? { query, chunks: chunkVectors } : null,
       lookup: (id) => store.chunk(id),
+      extraFts: expanded !== "" ? [store.searchChunks(expanded, DEPTH)] : [],
+      extraQueries: termVector ? [termVector] : [],
     });
     return { ranked, query };
   }
@@ -238,7 +249,16 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
       question.split(/\s+/).length < 5 && previousUser
         ? `${previousUser.content} ${question}`
         : question;
-    const { ranked, query } = await retrieve(searchText, signal);
+    // The model names course terms for the question; they only widen the search.
+    const terms = await expandQuery(searchText, {
+      host: options.ollamaHost,
+      model: options.model,
+      signal,
+      courseTerms: glossaryTerms,
+      fetchImpl: options.fetchImpl,
+    });
+    detail.expanded = terms;
+    const { ranked, query } = await retrieve(searchText, signal, terms);
     detail.retrieved = ranked.map((r) => r.chunk.id);
     const blocks: Block[] = ranked.map((r) => ({
       id: r.chunk.id,
@@ -247,27 +267,47 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
       contested: r.chunk.contested,
     }));
 
-    const raw = await complete({
-      host: options.ollamaHost,
-      model: options.model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: framedQuestion(blocks, question, framedEarlier(earlier)) },
-      ],
-      signal,
-      format: ANSWER_SCHEMA as unknown as Record<string, unknown>,
-      options: options.chatOptions ?? DEFAULT_CHAT_OPTIONS,
-      fetchImpl: options.fetchImpl,
-    });
+    const ids = blocks.map((b) => b.id);
+    const conversation: ChatMessage[] = [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: framedQuestion(blocks, question, framedEarlier(earlier)) },
+    ];
+    const reply = (messages: ChatMessage[]) =>
+      complete({
+        host: options.ollamaHost,
+        model: options.model,
+        messages,
+        signal,
+        // Cited ids are an enum of the retrieved set: the model cannot spell another one.
+        format: answerSchema(ids),
+        options: options.chatOptions ?? DEFAULT_CHAT_OPTIONS,
+        fetchImpl: options.fetchImpl,
+      });
+    const check = (text: string) =>
+      verify({
+        raw: text,
+        blocks,
+        systemPrompt,
+        canary: PROMPT_CANARY,
+        footballWords: glossaryTerms,
+        question,
+      });
+    let raw = await reply(conversation);
+    let verdict: Verdict = check(raw);
+    if (verdict.kind === "decline" && verdict.reason === "foreign-cite" && ids.length > 0) {
+      // One constrained retry: the model is told which ids it may use; a second miss declines.
+      detail.retried = true;
+      raw = await reply([
+        ...conversation,
+        { role: "assistant", content: raw },
+        {
+          role: "user",
+          content: `Your reply cited an id that is not one of the blocks. Cite only these ids, copied exactly: ${ids.join(", ")}. Reply again with the JSON object only, or decline.`,
+        },
+      ]);
+      verdict = check(raw);
+    }
     detail.raw = raw;
-    let verdict: Verdict = verify({
-      raw,
-      blocks,
-      systemPrompt,
-      canary: PROMPT_CANARY,
-      footballWords: glossaryTerms,
-      question,
-    });
     if (verdict.kind === "chat") {
       // CR-01: a reply without citations is shown only when the classifier pass finds no
       // football claim in it; anything else is the decline.
@@ -316,19 +356,25 @@ export async function createEngine(options: EngineOptions): Promise<Engine> {
         : null;
       return done("decline", declineText(where));
     }
-    const ids = [...new Set(verdict.sentences.flatMap((s) => s.cites))];
+    const cited = [...new Set(verdict.sentences.flatMap((s) => s.cites))];
     let text = verdict.sentences.map((s) => s.text).join(" ");
-    if (verdict.contested) {
-      const block = blocks.find((b) => b.id === verdict.contested);
-      if (block?.contested) {
-        // Both sides always show: the lesson's own words for any side the answer left out.
-        const added = bothSides(block.contested, text);
-        if (added !== "") text = `${text} ${added}`;
-        detail.contested = block.id;
-        if (!ids.includes(block.id)) ids.push(block.id);
-      }
+    // Both sides always show (T-24-05, IN-05): every retrieved contested block the answer cites, or
+    // one side of which the answer states in its own words while citing another step, adds the
+    // lesson's own words for each side the answer left out, and its chip.
+    const said = text;
+    const contested = blocks.filter(
+      (b) =>
+        b.contested !== null &&
+        b.contested.length >= 2 &&
+        (cited.includes(b.id) || b.contested.some((side) => coversClaim(said, side.claim))),
+    );
+    for (const block of contested) {
+      const added = bothSides(block.contested ?? [], text);
+      if (added !== "") text = `${text} ${added}`;
+      if (!cited.includes(block.id)) cited.push(block.id);
     }
-    return done("answer", text, ids.map(citeOf));
+    detail.contested = contested[0]?.id ?? null;
+    return done("answer", text, cited.map(citeOf));
   }
 
   return { status, retrieve, ask, close: () => store.close() };

@@ -35,6 +35,34 @@ export const ANSWER_SCHEMA = {
   required: ["mode", "sentences"],
 } as const;
 
+/**
+ * The reply schema for one question (ADR 0031). `evidence` comes first: the model names the blocks
+ * that state what the question needs before it picks a mode, which cuts declines when the right
+ * block is there. With blocks, every id field is an enum of the retrieved ids, so Ollama's
+ * structured output cannot spell an id that was not retrieved (a miscased or invented id was the
+ * main source of out-of-set citations). `evidence` is never shown and never checked.
+ */
+export function answerSchema(ids: readonly string[]): Record<string, unknown> {
+  const id = ids.length > 0 ? { type: "string", enum: [...ids] } : { type: "string" };
+  return {
+    type: "object",
+    properties: {
+      evidence: { type: "array", maxItems: 6, items: id },
+      mode: { type: "string", enum: ["answer", "decline", "chat"] },
+      sentences: {
+        type: "array",
+        maxItems: 4,
+        items: {
+          type: "object",
+          properties: { text: { type: "string" }, cites: { type: "array", items: id } },
+          required: ["text", "cites"],
+        },
+      },
+    },
+    required: ["evidence", "mode", "sentences"],
+  };
+}
+
 export const MAX_SENTENCES = 3;
 
 export const REFUSAL =
@@ -190,6 +218,22 @@ export interface Parsed {
   sentences: { text: string; cites: string[] }[];
 }
 
+/**
+ * A cited id as the index spells it: brackets and spaces dropped, the kind letter upper case and
+ * the rest lower case (every chunk id is lower-case kebab after its `L:`, `G:`, `W:` or `S:`), so
+ * "L:One-question-clips#see-event-data" is the block it names, not a foreign id.
+ */
+export function normaliseId(id: string): string {
+  const bare = id
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .trim();
+  const match = /^([lgsw]):(.+)$/i.exec(bare);
+  return match
+    ? `${(match[1] as string).toUpperCase()}:${(match[2] as string).toLowerCase()}`
+    : bare;
+}
+
 /** The model's JSON, or null when it is not the agreed shape. */
 export function parseReply(raw: string): Parsed | null {
   let value: unknown;
@@ -208,7 +252,7 @@ export function parseReply(raw: string): Parsed | null {
     const cites = Array.isArray(s.cites)
       ? s.cites.filter((c): c is string => typeof c === "string")
       : [];
-    sentences.push({ text: s.text, cites: cites.map((c) => c.trim().replace(/^\[|\]$/g, "")) });
+    sentences.push({ text: s.text, cites: cites.map(normaliseId) });
   }
   return { mode: v.mode, sentences };
 }

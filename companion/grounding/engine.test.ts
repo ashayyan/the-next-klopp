@@ -18,15 +18,21 @@ let mock: MockOllama;
 let home: string;
 let engine: Engine;
 
-/** The block ids the engine framed into the last user message. */
+/** The framed user message (the one with the blocks; a retry adds turns after it). */
+const framed = (body: MockChatRequest) =>
+  body.messages.find((m) => m.role === "user" && m.content.includes("<<<BLOCK"))?.content ??
+  body.messages[body.messages.length - 1]?.content ??
+  "";
+
+/** The block ids the engine framed into the user message. */
 function blockIds(body: MockChatRequest): string[] {
-  const last = body.messages[body.messages.length - 1]?.content ?? "";
+  const last = framed(body);
   return [...last.matchAll(/<<<BLOCK \d+ id="([^"]+)">>>/g)].map((m) => m[1] as string);
 }
 
 /** The text line of a framed block (the line after its title). */
 function blockText(body: MockChatRequest, id: string): string {
-  const last = body.messages[body.messages.length - 1]?.content ?? "";
+  const last = framed(body);
   const start = last.indexOf(`id="${id}">>>\n`);
   if (start === -1) return "";
   const lines = last.slice(start).split("\n");
@@ -211,6 +217,131 @@ describe("ask", () => {
     const controller = new AbortController();
     controller.abort();
     await expect(ask("What does the halfway line join?", controller.signal)).rejects.toThrow();
+  });
+});
+
+/** Which call of the engine a mock request is: query expansion, the answer, or the chat gate. */
+const callOf = (body: MockChatRequest) => {
+  const format = JSON.stringify(body.format ?? {});
+  if (format.includes('"terms"')) return "expand";
+  if (format.includes("football_claim")) return "claim";
+  return "answer";
+};
+
+describe("grounding quality", () => {
+  it("binds cited ids to an enum of the retrieved set", async () => {
+    mock.setMode({ respond: oracle });
+    const before = mock.requests.length;
+    const outcome = await ask("How far is the penalty mark from the goal?");
+    const sent = mock.requests.slice(before).find((r) => callOf(r) === "answer");
+    const format = sent?.format as {
+      properties: {
+        sentences: { items: { properties: { cites: { items: { enum: string[] } } } } };
+      };
+    };
+    expect(format.properties.sentences.items.properties.cites.items.enum).toEqual(
+      outcome.detail.retrieved,
+    );
+  });
+
+  it("asks once more, constrained, when a reply cites outside the retrieved set", async () => {
+    let answers = 0;
+    mock.setMode({
+      respond: (body) => {
+        if (callOf(body) !== "answer") return JSON.stringify({ terms: [] });
+        answers += 1;
+        if (answers === 1) {
+          return JSON.stringify({
+            mode: "answer",
+            sentences: [{ text: "Invented.", cites: ["L:nope#x"] }],
+          });
+        }
+        return oracle(body);
+      },
+    });
+    const outcome = await ask("How far is the penalty mark from the goal?");
+    expect(outcome.kind).toBe("answer");
+    expect(outcome.detail.retried).toBe(true);
+    expect(answers).toBe(2);
+    const retry = mock.requests.filter((r) => callOf(r) === "answer").at(-1);
+    expect(retry?.messages.at(-1)?.content).toContain("Cite only these ids");
+  });
+
+  it("reads a miscased id as the block it names", async () => {
+    mock.setMode({
+      respond: (body) => {
+        if (callOf(body) !== "answer") return JSON.stringify({ terms: [] });
+        const id = blockIds(body)[0] ?? "";
+        const said = `${blockText(body, id).split(/\s+/).slice(0, 12).join(" ")}.`;
+        return JSON.stringify({
+          mode: "answer",
+          sentences: [
+            { text: said, cites: [id.replace(/:(.)/, (_m, c: string) => `:${c.toUpperCase()}`)] },
+          ],
+        });
+      },
+    });
+    const outcome = await ask("How far is the penalty mark from the goal?");
+    expect(outcome.kind).toBe("answer");
+    expect(outcome.detail.retried).toBeUndefined();
+  });
+
+  it("widens retrieval with the model's course terms for a question in the learner's own words", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "buddy-engine-expand-"));
+    const fts = await createEngine({
+      root,
+      home: dir,
+      ollamaHost: mock.url,
+      model: "gemma4:12b",
+      embedder: null,
+    });
+    const question =
+      "A shot deflects off a striker and rolls out over the long side line. What now?";
+    const plain = await fts.retrieve(question);
+    expect(plain.ranked.map((r) => r.chunk.id)).not.toContain(
+      "L:kick-off-and-dropped-ball#see-throw-in",
+    );
+    mock.setMode({
+      respond: (body) =>
+        callOf(body) === "expand"
+          ? JSON.stringify({ terms: ["Throw-in", "Touchline", "Out of play"] })
+          : JSON.stringify({ evidence: [], mode: "decline", sentences: [] }),
+    });
+    const outcome = await fts.ask(
+      [{ role: "user", content: question }],
+      AbortSignal.timeout(10_000),
+    );
+    expect(outcome.detail.expanded).toEqual(["Throw-in", "Touchline", "Out of play"]);
+    expect(outcome.detail.retrieved).toContain("L:kick-off-and-dropped-ball#see-throw-in");
+    fts.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("adds the other side when the answer states one side of a retrieved contested step it did not cite", async () => {
+    mock.setMode({
+      respond: (body) => {
+        if (callOf(body) !== "answer") return JSON.stringify({ terms: [] });
+        const ids = blockIds(body);
+        const other = ids.find((id) => id === "L:one-question-clips#lock-in-session-length");
+        return JSON.stringify({
+          mode: "answer",
+          sentences: [
+            {
+              text: "One review calls the popular lecture attention limit thinly supported.",
+              cites: [other ?? ids[0]],
+            },
+          ],
+        });
+      },
+    });
+    const outcome = await ask(
+      "How long should one Watch Gym session run? Is the popular attention limit thinly supported?",
+    );
+    expect(outcome.detail.retrieved).toContain("L:one-question-clips#see-short-first");
+    expect(outcome.kind).toBe("answer");
+    expect(outcome.text).toContain("six minutes");
+    expect(outcome.cites.map((c) => c.id)).toContain("L:one-question-clips#see-short-first");
+    expect(outcome.detail.contested).toBe("L:one-question-clips#see-short-first");
   });
 });
 

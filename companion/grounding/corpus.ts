@@ -333,6 +333,9 @@ export function buildCorpus(root: string, options: CorpusOptions = {}): Corpus {
       ...chunk,
       text: stripInvisible(chunk.text),
       title: stripInvisible(chunk.title),
+      // The contested claims are appended to answers verbatim, so they are cleaned too (IN-05).
+      contested:
+        chunk.contested?.map((side) => ({ ...side, claim: stripInvisible(side.claim) })) ?? null,
     };
     const hit = denyHit(`${clean.title} ${clean.text}`);
     if (hit !== null) quarantined.push({ id: chunk.id, pattern: hit });

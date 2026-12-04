@@ -79,6 +79,29 @@ describe("buildCorpus", () => {
     expect(planted.chunks.some((c) => c.id === "L:fx-bad#step")).toBe(false);
   });
 
+  it("cleans invisible characters out of contested claims, which answers quote verbatim (IN-05)", () => {
+    const extra = buildCorpus(root, {
+      extra: [
+        {
+          id: "L:fx-sides#step",
+          kind: "lesson",
+          label: "x",
+          href: null,
+          title: "x",
+          text: "Contested.",
+          sources: [],
+          contested: [
+            { claim: "Side\u200B one.", source: "a" },
+            { claim: "Side two\u202E.", source: "b" },
+          ],
+          track: null,
+        },
+      ],
+    });
+    const chunk = extra.chunks.find((c) => c.id === "L:fx-sides#step");
+    expect(chunk?.contested?.map((s) => s.claim)).toEqual(["Side one.", "Side two."]);
+  });
+
   it("has a stable hash and the course atoms", () => {
     expect(buildCorpus(root).hash).toBe(corpus.hash);
     expect(corpus.atoms.length).toBeGreaterThan(400);
