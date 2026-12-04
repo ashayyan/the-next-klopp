@@ -212,6 +212,17 @@ describe("what the learner reads", () => {
     );
   });
 
+  it("names the last study day when no lesson can be named", () => {
+    const text = read(
+      "get_progress",
+      progress({
+        lessons: [{ id: "made-up-lesson", done: true, updatedAt: "2026-12-02T10:00:00.000Z" }],
+        lastUnit: null,
+      }),
+    );
+    expect(text).toBe("From your progress (localhost:4176): you last studied on 3 December.");
+  });
+
   it("counts due cards without guilt words", () => {
     const due = read("get_due_cards", {
       status: "ok",

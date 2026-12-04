@@ -272,6 +272,9 @@ function renderProgress(d: ProgressData, catalogue: Catalogue): string {
       `you last studied ${lessonAt(catalogue, newest[0].id, newest[0].done ? undefined : newest[0].stepId)} on ${dayWords(newest[0].updatedAt.slice(0, 10), d.today)}.`,
     );
   }
+  if (parts.length === 0 && d.lastStudyDay !== null) {
+    parts.push(`you last studied on ${dayWords(d.lastStudyDay, d.today)}.`);
+  }
   const current = newest.find((l) => !l.done);
   if (current) {
     parts.push(
