@@ -1,0 +1,157 @@
+// BUD-01 (ADR 0030): Libero's panel on the fixtures build. The spec starts the mock model and the
+// real companion service in-process on free loopback ports, and routes the app's requests to
+// http://127.0.0.1:47600 there with page.route, so the learner's own Libero (if running) and the
+// real model are never touched. page.route fulfils a whole response at once, so token-by-token
+// streaming and the upstream abort are proven by companion/server.test.ts and the live check; here
+// the panel's states, pairing, a reply, Stop and Forget are walked. Port 4174 only.
+import type { Server } from "node:http";
+import { expect, type Page, test } from "@playwright/test";
+import { DEFAULT_ORIGINS } from "../../companion/config.ts";
+import { newToken } from "../../companion/home.ts";
+import { createCompanionServer, listenLoopback } from "../../companion/server.ts";
+import { MOCK_TOKENS, type MockOllama, startMockOllama } from "../../companion/test/mock-ollama.ts";
+import { expectNoAxeViolations } from "./passes.ts";
+
+const BUDDY = "http://127.0.0.1:47600";
+const BUTTON = "Libero, your study buddy";
+const TOKEN = newToken();
+
+let mock: MockOllama;
+let server: Server;
+let port = 0;
+
+test.beforeAll(async () => {
+  mock = await startMockOllama({ delayMs: 1 });
+  server = createCompanionServer({
+    port: 0,
+    token: TOKEN,
+    origins: DEFAULT_ORIGINS,
+    ollamaHost: mock.url,
+    model: "gemma4:12b",
+    rate: { capacity: 1000, perSecond: 1000 },
+  });
+  port = await listenLoopback(server, 0);
+});
+
+test.afterAll(async () => {
+  server.closeAllConnections();
+  await new Promise((resolve) => server.close(resolve));
+  await mock.close();
+});
+
+/** Send the page's requests for the companion to the spec's own service. */
+async function routeToService(page: Page): Promise<void> {
+  await page.route(`${BUDDY}/**`, async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const headers = { ...request.headers() };
+    delete headers.host;
+    try {
+      const response = await route.fetch({
+        url: `http://127.0.0.1:${port}${url.pathname}${url.search}`,
+        headers,
+      });
+      await route.fulfill({ response });
+    } catch {
+      // The page aborted the request (Stop) or closed before the buffered reply was ready.
+    }
+  });
+}
+
+/** Nothing listens on the companion port. */
+async function routeOffline(page: Page): Promise<void> {
+  await page.route(`${BUDDY}/**`, (route) => route.abort("connectionrefused"));
+}
+
+async function openPanel(page: Page): Promise<void> {
+  await page.goto("/whats-new");
+  await page.getByRole("button", { name: BUTTON }).click();
+  await expect(page.getByRole("dialog", { name: "Libero" })).toBeVisible();
+}
+
+const panel = (page: Page) => page.getByRole("dialog", { name: "Libero" });
+
+test.describe("companion panel", () => {
+  test("offline: a calm line names npm run buddy, Check again retries, the page still works", async ({
+    page,
+  }) => {
+    await routeOffline(page);
+    await openPanel(page);
+    const dialog = panel(page);
+    await expect(dialog).toContainText("Your buddy lives on your PC. Start it with");
+    await expect(dialog.locator("code")).toHaveText("npm run buddy");
+    await expect(dialog).toContainText("Lessons never need Libero.");
+    await expect(dialog.getByRole("button", { name: "Check again" })).toBeVisible();
+    await expectNoAxeViolations(page, "companion offline", { overlay: true });
+    await dialog.getByRole("button", { name: "Check again" }).click();
+    await expect(dialog.locator("[data-companion-offline]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toBeHidden();
+    await expect(page.getByRole("button", { name: BUTTON })).toBeFocused();
+    await expect(page.locator("main h1")).toBeVisible();
+  });
+
+  test("pairs once with the code, then a reply arrives and the pairing survives a reload", async ({
+    page,
+  }) => {
+    await routeToService(page);
+    await openPanel(page);
+    const dialog = panel(page);
+    const code = dialog.getByLabel("Pairing code");
+    await expect(code).toBeVisible();
+
+    await code.fill("not-a-code");
+    await dialog.getByRole("button", { name: "Pair" }).click();
+    await expect(dialog).toContainText("That doesn’t look like a pairing code.");
+
+    await code.fill(newToken());
+    await dialog.getByRole("button", { name: "Pair" }).click();
+    await expect(dialog).toContainText("Libero didn’t accept that code.");
+
+    await code.fill(`  ${TOKEN}  `);
+    await dialog.getByRole("button", { name: "Pair" }).click();
+    const message = dialog.getByLabel("Message Libero");
+    await expect(message).toBeVisible();
+    await expectNoAxeViolations(page, "companion chat", { overlay: true });
+
+    const before = mock.requests.length;
+    await message.fill("Hi, who are you?");
+    await message.press("Enter");
+    const reply = dialog.locator('[data-turn="assistant"] [data-turn-text]').last();
+    await expect(reply).toHaveText(MOCK_TOKENS.join(""));
+    expect(mock.requests.length).toBe(before + 1);
+    const sent = mock.requests.at(-1)?.messages ?? [];
+    expect(sent[0]?.role).toBe("system");
+    expect(sent.at(-1)).toEqual({ role: "user", content: "Hi, who are you?" });
+
+    await page.reload();
+    await page.getByRole("button", { name: BUTTON }).click();
+    await expect(panel(page).getByLabel("Message Libero")).toBeVisible();
+
+    await panel(page).getByRole("button", { name: "Forget pairing" }).click();
+    await expect(panel(page).getByLabel("Pairing code")).toBeVisible();
+  });
+
+  test("Stop ends a reply in progress and Send comes back", async ({ page }) => {
+    mock.setMode({ delayMs: 150, tokens: Array.from({ length: 30 }, (_, i) => `word${i} `) });
+    try {
+      await routeToService(page);
+      await openPanel(page);
+      const dialog = panel(page);
+      await dialog.getByLabel("Pairing code").fill(TOKEN);
+      await dialog.getByRole("button", { name: "Pair" }).click();
+      const message = dialog.getByLabel("Message Libero");
+      await message.fill("Plan my week, please.");
+      await dialog.getByRole("button", { name: "Send" }).click();
+      const stop = dialog.getByRole("button", { name: "Stop" });
+      await expect(stop).toBeVisible();
+      await expect(dialog.getByRole("log")).toHaveAttribute("aria-busy", "true");
+      await stop.click();
+      await expect(dialog).toContainText("Stopped.");
+      await expect(dialog.getByRole("button", { name: "Send" })).toBeVisible();
+      await expect(dialog.getByRole("log")).toHaveAttribute("aria-busy", "false");
+    } finally {
+      mock.setMode({ delayMs: 1, tokens: MOCK_TOKENS });
+    }
+  });
+});
