@@ -2,10 +2,18 @@
 // 5173). The feed is the real content/whats-new.json: the page shows where the build is, each entry's
 // kind and atom id, and a deep link that opens inside the app. The learner's own line ("N chapters are
 // ready for you") is read from the progress store after the first render.
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./passes.ts";
 
 const ARTICLE = "main#content article";
+
+// The roadmap source of truth, read at test time: done = status "complete", total = every phase.
+const { phases } = JSON.parse(readFileSync("docs/coverage/phases.json", "utf8")) as {
+  phases: { status?: string }[];
+};
+const PHASES_DONE = phases.filter((p) => p.status === "complete").length;
+const PHASES_TOTAL = phases.length;
 
 test.describe("the build feed", () => {
   test("whats-new: the build position, the next atoms and the learner's own line show", async ({
@@ -15,7 +23,9 @@ test.describe("the build feed", () => {
     await expect(page.locator("h1")).toHaveText("What’s new");
     const position = page.locator('section[aria-labelledby="build-position"]');
     await expect(position.getByRole("heading", { name: "Where the build is" })).toBeVisible();
-    await expect(position).toContainText(/Phase \d+(\.\d+)? of 458/);
+    const count = position.locator("p", { hasText: /phases done\./ }).first();
+    await expect(count).toHaveText(/^\d+ of \d+ phases done\.$/);
+    await expect(count).toHaveText(`${PHASES_DONE} of ${PHASES_TOTAL} phases done.`);
     await expect(position.locator("li")).toHaveCount(3);
     // A fresh profile has finished no wrap-up, so the build's chapters are ahead of the learner.
     await expect(position).toContainText(/\d+ chapters? (is|are) ready for you in this build\./);
