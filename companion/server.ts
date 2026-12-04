@@ -150,7 +150,10 @@ export function parseChatBody(text: string): ChatMessage[] | null {
     // Only the learner's and the companion's turns; the system prompt is the service's (T-17-06).
     if (entry.role !== "user" && entry.role !== "assistant") return null;
     if (typeof entry.content !== "string") return null;
-    if (entry.content.trim() === "" || entry.content.length > MAX_MESSAGE_CHARS) return null;
+    // A turn of only zero-width or bidi characters is blank too (IN-08).
+    if (stripInvisible(entry.content).trim() === "" || entry.content.length > MAX_MESSAGE_CHARS) {
+      return null;
+    }
     messages.push({ role: entry.role, content: entry.content });
   }
   if (messages[messages.length - 1]?.role !== "user") return null;

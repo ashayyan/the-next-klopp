@@ -435,6 +435,10 @@ describe("parseChatBody", () => {
     ["extra field", JSON.stringify({ messages: [{ role: "user", content: "a", images: [] }] })],
     ["empty", JSON.stringify({ messages: [] })],
     ["blank text", JSON.stringify({ messages: [{ role: "user", content: "  " }] })],
+    [
+      "only invisible characters",
+      JSON.stringify({ messages: [{ role: "user", content: "\u200B\u200D\uFEFF" }] }),
+    ],
     ["ends with assistant", JSON.stringify({ messages: [{ role: "assistant", content: "a" }] })],
     [
       "too many",
