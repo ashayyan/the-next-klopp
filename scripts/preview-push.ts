@@ -16,7 +16,7 @@ const USAGE = "usage: npm run preview:push [-- --dry-run]";
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const PREVIEW_BRANCH = "preview";
 export const PREVIEW_URL = "https://the-next-klopp-git-preview-ashayyans-projects.vercel.app";
-const PROTECTED = new Set(["main", "master"]);
+export const PROTECTED: ReadonlySet<string> = new Set(["main", "master"]);
 
 /** Why a push must not happen, or null when it may. `branch` is empty for a detached HEAD. */
 export function refusal(branch: string, status: string): string | null {
@@ -26,6 +26,18 @@ export function refusal(branch: string, status: string): string | null {
   if (status.trim() !== "")
     return "the working tree has uncommitted or untracked files. Commit or remove them first.";
   return null;
+}
+
+/** Refuse when `git status` itself failed: an empty output would otherwise read as a clean tree. */
+export function preflight(branch: string, status: { code: number; out: string }): string | null {
+  if (status.code !== 0)
+    return `git status failed (exit ${status.code}), so the tree cannot be shown clean. Fix the repository first.`;
+  return refusal(branch, status.out);
+}
+
+/** The one git push this script may run: HEAD to refs/heads/preview on origin. */
+export function pushArgs(): string[] {
+  return ["push", "--force", "origin", `HEAD:refs/heads/${PREVIEW_BRANCH}`];
 }
 
 function run(command: string, args: string[], inherit = false): { code: number; out: string } {
@@ -44,7 +56,7 @@ function main(argv: string[]): number {
     return 2;
   }
   const branch = run("git", ["symbolic-ref", "--quiet", "--short", "HEAD"]).out.trim();
-  const why = refusal(branch, run("git", ["status", "--porcelain"]).out);
+  const why = preflight(branch, run("git", ["status", "--porcelain"]));
   if (why !== null) {
     console.error(`preview:push refused: ${why}`);
     return 1;
@@ -59,7 +71,7 @@ function main(argv: string[]): number {
     console.error("preview:push refused: npm run coverage:check failed.");
     return 1;
   }
-  const push = ["push", "--force", "origin", `HEAD:refs/heads/${PREVIEW_BRANCH}`];
+  const push = pushArgs();
   if (dry) {
     console.log(`preview:push (dry run): would run git ${push.join(" ")} from ${branch}`);
     return 0;
