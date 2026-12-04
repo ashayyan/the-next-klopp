@@ -3,11 +3,22 @@
 // a file the learner keeps; Import reads a file the learner picks. Nothing is uploaded, synced or
 // sent anywhere (PROG-01). The export code and dexie-export-import load only when a button is
 // pressed (ADR 0013). No modal and no badge appear anywhere else because of a backup (D-05).
-import { useRef, useState } from "react";
+//
+// Phone (PH-04, PH-05): export is one tap and import is one tap plus the file. An import into a
+// browser that holds no progress yet (a phone opening the app for the first time) replaces nothing,
+// so it is applied without the confirmation; a browser with progress still asks first (WCAG 3.3.4).
+// The install line says that a Home Screen app keeps its data on iPhone: WebKit deletes all
+// script-writable storage of a site not visited for 7 days of Safari use, and a web app added to the
+// Home Screen keeps its own counter of days of use (WebKit blog, "Full Third-Party Cookie Blocking
+// and More", 2020-03-24, https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/;
+// read 2026-12-04; ADR 0035). It is hidden in an app that already runs installed (display-mode
+// standalone).
+import { useEffect, useRef, useState } from "react";
 import { formatLongDate } from "../../content/browse.ts";
 import {
   type BackupInfo,
   exportFileName,
+  hasStoredProgress,
   localDate,
   markExported,
   needsBackupReminder,
@@ -62,6 +73,17 @@ function download(name: string, text: string): void {
 
 type Accepted = Extract<ParsedImport, { ok: true }>;
 
+/** True when the app runs as an installed Home Screen app (no browser bar), else false. */
+function runsInstalled(): boolean {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return nav.standalone === true || window.matchMedia?.("(display-mode: standalone)").matches;
+}
+
+/** The install line (PH-04): one calm sentence, with the steps, never a prompt or a badge. */
+export const INSTALL_LINE =
+  "On iPhone, Safari can clear a site’s saved progress after 7 days of Safari use without a visit to it. Added to the Home Screen (Share, then Add to Home Screen), the app keeps it.";
+
 export function BackupSection({ info, onChanged, headingElement }: BackupSectionProps) {
   const toast = useToast();
   const picker = useRef<HTMLInputElement>(null);
@@ -70,6 +92,9 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
   const [failure, setFailure] = useState<ImportFailure | null>(null);
   const [accepted, setAccepted] = useState<Accepted | null>(null);
   const [open, setOpen] = useState(false);
+  // Shown until the first effect knows whether the app runs installed (never in a server render).
+  const [installed, setInstalled] = useState(false);
+  useEffect(() => setInstalled(runsInstalled()), []);
 
   const lastBackup = info.lastExportAt
     ? `Last backup: ${formatLongDate(localDate(new Date(info.lastExportAt)))}`
@@ -102,7 +127,9 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
       if (result.ok) {
         replaced.current = false;
         setAccepted(result);
-        setOpen(true);
+        // Nothing to replace: apply at once (PH-05). Otherwise the dialog asks first.
+        if (await hasStoredProgress()) setOpen(true);
+        else await replace(result);
       } else {
         setFailure(result);
       }
@@ -112,19 +139,21 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
     }
   }
 
-  async function replace() {
-    if (!accepted) return;
+  async function replace(file: Accepted | null = accepted) {
+    if (!file) return;
     // The dialog is already closing; set before the write so focus goes to the heading when it is gone.
     replaced.current = true;
     try {
       const { applyImport } = await import("../../progress/export.ts");
-      await applyImport(accepted.data);
+      await applyImport(file.data);
     } catch {
       replaced.current = false;
       setFailure({ ok: false, reason: "write-failed" });
       return;
     }
-    const { lessons, cards } = accepted.counts;
+    // Applied without the dialog: focus goes to the page heading, as it does after the dialog.
+    if (!open) headingElement()?.focus();
+    const { lessons, cards } = file.counts;
     toast.add({
       title: `Progress imported: ${countOf(lessons, "lesson", "lessons")}, ${countOf(cards, "review card", "review cards")}.`,
     });
@@ -183,6 +212,11 @@ export function BackupSection({ info, onChanged, headingElement }: BackupSection
           body={failureBody(failure)}
         />
       ) : null}
+      {installed ? null : (
+        <p className={MUTED} data-backup-install>
+          {INSTALL_LINE}
+        </p>
+      )}
       {info.persist === "refused" ? (
         <p className={MUTED} data-backup-persist>
           This browser may clear stored data when space runs low. Export keeps a copy.

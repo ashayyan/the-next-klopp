@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { BackupInfo } from "../../progress/backup.ts";
 import { setNowForWalker } from "../../progress/clock.ts";
 import { ToastProvider } from "../../ui/Toast.tsx";
-import { BackupSection, failureBody } from "./BackupSection.tsx";
+import { BackupSection, failureBody, INSTALL_LINE } from "./BackupSection.tsx";
 
 const NOW = new Date("2026-12-10T06:00:00.000Z");
 const daysBefore = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
@@ -61,5 +61,15 @@ describe("failureBody (WR-A04, WR-C05)", () => {
     const read = failureBody({ ok: false, reason: "read-failed" });
     expect(read).toContain("could not be read");
     expect(read).not.toMatch(/damaged|isn.t a/i);
+  });
+});
+
+describe("BackupSection install line (PH-04)", () => {
+  it("says once, calmly, that a Home Screen app keeps progress on iPhone", () => {
+    const html = render(base);
+    expect(html).toContain("data-backup-install");
+    expect(INSTALL_LINE).toContain("7 days");
+    expect(INSTALL_LINE).toContain("Add to Home Screen");
+    expect(INSTALL_LINE).not.toMatch(/!|missed|lose|lost/i);
   });
 });
