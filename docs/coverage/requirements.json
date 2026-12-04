@@ -534,12 +534,14 @@
     {
       "id": "BUD-01",
       "text": "Local companion service with streamed text chat from a local model, token pairing and an offline state.",
-      "phase": "17"
+      "phase": "17",
+      "status": "complete"
     },
     {
       "id": "BUD-02",
       "text": "Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).",
-      "phase": "24"
+      "phase": "24",
+      "status": "complete"
     },
     {
       "id": "BUD-03",
