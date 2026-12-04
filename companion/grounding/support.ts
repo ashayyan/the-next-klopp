@@ -84,11 +84,12 @@ function makeVocab(text: string): (word: string) => boolean {
     all.has(word) || (!isNumber(word) && word.length >= 5 && prefixes.has(word.slice(0, 5)));
 }
 
-/** Capitalised words after the first one: names the cited text must contain. */
+/** Capitalised words that do not open a sentence: names the cited text must contain. */
 function names(sentence: string): string[] {
-  const words = sentence.match(/[\p{L}][\p{L}\p{N}'’-]*/gu) ?? [];
-  return words
-    .slice(1)
+  // The model sometimes puts two sentences in one "text": each one's first word is not a name.
+  return sentence
+    .split(/(?<=[.!?:;])\s+/)
+    .flatMap((part) => (part.match(/[\p{L}][\p{L}\p{N}'’-]*/gu) ?? []).slice(1))
     .filter((w) => /^\p{Lu}/u.test(w) && w !== "I")
     .map((w) => tokens(w)[0] ?? "")
     .filter((w) => w !== "");

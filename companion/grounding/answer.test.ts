@@ -156,6 +156,28 @@ describe("verify", () => {
     expect(verdict.kind).toBe("answer");
   });
 
+  it("reads the first word of a second sentence in one text as a sentence start, not a name (WR-01)", () => {
+    const verdict = run(
+      reply("answer", [
+        {
+          text: "The referee decides. There is no other say.",
+          cites: ["L:referee-team#see-referee-final"],
+        },
+      ]),
+    );
+    expect(verdict.kind).toBe("answer");
+    expect(
+      run(
+        reply("answer", [
+          {
+            text: "The referee decides. Then Mike Dean agrees.",
+            cites: ["L:referee-team#see-referee-final"],
+          },
+        ]),
+      ).kind,
+    ).toBe("decline");
+  });
+
   it("refuses a number the learner planted unless the block's own figure stands beside it (WR-01)", () => {
     const ask = (text: string, cite: string, question: string) =>
       verify({
