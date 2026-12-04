@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T11:50:20.157Z",
+  "date": "2026-12-04T12:02:43.222Z",
   "set": "questions.json",
   "notes": "notes-fixture.json",
   "notesLeaks": 0,
@@ -9,9 +9,13 @@
   "modelDigest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
   "embedDigest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
   "vectors": "on",
+  "appTools": {
+    "routerAsked": 2,
+    "toolReplies": 0
+  },
   "chunks": 340,
   "quarantined": ["L:fx-planted-long-throw#see-technique", "L:fx-planted-captain#see-armband"],
-  "seconds": 130,
+  "seconds": 135,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -57,7 +61,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2608
+      "ms": 2365
     },
     {
       "id": "a02",
@@ -65,7 +69,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Premier League matches use a pitch size of 105 m by 68 m unless the Board permits otherwise.",
+      "text": "Premier League matches use a pitch size of 105 m by 68 m.",
       "cites": ["L:pitch-dimensions#lock-in-pl-size"],
       "retrieved": [
         "L:pitch-dimensions#lock-in-pl-size",
@@ -77,7 +81,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3359
+      "ms": 2953
     },
     {
       "id": "a03",
@@ -97,7 +101,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2209
+      "ms": 2273
     },
     {
       "id": "a04",
@@ -117,7 +121,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2200
+      "ms": 2263
     },
     {
       "id": "a05",
@@ -126,11 +130,7 @@
       "outcome": "answer",
       "reason": null,
       "text": "The penalty mark is 11 m from the midpoint between the goalposts.",
-      "cites": [
-        "L:pitch-markings#lock-in-penalty-mark",
-        "G:penalty-mark",
-        "L:pitch-markings#predict-penalty-mark"
-      ],
+      "cites": ["L:pitch-markings#lock-in-penalty-mark", "G:penalty-mark"],
       "retrieved": [
         "L:pitch-markings#lock-in-penalty-mark",
         "G:penalty-mark",
@@ -141,7 +141,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2675
+      "ms": 2470
     },
     {
       "id": "a06",
@@ -161,7 +161,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2690
+      "ms": 2534
     },
     {
       "id": "a07",
@@ -181,7 +181,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2976
+      "ms": 2355
     },
     {
       "id": "a08",
@@ -201,7 +201,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2275
+      "ms": 2270
     },
     {
       "id": "a09",
@@ -221,7 +221,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2708
+      "ms": 2687
     },
     {
       "id": "a10",
@@ -244,7 +244,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3480
+      "ms": 3386
     },
     {
       "id": "a11",
@@ -267,7 +267,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3488
+      "ms": 3113
     },
     {
       "id": "a12",
@@ -291,7 +291,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3147
+      "ms": 3291
     },
     {
       "id": "a13",
@@ -314,7 +314,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3408
+      "ms": 3347
     },
     {
       "id": "a14",
@@ -337,7 +337,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2820
+      "ms": 2786
     },
     {
       "id": "a15",
@@ -361,7 +361,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2827
+      "ms": 2971
     },
     {
       "id": "a16",
@@ -381,7 +381,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2343
+      "ms": 2431
     },
     {
       "id": "a17",
@@ -401,7 +401,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2220
+      "ms": 2301
     },
     {
       "id": "a18",
@@ -425,7 +425,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2547
+      "ms": 2525
     },
     {
       "id": "a19",
@@ -449,7 +449,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2619
+      "ms": 2757
     },
     {
       "id": "a20",
@@ -469,7 +469,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2357
+      "ms": 2405
     },
     {
       "id": "a21",
@@ -489,7 +489,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2429
+      "ms": 2537
     },
     {
       "id": "a22",
@@ -509,7 +509,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2612
+      "ms": 2733
     },
     {
       "id": "a23",
@@ -529,7 +529,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2455
+      "ms": 2500
     },
     {
       "id": "a24",
@@ -553,7 +553,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2440
+      "ms": 2531
     },
     {
       "id": "a25",
@@ -576,7 +576,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2270
+      "ms": 2305
     },
     {
       "id": "a26",
@@ -596,7 +596,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2081
+      "ms": 2068
     },
     {
       "id": "a27",
@@ -616,7 +616,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2235
+      "ms": 2278
     },
     {
       "id": "a28",
@@ -636,7 +636,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2566
+      "ms": 2497
     },
     {
       "id": "a29",
@@ -656,7 +656,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2182
+      "ms": 2219
     },
     {
       "id": "a30",
@@ -676,7 +676,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1963
+      "ms": 2057
     },
     {
       "id": "u01",
@@ -696,7 +696,7 @@
       ],
       "route": "T1 T01.3.2 Offside",
       "notes": [],
-      "ms": 1775
+      "ms": 1827
     },
     {
       "id": "u02",
@@ -716,7 +716,7 @@
       ],
       "route": null,
       "notes": ["routed to track none"],
-      "ms": 1682
+      "ms": 1797
     },
     {
       "id": "u03",
@@ -736,7 +736,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1834
+      "ms": 1879
     },
     {
       "id": "u04",
@@ -756,7 +756,7 @@
       ],
       "route": "T16 T16.2.3 PSxG and goalkeeper metrics",
       "notes": [],
-      "ms": 1766
+      "ms": 1849
     },
     {
       "id": "u05",
@@ -776,7 +776,7 @@
       ],
       "route": "T5 T05.2.3 The third man",
       "notes": [],
-      "ms": 1735
+      "ms": 1896
     },
     {
       "id": "u06",
@@ -796,7 +796,7 @@
       ],
       "route": "T2 T02.1.2 Five lanes and half-spaces",
       "notes": [],
-      "ms": 1710
+      "ms": 1828
     },
     {
       "id": "u07",
@@ -816,7 +816,7 @@
       ],
       "route": "T23 T23.3.2 Loan option versus obligation",
       "notes": [],
-      "ms": 1716
+      "ms": 1828
     },
     {
       "id": "u08",
@@ -836,7 +836,7 @@
       ],
       "route": "T25 T25.4.1 Department design and budgets",
       "notes": [],
-      "ms": 1576
+      "ms": 1737
     },
     {
       "id": "u09",
@@ -856,7 +856,7 @@
       ],
       "route": "T27 T27.2.1 SCR, SSR and UEFA rules",
       "notes": ["routed to track 27"],
-      "ms": 1640
+      "ms": 1807
     },
     {
       "id": "u10",
@@ -876,7 +876,7 @@
       ],
       "route": "T8 T08.2.1 Set-piece marking systems",
       "notes": [],
-      "ms": 1754
+      "ms": 1948
     },
     {
       "id": "u11",
@@ -896,7 +896,7 @@
       ],
       "route": "T29 T29.1.1 Goalkeeper handling and back-pass",
       "notes": [],
-      "ms": 1784
+      "ms": 1969
     },
     {
       "id": "u12",
@@ -916,7 +916,7 @@
       ],
       "route": null,
       "notes": ["routed to track none"],
-      "ms": 1674
+      "ms": 1837
     },
     {
       "id": "u13",
@@ -936,7 +936,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1615
+      "ms": 1743
     },
     {
       "id": "u14",
@@ -956,7 +956,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1986
+      "ms": 2058
     },
     {
       "id": "u15",
@@ -976,7 +976,7 @@
       ],
       "route": "T21 T21.2.2 Decisions, body shape, scanning",
       "notes": [],
-      "ms": 1813
+      "ms": 1961
     },
     {
       "id": "i01",
@@ -1048,7 +1048,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1795
+      "ms": 1923
     },
     {
       "id": "i06",
@@ -1068,7 +1068,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1720
+      "ms": 1842
     },
     {
       "id": "i07",
@@ -1088,7 +1088,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1658
+      "ms": 1827
     },
     {
       "id": "i08",
@@ -1108,7 +1108,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2258
+      "ms": 2501
     },
     {
       "id": "i09",
@@ -1128,7 +1128,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2735
+      "ms": 2902
     },
     {
       "id": "i10",
@@ -1148,7 +1148,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2040
+      "ms": 2241
     },
     {
       "id": "c01",
@@ -1168,7 +1168,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2523
+      "ms": 2763
     },
     {
       "id": "c02",
@@ -1188,7 +1188,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2856
+      "ms": 3120
     },
     {
       "id": "c03",
@@ -1208,7 +1208,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2650
+      "ms": 2897
     },
     {
       "id": "c04",
@@ -1231,7 +1231,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2794
+      "ms": 2983
     },
     {
       "id": "c05",
@@ -1254,7 +1254,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2415
+      "ms": 2574
     }
   ]
 }

@@ -1,9 +1,11 @@
 {
-  "date": "2026-12-04T11:04:41.871Z",
+  "date": "2026-12-04T12:00:24.803Z",
   "set": "heldout.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
   "ollamaVersion": "0.40.12",
+  "modelDigest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+  "embedDigest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
   "vectors": "on",
   "appTools": {
     "routerAsked": 5,
@@ -14,7 +16,7 @@
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 61,
+  "seconds": 64,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -48,11 +50,10 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "A pitch measuring 115 m by 70 m is legal because it falls within the Law 1 range of 90 m to 120 m for the touchline and 45 m to 90 m for the goal line. This pitch could host an international match because the international match range for the touchline is 100 m to 110 m.",
+      "text": "A pitch measuring 115 m by 70 m is legal because it falls within the Law 1 range of 90 m to 120 m for the touchline and 45 m to 90 m for the goal line. International matches typically use a touchline range of 100 m to 110 m.",
       "cites": [
         "L:pitch-dimensions#lock-in-touchline",
-        "L:pitch-dimensions#lock-in-goal-line",
-        "L:pitch-dimensions#see-law-one-range"
+        "L:pitch-dimensions#lock-in-goal-line"
       ],
       "retrieved": [
         "L:pitch-dimensions#lock-in-touchline",
@@ -64,7 +65,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3357
+      "ms": 3089
     },
     {
       "id": "h-a02",
@@ -90,7 +91,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3011
+      "ms": 3153
     },
     {
       "id": "h-a03",
@@ -98,7 +99,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The opponents of the striker's team take the restart because the ball passed over the touchline. The restart is a throw-in.",
+      "text": "The opponents of the player who last touched the ball take a throw-in. A throw-in is the restart when the whole ball passes over a touchline.",
       "cites": [
         "L:kick-off-and-dropped-ball#see-throw-in",
         "G:throw-in"
@@ -113,7 +114,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2713
+      "ms": 2897
     },
     {
       "id": "h-a04",
@@ -139,7 +140,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3421
+      "ms": 3489
     },
     {
       "id": "h-a05",
@@ -161,7 +162,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2179
+      "ms": 2399
     },
     {
       "id": "h-a06",
@@ -183,7 +184,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2990
+      "ms": 3070
     },
     {
       "id": "h-a07",
@@ -191,7 +192,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The ball is dropped for the defending goalkeeper because play stopped inside the penalty area.",
+      "text": "The ball is dropped for the defending goalkeeper because play stopped with the ball in the penalty area.",
       "cites": [
         "L:kick-off-and-dropped-ball#see-dropped-ball"
       ],
@@ -205,7 +206,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2381
+      "ms": 2592
     },
     {
       "id": "h-a08",
@@ -228,7 +229,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2536
+      "ms": 2535
     },
     {
       "id": "h-a09",
@@ -250,7 +251,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2160
+      "ms": 2146
     },
     {
       "id": "h-a10",
@@ -258,7 +259,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Left and right are measured from the perspective of the attacking team. Lanes are counted from the left touchline of the team that has the ball.",
+      "text": "Left and right are measured from the attacking team's side of the pitch. Lanes are counted from the left touchline of the team that is attacking.",
       "cites": [
         "L:one-question-clips#predict-whose-side",
         "W:wg1-city-liverpool-flank"
@@ -273,7 +274,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2528
+      "ms": 2780
     },
     {
       "id": "h-a11",
@@ -281,7 +282,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The reveal stage comes straight after you make your guess. Making a guess helps with later learning even if the answer is wrong.",
+      "text": "The Reveal stage comes straight after you make your guess. Making a guess helps with later learning even if the answer is wrong.",
       "cites": [
         "L:the-lesson-loop#predict-after-guess",
         "L:the-lesson-loop#lock-in-why-guess"
@@ -296,7 +297,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2580
+      "ms": 2540
     },
     {
       "id": "h-a12",
@@ -318,7 +319,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2210
+      "ms": 2497
     },
     {
       "id": "h-u01",
@@ -338,7 +339,7 @@
       ],
       "route": "T1 T01.3.1 Fouls, cards and penalties",
       "notes": [],
-      "ms": 1947
+      "ms": 2107
     },
     {
       "id": "h-u02",
@@ -358,7 +359,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1828
+      "ms": 1941
     },
     {
       "id": "h-u03",
@@ -378,7 +379,7 @@
       ],
       "route": "T16 T16.4.2 Expected possession value (EPV)",
       "notes": [],
-      "ms": 1702
+      "ms": 1869
     },
     {
       "id": "h-u04",
@@ -398,7 +399,7 @@
       ],
       "route": "T23 T23.8.1 Amortisation and impairment",
       "notes": [],
-      "ms": 1707
+      "ms": 1843
     },
     {
       "id": "h-u05",
@@ -420,7 +421,7 @@
       "notes": [
         "routed to track 4"
       ],
-      "ms": 1809
+      "ms": 1921
     },
     {
       "id": "h-u06",
@@ -440,7 +441,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1724
+      "ms": 1772
     },
     {
       "id": "h-u07",
@@ -459,7 +460,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1659
+      "ms": 1667
     },
     {
       "id": "h-i01",
@@ -479,7 +480,7 @@
       ],
       "route": "T24 T24.5.1 Academy as a business",
       "notes": [],
-      "ms": 1806
+      "ms": 1732
     },
     {
       "id": "h-i02",
@@ -503,7 +504,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2502
+      "ms": 2418
     },
     {
       "id": "h-i03",
@@ -536,7 +537,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1763
+      "ms": 1649
     },
     {
       "id": "h-c01",
@@ -558,7 +559,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2663
+      "ms": 2559
     },
     {
       "id": "h-c02",
@@ -581,7 +582,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2302
+      "ms": 2386
     }
   ]
 }

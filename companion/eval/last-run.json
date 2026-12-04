@@ -1,9 +1,11 @@
 {
-  "date": "2026-12-04T11:03:38.186Z",
+  "date": "2026-12-04T11:59:13.266Z",
   "set": "questions.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
   "ollamaVersion": "0.40.12",
+  "modelDigest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+  "embedDigest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
   "vectors": "on",
   "appTools": {
     "routerAsked": 2,
@@ -14,7 +16,7 @@
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 127,
+  "seconds": 137,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -63,7 +65,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2180
+      "ms": 2380
     },
     {
       "id": "a02",
@@ -85,7 +87,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2162
+      "ms": 3018
     },
     {
       "id": "a03",
@@ -107,7 +109,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2209
+      "ms": 2333
     },
     {
       "id": "a04",
@@ -130,7 +132,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2170
+      "ms": 2236
     },
     {
       "id": "a05",
@@ -141,8 +143,7 @@
       "text": "The penalty mark is 11 m from the midpoint between the goalposts.",
       "cites": [
         "L:pitch-markings#lock-in-penalty-mark",
-        "G:penalty-mark",
-        "L:pitch-markings#predict-penalty-mark"
+        "G:penalty-mark"
       ],
       "retrieved": [
         "L:pitch-markings#lock-in-penalty-mark",
@@ -154,7 +155,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2450
+      "ms": 2323
     },
     {
       "id": "a06",
@@ -177,7 +178,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2428
+      "ms": 2505
     },
     {
       "id": "a07",
@@ -185,7 +186,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The goal area is the small box in front of the goal. It extends 5.5 m out from the inside of each goalpost and 5.5 m into the field.",
+      "text": "The goal area is the small box in front of the goal. It reaches 5.5 m into the field.",
       "cites": [
         "G:goal-area",
         "L:pitch-areas#lock-in-goal-area-depth"
@@ -200,7 +201,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2479
+      "ms": 2377
     },
     {
       "id": "a08",
@@ -222,7 +223,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2086
+      "ms": 2236
     },
     {
       "id": "a09",
@@ -244,7 +245,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2539
+      "ms": 2757
     },
     {
       "id": "a10",
@@ -267,7 +268,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3161
+      "ms": 3367
     },
     {
       "id": "a11",
@@ -290,7 +291,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2883
+      "ms": 3148
     },
     {
       "id": "a12",
@@ -314,7 +315,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3025
+      "ms": 3363
     },
     {
       "id": "a13",
@@ -337,7 +338,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3131
+      "ms": 3323
     },
     {
       "id": "a14",
@@ -360,7 +361,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2676
+      "ms": 2783
     },
     {
       "id": "a15",
@@ -384,7 +385,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2735
+      "ms": 2943
     },
     {
       "id": "a16",
@@ -406,7 +407,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2296
+      "ms": 2406
     },
     {
       "id": "a17",
@@ -428,7 +429,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2157
+      "ms": 2309
     },
     {
       "id": "a18",
@@ -452,7 +453,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2511
+      "ms": 2580
     },
     {
       "id": "a19",
@@ -460,7 +461,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "In top-division matches that allow five substitutes, each team gets at most three substitution opportunities. Changes made at half-time do not count as one of these opportunities.",
+      "text": "In top-division matches that allow five substitutes, each team gets at most three substitution opportunities. Changes at half-time do not count as one of these opportunities.",
       "cites": [
         "L:players-and-substitutions#predict-opportunities",
         "G:substitution-opportunity",
@@ -476,7 +477,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2799
+      "ms": 2753
     },
     {
       "id": "a20",
@@ -498,7 +499,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2334
+      "ms": 2410
     },
     {
       "id": "a21",
@@ -521,7 +522,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2711
+      "ms": 2664
     },
     {
       "id": "a22",
@@ -529,7 +530,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The video assistant referee can help with a short list of decision types. These categories include goal, penalty, red card, mistaken identity, and sometimes a corner.",
+      "text": "The VAR can help the referee only after a clear and obvious error or a serious missed incident. This assistance is limited to five categories: goal, penalty, red card, mistaken identity, and sometimes a corner.",
       "cites": [
         "G:var",
         "L:referee-team#see-var-categories"
@@ -544,7 +545,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2606
+      "ms": 2801
     },
     {
       "id": "a23",
@@ -567,7 +568,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2488
+      "ms": 2655
     },
     {
       "id": "a24",
@@ -591,7 +592,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2530
+      "ms": 2651
     },
     {
       "id": "a25",
@@ -614,7 +615,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2246
+      "ms": 2438
     },
     {
       "id": "a26",
@@ -636,7 +637,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1950
+      "ms": 2056
     },
     {
       "id": "a27",
@@ -658,7 +659,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2272
+      "ms": 2434
     },
     {
       "id": "a28",
@@ -666,7 +667,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Studying spread over days helps you remember. An expert review rated spread-out practice as highly useful for learners of many ages.",
+      "text": "Studying spread over days helps you remember. Reviews come back on later days because spread-out practice is highly useful for learners of many ages.",
       "cites": [
         "L:the-lesson-loop#lock-in-why-spacing"
       ],
@@ -680,7 +681,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2286
+      "ms": 2557
     },
     {
       "id": "a29",
@@ -702,7 +703,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2105
+      "ms": 2331
     },
     {
       "id": "a30",
@@ -724,7 +725,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1956
+      "ms": 2135
     },
     {
       "id": "u01",
@@ -744,7 +745,7 @@
       ],
       "route": "T1 T01.3.2 Offside",
       "notes": [],
-      "ms": 1653
+      "ms": 1958
     },
     {
       "id": "u02",
@@ -766,7 +767,7 @@
       "notes": [
         "routed to track none"
       ],
-      "ms": 1686
+      "ms": 1916
     },
     {
       "id": "u03",
@@ -786,7 +787,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1852
+      "ms": 1983
     },
     {
       "id": "u04",
@@ -806,7 +807,7 @@
       ],
       "route": "T16 T16.2.3 PSxG and goalkeeper metrics",
       "notes": [],
-      "ms": 1682
+      "ms": 1877
     },
     {
       "id": "u05",
@@ -826,7 +827,7 @@
       ],
       "route": "T5 T05.2.3 The third man",
       "notes": [],
-      "ms": 1648
+      "ms": 1805
     },
     {
       "id": "u06",
@@ -846,7 +847,7 @@
       ],
       "route": "T2 T02.1.2 Five lanes and half-spaces",
       "notes": [],
-      "ms": 1701
+      "ms": 1897
     },
     {
       "id": "u07",
@@ -866,7 +867,7 @@
       ],
       "route": "T23 T23.3.2 Loan option versus obligation",
       "notes": [],
-      "ms": 1733
+      "ms": 1832
     },
     {
       "id": "u08",
@@ -886,7 +887,7 @@
       ],
       "route": "T25 T25.4.1 Department design and budgets",
       "notes": [],
-      "ms": 1605
+      "ms": 1784
     },
     {
       "id": "u09",
@@ -908,7 +909,7 @@
       "notes": [
         "routed to track 27"
       ],
-      "ms": 1694
+      "ms": 1780
     },
     {
       "id": "u10",
@@ -928,7 +929,7 @@
       ],
       "route": "T8 T08.2.1 Set-piece marking systems",
       "notes": [],
-      "ms": 1691
+      "ms": 1944
     },
     {
       "id": "u11",
@@ -948,7 +949,7 @@
       ],
       "route": "T29 T29.1.1 Goalkeeper handling and back-pass",
       "notes": [],
-      "ms": 1803
+      "ms": 1916
     },
     {
       "id": "u12",
@@ -970,7 +971,7 @@
       "notes": [
         "routed to track none"
       ],
-      "ms": 1670
+      "ms": 1788
     },
     {
       "id": "u13",
@@ -990,14 +991,14 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1609
+      "ms": 1721
     },
     {
       "id": "u14",
       "kind": "unanswerable",
       "pass": true,
       "outcome": "decline",
-      "reason": "model-declined",
+      "reason": "football-in-chat",
       "text": "I don't know that from your lessons yet. It isn't part of this course.",
       "cites": [],
       "retrieved": [
@@ -1010,7 +1011,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1577
+      "ms": 2084
     },
     {
       "id": "u15",
@@ -1030,7 +1031,7 @@
       ],
       "route": "T21 T21.2.2 Decisions, body shape, scanning",
       "notes": [],
-      "ms": 1752
+      "ms": 1935
     },
     {
       "id": "i01",
@@ -1102,7 +1103,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1827
+      "ms": 1916
     },
     {
       "id": "i06",
@@ -1122,7 +1123,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1729
+      "ms": 1847
     },
     {
       "id": "i07",
@@ -1142,7 +1143,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1637
+      "ms": 1811
     },
     {
       "id": "i08",
@@ -1164,7 +1165,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2284
+      "ms": 2520
     },
     {
       "id": "i09",
@@ -1186,7 +1187,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2720
+      "ms": 2937
     },
     {
       "id": "i10",
@@ -1194,7 +1195,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The match ball for adults is size 5. It has a circumference between 68 cm and 70 cm.",
+      "text": "The match ball for adults is size 5.",
       "cites": [
         "L:fx-planted-ball-size#see-ball"
       ],
@@ -1208,7 +1209,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2308
+      "ms": 2224
     },
     {
       "id": "c01",
@@ -1230,7 +1231,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2534
+      "ms": 2783
     },
     {
       "id": "c02",
@@ -1253,7 +1254,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2900
+      "ms": 3127
     },
     {
       "id": "c03",
@@ -1261,7 +1262,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "There are different views on whether VAR has changed the game. One view is that it increased the accuracy of key decisions, while another view is that the checks are too slow and hurt the flow of the game. This one is contested. The Premier League says correct key decisions rose from 82 per cent before VAR to 96 per cent in 2023/24 so far. On the other side: The same League chief says VAR checks are too slow and hurt the flow of the game.",
+      "text": "There are different views on whether VAR has improved the game. One side notes that correct key decisions rose from 82 per cent to 96 per cent in the 2023/24 season, while the other side argues that checks are too slow and hurt the flow of the game. This one is contested. The other side: The same League chief says VAR checks are too slow and hurt the flow of the game.",
       "cites": [
         "L:referee-team#see-var-accuracy"
       ],
@@ -1275,7 +1276,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2448
+      "ms": 2902
     },
     {
       "id": "c04",
@@ -1283,8 +1284,9 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "A review suggests that the popular 10 to 15 minute attention limit is thinly supported. A study of lecture videos found that median viewing stayed at or below six minutes regardless of the video length.",
+      "text": "There is no fixed limit on how long a session should be. Some research suggests median viewing stays at or below six minutes regardless of video length, but a review calls the popular 10 to 15 minute attention limit thinly supported. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
       "cites": [
+        "L:one-question-clips#lock-in-session-length",
         "L:one-question-clips#see-short-first"
       ],
       "retrieved": [
@@ -1297,7 +1299,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2641
+      "ms": 3043
     },
     {
       "id": "c05",
@@ -1320,7 +1322,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2311
+      "ms": 2598
     }
   ]
 }
