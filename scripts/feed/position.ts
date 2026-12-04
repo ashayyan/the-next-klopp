@@ -17,11 +17,9 @@ export const MODULE_PATH = "src/routes/whats-new/position.generated.ts";
 const NEXT_ATOMS = 3;
 
 export interface PositionInput {
-  phases: readonly Pick<Phase, "number" | "kind">[];
+  phases: readonly Pick<Phase, "number" | "status">[];
   atoms: readonly Pick<Atom, "id" | "title" | "phase">[];
   rows: readonly Pick<MatrixRow, "phase" | "atom" | "status">[];
-  /** The `phase` of every What's new entry. */
-  entryPhases: ReadonlySet<string>;
   /** Chapter ids of the shipped chapters (content/tracks/t01-the-game/chapters.json). */
   chapterIds: readonly string[];
 }
@@ -37,24 +35,17 @@ export interface BuildPosition {
 }
 
 /**
- * Phase done: an `existing` phase always; a phase that owns ledger rows when every owned row is
- * shipped (or waived); a phase that owns none (pure platform work) when a What's new entry carries it.
+ * Phase done: the roadmap source of truth (`status: "complete"` in docs/coverage/phases.json, set by
+ * the phase's own merging PR) says so. Nothing is inferred from ledger rows or What's new entries.
  */
-export function phaseDone(
-  phase: Pick<Phase, "number" | "kind">,
-  rows: PositionInput["rows"],
-  entryPhases: ReadonlySet<string>,
-): boolean {
-  if (phase.kind === "existing") return true;
-  const owned = rows.filter((r) => r.phase === phase.number && r.status !== "waived");
-  if (owned.length > 0) return owned.every((r) => r.status === "shipped");
-  return entryPhases.has(phase.number);
+export function phaseDone(phase: Pick<Phase, "number" | "status">): boolean {
+  return phase.status === "complete";
 }
 
 export function computePosition(input: PositionInput): BuildPosition {
   let doneThrough = "0";
   for (const phase of input.phases) {
-    if (!phaseDone(phase, input.rows, input.entryPhases)) break;
+    if (!phaseDone(phase)) break;
     doneThrough = phase.number;
   }
   const total = Math.max(0, ...input.phases.map((p) => Math.floor(Number(p.number))));
@@ -97,7 +88,6 @@ function readJson<T>(root: string, rel: string): T {
 }
 
 export function loadPositionInput(root: string): PositionInput {
-  const feed = readJson<{ entries: { phase?: string }[] }>(root, "content/whats-new.json");
   const chaptersFile = "content/tracks/t01-the-game/chapters.json";
   const chapters = existsSync(join(root, chaptersFile))
     ? readJson<{ chapters: { id: string }[] }>(root, chaptersFile).chapters
@@ -106,7 +96,6 @@ export function loadPositionInput(root: string): PositionInput {
     phases: readJson<{ phases: Phase[] }>(root, "docs/coverage/phases.json").phases,
     atoms: readJson<{ atoms: Atom[] }>(root, "docs/coverage/atoms.json").atoms,
     rows: readJson<{ rows: MatrixRow[] }>(root, "docs/coverage/coverage-matrix.json").rows,
-    entryPhases: new Set(feed.entries.flatMap((e) => (e.phase === undefined ? [] : [e.phase]))),
     chapterIds: chapters.map((c) => c.id),
   };
 }

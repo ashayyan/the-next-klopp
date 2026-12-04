@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 import { computePosition, type PositionInput, phaseDone, renderModule } from "./position.ts";
 
 const phases: PositionInput["phases"] = [
-  { number: "1", kind: "existing" },
-  { number: "8.1", kind: "existing" },
-  { number: "9", kind: "platform" },
-  { number: "10", kind: "platform" },
-  { number: "11", kind: "platform" },
-  { number: "21", kind: "atom" },
-  { number: "22", kind: "atom" },
-  { number: "23", kind: "atom" },
-  { number: "24", kind: "atom" },
-  { number: "25", kind: "atom" },
+  { number: "1", status: "complete" },
+  { number: "8.1", status: "complete" },
+  { number: "9", status: "complete" },
+  { number: "10" },
+  { number: "11" },
+  { number: "21" },
+  { number: "22" },
+  { number: "23" },
+  { number: "24" },
+  { number: "25" },
 ];
 const atoms: PositionInput["atoms"] = [
   { id: "T01.1.1", title: "The pitch", phase: "8.1" },
@@ -32,58 +32,49 @@ function input(over: Partial<PositionInput> = {}): PositionInput {
       { phase: "10", atom: null, status: "planned" },
       { phase: "21", atom: "T01.1.1", status: "shipped" },
     ],
-    entryPhases: new Set(),
     chapterIds: ["the-pitch"],
     ...over,
   };
 }
 
 describe("phaseDone", () => {
-  it("counts an existing phase as done", () => {
-    expect(phaseDone({ number: "1", kind: "existing" }, [], new Set())).toBe(true);
-  });
-
-  it("needs every owned row shipped, and ignores a waived row", () => {
-    const rows: PositionInput["rows"] = [
-      { phase: "9", atom: null, status: "shipped" },
-      { phase: "9", atom: null, status: "waived" },
-    ];
-    expect(phaseDone({ number: "9", kind: "platform" }, rows, new Set())).toBe(true);
-    const open = [...rows, { phase: "9", atom: null, status: "planned" as const }];
-    expect(phaseDone({ number: "9", kind: "platform" }, open, new Set())).toBe(false);
-  });
-
-  it("falls back to a What's new entry for a phase that owns no rows", () => {
-    const p = { number: "14", kind: "platform" as const };
-    expect(phaseDone(p, [], new Set())).toBe(false);
-    expect(phaseDone(p, [], new Set(["14"]))).toBe(true);
-  });
-
-  it("does not take an entry as proof when the phase owns open rows", () => {
-    const rows: PositionInput["rows"] = [{ phase: "10", atom: null, status: "planned" }];
-    expect(phaseDone({ number: "10", kind: "platform" }, rows, new Set(["10"]))).toBe(false);
+  it("is done only when the roadmap marks the phase complete", () => {
+    expect(phaseDone({ number: "9", status: "complete" })).toBe(true);
+    expect(phaseDone({ number: "10" })).toBe(false);
   });
 });
 
 describe("computePosition", () => {
-  it("stops the frontier at the first phase that is not done", () => {
+  it("stops the frontier at the first phase that is not complete", () => {
     const p = computePosition(input());
     expect(p.doneThrough).toBe("9");
     expect(p.total).toBe(25);
   });
 
-  it("moves the frontier past a later done phase only when every earlier one is done", () => {
+  it("does not infer done from shipped rows, empty rows or What's new entries", () => {
     const rows: PositionInput["rows"] = [
-      { phase: "9", atom: null, status: "shipped" },
       { phase: "10", atom: null, status: "shipped" },
-      { phase: "11", atom: null, status: "planned" },
       { phase: "21", atom: null, status: "shipped" },
     ];
-    expect(computePosition(input({ rows })).doneThrough).toBe("10");
+    expect(computePosition(input({ rows })).doneThrough).toBe("9");
   });
 
-  it("is 0 when the first phase is not done", () => {
-    const p = computePosition(input({ phases: [{ number: "9", kind: "platform" }], rows: [] }));
+  it("moves the frontier past a later complete phase only when every earlier one is complete", () => {
+    const gap: PositionInput["phases"] = [
+      { number: "9", status: "complete" },
+      { number: "10" },
+      { number: "11", status: "complete" },
+    ];
+    expect(computePosition(input({ phases: gap })).doneThrough).toBe("9");
+    const through: PositionInput["phases"] = gap.map((p) => ({
+      ...p,
+      status: "complete" as const,
+    }));
+    expect(computePosition(input({ phases: through })).doneThrough).toBe("11");
+  });
+
+  it("is 0 when the first phase is not complete", () => {
+    const p = computePosition(input({ phases: [{ number: "9" }], rows: [] }));
     expect(p.doneThrough).toBe("0");
   });
 

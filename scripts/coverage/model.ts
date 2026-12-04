@@ -70,6 +70,8 @@ export interface Phase {
   kind: "existing" | "platform" | "atom" | "companion";
   atom: string | null;
   requirements: string[];
+  /** Set to "complete" by the phase's own merging PR. The What's new "phases done" count reads it. */
+  status?: "complete";
 }
 
 export interface Requirement {
