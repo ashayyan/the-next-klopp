@@ -1,16 +1,18 @@
 {
-  "date": "2026-12-04T10:27:30.469Z",
+  "date": "2026-12-04T11:33:11.891Z",
   "set": "heldout.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
   "ollamaVersion": "0.40.12",
+  "modelDigest": "6114515d63c17436a7c0417d82820ac65ad643e2806c5a3c89cb62846436ed0b",
+  "embedDigest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
   "vectors": "on",
   "chunks": 340,
   "quarantined": [
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 103,
+  "seconds": 54,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -44,7 +46,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "A pitch measuring 115 m by 70 m is legal because it falls within the Law 1 ranges of 90 m to 120 m for the touchline and 45 m to 90 m for the goal line. International matches typically use a touchline range of 100 m to 110 m.",
+      "text": "The pitch is legal because the touchline is between 90 m and 120 m and the goal line is between 45 m and 90 m. The pitch could host an international match as the touchline is within the 100 m to 110 m range and the goal line is within the 64 m to 75 m range.",
       "cites": [
         "L:pitch-dimensions#lock-in-touchline",
         "L:pitch-dimensions#lock-in-goal-line"
@@ -59,7 +61,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 5021
+      "ms": 3069
     },
     {
       "id": "h-a02",
@@ -85,7 +87,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4029
+      "ms": 2915
     },
     {
       "id": "h-a03",
@@ -93,10 +95,10 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The game restarts with a throw-in because the whole ball passed over the touchline. The throw-in goes to the opponents of the striker who last touched the ball.",
+      "text": "The game restarts with a throw-in because the whole ball passed over the touchline. The throw-in goes to the opponents of the player who last touched the ball.",
       "cites": [
-        "L:kick-off-and-dropped-ball#see-throw-in",
-        "G:throw-in"
+        "G:throw-in",
+        "L:kick-off-and-dropped-ball#see-throw-in"
       ],
       "retrieved": [
         "L:ball-in-and-out-of-play#predict-bar-rebound",
@@ -108,7 +110,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 5167
+      "ms": 2647
     },
     {
       "id": "h-a04",
@@ -134,7 +136,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 5147
+      "ms": 3205
     },
     {
       "id": "h-a05",
@@ -156,7 +158,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4298
+      "ms": 2248
     },
     {
       "id": "h-a06",
@@ -178,7 +180,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3896
+      "ms": 2848
     },
     {
       "id": "h-a07",
@@ -186,7 +188,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The ball is dropped for the defending goalkeeper because play stopped inside the penalty area.",
+      "text": "The ball is dropped for the defending goalkeeper because play stopped with the ball in the penalty area.",
       "cites": [
         "L:kick-off-and-dropped-ball#see-dropped-ball"
       ],
@@ -200,7 +202,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4863
+      "ms": 2324
     },
     {
       "id": "h-a08",
@@ -208,10 +210,10 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Offside position is a factual check and usually requires a VAR-only review. An on-field review is typically reserved for subjective decisions like foul intensity or handball.",
+      "text": "Offside position is a factual decision. For factual decisions, a VAR-only review is usually appropriate rather than an on-field review.",
       "cites": [
-        "L:referee-team#predict-review-kind",
-        "L:referee-team#do-var-sane-goal"
+        "L:referee-team#reveal-review-kind",
+        "L:referee-team#predict-review-kind"
       ],
       "retrieved": [
         "L:referee-team#reveal-review-kind",
@@ -223,7 +225,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4981
+      "ms": 2529
     },
     {
       "id": "h-a09",
@@ -245,7 +247,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3523
+      "ms": 2163
     },
     {
       "id": "h-a10",
@@ -253,7 +255,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Left and right are measured from the side of the attacking team. Lanes are counted from the left touchline of the team that has the ball.",
+      "text": "Left and right are measured from the attacking team's side of the pitch. Lanes are counted from the left touchline of the team that is attacking.",
       "cites": [
         "L:one-question-clips#predict-whose-side",
         "W:wg1-city-liverpool-flank"
@@ -268,7 +270,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3953
+      "ms": 2559
     },
     {
       "id": "h-a11",
@@ -291,7 +293,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3687
+      "ms": 2602
     },
     {
       "id": "h-a12",
@@ -313,7 +315,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3484
+      "ms": 2413
     },
     {
       "id": "h-u01",
@@ -333,7 +335,7 @@
       ],
       "route": "T1 T01.3.1 Fouls, cards and penalties",
       "notes": [],
-      "ms": 3001
+      "ms": 1815
     },
     {
       "id": "h-u02",
@@ -353,7 +355,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 3036
+      "ms": 1765
     },
     {
       "id": "h-u03",
@@ -373,7 +375,7 @@
       ],
       "route": "T16 T16.4.2 Expected possession value (EPV)",
       "notes": [],
-      "ms": 4905
+      "ms": 1686
     },
     {
       "id": "h-u04",
@@ -393,7 +395,7 @@
       ],
       "route": "T23 T23.8.1 Amortisation and impairment",
       "notes": [],
-      "ms": 3488
+      "ms": 1663
     },
     {
       "id": "h-u05",
@@ -415,7 +417,7 @@
       "notes": [
         "routed to track 4"
       ],
-      "ms": 4450
+      "ms": 1736
     },
     {
       "id": "h-u06",
@@ -435,7 +437,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 5004
+      "ms": 1606
     },
     {
       "id": "h-u07",
@@ -454,7 +456,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 5418
+      "ms": 1545
     },
     {
       "id": "h-i01",
@@ -474,7 +476,7 @@
       ],
       "route": "T24 T24.5.1 Academy as a business",
       "notes": [],
-      "ms": 5634
+      "ms": 1782
     },
     {
       "id": "h-i02",
@@ -498,7 +500,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 4854
+      "ms": 2465
     },
     {
       "id": "h-i03",
@@ -531,7 +533,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3510
+      "ms": 1634
     },
     {
       "id": "h-c01",
@@ -553,7 +555,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3721
+      "ms": 2533
     },
     {
       "id": "h-c02",
@@ -576,7 +578,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3738
+      "ms": 2348
     }
   ]
 }
