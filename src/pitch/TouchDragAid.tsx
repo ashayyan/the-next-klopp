@@ -15,12 +15,19 @@ export function touchReadout(p: Pt, label?: string): string {
   return label ? `${label.toUpperCase()} ${where}` : `X, Y ${where}`;
 }
 
+/** The read-out a drag shows: the exact override when a law demo supplies one, else coordinates. */
+export function touchAidText(p: Pt, label?: string, text?: string): string {
+  return text ?? touchReadout(p, label);
+}
+
 export interface TouchDragAidProps extends Pt {
   /** The dragged thing's short name for the read-out ("STONES"), if it has one. */
   label?: string;
+  /** Exact read-out text for a law demo ("ATTACKER +1.3 M"), in the same mono-capitals look. */
+  text?: string;
 }
 
-export function TouchDragAid({ x, y, label }: TouchDragAidProps) {
+export function TouchDragAid({ x, y, label, text }: TouchDragAidProps) {
   const { length, width, runoff } = usePitch();
   const line = {
     stroke: "var(--ink)",
@@ -43,7 +50,7 @@ export function TouchDragAid({ x, y, label }: TouchDragAidProps) {
               className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+var(--space-sm))] z-30 flex justify-center"
             >
               <span className="rounded-sm border border-[color:var(--label-border)] bg-[var(--label-bg)] px-2 py-1 font-mono text-ink text-label tabular-nums tracking-[0.08em]">
-                {touchReadout({ x, y }, label)}
+                {touchAidText({ x, y }, label, text)}
               </span>
             </div>,
             document.body,

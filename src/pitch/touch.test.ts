@@ -2,7 +2,7 @@
 // clears a thumb while the slop keeps a tap a tap.
 import { describe, expect, it } from "vitest";
 import { TOUCH_LIFT_PX, TOUCH_SLOP_PX } from "./drag.ts";
-import { touchReadout } from "./TouchDragAid.tsx";
+import { touchAidText, touchReadout } from "./TouchDragAid.tsx";
 
 describe("touch drag aid", () => {
   it("reads the position to 0.1 m, with the name in capitals when there is one", () => {
@@ -14,5 +14,10 @@ describe("touch drag aid", () => {
     expect(TOUCH_LIFT_PX).toBeGreaterThanOrEqual(44);
     expect(TOUCH_SLOP_PX).toBeGreaterThan(0);
     expect(TOUCH_SLOP_PX).toBeLessThan(TOUCH_LIFT_PX / 4);
+  });
+
+  it("lets a law demo replace the read-out text without changing the default", () => {
+    expect(touchAidText({ x: 80, y: 30 }, "Attacker", "ATTACKER +1.3 M")).toBe("ATTACKER +1.3 M");
+    expect(touchAidText({ x: 80, y: 30 }, "Attacker")).toBe("ATTACKER 80.0, 30.0");
   });
 });

@@ -684,6 +684,20 @@ describe("CI gate", () => {
   });
 });
 
+describe("offside law glyph contrast (08.1-05, ADR 0037)", () => {
+  it("names accent-ink on accent and ink on the pitch surface in both themes", () => {
+    const [dark, light] = checkPalette(loadTokens(root, listTokenInputs(root).system.input));
+    for (const r of [dark, light]) {
+      expect(r?.checks.some((c) => c.id === "contrast:accent-ink-accent")).toBe(true);
+      expect(r?.checks.some((c) => c.id === "contrast:ink-surface")).toBe(true);
+      expect(r?.metrics.contrast["accent-ink-accent"]).toBeGreaterThanOrEqual(4.5);
+      expect(r?.metrics.contrast["ink-surface"]).toBeGreaterThanOrEqual(3);
+    }
+    expect(CONTRAST_ROWS.find((row) => row.id === "accent-ink-accent")?.min).toBe(4.5);
+    expect(CONTRAST_ROWS.find((row) => row.id === "ink-surface")?.min).toBe(3);
+  });
+});
+
 describe("measure and board marks (08-04, ADR 0023)", () => {
   it("measures ink-muted on the pitch surface at 3:1 or more in both themes", () => {
     const [dark, light] = checkPalette(loadTokens(root, listTokenInputs(root).system.input));

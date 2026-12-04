@@ -130,6 +130,15 @@ export const CONTRAST_ROWS = [
     bg: "pitch-surface",
     min: 3,
   },
+  // The chalk `leading-part` and `ball-played` offside glyphs (ADR 0037) are non-text marks drawn
+  // in --ink on the pitch. They use the same WCAG non-text threshold as every other pitch mark.
+  {
+    id: "ink-surface",
+    label: "ink / pitch surface",
+    fg: "ink",
+    bg: "pitch-surface",
+    min: 3,
+  },
   // Section slots (Phase 11, DESIGN.md §3.7b): information text on all three surfaces, success and
   // warning text on the page (each always with an icon and a word), and ink on the sunken well.
   { id: "info-page", label: "info / page", fg: "info", bg: "surface-page", min: 4.5 },
