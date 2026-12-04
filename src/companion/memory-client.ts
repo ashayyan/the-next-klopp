@@ -224,3 +224,16 @@ export const SOURCE_WORDS: Record<MemoryChange["source"], string> = {
   review: "From our chat",
   "hand-edit": "Your own edit",
 };
+
+/**
+ * React keys for a list that may repeat a text (IN-05): a change that adds and removes the same
+ * words, or one note kept in both files. The text, then "#2", "#3" for each repeat.
+ */
+export function keyed(items: readonly string[]): { key: string; text: string }[] {
+  const seen = new Map<string, number>();
+  return items.map((text) => {
+    const n = (seen.get(text) ?? 0) + 1;
+    seen.set(text, n);
+    return { key: n === 1 ? text : `${text}#${n}`, text };
+  });
+}

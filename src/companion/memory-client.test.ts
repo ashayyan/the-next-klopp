@@ -7,6 +7,7 @@ import { BUDDY_URL } from "./client.ts";
 import {
   changeWords,
   endSession,
+  keyed,
   parseRecord,
   proposalWords,
   REFUSAL_WORDS,
@@ -71,6 +72,10 @@ describe("memory client", () => {
     await expect(
       readMemory(TOKEN, fake(() => new Response("<html>", { status: 200 })).impl),
     ).rejects.toMatchObject({ reason: "refused" });
+  });
+
+  it("keys repeated lines apart (IN-05)", () => {
+    expect(keyed(["A.", "B.", "A."]).map((k) => k.key)).toEqual(["A.", "B.", "A.#2"]);
   });
 
   it("maps failures like the chat client", async () => {

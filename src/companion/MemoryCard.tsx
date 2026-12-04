@@ -9,6 +9,7 @@ import { Button } from "../ui/Button.tsx";
 import {
   approveChange,
   changeWords,
+  keyed,
   type MemoryRecord,
   MemoryRefusal,
   proposalWords,
@@ -195,9 +196,9 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
                         {SOURCE_WORDS[change.source]}
                         {change.when ? ` · ${when(change.when)}` : ""}
                       </span>
-                      {words.map((line) => (
+                      {keyed(words).map(({ key, text: line }) => (
                         <span
-                          key={line}
+                          key={key}
                           className={`break-words text-body ${change.status === "reverted" ? "line-through text-ink-muted" : ""}`}
                         >
                           {line}
@@ -244,8 +245,8 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
             <div className="flex flex-col gap-1">
               <h3 className={HEADING}>{MEMORY_COPY.now}</h3>
               <ul className="m-0 flex list-disc flex-col gap-1 pl-5" data-memory-notes>
-                {notes.map((note) => (
-                  <li key={note} className="break-words text-body">
+                {keyed(notes).map(({ key, text: note }) => (
+                  <li key={key} className="break-words text-body">
                     {note}
                   </li>
                 ))}
