@@ -44,6 +44,10 @@ export class Git {
     env.GIT_TERMINAL_PROMPT = "0";
     env.GIT_OPTIONAL_LOCKS = "0";
     env.GIT_CONFIG_NOSYSTEM = "1";
+    // The learner's own ~/.gitconfig (and the XDG one) is not read either (WR-04): settings such as
+    // diff.noprefix or revert.reference change the output the record and revert parse. Git for
+    // Windows maps "/dev/null" to its null device ("\\.\nul" from os.devNull is refused).
+    env.GIT_CONFIG_GLOBAL = "/dev/null";
     return env;
   }
 
@@ -69,6 +73,17 @@ export class Git {
         "user.name=Libero",
         "-c",
         "user.email=libero@localhost",
+        // Output formats the parsers rely on, whatever the repository config says (WR-04).
+        "-c",
+        "diff.noprefix=false",
+        "-c",
+        "diff.mnemonicPrefix=false",
+        "-c",
+        "revert.reference=false",
+        "-c",
+        "log.showSignature=false",
+        "-c",
+        "color.ui=false",
         "--no-pager",
         ...args,
       ],

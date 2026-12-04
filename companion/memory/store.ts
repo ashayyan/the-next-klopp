@@ -428,6 +428,8 @@ export class MemoryStore {
       "--no-ext-diff",
       "--no-color",
       "--no-renames",
+      "--src-prefix=a/",
+      "--dst-prefix=b/",
       "--format=",
       "--unified=0",
       sha,

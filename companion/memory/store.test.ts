@@ -330,4 +330,27 @@ describe("git wrapper", { timeout: 30_000 }, () => {
     expect(a.ok).toBe(true);
     expect(gitLog()[0]).toBe('memory: add in USER.md: "--version is how I start every note."');
   });
+
+  it("the learner's global git config never changes the record or revert (WR-04)", () => {
+    const home = mkdtempSync(join(tmpdir(), "buddy-gitconfig-"));
+    const config =
+      "[diff]\n\tnoprefix = true\n\tmnemonicPrefix = true\n[revert]\n\treference = true\n";
+    writeFileSync(join(home, ".gitconfig"), config);
+    const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+    process.env.HOME = home;
+    process.env.USERPROFILE = home;
+    try {
+      const a = store.apply({ op: "add", target: "user", text: "Likes maps." }, "learner");
+      if (!a.ok) throw new Error("add failed");
+      expect(store.record()[0]?.lines).toEqual([
+        { change: "added", target: "user", text: "Likes maps." },
+      ]);
+      expect(store.revert(a.sha).ok).toBe(true);
+      expect(store.record().find((c) => c.sha === a.sha)?.status).toBe("reverted");
+    } finally {
+      process.env.HOME = saved.HOME;
+      process.env.USERPROFILE = saved.USERPROFILE;
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
 });
