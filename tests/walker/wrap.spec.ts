@@ -495,3 +495,65 @@ test.describe("wrap: the shipped Chapter 1 wrap-up", () => {
     await expectNoAxeViolations(page, "the real Chapter 1 wrap-up with its model answer");
   });
 });
+
+// The real Chapter 2 wrap-up ships with 08-28: its row sits on the part page, its address opens the page
+// with the scorer clip (mission wg1-city-liverpool-scorer, ending the-match-and-its-officials), and
+// finishing Chapter 1's wrap-up offers "Next: Chapter 2: The match and its officials".
+const CHAPTER2 = "the-match-and-its-officials";
+const REAL_WRAP_2 = `${PART}/chapters/${CHAPTER2}/wrap`;
+const TITLE_2 = "Wrap-up: The match and its officials";
+
+test.describe("wrap: the shipped Chapter 2 wrap-up", () => {
+  test("wrap: the part page lists Chapter 2 with its row, which opens Chapter 2's wrap-up", async ({
+    page,
+  }) => {
+    await seed(page);
+    await page.goto(PART);
+    const section = page.locator(`section[data-chapter="${CHAPTER2}"]`);
+    await expect(section).toHaveCount(1);
+    await expect(section).toContainText("The match and its officials");
+    const row = section.locator("[data-wrap-row]");
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(TITLE_2);
+    await row.getByRole("link").click();
+    await expect(page).toHaveURL(new RegExp(`${REAL_WRAP_2}$`));
+    await expect(page.getByRole("heading", { level: 1, name: TITLE_2 })).toBeVisible();
+  });
+
+  test("wrap: the address of the Chapter 2 wrap-up opens it with the scorer clip and its model answer", async ({
+    page,
+  }) => {
+    await seed(page);
+    await page.goto(REAL_WRAP_2);
+    await expect(page.getByRole("heading", { level: 1, name: TITLE_2 })).toBeVisible();
+    await expect(page.locator(`[data-wrap-chapter="${CHAPTER2}"]`)).toBeVisible();
+    await expect(page.locator('[data-clip-stage="ready"]')).toBeVisible();
+    await expect(page.getByText("Who takes the shot at the end of this move?")).toBeVisible();
+    await expect(page.locator('[data-wrap-part="clip"]')).toBeVisible();
+    await expect(page.locator('[data-wrap-part="explain"]')).toBeVisible();
+    await expect(page.locator('[data-wrap-part="scout"]')).toBeVisible();
+    await expect(page.getByRole("button", { name: "Finish the wrap-up" })).toBeEnabled();
+    await expectNoAxeViolations(page, "the real Chapter 2 wrap-up, fresh");
+    await page.getByRole("link", { name: "Show it without writing" }).click();
+    await expect(page.locator("[data-wrap-model] li")).toHaveCount(3);
+    const chips = await page.locator("[data-wrap-model] [data-source-chip]").count();
+    expect(chips).toBeGreaterThan(0);
+    await expect(page.locator("[data-wrap-model] li > p [data-source-chip]")).toHaveCount(chips);
+    await expectNoAxeViolations(page, "the real Chapter 2 wrap-up with its model answer");
+  });
+
+  test("wrap: finishing Chapter 1's wrap-up offers 'Next: Chapter 2: The match and its officials'", async ({
+    page,
+  }) => {
+    await seed(page);
+    await page.goto(REAL_WRAP);
+    await expect(page.getByRole("heading", { level: 1, name: "Wrap-up: The pitch" })).toBeVisible();
+    await page.getByRole("link", { name: "Show it without writing" }).click();
+    await page.getByRole("button", { name: "Finish the wrap-up" }).click();
+    const next = page.getByRole("link", {
+      name: "Next: Chapter 2: The match and its officials",
+    });
+    await expect(next).toBeVisible();
+    await expect(next).toHaveAttribute("href", "/learn/players-and-substitutions");
+  });
+});
