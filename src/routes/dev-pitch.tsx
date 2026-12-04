@@ -248,7 +248,7 @@ export default function DevPitchPage() {
   const source = scene?.source;
 
   return (
-    <main className="mx-auto min-h-screen max-w-[1280px] bg-surface-page p-4 pb-16 font-sans text-ink md:p-6 lg:p-8">
+    <main className="mx-auto min-h-dvh max-w-[1280px] bg-surface-page p-4 pb-16 font-sans text-ink md:p-6 lg:p-8">
       <header>
         <h1 className="text-2xl leading-tight font-semibold text-balance">Pitch Standard</h1>
         <p className="mt-2 text-base text-ink-muted">

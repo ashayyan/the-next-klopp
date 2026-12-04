@@ -6,7 +6,8 @@
 // the page ground, no border and no shadow. The current page's link is marked with
 // `aria-current="page"`, weight 600 and a 2 px ink underline, never the accent. The skip link is a
 // plain `#content` anchor: the browser moves focus to the pages’ `main#content` (`tabIndex={-1}`).
-// Shell pages render it themselves, so the route list stays flat.
+// Shell pages render it themselves, so the route list stays flat. Below 768 px the destinations also
+// sit in the bottom tab bar (TabBar.tsx, PH-02); the Menu keeps the full list and the theme.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { clearLessonContext, setFeedbackContext } from "../../progress/feedbackContext.ts";
@@ -20,6 +21,7 @@ import { RadioMenu } from "../Menu.tsx";
 import { applyDocumentTheme, readStoredTheme, type ThemeChoice } from "../theme.ts";
 import { inAppClick } from "./Breadcrumb.tsx";
 import { SkipLink } from "./SkipLink.tsx";
+import { TabBar } from "./TabBar.tsx";
 
 export type AppBarCurrent = "home" | "tracks" | "watch-gym" | "progress" | "whats-new";
 
@@ -116,6 +118,7 @@ export function AppBar({ current }: AppBarProps) {
           </span>
         </div>
       </header>
+      <TabBar current={current} />
     </>
   );
 }
