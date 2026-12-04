@@ -10,9 +10,14 @@ Built phase by phase with [GSD](https://github.com/open-gsd/gsd-core). See `.pla
 
 | Phase | What | State |
 | ----- | ---- | ----- |
-| 1 | Toolchain, guarded repo, app skeleton, contracts | Done (CI pending first green run) |
-| 2 | Research Wave 1 (10 domains, source registry, concept map) | In progress |
-| 3-8 | Pitch Standard, design system, content engine, learner runtime, golden lesson, Track 0-1 and Watch Gym | Planned |
+| 1-2 | Toolchain, guarded repo, contracts; Research Wave 1 (source registry, concept map) | Done |
+| 3-4 | Pitch Standard and open-data pipeline; design direction and system | Done |
+| 5-6 | Content engine, app shell and Vercel deploy; learner runtime and progress | Done |
+| 7 | Golden lesson and Track 0 (Start Here) | Done |
+| 8 | Track 1 Chapters 1-2 and Watch Gym Level 1 | Done, tagged v0.8.0 |
+| 9 | Coverage ledger (1,502 rows), 438 atoms and the coverage gate | Done |
+| 10-14 | Rebrand direction and design documents, re-skin, screens and motion, phone and touch, build feed | Current focus: Phase 10, rebrand direction and design documents |
+| 8.1-8.2, 15-458 | Offside and Chapters 3-6, then every remaining atom | Planned (see `.planning/ROADMAP.md` and `docs/coverage/coverage-matrix.md`) |
 
 ## Start studying
 
@@ -48,6 +53,8 @@ Built phase by phase with [GSD](https://github.com/open-gsd/gsd-core). See `.pla
 | `npm run smoke` | Serve the study build and fetch the home page |
 | `npm run verify:setup` | Verify the local toolchain |
 | `npm run data:coverage` | Rebuild the open-data coverage matrix |
+| `npm run coverage:check` | Coverage gate over the brief ledger (`-- --level ship` for the pull-request level); runs in pre-push and CI |
+| `npm run coverage:write` | Regenerate the coverage matrix and the generated ROADMAP and REQUIREMENTS blocks |
 
 ## Repo layout
 

@@ -31,6 +31,20 @@ If everything else slips, this must hold: shipped lessons follow the Lesson Loop
 
 ## Technology Stack
 
+### Installed today (from package.json)
+
+The tables below are the plan. This is what `package.json` installs now (checked 2026-12-04, after Phase 9).
+
+- Runtime and build: Vite 8.4.0, `@vitejs/plugin-react` 6.3.0, React and React DOM 19.3.1, React Router 8.5.3, TypeScript 7.0.2, Tailwind 4.3.5 with `@tailwindcss/vite`.
+- Content: `@mdx-js/rollup`, `@mdx-js/mdx` and `@mdx-js/react` 3.1.1, `remark-frontmatter` 5.0.0, Zod 4.6.7, Ajv 8.20.0 with `ajv-formats`.
+- UI and motion: `@base-ui/react` 1.9.0, `motion` 14.14.0, `@dnd-kit/react` and `@dnd-kit/dom` 0.5.3, `@dagrejs/dagre` 3.1.4, Zustand 5.1.0, `d3-ease` 3.0.2 and `d3-interpolate` 3.0.2.
+- Local data: Dexie 4.4.7 with `dexie-react-hooks` and `dexie-export-import`, `ts-fsrs` 6.0.1, `fake-indexeddb` (tests).
+- Tooling and tests: Biome 2.6.9, Vitest 5.1.2, Playwright 1.65.1 with `@axe-core/playwright`, Husky 9.1.7, lint-staged 17.6.2. Fonts come from `@fontsource-variable/geist-mono` and `mona-sans`.
+- Pipeline (`pipeline/pyproject.toml`, Python 3.12, uv): `kloppy` 3.19.1, `pydantic` 2.14.4, `typer` 0.29.3, `pytest` 9.2.0. Not yet installed: `pyarrow`, `duckdb`, `mplsoccer`, `socceraction`, `statsbombpy`, `ruff`.
+
+NOT installed yet (planned, add when a phase needs them, with a decision record): DuckDB-WASM, Pyodide, `hyparquet`, Comlink, visx, `tsx`, and most D3 modules (only `d3-ease` and `d3-interpolate` are present; `d3-scale`, `d3-shape`, `d3-array`, `d3-delaunay`, `d3-contour`, `d3-color` and `d3-zoom` are not). Node scripts run directly with `node script.ts` (Node 24 strips types), so `tsx` is not needed today.
+
+
 ## How this was verified
 
 - All npm versions below were read from the live npm registry on 2026-11-27, not from training data. All Python versions came from PyPI the same day.
