@@ -3,7 +3,7 @@
 // http://127.0.0.1:47600 there with page.route, so the learner's own Libero (if running) and the
 // real model are never touched. page.route fulfils a whole response at once, so token-by-token
 // streaming and the upstream abort are proven by companion/server.test.ts and the live check; here
-// the panel's states, pairing, a reply, Stop and Forget are walked. Port 4174 only.
+// the panel's states, pairing, a reply, Stop and Forget are walked. Any walker port (WALKER_PORT, 13-01).
 // BUD-02 (ADR 0031): a second service with the grounding engine (real lesson index, full-text
 // search only, mock model) shows a grounded answer's citation chip, which opens the lesson step.
 import { mkdtempSync, rmSync } from "node:fs";
@@ -19,6 +19,12 @@ import { MOCK_TOKENS, type MockOllama, startMockOllama } from "../../companion/t
 import { expectNoAxeViolations } from "./passes.ts";
 
 const BUDDY = "http://127.0.0.1:47600";
+/** The real service allows 4174 to 4176; a walker moved with WALKER_PORT (13-01) adds its own origin
+ *  here, in the test service only, so the shipped allow-list stays as ADR 0030 set it. */
+const WALKER = process.env.WALKER_PORT ?? "4174";
+const ORIGINS = [
+  ...new Set([...DEFAULT_ORIGINS, `http://localhost:${WALKER}`, `http://127.0.0.1:${WALKER}`]),
+];
 const BUTTON = "Libero, your study buddy";
 const TOKEN = newToken();
 
@@ -44,7 +50,7 @@ test.beforeAll(async () => {
   server = createCompanionServer({
     port: 0,
     token: TOKEN,
-    origins: DEFAULT_ORIGINS,
+    origins: ORIGINS,
     ollamaHost: mock.url,
     model: "gemma4:12b",
     rate: { capacity: 1000, perSecond: 1000 },
@@ -63,7 +69,7 @@ test.beforeAll(async () => {
   grounded = createCompanionServer({
     port: 0,
     token: TOKEN,
-    origins: DEFAULT_ORIGINS,
+    origins: ORIGINS,
     ollamaHost: mock.url,
     model: "gemma4:12b",
     rate: { capacity: 1000, perSecond: 1000 },

@@ -118,7 +118,9 @@ export function ShellBar({
             The Next Klopp
           </span>
         )}
-        <div className="flex shrink-0 items-center gap-3 [&>*]:shrink-0">
+        {/* 8 px apart below 375 px so the two-line wordmark keeps its width at 320 px and never
+            wraps to a third line that spills out of the 56 px bar (PH-01; STYLE.md section 6). */}
+        <div className="flex shrink-0 items-center gap-3 max-[374px]:gap-2 [&>*]:shrink-0">
           {focus ? null : (
             <span
               data-lesson-time
