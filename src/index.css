@@ -109,6 +109,13 @@ body {
   }
 }
 
+/* Pinch zoom on the pitch (src/pitch/usePinchZoom.ts, PH-03): every layer of a zoomed pitch frame
+   takes the same transform, so the SVG layers and the Canvas stay aligned; the Reset button does not. */
+[data-pitch][data-zoomed] > :not([data-zoom-reset]) {
+  transform: var(--pitch-zoom);
+  transform-origin: 0 0;
+}
+
 /* Draggable pitch players: the two-tone ring shows on keyboard focus only (03-UI-SPEC Drag Spike). */
 [data-draggable] {
   outline: none;

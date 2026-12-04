@@ -473,6 +473,12 @@ export async function expectPitchScrolls(page: Page, where: string): Promise<voi
   const distance = room.down >= 40 ? -Math.min(160, room.down) : Math.min(160, room.up);
   const before = await page.evaluate(() => window.scrollY);
   await touchPath(page, [spot, { x: spot.x, y: spot.y + distance }], 10);
+  // Under load the browser may apply the scroll a few frames after the last touch event: wait for
+  // it to start (or the timeout), then for it to stop.
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+    .not.toBe(before)
+    .catch(() => undefined);
   await settleScroll(page);
   const after = await page.evaluate(() => window.scrollY);
   expect(

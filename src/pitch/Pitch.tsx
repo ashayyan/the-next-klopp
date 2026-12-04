@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   createContext,
   type MouseEvent,
   type PointerEvent,
@@ -268,9 +269,16 @@ export function Pitch({
   }
 
   const layer = "absolute inset-0 block h-full w-full";
-  // Two fingers magnify the pitch; one finger still scrolls the page (PH-03, usePinchZoom.ts).
+  // Two fingers magnify the pitch; one finger still scrolls the page (PH-03, usePinchZoom.ts). The
+  // zoom is one CSS transform on every layer (`--pitch-zoom`, src/index.css), so the layers stay
+  // aligned and getScreenCTM includes it.
   const { zoom, reset } = usePinchZoom(containerRef, cssWidth);
   const zoomed = zoom.scale > 1;
+  const frameStyle = {
+    aspectRatio: `${view.vbWidth} / ${view.vbHeight}`,
+    touchAction: "pan-x pan-y",
+    ...(zoomed ? { "--pitch-zoom": zoomTransform(zoom) } : {}),
+  } as CSSProperties;
 
   return (
     <PitchContext.Provider value={context}>
@@ -278,61 +286,56 @@ export function Pitch({
         ref={containerRef}
         data-pitch
         data-zoom={zoom.scale.toFixed(2)}
+        data-zoomed={zoomed ? "" : undefined}
         className={`relative w-full${zoomed ? " overflow-hidden" : ""}`}
-        style={{ aspectRatio: `${view.vbWidth} / ${view.vbHeight}`, touchAction: "pan-x pan-y" }}
+        style={frameStyle}
       >
-        <div
-          data-pitch-layers
-          className="absolute inset-0"
-          style={{ transform: zoomTransform(zoom), transformOrigin: "0 0" }}
+        <svg
+          aria-hidden="true"
+          className={`${layer} pointer-events-none`}
+          viewBox={view.viewBox}
+          preserveAspectRatio="xMidYMid meet"
         >
-          <svg
-            aria-hidden="true"
-            className={`${layer} pointer-events-none`}
-            viewBox={view.viewBox}
-            preserveAspectRatio="xMidYMid meet"
-          >
-            <g transform={view.groupTransform}>
-              <rect
-                data-layer="runoff"
-                x={-runoff}
-                y={-runoff}
-                width={stageLength + 2 * runoff}
-                height={stageWidth + 2 * runoff}
-                style={{ fill: "var(--pitch-runoff)" }}
-              />
-              <rect
-                data-layer="field"
-                x={0}
-                y={0}
-                width={length}
-                height={width}
-                style={{ fill: "var(--pitch-surface)" }}
-              />
-            </g>
-          </svg>
-          {canvas}
-          {/* biome-ignore lint/a11y/useKeyWithClickEvents: the tap is a pointer shortcut; every interaction that uses onPitchClick offers the same placement from the keyboard (a focusable handle moved with the arrow keys, ADR 0014) */}
-          <svg
-            role={interactive ? "group" : "img"}
-            aria-labelledby={titleId}
-            aria-describedby={desc ? descId : undefined}
-            ref={topRef}
-            className={layer}
-            viewBox={view.viewBox}
-            preserveAspectRatio="xMidYMid meet"
-            onPointerMove={onPointerCanonical ? handlePointerMove : undefined}
-            onPointerLeave={onPointerCanonical ? handlePointerLeave : undefined}
-            onClick={onPitchClick ? handleClick : undefined}
-          >
-            <title id={titleId}>{`Pitch, ${length} by ${width} metres — ${title}`}</title>
-            {desc ? <desc id={descId}>{desc}</desc> : null}
-            <g data-canonical-root transform={view.groupTransform}>
-              <Markings g={geometry} pxPerMetre={view.pxPerMetre} />
-              {children}
-            </g>
-          </svg>
-        </div>
+          <g transform={view.groupTransform}>
+            <rect
+              data-layer="runoff"
+              x={-runoff}
+              y={-runoff}
+              width={stageLength + 2 * runoff}
+              height={stageWidth + 2 * runoff}
+              style={{ fill: "var(--pitch-runoff)" }}
+            />
+            <rect
+              data-layer="field"
+              x={0}
+              y={0}
+              width={length}
+              height={width}
+              style={{ fill: "var(--pitch-surface)" }}
+            />
+          </g>
+        </svg>
+        {canvas}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: the tap is a pointer shortcut; every interaction that uses onPitchClick offers the same placement from the keyboard (a focusable handle moved with the arrow keys, ADR 0014) */}
+        <svg
+          role={interactive ? "group" : "img"}
+          aria-labelledby={titleId}
+          aria-describedby={desc ? descId : undefined}
+          ref={topRef}
+          className={layer}
+          viewBox={view.viewBox}
+          preserveAspectRatio="xMidYMid meet"
+          onPointerMove={onPointerCanonical ? handlePointerMove : undefined}
+          onPointerLeave={onPointerCanonical ? handlePointerLeave : undefined}
+          onClick={onPitchClick ? handleClick : undefined}
+        >
+          <title id={titleId}>{`Pitch, ${length} by ${width} metres — ${title}`}</title>
+          {desc ? <desc id={descId}>{desc}</desc> : null}
+          <g data-canonical-root transform={view.groupTransform}>
+            <Markings g={geometry} pxPerMetre={view.pxPerMetre} />
+            {children}
+          </g>
+        </svg>
         {zoomed ? (
           <button
             type="button"
