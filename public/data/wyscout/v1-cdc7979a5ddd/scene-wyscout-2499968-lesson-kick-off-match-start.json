@@ -1,0 +1,264 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "dembele",
+      "label": "MD",
+      "name": "Moussa Sidi Yaya Dembélé",
+      "team": "tottenham-hotspur",
+      "type": "player"
+    },
+    {
+      "id": "vertonghen",
+      "label": "JV",
+      "name": "Jan Vertonghen",
+      "team": "tottenham-hotspur",
+      "type": "player"
+    },
+    {
+      "id": "alli",
+      "label": "BA",
+      "name": "Bamidele Alli",
+      "team": "tottenham-hotspur",
+      "type": "player"
+    },
+    {
+      "id": "dannemann-eriksen",
+      "label": "CD",
+      "name": "Christian  Dannemann Eriksen",
+      "team": "tottenham-hotspur",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 34.28,
+        "y": 26.41
+      },
+      "id": "ev-225228768",
+      "player": "dembele",
+      "receiver": "vertonghen",
+      "ref": "225228768",
+      "start": {
+        "x": 51.46,
+        "y": 35.22
+      },
+      "t": 0.0,
+      "team": "tottenham-hotspur",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 81.62,
+        "y": 44.38
+      },
+      "id": "ev-225228769",
+      "player": "vertonghen",
+      "receiver": "alli",
+      "ref": "225228769",
+      "start": {
+        "x": 34.28,
+        "y": 26.41
+      },
+      "t": 1.72,
+      "team": "tottenham-hotspur",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 95.38,
+        "y": 45.6
+      },
+      "endApprox": true,
+      "goal": false,
+      "id": "ev-225228775",
+      "player": "alli",
+      "ref": "225228775",
+      "start": {
+        "x": 95.38,
+        "y": 45.6
+      },
+      "t": 7.43,
+      "team": "tottenham-hotspur",
+      "type": "shot"
+    },
+    {
+      "end": {
+        "x": 105.0,
+        "y": 30.95
+      },
+      "endApprox": true,
+      "goal": true,
+      "id": "ev-225230593",
+      "player": "dannemann-eriksen",
+      "ref": "225230593",
+      "start": {
+        "x": 98.12,
+        "y": 40.02
+      },
+      "t": 10.03,
+      "team": "tottenham-hotspur",
+      "type": "shot"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "dembele",
+      "positions": {
+        "ball": {
+          "x": 51.46,
+          "y": 35.22
+        },
+        "dembele": {
+          "x": 51.46,
+          "y": 35.22
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "vertonghen",
+      "positions": {
+        "ball": {
+          "x": 34.28,
+          "y": 26.41
+        },
+        "dembele": {
+          "x": 51.46,
+          "y": 35.22
+        },
+        "vertonghen": {
+          "x": 34.28,
+          "y": 26.41
+        }
+      },
+      "t": 1.72
+    },
+    {
+      "ballOwner": "alli",
+      "positions": {
+        "alli": {
+          "x": 95.38,
+          "y": 45.6
+        },
+        "ball": {
+          "x": 95.38,
+          "y": 45.6
+        },
+        "vertonghen": {
+          "x": 34.28,
+          "y": 26.41
+        }
+      },
+      "t": 7.43
+    },
+    {
+      "positions": {
+        "alli": {
+          "x": 95.38,
+          "y": 45.6
+        },
+        "ball": {
+          "x": 95.38,
+          "y": 45.6
+        }
+      },
+      "t": 8.03
+    },
+    {
+      "ballOwner": "dannemann-eriksen",
+      "positions": {
+        "alli": {
+          "x": 95.38,
+          "y": 45.6
+        },
+        "ball": {
+          "x": 98.12,
+          "y": 40.02
+        },
+        "dannemann-eriksen": {
+          "x": 98.12,
+          "y": 40.02
+        }
+      },
+      "t": 10.03
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 105.0,
+          "y": 30.95
+        },
+        "dannemann-eriksen": {
+          "x": 98.12,
+          "y": 40.02
+        }
+      },
+      "t": 10.63
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 105.0,
+          "y": 30.95
+        },
+        "dannemann-eriksen": {
+          "x": 98.12,
+          "y": 40.02
+        }
+      },
+      "t": 12.0
+    }
+  ],
+  "id": "wyscout-2499968-lesson-kick-off-match-start",
+  "kind": "reconstruction",
+  "label": "Tottenham Hotspur 2-0 Manchester United, 31 Jan 2018: kick-off, first half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 4.58,
+      "period": 1
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499968",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "1": "ltr"
+      },
+      "id": "tottenham-hotspur",
+      "name": "Tottenham Hotspur",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "1": "rtl"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

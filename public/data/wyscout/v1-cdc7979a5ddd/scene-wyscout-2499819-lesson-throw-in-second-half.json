@@ -1,0 +1,248 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "valencia-mosquera",
+      "label": "LV",
+      "name": "Luis Antonio Valencia Mosquera",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "mkhitaryan",
+      "label": "HM",
+      "name": "Henrikh Mkhitaryan",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "herrera-aguera",
+      "label": "AH",
+      "name": "Ander Herrera Agüera",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "fabregas-i-soler",
+      "label": "FF",
+      "name": "Francesc Fàbregas i Soler",
+      "team": "chelsea",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 34.28,
+        "y": 11.65
+      },
+      "id": "ev-203255392",
+      "player": "valencia-mosquera",
+      "receiver": "mkhitaryan",
+      "ref": "203255392",
+      "start": {
+        "x": 40.22,
+        "y": 0.0
+      },
+      "t": 2.0,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 25.36,
+        "y": 13.11
+      },
+      "id": "ev-203255393",
+      "player": "mkhitaryan",
+      "receiver": "herrera-aguera",
+      "ref": "203255393",
+      "start": {
+        "x": 34.28,
+        "y": 11.65
+      },
+      "t": 2.94,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 21.4,
+        "y": 18.73
+      },
+      "id": "ev-203255394",
+      "player": "herrera-aguera",
+      "ref": "203255394",
+      "start": {
+        "x": 25.36,
+        "y": 13.11
+      },
+      "t": 3.92,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 40.22,
+        "y": 8.01
+      },
+      "id": "ev-203255420",
+      "player": "fabregas-i-soler",
+      "ref": "203255420",
+      "start": {
+        "x": 27.34,
+        "y": 9.47
+      },
+      "t": 7.58,
+      "team": "chelsea",
+      "type": "pass"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "valencia-mosquera",
+      "positions": {
+        "ball": {
+          "x": 40.22,
+          "y": 0.0
+        },
+        "valencia-mosquera": {
+          "x": 40.22,
+          "y": 0.0
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "valencia-mosquera",
+      "positions": {
+        "ball": {
+          "x": 40.22,
+          "y": 0.0
+        },
+        "valencia-mosquera": {
+          "x": 40.22,
+          "y": 0.0
+        }
+      },
+      "t": 2.0
+    },
+    {
+      "ballOwner": "mkhitaryan",
+      "positions": {
+        "ball": {
+          "x": 34.28,
+          "y": 11.65
+        },
+        "mkhitaryan": {
+          "x": 34.28,
+          "y": 11.65
+        },
+        "valencia-mosquera": {
+          "x": 40.22,
+          "y": 0.0
+        }
+      },
+      "t": 2.94
+    },
+    {
+      "ballOwner": "herrera-aguera",
+      "positions": {
+        "ball": {
+          "x": 25.36,
+          "y": 13.11
+        },
+        "herrera-aguera": {
+          "x": 25.36,
+          "y": 13.11
+        },
+        "mkhitaryan": {
+          "x": 34.28,
+          "y": 11.65
+        }
+      },
+      "t": 3.92
+    },
+    {
+      "ballOwner": "fabregas-i-soler",
+      "positions": {
+        "ball": {
+          "x": 27.34,
+          "y": 9.47
+        },
+        "fabregas-i-soler": {
+          "x": 27.34,
+          "y": 9.47
+        },
+        "herrera-aguera": {
+          "x": 25.36,
+          "y": 13.11
+        }
+      },
+      "t": 7.58
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 40.22,
+          "y": 8.01
+        },
+        "fabregas-i-soler": {
+          "x": 27.34,
+          "y": 9.47
+        }
+      },
+      "t": 12.0
+    }
+  ],
+  "id": "wyscout-2499819-lesson-throw-in-second-half",
+  "kind": "reconstruction",
+  "label": "Chelsea 1-0 Manchester United, 5 Nov 2017: throw-in, second half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 781.71,
+      "period": 2
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499819",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "2": "ltr"
+      },
+      "id": "chelsea",
+      "name": "Chelsea",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "2": "rtl"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

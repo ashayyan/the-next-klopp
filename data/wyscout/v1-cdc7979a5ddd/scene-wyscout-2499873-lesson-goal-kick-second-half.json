@@ -1,0 +1,247 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "de-gea-quintana",
+      "label": "DD",
+      "name": "David de Gea Quintana",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "lingard",
+      "label": "JL",
+      "name": "Jesse Lingard",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "de-bruyne",
+      "label": "KD",
+      "name": "Kevin De Bruyne",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "sterling",
+      "label": "RS",
+      "name": "Raheem Shaquille Sterling",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 65.77,
+        "y": 20.56
+      },
+      "id": "ev-213395981",
+      "player": "de-gea-quintana",
+      "ref": "213395981",
+      "start": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "t": 3.0,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 63.79,
+        "y": 19.34
+      },
+      "id": "ev-213395984",
+      "player": "lingard",
+      "ref": "213395984",
+      "start": {
+        "x": 59.75,
+        "y": 19.95
+      },
+      "t": 10.11,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 57.68,
+        "y": 20.56
+      },
+      "id": "ev-213396131",
+      "player": "de-bruyne",
+      "receiver": "sterling",
+      "ref": "213396131",
+      "start": {
+        "x": 63.79,
+        "y": 19.34
+      },
+      "t": 11.49,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 33.29,
+        "y": 9.47
+      },
+      "id": "ev-213396134",
+      "player": "sterling",
+      "ref": "213396134",
+      "start": {
+        "x": 57.68,
+        "y": 20.56
+      },
+      "t": 12.27,
+      "team": "manchester-city",
+      "type": "pass"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "de-gea-quintana",
+      "positions": {
+        "ball": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "de-gea-quintana": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "de-gea-quintana",
+      "positions": {
+        "ball": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "de-gea-quintana": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "t": 3.0
+    },
+    {
+      "ballOwner": "lingard",
+      "positions": {
+        "ball": {
+          "x": 59.75,
+          "y": 19.95
+        },
+        "de-gea-quintana": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "lingard": {
+          "x": 59.75,
+          "y": 19.95
+        }
+      },
+      "t": 10.11
+    },
+    {
+      "ballOwner": "de-bruyne",
+      "positions": {
+        "ball": {
+          "x": 63.79,
+          "y": 19.34
+        },
+        "de-bruyne": {
+          "x": 63.79,
+          "y": 19.34
+        },
+        "lingard": {
+          "x": 59.75,
+          "y": 19.95
+        }
+      },
+      "t": 11.49
+    },
+    {
+      "ballOwner": "sterling",
+      "positions": {
+        "ball": {
+          "x": 57.68,
+          "y": 20.56
+        },
+        "de-bruyne": {
+          "x": 63.79,
+          "y": 19.34
+        },
+        "sterling": {
+          "x": 57.68,
+          "y": 20.56
+        }
+      },
+      "t": 12.27
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 33.29,
+          "y": 9.47
+        },
+        "sterling": {
+          "x": 57.68,
+          "y": 20.56
+        }
+      },
+      "t": 15.0
+    }
+  ],
+  "id": "wyscout-2499873-lesson-goal-kick-second-half",
+  "kind": "reconstruction",
+  "label": "Manchester United 1-2 Manchester City, 10 Dec 2017: goal kick, second half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 392.74,
+      "period": 2
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499873",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "2": "ltr"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "2": "rtl"
+      },
+      "id": "manchester-city",
+      "name": "Manchester City",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

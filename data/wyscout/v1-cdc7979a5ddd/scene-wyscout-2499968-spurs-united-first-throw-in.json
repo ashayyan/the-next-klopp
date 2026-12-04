@@ -1,0 +1,173 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "davies",
+      "label": "BD",
+      "name": "Ben Davies",
+      "team": "tottenham-hotspur",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 44.22,
+        "y": 17.51
+      },
+      "id": "ev-225228792",
+      "receiver": "davies",
+      "ref": "225228792",
+      "start": {
+        "x": 41.21,
+        "y": 0.0
+      },
+      "t": 3.0,
+      "team": "tottenham-hotspur",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 63.79,
+        "y": 5.1
+      },
+      "id": "ev-225228795",
+      "player": "davies",
+      "ref": "225228795",
+      "start": {
+        "x": 41.21,
+        "y": 11.65
+      },
+      "t": 6.09,
+      "team": "tottenham-hotspur",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 73.7,
+        "y": 0.0
+      },
+      "id": "ev-225228803",
+      "player": "davies",
+      "ref": "225228803",
+      "start": {
+        "x": 41.21,
+        "y": 12.38
+      },
+      "t": 8.94,
+      "team": "tottenham-hotspur",
+      "type": "pass"
+    }
+  ],
+  "frames": [
+    {
+      "positions": {
+        "ball": {
+          "x": 41.21,
+          "y": 0.0
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 41.21,
+          "y": 0.0
+        }
+      },
+      "t": 3.0
+    },
+    {
+      "ballOwner": "davies",
+      "positions": {
+        "ball": {
+          "x": 41.21,
+          "y": 11.65
+        },
+        "davies": {
+          "x": 41.21,
+          "y": 11.65
+        }
+      },
+      "t": 6.09
+    },
+    {
+      "ballOwner": "davies",
+      "positions": {
+        "ball": {
+          "x": 41.21,
+          "y": 12.38
+        },
+        "davies": {
+          "x": 41.21,
+          "y": 12.38
+        }
+      },
+      "t": 8.94
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 73.7,
+          "y": 0.0
+        },
+        "davies": {
+          "x": 41.21,
+          "y": 12.38
+        }
+      },
+      "t": 13.0
+    }
+  ],
+  "id": "wyscout-2499968-spurs-united-first-throw-in",
+  "kind": "reconstruction",
+  "label": "Tottenham Hotspur 2-0 Manchester United, 31 Jan 2018: throw-in, first half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 112.09,
+      "period": 1
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499968",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "1": "ltr"
+      },
+      "id": "tottenham-hotspur",
+      "name": "Tottenham Hotspur",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "1": "rtl"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

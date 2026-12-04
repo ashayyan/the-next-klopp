@@ -1,0 +1,325 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "lingard",
+      "label": "JL",
+      "name": "Jesse Lingard",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "rashford",
+      "label": "MR",
+      "name": "Marcus Rashford",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "martial",
+      "label": "AM",
+      "name": "Anthony Martial",
+      "team": "manchester-united",
+      "type": "player"
+    },
+    {
+      "id": "gundogan",
+      "label": "İG",
+      "name": "İlkay Gündoğan",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "de-bruyne",
+      "label": "KD",
+      "name": "Kevin De Bruyne",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 64.78,
+        "y": 13.11
+      },
+      "id": "ev-213395955",
+      "player": "lingard",
+      "receiver": "rashford",
+      "ref": "213395955",
+      "start": {
+        "x": 57.68,
+        "y": 21.78
+      },
+      "t": 0.15,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 99.5,
+        "y": 13.11
+      },
+      "id": "ev-213395957",
+      "player": "rashford",
+      "receiver": "martial",
+      "ref": "213395957",
+      "start": {
+        "x": 79.64,
+        "y": 15.06
+      },
+      "t": 2.99,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 94.0,
+        "y": 21.17
+      },
+      "id": "ev-213395959",
+      "player": "martial",
+      "receiver": "rashford",
+      "ref": "213395959",
+      "start": {
+        "x": 99.5,
+        "y": 13.11
+      },
+      "t": 5.39,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 102.25,
+        "y": 34.61
+      },
+      "id": "ev-213395960",
+      "player": "rashford",
+      "ref": "213395960",
+      "start": {
+        "x": 94.0,
+        "y": 21.17
+      },
+      "t": 6.0,
+      "team": "manchester-united",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 79.64,
+        "y": 25.63
+      },
+      "id": "ev-213396109",
+      "player": "gundogan",
+      "receiver": "de-bruyne",
+      "ref": "213396109",
+      "start": {
+        "x": 89.42,
+        "y": 24.23
+      },
+      "t": 10.4,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 72.71,
+        "y": 35.83
+      },
+      "id": "ev-213396111",
+      "player": "de-bruyne",
+      "ref": "213396111",
+      "start": {
+        "x": 79.64,
+        "y": 25.63
+      },
+      "t": 10.96,
+      "team": "manchester-city",
+      "type": "pass"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "lingard",
+      "positions": {
+        "ball": {
+          "x": 57.68,
+          "y": 21.78
+        },
+        "lingard": {
+          "x": 57.68,
+          "y": 21.78
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "lingard",
+      "positions": {
+        "ball": {
+          "x": 57.68,
+          "y": 21.78
+        },
+        "lingard": {
+          "x": 57.68,
+          "y": 21.78
+        }
+      },
+      "t": 0.15
+    },
+    {
+      "ballOwner": "rashford",
+      "positions": {
+        "ball": {
+          "x": 79.64,
+          "y": 15.06
+        },
+        "lingard": {
+          "x": 57.68,
+          "y": 21.78
+        },
+        "rashford": {
+          "x": 79.64,
+          "y": 15.06
+        }
+      },
+      "t": 2.99
+    },
+    {
+      "ballOwner": "martial",
+      "positions": {
+        "ball": {
+          "x": 99.5,
+          "y": 13.11
+        },
+        "martial": {
+          "x": 99.5,
+          "y": 13.11
+        },
+        "rashford": {
+          "x": 79.64,
+          "y": 15.06
+        }
+      },
+      "t": 5.39
+    },
+    {
+      "ballOwner": "rashford",
+      "positions": {
+        "ball": {
+          "x": 94.0,
+          "y": 21.17
+        },
+        "martial": {
+          "x": 99.5,
+          "y": 13.11
+        },
+        "rashford": {
+          "x": 94.0,
+          "y": 21.17
+        }
+      },
+      "t": 6.0
+    },
+    {
+      "ballOwner": "gundogan",
+      "positions": {
+        "ball": {
+          "x": 89.42,
+          "y": 24.23
+        },
+        "gundogan": {
+          "x": 89.42,
+          "y": 24.23
+        },
+        "rashford": {
+          "x": 94.0,
+          "y": 21.17
+        }
+      },
+      "t": 10.4
+    },
+    {
+      "ballOwner": "de-bruyne",
+      "positions": {
+        "ball": {
+          "x": 79.64,
+          "y": 25.63
+        },
+        "de-bruyne": {
+          "x": 79.64,
+          "y": 25.63
+        },
+        "gundogan": {
+          "x": 89.42,
+          "y": 24.23
+        }
+      },
+      "t": 10.96
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 72.71,
+          "y": 35.83
+        },
+        "de-bruyne": {
+          "x": 79.64,
+          "y": 25.63
+        }
+      },
+      "t": 12.0
+    }
+  ],
+  "id": "wyscout-2499873-united-city-second-cross-second-half",
+  "kind": "reconstruction",
+  "label": "Manchester United 1-2 Manchester City, 10 Dec 2017: cross, second half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 344.82,
+      "period": 2
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499873",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "2": "ltr"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "2": "rtl"
+      },
+      "id": "manchester-city",
+      "name": "Manchester City",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

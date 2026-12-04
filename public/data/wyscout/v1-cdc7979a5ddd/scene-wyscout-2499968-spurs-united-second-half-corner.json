@@ -1,0 +1,123 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "dannemann-eriksen",
+      "label": "CD",
+      "name": "Christian  Dannemann Eriksen",
+      "team": "tottenham-hotspur",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 96.75,
+        "y": 30.34
+      },
+      "id": "ev-225230185",
+      "player": "dannemann-eriksen",
+      "ref": "225230185",
+      "start": {
+        "x": 105.0,
+        "y": 1.46
+      },
+      "t": 3.0,
+      "team": "tottenham-hotspur",
+      "type": "pass"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "dannemann-eriksen",
+      "positions": {
+        "ball": {
+          "x": 105.0,
+          "y": 1.46
+        },
+        "dannemann-eriksen": {
+          "x": 105.0,
+          "y": 1.46
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "dannemann-eriksen",
+      "positions": {
+        "ball": {
+          "x": 105.0,
+          "y": 1.46
+        },
+        "dannemann-eriksen": {
+          "x": 105.0,
+          "y": 1.46
+        }
+      },
+      "t": 3.0
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 96.75,
+          "y": 30.34
+        },
+        "dannemann-eriksen": {
+          "x": 105.0,
+          "y": 1.46
+        }
+      },
+      "t": 15.0
+    }
+  ],
+  "id": "wyscout-2499968-spurs-united-second-half-corner",
+  "kind": "reconstruction",
+  "label": "Tottenham Hotspur 2-0 Manchester United, 31 Jan 2018: corner, second half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 1447.56,
+      "period": 2
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499968",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "2": "ltr"
+      },
+      "id": "tottenham-hotspur",
+      "name": "Tottenham Hotspur",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "2": "rtl"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

@@ -92,6 +92,17 @@ def test_one_moment_resolves_to_one_event_and_becomes_one_scene() -> None:
     ]
 
 
+def test_a_kick_off_tagged_a_little_off_the_centre_spot_still_counts() -> None:
+    # Real data: the 31 Jan 2018 Spurs v Man United opening pass starts at (49, 52), not (50, 50).
+    def opening_pass(start: tuple[int, int]) -> dict[str, Any]:
+        return syn.ev(
+            7001, syn.HOME_ID, 2001, "Pass", "Simple pass", "85", 4.6, [start, (32, 39)], 8, [1801], period="1H"
+        )
+
+    assert wm._is_kind(opening_pass((49, 52)), "kick-off")
+    assert not wm._is_kind(opening_pass((45, 50)), "kick-off")
+
+
 def test_a_moment_with_no_matching_event_names_the_moment() -> None:
     nothing = moment(id="alpha-throw-in", period=1, minute=20, kind="throw-in")  # only Beta takes them
     with pytest.raises(RecipeError, match="moment alpha-throw-in: no event matches"):

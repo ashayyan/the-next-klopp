@@ -1,0 +1,135 @@
+{
+  "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+  "dataset": "wyscout",
+  "files": [
+    {
+      "bytes": 5022,
+      "path": "scene-wyscout-2499719-arsenal-leicester-first-cross.json",
+      "sha256": "e3b53d2b7700614baa990f6a707e88dbd906ce348ff2d84edb0f1febc896335e"
+    },
+    {
+      "bytes": 5875,
+      "path": "scene-wyscout-2499719-arsenal-leicester-opening-goal.json",
+      "sha256": "b7b6fff75cf202031d992321db9e0964be1c1919ef33e4d1005cb2f12ddd2f1b"
+    },
+    {
+      "bytes": 3365,
+      "path": "scene-wyscout-2499719-lesson-corner-second-half.json",
+      "sha256": "7ede6dde99eb2aa70686e462021ba98503e18df103f84f60667668580049e3a0"
+    },
+    {
+      "bytes": 7755,
+      "path": "scene-wyscout-2499754-city-liverpool-sane-goal.json",
+      "sha256": "8f012c7aea3728207609a3d48d17ba7e7a0d54b743fbe34ee6fcc87cd254fe15"
+    },
+    {
+      "bytes": 4526,
+      "path": "scene-wyscout-2499819-chelsea-united-first-corner.json",
+      "sha256": "542ee1fb40c6c8554d20fe3a0e6e485081c7b20a445f3c1957f634562c8c453c"
+    },
+    {
+      "bytes": 6287,
+      "path": "scene-wyscout-2499819-chelsea-united-first-free-kick.json",
+      "sha256": "40d799d4504e9645be63df61cc7a3eb32f32b9eae6af5960772103c32d454c34"
+    },
+    {
+      "bytes": 4903,
+      "path": "scene-wyscout-2499819-lesson-throw-in-second-half.json",
+      "sha256": "bec86a364f5818f61869bcb972dd8435b921df452fc17c2ce328d62d4b78c001"
+    },
+    {
+      "bytes": 4788,
+      "path": "scene-wyscout-2499873-lesson-goal-kick-second-half.json",
+      "sha256": "56230b64c86bc3af6fabad7e2798045c6e16898bfa37530ac2dddfcc2389d729"
+    },
+    {
+      "bytes": 4017,
+      "path": "scene-wyscout-2499873-united-city-first-shot-inside-box.json",
+      "sha256": "4c40bf96bfdb57d60fc3033b0ac92206b62e3db4c7faa21eb2159a3642a462f5"
+    },
+    {
+      "bytes": 5435,
+      "path": "scene-wyscout-2499873-united-city-first-shot-outside-box.json",
+      "sha256": "5dda931861a8079bb20d6201e7eee6c6273a07a663762a238b40954846175d44"
+    },
+    {
+      "bytes": 6193,
+      "path": "scene-wyscout-2499873-united-city-second-cross-second-half.json",
+      "sha256": "b34c7c31124bfbece5952a4949dd5cf935ba189630310a2dcce154f938b4fd91"
+    },
+    {
+      "bytes": 5393,
+      "path": "scene-wyscout-2499943-lesson-kick-off-after-goal.json",
+      "sha256": "45d53fbca9bce1de157440ab96aa5bc921d6f4f322d4db2389f8474c65f02708"
+    },
+    {
+      "bytes": 4446,
+      "path": "scene-wyscout-2499943-liverpool-city-city-box-shot-second-half.json",
+      "sha256": "276e991b078128610c818b4d095a7bdcc4924a2cd7a679f99b242f88c96d6d7e"
+    },
+    {
+      "bytes": 3221,
+      "path": "scene-wyscout-2499943-liverpool-city-first-goal-kick.json",
+      "sha256": "1858b13b41f7da3d0456e4230f60c04746772bb11bb8731c47fc7f4774cb6c5b"
+    },
+    {
+      "bytes": 3503,
+      "path": "scene-wyscout-2499943-liverpool-city-first-liverpool-goal.json",
+      "sha256": "379212d2446a632d420c47943635efa3b9289d115b6b5322e1f2f3d2964f8d27"
+    },
+    {
+      "bytes": 5101,
+      "path": "scene-wyscout-2499968-lesson-kick-off-match-start.json",
+      "sha256": "757eebd82b26330916b25123e08bdc6bf04e2d6770a8aca31de9466ea440f9c5"
+    },
+    {
+      "bytes": 3269,
+      "path": "scene-wyscout-2499968-spurs-united-first-throw-in.json",
+      "sha256": "8a2b239e52aff08d0b3c7b75a7e421d65dde00ff694f9bee22eddd0c446e1571"
+    },
+    {
+      "bytes": 5345,
+      "path": "scene-wyscout-2499968-spurs-united-opening-goal.json",
+      "sha256": "3766ac3cd9ea36d48a1746e8b61cb3735aff4bcca7c37bea6f03882840c2ca2b"
+    },
+    {
+      "bytes": 2526,
+      "path": "scene-wyscout-2499968-spurs-united-second-half-corner.json",
+      "sha256": "984a75b71a927a957c02f34c59ddac1dcf9805357714ee3632858dad54153018"
+    }
+  ],
+  "generatedAt": "2026-12-04T13:19:56Z",
+  "inputs": [
+    {
+      "name": "events.zip",
+      "sha256": "877e015b716ffdeea18f04418e3f24fed307ed03c37ff305cabe1f47c4822a45"
+    },
+    {
+      "name": "matches.zip",
+      "sha256": "c8f92bb7533e5c127e043cee764c991b5c25b4f5e70a65be931baae0b1765ce9"
+    },
+    {
+      "name": "players.json",
+      "sha256": "877a111cb1005b73df5645e9338bd74fb4b496bace2fbc545a72abb3b73efa2e"
+    },
+    {
+      "name": "teams.json",
+      "sha256": "9f7a4a3b3d92c0be33f40613ad6e6eb4316c3b9771ec74c61a22c9b8ece23a4d"
+    }
+  ],
+  "kloppyVersion": "3.19.1",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "license": "CC-BY-4.0",
+  "logoRequired": false,
+  "recipe": "wyscout-moments",
+  "rowCounts": {
+    "entities": 85,
+    "events": 75,
+    "frames": 123,
+    "scenes": 19
+  },
+  "schemaVersion": 1,
+  "shippable": true,
+  "sourceId": "wyscout",
+  "version": "v1-cdc7979a5ddd"
+}

@@ -1,0 +1,291 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "sane",
+      "label": "LS",
+      "name": "Leroy Sané",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "jimenez-silva",
+      "label": "DJ",
+      "name": "David Josué Jiménez Silva",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "rosa",
+      "label": "FR",
+      "name": "Fernando Luiz Rosa",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 20.41,
+        "y": 23.62
+      },
+      "id": "ev-213395248",
+      "player": "sane",
+      "ref": "213395248",
+      "start": {
+        "x": 11.92,
+        "y": 15.06
+      },
+      "t": 0.62,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 26.35,
+        "y": 18.73
+      },
+      "id": "ev-213395250",
+      "player": "jimenez-silva",
+      "receiver": "rosa",
+      "ref": "213395250",
+      "start": {
+        "x": 21.4,
+        "y": 18.73
+      },
+      "t": 3.03,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 5.5,
+        "y": 15.67
+      },
+      "id": "ev-213395251",
+      "player": "rosa",
+      "receiver": "sane",
+      "ref": "213395251",
+      "start": {
+        "x": 26.35,
+        "y": 18.73
+      },
+      "t": 6.51,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 24.37,
+        "y": 22.4
+      },
+      "id": "ev-213395252",
+      "player": "sane",
+      "receiver": "rosa",
+      "ref": "213395252",
+      "start": {
+        "x": 11.0,
+        "y": 16.9
+      },
+      "t": 10.98,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 24.37,
+        "y": 22.4
+      },
+      "endApprox": true,
+      "goal": false,
+      "id": "ev-213395254",
+      "player": "rosa",
+      "ref": "213395254",
+      "start": {
+        "x": 24.37,
+        "y": 22.4
+      },
+      "t": 12.0,
+      "team": "manchester-city",
+      "type": "shot"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "sane",
+      "positions": {
+        "ball": {
+          "x": 11.92,
+          "y": 15.06
+        },
+        "sane": {
+          "x": 11.92,
+          "y": 15.06
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "sane",
+      "positions": {
+        "ball": {
+          "x": 11.92,
+          "y": 15.06
+        },
+        "sane": {
+          "x": 11.92,
+          "y": 15.06
+        }
+      },
+      "t": 0.62
+    },
+    {
+      "ballOwner": "jimenez-silva",
+      "positions": {
+        "ball": {
+          "x": 21.4,
+          "y": 18.73
+        },
+        "jimenez-silva": {
+          "x": 21.4,
+          "y": 18.73
+        },
+        "sane": {
+          "x": 11.92,
+          "y": 15.06
+        }
+      },
+      "t": 3.03
+    },
+    {
+      "ballOwner": "rosa",
+      "positions": {
+        "ball": {
+          "x": 26.35,
+          "y": 18.73
+        },
+        "jimenez-silva": {
+          "x": 21.4,
+          "y": 18.73
+        },
+        "rosa": {
+          "x": 26.35,
+          "y": 18.73
+        }
+      },
+      "t": 6.51
+    },
+    {
+      "ballOwner": "sane",
+      "positions": {
+        "ball": {
+          "x": 11.0,
+          "y": 16.9
+        },
+        "rosa": {
+          "x": 26.35,
+          "y": 18.73
+        },
+        "sane": {
+          "x": 11.0,
+          "y": 16.9
+        }
+      },
+      "t": 10.98
+    },
+    {
+      "ballOwner": "rosa",
+      "positions": {
+        "ball": {
+          "x": 24.37,
+          "y": 22.4
+        },
+        "rosa": {
+          "x": 24.37,
+          "y": 22.4
+        },
+        "sane": {
+          "x": 11.0,
+          "y": 16.9
+        }
+      },
+      "t": 12.0
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 24.37,
+          "y": 22.4
+        },
+        "rosa": {
+          "x": 24.37,
+          "y": 22.4
+        }
+      },
+      "t": 12.6
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 24.37,
+          "y": 22.4
+        },
+        "rosa": {
+          "x": 24.37,
+          "y": 22.4
+        }
+      },
+      "t": 16.0
+    }
+  ],
+  "id": "wyscout-2499873-united-city-first-shot-outside-box",
+  "kind": "reconstruction",
+  "label": "Manchester United 1-2 Manchester City, 10 Dec 2017: Rosa shot, first half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 681.62,
+      "period": 1
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499873",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "1": "ltr"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "1": "rtl"
+      },
+      "id": "manchester-city",
+      "name": "Manchester City",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}
