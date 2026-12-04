@@ -22,7 +22,7 @@ interface AtomPlan extends Atom {
 }
 
 export function phaseLine(p: Phase): string {
-  return `- [ ] **Phase ${p.number}: ${p.title}**`;
+  return `- [${p.status === "complete" ? "x" : " "}] **Phase ${p.number}: ${p.title}**`;
 }
 
 export function renderRoadmapBlock(
@@ -32,11 +32,13 @@ export function renderRoadmapBlock(
 ): string {
   const byAtom = new Map(atoms.map((a) => [a.id, a]));
   const reqText = new Map(reqs.map((r) => [r.id, r.text]));
+  // Phases 1 to 8.2 are hand-written above the block; rendering them again duplicates them.
+  const generated = phases.filter((p) => p.kind !== "existing");
   const out: string[] = [BEGIN, "", "### Phase list (9 onward, study order)", ""];
-  for (const p of phases) out.push(phaseLine(p));
+  for (const p of generated) out.push(phaseLine(p));
   out.push("", "### Phase details (9 onward)", "");
   let prev = "8.2";
-  for (const p of phases) {
+  for (const p of generated) {
     out.push(`### Phase ${p.number}: ${p.title}`);
     const atom = p.atom ? byAtom.get(p.atom) : undefined;
     if (atom) {

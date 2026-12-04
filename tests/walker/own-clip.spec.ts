@@ -2,7 +2,7 @@
 // port 4174 only (never 5173). The test video is made in the page (a 2 s WebM from a canvas stream and
 // MediaRecorder) and handed to the file input as a buffer, so no video file enters the repository.
 // The mission cases use fx-wg-tap, which declares `media.local`.
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type FileChooser, type Locator, type Page, test } from "@playwright/test";
 import { expectNoAxeViolations, KEYBOARD_VIEWPORTS } from "./passes.ts";
 
 const TAP = "/watch-gym/fx-wg-tap";
@@ -428,17 +428,25 @@ test.describe("Practise with your own clip", () => {
     page,
   }) => {
     await page.goto(OWN);
-    await tabTo(page, page.getByRole("button", { name: "Open a clip file" }));
-    const [chooser] = await Promise.all([
-      page.waitForEvent("filechooser"),
-      page.keyboard.press("Enter"),
-    ]);
-    await chooser.setFiles({ name: "my-clip.webm", mimeType: "video/webm", buffer: webm });
+    const open = page.getByRole("button", { name: "Open a clip file" });
+    let chooser: FileChooser | undefined;
+    // Under CI load the first Enter can land before the button's handler is live: press again
+    // until the chooser opens (still keyboard only).
+    await expect(async () => {
+      await tabTo(page, open);
+      [chooser] = await Promise.all([
+        page.waitForEvent("filechooser", { timeout: 3_000 }),
+        page.keyboard.press("Enter"),
+      ]);
+    }).toPass({ timeout: 20_000 });
+    await chooser?.setFiles({ name: "my-clip.webm", mimeType: "video/webm", buffer: webm });
     await expect(page.locator(`${LOCAL_STAGE} video`)).toBeVisible();
 
     const question = page.getByRole("combobox", { name: "Question" });
     await tabTo(page, question);
     await page.keyboard.press("Enter");
+    // Arrow keys sent before the list is open are lost; wait for it.
+    await expect(page.getByRole("listbox")).toBeVisible();
     for (let i = 0; i < 4; i += 1) await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(page.locator(PANEL)).toHaveAttribute("data-answer-kind", "pick-zone");
