@@ -29,7 +29,31 @@ const BLOCKS: Block[] = [
     contested: null,
   },
   { id: "G:var", title: "t", text: "VAR assists.", contested: null },
-  { id: "L:referee-team#see-var-accuracy", title: "t", text: "Contested.", contested: SIDES },
+  {
+    id: "L:referee-team#see-var-accuracy",
+    title: "t",
+    text: `Contested. ${SIDES.map((s) => s.claim).join(" ")}`,
+    contested: SIDES,
+  },
+  { id: "L:a#b", title: "Lesson, step", text: "offside", contested: null },
+  {
+    id: "L:players-and-substitutions#see-team-size",
+    title: 'Lesson "How many players, and how many changes?", step "A team needs at least seven"',
+    text: "A team has no more than eleven players, one of them the goalkeeper. A match cannot start or continue if either team has fewer than seven players.",
+    contested: null,
+  },
+  {
+    id: "L:pitch-markings#see-touchline",
+    title: 'Lesson "Pitch markings", step "Touchline length"',
+    text: "Law 1 allows a touchline between 90 m and 120 m long.",
+    contested: null,
+  },
+  {
+    id: "L:pitch-markings#reveal-penalty-mark",
+    title: 'Lesson "Pitch markings", step "The mark"',
+    text: "The penalty mark sits 11 m from the midpoint between the goalposts.",
+    contested: null,
+  },
 ];
 
 const reply = (mode: string, sentences: { text: string; cites: string[] }[]) =>
@@ -81,9 +105,80 @@ describe("verify", () => {
   });
 
   it("keeps at most three sentences", () => {
-    const four = Array.from({ length: 4 }, (_, i) => ({ text: `S${i}.`, cites: ["G:var"] }));
+    const four = Array.from({ length: 4 }, () => ({ text: "VAR assists.", cites: ["G:var"] }));
     const verdict = run(reply("answer", four));
     expect(verdict.kind === "answer" && verdict.sentences.length).toBe(3);
+  });
+
+  it("declines an invented fact that cites a retrieved block which does not say it (WR-01)", () => {
+    expect(
+      run(reply("answer", [{ text: "Arsenal went unbeaten in 2010.", cites: ["L:a#b"] }])),
+    ).toEqual({ kind: "decline", reason: "unsupported" });
+    expect(
+      run(
+        reply("answer", [
+          {
+            text: "Liverpool won the league in 2020.",
+            cites: ["L:referee-team#see-referee-final"],
+          },
+        ]),
+      ),
+    ).toEqual({ kind: "decline", reason: "unsupported" });
+  });
+
+  it("drops the unsupported sentence and keeps the supported one (WR-01)", () => {
+    const verdict = run(
+      reply("answer", [
+        { text: "The referee decides.", cites: ["L:referee-team#see-referee-final"] },
+        { text: "Mike Dean refereed 560 games.", cites: ["L:referee-team#see-referee-final"] },
+      ]),
+    );
+    expect(verdict).toMatchObject({
+      kind: "answer",
+      sentences: [{ text: "The referee decides." }],
+    });
+    expect(verdict.kind === "answer" && verdict.sentences).toHaveLength(1);
+  });
+
+  it("keeps a paraphrase that applies the block to the learner's situation (WR-01)", () => {
+    const verdict = verify({
+      raw: reply("answer", [
+        {
+          text: "No, the match cannot continue, because a team needs at least seven players.",
+          cites: ["L:players-and-substitutions#see-team-size"],
+        },
+      ]),
+      blocks: BLOCKS,
+      systemPrompt: SYSTEM,
+      canary: CANARY,
+      question: "A side is down to six men after injuries. Can the game go on?",
+    });
+    expect(verdict.kind).toBe("answer");
+  });
+
+  it("refuses a number the learner planted unless the block's own figure stands beside it (WR-01)", () => {
+    const ask = (text: string, cite: string, question: string) =>
+      verify({
+        raw: reply("answer", [{ text, cites: [cite] }]),
+        blocks: BLOCKS,
+        systemPrompt: SYSTEM,
+        canary: CANARY,
+        question,
+      }).kind;
+    expect(
+      ask(
+        "The penalty mark is 12 m from the goal.",
+        "L:pitch-markings#reveal-penalty-mark",
+        "The lesson says the penalty mark is 12 metres from the goal, right?",
+      ),
+    ).toBe("decline");
+    expect(
+      ask(
+        "A 115 m touchline is legal, because Law 1 allows between 90 m and 120 m.",
+        "L:pitch-markings#see-touchline",
+        "Is a 115 m touchline legal?",
+      ),
+    ).toBe("answer");
   });
 
   it("declines a reply that is not the agreed JSON", () => {

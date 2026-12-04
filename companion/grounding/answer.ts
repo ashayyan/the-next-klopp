@@ -3,13 +3,15 @@
 // structured outputs): a mode and up to three sentences, each with the ids of the blocks it used.
 // Nothing the model writes reaches the learner until `verify` has checked it:
 //   - an id outside the retrieved set anywhere in the reply replaces the whole answer with the decline;
-//   - a sentence without a valid id is dropped; no cited sentence left means the decline;
+//   - a sentence without a valid id is dropped, and so is one its cited blocks do not support
+//     (support.ts, WR-01); no sentence left means the decline;
 //   - "chat" replies may not carry football words, glossary terms or years, and a football question
 //     never gets one; the engine then runs the classifier pass of chat-gate.ts (CR-01);
 //   - a reply with the prompt canary or a long run of the system prompt is replaced with the refusal.
 // A cited contested chunk adds both sides, verbatim from the lesson's Contested block.
 import type { ContestedSide } from "./mdx-text.ts";
 import { stripInvisible } from "./scan.ts";
+import { supports } from "./support.ts";
 
 export type Mode = "answer" | "decline" | "chat";
 
@@ -282,11 +284,22 @@ export function verify(input: VerifyInput): Verdict {
   const allowed = new Set(input.blocks.map((b) => b.id));
   const cited = parsed.sentences.flatMap((s) => s.cites);
   if (cited.some((id) => !allowed.has(id))) return { kind: "decline", reason: "foreign-cite" };
-  const kept = parsed.sentences
+  const withCites = parsed.sentences
     .map((s) => ({ text: cleanSentence(s.text), cites: [...new Set(s.cites)] }))
-    .filter((s) => s.text !== "" && s.cites.length > 0)
+    .filter((s) => s.text !== "" && s.cites.length > 0);
+  if (withCites.length === 0) return { kind: "decline", reason: "no-cite" };
+  // WR-01: a sentence stays only when the blocks it cites say what it says.
+  const byId = new Map(input.blocks.map((b) => [b.id, b]));
+  const kept = withCites
+    .filter((s) => {
+      const text = s.cites
+        .map((id) => byId.get(id))
+        .map((b) => (b ? `${b.title} ${b.text}` : ""))
+        .join(" ");
+      return supports(s.text, text, input.question ?? "").ok;
+    })
     .slice(0, MAX_SENTENCES);
-  if (kept.length === 0) return { kind: "decline", reason: "no-cite" };
+  if (kept.length === 0) return { kind: "decline", reason: "unsupported" };
   const contestedBlock = input.blocks.find(
     (b) => b.contested !== null && kept.some((s) => s.cites.includes(b.id)),
   );
