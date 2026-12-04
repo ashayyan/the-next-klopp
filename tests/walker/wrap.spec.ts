@@ -558,7 +558,7 @@ test.describe("wrap: the shipped Chapter 2 wrap-up", () => {
   });
 });
 
-// Review fix WR-01 on the shipped chapters.
+// Review fixes WR-01 and WR-03 on the shipped chapters.
 test.describe("wrap: review fixes", () => {
   test("wrap: a history jump from one wrap-up to another shows the other chapter's own notes and saves nothing across", async ({
     page,
@@ -583,5 +583,16 @@ test.describe("wrap: review fixes", () => {
     await page.waitForTimeout(1200);
     const notes = await rowsOf(page, "notes");
     expect(JSON.stringify(notes)).not.toContain(`wrap:${CHAPTER2}`);
+  });
+
+  test("wrap: a double click on Finish counts one unit", async ({ page }) => {
+    await seed(page);
+    await page.goto(REAL_WRAP);
+    await expect(page.getByRole("heading", { level: 1, name: "Wrap-up: The pitch" })).toBeVisible();
+    await page.getByRole("button", { name: "Finish the wrap-up" }).dblclick();
+    await expect(page.getByText("Chapter 1 wrapped up.")).toBeVisible();
+    const days = await rowsOf(page, "studyDays");
+    expect(days).toHaveLength(1);
+    expect(days[0]?.units).toBe(1);
   });
 });

@@ -2,7 +2,7 @@
 // 08-05, D-23: the chapterEnds settings row. Reads and writes never throw, a refused write is false,
 // a finished wrap-up is stored once per chapter and no card is written.
 import { describe, expect, it } from "vitest";
-import { markChapterEnd, readChapterEnds } from "./chapterEnds.ts";
+import { finishChapterEnd, markChapterEnd, readChapterEnds } from "./chapterEnds.ts";
 import { testStore } from "./testing.ts";
 
 const AT = "2026-12-01T10:00:00.000Z";
@@ -100,5 +100,45 @@ describe("markChapterEnd", () => {
     expect(await store.cards.count()).toBe(0);
     expect(await store.reviewLogs.count()).toBe(0);
     expect(await store.studyDays.count()).toBe(0);
+  });
+});
+
+describe("finishChapterEnd (WR-03)", () => {
+  const AT_DATE = new Date(AT);
+
+  it("stores the chapter and one chapter-end unit together", async () => {
+    const store = await testStore();
+    expect(await finishChapterEnd("laws-of-the-game", AT_DATE, 120_000, store)).toBe(true);
+    expect(await readChapterEnds(store)).toEqual({ "laws-of-the-game": AT });
+    const days = await store.studyDays.toArray();
+    expect(days).toHaveLength(1);
+    expect(days[0]?.units).toBe(1);
+    expect((await store.settings.get("lastUnit"))?.value).toMatchObject({ kind: "chapter-end" });
+    expect(await store.cards.count()).toBe(0);
+  });
+
+  it("stores neither when the unit write fails, so the day count never disagrees with the chapter", async () => {
+    const store = await testStore();
+    store.studyDays.put = () => Promise.reject(new Error("quota"));
+    expect(await finishChapterEnd("laws-of-the-game", AT_DATE, 1000, store)).toBe(false);
+    expect(await readChapterEnds(store)).toEqual({});
+    expect(await store.settings.get("chapterEnds")).toBeUndefined();
+  });
+
+  it("counts no unit when the chapter value is refused", async () => {
+    const store = await testStore();
+    expect(await finishChapterEnd("Not Kebab", AT_DATE, 1000, store)).toBe(false);
+    expect(await store.studyDays.count()).toBe(0);
+  });
+
+  it("two concurrent finishes keep the first instant", async () => {
+    const store = await testStore();
+    const later = new Date(LATER);
+    const results = await Promise.all([
+      finishChapterEnd("laws-of-the-game", AT_DATE, 1000, store),
+      finishChapterEnd("laws-of-the-game", later, 1000, store),
+    ]);
+    expect(results).toEqual([true, true]);
+    expect((await readChapterEnds(store))["laws-of-the-game"]).toBe(AT);
   });
 });
