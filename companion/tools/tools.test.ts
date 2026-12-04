@@ -359,6 +359,8 @@ describe("pre-gate", () => {
       "Open the referee lesson",
       "Take me to the lesson I was on",
       "How many cards are due today?",
+      "What's due?",
+      "What’s due?",
       "What did I get wrong in my quizzes?",
       "Where was I?",
       "Let's review",

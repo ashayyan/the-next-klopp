@@ -7,7 +7,7 @@
 // asks for an action, lets the model act on what it read ("open the lesson I was on").
 import type { Engine, Outcome } from "../grounding/engine.ts";
 import { denyHit, earlierTurns, framedEarlier, stripInvisible } from "../grounding/scan.ts";
-import type { ChatMessage } from "../ollama.ts";
+import { type ChatMessage, ModelError } from "../ollama.ts";
 import type { Catalogue } from "./catalogue.ts";
 import {
   ACT_TOOLS,
@@ -29,7 +29,7 @@ const STUDY =
 const WHERE = /\bwhere (?:was|am|did) i\b|\bpick up where\b/i;
 /** "How many cards are due today?", "What's due?" (not "due to an injury"). */
 const DUE =
-  /\bdue (?:today|now|for review)\b|\b(?:cards?|reviews?) (?:are |is )?due\b|\bwhat['â€™]?s due\b|\bwhat is due\b/i;
+  /\bdue (?:today|now|for review)\b|\b(?:cards?|reviews?) (?:are |is )?due\b|\bwhat['’]?s due\b|\bwhat is due\b/i;
 /** The learner asks for an action in the app. */
 const ACT =
   /\b(open|start|resume|continue|take me|go to|go back to|bring up|launch|log|jot|write (?:that|this|it) down|save (?:that|this|it|a note)|note (?:that|this|it|down))\b|\blet['’]?s (?:review|do (?:my|the|a) review|start|continue|open)\b/i;
@@ -80,6 +80,9 @@ export interface ToolContext {
 /** At most this many calls per round, and two rounds. */
 const CALLS_PER_ROUND = 2;
 
+/** Tools that move the page: one per reply, or the text would report a second that never opens. */
+const NAVIGATES: readonly ToolName[] = ["open_lesson", "start_review"];
+
 const emptyDetail = (): Outcome["detail"] => ({
   retrieved: [],
   raw: null,
@@ -120,6 +123,8 @@ export async function askWithTools(
   ];
   const done: Done[] = [];
 
+  const navigated = (rounds: readonly Done[]) => rounds.some((d) => NAVIGATES.includes(d.name));
+
   const runRound = async (allowed: readonly ToolName[]) => {
     const raw = await chooseTools({
       host: ctx.host,
@@ -137,6 +142,8 @@ export async function askWithTools(
       if (picked.some((p) => p.name === call.name) || done.some((d) => d.name === call.name)) {
         continue;
       }
+      const moves = NAVIGATES.includes(call.name);
+      if (moves && (picked.some((p) => NAVIGATES.includes(p.name)) || navigated(done))) continue;
       picked.push({ name: call.name, args: call.arguments });
       if (picked.length === CALLS_PER_ROUND) break;
     }
@@ -161,7 +168,14 @@ export async function askWithTools(
     return round;
   };
 
-  const first = await runRound(TOOL_NAMES);
+  // The router is an extra step: when it fails (a model without tools, a 500), the engine answers.
+  let first: Done[];
+  try {
+    first = await runRound(TOOL_NAMES);
+  } catch (error) {
+    if (!(error instanceof ModelError)) throw error;
+    return engine.ask(messages, signal);
+  }
   if (first.length === 0) return engine.ask(messages, signal);
 
   // "Take me to the lesson I was on": read first, then act on what was read.
@@ -180,7 +194,12 @@ export async function askWithTools(
         content: JSON.stringify(modelView(d.name, d.result)),
       });
     }
-    await runRound(ACT_TOOLS);
+    try {
+      await runRound(ACT_TOOLS);
+    } catch (error) {
+      // What was read still stands; only the follow-up action is dropped.
+      if (!(error instanceof ModelError)) throw error;
+    }
   }
 
   const text = done.map((d) => renderResult(d.name, d.args, d.result, ctx.catalogue)).join("\n");

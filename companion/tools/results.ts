@@ -11,7 +11,7 @@ import type { ToolArgs, ToolName } from "./defs.ts";
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 const UNIT_KINDS = [
   "lesson-screen",
   "review",
@@ -35,6 +35,8 @@ export interface ProgressData {
     stepId?: string;
     count?: number;
   } | null;
+  /** The page left older lessons out to fit the size limit. */
+  truncated?: true;
 }
 export interface DueData {
   origin: string;
@@ -49,6 +51,8 @@ export interface QuizData {
 export interface NotesData {
   origin: string;
   notes: { lessonId?: string; stepId?: string; createdAt: string; text: string }[];
+  /** The page left older notes out to fit the size limit. */
+  truncated?: true;
 }
 export type ReadData = ProgressData | DueData | QuizData | NotesData;
 
@@ -72,7 +76,10 @@ const optKebab = (v: unknown) => v === undefined || kebab(v);
 const list = (v: unknown, max: number): v is unknown[] => Array.isArray(v) && v.length <= max;
 
 function progressOf(d: Rec): ProgressData | null {
-  if (!onlyKeys(d, ["origin", "today", "lessons", "lastStudyDay", "lastUnit"])) return null;
+  if (!onlyKeys(d, ["origin", "today", "lessons", "lastStudyDay", "lastUnit", "truncated"])) {
+    return null;
+  }
+  if (d.truncated !== undefined && d.truncated !== true) return null;
   if (!origin(d.origin) || !day(d.today) || !list(d.lessons, LIMITS.lessons)) return null;
   if (d.lastStudyDay !== null && !day(d.lastStudyDay)) return null;
   const lessons: ProgressData["lessons"] = [];
@@ -110,6 +117,7 @@ function progressOf(d: Rec): ProgressData | null {
     lessons,
     lastStudyDay: (d.lastStudyDay as string | null) ?? null,
     lastUnit,
+    ...(d.truncated === true ? { truncated: true as const } : {}),
   };
 }
 
@@ -140,8 +148,9 @@ function quizOf(d: Rec): QuizData | null {
 }
 
 function notesOf(d: Rec): NotesData | null {
-  if (!onlyKeys(d, ["origin", "notes"]) || !origin(d.origin)) return null;
+  if (!onlyKeys(d, ["origin", "notes", "truncated"]) || !origin(d.origin)) return null;
   if (!list(d.notes, LIMITS.notes)) return null;
+  if (d.truncated !== undefined && d.truncated !== true) return null;
   const notes: NotesData["notes"] = [];
   for (const n of d.notes) {
     if (!isRec(n) || !onlyKeys(n, ["lessonId", "stepId", "createdAt", "text"])) return null;
@@ -154,7 +163,7 @@ function notesOf(d: Rec): NotesData | null {
       text: stripInvisible(n.text).replace(/\s+/g, " ").trim(),
     });
   }
-  return { origin: d.origin, notes };
+  return { origin: d.origin, notes, ...(d.truncated === true ? { truncated: true as const } : {}) };
 }
 
 const ACT_STATUSES: readonly string[] = ["done", "declined", "unknown-id", "failed"];
@@ -298,6 +307,7 @@ function renderProgress(d: ProgressData, catalogue: Catalogue): string {
   };
   if (done.length > 0) parts.push(`Finished: ${named(done)}.`);
   if (started.length > 0) parts.push(`Started, not finished: ${named(started)}.`);
+  if (d.truncated) parts.push("Your list is long, so older lessons are left out.");
   const [first = "", ...rest] = parts;
   return [`${where} ${first}`, ...rest].join(" ").trim();
 }

@@ -82,7 +82,7 @@ beforeEach(() => {
   engineCalls = 0;
   logs.length = 0;
   mock.requests.length = 0;
-  mock.setMode({ respondTools: () => [] });
+  mock.setMode({ status: 200, respondTools: () => [] });
 });
 
 interface Line {
@@ -271,6 +271,53 @@ describe("app tools through the service", () => {
   });
 });
 
+describe("tool reply robustness (WR-03, WR-06, WR-08)", () => {
+  it("takes ten 1,000-character Arabic notes (about 21 KB) and shows them", async () => {
+    mock.setMode({ respondTools: () => [{ name: "get_confusion_notes", arguments: {} }] });
+    const notes = Array.from({ length: 10 }, (_, i) => ({
+      createdAt: `2026-12-0${i % 9}T10:00:00.000Z`,
+      text: "ل".repeat(1000),
+    }));
+    const { lines, posts } = await chatAsPage("Show my notes", () => ({
+      status: "ok",
+      data: { origin: ORIGIN, notes },
+    }));
+    expect(posts).toEqual([200]);
+    expect(textOf(lines)).toMatch(/^From your confusion notes/);
+  });
+
+  it("says so when the page cut a long list", async () => {
+    mock.setMode({ respondTools: () => [{ name: "get_progress", arguments: {} }] });
+    const { lines } = await chatAsPage("What did I study last?", () => ({
+      status: "ok",
+      data: { ...progressResult.data, truncated: true },
+    }));
+    expect(textOf(lines)).toContain("older lessons are left out");
+  });
+
+  it("falls back to the engine when the router call fails", async () => {
+    mock.setMode({ status: 500 });
+    const { lines } = await chatAsPage("Open the referee lesson", () => undefined);
+    expect(textOf(lines)).toBe(ENGINE_LINE);
+    expect(lines.at(-1)?.type).toBe("done");
+    expect(engineCalls).toBe(1);
+  });
+
+  it("asks the page for one navigating action per reply", async () => {
+    mock.setMode({
+      respondTools: () => [
+        { name: "open_lesson", arguments: { id: "referee-team" } },
+        { name: "start_review", arguments: {} },
+      ],
+    });
+    const { lines } = await chatAsPage("Open the referee lesson and start my review", () => ({
+      status: "done",
+    }));
+    expect(lines.filter((l) => l.type === "tool_call").map((l) => l.name)).toEqual(["open_lesson"]);
+    expect(textOf(lines)).not.toContain("review");
+  });
+});
+
 describe("/chat/tool-result guards", () => {
   const id = "00000000-0000-4000-8000-000000000000";
   it("needs the token, an allowed origin, a pending call and a small JSON body", async () => {
@@ -282,7 +329,7 @@ describe("/chat/tool-result guards", () => {
     expect((await post("/chat/tool-result", body)).status).toBe(404);
     expect((await post("/chat/tool-result", "{}")).status).toBe(400);
     expect(
-      (await post("/chat/tool-result", JSON.stringify({ callId: id, result: "x".repeat(20_000) })))
+      (await post("/chat/tool-result", JSON.stringify({ callId: id, result: "x".repeat(70_000) })))
         .status,
     ).toBe(413);
   });
