@@ -148,8 +148,54 @@ function lessonId(lesson: LessonInput, ctx: RuleContext): Issue[] {
   return issues;
 }
 
+/**
+ * The group a lesson is compared in: every real and valid-fixture lesson shares one group, and the
+ * lessons of one invalid-rule folder form their own, so a failing fixture never trips another.
+ */
+function quizGroup(lesson: LessonInput): string {
+  if (!lesson.dir.startsWith(INVALID_DIR)) return "";
+  return lesson.dir.slice(INVALID_DIR.length).split("/")[0] ?? "";
+}
+
+const none = (): Issue[] => [];
+
+/**
+ * A quiz item id is used by one lesson only (08.1 Pitfall 8, threat T-08.1-05). Quiz ids are the
+ * spaced-review card keys and the walker's answer keys, so a second lesson reusing one would
+ * overwrite the first lesson's card state. Lessons are read in discovery order; the first lesson to
+ * use an id owns it and each later one is reported at its own line of that id in lesson.json. An id
+ * repeated inside one lesson is the schema and quiz-ref's concern, not this rule's.
+ */
+function quizIdUnique(ctx: RuleContext): Issue[] {
+  const owner = new Map<string, string>();
+  const issues: Issue[] = [];
+  for (const lesson of ctx.lessons) {
+    const spec = lesson.spec;
+    if (!spec) continue;
+    const group = quizGroup(lesson);
+    const own = new Set(spec.quiz.map((q) => q.id));
+    for (const id of own) {
+      const key = `${group}|${id}`;
+      const first = owner.get(key);
+      if (first === undefined) {
+        owner.set(key, spec.id);
+        continue;
+      }
+      if (first === spec.id) continue;
+      issues.push({
+        file: lesson.specPath,
+        line: lineIn(lesson.specText, id),
+        ruleId: "quiz-id-unique",
+        message: `Quiz item “${id}” is also used by lesson “${first}”. Quiz item ids are review-card keys; rename one.`,
+      });
+    }
+  }
+  return issues;
+}
+
 export const idsRules: readonly RuleEntry[] = [
   { id: "lesson-id", run: lessonId },
   { id: "unknown-ids", run: unknownIds },
   { id: "duration", run: duration },
+  { id: "quiz-id-unique", run: none, runOnce: quizIdUnique },
 ];

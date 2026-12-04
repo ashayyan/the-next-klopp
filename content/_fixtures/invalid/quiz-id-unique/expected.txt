@@ -1,0 +1,1 @@
+content/_fixtures/invalid/quiz-id-unique/b/lesson.json:60 quiz-id-unique: Quiz item “q-shared” is also used by lesson “fx-invalid-quiz-id-unique-a”. Quiz item ids are review-card keys; rename one.

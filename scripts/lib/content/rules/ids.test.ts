@@ -91,3 +91,52 @@ describe("lesson-id", () => {
     expect(out.filter((l) => l.includes("is also used by"))).toHaveLength(2);
   });
 });
+
+describe("quiz-id-unique", () => {
+  const rule = RULES.filter((r) => r.id === "quiz-id-unique");
+  const check = (lessons: LessonInput[]) => runRules({ ...shared, lessons }, rule).map(formatIssue);
+  if (!fx.spec) throw new Error("fixture lesson has no spec");
+  const spec = fx.spec;
+  /** A second lesson with its own id and dir, keeping the first lesson's quiz items. */
+  const second = (id: string, dir: string, quizIds?: string[]): LessonInput => {
+    const quiz = quizIds ? quizIds.map((q) => ({ ...spec.quiz[0], id: q })) : spec.quiz;
+    const next = { ...spec, id, quiz } as LessonInput["spec"];
+    return {
+      ...fx,
+      dir,
+      specPath: `${dir}/lesson.json`,
+      spec: next,
+      specText: JSON.stringify(next, null, 2),
+    };
+  };
+
+  it("passes one lesson, and two lessons with different quiz ids", () => {
+    expect(check([fx])).toEqual([]);
+    expect(check([fx, second("fx-other", "content/_fixtures/fx-other", ["q-own-1"])])).toEqual([]);
+  });
+
+  it("fails the later lesson once per shared id, naming the other lesson", () => {
+    const twin = second("fx-twin", "content/_fixtures/fx-twin");
+    const out = check([fx, twin]);
+    expect(out).toHaveLength(spec.quiz.length);
+    for (const line of out) {
+      expect(line).toContain("quiz-id-unique");
+      expect(line).toContain(`is also used by lesson “${spec.id}”.`);
+      expect(line).toContain("Quiz item ids are review-card keys; rename one.");
+    }
+    expect(out[0]).toMatch(/^content\/_fixtures\/fx-twin\/lesson\.json:\d+ /);
+  });
+
+  it("ignores an id repeated inside one lesson", () => {
+    const dup = second("fx-dup", "content/_fixtures/fx-dup", ["q-same", "q-same"]);
+    expect(check([dup])).toEqual([]);
+  });
+
+  it("compares lessons of different invalid folders only with their own folder", () => {
+    const a = second("fx-a", "content/_fixtures/invalid/quiz-id-unique/a", ["q-shared"]);
+    const b = second("fx-b", "content/_fixtures/invalid/quiz-id-unique/b", ["q-shared"]);
+    const c = second("fx-c", "content/_fixtures/invalid/other-rule", ["q-shared"]);
+    expect(check([a, c])).toEqual([]);
+    expect(check([a, b, c])).toHaveLength(1);
+  });
+});
