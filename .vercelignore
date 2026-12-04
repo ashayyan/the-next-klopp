@@ -35,7 +35,7 @@ feedback/
 # A progress export holds every attempt and note of the learner: a CLI deploy must not upload it
 the-next-klopp-progress-*.json
 public/pyodide/
-coverage/
+/coverage/
 *.tsbuildinfo
 *.log
 test-results/

@@ -6,4 +6,6 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     exit 1
   fi
 done
+# Coverage gate, push level (COV-04, ADR 0027): structure, no lost rows, no regressions, current files.
+node scripts/coverage/check.ts --level push || exit 1
 exit 0

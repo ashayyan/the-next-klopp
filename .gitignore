@@ -5,7 +5,7 @@ dist/
 dist-walker/
 # Vercel CLI link folder: account-specific project and org ids, and the repo is public
 .vercel/
-coverage/
+/coverage/
 *.tsbuildinfo
 *.log
 

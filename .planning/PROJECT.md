@@ -23,7 +23,7 @@ If everything else slips, this must hold: shipped lessons follow the Lesson Loop
 **Toolchain and project setup**
 - [ ] GSD Core, agentmemory (rohitg00), K-Dense Scientific Agent Skills and the design skills (taste-skill v2, Anthropic frontend-design, Vercel web-design-guidelines, ui-ux-pro-max, a dataviz skill) are installed, verified against their current READMEs, and recorded in `docs/SETUP.md`
 - [ ] Model routing (brief §5) is configured and logged in `docs/SETUP.md`; Fable usage follows the 4-step escalation protocol and is logged in `docs/FABLE_LOG.md` (max 3 Fable tasks per milestone)
-- [ ] Private GitHub repo `the-next-klopp` exists (`gh repo create --private`), with branch-per-phase, PRs, CI on GitHub Actions, protected `main`, conventional commits and release tags per milestone
+- [x] GitHub repo `the-next-klopp` exists, with branch-per-phase, PRs, CI on GitHub Actions, protected `main`, conventional commits and release tags per milestone. The repo is **public** (the brief asked for private; changing visibility is the learner's call). Because it is public, the learner's profile, disk paths, team slugs and project ids never enter committed files.
 - [ ] The learner profile and project rules are stored in agentmemory; raw research dumps are not
 
 **Phase 0 research sprint (before any lesson content)**
@@ -62,6 +62,15 @@ If everything else slips, this must hold: shipped lessons follow the Lesson Loop
 - [ ] Facts: every claim maps to the source registry and is checked by a separate verifier sub-agent that did not write it (Opus for metrics, regulations, finance)
 - [ ] Pedagogy, design (taste-skill screenshot review at 3 widths), data reproducibility, accessibility/performance, regulation date-stamps, licensing and role-coverage tags all pass
 - [ ] Playwright E2E tests pass for every shipped lesson; shipped chapters never break
+
+**Coverage (blocking from Phase 9, ADR 0027)**
+- [ ] COV-01: `docs/coverage/brief-items.json` holds every distinct item of the brief §0–§16 and the beyond-brief tracks (ADR 0029); rows only leave through a dated ADR the learner approved
+- [ ] COV-02: `docs/coverage/coverage-matrix.{json,md}` maps every row to requirement, phase, atom, lessons, components, practice, assessment and status
+- [ ] COV-03: `npm run coverage:check` fails on any unowned row, lost row, regression, stale matrix or changed brief; at ship level also on unshipped rows of the phase or uncovered competencies
+- [ ] COV-04: the check runs in `.husky/pre-push` (push level) and as the CI `coverage` job (ship level on pull requests to `main`); every phase SUMMARY pastes its output
+- [ ] COV-05: at each milestone close an independent reviewer re-reads the brief against the ledger and adds anything missed
+
+**Definition of A→Z done:** every row of `docs/coverage/brief-items.json` is `shipped` (or waived by the learner) in `docs/coverage/coverage-matrix.md`. Phases 9–458 in ROADMAP.md own them.
 
 ### Out of Scope
 
@@ -118,6 +127,8 @@ If everything else slips, this must hold: shipped lessons follow the Lesson Loop
 | Research outputs machine-readable (`concept-map.json`, `roles.json`, `competencies.json`, `SOURCE_REGISTRY.json`) with Markdown as views | Placement, mastery, Role Map and coverage checks need them (research ARCHITECTURE.md); amends brief §6 `.md`-only outputs | — Pending |
 | Watch Gym L1 supply: reconstructions from open data + learner local clips; YouTube link-out only; no video stored | No legal clip supply otherwise; no overlay on iframes (research PITFALLS.md) | — Pending |
 | Open questions for learner at checkpoints: study vs dev server split (D6), moving project to a path without spaces (D10) | Change the "one command" expectation / setup | — Pending |
+| Coverage ledger, atomic roadmap (Phases 9–458) and a two-level coverage gate (ADR 0027) | 27 of 29 tracks had no phase; the learner wants A to Z with nothing merged incomplete | Overnight run 2026-12-04, for review |
+| Beyond-brief tracks T29–T46 included by default (ADR 0029) | A real path to sporting director needs them | Overnight run 2026-12-04, for review |
 
 ## Evolution
 
