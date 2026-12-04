@@ -1,0 +1,269 @@
+// The companion HTTP service (ADR 0030, BUD-01). Three routes on loopback:
+//   GET  /health      no token; {ok, name, version} and nothing else
+//   POST /pair/check  token; {ok, model, modelReachable}
+//   POST /chat        token; NDJSON stream of {"type":"token","text"} lines, then {"type":"done"}
+//                     or {"type":"error","code"}
+// Every request passes the guard first: Host (DNS rebinding), Origin allowlist (CORS echoes only an
+// allowed origin, with Vary: Origin, never *), no credential in the URL, a per-origin token bucket,
+// then the bearer token for everything but /health. A client that closes the connection aborts the
+// upstream model request; a new chat aborts the one before it. The token is never logged.
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { BUDDY_NAME, BUDDY_VERSION } from "./config.ts";
+import {
+  bearerToken,
+  credentialInQuery,
+  hostAllowed,
+  originAllowed,
+  RateLimiter,
+  tokensEqual,
+} from "./guard.ts";
+import { type ChatMessage, ModelError, modelReachable, streamChat } from "./ollama.ts";
+import { corePrompt } from "./persona.ts";
+
+/** Largest request body, in bytes (T-17-05). */
+export const MAX_BODY_BYTES = 64 * 1024;
+export const MAX_MESSAGES = 40;
+export const MAX_MESSAGE_CHARS = 4000;
+
+export interface CompanionServerOptions {
+  /** The port the Host check expects; 0 in tests (the bound port is read back on `listening`). */
+  port: number;
+  token: string;
+  origins: readonly string[];
+  ollamaHost: string;
+  model: string;
+  /** One line per event; never receives the token or message text. */
+  log?: (line: string) => void;
+  /** Bucket size and refill per second of the per-origin rate limit. */
+  rate?: { capacity: number; perSecond: number };
+  /** Replaces the persona file (tests). */
+  systemPrompt?: string;
+}
+
+type Json = Record<string, unknown>;
+
+class HttpError extends Error {
+  readonly status: number;
+  readonly code: string;
+  constructor(status: number, code: string) {
+    super(code);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function sendJson(res: ServerResponse, status: number, body: Json): void {
+  if (res.headersSent) {
+    res.end();
+    return;
+  }
+  const text = JSON.stringify(body);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": Buffer.byteLength(text),
+  });
+  res.end(text);
+}
+
+/** Past this size an oversize body is not even drained: the connection is dropped. */
+const DRAIN_LIMIT = 1024 * 1024;
+
+/**
+ * Read the whole body up to MAX_BODY_BYTES. A larger body is never buffered: up to 1 MB it is read
+ * and thrown away so the client gets a clean 413; beyond that the connection is dropped.
+ */
+function readBody(req: IncomingMessage): Promise<string> {
+  const declared = Number(req.headers["content-length"] ?? "0");
+  if (Number.isFinite(declared) && declared > DRAIN_LIMIT) {
+    req.destroy();
+    return Promise.reject(new HttpError(413, "too-large"));
+  }
+  return new Promise((resolve, reject) => {
+    const parts: Buffer[] = [];
+    let size = 0;
+    req.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > DRAIN_LIMIT) {
+        req.destroy();
+        reject(new HttpError(413, "too-large"));
+        return;
+      }
+      if (size <= MAX_BODY_BYTES) parts.push(chunk);
+    });
+    req.on("end", () => {
+      if (size > MAX_BODY_BYTES) reject(new HttpError(413, "too-large"));
+      else resolve(Buffer.concat(parts).toString("utf8"));
+    });
+    req.on("error", reject);
+  });
+}
+
+/** The chat history of a /chat body, or null when it breaks a rule (roles, sizes, last turn). */
+export function parseChatBody(text: string): ChatMessage[] | null {
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
+  const keys = Object.keys(body);
+  if (keys.length !== 1 || keys[0] !== "messages") return null;
+  const list = (body as { messages: unknown }).messages;
+  if (!Array.isArray(list) || list.length === 0 || list.length > MAX_MESSAGES) return null;
+  const messages: ChatMessage[] = [];
+  for (const item of list) {
+    if (typeof item !== "object" || item === null) return null;
+    const entry = item as Record<string, unknown>;
+    if (Object.keys(entry).some((k) => k !== "role" && k !== "content")) return null;
+    // Only the learner's and the companion's turns; the system prompt is the service's (T-17-06).
+    if (entry.role !== "user" && entry.role !== "assistant") return null;
+    if (typeof entry.content !== "string") return null;
+    if (entry.content.trim() === "" || entry.content.length > MAX_MESSAGE_CHARS) return null;
+    messages.push({ role: entry.role, content: entry.content });
+  }
+  if (messages[messages.length - 1]?.role !== "user") return null;
+  return messages;
+}
+
+export function createCompanionServer(options: CompanionServerOptions): Server {
+  const allowed = new Set(options.origins);
+  const log = options.log ?? (() => undefined);
+  const limiter = new RateLimiter(options.rate?.capacity ?? 20, options.rate?.perSecond ?? 0.5);
+  let port = options.port;
+  let active: AbortController | null = null;
+
+  async function chat(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const type = String(req.headers["content-type"] ?? "");
+    if (!/^application\/json\b/i.test(type)) throw new HttpError(415, "json-only");
+    const messages = parseChatBody(await readBody(req));
+    if (messages === null) throw new HttpError(400, "bad-chat");
+
+    // One reply at a time: a new chat stops the one before it (Stop, and later barge-in).
+    active?.abort();
+    const controller = new AbortController();
+    active = controller;
+    res.on("close", () => {
+      if (!res.writableFinished) controller.abort();
+      if (active === controller) active = null;
+    });
+
+    res.writeHead(200, { "Content-Type": "application/x-ndjson; charset=utf-8" });
+    res.flushHeaders();
+    const write = (line: Json) => {
+      if (!res.destroyed) res.write(`${JSON.stringify(line)}\n`);
+    };
+    const started = Date.now();
+    let pieces = 0;
+    try {
+      for await (const text of streamChat({
+        host: options.ollamaHost,
+        model: options.model,
+        messages: [{ role: "system", content: options.systemPrompt ?? corePrompt() }, ...messages],
+        signal: controller.signal,
+      })) {
+        pieces += 1;
+        write({ type: "token", text });
+      }
+      write({ type: "done" });
+      log(`chat: ${pieces} pieces in ${Date.now() - started} ms`);
+    } catch (error) {
+      if (controller.signal.aborted) {
+        log(`chat: stopped after ${pieces} pieces`);
+      } else {
+        const code = error instanceof ModelError ? error.code : "model-error";
+        write({ type: "error", code });
+        log(`chat: ${code}`);
+      }
+    } finally {
+      if (!res.destroyed) res.end();
+    }
+  }
+
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Vary", "Origin");
+
+    if (!hostAllowed(req.headers.host, port)) throw new HttpError(403, "host");
+    const origin = req.headers.origin;
+    if (origin !== undefined) {
+      if (!originAllowed(origin, allowed)) throw new HttpError(403, "origin");
+      res.setHeader("Access-Control-Allow-Origin", origin);
+    }
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    if (credentialInQuery(url.searchParams)) throw new HttpError(400, "token-in-url");
+
+    if (req.method === "OPTIONS") {
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+      res.setHeader("Access-Control-Max-Age", "600");
+      if (req.headers["access-control-request-private-network"] === "true") {
+        res.setHeader("Access-Control-Allow-Private-Network", "true");
+      }
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (url.pathname === "/health") {
+      if (req.method !== "GET") throw new HttpError(405, "method");
+      sendJson(res, 200, { ok: true, name: BUDDY_NAME, version: BUDDY_VERSION });
+      return;
+    }
+    if (url.pathname !== "/chat" && url.pathname !== "/pair/check") {
+      throw new HttpError(404, "not-found");
+    }
+    if (req.method !== "POST") throw new HttpError(405, "method");
+    if (!limiter.take(origin ?? "local")) {
+      res.setHeader("Retry-After", "5");
+      throw new HttpError(429, "rate");
+    }
+    const token = bearerToken(req.headers.authorization);
+    if (token === null || !tokensEqual(token, options.token)) {
+      log(`refused: bad or missing token from ${origin ?? "a local client"}`);
+      throw new HttpError(401, "token");
+    }
+
+    if (url.pathname === "/pair/check") {
+      await readBody(req);
+      sendJson(res, 200, {
+        ok: true,
+        name: BUDDY_NAME,
+        model: options.model,
+        modelReachable: await modelReachable(options.ollamaHost),
+      });
+      return;
+    }
+    await chat(req, res);
+  }
+
+  const server = createServer((req, res) => {
+    handle(req, res).catch((error: unknown) => {
+      if (error instanceof HttpError) {
+        if (error.status === 413) res.setHeader("Connection", "close");
+        sendJson(res, error.status, { ok: false, error: error.code });
+        return;
+      }
+      log("error: unexpected failure while handling a request");
+      sendJson(res, 500, { ok: false, error: "internal" });
+    });
+  });
+  server.on("listening", () => {
+    port = (server.address() as AddressInfo).port;
+  });
+  return server;
+}
+
+/** Listen on 127.0.0.1 (never another interface); resolves with the bound port. */
+export function listenLoopback(server: Server, port: number): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const onError = (error: Error) => reject(error);
+    server.once("error", onError);
+    server.listen(port, "127.0.0.1", () => {
+      server.off("error", onError);
+      resolve((server.address() as AddressInfo).port);
+    });
+  });
+}

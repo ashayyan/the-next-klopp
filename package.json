@@ -38,6 +38,7 @@
     "research:gate": "node scripts/research/gate.ts",
     "research:views": "node scripts/research/render-views.ts",
     "research:summary": "node scripts/research/build-summary.ts",
+    "buddy": "node companion/main.ts",
     "smoke": "node scripts/smoke.ts",
     "smoke:dev": "node scripts/smoke.ts dev",
     "smoke:protection": "node scripts/smoke-protection.ts",
