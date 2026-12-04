@@ -176,6 +176,20 @@ function sessionOffer(
   return content?.kind ?? null;
 }
 
+/**
+ * The clip a short session would play, or null. The attempts read has its own guard (WR-05): a store
+ * that cannot give its attempts says "no clip history", so the cards still decide what is due and what
+ * the short session offers.
+ */
+async function clipToOffer(store: ProgressStore, order: readonly string[]): Promise<string | null> {
+  if (order.length === 0) return null;
+  try {
+    return nextClip(order, lastPlayedOf(await store.attempts.toArray()));
+  } catch {
+    return nextClip(order, new Map());
+  }
+}
+
 export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeSnapshot> {
   try {
     const store = input.store ?? (await getProgressStore());
@@ -207,9 +221,7 @@ export async function homeSnapshot(input: HomeSnapshotInput = {}): Promise<HomeS
     let session: SessionKind | null = null;
     try {
       const cards = await store.cards.toArray();
-      const order = input.missionIds ?? sessionClipIds();
-      const clip =
-        order.length === 0 ? null : nextClip(order, lastPlayedOf(await store.attempts.toArray()));
+      const clip = await clipToOffer(store, input.missionIds ?? sessionClipIds());
       session = sessionOffer(cards, progress, available, today, clip);
       due = await dueCount(store, cards, available, today);
     } catch {
