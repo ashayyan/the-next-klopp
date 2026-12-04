@@ -135,7 +135,8 @@ export async function reviewTurns(
     messages,
     signal: options.signal,
     format: REVIEW_SCHEMA as unknown as Record<string, unknown>,
-    options: { temperature: 0, seed: 7, num_ctx: 4096 },
+    // The same context size as the answer call: Ollama reloads the model when num_ctx changes.
+    options: { temperature: 0, seed: 7, num_ctx: 8192 },
     fetchImpl: options.fetchImpl,
   });
   return parseWrites(raw);

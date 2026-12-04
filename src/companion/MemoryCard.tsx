@@ -102,7 +102,7 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
         {MEMORY_COPY.title}
       </Button>
       {open ? (
-        <div id={regionId} className="flex max-h-72 flex-col gap-3 overflow-y-auto">
+        <div id={regionId} className="flex max-h-56 flex-col gap-3 overflow-y-auto">
           <p className={MUTED}>{MEMORY_COPY.lead}</p>
           {failed ? (
             <p role="alert" className="text-label text-danger">
