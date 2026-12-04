@@ -131,6 +131,7 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [ ] **REV-01** (Phase 20): Weekly review generated from the learner's weak spots (existing v2 id).
 - [ ] **EYE-01** (Phase 20): 'My eye is improving' chart from recorded per-skill predictions and Watch Gym answers (existing v2 id).
 - [ ] **ROLE-02** (Phase 19): Role readiness meter, role exams (simulation plus written or spoken deliverable, rubric-graded) and portfolio status (existing v2 id).
+- [ ] **LOCAL-01** (Phase 218): Pipeline support for the learner's local event and Wyscout data, paths asked before Track 15 work, never committed (existing v2 id; checkpoint raised in Phase 8, first clips in 8.1, Track 15/18 lab use later).
 - [ ] **DATA-01** (Phase 215): Tracks 15-20 content incl. Python lab (Pyodide/DuckDB-WASM) (existing v2 id; delivered as content atoms).
 - [ ] **RSCH-07** (Phase 15): Each brief 6.2 domain deferred in GAPS.md is researched just in time (findings, sources, visual ideas, verifier pass) before the first atom of the track it gates.
 - [ ] **RSCH-08** (Phase 15): Each 6.3 seed source not yet in SOURCE_REGISTRY.json is verified (status, licence, terms) and registered in the research of the first track that needs it.
@@ -656,7 +657,7 @@ Deferred to later milestones. Each track gets just-in-time research before it is
 
 ### Data and AI
 - **DATA-01**: Tracks 15–20 (data, metrics, stats by position, Python lab with Pyodide/DuckDB-WASM, football AI/ML, head of data science)
-- **LOCAL-01**: Pipeline support for the learner's local big-5 event and Wyscout data (paths asked at the data checkpoint)
+- **LOCAL-01**: Pipeline support for the learner's local big-5 event and Wyscout data (paths asked before Track 15/18 work)
 
 ### Recruitment, Money, Leadership
 - **REC-01**: Tracks 21–27 (scouting I/II, transfers and valuation, academy, sporting director, CEO, PL system + Saudi Pro League module)

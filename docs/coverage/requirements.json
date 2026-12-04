@@ -373,8 +373,8 @@
     },
     {
       "id": "LOCAL-01",
-      "text": "Pipeline support for the learner's local event and Wyscout data, paths asked at the data checkpoint, never committed (existing v2 id; checkpoint raised in Phase 8, first clips in 8.1, Track 15/18 lab use later).",
-      "phase": "8.1"
+      "text": "Pipeline support for the learner's local event and Wyscout data, paths asked before Track 15 work, never committed (existing v2 id; checkpoint raised in Phase 8, first clips in 8.1, Track 15/18 lab use later).",
+      "phase": "218"
     },
     {
       "id": "DATA-01",

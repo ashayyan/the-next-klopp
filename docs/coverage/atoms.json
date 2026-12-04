@@ -361,7 +361,7 @@
       "chapterTitle": "Fouls and offside",
       "ledgerRows": [],
       "concepts": ["fouls-and-free-kicks", "cards-and-misconduct", "penalty-kick"],
-      "competencies": ["new:laws-of-the-game-literacy"],
+      "competencies": ["match-reading", "in-game-adjustment", "set-piece-design"],
       "microLessons": [
         {
           "slug": "fouls-and-free-kicks",
@@ -385,7 +385,7 @@
       "practiceTask": "Sort ten offences into direct free kick, indirect free kick or misconduct.",
       "assessment": {
         "item": "Choose the correct restart and sanction for four foul scenarios.",
-        "competencies": ["new:laws-of-the-game-literacy"]
+        "competencies": ["match-reading", "in-game-adjustment", "set-piece-design"]
       },
       "newComponent": null,
       "researchPlan": {
@@ -396,9 +396,9 @@
       "earlyThread": false,
       "needsLocalData": false,
       "deliverables": {
-        "lessons": [],
+        "lessons": ["fouls-and-free-kicks", "cards-and-misconduct", "penalty-kick"],
         "components": [],
-        "missions": []
+        "missions": ["wg1-chelsea-united-free-kick-spot"]
       }
     },
     {
@@ -412,7 +412,7 @@
       "chapterTitle": "Fouls and offside",
       "ledgerRows": [],
       "concepts": ["offside-position", "offside-offence", "semi-automated-offside"],
-      "competencies": ["new:laws-of-the-game-literacy", "match-reading"],
+      "competencies": ["match-reading"],
       "microLessons": [
         {
           "slug": "offside-position",
@@ -436,7 +436,7 @@
       "practiceTask": "Drag the attacker and last defender in the offside demo until the call flips.",
       "assessment": {
         "item": "Judge four frozen frames: onside, offside position only, or offside offence.",
-        "competencies": ["new:laws-of-the-game-literacy", "match-reading"]
+        "competencies": ["match-reading"]
       },
       "newComponent": null,
       "researchPlan": {
@@ -455,8 +455,8 @@
       "earlyThread": false,
       "needsLocalData": false,
       "deliverables": {
-        "lessons": [],
-        "components": [],
+        "lessons": ["offside-position", "offside-offence", "semi-automated-offside"],
+        "components": ["offside-line"],
         "missions": []
       }
     },
@@ -484,7 +484,7 @@
           "minutes": 6
         },
         {
-          "slug": "position-vs-role-intro",
+          "slug": "position-vs-role",
           "title": "Position is not role",
           "minutes": 6
         }
@@ -511,9 +511,9 @@
       "earlyThread": false,
       "needsLocalData": false,
       "deliverables": {
-        "lessons": [],
+        "lessons": ["positions-overview", "position-vs-role", "squad-numbers"],
         "components": [],
-        "missions": []
+        "missions": ["wg1-arsenal-leicester-cross-taker"]
       }
     },
     {
