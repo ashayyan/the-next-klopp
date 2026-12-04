@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Plugin } from "vite";
+import { itemIdsOf } from "../../../src/content/itemIds.ts";
 import { interactionSources } from "../../../src/interactions/citations.ts";
 import { parseScene } from "../../../src/scene/validate.ts";
 import {
@@ -696,7 +697,7 @@ export function summaryOf(l: DiscoveredLesson) {
     effort: spec.effort,
     status: spec.status,
     steps: spec.steps.map((step) => {
-      const itemId = step.interaction?.props.itemId;
+      const [itemId] = itemIdsOf(step);
       return {
         id: step.id,
         stage: step.stage,

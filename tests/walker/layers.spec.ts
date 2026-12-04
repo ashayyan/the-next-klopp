@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { itemIdsOf } from "../../src/content/itemIds.ts";
 import { lessonSchema } from "../../src/schemas/lesson.ts";
 import { ORACLES } from "../oracles/index.ts";
 import { pointerDriver } from "./drivers.ts";
@@ -296,8 +297,7 @@ for (const lesson of references) {
     // SRS: one card per lock-in item, none for any other item.
     const expected = lesson.steps
       .filter((s) => s.stage === "lock-in")
-      .map((s) => (s.interaction?.props as { itemId?: string } | undefined)?.itemId)
-      .filter((id): id is string => typeof id === "string")
+      .flatMap((s) => itemIdsOf(s))
       .map((id) => `${lesson.id}/${id}`)
       .sort();
     const cards = (await idbRows(page, "cards"))

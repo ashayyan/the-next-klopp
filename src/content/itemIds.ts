@@ -11,7 +11,7 @@ export const ITEM_INTERACTIONS: ReadonlySet<string> = new Set([
 
 /** The interaction-bearing part of a lesson step these functions read. */
 export interface ItemStep {
-  interaction?: { id: string; props: object } | undefined;
+  interaction?: { id: string; props: object } | null | undefined;
 }
 
 function frameItemIds(props: object): string[] {

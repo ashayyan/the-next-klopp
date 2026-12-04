@@ -278,6 +278,33 @@ describe("lesson summaries and spec modules (07-19 gap closure)", () => {
     );
   });
 
+  it("keeps one resume item in a judge-step summary by reading the first frame id", () => {
+    const judge = {
+      ...included,
+      spec: {
+        ...full,
+        steps: [
+          {
+            id: "judge",
+            stage: "lock-in" as const,
+            interaction: {
+              id: "offside-line",
+              props: { frames: [{ itemId: "q-frame-1" }, { itemId: "q-frame-2" }] },
+            },
+            dataRefs: [],
+          },
+        ],
+      },
+    };
+    expect(summaryOf(judge).steps).toEqual([
+      {
+        id: "judge",
+        stage: "lock-in",
+        interaction: { id: "offside-line", props: { itemId: "q-frame-1" } },
+      },
+    ]);
+  });
+
   it("writes the full spec of one lesson into its own module", () => {
     const code = renderSpecModule(included);
     expect(code.startsWith("export default ")).toBe(true);
