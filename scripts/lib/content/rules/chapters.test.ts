@@ -218,13 +218,25 @@ describe("chapter-end rule", () => {
     const doc = complete({ ...structuredClone(END), ...change });
     return doc;
   };
+  /**
+   * The doc plus the real Chapter 2 entry, wrap-up included: its four lessons ship with 08-28, and a
+   * shipped lesson that sits in no chapter is an issue of the chapters rule. Only the rows that expect
+   * no issue at all at the whole-tree level need it; they also pass the real missions.
+   */
+  const withChapter2 = (doc: Doc): Doc => ({
+    ...doc,
+    chapters: [
+      ...doc.chapters,
+      structuredClone(base.chapters.find((c: Doc) => c.id === "the-match-and-its-officials")),
+    ],
+  });
   const lines = (doc: Doc, extra: Partial<typeof real> = {}) =>
     run(doc, { missions, ...extra }).filter((l) => l.includes(" chapter-end: "));
   const missing = (field: string) =>
     `chapter-end: Chapter “the-pitch” wrap-up needs a clip, a task and a scout prompt with sources. Missing: ${field}.`;
 
   it("accepts a whole wrap-up", () => {
-    expect(run(withEnd(), { missions })).toEqual([]);
+    expect(run(withChapter2(withEnd()), { missions: [...missions, ...real.missions] })).toEqual([]);
   });
 
   it("asks a complete chapter for its wrap-up", () => {
@@ -333,10 +345,11 @@ describe("chapter-end rule", () => {
     const registry = real.registry.map((e) =>
       e.id === "src-ifab-laws-2026-27" ? { ...e, unsuitable: "gambling-promotion" } : e,
     );
-    const doc = withEnd();
-    expect(run(doc, { missions, registry })).toEqual([]);
+    const doc = withChapter2(withEnd());
+    const all = [...missions, ...real.missions];
+    expect(run(doc, { missions: all, registry })).toEqual([]);
     // The unsuitable id is cited elsewhere in the tree too; only the chapters file is asked about.
-    const out = run(doc, { missions, registry }, SUITABLE).filter((l) =>
+    const out = run(doc, { missions: all, registry }, SUITABLE).filter((l) =>
       l.startsWith(`${CHAPTERS_PATH}:`),
     );
     expect(out).toHaveLength(1);

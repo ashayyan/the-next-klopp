@@ -341,6 +341,9 @@ describe("lesson meta modules (08-01, ADR 0026)", () => {
     const included = discoverLessons(repo).filter((l) => l.fixture || l.spec.status === "shipped");
     const files = readDataFiles(repo);
     const shell = renderModule(included, buildModuleData(files, included, "2026-11-28"));
+    // A lesson title is part of the index, so a step heading that repeats it (referee-team: "Who runs a
+    // match?", 08-28) is allowed in the shell; every other step heading must stay out of it.
+    const titles = new Set(included.map((l) => l.spec.title));
     let checked = 0;
     for (const lesson of included) {
       const meta = readLessonMeta(repo, files, lesson);
@@ -351,6 +354,7 @@ describe("lesson meta modules (08-01, ADR 0026)", () => {
         ...Object.values(meta.conceptSummaries),
       ];
       for (const text of words) {
+        if (titles.has(text)) continue;
         expect(shell, text).not.toContain(JSON.stringify(text).slice(1, -1));
         checked += 1;
       }
@@ -383,7 +387,12 @@ describe("lesson meta modules (08-01, ADR 0026)", () => {
       Object.values(steps),
     );
     expect(headings.length).toBeGreaterThan(10);
-    for (const heading of headings) expect(shell, heading).not.toContain(JSON.stringify(heading));
+    // A heading that repeats a lesson title is in the index by design (referee-team, 08-28).
+    const titles = new Set(included.map((l) => l.spec.title));
+    for (const heading of headings) {
+      if (titles.has(heading)) continue;
+      expect(shell, heading).not.toContain(JSON.stringify(heading));
+    }
   });
 });
 
