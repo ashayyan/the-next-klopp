@@ -61,7 +61,8 @@ describe("memory files", { timeout: 30_000 }, () => {
       "Studies best in the mornings.",
       "Gets bored by long text.",
     ]);
-    expect(gitLog()[0]).toBe('memory: add in USER.md: "Gets bored by long text."');
+    // The subject never quotes the note (WR-03); the record reads it from the diff.
+    expect(gitLog()[0]).toBe("memory: add 1 note to USER.md");
     const record = store.record();
     expect(record).toHaveLength(2);
     expect(record[0]).toMatchObject({
@@ -144,7 +145,7 @@ describe("memory files", { timeout: 30_000 }, () => {
     const r = store.revert(a.sha);
     expect(r.ok).toBe(true);
     expect(store.notes("user")).toEqual([]);
-    expect(gitLog()[0]).toMatch(/^Revert "memory: add in USER.md/);
+    expect(gitLog()[0]).toBe('Revert "memory: add 1 note to USER.md"');
     expect(store.record()[0]).toMatchObject({ sha: a.sha, status: "reverted" });
     expect(store.revert(a.sha)).toEqual({ ok: false, reason: "already-reverted" });
   });
@@ -356,6 +357,28 @@ describe("memory files", { timeout: 30_000 }, () => {
     expect(store.promptNotes("user")).toEqual(["Prefers maps."]);
   });
 
+  it("a removal commit never quotes the note; a pasted secret never enters git (WR-03)", () => {
+    store.apply({ op: "add", target: "user", text: "Studies best in the mornings." }, "learner");
+    store.apply({ op: "remove", target: "user", old: "Studies best in the mornings." }, "learner");
+    expect(gitLog()[0]).toBe("memory: remove 1 note from USER.md");
+    expect(gitLog().join("\n")).not.toContain("mornings");
+    // A hand edit with a pasted password and an ordinary note.
+    writeFileSync(
+      join(dir, "USER.md"),
+      `${fileText("USER.md")}- My password is hunter2\n- Typed this myself.\n`,
+    );
+    const reopened = new MemoryStore(dir);
+    expect(gitLog()[0]).toBe("learner: edited the notes by hand");
+    expect(reopened.notes("user")).toEqual(["Typed this myself."]);
+    const history = spawnSync("git", ["-C", dir, "log", "-p", "--all"], { encoding: "utf8" });
+    expect(history.stdout).not.toContain("hunter2");
+    expect(fileText("held-back.md")).toContain("- My password is hunter2");
+    expect(fileText(".gitignore").split("\n")).toContain("held-back.md");
+    expect(reopened.heldBack()).toBe(1);
+    const status = spawnSync("git", ["-C", dir, "status", "--porcelain"], { encoding: "utf8" });
+    expect(status.stdout).not.toContain("held-back");
+  });
+
   it("without git the memory is read-only", () => {
     const other = join(dir, "..", "nogit");
     const s = new MemoryStore(other, { gitBinary: "git-does-not-exist-here" });
@@ -392,7 +415,8 @@ describe("git wrapper", { timeout: 30_000 }, () => {
       "learner",
     );
     expect(a.ok).toBe(true);
-    expect(gitLog()[0]).toBe('memory: add in USER.md: "--version is how I start every note."');
+    expect(gitLog()[0]).toBe("memory: add 1 note to USER.md");
+    expect(store.notes("user")).toContain("--version is how I start every note.");
   });
 
   it("the learner's global git config never changes the record or revert (WR-04)", () => {

@@ -33,6 +33,8 @@ export interface MemoryProposal {
 
 export interface MemoryRecord {
   writable: boolean;
+  /** Lines typed into the notes by hand that were held back from git (WR-03). */
+  heldBack: number;
   notes: { user: string[]; memory: string[] };
   changes: MemoryChange[];
   proposals: MemoryProposal[];
@@ -91,6 +93,10 @@ export function parseRecord(body: unknown): MemoryRecord {
   }
   return {
     writable: raw.writable === true,
+    heldBack:
+      typeof raw.heldBack === "number" && Number.isInteger(raw.heldBack) && raw.heldBack > 0
+        ? Math.min(raw.heldBack, 999)
+        : 0,
     notes: { user: strings(notes.user), memory: strings(notes.memory) },
     changes,
     proposals,

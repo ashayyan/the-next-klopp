@@ -33,7 +33,7 @@ import {
   TARGETS,
   type Target,
 } from "./notes.ts";
-import { type ScanReason, scanNote } from "./scan.ts";
+import { NOTE_MAX, type ScanReason, scanNote } from "./scan.ts";
 import {
   carriedBy,
   matchesNote,
@@ -48,8 +48,45 @@ export const SOUL_LOCK = "soul.lock";
 export const REVIEW_FILE = "review.json";
 export const PROPOSALS_FILE = join("proposals", "memory.json");
 export const FORGOTTEN_FILE = "forgotten.json";
+export const HELD_BACK_FILE = "held-back.md";
 /** Entries the memory folder's .gitignore must hold, on top of the ones home.ts writes. */
-const IGNORED = ["review.json", "proposals/", "forgotten.json"];
+const IGNORED = ["review.json", "proposals/", "forgotten.json", "held-back.md"];
+
+/** Reasons that keep any hand-typed line, note or not, out of git (WR-03). */
+const UNSAFE_ANYWHERE: ReadonlySet<ScanReason> = new Set([
+  "secret",
+  "link",
+  "path",
+  "encoded-blob",
+  "hidden-characters",
+  "mixed-script",
+  "control-characters",
+  "tool-call",
+]);
+
+/**
+ * True when a hand-typed line may be committed (WR-03): it must not look like a secret, a link, a
+ * path, encoded text or code, and a note line (`- …`) must not read as an instruction either. A
+ * line that is only too long, a football fact or markup is committed as typed (promptNotes never
+ * sends it to the model). A long line is scanned in overlapping slices, so a secret past the
+ * scanner's length limit is still found.
+ */
+function lineSafe(line: string, secrets: readonly string[]): boolean {
+  const bullet = /^\s*[-*]\s+(.+?)\s*$/.exec(line);
+  const text = bullet?.[1] ?? line.replace(/^\s*#+\s*/, "");
+  const unsafe = (slice: string) => {
+    const scanned = scanNote(slice, secrets);
+    if (scanned.ok) return false;
+    return (
+      UNSAFE_ANYWHERE.has(scanned.reason) || (bullet !== null && scanned.reason === "instruction")
+    );
+  };
+  if (text.length <= NOTE_MAX) return !unsafe(text);
+  for (let i = 0; i < text.length; i += 150) {
+    if (unsafe(text.slice(i, i + NOTE_MAX))) return false;
+  }
+  return true;
+}
 /** How many memory commits the record lists. */
 export const RECORD_LIMIT = 30;
 /** Pending proposals kept at most; older ones drop off. */
@@ -248,6 +285,7 @@ export class MemoryStore {
     const files = [TARGETS.user.file, TARGETS.memory.file];
     const status = this.git.run(["status", "--porcelain", "--", ...files]);
     if (status.ok && status.stdout.trim() !== "") {
+      this.holdBackUnsafeLines();
       const sha = this.git.commit(files, "learner: edited the notes by hand", [
         "Libero-Memory: edit",
         "Libero-Source: hand-edit",
@@ -262,6 +300,45 @@ export class MemoryStore {
         );
       }
     }
+  }
+
+  /**
+   * Before a hand edit is committed (WR-03): every line typed into USER.md or MEMORY.md since the
+   * last commit is scanned. A note line that fails the scanner, or any other line that looks like a
+   * secret, link, path or encoded text, is moved out of the file into held-back.md (git-ignored, never
+   * committed, never read into a prompt), so a pasted password never enters the folder's history.
+   * The card says how many lines are held back.
+   */
+  private holdBackUnsafeLines(): void {
+    const held: string[] = [];
+    for (const target of ["user", "memory"] as const) {
+      const file = TARGETS[target].file;
+      const head = this.git.run(["show", `HEAD:${file}`]);
+      const committed = new Set(head.ok ? head.stdout.split(/\r?\n/) : []);
+      const lines = this.read(file).split(/\r?\n/);
+      const kept = lines.filter((line) => {
+        if (line.trim() === "" || committed.has(line) || lineSafe(line, this.secrets)) return true;
+        held.push(line);
+        return false;
+      });
+      if (kept.length !== lines.length) this.write(file, kept.join("\n"));
+    }
+    if (held.length === 0) return;
+    const name = HELD_BACK_FILE;
+    const text = this.read(name);
+    const head =
+      text === ""
+        ? "# Held back\n\nLines typed into your notes that Libero did not commit or read, because they looked like a password, a link, a path, encoded text, code or an instruction. Delete this file when you have dealt with them.\n\n"
+        : "";
+    appendFileSync(this.path(name), `${head}${held.join("\n")}\n`, "utf8");
+  }
+
+  /** How many lines are held back from a hand edit (WR-03). */
+  heldBack(): number {
+    return this.read(HELD_BACK_FILE)
+      .split(/\r?\n/)
+      .filter((l) => l.trim() !== "" && l !== "# Held back" && !l.startsWith("Lines typed into"))
+      .length;
   }
 
   /** The fingerprints of forgotten notes (CR-02). */
@@ -364,7 +441,10 @@ export class MemoryStore {
     const file = TARGETS[target].file;
     this.write(file, renderNotes(target, next));
     const verb = write.op === "add" ? "add" : write.op === "replace" ? "change" : "remove";
-    const sha = this.git.commit([file], `memory: ${verb} in ${file}: "${text}"`, [
+    // The subject never quotes the note (WR-03): a forgotten note must not be written again in a
+    // removal commit. The card reads the words from the diff.
+    const prep = write.op === "add" ? "to" : write.op === "replace" ? "in" : "from";
+    const sha = this.git.commit([file], `memory: ${verb} 1 note ${prep} ${file}`, [
       `Libero-Memory: ${write.op}`,
       `Libero-Source: ${source}`,
       ...(why ? [`Libero-Why: ${oneLine(why)}`] : []),

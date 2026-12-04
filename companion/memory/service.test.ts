@@ -435,6 +435,8 @@ describe("routes", { timeout: 30_000 }, () => {
     expect(existsSync(journal)).toBe(true);
     const text = readFileSync(journal, "utf8");
     expect(text).toContain("- A chat of 1 message from you.");
-    expect(text).toContain("New notes: “Studies best in the mornings.” “Gets bored by long text.”");
+    // Counts only: the append-only journal never quotes a note (WR-03).
+    expect(text).toContain("- 2 new notes, listed under What I learned about you.");
+    expect(text).not.toMatch(/mornings|bored/);
   });
 });

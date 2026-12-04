@@ -23,6 +23,8 @@ export const MEMORY_COPY = {
   lead: "Everything Libero keeps about you is here and in your .klopp-companion folder. Approve what is right; Revert undoes a change.",
   empty: "Nothing yet. Tell Libero how you like to study, or say “Remember that …”.",
   readOnly: "Git isn’t installed on this PC, so Libero can’t keep notes yet.",
+  heldBack: (n: number) =>
+    `${n === 1 ? "One line" : `${n} lines`} you typed into your notes looked like a password, link, path or instruction, so Libero moved ${n === 1 ? "it" : "them"} to held-back.md in your notes folder. ${n === 1 ? "It is" : "They are"} never saved in the history or read by Libero.`,
   loading: "Reading Libero’s notes…",
   failed: "Libero’s notes didn’t load. Check that npm run buddy is still running.",
   waiting: "Waiting for you",
@@ -115,6 +117,11 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
             </p>
           ) : null}
           {record && !record.writable ? <p className={MUTED}>{MEMORY_COPY.readOnly}</p> : null}
+          {record && record.heldBack > 0 ? (
+            <p className={MUTED} data-memory-held-back>
+              {MEMORY_COPY.heldBack(record.heldBack)}
+            </p>
+          ) : null}
           {empty ? <p className={MUTED}>{MEMORY_COPY.empty}</p> : null}
 
           {record && record.proposals.length > 0 ? (

@@ -31,6 +31,7 @@ describe("memory client", () => {
     const record = await readMemory(TOKEN, impl);
     expect(record).toEqual({
       writable: true,
+      heldBack: 0,
       notes: { user: [], memory: [] },
       changes: [],
       proposals: [],
@@ -44,6 +45,11 @@ describe("memory client", () => {
     expect(calls[0]?.init.credentials).toBe("omit");
     await revertChange(TOKEN, SHA, impl);
     expect(JSON.parse(String(calls[1]?.init.body))).toEqual({ sha: SHA });
+  });
+
+  it("reads how many hand-typed lines were held back, and nothing else (WR-03)", () => {
+    expect(parseRecord({ heldBack: 2 }).heldBack).toBe(2);
+    for (const bad of [-1, 1.5, "3", null]) expect(parseRecord({ heldBack: bad }).heldBack).toBe(0);
   });
 
   it("maps failures like the chat client", async () => {

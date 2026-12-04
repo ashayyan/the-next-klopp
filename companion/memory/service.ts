@@ -308,6 +308,7 @@ export function createMemory(options: MemoryOptions): Memory {
     return {
       ok: true,
       writable: store.writable,
+      heldBack: store.heldBack(),
       notes: allNotes(),
       changes: changes.map((c) => ({
         sha: c.sha,
@@ -397,7 +398,10 @@ export function createMemory(options: MemoryOptions): Memory {
       sessionNotes = [];
       store.journal([
         `A chat of ${count} message${count === 1 ? "" : "s"} from you.`,
-        kept.length === 0 ? "No new notes." : `New notes: ${kept.map(quote).join(" ")}`,
+        // Counts only (WR-03): the append-only journal never quotes a note the learner may forget.
+        kept.length === 0
+          ? "No new notes."
+          : `${kept.length} new note${kept.length === 1 ? "" : "s"}, listed under ${CARD_NAME}.`,
       ]);
       log(`memory: session end, journal entry with ${kept.length} notes`);
       return { status: 200, body: recordBody() };
