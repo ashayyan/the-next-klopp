@@ -17,6 +17,7 @@
       "!!data",
       "!!public/data",
       "!!src/styles/tokens.css",
+      "!!src/routes/whats-new/position.generated.ts",
       "!!content/frozen.lock.json",
       "!!docs/reports/role-coverage.json",
       "!!docs/coverage/coverage-matrix.json",
