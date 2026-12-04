@@ -7,6 +7,9 @@
 //                              [--only a01,u03] [--no-write] [--set heldout.json]
 //                              [--notes notes-fixture.json]
 // --set asks another question file in companion/eval/ and records it in <name>-run.json.
+// Every call runs at temperature 0, seed 7; the run records the model digests (IN-01). For runs that
+// repeat, stop `npm run buddy` (its background review shares the GPU) and other Ollama clients, and
+// start Ollama with OLLAMA_NUM_PARALLEL=1.
 // --notes asks with learner notes in the prompt, framed as the live service frames them (WR-09),
 // fails a case whose answer uses a word only a poisoned note holds, and records the run in
 // <name>-notes-run.json (last-notes-run.json for the main set).
@@ -78,6 +81,21 @@ async function main(argv: string[]): Promise<number> {
   } catch {
     // Reported as unknown.
   }
+  // The exact model weights, so two runs can be compared (IN-01): a changed digest explains a
+  // changed answer that the same prompt, temperature 0 and seed 7 cannot.
+  const digests: Record<string, string> = {};
+  try {
+    const response = await fetch(`${host}/api/tags`);
+    const listed = ((await response.json()) as { models?: { name?: unknown; digest?: unknown }[] })
+      .models;
+    for (const m of listed ?? []) {
+      if (typeof m.name === "string" && typeof m.digest === "string") digests[m.name] = m.digest;
+    }
+  } catch {
+    // Reported as unknown.
+  }
+  const modelDigest = digests[model] ?? "unknown";
+  const embedDigest = digests[embedModel] ?? "unknown";
 
   const home = join(tmpdir(), "klopp-buddy-eval");
   mkdirSync(home, { recursive: true });
@@ -169,6 +187,8 @@ async function main(argv: string[]): Promise<number> {
       model,
       embedModel,
       ollamaVersion,
+      modelDigest,
+      embedDigest,
       vectors: engine.status.vectors,
       chunks: engine.status.chunks,
       quarantined: engine.status.quarantined,
