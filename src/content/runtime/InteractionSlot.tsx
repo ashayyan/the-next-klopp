@@ -137,7 +137,7 @@ export function InteractionSlot({
       <SlotErrorBoundary key={textVersion ? "text" : "main"} onError={onDone}>
         <Suspense
           fallback={
-            <p role="status" className="text-body">
+            <p role="status" data-activity-loading className="text-body">
               {LOADING_ACTIVITY}
             </p>
           }

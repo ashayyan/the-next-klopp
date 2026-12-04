@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { Segmented } from "../ui/Segmented.tsx";
 import type { ThemeName } from "../ui/theme.ts";
@@ -134,21 +134,37 @@ function Fallback({ message }: { message: string }) {
 
 /** Only the state matrix of one primitive, in one or both themes: what a frame and a baseline show. */
 function BareMatrix({ primitive, themes }: { primitive: Primitive; themes: readonly ThemeName[] }) {
-  const [ready, setReady] = useState(false);
+  const [fontsReady, setFontsReady] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
     let cancelled = false;
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
     if (!fonts) {
-      setReady(true);
+      setFontsReady(true);
       return;
     }
     fonts.ready.then(() => {
-      if (!cancelled) setReady(true);
+      if (!cancelled) setFontsReady(true);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // A registered interaction is a lazy chunk: until it loads, its slot shows "Loading the activity…"
+  // (`data-activity-loading`). Ready waits for every such line to go, so a baseline never captures
+  // the loading line in place of the activity (it did, at random, before this).
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root) return;
+    const check = () => setSettled(root.querySelector("[data-activity-loading]") === null);
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
+  const ready = fontsReady && settled;
 
   // One theme: the document itself carries it, so the page background and portals follow.
   const single = themes.length === 1 ? themes[0] : undefined;
@@ -165,7 +181,7 @@ function BareMatrix({ primitive, themes }: { primitive: Primitive; themes: reado
   }, [single]);
 
   return (
-    <main data-ready={ready ? "1" : "0"} className="font-sans text-body text-ink">
+    <main ref={mainRef} data-ready={ready ? "1" : "0"} className="font-sans text-body text-ink">
       <h1 className="sr-only">{`${primitive.label}, every state`}</h1>
       {themes.map((theme, copy) => (
         <div

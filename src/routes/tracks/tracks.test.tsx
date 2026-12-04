@@ -140,12 +140,14 @@ beforeEach(() => {
 });
 
 describe("TracksPage", () => {
-  it("has one h1 'Tracks' and a context line with the counted number of tracks", () => {
+  it("has one h1 'Tracks' and a context line counting the tracks the map draws", () => {
     const html = render();
     expect(count(html, "<h1")).toBe(1);
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Tracks<\/h1>/);
+    // The count is the map's own (FLOORS, T00 to T46), never the shorter list of brief tracks.
+    expect(count(html, "data-room=")).toBe(47);
     expect(html).toContain(
-      "3 tracks, from the laws of the game to running a club. Lessons ship one chapter at a time.",
+      "47 tracks, from the laws of the game to running a club. Lessons ship one chapter at a time.",
     );
   });
 
@@ -162,29 +164,41 @@ describe("TracksPage", () => {
     expect(render()).toContain("Track 0. 1 lesson ready.");
   });
 
-  it("lists the other tracks under 'Coming next' as plain rows: no link, not focusable", () => {
+  it("draws the other tracks as rooms of the map with no link, not focusable (Phase 12)", () => {
     const html = render();
-    expect(html).toContain(">Coming next</h2>");
-    // The group ends where the shell footer starts: its links are not rows of this group.
-    const coming = html.slice(html.indexOf(">Coming next</h2>"), html.indexOf("<footer"));
-    expect(coming).toContain("The game");
-    expect(coming).toContain("Track 1");
-    expect(coming).toContain("The language of space");
-    expect(coming).not.toContain("<a");
-    expect(coming).not.toContain("tabindex");
+    expect(html).not.toContain("Coming next");
+    const map = html.slice(
+      html.indexOf('data-figure="tracks-map"'),
+      html.indexOf(">Ready to study</h2>"),
+    );
+    const room = (code: string) =>
+      map.slice(
+        map.indexOf(`data-room="${code}"`),
+        map.indexOf("</li>", map.indexOf(`data-room="${code}"`)),
+      );
+    expect(room("T01")).toContain("The game");
+    expect(room("T02")).toContain("The language of space");
+    expect(room("T02")).toContain("Coming later.");
+    expect(room("T02")).not.toContain("<a");
+    expect(room("T02")).not.toContain("tabindex");
     expect(html).not.toMatch(/href="\/tracks\/t01-the-game"/);
-    expect(count(html, '<a href="/tracks/')).toBe(1);
+    // The ready track is a link twice (its row and its room on the map); no other track is.
+    expect([...html.matchAll(/<a href="\/tracks\/([^"]+)"/g)].map((m) => m[1])).toEqual([
+      "t00-start-here",
+      "t00-start-here",
+    ]);
   });
 
-  it("shows only the empty line and 'Coming next' when no track has a lesson", () => {
+  it("shows only the empty line and the map with no room link when no track has a lesson", () => {
     state.lessons = [];
     const html = render();
     expect(html).toContain(
       "No track has a lesson in this build yet. Track 0, Start here, ships first.",
     );
     expect(html).not.toContain("Ready to study");
-    expect(html).toContain(">Coming next</h2>");
-    expect(count(html, 'data-list-row="plain"')).toBe(3);
+    expect(html).toContain('data-figure="tracks-map"');
+    expect(count(html, "data-room=")).toBe(47);
+    expect(count(html, '<a href="/tracks/')).toBe(0);
   });
 
   it("leaves 'Coming next' out when every track has a lesson", () => {

@@ -3,6 +3,16 @@
   "entries": [
     {
       "date": "2026-12-04",
+      "title": "Home and Tracks drawn as the club building",
+      "summary": "Home shows the club as a building you climb, part A at the ground, with your next lesson lit. Tracks cuts it open: a room per track, a square per micro-lesson.",
+      "lessonIds": [],
+      "phase": "12",
+      "atom": null,
+      "kind": "platform",
+      "href": "/tracks"
+    },
+    {
+      "date": "2026-12-04",
       "title": "Meet Libero, your study companion",
       "summary": "Start it on your PC with npm run buddy, pair once, and ask about your lessons. It cites the lesson or says it doesn't know yet.",
       "lessonIds": [],

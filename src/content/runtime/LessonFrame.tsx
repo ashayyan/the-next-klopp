@@ -45,6 +45,7 @@ import { FRAME, isBuiltTemplate, screenClasses, screenKind, titleSizeClass } fro
 import { type LessonLoad, type LessonModule, peekLessonLoad, useLessonContent } from "./load.ts";
 import { QuickCheckNote, ResumeNote, SESSION_END_HREF, ShortSessionNote } from "./ResumeNote.tsx";
 import { resolveSaved } from "./resume.ts";
+import { ScreenMarks } from "./ScreenMarks.tsx";
 import { SourceLine } from "./SourceLine.tsx";
 import { StepNav } from "./StepNav.tsx";
 import { ctaLabel, isFinishScreen, railStepFor, screenAnnouncement } from "./stages.ts";
@@ -538,6 +539,14 @@ export function LessonFrame({
                 >
                   {lesson.title}
                 </h1>
+                {/* Phase 12 (UI-03): the chapter and the way through the lesson, drawn. */}
+                <ScreenMarks
+                  trackId={lesson.track}
+                  letter={letter}
+                  index={index}
+                  total={steps.length}
+                  finished={finished}
+                />
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-label text-ink-muted">{context}</p>
                   {badge ? <Badge kind="neutral">{badge}</Badge> : null}

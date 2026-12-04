@@ -147,9 +147,9 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [x] **RB-06** (Phase 11): Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.
 - [x] **RB-07** (Phase 11): Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.
 - [x] **RB-08** (Phase 11): The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.
-- [ ] **UI-01** (Phase 12): Home is drawn as a pitch-style drawing with one obvious next action.
-- [ ] **UI-02** (Phase 12): A tracks map shows every track grouped into the brief's seven parts, with shipped and studied status.
-- [ ] **UI-03** (Phase 12): The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction.
+- [x] **UI-01** (Phase 12): Home is drawn as a pitch-style drawing with one obvious next action.
+- [x] **UI-02** (Phase 12): A tracks map shows every track grouped into the brief's seven parts, with shipped and studied status.
+- [x] **UI-03** (Phase 12): The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction.
 - [ ] **UI-04** (Phase 12): A motion layer applies the motion library app-wide with token durations, distinct player-run, ball-path and pressing motion, and reduced-motion fallbacks.
 - [ ] **UI-05** (Phase 12): New CI-generated visual baselines cover every screen.
 - [ ] **PH-01** (Phase 13): The protected Vercel deployment is fully usable on the learner's phone: every shipped lesson passes a touch walker project.

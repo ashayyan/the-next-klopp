@@ -49,6 +49,8 @@
     "prepare": "husky",
     "tokens": "node scripts/design/build-tokens.ts",
     "tokens:check": "node scripts/design/build-tokens.ts --check",
+    "building": "node scripts/design/build-building.ts",
+    "building:check": "node scripts/design/build-building.ts --check",
     "palette": "node scripts/design/check-palette.ts",
     "fonts": "node scripts/design/copy-fonts.ts",
     "review:screens": "node scripts/review-screens.ts",
