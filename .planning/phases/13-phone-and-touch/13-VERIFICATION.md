@@ -1,6 +1,6 @@
 ---
 phase: 13-phone-and-touch
-status: passed-with-follow-up
+status: human_needed
 verified: 2026-12-04
 requirements: [PH-01, PH-02, PH-03, PH-04, PH-05]
 ---

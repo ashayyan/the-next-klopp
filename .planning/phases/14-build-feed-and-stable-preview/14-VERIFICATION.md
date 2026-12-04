@@ -1,6 +1,6 @@
 ---
 phase: 14-build-feed-and-stable-preview
-status: passed-with-follow-up
+status: human_needed
 verified: 2026-12-04
 requirements: [FEED-01, FEED-02, FEED-03]
 ---
