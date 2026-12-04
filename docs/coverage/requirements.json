@@ -563,7 +563,8 @@
     {
       "id": "BUD-06",
       "text": "Memory core: human-readable memory files with caps, injection scanning, 'what do you remember' and 'forget this'.",
-      "phase": "40"
+      "phase": "40",
+      "status": "complete"
     },
     {
       "id": "BUD-07",

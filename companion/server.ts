@@ -5,6 +5,11 @@
 //                     one {"type":"cites","items"} line, then {"type":"done"} or {"type":"error","code"}
 //                     With app tools (BUD-03) the stream may carry {"type":"tool_call",...} lines.
 //   POST /chat/tool-result  token; the page's answer to one tool_call of the open chat
+//   POST /memory/*    token; the memory card's calls (ADR 0034), answered by companion/memory/
+// With a memory (ADR 0034) a memory command ("What do you remember about me?", "Forget this note") is
+// answered from the notes without a model call, the notes go to the model as quoted data only and
+// only on the plain, non-football path (never into a grounded answer: engine.ts AskExtra), and
+// a finished reply may start the background review.
 // With a grounding engine (ADR 0031) a reply is checked by the citation verifier before any word is
 // sent. Without one (the index is still building, or its build failed) no reply goes out unchecked
 // either (WR-02): a deny-list message gets the refusal and a football question the fixed "still
@@ -29,6 +34,7 @@ import {
   RateLimiter,
   tokensEqual,
 } from "./guard.ts";
+import type { Memory } from "./memory/service.ts";
 import { type ChatMessage, ModelError, modelReachable, streamChat } from "./ollama.ts";
 import { corePrompt, PROMPT_CANARY } from "./persona.ts";
 import { askWithTools } from "./tools/agent.ts";
@@ -87,6 +93,8 @@ export interface CompanionServerOptions {
   toolTimeouts?: { readMs: number; actMs: number };
   /** Where the voice files live (BUD-04, ADR 0033); absent turns /voice/* off. */
   voiceDirs?: VoiceDirs | null;
+  /** The learner's memory (ADR 0034); absent means no memory routes and no commands. */
+  memory?: Memory;
 }
 
 type Json = Record<string, unknown>;
@@ -239,26 +247,47 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
     const engine = options.engine?.() ?? null;
     const catalogue = options.catalogue ?? null;
     const origin = req.headers.origin ?? null;
+    const memory = options.memory;
     try {
+      const remembered = memory ? await memory.command(messages) : null;
+      if (remembered !== null) {
+        for (const piece of remembered.match(/\S+\s*/g) ?? []) {
+          if (controller.signal.aborted) break;
+          pieces += 1;
+          write({ type: "token", text: piece });
+        }
+        if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
+        write({ type: "done" });
+        log(`chat: memory command in ${Date.now() - started} ms`);
+        return;
+      }
+      const notes = memory?.promptNotes() ?? "";
       if (engine) {
         // With the app tools, a message about the learner's own study may run a tool on the page
-        // first (BUD-03); every other message is the engine's, unchanged.
+        // first (BUD-03); every other message is the engine's, unchanged. The notes pass through
+        // and the engine never puts them in a grounded prompt (AskExtra).
         const outcome = catalogue
-          ? await askWithTools(engine, messages, controller.signal, {
-              catalogue,
-              host: options.ollamaHost,
-              model: options.model,
-              origin,
-              invoke: (name, args, confirm) =>
-                relay.call(
-                  write,
-                  { name, args, confirm },
-                  origin,
-                  controller.signal,
-                  confirm ? toolTimeouts.actMs : toolTimeouts.readMs,
-                ),
-            })
-          : await engine.ask(messages, controller.signal);
+          ? await askWithTools(
+              engine,
+              messages,
+              controller.signal,
+              {
+                catalogue,
+                host: options.ollamaHost,
+                model: options.model,
+                origin,
+                invoke: (name, args, confirm) =>
+                  relay.call(
+                    write,
+                    { name, args, confirm },
+                    origin,
+                    controller.signal,
+                    confirm ? toolTimeouts.actMs : toolTimeouts.readMs,
+                  ),
+              },
+              { notes },
+            )
+          : await engine.ask(messages, controller.signal, { notes });
         // Words go out one by one so the panel keeps its live feel; the text is already verified.
         for (const piece of outcome.text.match(/\S+\s*/g) ?? []) {
           if (controller.signal.aborted) break;
@@ -268,6 +297,7 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
         if (outcome.cites.length > 0) write({ type: "cites", items: outcome.cites });
         write({ type: "done" });
+        memory?.afterReply(messages);
         log(
           `chat: ${outcome.kind}${outcome.detail.reason ? ` (${outcome.detail.reason})` : ""}, ${outcome.cites.length} cites in ${Date.now() - started} ms`,
         );
@@ -292,10 +322,11 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
         // Earlier turns pass the same filters and go as quoted data, not as the model's own turns
         // (WR-05).
         const earlier = framedEarlier(earlierTurns(messages.slice(0, -1), PLAIN_HISTORY_TURNS));
+        const context = [notes, earlier].filter((part) => part !== "").join("\n\n");
         const userContent =
-          earlier === ""
+          context === ""
             ? question
-            : `${earlier}
+            : `${context}
 
 The learner's message:
 ${question}`;
@@ -331,6 +362,7 @@ ${question}`;
       }
       if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
       write({ type: "done" });
+      memory?.afterReply(messages);
       log(`chat: plain path, ${outcome}, ${pieces} pieces in ${Date.now() - started} ms`);
     } catch (error) {
       if (controller.signal.aborted) {
@@ -389,10 +421,12 @@ ${question}`;
       sendJson(res, 200, { ok: true, name: BUDDY_NAME, version: BUDDY_VERSION });
       return;
     }
+    const memoryPath = options.memory !== undefined && url.pathname.startsWith("/memory/");
     if (
       url.pathname !== "/chat" &&
       url.pathname !== "/pair/check" &&
-      url.pathname !== "/chat/tool-result"
+      url.pathname !== "/chat/tool-result" &&
+      !memoryPath
     ) {
       throw new HttpError(404, "not-found");
     }
@@ -407,6 +441,19 @@ ${question}`;
       throw new HttpError(401, "token");
     }
 
+    if (memoryPath && options.memory) {
+      const type = String(req.headers["content-type"] ?? "");
+      if (!/^application\/json\b/i.test(type)) throw new HttpError(415, "json-only");
+      let body: unknown;
+      try {
+        body = JSON.parse((await readBody(req)) || "{}");
+      } catch {
+        throw new HttpError(400, "bad-request");
+      }
+      const reply = await options.memory.route(url.pathname, body);
+      sendJson(res, reply.status, reply.body);
+      return;
+    }
     if (url.pathname === "/pair/check") {
       await readBody(req);
       sendJson(res, 200, {

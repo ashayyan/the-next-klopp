@@ -5,7 +5,7 @@
 // through the relay; acting tools wait for the learner's tap there. The reply is written by
 // results.ts from the checked results, never by the model. A second round, only for a message that
 // asks for an action, lets the model act on what it read ("open the lesson I was on").
-import type { Engine, Outcome } from "../grounding/engine.ts";
+import type { AskExtra, Engine, Outcome } from "../grounding/engine.ts";
 import { denyHit, earlierTurns, framedEarlier, stripInvisible } from "../grounding/scan.ts";
 import { type ChatMessage, ModelError } from "../ollama.ts";
 import type { Catalogue } from "./catalogue.ts";
@@ -104,13 +104,16 @@ export async function askWithTools(
   messages: ChatMessage[],
   signal: AbortSignal,
   ctx: ToolContext,
+  // Passed through to the engine unchanged (ADR 0034: the engine never puts notes in its prompt).
+  extra?: AskExtra,
 ): Promise<Outcome> {
   const started = Date.now();
   const turns = messages.filter((m) => m.role === "user" || m.role === "assistant");
   const question = stripInvisible(turns[turns.length - 1]?.content ?? "").trim();
   // A deny-list message is the engine's refusal; anything not about the learner's study is a
   // football or chat question for the engine.
-  if (denyHit(question) !== null || !wantsTools(question)) return engine.ask(messages, signal);
+  if (denyHit(question) !== null || !wantsTools(question))
+    return engine.ask(messages, signal, extra);
 
   const tools = ollamaTools(ctx.catalogue);
   const earlier = framedEarlier(earlierTurns(turns.slice(0, -1), 2));
@@ -174,9 +177,9 @@ export async function askWithTools(
     first = await runRound(TOOL_NAMES);
   } catch (error) {
     if (!(error instanceof ModelError)) throw error;
-    return engine.ask(messages, signal);
+    return engine.ask(messages, signal, extra);
   }
-  if (first.length === 0) return engine.ask(messages, signal);
+  if (first.length === 0) return engine.ask(messages, signal, extra);
 
   // "Take me to the lesson I was on": read first, then act on what was read.
   if (wantsAction(question) && first.every((d) => !needsConfirm(d.name))) {

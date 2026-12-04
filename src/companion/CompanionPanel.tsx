@@ -14,7 +14,10 @@
 // Stop and "Stop speaking" silence it, and so do closing the panel and a new message. The voice code
 // loads only on the first tap of the toggle; without the voice files the text still shows and a calm
 // line says how to add them.
-// The conversation lives in memory only until the memory phase.
+// The conversation itself stays in the page. What Libero learns about the learner (ADR 0034) lives in
+// the learner's memory folder and is shown, approved and reverted in the "What I learned about you"
+// card; closing the panel after a conversation tells the service the session ended (its review and
+// one journal entry).
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -34,6 +37,8 @@ import {
   sendToolResult,
   streamChat,
 } from "./client.ts";
+import MemoryCard from "./MemoryCard.tsx";
+import { endSession } from "./memory-client.ts";
 import { cleanToken, forgetPairing, readPairing, savePairing } from "./pairing.ts";
 import {
   type ActionPlan,
@@ -190,6 +195,10 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
   /** Where the voice runs ("webgpu", "wasm"), for the toggle's data attribute (live checks). */
   const [voiceDevice, setVoiceDevice] = useState<string | null>(null);
   const speaker = useRef<Speaker | null>(null);
+  /** Bumped after every reply, so the memory card reloads. */
+  const [memoryKey, setMemoryKey] = useState(0);
+  /** How many turns the last session end covered, so one conversation is ended once. */
+  const ended = useRef(0);
   const nextId = useRef(1);
   const logRef = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -228,11 +237,19 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     if (open && !streaming) void find();
   }, [open]);
 
-  // Closing the panel stops a reply in progress, and its speech.
+  // Closing the panel stops a reply in progress and its speech, and ends the session for Libero's
+  // memory.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the close matters, not each turn.
   useEffect(() => {
-    if (!open) {
-      controller.current?.abort();
-      speaker.current?.stop();
+    if (open) return;
+    controller.current?.abort();
+    speaker.current?.stop();
+    // Only the turns since the last session end go (IN-06), so each journal entry counts each
+    // message once however often the panel is reopened.
+    const fresh = turns.slice(turns.length > ended.current ? ended.current : 0);
+    if (token && fresh.some((t) => t.role === "user") && turns.length !== ended.current) {
+      ended.current = turns.length;
+      void endSession(token, fitHistory(fresh));
     }
   }, [open]);
 
@@ -437,6 +454,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
       // An action card left unanswered when the reply ends is gone: the service stopped waiting.
       appendTo((t) => (t.ask ? { ...t, ask: undefined } : t));
       setStreaming(false);
+      setMemoryKey((key) => key + 1);
     }
   }
 
@@ -457,6 +475,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     await forgetPairing();
     setToken(null);
     setTurns([]);
+    ended.current = 0;
     setCodeError(undefined);
     setView("unpaired");
   }
@@ -533,7 +552,9 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                 aria-live="polite"
                 aria-busy={streaming}
                 aria-label="Conversation with Libero"
-                className="min-h-32 flex-1 overflow-y-auto"
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling log must be keyboard reachable (axe scrollable-region-focusable).
+                tabIndex={0}
+                className="min-h-32 flex-1 overflow-y-auto outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
               >
                 <ol className="m-0 flex list-none flex-col gap-3 p-0">
                   {turns.length === 0 ? <li className={MUTED}>{COPY.empty}</li> : null}
@@ -608,6 +629,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                   ))}
                 </ol>
               </div>
+              {token ? <MemoryCard token={token} refreshKey={memoryKey} /> : null}
               {notice ? <ErrorLine>{notice}</ErrorLine> : null}
               {voiceOn && voiceNote ? (
                 <p className={MUTED} role="status" data-voice-note>
