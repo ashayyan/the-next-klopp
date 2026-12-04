@@ -76,9 +76,13 @@ describe("watch-gym rule", () => {
     expect(runRules({ ...shared, lessons: [] }, RULE)).toEqual([]);
     expect(runRules({ ...shared, lessons: [], missions: [] }, RULE)).toEqual([]);
     expect(loadMissions(ROOT).map((m) => m.file)).toEqual([
+      "content/watch-gym/level-1/wg1-arsenal-leicester-cross-taker/mission.json",
+      "content/watch-gym/level-1/wg1-chelsea-united-corner-spot/mission.json",
+      "content/watch-gym/level-1/wg1-chelsea-united-free-kick-spot/mission.json",
       "content/watch-gym/level-1/wg1-city-liverpool-flank/mission.json",
       "content/watch-gym/level-1/wg1-city-liverpool-scorer/mission.json",
       "content/watch-gym/level-1/wg1-city-liverpool-shot-spot/mission.json",
+      "content/watch-gym/level-1/wg1-united-city-shot-inside-box/mission.json",
       "content/_fixtures/watch-gym/level-1/fx-wg-player/mission.json",
       "content/_fixtures/watch-gym/level-1/fx-wg-tap/mission.json",
       "content/_fixtures/watch-gym/level-1/fx-wg-zone/mission.json",
