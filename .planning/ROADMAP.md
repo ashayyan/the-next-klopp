@@ -490,7 +490,7 @@ Plans:
   3. Chapters 3 and 4 each end with a Watch Gym mission, a small write/speak task and a scout prompt, and ship when every gate passes.
   4. When the learner's data run has produced new clips, missions and chapter ends are re-pointed to them and verified.
   5. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build. This item never blocks the phase.
-**Plans:** 4/35 plans executed
+**Plans:** 5/35 plans executed
 
 Plans:
 **Wave 1**
@@ -498,7 +498,7 @@ Plans:
 - [x] 08.1-02-PLAN.md — Hygiene: quiz-id-unique rule, verify-lesson --manual-check parity, keyboard pick fix (wave 1)
 - [x] 08.1-03-PLAN.md — Coverage ledger: competency ids, slug fix, MP-14-04/MP-16-04/LOCAL-01 to Phase 218, ADR 0036 (wave 1)
 - [x] 08.1-04-PLAN.md — Offside verdict model `model.ts`, TDD at the Law thresholds (wave 1)
-- [ ] 08.1-05-PLAN.md — Offside law glyphs, legend pass-through, DESIGN.md/STYLE.md entries, ADR 0037 (wave 1)
+- [x] 08.1-05-PLAN.md — Offside law glyphs, legend pass-through, DESIGN.md/STYLE.md entries, ADR 0037 (wave 1)
 - [ ] 08.1-06-PLAN.md — `itemIdsOf` helper: judge frames count as lock-in items, ADR 0038 (wave 1)
 - [ ] 08.1-07-PLAN.md — Session clip read-out and popover tooltip carried items (wave 1)
 - [ ] 08.1-08-PLAN.md — Glossary terms for Chapters 3-4 (wave 1)
@@ -6849,5 +6849,5 @@ Phases 1 -> 8 ran in numeric order (Phases 2 and 3 in parallel). From Phase 8 th
 | 28. Companion: app-awareness tools | 1/1 | Complete | 2026-12-04 |
 | 32. Companion: voice out | 1/1 | Complete | 2026-12-04 |
 | 40. Companion: memory core | 1/1 | Complete | 2026-12-04 |
-| 8.1. Offside & Chapters 3-4 | 4/35 | In Progress | - |
+| 8.1. Offside & Chapters 3-4 | 5/35 | In Progress | - |
 | 8.2. Board, timeline, Chapters 5-6 & close-out | 0/TBD | Not started | - |
