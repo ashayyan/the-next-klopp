@@ -3,7 +3,7 @@
 // Notation legend. Lesson files name the scene by data ref and never import it. Presentational:
 // Visual loads and validates the scene, then hands it here.
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
+import { SceneLayer, visibleNotes } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Legend } from "../../pitch/legend/Legend.tsx";
 import { Pitch } from "../../pitch/Pitch.tsx";
@@ -81,6 +81,10 @@ export function SceneStill({
 }: SceneStillProps) {
   const [stageRef, width] = useStageWidth(compact ? 240 : 720);
   const t = frameTime ?? stillTime(scene, at);
+  // Upright pitch on a phone: callouts are numbers on the pitch and their text a numbered list
+  // under it (PH-03, STYLE.md §6 "Redraw, do not shrink"; DESIGN.md §7 "Annotation").
+  const orientation = compact ? "horizontal" : autoOrientation(width);
+  const notes = orientation === "vertical" ? visibleNotes(scene, t) : [];
   const legend = (
     <Legend
       scene={scene}
@@ -100,17 +104,38 @@ export function SceneStill({
   );
   return (
     <>
-      <div ref={stageRef} data-scene-still data-t={t} className="flex min-w-0 flex-col gap-2">
+      <div
+        ref={stageRef}
+        data-scene-still
+        data-t={t}
+        data-orientation={orientation}
+        className="flex min-w-0 flex-col gap-2"
+      >
         <Pitch
           title={scene.label}
           desc={describeScene(scene)}
-          orientation={compact ? "horizontal" : autoOrientation(width)}
+          orientation={orientation}
           initialCssWidth={compact ? 240 : undefined}
           length={scene.pitch.length}
           width={scene.pitch.width}
         >
-          <SceneLayer scene={scene} t={t} mode="stepped" />
+          <SceneLayer
+            scene={scene}
+            t={t}
+            mode="stepped"
+            notes={notes.length > 0 ? "numbered" : "chips"}
+          />
         </Pitch>
+        {notes.length > 0 ? (
+          <ol data-scene-notes className="m-0 flex list-none flex-col gap-1 p-0 text-body">
+            {notes.map((note, i) => (
+              <li key={note.id} className="flex gap-2">
+                <span className="min-w-6 font-mono text-ink-muted tabular-nums">{i + 1}</span>
+                <span>{note.text}</span>
+              </li>
+            ))}
+          </ol>
+        ) : null}
         {illustration ? null : (
           <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
         )}

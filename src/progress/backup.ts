@@ -43,6 +43,30 @@ export async function backupInfo(store?: ProgressStore): Promise<BackupInfo> {
   }
 }
 
+/**
+ * Whether this browser holds any learner progress: a lesson, a card, a review, an attempt, a study
+ * day, a note or a confusion note (settings alone do not count). An import into an empty store
+ * replaces nothing, so it needs no confirmation (PH-05: export one tap, import one tap). A store
+ * that cannot be read counts as holding progress, so the confirmation is never skipped by mistake.
+ */
+export async function hasStoredProgress(store?: ProgressStore): Promise<boolean> {
+  try {
+    const target = store ?? (await getProgressStore());
+    const counts = await Promise.all([
+      target.lessonProgress.count(),
+      target.cards.count(),
+      target.reviewLogs.count(),
+      target.attempts.count(),
+      target.studyDays.count(),
+      target.notes.count(),
+      target.feedback.count(),
+    ]);
+    return counts.some((n) => n > 0);
+  } catch {
+    return true;
+  }
+}
+
 /** Record that an export was made at `at` (an ISO instant). Resolves false when the write failed. */
 export async function markExported(at: string, store?: ProgressStore): Promise<boolean> {
   try {

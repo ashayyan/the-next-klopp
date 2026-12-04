@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   createContext,
   type MouseEvent,
   type PointerEvent,
@@ -12,6 +13,8 @@ import {
 } from "react";
 import { rootClientToCanonical } from "./drag.ts";
 import { type PitchGeometry, pitchGeometry } from "./geometry.ts";
+import { zoomTransform } from "./pinchZoom.ts";
+import { usePinchZoom } from "./usePinchZoom.ts";
 import { makeView, type Orientation, type View } from "./view.ts";
 
 export interface PitchProps {
@@ -423,14 +426,26 @@ export function Pitch({
   }
 
   const layer = "absolute inset-0 block h-full w-full";
+  // Two fingers magnify the pitch; one finger still scrolls the page (PH-03, usePinchZoom.ts). The
+  // zoom is one CSS transform on every layer (`--pitch-zoom`, src/index.css), so the layers stay
+  // aligned and getScreenCTM includes it.
+  const { zoom, reset } = usePinchZoom(containerRef, cssWidth);
+  const zoomed = zoom.scale > 1;
+  const frameStyle = {
+    aspectRatio: `${view.vbWidth} / ${view.vbHeight}`,
+    touchAction: "pan-x pan-y",
+    ...(zoomed ? { "--pitch-zoom": zoomTransform(zoom) } : {}),
+  } as CSSProperties;
 
   return (
     <PitchContext.Provider value={context}>
       <div
         ref={containerRef}
         data-pitch
-        className="relative w-full"
-        style={{ aspectRatio: `${view.vbWidth} / ${view.vbHeight}` }}
+        data-zoom={zoom.scale.toFixed(2)}
+        data-zoomed={zoomed ? "" : undefined}
+        className={`relative w-full${zoomed ? " overflow-hidden" : ""}`}
+        style={frameStyle}
       >
         <svg
           aria-hidden="true"
@@ -494,6 +509,16 @@ export function Pitch({
             {children}
           </g>
         </svg>
+        {zoomed ? (
+          <button
+            type="button"
+            data-zoom-reset
+            onClick={reset}
+            className="absolute right-2 bottom-2 inline-flex min-h-11 min-w-11 touch-manipulation items-center justify-center rounded-md border border-control-border bg-surface-raised px-3 text-ink text-label fv:outline-2 fv:outline-focus-ring"
+          >
+            Reset zoom
+          </button>
+        ) : null}
       </div>
     </PitchContext.Provider>
   );

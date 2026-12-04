@@ -3,6 +3,16 @@
   "entries": [
     {
       "date": "2026-12-04",
+      "title": "The app on your phone",
+      "summary": "A bottom tab bar, lessons you can finish with a finger, two-finger zoom on the pitch, an app for the Home Screen, and one-tap import on a new phone.",
+      "lessonIds": [],
+      "phase": "13",
+      "atom": null,
+      "kind": "platform",
+      "href": "/progress"
+    },
+    {
+      "date": "2026-12-04",
       "title": "Libero can see your progress, speak and remember",
       "summary": "Libero can read your progress and, after one tap from you, open a lesson or start a review. Turn Voice on to hear answers. It keeps notes about you that you can see, approve or undo.",
       "lessonIds": [],

@@ -10,7 +10,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { ctaLabel, screenAnnouncement, screenCount } from "../../src/content/runtime/stages.ts";
 import type { LessonStage } from "../../src/schemas/lesson.ts";
 import { ORACLES } from "../oracles/index.ts";
-import { keyboardDriver, pointerDriver, type QuizKey } from "./drivers.ts";
+import { keyboardDriver, pointerDriver, type QuizKey, touchDriver, touchPath } from "./drivers.ts";
 import type { WalkerLesson } from "./manifest.ts";
 import {
   animationFramesDuring,
@@ -365,6 +365,151 @@ export async function pointerPass(page: Page, lesson: WalkerLesson): Promise<voi
 
   await expectCompleteView(page, lesson);
   await reportInteractionLatency(page, lesson);
+}
+
+/**
+ * The whole lesson with a finger on a phone (PH-01): the context of the touch projects has
+ * `hasTouch` and `isMobile` at 320, 375 or 430 px wide or in landscape. Each screen: the heading,
+ * no sideways scroll, axe, the 44 px rule for the step's own controls, a one-finger swipe that
+ * starts on a pitch still scrolls the page (a pitch never traps the scroll), the interaction through
+ * the oracle with taps and touch drags, and a tap on the primary action.
+ */
+export async function touchPass(page: Page, lesson: WalkerLesson): Promise<void> {
+  const total = lesson.steps.length;
+  const quiz = quizKeys(lesson);
+  const d = touchDriver(page);
+  await page.goto(lesson.route);
+  await expect(page.locator("h1"), `${lesson.id}: h1 focused on load`).toBeFocused();
+
+  for (const [index, step] of lesson.steps.entries()) {
+    const where = `${lesson.id} touch step ${index + 1} (${step.id})`;
+    const heading = page.locator("[data-lesson-step] h2").first();
+    await expect(heading, `${where}: heading`).toBeVisible();
+    if (index > 0) await expect(heading, `${where}: focus on the step heading`).toBeFocused();
+    await expectNoSidewaysScroll(page, where);
+    await expectNoAxeViolations(page, where);
+    await expectPitchScrolls(page, where);
+
+    if (step.interaction) {
+      const oracle = ORACLES[step.interaction.id];
+      if (!oracle) throw new Error(`no oracle for ${step.interaction.id}`);
+      await oracle.complete(d, step.interaction.props, { quiz });
+      await oracle.assertDone(page, step.interaction.props, { quiz });
+      await expectNoSidewaysScroll(page, `${where} after the interaction`);
+    }
+
+    await expect(page.locator("[data-screen-count]"), `${where}: screen count`).toHaveText(
+      screenCount(index, total),
+    );
+    const cta = page.locator('main [data-variant="primary"]');
+    await expect(cta, `${where}: one primary action`).toHaveCount(1);
+    await expectTouchTarget(cta, `${where}: the primary action`);
+    await cta.tap();
+  }
+
+  await expectCompleteView(page, lesson);
+}
+
+/** Nothing on the page is wider than the screen (STYLE.md §6 "Widths": no sideways scroll). */
+export async function expectNoSidewaysScroll(page: Page, where: string): Promise<void> {
+  const wide = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    width: window.innerWidth,
+  }));
+  expect(
+    wide.scroll,
+    `${where}: page ${wide.scroll} px wide on a ${wide.width} px screen`,
+  ).toBeLessThanOrEqual(wide.width);
+}
+
+/** A control outside running text is at least 44 by 44 CSS pixels (STYLE.md §6 "Targets"). */
+export async function expectTouchTarget(
+  target: ReturnType<Page["locator"]>,
+  where: string,
+): Promise<void> {
+  const box = await target.boundingBox();
+  if (!box) throw new Error(`${where}: no box`);
+  expect(
+    Math.round(Math.min(box.width, box.height)),
+    `${where}: ${Math.round(box.width)} by ${Math.round(box.height)} px`,
+  ).toBeGreaterThanOrEqual(44);
+}
+
+/**
+ * A one-finger swipe that starts on a pitch, away from every draggable disc, scrolls the page
+ * (PH-01: a pitch never traps the scroll). The swipe is real touch input (`touchPath`, through the
+ * DevTools protocol), so the page's `touch-action` and touch listeners decide. Skipped when the screen
+ * has no pitch in view or the page cannot scroll at all.
+ */
+export async function expectPitchScrolls(page: Page, where: string): Promise<void> {
+  const pitch = page.locator("main [data-pitch]").first();
+  if ((await pitch.count()) === 0 || !(await pitch.isVisible())) return;
+  await pitch.scrollIntoViewIfNeeded();
+  const room = await page.evaluate(() => ({
+    down: document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
+    up: window.scrollY,
+  }));
+  if (room.down < 40 && room.up < 40) return;
+  // The finger moves up to scroll the page down, or down to scroll it up. The whole finger path
+  // stays on screen (a touch point off screen is dropped), so a finger that moves down starts high
+  // on the pitch and one that moves up starts low.
+  const fingerDown = room.down < 40;
+  const want = Math.min(160, fingerDown ? room.up : room.down);
+  const spot = await pitch.evaluate(
+    (el, { fingerDown, want }) => {
+      const box = el.getBoundingClientRect();
+      const top = Math.max(box.top, 0);
+      const bottom = Math.min(box.bottom, window.innerHeight);
+      const rows = fingerDown ? [0.15, 0.3, 0.5, 0.7] : [0.85, 0.7, 0.5, 0.3];
+      // A grid of candidate points on the visible part of the pitch; the first not on a
+      // draggable thing, a button or a link, with room on screen for the finger's path.
+      for (const fy of rows) {
+        for (const fx of [0.5, 0.25, 0.75, 0.1, 0.9]) {
+          const x = box.left + box.width * fx;
+          const y = top + (bottom - top) * fy;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !el.contains(hit)) continue;
+          if (hit.closest("[data-draggable], button, a, [role='slider']")) continue;
+          const space = fingerDown ? window.innerHeight - 4 - y : y - 4;
+          const travel = Math.min(want, space);
+          if (travel < 40) continue;
+          return { x: Math.round(x), y: Math.round(y), travel: Math.round(travel) };
+        }
+      }
+      return null;
+    },
+    { fingerDown, want },
+  );
+  if (!spot) return;
+  const distance = fingerDown ? spot.travel : -spot.travel;
+  const before = await page.evaluate(() => window.scrollY);
+  await touchPath(page, [spot, { x: spot.x, y: spot.y + distance }], 10);
+  // Under load the browser may apply the scroll a few frames after the last touch event: wait for
+  // it to start (or the timeout), then for it to stop.
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
+    .not.toBe(before)
+    .catch(() => undefined);
+  await settleScroll(page);
+  const after = await page.evaluate(() => window.scrollY);
+  expect(
+    Math.abs(after - before),
+    `${where}: a swipe on the pitch scrolled the page (${before} to ${after})`,
+  ).toBeGreaterThan(20);
+  // Back to where the screen started, so the walk goes on as before.
+  await page.evaluate((y) => window.scrollTo(0, y), before);
+}
+
+/** Waits until the page's scroll position stops changing (a touch scroll may glide on). */
+async function settleScroll(page: Page): Promise<void> {
+  let last = -1;
+  for (let i = 0; i < 40; i += 1) {
+    const now = await page.evaluate(
+      () => new Promise<number>((r) => setTimeout(() => r(window.scrollY), 50)),
+    );
+    if (now === last) return;
+    last = now;
+  }
 }
 
 /**

@@ -74,7 +74,7 @@ export function ToastViewport({
         className={
           contained
             ? "absolute inset-x-0 bottom-0 flex flex-col gap-2"
-            : "fixed right-4 bottom-4 z-10 flex w-[calc(100vw-2rem)] flex-col gap-2 sm:right-8 sm:bottom-8 sm:w-[22.5rem]"
+            : "fixed right-4 bottom-[calc(1rem+var(--tab-bar-offset))] z-10 flex w-[calc(100vw-2rem)] flex-col gap-2 sm:right-8 sm:bottom-[calc(2rem+var(--tab-bar-offset))] sm:w-[22.5rem]"
         }
       >
         <ToastList />

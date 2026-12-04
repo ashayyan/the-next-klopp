@@ -19,7 +19,7 @@ import {
 } from "../../src/interactions/pitch-explorer/model.ts";
 import type { PitchExplorerProps } from "../../src/interactions/schemas.ts";
 import { canonicalToScreen, makeView, type Orientation } from "../../src/pitch/view.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="pitch-explorer"]';
 const RUNOFF = 3;
@@ -37,7 +37,11 @@ export async function currentMarking(root: Locator): Promise<MarkingId> {
 }
 
 /** Taps a marking on the pitch at its probe point, through the pitch's own view. */
-export async function tapMarking(root: Locator, id: MarkingId): Promise<void> {
+export async function tapMarking(
+  root: Locator,
+  id: MarkingId,
+  d: PointerDriver = { kind: "pointer", page: root.page() },
+): Promise<void> {
   const board = root.locator("[data-pitch]");
   await board.scrollIntoViewIfNeeded();
   const box = await board.boundingBox();
@@ -52,7 +56,7 @@ export async function tapMarking(root: Locator, id: MarkingId): Promise<void> {
     cssWidth: box.width,
   });
   const p = canonicalToScreen(view, probe(id));
-  await board.click({ position: { x: p.x, y: p.y } });
+  await press(d, board, { position: { x: p.x, y: p.y } });
   await expect(
     root,
     `pitch-explorer: a tap on the ${MARKING_NAMES[id]} selects it`,
@@ -68,7 +72,7 @@ export async function complete(
   await root.waitFor();
   const order = orderOf(props);
   if (d.kind === "pointer") {
-    for (const id of order) await tapMarking(root, id);
+    for (const id of order) await tapMarking(root, id, d);
     return;
   }
   const radios = root.getByRole("radio");

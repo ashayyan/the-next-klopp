@@ -5,7 +5,7 @@
 // screen and "What happened:" on the reveal screen, in either version.
 import { expect, type Page } from "@playwright/test";
 import type { PredictThenRevealProps } from "../../src/interactions/schemas.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="predict-then-reveal"]';
 const LOCK_IN = "Lock in my guess";
@@ -22,15 +22,15 @@ export async function complete(
     // The zone shape itself: the group also holds the label chip, which can reach past the pitch.
     const zone = slot.locator(`[data-zone-option="${first.id}"] polygon`);
     if ((await zone.count()) > 0) {
-      await zone.click();
+      await press(d, zone);
     } else {
-      await slot.getByRole("radio", { name: first.label, exact: true }).click();
+      await press(d, slot.getByRole("radio", { name: first.label, exact: true }));
     }
     await expect(
       slot.getByRole("radio", { name: first.label, exact: true }),
       "predict-then-reveal: guess chosen",
     ).toHaveAttribute("aria-checked", "true");
-    await slot.getByRole("button", { name: LOCK_IN, exact: true }).click();
+    await press(d, slot.getByRole("button", { name: LOCK_IN, exact: true }));
     return;
   }
   const slot = d.read.locator(SLOT);

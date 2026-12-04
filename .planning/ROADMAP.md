@@ -6850,6 +6850,7 @@ Phases 1 -> 8 ran in numeric order (Phases 2 and 3 in parallel). From Phase 8 th
 | 9. Coverage ledger and gate | 1/1 | Complete | 2026-12-04 |
 | 10. Rebrand: direction and design documents | 1/1 | Complete | 2026-12-04 |
 | 11. Re-skin: tokens, primitives and pitch | 1/1 | Complete | 2026-12-04 |
+| 13. Phone and touch | 1/1 | Complete | 2026-12-04 |
 | 14. Build feed and stable preview | 1/1 | Complete | 2026-12-04 |
 | 17. Companion: text chat shell and pairing | 1/1 | Complete | 2026-12-04 |
 | 24. Companion: grounded answers and evaluation gate | 1/1 | Complete | 2026-12-04 |

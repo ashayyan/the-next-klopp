@@ -14,7 +14,7 @@ import {
 } from "../../src/interactions/pitch-size/model.ts";
 import type { PitchSizeProps } from "../../src/interactions/schemas.ts";
 import { canonicalToScreen, makeView, type Orientation } from "../../src/pitch/view.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { dragPath, type KeyboardDriver, type PointerDriver } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="pitch-size"]';
 const TARGET: PitchSize = { length: 105, width: 68 };
@@ -59,15 +59,18 @@ export async function dragCornerTo(
   page: Page,
   root: Locator,
   at: { x: number; y: number },
+  touch = false,
 ): Promise<void> {
   // The target first: it scrolls the pitch into view, so the handle box read after it is current.
   const target = await cornerScreenPoint(root, at);
   const box = await root.locator("[data-pitch-corner] [data-hit]").boundingBox();
   if (!box) throw new Error("pitch-size: the corner handle has no box");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(target.x, target.y, { steps: 12 });
-  await page.mouse.up();
+  await dragPath(
+    { kind: "pointer", page, touch },
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    target,
+    12,
+  );
 }
 
 export async function complete(
@@ -81,7 +84,7 @@ export async function complete(
   if (props.mode === "display") return;
   const start = props.start ?? DEFAULT_START;
   if (d.kind === "pointer") {
-    await dragCornerTo(d.page, root, { x: TARGET.length, y: TARGET.width });
+    await dragCornerTo(d.page, root, { x: TARGET.length, y: TARGET.width }, d.touch);
     return;
   }
   await d.tabTo(root.locator("[data-pitch-corner]"));

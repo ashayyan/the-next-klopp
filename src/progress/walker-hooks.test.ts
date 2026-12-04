@@ -36,7 +36,11 @@ afterEach(() => {
 
 describe("walker hooks origin guard", () => {
   it("knows the walker, review and moved-review ports and not the learner's", () => {
-    expect([...WALKER_PORTS].sort()).toEqual(["4174", "4175", "4176"]);
+    expect([...WALKER_PORTS].sort()).toEqual(
+      Array.from({ length: 16 }, (_, i) => String(4174 + i)),
+    );
+    expect(WALKER_PORTS.has("4177")).toBe(true);
+    expect(WALKER_PORTS.has("4190")).toBe(false);
     expect(WALKER_PORTS.has("5173")).toBe(false);
     expect(WALKER_PORTS.has("4173")).toBe(false);
   });

@@ -26,7 +26,7 @@ import {
 } from "../../src/interactions/tap-pitch/cells.ts";
 import type { ArrangeShapeItem } from "../../src/schemas/lesson.ts";
 import { QUIZ_CORRECT } from "../../src/ui/lesson/QuizOption.tsx";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { dragPath, type KeyboardDriver, type PointerDriver, press } from "../walker/drivers.ts";
 import { readManifest } from "../walker/manifest.ts";
 import { pickWithKeyboard } from "./tap-pitch.ts";
 
@@ -75,18 +75,15 @@ async function completeText(
     const cell = cells.get(player.id) as Cell;
     const trigger = root.getByRole("combobox", { name: `${player.label}, grid cell`, exact: true });
     if (d.kind === "pointer") {
-      await trigger.click();
-      await trigger
-        .page()
-        .getByRole("option", { name: cellName(cell), exact: true })
-        .click();
+      await press(d, trigger);
+      await press(d, trigger.page().getByRole("option", { name: cellName(cell), exact: true }));
     } else {
       await pickWithKeyboard(d, trigger, cellName(cell), CELL_COLUMNS.length * CELL_ROWS.length);
     }
   }
   const button = root.getByRole("button", { name: CHECK, exact: true });
   if (d.kind === "pointer") {
-    await button.click();
+    await press(d, button);
     return;
   }
   await d.tabTo(button);
@@ -128,19 +125,13 @@ export async function complete(
       return { x: p.x, y: p.y };
     }, spot);
     if (!goal) throw new Error("arrange-shape: the pitch has no canonical root");
-    const sx = from.x + from.width / 2;
-    const sy = from.y + from.height / 2;
-    await d.page.mouse.move(sx, sy);
-    await d.page.mouse.down();
-    await d.page.mouse.move(sx + 4, sy + 4, { steps: 3 });
-    await d.page.mouse.move(goal.x, goal.y, { steps: 12 });
-    await d.page.mouse.up();
+    await dragPath(d, { x: from.x + from.width / 2, y: from.y + from.height / 2 }, goal, 12);
   }
   await expect(root, "arrange-shape: the discs moved").toHaveAttribute(
     "data-answer-state",
     "moved",
   );
-  await root.getByRole("button", { name: CHECK, exact: true }).click();
+  await press(d, root.getByRole("button", { name: CHECK, exact: true }));
 }
 
 interface Driver {

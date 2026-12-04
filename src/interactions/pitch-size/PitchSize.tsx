@@ -19,6 +19,7 @@ import { useStageWidth } from "../../content/mdx/SceneStill.tsx";
 import { unitsPerPx } from "../../pitch/glyphs/glyphSize.ts";
 import { CornerHandleShape } from "../../pitch/glyphs/SizeGlyphs.tsx";
 import { usePitch } from "../../pitch/Pitch.tsx";
+import { TouchDragAid } from "../../pitch/TouchDragAid.tsx";
 import { useDraggableEntity } from "../../pitch/useDraggableEntity.ts";
 import { autoOrientation, type Pt } from "../../pitch/view.ts";
 import { NumberInput } from "../../ui/Field.tsx";
@@ -142,6 +143,7 @@ function CornerHandle({
         style={{ cursor: binding.dragging ? "grabbing" : "grab", touchAction: "none" }}
         {...binding.hit}
       />
+      {binding.lifted ? <TouchDragAid x={x} y={y} /> : null}
     </g>
   );
 }

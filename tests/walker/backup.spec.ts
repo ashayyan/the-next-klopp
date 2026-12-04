@@ -81,13 +81,22 @@ test.describe("backup", () => {
     await expect(a.locator("[data-backup-last]")).toHaveText(/^Last backup: \d{1,2} \w+ \d{4}$/);
     await contextA.close();
 
-    // Context B: a fresh profile with nothing stored imports the file.
+    // Context B: a fresh profile with nothing stored imports the file. Nothing is replaced, so it
+    // applies at once with no dialog: one tap on the phone (PH-05).
     const contextB = await browser.newContext({ baseURL: baseURL ?? undefined });
     const b = await contextB.newPage();
     await b.goto("/progress");
     await expect(b.locator("[data-backup-last]")).toHaveText("No backup yet.");
     await b.locator("[data-import-input]").setInputFiles(file);
+    await expect(b.getByText("Progress imported: 1 lesson, 0 review cards.")).toBeVisible();
+    await expect(b.getByRole("alertdialog")).toHaveCount(0);
+    // Focus goes to the page heading, and the page shows the imported date.
+    await expect(b.getByRole("heading", { level: 1, name: "Your progress" })).toBeFocused();
+    await expect(b.locator("[data-backup-last]")).toHaveText(/^Last backup: \d{1,2} \w+ \d{4}$/);
+    await expect.poll(() => savedStep(b)).toBe("see-the-pitch");
 
+    // The same file again: this browser now holds progress, so the confirmation asks first.
+    await b.locator("[data-import-input]").setInputFiles(file);
     const dialog = b.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
     await expect(
@@ -100,11 +109,9 @@ test.describe("backup", () => {
     await expect(dialog.getByRole("button", { name: "Keep my progress" })).toBeFocused();
 
     await dialog.getByRole("button", { name: "Replace with this file" }).click();
-    await expect(b.getByText("Progress imported: 1 lesson, 0 review cards.")).toBeVisible();
     await expect(dialog).toHaveCount(0);
-    // Focus goes to the page heading once the dialog is gone, and the page shows the imported date.
+    // Focus goes to the page heading once the dialog is gone.
     await expect(b.getByRole("heading", { level: 1, name: "Your progress" })).toBeFocused();
-    await expect(b.locator("[data-backup-last]")).toHaveText(/^Last backup: \d{1,2} \w+ \d{4}$/);
     await expect.poll(() => savedStep(b)).toBe("see-the-pitch");
 
     // The imported lesson resumes at its saved screen.

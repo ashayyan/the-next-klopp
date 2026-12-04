@@ -6,7 +6,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { QuizChoiceProps } from "../../src/interactions/schemas.ts";
 import { QUIZ_CORRECT } from "../../src/ui/lesson/QuizOption.tsx";
-import type { KeyboardDriver, PointerDriver, QuizKey } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press, type QuizKey } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="quiz-choice"]';
 
@@ -24,8 +24,8 @@ export async function complete(
   const key = keyFor(props, ctx.quiz);
   if (d.kind === "pointer") {
     const slot = d.page.locator(SLOT);
-    await slot.getByRole("radio", { name: key.answerLabel, exact: true }).click();
-    await slot.getByRole("button", { name: "Check answer", exact: true }).click();
+    await press(d, slot.getByRole("radio", { name: key.answerLabel, exact: true }));
+    await press(d, slot.getByRole("button", { name: "Check answer", exact: true }));
     return;
   }
   const slot = d.read.locator(SLOT);

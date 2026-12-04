@@ -5,7 +5,7 @@
 // assertDone reads `data-done`.
 import { expect, type Page } from "@playwright/test";
 import type { DragPlayerProps } from "../../src/interactions/schemas.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { dragPath, type KeyboardDriver, type PointerDriver } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="drag-player"]';
 
@@ -66,13 +66,7 @@ export async function complete(
       return { x: p.x, y: p.y };
     }, to);
     if (!goal) throw new Error("drag-player: the pitch has no canonical root");
-    const sx = from.x + from.width / 2;
-    const sy = from.y + from.height / 2;
-    await d.page.mouse.move(sx, sy);
-    await d.page.mouse.down();
-    await d.page.mouse.move(sx + 4, sy + 4, { steps: 3 });
-    await d.page.mouse.move(goal.x, goal.y, { steps: 15 });
-    await d.page.mouse.up();
+    await dragPath(d, { x: from.x + from.width / 2, y: from.y + from.height / 2 }, goal, 15);
     return;
   }
 

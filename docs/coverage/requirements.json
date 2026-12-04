@@ -497,27 +497,32 @@
     {
       "id": "PH-01",
       "text": "The protected Vercel deployment is fully usable on the learner's phone: every shipped lesson passes a touch walker project.",
-      "phase": "13"
+      "phase": "13",
+      "status": "complete"
     },
     {
       "id": "PH-02",
       "text": "Phone layouts respect safe areas and use a bottom tab bar.",
-      "phase": "13"
+      "phase": "13",
+      "status": "complete"
     },
     {
       "id": "PH-03",
       "text": "Pitch interactions (drag, tap, scrub) work by touch with 44 px targets.",
-      "phase": "13"
+      "phase": "13",
+      "status": "complete"
     },
     {
       "id": "PH-04",
       "text": "A web app manifest lets the learner install the app on the phone home screen.",
-      "phase": "13"
+      "phase": "13",
+      "status": "complete"
     },
     {
       "id": "PH-05",
       "text": "Export and import move progress between PC localhost and the phone origin in two taps.",
-      "phase": "13"
+      "phase": "13",
+      "status": "complete"
     },
     {
       "id": "FEED-01",

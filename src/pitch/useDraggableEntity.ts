@@ -21,6 +21,8 @@ import {
   type PitchSize,
   rootClientToCanonical,
   roundTenth,
+  TOUCH_LIFT_PX,
+  TOUCH_SLOP_PX,
 } from "./drag.ts";
 import { createNudgeTracker } from "./nudgeTracker.ts";
 import type { Pt, View } from "./view.ts";
@@ -74,6 +76,11 @@ export interface DraggableBinding {
   dragging: boolean;
   /** Where the drag started, for the ghost; null when not dragging. */
   start: Pt | null;
+  /**
+   * True while a touch drag holds the disc lifted above the finger (PH-03): the owner draws the
+   * crosshair and the coordinate read-out (`TouchDragAid`).
+   */
+  lifted: boolean;
   /** Escape cancels a pointer drag and restores the start position. */
   cancel: () => void;
 }
@@ -85,6 +92,11 @@ interface ActiveDrag {
   last: Pt;
   root: SVGGElement;
   target: Element;
+  /** A finger, not a mouse or pen: the disc lifts above it once it moves past the slop. */
+  touch: boolean;
+  /** Client point of the pointer-down, for the touch slop. */
+  down: Pt;
+  lifted: boolean;
 }
 
 function release(target: Element, pointerId: number): void {
@@ -117,6 +129,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
   } = options;
   const active = useRef<ActiveDrag | null>(null);
   const [start, setStart] = useState<Pt | null>(null);
+  const [lifted, setLifted] = useState(false);
 
   // The handlers read the latest callbacks and position without being re-created per render.
   const latest = useRef({
@@ -156,6 +169,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
   const finish = useCallback(() => {
     active.current = null;
     setStart(null);
+    setLifted(false);
     latest.current.onDragChange?.(null);
   }, []);
 
@@ -206,6 +220,9 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
       last: at,
       root,
       target: e.currentTarget,
+      touch: e.pointerType === "touch",
+      down: { x: e.clientX, y: e.clientY },
+      lifted: false,
     };
     setStart(at);
     latest.current.onDragChange?.(at);
@@ -214,7 +231,16 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
   function onPointerMove(e: ReactPointerEvent<SVGElement>): void {
     const a = active.current;
     if (!a || a.pointerId !== e.pointerId) return;
-    const pointer = rootClientToCanonical(a.root, e.clientX, e.clientY);
+    if (a.touch && !a.lifted) {
+      // A finger that has not left the slop is still a tap: nothing moves yet.
+      if (Math.hypot(e.clientX - a.down.x, e.clientY - a.down.y) <= TOUCH_SLOP_PX) return;
+      a.lifted = true;
+      setLifted(true);
+    }
+    // Under a finger the disc sits TOUCH_LIFT_PX above the contact point, in screen space, so the
+    // lift is "up" on the screen in either orientation.
+    const lift = a.touch ? TOUCH_LIFT_PX : 0;
+    const pointer = rootClientToCanonical(a.root, e.clientX, e.clientY - lift);
     if (!pointer) return;
     const { pitch, runoff, constrain } = latest.current;
     const dragged = dragPosition(pointer, a.offset, pitch, runoff);
@@ -293,6 +319,7 @@ export function useDraggableEntity(options: UseDraggableEntityOptions): Draggabl
     onKeyDown,
     dragging,
     start,
+    lifted,
     cancel,
   };
 }
