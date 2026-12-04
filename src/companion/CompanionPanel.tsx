@@ -5,7 +5,10 @@
 // they stream; Stop aborts the reply). The streamed text is the caption; nothing is spoken yet.
 // A grounded answer (ADR 0031) ends with citation chips: a lesson chip opens that lesson step and
 // closes the panel; a source chip opens the registry page in a new tab.
-// The conversation lives in memory only until the memory phase.
+// The conversation itself stays in the page. What Libero learns about the learner (ADR 0034) lives in
+// the learner's memory folder and is shown, approved and reverted in the "What I learned about you"
+// card; closing the panel after a conversation tells the service the session ended (its review and
+// one journal entry).
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -24,6 +27,8 @@ import {
   fitHistory,
   streamChat,
 } from "./client.ts";
+import MemoryCard from "./MemoryCard.tsx";
+import { endSession } from "./memory-client.ts";
 import { cleanToken, forgetPairing, readPairing, savePairing } from "./pairing.ts";
 
 type View = "checking" | "offline" | "unpaired" | "chat";
@@ -136,6 +141,10 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  /** Bumped after every reply, so the memory card reloads. */
+  const [memoryKey, setMemoryKey] = useState(0);
+  /** How many turns the last session end covered, so one conversation is ended once. */
+  const ended = useRef(0);
   const nextId = useRef(1);
   const logRef = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -174,9 +183,15 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     if (open && !streaming) void find();
   }, [open]);
 
-  // Closing the panel stops a reply in progress.
+  // Closing the panel stops a reply in progress and ends the session for Libero's memory.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the close matters, not each turn.
   useEffect(() => {
-    if (!open) controller.current?.abort();
+    if (open) return;
+    controller.current?.abort();
+    if (token && turns.some((t) => t.role === "user") && turns.length !== ended.current) {
+      ended.current = turns.length;
+      void endSession(token, fitHistory(turns));
+    }
   }, [open]);
 
   // Keep the newest words in view while they stream.
@@ -268,6 +283,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     } finally {
       if (controller.current === abort) controller.current = null;
       setStreaming(false);
+      setMemoryKey((key) => key + 1);
     }
   }
 
@@ -287,6 +303,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     await forgetPairing();
     setToken(null);
     setTurns([]);
+    ended.current = 0;
     setCodeError(undefined);
     setView("unpaired");
   }
@@ -363,7 +380,9 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                 aria-live="polite"
                 aria-busy={streaming}
                 aria-label="Conversation with Libero"
-                className="min-h-32 flex-1 overflow-y-auto"
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling log must be keyboard reachable (axe scrollable-region-focusable).
+                tabIndex={0}
+                className="min-h-32 flex-1 overflow-y-auto outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
               >
                 <ol className="m-0 flex list-none flex-col gap-3 p-0">
                   {turns.length === 0 ? <li className={MUTED}>{COPY.empty}</li> : null}
@@ -397,6 +416,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                   ))}
                 </ol>
               </div>
+              {token ? <MemoryCard token={token} refreshKey={memoryKey} /> : null}
               {notice ? <ErrorLine>{notice}</ErrorLine> : null}
               <form
                 className="flex flex-col gap-2"
