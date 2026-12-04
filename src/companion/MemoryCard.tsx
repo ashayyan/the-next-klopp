@@ -27,6 +27,8 @@ export const MEMORY_COPY = {
   readOnly: "Git isn’t installed on this PC, so Libero can’t keep notes yet.",
   heldBack: (n: number) =>
     `${n === 1 ? "One line" : `${n} lines`} you typed into your notes looked like a password, link, path or instruction, so Libero moved ${n === 1 ? "it" : "them"} to held-back.md in your notes folder. ${n === 1 ? "It is" : "They are"} never saved in the history or read by Libero.`,
+  soulEdited:
+    "The Core section of SOUL.md no longer matches its lock: it was changed outside Libero, by hand or by another program. Check that file in your notes folder.",
   loading: "Reading Libero’s notes…",
   failed: "Libero’s notes didn’t load. Check that npm run buddy is still running.",
   waiting: "Waiting for you",
@@ -138,6 +140,11 @@ export default function MemoryCard({ token, refreshKey }: MemoryCardProps) {
             </p>
           ) : null}
           {record && !record.writable ? <p className={MUTED}>{MEMORY_COPY.readOnly}</p> : null}
+          {record && record.soul !== "ok" ? (
+            <p className="text-label" data-memory-soul={record.soul}>
+              {MEMORY_COPY.soulEdited}
+            </p>
+          ) : null}
           {record && record.heldBack > 0 ? (
             <p className={MUTED} data-memory-held-back>
               {MEMORY_COPY.heldBack(record.heldBack)}

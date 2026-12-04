@@ -34,6 +34,7 @@ describe("memory client", () => {
     expect(record).toEqual({
       writable: true,
       heldBack: 0,
+      soul: "ok",
       notes: { user: [], memory: [] },
       changes: [],
       proposals: [],
@@ -72,6 +73,11 @@ describe("memory client", () => {
     await expect(
       readMemory(TOKEN, fake(() => new Response("<html>", { status: 200 })).impl),
     ).rejects.toMatchObject({ reason: "refused" });
+  });
+
+  it("reads the SOUL Core status, defaulting to ok (IN-02)", () => {
+    expect(parseRecord({ soul: "edited" }).soul).toBe("edited");
+    expect(parseRecord({ soul: "<b>" }).soul).toBe("ok");
   });
 
   it("keys repeated lines apart (IN-05)", () => {

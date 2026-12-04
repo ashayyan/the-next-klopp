@@ -35,6 +35,8 @@ export interface MemoryRecord {
   writable: boolean;
   /** Lines typed into the notes by hand that were held back from git (WR-03). */
   heldBack: number;
+  /** "edited" or "missing" when SOUL.md's Core no longer matches its lock (IN-02). */
+  soul: "ok" | "edited" | "missing";
   notes: { user: string[]; memory: string[] };
   changes: MemoryChange[];
   proposals: MemoryProposal[];
@@ -97,6 +99,7 @@ export function parseRecord(body: unknown): MemoryRecord {
       typeof raw.heldBack === "number" && Number.isInteger(raw.heldBack) && raw.heldBack > 0
         ? Math.min(raw.heldBack, 999)
         : 0,
+    soul: raw.soul === "edited" || raw.soul === "missing" ? raw.soul : "ok",
     notes: { user: strings(notes.user), memory: strings(notes.memory) },
     changes,
     proposals,

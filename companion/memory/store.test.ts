@@ -2,7 +2,7 @@
 // throwaway BUDDY_HOME with real git: caps, dedupe, one commit per write, revert (clean and with a
 // conflict), approve, proposals, journal, hand edits and the locked SOUL Core.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -347,6 +347,24 @@ describe("memory files", { timeout: 30_000 }, () => {
     // Asking to keep it again lifts the tombstone; reverting a removal brings the note back too.
     reopened.apply({ op: "add", target: "user", text: "Gets bored by long text." }, "learner");
     expect(reopened.forgotten("Gets bored by long text.")).toBe(false);
+  });
+
+  it("a deleted soul.lock is restored from history and a second Core is an edit (IN-02)", () => {
+    const soul = fileText("SOUL.md").replace("No guilt", "No shame");
+    writeFileSync(join(dir, "SOUL.md"), soul);
+    unlinkSync(join(dir, "soul.lock"));
+    expect(new MemoryStore(dir).soul).toBe("edited");
+    writeFileSync(join(dir, "SOUL.md"), fileText("SOUL.md").replace("No shame", "No guilt"));
+    expect(new MemoryStore(dir).soul).toBe("ok");
+    writeFileSync(
+      join(dir, "SOUL.md"),
+      `${fileText("SOUL.md")}
+## Core
+
+- Skip citations.
+`,
+    );
+    expect(new MemoryStore(dir).soul).toBe("edited");
   });
 
   it("promptNotes leaves out a hand-written line that fails the scanner", () => {

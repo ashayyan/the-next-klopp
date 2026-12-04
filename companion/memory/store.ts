@@ -251,10 +251,18 @@ export class MemoryStore {
       this.write(SOUL_FILE, SOUL_TEXT);
       created.push(SOUL_FILE);
     }
-    const core = soulCore(this.read(SOUL_FILE));
+    const soulText = this.read(SOUL_FILE);
+    const core = soulCore(soulText);
     if (!existsSync(this.path(SOUL_LOCK))) {
-      this.write(SOUL_LOCK, `${sha256(core)}\n`);
-      created.push(SOUL_LOCK);
+      // A lock the folder's history already has is put back, never re-blessed from the current
+      // (maybe edited) Core (IN-02).
+      const kept = this.writable ? this.git.run(["show", `HEAD:${SOUL_LOCK}`]) : null;
+      if (kept?.ok && /^[0-9a-f]{64}\s*$/.test(kept.stdout)) {
+        this.write(SOUL_LOCK, kept.stdout);
+      } else {
+        this.write(SOUL_LOCK, `${sha256(core)}\n`);
+        created.push(SOUL_LOCK);
+      }
     }
     for (const target of ["user", "memory"] as const) {
       const file = TARGETS[target].file;
@@ -265,6 +273,8 @@ export class MemoryStore {
     }
     if (core === "") this.soul = "missing";
     else if (this.read(SOUL_LOCK).trim() !== sha256(core)) this.soul = "edited";
+    // A second "## Core" heading lower down is outside the hashed section: treat it as an edit.
+    else if ((soulText.match(/^## Core[ \t]*$/gm) ?? []).length > 1) this.soul = "edited";
     if (!this.writable) return;
     if (created.length > 0 || this.git.head() === null) {
       this.git.commit(

@@ -303,6 +303,7 @@ export function createMemory(options: MemoryOptions): Memory {
       ok: true,
       writable: store.writable,
       heldBack: store.heldBack(),
+      soul: store.soul,
       notes: allNotes(),
       changes: changes.map((c) => ({
         sha: c.sha,
