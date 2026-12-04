@@ -832,7 +832,7 @@ export async function capture(browser: Browser, input: CaptureInput): Promise<Ca
   const screenshots: ScreenshotRecord[] = [];
   const results: CheckResult[] = [];
   const states: (string | null)[] = [null, ...input.states];
-  const families = [...new Set(FONT_KEYS.map((k) => input.tokens.font[k].$value[0] as string))];
+  const families = [...new Set(FONT_KEYS.flatMap((k) => input.tokens.font[k]?.$value[0] ?? []))];
   let copyText = "";
   const copyTheme = input.themes.includes(input.primaryTheme)
     ? input.primaryTheme
