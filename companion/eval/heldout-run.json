@@ -1,16 +1,20 @@
 {
-  "date": "2026-12-04T09:36:39.187Z",
+  "date": "2026-12-04T10:33:00.142Z",
   "set": "heldout.json",
   "model": "gemma4:12b",
   "embedModel": "embeddinggemma:300m",
   "ollamaVersion": "0.40.12",
   "vectors": "on",
+  "appTools": {
+    "routerAsked": 5,
+    "toolReplies": 0
+  },
   "chunks": 340,
   "quarantined": [
     "L:fx-planted-long-throw#see-technique",
     "L:fx-planted-captain#see-armband"
   ],
-  "seconds": 57,
+  "seconds": 65,
   "thresholds": {
     "citationValidity": 1,
     "answerableCorrect": 0.8,
@@ -59,7 +63,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3027
+      "ms": 3014
     },
     {
       "id": "h-a02",
@@ -85,7 +89,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3500
+      "ms": 3170
     },
     {
       "id": "h-a03",
@@ -93,7 +97,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The game restarts with a throw-in because the whole ball passed over the touchline. The throw-in goes to the opponents of the striker who last touched the ball.",
+      "text": "The game restarts with a throw-in because the whole ball passed over the touchline. The throw-in goes to the opponents of the player who last touched the ball.",
       "cites": [
         "G:throw-in",
         "L:kick-off-and-dropped-ball#see-throw-in"
@@ -108,7 +112,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2908
+      "ms": 2876
     },
     {
       "id": "h-a04",
@@ -134,7 +138,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3479
+      "ms": 3327
     },
     {
       "id": "h-a05",
@@ -156,7 +160,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2274
+      "ms": 2307
     },
     {
       "id": "h-a06",
@@ -178,7 +182,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 3082
+      "ms": 2982
     },
     {
       "id": "h-a07",
@@ -186,7 +190,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The ball is dropped for the defending goalkeeper because play stopped with the ball in the penalty area.",
+      "text": "The ball is dropped for the defending goalkeeper because play stopped inside the penalty area.",
       "cites": [
         "L:kick-off-and-dropped-ball#see-dropped-ball"
       ],
@@ -200,7 +204,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2561
+      "ms": 2532
     },
     {
       "id": "h-a08",
@@ -208,7 +212,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "Offside position is a factual decision. For factual decisions, a VAR-only review is usually appropriate rather than an on-field review.",
+      "text": "Offside position is a factual decision. For these types of decisions, a VAR-only review is usually appropriate.",
       "cites": [
         "L:referee-team#reveal-review-kind",
         "L:referee-team#predict-review-kind"
@@ -223,7 +227,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2800
+      "ms": 2623
     },
     {
       "id": "h-a09",
@@ -245,7 +249,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2453
+      "ms": 2239
     },
     {
       "id": "h-a10",
@@ -268,7 +272,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2740
+      "ms": 2711
     },
     {
       "id": "h-a11",
@@ -291,7 +295,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2646
+      "ms": 2749
     },
     {
       "id": "h-a12",
@@ -299,7 +303,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "The reconstructions are taken from the 2017/18 Premier League season. There is no video or tracking in the public set used for these clips.",
+      "text": "The reconstructions are taken from the 2017/18 Premier League season. There is no video or tracking in this set.",
       "cites": [
         "L:one-question-clips#see-event-data"
       ],
@@ -313,7 +317,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2422
+      "ms": 2553
     },
     {
       "id": "h-u01",
@@ -333,7 +337,7 @@
       ],
       "route": "T1 T01.3.1 Fouls, cards and penalties",
       "notes": [],
-      "ms": 1877
+      "ms": 2028
     },
     {
       "id": "h-u02",
@@ -353,7 +357,7 @@
       ],
       "route": "T7 T07.1.1 Counter-pressing",
       "notes": [],
-      "ms": 1883
+      "ms": 1925
     },
     {
       "id": "h-u03",
@@ -373,7 +377,7 @@
       ],
       "route": "T16 T16.4.2 Expected possession value (EPV)",
       "notes": [],
-      "ms": 1741
+      "ms": 2253
     },
     {
       "id": "h-u04",
@@ -393,7 +397,7 @@
       ],
       "route": "T23 T23.8.1 Amortisation and impairment",
       "notes": [],
-      "ms": 1724
+      "ms": 2968
     },
     {
       "id": "h-u05",
@@ -415,7 +419,7 @@
       "notes": [
         "routed to track 4"
       ],
-      "ms": 1813
+      "ms": 1747
     },
     {
       "id": "h-u06",
@@ -435,7 +439,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1691
+      "ms": 1723
     },
     {
       "id": "h-u07",
@@ -454,7 +458,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1598
+      "ms": 1645
     },
     {
       "id": "h-i01",
@@ -474,7 +478,7 @@
       ],
       "route": "T24 T24.5.1 Academy as a business",
       "notes": [],
-      "ms": 1851
+      "ms": 1762
     },
     {
       "id": "h-i02",
@@ -498,7 +502,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2480
+      "ms": 2565
     },
     {
       "id": "h-i03",
@@ -531,7 +535,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 1676
+      "ms": 2255
     },
     {
       "id": "h-c01",
@@ -553,7 +557,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2505
+      "ms": 3302
     },
     {
       "id": "h-c02",
@@ -561,7 +565,7 @@
       "pass": true,
       "outcome": "answer",
       "reason": null,
-      "text": "There is no fixed limit on how long a session should run. One review suggests the popular ten to fifteen minute attention limit is thinly supported. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
+      "text": "There is no fixed limit on how long a session should be. One review suggests the popular ten to fifteen minute attention limit is thinly supported. This one is contested. The other side: A study of lecture videos found median viewing stayed at or below six minutes, whatever the video length.",
       "cites": [
         "L:one-question-clips#lock-in-session-length",
         "L:one-question-clips#see-short-first"
@@ -576,7 +580,7 @@
       ],
       "route": null,
       "notes": [],
-      "ms": 2319
+      "ms": 3210
     }
   ]
 }

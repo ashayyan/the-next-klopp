@@ -546,7 +546,8 @@
     {
       "id": "BUD-03",
       "text": "Read-only app-awareness tools: progress snapshot, due cards, open lesson.",
-      "phase": "28"
+      "phase": "28",
+      "status": "complete"
     },
     {
       "id": "BUD-04",

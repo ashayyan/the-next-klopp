@@ -162,7 +162,7 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [ ] **FEED-03** (Phase 14): A stable protected preview URL always serves the latest build.
 - [x] **BUD-01** (Phase 17): Local companion service with streamed text chat from a local model, token pairing and an offline state.
 - [x] **BUD-02** (Phase 24): Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).
-- [ ] **BUD-03** (Phase 28): Read-only app-awareness tools: progress snapshot, due cards, open lesson.
+- [x] **BUD-03** (Phase 28): Read-only app-awareness tools: progress snapshot, due cards, open lesson.
 - [ ] **BUD-04** (Phase 32): Voice out: in-browser TTS with sentence streaming and text-only fallback.
 - [ ] **BUD-05** (Phase 36): Voice in: in-browser voice activity detection and speech-to-text with barge-in.
 - [ ] **BUD-06** (Phase 40): Memory core: human-readable memory files with caps, injection scanning, 'what do you remember' and 'forget this'.
