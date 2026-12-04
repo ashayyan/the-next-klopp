@@ -6,7 +6,7 @@
 // the copy (the screen keeps one accent fill).
 import { expect, type Page } from "@playwright/test";
 import type { AppReplicaProps } from "../../src/interactions/schemas.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="app-replica"]';
 const NOT_SAVED = "Practice copy: this note is not saved.";
@@ -24,7 +24,7 @@ export async function complete(
       ? root.locator("[data-replica-session]")
       : root.getByRole("button", { name: "I'm confused here", exact: true });
   if (d.kind === "pointer") {
-    await control.click();
+    await press(d, control);
     return;
   }
   await d.tabTo(control);

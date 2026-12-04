@@ -25,7 +25,7 @@ import {
   zoneAttack,
   zoneOptions,
 } from "../../src/watch-gym/answers.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press, pressAt } from "../walker/drivers.ts";
 import { pickWithKeyboard } from "./tap-pitch.ts";
 
 const SLOT = '[data-interaction="watch-gym-clip"]';
@@ -64,9 +64,10 @@ async function panelClient(page: Page, p: { x: number; y: number }) {
   return client;
 }
 
-async function completePointer(page: Page, question: MissionQuestion): Promise<void> {
+async function completePointer(d: PointerDriver, question: MissionQuestion): Promise<void> {
+  const page = d.page;
   const root = page.locator(ROOT);
-  await root.getByRole("button", { name: "Play sequence" }).click();
+  await press(d, root.getByRole("button", { name: "Play sequence" }));
   const panel = page.locator(PANEL);
   await expect(panel, "watch-gym-clip: Play wakes the panel").toHaveAttribute(
     "data-panel-open",
@@ -78,7 +79,7 @@ async function completePointer(page: Page, question: MissionQuestion): Promise<v
     const disc = panel.locator(`[data-frozen-entity="${answer.entity}"]`);
     const box = await disc.boundingBox();
     if (!box) throw new Error(`watch-gym-clip: no disc for “${answer.entity}”`);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await pressAt(d, box.x + box.width / 2, box.y + box.height / 2);
   } else {
     let at: { x: number; y: number };
     if (answer.kind === "tap-point") at = { x: answer.x, y: answer.y };
@@ -88,13 +89,13 @@ async function completePointer(page: Page, question: MissionQuestion): Promise<v
       at = cellCentre(cell, zoneAttack(answer));
     } else throw new Error("watch-gym-clip: a choice answer has no pitch panel");
     const client = await panelClient(page, at);
-    await page.mouse.click(client.x, client.y);
+    await pressAt(d, client.x, client.y);
   }
   await expect(panel, "watch-gym-clip: the tap placed an answer").toHaveAttribute(
     "data-answer-state",
     "placed",
   );
-  await panel.getByRole("button", { name: "Check answer", exact: true }).click();
+  await press(d, panel.getByRole("button", { name: "Check answer", exact: true }));
 }
 
 /** The index of the radio row that answers the question, from the same lists the panel draws. */
@@ -159,7 +160,7 @@ export async function complete(
   const reader = d.kind === "pointer" ? d.page : d.read;
   // The lazy chunk, the mission chunk and the clip file may still be loading.
   await reader.locator(`${ROOT} [data-clip-stage="ready"]`).waitFor();
-  if (d.kind === "pointer") await completePointer(d.page, question);
+  if (d.kind === "pointer") await completePointer(d, question);
   else await completeKeyboard(d, question);
 }
 

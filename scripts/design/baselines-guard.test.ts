@@ -175,9 +175,9 @@ describe("workflow files", () => {
 
   it("run the visual job of ci.yml in the image whose tag equals the @playwright/test pin", () => {
     expect(PLAYWRIGHT_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    // The visual job and the walker job (the sharded lesson walker that the required build job
-    // gates on, ADR 0025) carry the image.
-    expect(occurrences(CI, IMAGE)).toBe(2);
+    // The visual job, the walker job (the sharded lesson walker that the required build job gates
+    // on, ADR 0025) and the touch walk (walker-touch, 13-01) carry the image.
+    expect(occurrences(CI, IMAGE)).toBe(3);
     const walkerJob = CI.slice(CI.indexOf("\n  walker:"), CI.indexOf("\n  build:"));
     expect(walkerJob).toContain(`image: ${IMAGE}`);
     const visualJob = CI.slice(CI.indexOf("\n  visual:"));

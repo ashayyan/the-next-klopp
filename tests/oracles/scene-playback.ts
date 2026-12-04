@@ -5,7 +5,7 @@
 // that part: the readout must open on `from` and, after the right end is reached, stand on `to`.
 import { expect, type Page } from "@playwright/test";
 import type { ScenePlaybackProps } from "../../src/interactions/schemas.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="scene-playback"]';
 /** The "{t} s / {end} s" readout of the playback bar. */
@@ -38,7 +38,7 @@ export async function complete(
     const count = await buttons.count();
     for (let i = 0; i < count; i += 1) {
       if (d.kind === "pointer") {
-        await buttons.nth(i).click();
+        await press(d, buttons.nth(i));
       } else {
         await d.tabTo(buttons.nth(i));
         await d.press("Enter");
@@ -60,7 +60,7 @@ export async function complete(
     await slider.scrollIntoViewIfNeeded();
     const box = await slider.boundingBox();
     if (!box) throw new Error("scene-playback: no box for the Sequence time slider");
-    await slider.click({ position: { x: box.width - 1, y: box.height / 2 } });
+    await press(d, slider, { position: { x: box.width - 1, y: box.height / 2 } });
   } else {
     await d.tabTo(slider);
     await d.press("End");

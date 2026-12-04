@@ -1,11 +1,18 @@
 // Interaction drivers and the oracle contract (RESEARCH Pattern 6). An oracle completes one
 // interaction twice: once with the pointer and once with the keyboard only. The keyboard driver has
 // no click, so a keyboard pass cannot cheat; `tabTo` proves the target is reachable with Tab.
+//
+// A pointer driver is a mouse, or a finger when `touch` is set (the touch walk, PH-01): oracles go
+// through `press`, `pressAt` and `dragPath`, which tap and drag with touch events on a touch driver
+// and click and drag with the mouse otherwise, so one oracle serves both.
 import type { Locator, Page } from "@playwright/test";
+import { TOUCH_LIFT_PX } from "../../src/pitch/drag.ts";
 
 export interface PointerDriver {
   kind: "pointer";
   page: Page;
+  /** A finger on a touch screen: taps and touch drags, never mouse events. */
+  touch?: boolean;
 }
 
 type Key =
@@ -46,6 +53,107 @@ export interface Oracle<P> {
 
 export function pointerDriver(page: Page): PointerDriver {
   return { kind: "pointer", page };
+}
+
+/** A finger: the touch walk's driver (the context has `hasTouch`). */
+export function touchDriver(page: Page): PointerDriver {
+  return { kind: "pointer", page, touch: true };
+}
+
+/** Click with the mouse, or tap with a finger. */
+export async function press(
+  d: PointerDriver,
+  target: Locator,
+  options: { position?: { x: number; y: number } } = {},
+): Promise<void> {
+  if (d.touch) await target.tap(options);
+  else await target.click(options);
+}
+
+/** Click or tap at a client point. */
+export async function pressAt(d: PointerDriver, x: number, y: number): Promise<void> {
+  if (d.touch) await d.page.touchscreen.tap(x, y);
+  else await d.page.mouse.click(x, y);
+}
+
+type Point = { x: number; y: number };
+
+/**
+ * One finger on the screen through the Chrome DevTools protocol: touchStart, touchMove steps and
+ * touchEnd, so the page sees real touch and pointer events with `pointerType: "touch"` and the
+ * browser applies `touch-action` (Playwright's touchscreen API only taps).
+ */
+export async function touchPath(
+  page: Page,
+  points: readonly Point[],
+  steps = 12,
+  /** Hold the finger still this long after touchStart (a long-press that starts a list drag). */
+  holdMs = 0,
+): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const [first, ...rest] = points;
+    if (!first) return;
+    const at = (p: Point) => [{ x: Math.round(p.x), y: Math.round(p.y), id: 1 }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(first) });
+    if (holdMs > 0) await page.waitForTimeout(holdMs);
+    let from = first;
+    for (const to of rest) {
+      for (let i = 1; i <= steps; i += 1) {
+        const p = {
+          x: from.x + ((to.x - from.x) * i) / steps,
+          y: from.y + ((to.y - from.y) * i) / steps,
+        };
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(p) });
+      }
+      from = to;
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+}
+
+/**
+ * A drag of a pitch entity from its centre `from` to the client point `to`, where the entity should
+ * land. The mouse goes from, a 4 px start move, then to. A finger does the same, but the disc rides
+ * TOUCH_LIFT_PX above a finger (PH-03), so the finger ends that far below `to`; the page is first
+ * scrolled so the whole finger path is on screen.
+ */
+export async function dragPath(
+  d: PointerDriver,
+  from: Point,
+  to: Point,
+  steps = 12,
+): Promise<void> {
+  const page = d.page;
+  if (!d.touch) {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 4, from.y + 4, { steps: 3 });
+    await page.mouse.move(to.x, to.y, { steps });
+    await page.mouse.up();
+    return;
+  }
+  const finger = { x: to.x, y: to.y + TOUCH_LIFT_PX };
+  const height = page.viewportSize()?.height ?? 0;
+  const top = Math.min(from.y, finger.y);
+  const bottom = Math.max(from.y, finger.y);
+  const margin = 8;
+  let dy = 0;
+  if (bottom > height - margin) dy = bottom - (height - margin);
+  if (top - dy < margin) dy = top - margin;
+  if (dy !== 0) {
+    // The page may not scroll the whole way (its end): shift by what it really scrolled.
+    dy = await page.evaluate(async (by) => {
+      const before = window.scrollY;
+      window.scrollBy(0, by);
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      return window.scrollY - before;
+    }, dy);
+  }
+  const shift = (p: Point) => ({ x: p.x, y: p.y - dy });
+  await touchPath(page, [shift(from), { x: from.x + 4, y: from.y - dy + 4 }, shift(finger)], steps);
 }
 
 /** Where the focused element sits: document-relative top, its layout column and a name for errors. */

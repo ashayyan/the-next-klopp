@@ -6,7 +6,7 @@
 import { expect, type Page } from "@playwright/test";
 import { LAST_STAGE, STAGE_NAMES } from "../../src/interactions/loop-steps/model.ts";
 import type { LoopStepsProps } from "../../src/interactions/schemas.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="loop-steps"]';
 
@@ -19,7 +19,7 @@ export async function complete(
   await root.waitFor();
   if (d.kind === "pointer") {
     const next = root.getByRole("button", { name: "Next stage", exact: true });
-    for (let i = 0; i < LAST_STAGE; i += 1) await next.click();
+    for (let i = 0; i < LAST_STAGE; i += 1) await press(d, next);
     return;
   }
   const slider = root.getByRole("slider", { name: "Stage" });

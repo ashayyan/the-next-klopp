@@ -26,7 +26,7 @@ import {
 } from "../../src/interactions/tap-pitch/grade.ts";
 import type { TapPitchItem } from "../../src/schemas/lesson.ts";
 import { QUIZ_CORRECT } from "../../src/ui/lesson/QuizOption.tsx";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press, pressAt } from "../walker/drivers.ts";
 import { readManifest } from "../walker/manifest.ts";
 
 const SLOT = '[data-interaction="tap-pitch"]';
@@ -107,8 +107,8 @@ async function completeText(
     if (index < 0) throw new Error(`tap-pitch: no named zone is correct for “${item.id}”`);
     const radios = root.getByRole("radio");
     if (d.kind === "pointer") {
-      await radios.nth(index).click();
-      await check.click();
+      await press(d, radios.nth(index));
+      await press(d, check);
       return;
     }
     await d.tabTo(radios.first());
@@ -130,10 +130,10 @@ async function completeText(
       [area, cell.col],
       [side, cell.row],
     ] as const) {
-      await trigger.click();
-      await trigger.page().getByRole("option").nth(index).click();
+      await press(d, trigger);
+      await press(d, trigger.page().getByRole("option").nth(index));
     }
-    await check.click();
+    await press(d, check);
     return;
   }
   await pickWithKeyboard(d, area, CELL_COLUMNS[cell.col] ?? "", CELL_COLUMNS.length);
@@ -171,12 +171,12 @@ export async function complete(
     return { x: p.x, y: p.y };
   }, at);
   if (!client) throw new Error("tap-pitch: the pitch has no canonical root");
-  await d.page.mouse.click(client.x, client.y);
+  await pressAt(d, client.x, client.y);
   await expect(
     root.locator("[data-tap-readout]"),
     "tap-pitch: the tap placed your answer",
   ).toContainText("Your answer:");
-  await root.getByRole("button", { name: "Check answer", exact: true }).click();
+  await press(d, root.getByRole("button", { name: "Check answer", exact: true }));
 }
 
 interface Driver {

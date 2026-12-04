@@ -5,7 +5,7 @@
 // Enter. assertDone reads `data-done` and the marks.
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { OrderSequenceProps } from "../../src/interactions/schemas.ts";
-import type { KeyboardDriver, PointerDriver } from "../walker/drivers.ts";
+import { type KeyboardDriver, type PointerDriver, press, touchPath } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="order-sequence"]';
 const CHECK = "Check order";
@@ -46,20 +46,31 @@ async function dragOnce(d: PointerDriver, props: OrderSequenceProps): Promise<vo
   const order = await currentOrder(page);
   const gap = firstMisplaced(order, props.correctOrder);
   if (!gap) return;
+  // A finger moves the item one row up: on a short landscape screen the target row of a long move
+  // can lie off screen, and a finger cannot scroll while it holds a drag. The Move buttons finish.
+  const toAt = d.touch ? gap.from - 1 : gap.at;
   const handle = page.locator(`${SLOT} [data-order-handle="${gap.want}"]`);
-  const target = page.locator(`${SLOT} [data-order-item="${order[gap.at]}"]`);
+  const target = page.locator(`${SLOT} [data-order-item="${order[toAt]}"]`);
   await handle.scrollIntoViewIfNeeded();
   const from = await handle.boundingBox();
   const to = await target.boundingBox();
   if (!from || !to) throw new Error("order-sequence: no box for the handle or the target row");
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  // Small first steps start the drag, then travel to the middle of the target row.
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 - 6, { steps: 3 });
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
-  await page.mouse.up();
+  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+  const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
+  if (d.touch) {
+    // A finger holds the handle before it moves (the touch sensor waits for a long press, so a
+    // swipe over the list still scrolls), then travels to the middle of the target row.
+    await touchPath(page, [start, { x: start.x, y: start.y - 6 }, end], 12, 300);
+  } else {
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    // Small first steps start the drag, then travel to the middle of the target row.
+    await page.mouse.move(start.x, start.y - 6, { steps: 3 });
+    await page.mouse.move(end.x, end.y, { steps: 12 });
+    await page.mouse.up();
+  }
   await expect
-    .poll(async () => (await currentOrder(page))[gap.at], {
+    .poll(async () => (await currentOrder(page))[toAt], {
       message: "order-sequence: the dragged item moved to its target row",
     })
     .toBe(gap.want);
@@ -82,14 +93,14 @@ export async function complete(
       const order = await currentOrder(page);
       const gap = firstMisplaced(order, props.correctOrder);
       if (!gap) break;
-      await upButton(page, props, gap.want).click();
+      await press(d, upButton(page, props, gap.want));
       await expect
         .poll(async () => (await currentOrder(page)).indexOf(gap.want), {
           message: "order-sequence: Move up moved the item",
         })
         .toBe(gap.from - 1);
     }
-    await page.locator(SLOT).getByRole("button", { name: CHECK, exact: true }).click();
+    await press(d, page.locator(SLOT).getByRole("button", { name: CHECK, exact: true }));
     return;
   }
   for (let at = 0; at < props.correctOrder.length; at += 1) {

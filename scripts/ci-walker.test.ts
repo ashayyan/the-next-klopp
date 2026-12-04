@@ -134,9 +134,35 @@ describe("ports and the image", () => {
     }
   });
 
-  it("uses the Playwright image in exactly the visual and walker jobs", () => {
-    expect(ci.split(IMAGE).length - 1).toBe(2);
+  it("uses the Playwright image in exactly the visual, walker and walker-touch jobs", () => {
+    expect(ci.split(IMAGE).length - 1).toBe(3);
     expect(j.visual).toContain(`image: ${IMAGE}`);
     expect(j.walker).toContain(`image: ${IMAGE}`);
+    expect(j["walker-touch"]).toContain(`image: ${IMAGE}`);
+  });
+});
+
+// PH-01 (plan 13-01): the touch walk runs as its own job, one per phone project, in the same pinned
+// image; the walker shards run the desktop project only. It is not required and `build` does not
+// gate on it, so the four shards keep their time.
+describe("walker-touch job", () => {
+  const touch = j["walker-touch"] ?? "";
+
+  it("runs each touch project in the pinned image, the project through env", () => {
+    expect(touch).toContain(`image: ${IMAGE}`);
+    expect(touch).toContain("fail-fast: false");
+    expect(touch).toMatch(/project: \[touch-320, touch-375, touch-430, touch-landscape\]/);
+    expect(touch).toContain('--project="$PROJECT"');
+    expect(touch).toContain(`PROJECT: ${EXPRESSION_OPEN} matrix.project }}`);
+    expect(touch).toMatch(/timeout-minutes: (\d+)/);
+  });
+
+  it("builds the fixtures before the walk, and the shards run only the desktop project", () => {
+    expect(touch.indexOf("build-fixtures.ts")).toBeLessThan(touch.indexOf("playwright test"));
+    expect(walker).toContain("--project=desktop");
+  });
+
+  it("is not a need of the required build job", () => {
+    expect(build).not.toContain("walker-touch");
   });
 });
