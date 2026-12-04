@@ -389,7 +389,9 @@ export function createMemory(options: MemoryOptions): Memory {
       const count = typed.filter((m) => m.role === "user").length;
       if (count === 0) return { status: 200, body: recordBody() };
       await schedule(turns.slice(-REVIEW_TURNS));
-      const kept = sessionNotes;
+      // Only notes still kept count: one forgotten or reverted in this chat is not "new" (CR-02).
+      const now = [...store.notes("user"), ...store.notes("memory")];
+      const kept = sessionNotes.filter((n) => now.includes(n));
       sessionNotes = [];
       store.journal([
         `A chat of ${count} message${count === 1 ? "" : "s"} from you.`,

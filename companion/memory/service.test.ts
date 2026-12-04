@@ -379,6 +379,9 @@ describe("forget and revert stick (CR-02)", { timeout: 30_000 }, () => {
     await call("/memory/session-end", { messages: history });
     const after = await record();
     expect(after.notes.user).toEqual([BORED]);
+    // The journal counts only the note still kept, not the reverted one.
+    const journal = readFileSync(join(root, "home", "journal", "2026-12-04.md"), "utf8");
+    expect(journal).toContain("- 1 new note, listed under");
     expect(await say("What do you remember about me?")).not.toContain("mornings");
   });
 
