@@ -140,12 +140,14 @@ beforeEach(() => {
 });
 
 describe("TracksPage", () => {
-  it("has one h1 'Tracks' and a context line with the counted number of tracks", () => {
+  it("has one h1 'Tracks' and a context line counting the tracks the map draws", () => {
     const html = render();
     expect(count(html, "<h1")).toBe(1);
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Tracks<\/h1>/);
+    // The count is the map's own (FLOORS, T00 to T46), never the shorter list of brief tracks.
+    expect(count(html, "data-room=")).toBe(47);
     expect(html).toContain(
-      "3 tracks, from the laws of the game to running a club. Lessons ship one chapter at a time.",
+      "47 tracks, from the laws of the game to running a club. Lessons ship one chapter at a time.",
     );
   });
 

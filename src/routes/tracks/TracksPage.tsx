@@ -92,7 +92,7 @@ export function TracksPageView({ progress = emptyListProgress() }: { progress?: 
           Tracks
         </h1>
         <p className="mt-2 max-w-180 text-ink-muted text-label">
-          {`${plural(curriculum.tracks.length, "track", "tracks")}, from the laws of the game to running a club. Lessons ship one chapter at a time.`}
+          {`${plural(building.totals.tracks, "track", "tracks")}, from the laws of the game to running a club. Lessons ship one chapter at a time.`}
         </p>
         <SectionMap state={building} nextLessonIndex={nextIndex} />
         <div className="max-w-180">
