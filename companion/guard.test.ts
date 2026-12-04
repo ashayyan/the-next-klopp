@@ -114,6 +114,15 @@ describe("BUDDY_ORIGINS parsing", () => {
     expect(normaliseOllamaHost("http://box:11434/")).toBe("http://box:11434");
     expect(normaliseOllamaHost(undefined)).toBe("http://127.0.0.1:11434");
   });
+
+  it("reads OLLAMA_HOST the way Ollama does: a bare host gets 11434, bind-all means loopback (WR-06)", () => {
+    expect(normaliseOllamaHost("0.0.0.0")).toBe("http://127.0.0.1:11434");
+    expect(normaliseOllamaHost("0.0.0.0:11434")).toBe("http://127.0.0.1:11434");
+    expect(normaliseOllamaHost("[::]:11434")).toBe("http://127.0.0.1:11434");
+    expect(normaliseOllamaHost("box")).toBe("http://box:11434");
+    expect(normaliseOllamaHost("http://box")).toBe("http://box");
+    expect(normaliseOllamaHost("https://box/ollama/")).toBe("https://box/ollama");
+  });
 });
 
 describe("bearer token", () => {

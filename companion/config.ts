@@ -60,12 +60,25 @@ export function parseOrigins(list: string | undefined): { ok: string[]; refused:
   return { ok, refused };
 }
 
-/** `OLLAMA_HOST` may be `host:port` (Ollama's own form) or a full http URL; the result has no trailing slash. */
+/**
+ * `OLLAMA_HOST` read the way Ollama reads it: a bare `host` or `host:port` (Ollama's own form, port
+ * 11434 when absent) or a full http(s) URL (its scheme's default port when absent). The bind-all
+ * addresses `0.0.0.0` and `::`, which learners set to expose Ollama, mean this machine: a client
+ * cannot connect to them on Windows, so they become 127.0.0.1. No trailing slash.
+ */
 export function normaliseOllamaHost(value: string | undefined): string {
   const text = (value ?? "").trim();
   if (text === "") return DEFAULT_OLLAMA_HOST;
-  const withScheme = /^https?:\/\//.test(text) ? text : `http://${text}`;
-  return withScheme.replace(/\/+$/, "");
+  const hasScheme = /^https?:\/\//i.test(text);
+  let url: URL;
+  try {
+    url = new URL(hasScheme ? text : `http://${text}`);
+  } catch {
+    return DEFAULT_OLLAMA_HOST;
+  }
+  if (!hasScheme && url.port === "") url.port = "11434";
+  if (url.hostname === "0.0.0.0" || url.hostname === "[::]") url.hostname = "127.0.0.1";
+  return `${url.origin}${url.pathname}`.replace(/\/+$/, "");
 }
 
 /** The data folder: BUDDY_HOME, else `%USERPROFILE%\.klopp-companion` (never inside the repo). */
