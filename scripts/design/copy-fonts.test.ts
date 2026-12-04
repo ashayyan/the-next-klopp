@@ -65,10 +65,10 @@ describe("the system families", () => {
   const refs = collectReferences(root);
   const files = [...new Set(refs.flatMap((i) => i.refs.map((x) => x.src)))];
 
-  it("references the DESIGN.md families plus Geist Pixel from the Phase 10 direction sets", () => {
+  it("references the DESIGN.md families, Geist Pixel included since Phase 11", () => {
     expect(refs[0]?.input).toBe(SYSTEM_INPUT);
     expect(new Set(refs[0]?.refs.map((x) => x.family))).toEqual(
-      new Set(["mona-sans", "geist-mono"]),
+      new Set(["mona-sans", "geist-mono", "geist-pixel"]),
     );
     expect(new Set(refs.flatMap((i) => i.refs.map((x) => x.family)))).toEqual(
       new Set(["mona-sans", "geist-mono", "geist-pixel"]),

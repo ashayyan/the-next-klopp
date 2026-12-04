@@ -160,7 +160,10 @@ test.describe("pitch-size corner handle by pointer", () => {
     await page.mouse.move(box.x + 2000, box.y + 2000, { steps: 8 });
     await page.mouse.up();
     expect(await currentSize(root)).toEqual({ length: 120, width: 90 });
-    // Back to the top-left of the frame: the smallest legal corner, never smaller.
+    // Back to the top-left of the frame: the smallest legal corner, never smaller. The grown handle
+    // can sit below the first screen since the Section type steps (Phase 11), so bring it into view
+    // first: a pointer cannot press what is off screen.
+    await root.locator("[data-pitch-corner] [data-hit]").scrollIntoViewIfNeeded();
     const again = await root.locator("[data-pitch-corner] [data-hit]").boundingBox();
     if (!again) throw new Error("no handle box");
     await page.mouse.move(again.x + again.width / 2, again.y + again.height / 2);

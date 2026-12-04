@@ -12,7 +12,7 @@ export interface PlaybackBarProps {
   store: StoreApi<PlaybackState>;
 }
 
-/** Play, Pause and Replay share one button: accent background, white icon and label. */
+/** Play, Pause and Replay share one button: a chalk outline with chalk icon and label (DESIGN.md §3.1: playback controls are never orange). */
 function TransportButton({ store }: PlaybackBarProps) {
   const playing = useStore(store, (s) => s.playing);
   const ended = useStore(store, (s) => s.ended);
@@ -29,7 +29,7 @@ function TransportButton({ store }: PlaybackBarProps) {
       onClick={toggle}
       // A direction whose accent is too light for its page draws this fill's edge (data-fill-edge).
       data-fill-edge="always"
-      className={`order-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-sm border-2 border-transparent bg-accent px-3 text-sm font-semibold text-accent-ink ${focusRing}`}
+      className={`order-2 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md border-2 border-ink bg-transparent px-3 text-sm font-semibold text-ink ${focusRing}`}
     >
       <Icon />
       <span className="hidden md:inline">{`${label} sequence`}</span>
@@ -102,7 +102,7 @@ export function PlaybackBar({ store }: PlaybackBarProps) {
           step={0.04}
           value={t}
           onChange={(e) => seek(Number(e.target.value))}
-          className={`order-5 min-h-11 min-w-11 basis-[calc(100%-9rem)] accent-accent md:order-4 md:basis-0 md:flex-1 ${focusRing}`}
+          className={`order-5 min-h-11 min-w-11 basis-[calc(100%-9rem)] accent-(--ink) md:order-4 md:basis-0 md:flex-1 ${focusRing}`}
         />
         <output className="order-4 font-mono text-sm tabular-nums md:order-5">
           {`${seconds(t)} s / ${seconds(to)} s`}

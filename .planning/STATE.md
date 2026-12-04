@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 current_phase: 11
 current_phase_name: "Re-skin: tokens, primitives and pitch"
-current_plan: 0
-status: executing
-stopped_at: "Phase 10 complete: Section direction picked (ADR 0032), REBRAND/BRAND/DESIGN/STYLE written"
+current_plan: 1
+status: verifying
+stopped_at: "Completed 11-01-PLAN.md: Section tokens live, primitives and Pitch Standard re-skinned (RB-06..08); @visual baselines await the update-snapshots workflow"
 last_updated: "2026-12-04T05:21:47.098Z"
 last_activity: 2026-12-04
-last_activity_desc: Phase 10 complete, transitioned to Phase 11
+last_activity_desc: Phase 11 plan 01 complete (Section re-skin), awaiting visual baselines
 state_head: aea335c9c7f1fb97747c54143ea0aa086177cb84
 progress:
   total_phases: 460
-  completed_phases: 10
-  total_plans: 150
-  completed_plans: 150
+  completed_phases: 11
+  total_plans: 151
+  completed_plans: 151
   percent: 2
 ---
 
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 10 (Rebrand: direction and design documents) — IN PROGRESS
-Current Plan: 0
-Total Plans in Phase: TBD
-Status: Phases 8 (v0.8.0, PR #9) and 9 complete; Phase 10 in progress
-Last activity: 2026-12-04 — Phase 9 complete, transitioned to Phase 10
+Phase: 11 (Re-skin: tokens, primitives and pitch) — plan 01 complete, verifying
+Current Plan: 1
+Total Plans in Phase: 1
+Status: Phase 10 merged (3e56d54); Phase 11 plan 01 complete, walker 430/430, @visual baselines to regenerate in CI
+Last activity: 2026-12-04 — Phase 11 plan 01 complete (tokens, primitives, pitch)
 
 Progress: [░░░░░░░░░░] 2% (9 of 460 phases; Phases 10-458 are generated from the coverage ledger)
 

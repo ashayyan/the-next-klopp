@@ -927,12 +927,21 @@ export interface EyebrowProbe {
   textTransform: string;
   /** letter-spacing in em. */
   letterSpacingEm: number;
+  /**
+   * Drawing annotation (DESIGN.md §1, STYLE.md §7): set in the mono face and placed inside a drawing
+   * (`svg`, `figure`) or its title block (`[data-title-block]`). A coordinate, a sheet or a section
+   * name, not decoration above a heading, so the eyebrow check passes it (ADR 0032, Phase 11).
+   */
+  annotation?: boolean;
 }
 
-/** Uppercase with tracking above 0.05em is the eyebrow pattern. Warn only. */
+/**
+ * Uppercase with tracking above 0.05em is the eyebrow pattern. Warn only. Mono capitals inside a
+ * drawing or its title block are annotation and pass.
+ */
 export function evalBannedEyebrow(elements: readonly EyebrowProbe[]): Outcome {
   const offenders = elements
-    .filter((e) => e.textTransform === "uppercase" && e.letterSpacingEm > 0.05)
+    .filter((e) => e.textTransform === "uppercase" && e.letterSpacingEm > 0.05 && !e.annotation)
     .map((e) => ({
       selector: e.selector,
       text: clip(e.text),

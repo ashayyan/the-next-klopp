@@ -17,12 +17,12 @@
   {
     "id": "icons",
     "group": "Foundations",
-    "states": ["ink", "muted", "on-accent"]
+    "states": ["ink", "muted", "on-chalk"]
   },
   {
     "id": "motion",
     "group": "Foundations",
-    "states": ["ui", "draw", "morph", "reduced-motion"]
+    "states": ["press", "ui", "panel", "draw", "morph", "scene", "reduced-motion"]
   },
   {
     "id": "button",
@@ -181,7 +181,7 @@
   {
     "id": "pitch",
     "group": "Pitch",
-    "states": ["horizontal", "vertical", "100x65", "density"]
+    "states": ["horizontal", "vertical", "100x65", "measure", "measure-vertical", "density"]
   },
   {
     "id": "glyphs",
@@ -207,5 +207,70 @@
     "id": "converter-probe",
     "group": "Interactions",
     "states": ["idle", "valid", "range-error"]
+  },
+  {
+    "id": "interaction-quiz-choice",
+    "group": "Registered interactions",
+    "states": ["quiz-choice"]
+  },
+  {
+    "id": "interaction-predict-then-reveal",
+    "group": "Registered interactions",
+    "states": ["predict-then-reveal"]
+  },
+  {
+    "id": "interaction-order-sequence",
+    "group": "Registered interactions",
+    "states": ["order-sequence"]
+  },
+  {
+    "id": "interaction-scene-playback",
+    "group": "Registered interactions",
+    "states": ["scene-playback"]
+  },
+  {
+    "id": "interaction-drag-player",
+    "group": "Registered interactions",
+    "states": ["drag-player"]
+  },
+  {
+    "id": "interaction-converter-probe",
+    "group": "Registered interactions",
+    "states": ["converter-probe"]
+  },
+  {
+    "id": "interaction-tap-pitch",
+    "group": "Registered interactions",
+    "states": ["tap-pitch"]
+  },
+  {
+    "id": "interaction-arrange-shape",
+    "group": "Registered interactions",
+    "states": ["arrange-shape"]
+  },
+  {
+    "id": "interaction-pitch-size",
+    "group": "Registered interactions",
+    "states": ["pitch-size"]
+  },
+  {
+    "id": "interaction-pitch-explorer",
+    "group": "Registered interactions",
+    "states": ["pitch-explorer"]
+  },
+  {
+    "id": "interaction-app-replica",
+    "group": "Registered interactions",
+    "states": ["app-replica"]
+  },
+  {
+    "id": "interaction-loop-steps",
+    "group": "Registered interactions",
+    "states": ["loop-steps"]
+  },
+  {
+    "id": "interaction-watch-gym-clip",
+    "group": "Registered interactions",
+    "states": ["watch-gym-clip"]
   }
 ]

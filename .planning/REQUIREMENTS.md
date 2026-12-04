@@ -144,9 +144,9 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [x] **RB-03** (Phase 10): BRAND.md defines name and wordmark use, voice and imagery rules.
 - [x] **RB-04** (Phase 10): DESIGN.md is rewritten for the chosen direction and still covers every brief 9 section with the colour-blind gate passing.
 - [x] **RB-05** (Phase 10): STYLE.md sets copy and microcopy rules (plain words, short sentences, no guilt or hype language).
-- [ ] **RB-06** (Phase 11): Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.
-- [ ] **RB-07** (Phase 11): Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.
-- [ ] **RB-08** (Phase 11): The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.
+- [x] **RB-06** (Phase 11): Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.
+- [x] **RB-07** (Phase 11): Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.
+- [x] **RB-08** (Phase 11): The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.
 - [ ] **UI-01** (Phase 12): Home is drawn as a pitch-style drawing with one obvious next action.
 - [ ] **UI-02** (Phase 12): A tracks map shows every track grouped into the brief's seven parts, with shipped and studied status.
 - [ ] **UI-03** (Phase 12): The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction.

@@ -36,10 +36,11 @@ describe("Checkbox and CheckboxGroup", () => {
     expect(html.match(/role="checkbox"/g)).toHaveLength(2);
   });
 
-  it("the checked state uses the accent token and never the danger colour", () => {
+  it("the checked state is a chalk fill (DESIGN.md §5), never orange and never the danger colour", () => {
     const html = markup(["none"]);
-    expect(html).toContain("group-data-checked:bg-accent");
-    expect(html).toContain("group-data-checked:border-accent");
+    expect(html).toContain("group-data-checked:bg-ink");
+    expect(html).toContain("group-data-checked:border-ink");
+    expect(html).not.toContain("accent");
     expect(html).not.toContain("danger");
   });
 

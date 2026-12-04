@@ -130,6 +130,14 @@ export const CONTRAST_ROWS = [
     bg: "pitch-surface",
     min: 3,
   },
+  // Section slots (Phase 11, DESIGN.md §3.7b): information text on all three surfaces, success and
+  // warning text on the page (each always with an icon and a word), and ink on the sunken well.
+  { id: "info-page", label: "info / page", fg: "info", bg: "surface-page", min: 4.5 },
+  { id: "info-panel", label: "info / panel", fg: "info", bg: "surface-panel", min: 4.5 },
+  { id: "info-raised", label: "info / raised", fg: "info", bg: "surface-raised", min: 4.5 },
+  { id: "success-page", label: "success / page", fg: "success", bg: "surface-page", min: 4.5 },
+  { id: "warning-page", label: "warning / page", fg: "warning", bg: "surface-page", min: 4.5 },
+  { id: "ink-well", label: "ink / well", fg: "ink", bg: "well", min: 4.5 },
   // The New mark of the Start Here map (07-08, 07-UI-SPEC colour table) and the fill of the Known and
   // Shaky marks are drawn in the fourth sequential step on the page.
   {
@@ -269,24 +277,96 @@ function markChecks(
   return { checks, worst };
 }
 
+/** How team B is drawn: a coloured `disc`, or an unfilled chalk `ring` (ADR 0032 amendment). */
+export type TeamBDrawing = "disc" | "ring";
+
+/**
+ * Team checks when team B is an unfilled chalk ring (ADR 0032 amendment, Phase 11). Team A is still
+ * a hue mark: lightness band, chroma and contrast on the pitch surface. Team B is achromatic chalk by
+ * design, so its band and chroma checks do not apply; it is told apart by fill and luminance, which
+ * these checks gate instead. The pair distances keep the same thresholds as for two discs.
+ */
+function ringTeamChecks(
+  pitch: (k: string) => string,
+  theme: Theme,
+): { checks: Check[]; worst: ReturnType<typeof worstDistances> } {
+  const a = markChecks(
+    "teams",
+    ["team-a"],
+    [pitch("team-a")],
+    pitch("pitch-surface"),
+    "pitch-surface",
+    theme,
+  );
+  // markChecks on one colour has no pair: drop its trivially passing pair rows, add the real pair.
+  const checks = a.checks.filter((c) => !/^teams-(cvd|normal|tritan)$/.test(c.id));
+  const worst = worstDistances([pitch("team-a"), pitch("team-b")]);
+  checks.push(
+    {
+      id: "teams-cvd",
+      pass: worst.cvd >= THRESHOLDS.cvdDeltaE,
+      value: worst.cvd,
+      threshold: `>= ${THRESHOLDS.cvdDeltaE}`,
+      detail: `team A vs team B ring worst colour-blind delta E ${r1(worst.cvd)} (${worst.cvdKind})`,
+    },
+    {
+      id: "teams-normal",
+      pass: worst.normal >= THRESHOLDS.normalDeltaE,
+      value: worst.normal,
+      threshold: `>= ${THRESHOLDS.normalDeltaE}`,
+      detail: `team A vs team B ring worst normal-vision delta E ${r1(worst.normal)}`,
+    },
+    {
+      id: "teams-tritan",
+      pass: true,
+      value: worst.tritan,
+      threshold: "reported",
+      detail: `worst tritan delta E ${r1(worst.tritan)} (reported only)`,
+    },
+  );
+  // Unfilled: the inside of the ring is the pitch surface itself.
+  const unfilled = pitch("team-b-fill") === pitch("pitch-surface");
+  checks.push({
+    id: "team-b-ring-unfilled",
+    pass: unfilled,
+    value: unfilled ? 1 : 0,
+    threshold: "team-b-fill = pitch-surface",
+    detail: `team-b-fill ${pitch("team-b-fill")}, pitch-surface ${pitch("pitch-surface")}`,
+  });
+  // Fill: a team A disc against the inside of a team B ring is a non-text mark step (3:1).
+  const fillStep = contrast(pitch("team-a"), pitch("team-b-fill"));
+  checks.push({
+    id: "team-b-ring-fill-step",
+    pass: fillStep >= THRESHOLDS.markContrast,
+    value: fillStep,
+    threshold: `>= ${THRESHOLDS.markContrast}`,
+    detail: `team A fill against the team B ring's inside ${fillStep.toFixed(2)}:1`,
+  });
+  return { checks, worst };
+}
+
 /** All checks for one resolved theme. */
 export function checkTheme(
   r: ResolvedTheme,
   theme: Theme,
+  teamB: TeamBDrawing = "disc",
 ): { checks: Check[]; metrics: PaletteMetrics } {
   const color = (k: string): string => r.color[k] as string;
   const pitch = (k: string): string => r.pitch[k] as string;
   const data = (k: string): string => r.data[k] as string;
   const checks: Check[] = [];
 
-  const teams = markChecks(
-    "teams",
-    ["team-a", "team-b"],
-    [pitch("team-a"), pitch("team-b")],
-    pitch("pitch-surface"),
-    "pitch-surface",
-    theme,
-  );
+  const teams =
+    teamB === "ring"
+      ? ringTeamChecks(pitch, theme)
+      : markChecks(
+          "teams",
+          ["team-a", "team-b"],
+          [pitch("team-a"), pitch("team-b")],
+          pitch("pitch-surface"),
+          "pitch-surface",
+          theme,
+        );
   checks.push(...teams.checks);
 
   // "The answer" green is a third pitch hue: it must stay apart from both team colours under
@@ -420,7 +500,7 @@ export function checkPalette(doc: TokenDocument): PaletteResult[] {
     direction: doc.meta.direction,
     theme,
     primary: theme === doc.meta.primaryTheme,
-    ...checkTheme(doc.resolved[theme], theme),
+    ...checkTheme(doc.resolved[theme], theme, doc.meta.teamB ?? "disc"),
   }));
 }
 

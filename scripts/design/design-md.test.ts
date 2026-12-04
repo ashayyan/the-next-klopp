@@ -1,8 +1,8 @@
 // DESIGN.md structure and token-source tests (DSGN-02, DSGN-03, RB-04). docs/DESIGN.md is the one
 // human document the app's tokens come from: 8 `##` sections in a fixed order, exactly one `tokens`
-// block naming the direction ADR 0010 picked (live until Phase 11), src/styles/tokens.css equal to
-// its generated CSS, and the section 3.7b target block (ADR 0032, not parsed by build-tokens) equal
-// to the picked direction's token file and passing the palette gate.
+// block naming the direction ADR 0032 picked, verbatim from its token file (swapped in by Phase 11),
+// src/styles/tokens.css equal to its generated CSS, and section 3.7b recording the swap (the added
+// slots and the team-B gate amendment) with no second token block.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,23 +38,16 @@ function pickIn(adr: string): string {
   return m[1];
 }
 
-/** The direction whose tokens are live (ADR 0010) until Phase 11 swaps in the target set. */
-const pickedId = (): string => pickIn("0010-visual-direction.md");
-/** The direction DESIGN.md describes (ADR 0032); its tokens sit in section 3.7b. */
-const targetId = (): string => pickIn("0032-section-direction.md");
+/** The direction whose tokens are live: ADR 0032 (Chalk Section), swapped in by Phase 11. */
+const pickedId = (): string => pickIn("0032-section-direction.md");
 
-const TARGET_HEADING = "### 3.7b Target tokens (Phase 11)";
+const SWAP_HEADING = "### 3.7b The Phase 11 swap";
 
-/** The one ```json block under the 3.7b heading, before section 4. */
-function targetBlock(markdown: string): string {
-  const start = markdown.indexOf(`${TARGET_HEADING}\n`);
-  if (start < 0) throw new Error(`missing ${TARGET_HEADING}`);
-  const end = markdown.indexOf("## 4. Pitch Standard\n", start);
-  const blocks = [
-    ...markdown.slice(start, end).matchAll(/^```json[ \t]*\n([\s\S]*?)^```[ \t]*$/gm),
-  ];
-  if (blocks.length !== 1) throw new Error(`3.7b holds ${blocks.length} json blocks, expected 1`);
-  return (blocks[0] as RegExpMatchArray)[1] as string;
+/** The 3.7b section body, up to section 4. */
+function swapSection(markdown: string): string {
+  const start = markdown.indexOf(`${SWAP_HEADING}\n`);
+  if (start < 0) throw new Error(`missing ${SWAP_HEADING}`);
+  return markdown.slice(start, markdown.indexOf("## 4. Pitch Standard\n", start));
 }
 
 /** `##` headings outside fenced code blocks, in document order. */
@@ -115,7 +108,7 @@ describe("DESIGN.md tokens block", () => {
     expect(design.split("\n").filter((l) => l.startsWith("```tokens")).length).toBe(1);
   });
 
-  it("names the direction ADR 0010 picked and has no $schema key", () => {
+  it("names the direction ADR 0032 picked and has no $schema key", () => {
     expect(json.meta.direction).toBe(pickedId());
     expect(Object.keys(json)).not.toContain("$schema");
   });
@@ -161,7 +154,7 @@ describe("DESIGN.md sections 2 and 3", () => {
     );
     expect(s2).toContain("decisions/0010-visual-direction.md");
     expect(s2).toContain("decisions/0032-section-direction.md");
-    expect(s2).toContain(`\`${targetId()}\` (picked)`);
+    expect(s2).toContain(`\`${pickedId()}\` (picked)`);
     expect(s2).toContain(
       "picked by Claude under learner delegation; the learner may override by asking",
     );
@@ -184,44 +177,45 @@ describe("DESIGN.md sections 2 and 3", () => {
     ]);
   });
 
-  it("every hex value the prose quotes for a role exists in the 3.7b target block", () => {
+  it("every hex value the prose quotes for a role exists in the live tokens block", () => {
     const s3 = design.slice(design.indexOf("## 3. Foundations"), design.indexOf("### 3.7 Tokens"));
-    const block = targetBlock(design).toUpperCase();
+    const block = extractTokensBlock(design).toUpperCase();
     const quoted = new Set([...s3.matchAll(/`(#[0-9A-F]{6}(?:[0-9A-F]{2})?)`/g)].map((m) => m[1]));
     expect(quoted.size).toBeGreaterThan(40);
     for (const hex of quoted) expect(block).toContain(`"${hex}"`);
   });
 });
 
-describe("DESIGN.md section 3.7b target tokens (ADR 0032)", () => {
-  const START = "<!-- palette-target:start -->\n";
-  const END = "<!-- palette-target:end -->";
-  const target = JSON.parse(targetBlock(design));
+describe("DESIGN.md section 3.7b: the Phase 11 swap (ADR 0032)", () => {
+  const body = swapSection(design);
 
-  it("sits after 3.7 and before section 4, in a fence build-tokens does not parse", () => {
-    const at = design.indexOf(`${TARGET_HEADING}\n`);
+  it("sits after 3.7 and before section 4 and holds no second token block", () => {
+    const at = design.indexOf(`${SWAP_HEADING}\n`);
     expect(at).toBeGreaterThan(design.indexOf("### 3.7 Tokens\n"));
     expect(at).toBeLessThan(design.indexOf("## 4. Pitch Standard\n"));
-    expect(extractTokensBlock(design)).not.toContain('"direction": "section"');
+    expect(body).not.toMatch(/^```(?:json|tokens)/m);
+    expect(design).not.toContain("<!-- palette-target:start -->");
   });
 
-  it("names the ADR 0032 pick and parses with the token schema", () => {
-    expect(target.meta.direction).toBe(targetId());
-    expect(() => parseTokens(target, SYSTEM_INPUT)).not.toThrow();
+  it("lists every slot Phase 11 added with its live value in both themes", () => {
+    const doc = loadTokens(root, SYSTEM_INPUT);
+    for (const key of ["hairline", "info", "success", "warning", "well"]) {
+      const row = body.split("\n").find((l) => l.includes(`\`--${key}\``));
+      expect(row, key).toBeDefined();
+      expect(row).toContain(`\`${doc.resolved.dark.color[key]}\``);
+      expect(row).toContain(`\`${doc.resolved.light.color[key]}\``);
+    }
   });
 
-  it("is the picked direction's token file, verbatim", () => {
-    expect(target).toEqual(JSON.parse(read(`${DIRECTION_DIR}/${targetId()}.tokens.json`)));
-  });
-
-  it("passes the palette gate in both themes and embeds its --markdown output", () => {
-    const results = checkPalette(parseTokens(target, SYSTEM_INPUT));
-    expect(results.map((r) => r.theme).sort()).toEqual(["dark", "light"]);
-    for (const r of results) expect(r.checks.filter((c) => !c.pass)).toEqual([]);
-    expect(design.split(START).length - 1).toBe(1);
-    expect(design.split(END).length - 1).toBe(1);
-    const embedded = design.slice(design.indexOf(START) + START.length, design.indexOf(END));
-    expect(embedded).toBe(renderMarkdown(results));
+  it("states the team-B gate amendment, and the live set draws team B as a chalk ring", () => {
+    expect(body).toContain("**The team-B gate amendment**");
+    expect(body).toContain("`meta.teamB`");
+    expect(body).toContain("No threshold changed.");
+    const doc = loadTokens(root, SYSTEM_INPUT);
+    expect(doc.meta.teamB).toBe("ring");
+    for (const theme of ["dark", "light"] as const) {
+      expect(doc.resolved[theme].pitch["team-b"]).toBe(doc.resolved[theme].color.ink);
+    }
   });
 });
 
@@ -253,7 +247,7 @@ describe("build-tokens on Markdown input", () => {
     const out = join(dir, "tokens.css");
     writeFileSync(
       out,
-      read(SYSTEM_OUT).replace("--surface-page: #F3F5F7", "--surface-page: #F3F5F8"),
+      read(SYSTEM_OUT).replace("--surface-page: #F4F1EA", "--surface-page: #F4F1EB"),
     );
     const r = run(["--input", SYSTEM_INPUT, "--out", out, "--check"]);
     expect(r.status).toBe(1);
@@ -542,9 +536,10 @@ describe("section 6: lesson templates", () => {
   });
 
   it("cites the picked direction's two screens as the concept and data-lab references", () => {
-    expect(under(s6, "### Concept")).toContain(`/dev/directions/${pickedId()}/tactics`);
-    expect(under(s6, "### Data lab")).toContain(`/dev/directions/${pickedId()}/data`);
-    expect(under(s6, "### Concept")).toContain(`/dev/directions/${targetId()}/lesson`);
+    // The Phase 4 reference screens (ADR 0010) stay on /dev/directions/floodlit as layout references.
+    expect(under(s6, "### Concept")).toContain("/dev/directions/floodlit/tactics");
+    expect(under(s6, "### Data lab")).toContain("/dev/directions/floodlit/data");
+    expect(under(s6, "### Concept")).toContain(`/dev/directions/${pickedId()}/lesson`);
   });
 
   it("dates regulations, caps the review queue and keeps scrolling free of motion", () => {

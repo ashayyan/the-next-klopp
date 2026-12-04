@@ -10,7 +10,7 @@ import { CrossIcon } from "./icons/index.tsx";
  */
 
 export const INPUT_CLASS =
-  "min-h-11 w-full min-w-0 rounded-md border border-control-border bg-surface-page px-3 text-body text-ink outline-offset-2 placeholder:text-ink-muted fv:outline-2 fv:outline-focus-ring data-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
+  "min-h-11 w-full min-w-0 rounded-md border border-control-border bg-well px-3 text-body text-ink outline-offset-2 placeholder:text-ink-muted fv:outline-2 fv:outline-focus-ring data-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
 
 interface FieldCommon {
   /** Visible label; also the input's accessible name. */
@@ -47,7 +47,7 @@ function Description({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-const LABEL_CLASS = "text-label font-semibold text-ink";
+const LABEL_CLASS = "font-mono text-label font-semibold text-ink";
 
 export interface TextInputProps extends FieldCommon {
   value?: string;

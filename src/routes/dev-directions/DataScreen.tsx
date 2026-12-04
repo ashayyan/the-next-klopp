@@ -414,7 +414,6 @@ export function DataScreen({ direction }: { direction: Direction }) {
         focus={focus}
         onFocusChange={setFocus}
         className={className}
-        wordmarkClassName={DISPLAY}
       />
     ),
     rail: (form) => (focus ? null : <StepRail current="see-it" form={form} />),

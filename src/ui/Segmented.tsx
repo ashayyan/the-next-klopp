@@ -25,7 +25,8 @@ export interface SegmentedProps<V extends string> {
 
 /**
  * A segmented control on Base UI ToggleGroup: exactly one option is pressed at a time, the
- * selected option is filled with the accent (04-UI-SPEC "Accent reserved for", item 3). Options sit
+ * selected option is a chalk fill with page-coloured text, the others a hairline outline: the shape
+ * carries the state, never orange (DESIGN.md §5, Section). Options sit
  * 8 px apart so every target clears the tap-size rule, and wrap on a narrow screen.
  */
 export function Segmented<V extends string>({
@@ -47,7 +48,7 @@ export function Segmented<V extends string>({
         const picked = next[0];
         if (picked !== undefined && picked !== value) onValueChange(picked);
       }}
-      className={`flex flex-wrap gap-2 rounded-lg bg-surface-panel p-1${className ? ` ${className}` : ""}`}
+      className={`flex flex-wrap gap-2 rounded-md border border-hairline p-1${className ? ` ${className}` : ""}`}
     >
       {options.map((option) => (
         <Toggle<V>
@@ -55,7 +56,7 @@ export function Segmented<V extends string>({
           value={option.value}
           data-state={stateValue === undefined || stateValue === option.value ? state : undefined}
           data-fill-edge="pressed"
-          className={`${CONTROL_BASE} flex-1 rounded-md border-2 border-transparent px-4 font-normal whitespace-nowrap text-ink not-data-pressed:hov:bg-surface-page data-pressed:bg-accent data-pressed:font-semibold data-pressed:text-accent-ink act:translate-y-px${optionClassName ? ` ${optionClassName}` : ""}`}
+          className={`${CONTROL_BASE} flex-1 rounded-md border-2 border-transparent px-4 font-normal whitespace-nowrap text-ink not-data-pressed:hov:border-control-border data-pressed:border-ink data-pressed:bg-ink data-pressed:font-semibold data-pressed:text-surface-page act:scale-97${optionClassName ? ` ${optionClassName}` : ""}`}
         >
           {option.label}
         </Toggle>
