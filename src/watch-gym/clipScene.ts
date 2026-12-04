@@ -48,8 +48,30 @@ export async function loadClipScene(
   }
 }
 
+type Settled = Exclude<ClipSceneState, { status: "loading" }>;
+
 // One request per clip file per page load: "Watch it again" and a second mission on the same scene reuse it.
-const cache = new Map<string, Promise<Exclude<ClipSceneState, { status: "loading" }>>>();
+const cache = new Map<string, Promise<Settled>>();
+
+/**
+ * The cached result of `key`, loading it on the first ask. A result of "error" is dropped from the
+ * cache when it arrives, so a one-off failed request is tried again on the next ask instead of
+ * poisoning every later clip of the same scene (IN-07).
+ */
+export function loadOnce(
+  store: Map<string, Promise<Settled>>,
+  key: string,
+  load: () => Promise<Settled>,
+): Promise<Settled> {
+  const hit = store.get(key);
+  if (hit) return hit;
+  const pending = load();
+  store.set(key, pending);
+  void pending.then((result) => {
+    if (result.status === "error" && store.get(key) === pending) store.delete(key);
+  });
+  return pending;
+}
 
 /** The state of a clip file in a component: loading first, then ready or error. */
 export function useClipScene(path: string, sha256: string): ClipSceneState {
@@ -58,11 +80,9 @@ export function useClipScene(path: string, sha256: string): ClipSceneState {
     let live = true;
     setState({ status: "loading" });
     const key = `${path}#${sha256}`;
-    let pending = cache.get(key);
-    if (!pending) {
-      pending = loadClipScene(path, sha256, (input) => fetch(input));
-      cache.set(key, pending);
-    }
+    const pending = loadOnce(cache, key, () =>
+      loadClipScene(path, sha256, (input) => fetch(input)),
+    );
     pending.then((result) => {
       if (live) setState(result);
     });
