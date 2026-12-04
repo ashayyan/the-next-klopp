@@ -310,6 +310,7 @@ const CATALOGUE = [
   "Wage Structure Builder",
   "Negotiation Simulator",
   "Regulation Navigator",
+  "Offside Line",
   "Session Designer",
   "Load Monitor",
   "Decision Simulator",
@@ -390,8 +391,8 @@ const GALLERY_IDS = [
 describe("section 5: interaction component catalogue", () => {
   const s5 = section(5);
 
-  it("holds the 50 brief components, once each, in brief order", () => {
-    expect(CATALOGUE).toHaveLength(50);
+  it("holds the 51 catalogue components, once each, in brief order", () => {
+    expect(CATALOGUE).toHaveLength(51);
     const headings = s5
       .split("\n")
       .filter((l) => l.startsWith("#### "))

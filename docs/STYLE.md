@@ -87,6 +87,7 @@ Follow the orange (DESIGN.md §3.1), applied:
 - The learner's position on home or tracks is the orange; a separate "you" dot beside it is a second orange and is not allowed (the Section defect in REBRAND.md §5).
 - Text is never orange. A label next to the orange thing is chalk.
 - Done and to come differ by fill (filled chalk against chalk outline), never by colour alone. Success and danger always carry an icon and a word.
+- **Card mark.** A disciplinary card is a 3:4 chalk outline rectangle. A caution is hatched at 45 degrees with 1 px `--ink-muted` lines; a sending-off is solid `--ink`. Each is named in words beside the mark. No yellow or red hue enters the figure.
 
 ## 5. Writing a motion sequence
 
@@ -135,7 +136,7 @@ useMotionValueEvent(scrollYProgress, "change", (p) => {
 - **Targets.** 44 by 44 px or more for every control outside running text, 8 px apart. On a pitch, a draggable player keeps a 22 px visual with a 44 px hit area where neighbours allow. Tab bar items are 64 px tall.
 - **Thumb zone.** On phone the navigation is a bottom tab bar and the step's one action sits in the lower third of the screen, above the tab bar. Nothing important sits only in the top corners.
 - **Safe areas.** Pad fixed bars with `env(safe-area-inset-bottom)` (and the side insets in landscape). Content scrolls under nothing: the last control clears the tab bar.
-- **Touch behaviour.** `touch-action: manipulation` on controls; `touch-action: none` only on the element being dragged; text selection off during a drag; `overscroll-behavior: contain` in sheets and dialogs. Every drag has a tap and a keyboard alternative (arrow keys nudge 1 m, Shift plus arrow 5 m).
+- **Touch behaviour.** `touch-action: manipulation` on controls; `touch-action: none` only on the element being dragged; text selection off during a drag; `overscroll-behavior: contain` in sheets and dialogs. Every drag has a tap and a keyboard alternative (arrow keys nudge 1 m, Shift plus arrow 5 m). A law demo whose verdict changes at a 0.05 m band nudges 0.1 m per arrow and 1 m with Shift, instead of 1 m and 5 m.
 - **Pointer and hover.** Nothing is reachable only by hover. Hover styles are gated by `(hover: hover) and (pointer: fine)`.
 
 ## 7. Labels and numbers
