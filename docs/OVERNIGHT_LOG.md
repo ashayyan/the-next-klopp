@@ -54,7 +54,7 @@ coverage: ok
 | 8 | Motion layer budget | `motion/react` on home/tracks needs ~1–2 KB more than the 220 KB shell budget allows | Say whether to raise the shell budget by ADR or keep CSS-only motion on those two screens |
 | 9 | Review the beyond-brief tracks | Included by default | Strike tracks in `docs/decisions/0029-beyond-brief-tracks.md` |
 | 10 | Ollama update | Ollama downloaded its own installer; it may raise an admin prompt | Optional: install it from the Ollama tray icon when convenient |
-| 11 | Main checkout is behind | Work happened in worktrees | In `E:\To become new klop`: `git switch main` then `git pull` (the uncommitted draft edits in PROJECT.md/ROADMAP.md there are superseded; keep or discard them yourself) |
+| 11 | **Main checkout has duplicate Phase 8 commits** | Another session working in `E:\To become new klop` re-did plan 08-28 at 15:47 (commits 2be9775, 1b38101, 48b7358 on its local Phase 8 branch). That work is already on `main` (PR #9). Do not push that branch. | Stop that session, then in `E:\To become new klop`: `git switch main` and `git pull`. The local Phase 8 branch and its uncommitted draft edits are superseded; keep or delete them yourself |
 
 ## Decisions (one line each)
 
