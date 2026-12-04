@@ -147,9 +147,13 @@ function ClipReady({
     store.getState().seek(reveal.t);
     setTraced(reveal.event);
   }, [store, reveal]);
-  // "Watch it again": only a new press replays (0 is the value before any press).
+  // "Watch it again": only a press made while this stage is on screen replays. A stage that mounts
+  // after an earlier press (the learner opened their own file and came back) starts from that count,
+  // so nothing plays before Play (WR-04).
+  const baseReplay = useRef(replay);
   useEffect(() => {
-    if (replay === 0) return;
+    if (replay === baseReplay.current) return;
+    baseReplay.current = replay;
     setTraced(null);
     store.getState().replay();
   }, [store, replay]);
