@@ -17,16 +17,12 @@
 // are done the root element gets `data-walker-ready="true"`; the app renders only after that.
 import { setClipIdsForWalker } from "../watch-gym/missions.ts";
 import { setNowForWalker } from "./clock.ts";
+import { WALKER_PORTS } from "./walkerPorts.ts";
 
 /** The text `scripts/lib/bundle.ts` looks for in a built chunk; the warnings below keep it in the bundle. */
 export const WALKER_HOOKS_MARKER = "tnk walker hooks: fixtures build only";
 
-/**
- * The ports a fixtures build is served on for tests: the walker (4174) and the screen review (4175, or
- * 4176 when it is moved). The learner's own databases live on 5173 and 4173 (ADR 0005); a fixtures build
- * opened there must never seed them or freeze their clock (WR-C01).
- */
-export const WALKER_PORTS: ReadonlySet<string> = new Set(["4174", "4175", "4176"]);
+export { WALKER_PORTS };
 
 const NOW_KEY = "tnk:walker-now";
 const CLIPS_KEY = "tnk:walker-clips";
