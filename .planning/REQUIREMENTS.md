@@ -165,7 +165,7 @@ Generated from `docs/coverage/requirements.json` and `atoms.json` (ADR 0027). CO
 - [ ] **BUD-03** (Phase 28): Read-only app-awareness tools: progress snapshot, due cards, open lesson.
 - [ ] **BUD-04** (Phase 32): Voice out: in-browser TTS with sentence streaming and text-only fallback.
 - [ ] **BUD-05** (Phase 36): Voice in: in-browser voice activity detection and speech-to-text with barge-in.
-- [ ] **BUD-06** (Phase 40): Memory core: human-readable memory files with caps, injection scanning, 'what do you remember' and 'forget this'.
+- [x] **BUD-06** (Phase 40): Memory core: human-readable memory files with caps, injection scanning, 'what do you remember' and 'forget this'.
 - [ ] **BUD-07** (Phase 45): Learning loop: proposed pedagogy skills are validated and learner-approved, never used as a fact source.
 - [ ] **BUD-08** (Phase 49): Persona lock and nightly consolidation, gated by the C2 eval as a regression test.
 - [ ] **BUD-09** (Phase 53): Avatar driven by TTS visemes, respecting reduced motion.
