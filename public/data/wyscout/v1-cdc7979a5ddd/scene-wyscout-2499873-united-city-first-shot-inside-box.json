@@ -1,0 +1,210 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "de-bruyne",
+      "label": "KD",
+      "name": "Kevin De Bruyne",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "sterling",
+      "label": "RS",
+      "name": "Raheem Shaquille Sterling",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 24.37,
+        "y": 30.95
+      },
+      "id": "ev-213395321",
+      "player": "de-bruyne",
+      "receiver": "sterling",
+      "ref": "213395321",
+      "start": {
+        "x": 30.31,
+        "y": 3.64
+      },
+      "t": 6.5,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 15.58,
+        "y": 35.22
+      },
+      "id": "ev-213395323",
+      "player": "sterling",
+      "ref": "213395323",
+      "start": {
+        "x": 24.37,
+        "y": 30.95
+      },
+      "t": 8.39,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 0.0,
+        "y": 34.0
+      },
+      "endApprox": true,
+      "goal": false,
+      "id": "ev-213395327",
+      "player": "sterling",
+      "ref": "213395327",
+      "start": {
+        "x": 9.62,
+        "y": 37.66
+      },
+      "t": 12.0,
+      "team": "manchester-city",
+      "type": "shot"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "de-bruyne",
+      "positions": {
+        "ball": {
+          "x": 30.31,
+          "y": 3.64
+        },
+        "de-bruyne": {
+          "x": 30.31,
+          "y": 3.64
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "de-bruyne",
+      "positions": {
+        "ball": {
+          "x": 30.31,
+          "y": 3.64
+        },
+        "de-bruyne": {
+          "x": 30.31,
+          "y": 3.64
+        }
+      },
+      "t": 6.5
+    },
+    {
+      "ballOwner": "sterling",
+      "positions": {
+        "ball": {
+          "x": 24.37,
+          "y": 30.95
+        },
+        "de-bruyne": {
+          "x": 30.31,
+          "y": 3.64
+        },
+        "sterling": {
+          "x": 24.37,
+          "y": 30.95
+        }
+      },
+      "t": 8.39
+    },
+    {
+      "ballOwner": "sterling",
+      "positions": {
+        "ball": {
+          "x": 9.62,
+          "y": 37.66
+        },
+        "sterling": {
+          "x": 9.62,
+          "y": 37.66
+        }
+      },
+      "t": 12.0
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 0.0,
+          "y": 34.0
+        },
+        "sterling": {
+          "x": 9.62,
+          "y": 37.66
+        }
+      },
+      "t": 12.6
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 0.0,
+          "y": 34.0
+        },
+        "sterling": {
+          "x": 9.62,
+          "y": 37.66
+        }
+      },
+      "t": 16.0
+    }
+  ],
+  "id": "wyscout-2499873-united-city-first-shot-inside-box",
+  "kind": "reconstruction",
+  "label": "Manchester United 1-2 Manchester City, 10 Dec 2017: Sterling shot, first half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 904.64,
+      "period": 1
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499873",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "1": "ltr"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "1": "rtl"
+      },
+      "id": "manchester-city",
+      "name": "Manchester City",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

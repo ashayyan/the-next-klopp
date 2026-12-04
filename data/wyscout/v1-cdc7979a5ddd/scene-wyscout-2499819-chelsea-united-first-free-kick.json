@@ -1,0 +1,333 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "cahill",
+      "label": "GC",
+      "name": "Gary  Cahill",
+      "team": "chelsea",
+      "type": "player"
+    },
+    {
+      "id": "fabregas-i-soler",
+      "label": "FF",
+      "name": "Francesc Fàbregas i Soler",
+      "team": "chelsea",
+      "type": "player"
+    },
+    {
+      "id": "hazard",
+      "label": "EH",
+      "name": "Eden Hazard",
+      "team": "chelsea",
+      "type": "player"
+    },
+    {
+      "id": "kante",
+      "label": "NK",
+      "name": "N'Golo Kanté",
+      "team": "chelsea",
+      "type": "player"
+    },
+    {
+      "id": "bakayoko",
+      "label": "TB",
+      "name": "Tiemoué Bakayoko",
+      "team": "chelsea",
+      "type": "player"
+    },
+    {
+      "id": "alonso-mendoza",
+      "label": "MA",
+      "name": "Marcos  Alonso Mendoza",
+      "team": "chelsea",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 44.22,
+        "y": 56.35
+      },
+      "id": "ev-203254332",
+      "player": "cahill",
+      "receiver": "fabregas-i-soler",
+      "ref": "203254332",
+      "start": {
+        "x": 34.28,
+        "y": 21.78
+      },
+      "t": 3.0,
+      "team": "chelsea",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 56.64,
+        "y": 42.37
+      },
+      "id": "ev-203254333",
+      "player": "fabregas-i-soler",
+      "receiver": "hazard",
+      "ref": "203254333",
+      "start": {
+        "x": 44.22,
+        "y": 56.35
+      },
+      "t": 5.76,
+      "team": "chelsea",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 48.36,
+        "y": 39.23
+      },
+      "id": "ev-203254334",
+      "player": "hazard",
+      "receiver": "kante",
+      "ref": "203254334",
+      "start": {
+        "x": 56.64,
+        "y": 42.37
+      },
+      "t": 6.99,
+      "team": "chelsea",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 57.68,
+        "y": 22.4
+      },
+      "id": "ev-203254335",
+      "player": "kante",
+      "receiver": "bakayoko",
+      "ref": "203254335",
+      "start": {
+        "x": 48.36,
+        "y": 39.23
+      },
+      "t": 8.2,
+      "team": "chelsea",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 77.66,
+        "y": 4.37
+      },
+      "id": "ev-203254336",
+      "player": "bakayoko",
+      "receiver": "alonso-mendoza",
+      "ref": "203254336",
+      "start": {
+        "x": 57.68,
+        "y": 22.4
+      },
+      "t": 11.51,
+      "team": "chelsea",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 77.66,
+        "y": 19.95
+      },
+      "id": "ev-203254337",
+      "player": "alonso-mendoza",
+      "ref": "203254337",
+      "start": {
+        "x": 77.66,
+        "y": 4.37
+      },
+      "t": 13.34,
+      "team": "chelsea",
+      "type": "pass"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "cahill",
+      "positions": {
+        "ball": {
+          "x": 34.28,
+          "y": 21.78
+        },
+        "cahill": {
+          "x": 34.28,
+          "y": 21.78
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "cahill",
+      "positions": {
+        "ball": {
+          "x": 34.28,
+          "y": 21.78
+        },
+        "cahill": {
+          "x": 34.28,
+          "y": 21.78
+        }
+      },
+      "t": 3.0
+    },
+    {
+      "ballOwner": "fabregas-i-soler",
+      "positions": {
+        "ball": {
+          "x": 44.22,
+          "y": 56.35
+        },
+        "cahill": {
+          "x": 34.28,
+          "y": 21.78
+        },
+        "fabregas-i-soler": {
+          "x": 44.22,
+          "y": 56.35
+        }
+      },
+      "t": 5.76
+    },
+    {
+      "ballOwner": "hazard",
+      "positions": {
+        "ball": {
+          "x": 56.64,
+          "y": 42.37
+        },
+        "fabregas-i-soler": {
+          "x": 44.22,
+          "y": 56.35
+        },
+        "hazard": {
+          "x": 56.64,
+          "y": 42.37
+        }
+      },
+      "t": 6.99
+    },
+    {
+      "ballOwner": "kante",
+      "positions": {
+        "ball": {
+          "x": 48.36,
+          "y": 39.23
+        },
+        "hazard": {
+          "x": 56.64,
+          "y": 42.37
+        },
+        "kante": {
+          "x": 48.36,
+          "y": 39.23
+        }
+      },
+      "t": 8.2
+    },
+    {
+      "ballOwner": "bakayoko",
+      "positions": {
+        "bakayoko": {
+          "x": 57.68,
+          "y": 22.4
+        },
+        "ball": {
+          "x": 57.68,
+          "y": 22.4
+        },
+        "kante": {
+          "x": 48.36,
+          "y": 39.23
+        }
+      },
+      "t": 11.51
+    },
+    {
+      "ballOwner": "alonso-mendoza",
+      "positions": {
+        "alonso-mendoza": {
+          "x": 77.66,
+          "y": 4.37
+        },
+        "bakayoko": {
+          "x": 57.68,
+          "y": 22.4
+        },
+        "ball": {
+          "x": 77.66,
+          "y": 4.37
+        }
+      },
+      "t": 13.34
+    },
+    {
+      "positions": {
+        "alonso-mendoza": {
+          "x": 77.66,
+          "y": 4.37
+        },
+        "ball": {
+          "x": 77.66,
+          "y": 19.95
+        }
+      },
+      "t": 15.0
+    }
+  ],
+  "id": "wyscout-2499819-chelsea-united-first-free-kick",
+  "kind": "reconstruction",
+  "label": "Chelsea 1-0 Manchester United, 5 Nov 2017: free kick, first half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 53.09,
+      "period": 1
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499819",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "1": "ltr"
+      },
+      "id": "chelsea",
+      "name": "Chelsea",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "1": "rtl"
+      },
+      "id": "manchester-united",
+      "name": "Manchester United",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "annotations": [],
+  "entities": [
+    {
+      "id": "santana-de-moraes",
+      "label": "ES",
+      "name": "Ederson Santana de Moraes",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "sterling",
+      "label": "RS",
+      "name": "Raheem Shaquille Sterling",
+      "team": "manchester-city",
+      "type": "player"
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "events": [
+    {
+      "end": {
+        "x": 52.5,
+        "y": 6.56
+      },
+      "id": "ev-220933423",
+      "player": "santana-de-moraes",
+      "ref": "220933423",
+      "start": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "t": 3.0,
+      "team": "manchester-city",
+      "type": "pass"
+    },
+    {
+      "end": {
+        "x": 89.42,
+        "y": 0.0
+      },
+      "id": "ev-220933425",
+      "player": "sterling",
+      "ref": "220933425",
+      "start": {
+        "x": 52.5,
+        "y": 6.56
+      },
+      "t": 6.58,
+      "team": "manchester-city",
+      "type": "pass"
+    }
+  ],
+  "frames": [
+    {
+      "ballOwner": "santana-de-moraes",
+      "positions": {
+        "ball": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "santana-de-moraes": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "t": 0.0
+    },
+    {
+      "ballOwner": "santana-de-moraes",
+      "positions": {
+        "ball": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "santana-de-moraes": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      },
+      "t": 3.0
+    },
+    {
+      "ballOwner": "sterling",
+      "positions": {
+        "ball": {
+          "x": 52.5,
+          "y": 6.56
+        },
+        "santana-de-moraes": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "sterling": {
+          "x": 52.5,
+          "y": 6.56
+        }
+      },
+      "t": 6.58
+    },
+    {
+      "positions": {
+        "ball": {
+          "x": 89.42,
+          "y": 0.0
+        },
+        "sterling": {
+          "x": 52.5,
+          "y": 6.56
+        }
+      },
+      "t": 15.0
+    }
+  ],
+  "id": "wyscout-2499943-liverpool-city-first-goal-kick",
+  "kind": "reconstruction",
+  "label": "Liverpool 4-3 Manchester City, 14 Jan 2018: goal kick, first half",
+  "pitch": {
+    "length": 105.0,
+    "width": 68.0
+  },
+  "schemaVersion": 1,
+  "source": {
+    "attribution": "Pappalardo, L. et al. A public data set of spatio-temporal match events in soccer competitions. Sci Data 6, 236 (2019). doi:10.1038/s41597-019-0247-7",
+    "clock": {
+      "offsetSec": 894.06,
+      "period": 1
+    },
+    "licence": "CC-BY-4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "matchId": "2499943",
+    "provider": "wyscout",
+    "recipe": "wyscout-moments",
+    "shippable": true,
+    "sourceIds": [
+      "src-wyscout-public-dataset",
+      "src-nature-pappalardo-wyscout-events"
+    ],
+    "type": "open-data"
+  },
+  "teams": [
+    {
+      "attack": {
+        "1": "ltr"
+      },
+      "id": "liverpool",
+      "name": "Liverpool",
+      "side": "a",
+      "venue": "home"
+    },
+    {
+      "attack": {
+        "1": "rtl"
+      },
+      "id": "manchester-city",
+      "name": "Manchester City",
+      "side": "b",
+      "venue": "away"
+    }
+  ]
+}
