@@ -207,6 +207,7 @@ export function WrapPageView({ data }: { data: WrapPageData }) {
   }
   return (
     <WrapView
+      key={target.chapter.id}
       track={track}
       part={part}
       module={target.module}
