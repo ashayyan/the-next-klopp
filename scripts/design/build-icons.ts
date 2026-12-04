@@ -51,6 +51,7 @@ export function markSvg(p: Palette, inset = 1): string {
   const window = "M156 251 L206 276 V326 L156 301 Z";
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">',
+    "<title>The Next Klopp</title>",
     `<rect width="512" height="512" fill="${p.page}"/>`,
     `<g transform="${t}">`,
     `<path d="${window}" fill="${p.orange}"/>`,
@@ -65,6 +66,7 @@ export function markSvg(p: Palette, inset = 1): string {
 export function faviconSvg(p: Palette): string {
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">',
+    "<title>The Next Klopp</title>",
     `<rect width="16" height="16" rx="2" fill="${p.page}"/>`,
     `<rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="${p.chalk}" stroke-width="1.5"/>`,
     `<rect x="6" y="6" width="4" height="4" fill="${p.orange}"/>`,
