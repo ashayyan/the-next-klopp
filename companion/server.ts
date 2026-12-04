@@ -1,8 +1,10 @@
 // The companion HTTP service (ADR 0030, BUD-01). Three routes on loopback:
 //   GET  /health      no token; {ok, name, version} and nothing else
 //   POST /pair/check  token; {ok, model, modelReachable}
-//   POST /chat        token; NDJSON stream of {"type":"token","text"} lines, then {"type":"done"}
-//                     or {"type":"error","code"}
+//   POST /chat        token; NDJSON stream of {"type":"token","text"} lines, then (grounded answers)
+//                     one {"type":"cites","items"} line, then {"type":"done"} or {"type":"error","code"}
+// With a grounding engine (ADR 0031) a reply is checked by the citation verifier before any word is
+// sent; without one (index not built yet) the plain persona path declines football facts.
 // Every request passes the guard first: Host (DNS rebinding), Origin allowlist (CORS echoes only an
 // allowed origin, with Vary: Origin, never *), no credential in the URL, a per-origin token bucket,
 // then the bearer token for everything but /health. A client that closes the connection aborts the
@@ -10,6 +12,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { BUDDY_NAME, BUDDY_VERSION } from "./config.ts";
+import type { Engine } from "./grounding/engine.ts";
 import {
   bearerToken,
   credentialInQuery,
@@ -39,6 +42,8 @@ export interface CompanionServerOptions {
   rate?: { capacity: number; perSecond: number };
   /** Replaces the persona file (tests). */
   systemPrompt?: string;
+  /** The grounding engine once its index is built; null or absent means the plain persona path. */
+  engine?: () => Engine | null;
 }
 
 type Json = Record<string, unknown>;
@@ -156,7 +161,24 @@ export function createCompanionServer(options: CompanionServerOptions): Server {
     };
     const started = Date.now();
     let pieces = 0;
+    const engine = options.engine?.() ?? null;
     try {
+      if (engine) {
+        const outcome = await engine.ask(messages, controller.signal);
+        // Words go out one by one so the panel keeps its live feel; the text is already verified.
+        for (const piece of outcome.text.match(/\S+\s*/g) ?? []) {
+          if (controller.signal.aborted) break;
+          pieces += 1;
+          write({ type: "token", text: piece });
+        }
+        if (controller.signal.aborted) throw new DOMException("stopped", "AbortError");
+        if (outcome.cites.length > 0) write({ type: "cites", items: outcome.cites });
+        write({ type: "done" });
+        log(
+          `chat: ${outcome.kind}${outcome.detail.reason ? ` (${outcome.detail.reason})` : ""}, ${outcome.cites.length} cites in ${Date.now() - started} ms`,
+        );
+        return;
+      }
       for await (const text of streamChat({
         host: options.ollamaHost,
         model: options.model,

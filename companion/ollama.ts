@@ -116,6 +116,71 @@ export async function* streamChat(options: StreamChatOptions): AsyncGenerator<st
   }
 }
 
+export interface CompleteOptions {
+  host: string;
+  model: string;
+  messages: ChatMessage[];
+  signal: AbortSignal;
+  /** A JSON schema the reply must follow (Ollama structured outputs). */
+  format: Record<string, unknown>;
+  /** Sampling options (temperature, seed, num_ctx). */
+  options?: Record<string, unknown>;
+  keepAlive?: string;
+  fetchImpl?: typeof fetch;
+}
+
+/**
+ * One whole reply, not streamed, constrained to a JSON schema (ADR 0031): grounded answers are
+ * checked before the learner sees a word, so there is nothing to stream until the verifier is done.
+ * Same error and abort behaviour as streamChat.
+ */
+export async function complete(options: CompleteOptions): Promise<string> {
+  const doFetch = options.fetchImpl ?? fetch;
+  const request = (think: boolean) =>
+    doFetch(`${options.host}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: options.model,
+        messages: options.messages,
+        stream: false,
+        format: options.format,
+        ...(think ? {} : { think: false }),
+        options: options.options,
+        keep_alive: options.keepAlive ?? "10m",
+      }),
+      signal: options.signal,
+    });
+  let response: Response;
+  try {
+    response = await request(false);
+    if (response.status === 400) {
+      const text = await response.text().catch(() => "");
+      response = /think/i.test(text) ? await request(true) : new Response(text, { status: 400 });
+    }
+  } catch (error) {
+    if (isAbort(error)) throw error;
+    throw new ModelError("model-unavailable", "Ollama could not be reached");
+  }
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => undefined);
+    throw new ModelError(
+      response.status === 404 ? "model-missing" : "model-error",
+      `Ollama answered ${response.status}`,
+    );
+  }
+  let body: OllamaChunk;
+  try {
+    body = (await response.json()) as OllamaChunk;
+  } catch (error) {
+    if (isAbort(error)) throw error;
+    throw new ModelError("model-error", "Ollama sent a reply that is not JSON");
+  }
+  if (typeof body.error === "string") throw new ModelError("model-error", body.error);
+  const content = body.message?.content;
+  return typeof content === "string" ? content : "";
+}
+
 /** True when Ollama answers `/api/version` within `timeoutMs`. */
 export async function modelReachable(
   host: string,

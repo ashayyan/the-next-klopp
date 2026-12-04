@@ -2,9 +2,14 @@
 //   node companion/main.ts [--show-token]
 // Env: BUDDY_MODEL (default gemma4:12b), OLLAMA_HOST (default http://127.0.0.1:11434),
 //      BUDDY_ORIGINS (extra allowed origins, comma-separated, e.g. the Vercel URL),
-//      BUDDY_HOME (data folder, default %USERPROFILE%\.klopp-companion).
+//      BUDDY_HOME (data folder, default %USERPROFILE%\.klopp-companion),
+//      BUDDY_EMBED_MODEL (default embeddinggemma:300m; "off" for full-text search only).
+// After it listens, Libero builds its lesson index (ADR 0031) into the data folder; until that is
+// done, football questions get the plain decline.
 // The pairing token is printed on the first run only (or with --show-token); it is never logged.
+import { fileURLToPath } from "node:url";
 import { BUDDY_BIND, configFromEnv } from "./config.ts";
+import { createEngine, type Engine } from "./grounding/engine.ts";
 import { initHome } from "./home.ts";
 import { modelInstalled } from "./ollama.ts";
 import { createCompanionServer, listenLoopback } from "./server.ts";
@@ -20,6 +25,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const home = initHome(config.home);
 
+  let engine: Engine | null = null;
   const server = createCompanionServer({
     port: config.port,
     token: home.token,
@@ -27,6 +33,7 @@ async function main(argv: string[]): Promise<number> {
     ollamaHost: config.ollamaHost,
     model: config.model,
     log: (line) => out(`buddy: ${line}`),
+    engine: () => engine,
   });
   try {
     await listenLoopback(server, config.port);
@@ -64,6 +71,22 @@ async function main(argv: string[]): Promise<number> {
     out(`  The model ${config.model} is not pulled yet. Run: ollama pull ${config.model}`);
   }
   out("Press Ctrl+C to stop.");
+
+  const embedModel = process.env.BUDDY_EMBED_MODEL?.trim();
+  createEngine({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    home: home.dir,
+    ollamaHost: config.ollamaHost,
+    model: config.model,
+    ...(embedModel === "off" ? { embedder: null } : embedModel ? { embedModel } : {}),
+    log: (line) => out(`buddy: ${line}`),
+  }).then(
+    (built) => {
+      engine = built;
+      out("buddy: lesson index ready; football answers now come with citations.");
+    },
+    () => err("buddy: the lesson index could not be built; football questions get the decline."),
+  );
 
   const stop = () => {
     server.close();
