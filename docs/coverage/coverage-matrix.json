@@ -289,7 +289,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -302,7 +304,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -3526,7 +3530,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5060,7 +5066,11 @@
       "req": "ATM-T01.1.1",
       "phase": "8",
       "atom": "T01.1.1",
-      "lessons": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "lessons": [
+        "pitch-dimensions",
+        "pitch-markings",
+        "pitch-areas"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5216,7 +5226,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5268,7 +5280,10 @@
       "req": "ATM-T00.1.1",
       "phase": "7",
       "atom": "T00.1.1",
-      "lessons": ["how-the-app-works", "the-lesson-loop"],
+      "lessons": [
+        "how-the-app-works",
+        "the-lesson-loop"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5281,7 +5296,10 @@
       "req": "ATM-T00.1.1",
       "phase": "7",
       "atom": "T00.1.1",
-      "lessons": ["how-the-app-works", "the-lesson-loop"],
+      "lessons": [
+        "how-the-app-works",
+        "the-lesson-loop"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5295,7 +5313,9 @@
       "phase": "25",
       "atom": "T00.1.2",
       "lessons": [],
-      "components": ["start-here:placement"],
+      "components": [
+        "start-here:placement"
+      ],
       "practice": false,
       "assessment": false,
       "status": "planned"
@@ -5308,7 +5328,9 @@
       "phase": "25",
       "atom": "T00.1.2",
       "lessons": [],
-      "components": ["start-here:placement"],
+      "components": [
+        "start-here:placement"
+      ],
       "practice": false,
       "assessment": false,
       "status": "planned"
@@ -5321,7 +5343,9 @@
       "phase": "30",
       "atom": "T00.2.1",
       "lessons": [],
-      "components": ["start-here:role-map"],
+      "components": [
+        "start-here:role-map"
+      ],
       "practice": false,
       "assessment": false,
       "status": "planned"
@@ -5333,7 +5357,10 @@
       "req": "ATM-T00.1.1",
       "phase": "7",
       "atom": "T00.1.1",
-      "lessons": ["how-the-app-works", "the-lesson-loop"],
+      "lessons": [
+        "how-the-app-works",
+        "the-lesson-loop"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5346,7 +5373,11 @@
       "req": "ATM-T01.1.1",
       "phase": "8",
       "atom": "T01.1.1",
-      "lessons": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "lessons": [
+        "pitch-dimensions",
+        "pitch-markings",
+        "pitch-areas"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5377,7 +5408,11 @@
       "req": "ATM-T01.1.1",
       "phase": "8",
       "atom": "T01.1.1",
-      "lessons": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "lessons": [
+        "pitch-dimensions",
+        "pitch-markings",
+        "pitch-areas"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5663,7 +5698,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -5676,7 +5713,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -13776,7 +13815,9 @@
       "phase": "30",
       "atom": "T00.2.1",
       "lessons": [],
-      "components": ["start-here:role-map"],
+      "components": [
+        "start-here:role-map"
+      ],
       "practice": false,
       "assessment": false,
       "status": "planned"
@@ -14490,7 +14531,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -15569,7 +15612,9 @@
       "req": "ATM-T04.1.1",
       "phase": "8",
       "atom": "T04.1.1",
-      "lessons": ["one-question-clips"],
+      "lessons": [
+        "one-question-clips"
+      ],
       "components": [],
       "practice": true,
       "assessment": true,
@@ -16597,7 +16642,9 @@
       "phase": "30",
       "atom": "T00.2.1",
       "lessons": [],
-      "components": ["start-here:role-map"],
+      "components": [
+        "start-here:role-map"
+      ],
       "practice": false,
       "assessment": false,
       "status": "planned"
@@ -17442,7 +17489,9 @@
       "phase": "25",
       "atom": "T00.1.2",
       "lessons": [],
-      "components": ["start-here:placement"],
+      "components": [
+        "start-here:placement"
+      ],
       "practice": false,
       "assessment": false,
       "status": "planned"
@@ -17455,7 +17504,9 @@
       "phase": "25",
       "atom": "T00.1.2",
       "lessons": [],
-      "components": ["start-here:placement"],
+      "components": [
+        "start-here:placement"
+      ],
       "practice": false,
       "assessment": false,
       "status": "planned"
