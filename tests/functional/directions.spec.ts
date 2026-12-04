@@ -318,7 +318,11 @@ test("the index lists Floodlit's two screens and the three rebrand directions' t
   // The earlier Phase 4 candidates are not routes; only a pointer to the ADR commit remains.
   await expect(page.locator('a[href*="/dev/directions/programme"]')).toHaveCount(0);
   await expect(page.locator('a[href*="/dev/directions/notebook"]')).toHaveCount(0);
-  // ADR 0010 is named twice (intro and footnote); the footnote carries the commit pointer.
-  await expect(page.getByText("ADR 0010")).toHaveCount(2);
+  // The status line marks Section current under ADR 0032 and Floodlit superseded.
+  const status = page.locator('[data-direction-status="current"]');
+  await expect(status).toContainText("Current: Chalk Section");
+  await expect(status).toContainText("ADR 0032");
+  await expect(status).toContainText("supersedes ADR 0010");
+  await expect(status).toContainText("Floodlit is superseded");
   await expect(page.getByText(/ADR 0010 records why Floodlit won in Phase 4/)).toBeVisible();
 });
