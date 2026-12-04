@@ -8,6 +8,7 @@
 // done (or when the build fails), football questions get a fixed line and every other reply is
 // checked by the chat gate before it is shown (WR-02).
 // The pairing token is printed on the first run only (or with --show-token); it is never logged.
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUDDY_BIND, configFromEnv } from "./config.ts";
 import { createEngine, type Engine } from "./grounding/engine.ts";
@@ -56,6 +57,11 @@ async function main(argv: string[]): Promise<number> {
     engine: () => engine,
     indexState: () => indexState,
     catalogue,
+    // Voice files (BUD-04): downloaded by npm run buddy:voices; the runtime wasm from node_modules.
+    voiceDirs: {
+      voices: join(home.dir, "voices"),
+      runtime: join(appRoot, "node_modules", "onnxruntime-web", "dist"),
+    },
   });
 
   try {

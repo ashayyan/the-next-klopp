@@ -1,0 +1,79 @@
+// The voice files route (BUD-04, ADR 0033, T-32-01): `GET /voice/<name>` with no token, after the
+// service's Host and Origin checks. The name is looked up in a fixed list (the manifest and the one
+// runtime wasm); the request path never builds a file path, so `..`, encoded slashes or absolute
+// paths can only miss. Files are immutable (pinned by hash), so they carry a one-year cache header.
+// `GET /voice/index.json` says which files are ready, for the panel.
+import { createReadStream, existsSync, statSync } from "node:fs";
+import type { ServerResponse } from "node:http";
+import { join } from "node:path";
+import { DEFAULT_VOICE, RUNTIME_FILES, VOICE_FILES, VOICES } from "./manifest.ts";
+
+export interface VoiceDirs {
+  /** <BUDDY_HOME>/voices */
+  voices: string;
+  /** node_modules/onnxruntime-web/dist of the app */
+  runtime: string;
+}
+
+export interface VoiceTarget {
+  path: string;
+  contentType: string;
+}
+
+/** The file behind `/voice/<name>`, or null when the name is not served. */
+export function voiceTarget(name: string, dirs: VoiceDirs): VoiceTarget | null {
+  const file = VOICE_FILES.find((f) => f.name === name);
+  if (file) return { path: join(dirs.voices, file.name), contentType: file.contentType };
+  const runtime = RUNTIME_FILES.find((f) => f.name === name);
+  if (runtime) return { path: join(dirs.runtime, runtime.name), contentType: runtime.contentType };
+  return null;
+}
+
+/** What /voice/index.json says: ready when every file is present (sizes match). */
+export function voiceIndex(dirs: VoiceDirs): Record<string, unknown> {
+  const missing: string[] = [];
+  for (const f of VOICE_FILES) {
+    const path = join(dirs.voices, f.name);
+    if (!existsSync(path) || statSync(path).size !== f.bytes) missing.push(f.name);
+  }
+  for (const f of RUNTIME_FILES) {
+    if (!existsSync(join(dirs.runtime, f.name))) missing.push(f.name);
+  }
+  return {
+    ready: missing.length === 0,
+    missing,
+    model: VOICE_FILES.find((f) => f.kind === "model")?.name ?? null,
+    runtime: RUNTIME_FILES[0]?.name ?? null,
+    voices: VOICES,
+    defaultVoice: DEFAULT_VOICE,
+  };
+}
+
+/** Send one voice file; 404 `voice-missing` when it is not there. Returns false for an unknown name. */
+export function sendVoiceFile(res: ServerResponse, name: string, dirs: VoiceDirs): boolean {
+  if (name === "index.json") {
+    const text = JSON.stringify(voiceIndex(dirs));
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": Buffer.byteLength(text),
+      "Cache-Control": "no-store",
+    });
+    res.end(text);
+    return true;
+  }
+  const target = voiceTarget(name, dirs);
+  if (target === null) return false;
+  if (!existsSync(target.path)) {
+    const text = JSON.stringify({ ok: false, error: "voice-missing" });
+    res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(text);
+    return true;
+  }
+  res.writeHead(200, {
+    "Content-Type": target.contentType,
+    "Content-Length": statSync(target.path).size,
+    "Cache-Control": "public, max-age=31536000, immutable",
+  });
+  createReadStream(target.path).pipe(res);
+  return true;
+}

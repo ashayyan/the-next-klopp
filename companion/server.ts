@@ -34,6 +34,7 @@ import { corePrompt, PROMPT_CANARY } from "./persona.ts";
 import { askWithTools } from "./tools/agent.ts";
 import type { Catalogue } from "./tools/catalogue.ts";
 import { ACT_TIMEOUT_MS, CALL_ID, READ_TIMEOUT_MS, ToolRelay } from "./tools/relay.ts";
+import { sendVoiceFile, type VoiceDirs } from "./voice/route.ts";
 
 /** What a football question gets while the lesson index is still being built (WR-02). */
 export const INDEX_BUILDING_LINE =
@@ -80,6 +81,8 @@ export interface CompanionServerOptions {
   catalogue?: Catalogue | null;
   /** How long a read and an action wait for the page (tests shorten them). */
   toolTimeouts?: { readMs: number; actMs: number };
+  /** Where the voice files live (BUD-04, ADR 0033); absent turns /voice/* off. */
+  voiceDirs?: VoiceDirs | null;
 }
 
 type Json = Record<string, unknown>;
@@ -361,6 +364,16 @@ ${question}`;
       }
       res.writeHead(204);
       res.end();
+      return;
+    }
+
+    // Voice files (ADR 0033): public model files, no token, only names from the manifest.
+    if (url.pathname.startsWith("/voice/")) {
+      if (req.method !== "GET") throw new HttpError(405, "method");
+      const name = url.pathname.slice("/voice/".length);
+      if (!options.voiceDirs || !sendVoiceFile(res, name, options.voiceDirs)) {
+        throw new HttpError(404, "not-found");
+      }
       return;
     }
 
