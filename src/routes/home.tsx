@@ -248,7 +248,7 @@ export function HomeView({ snapshot }: HomeViewProps) {
   const building = buildingState({
     floors: FLOORS,
     finished: finishedIds(snapshot.progress),
-    built: new Set(studyLessons(lessons).map((lesson) => lesson.id)),
+    built: studyLessons(lessons),
     nextLessonId,
   });
 

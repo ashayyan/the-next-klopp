@@ -3,9 +3,10 @@
 // window per track. A window fills from the sill as its micro-lessons are finished; the window of
 // the next lesson's track is the one orange thing (STYLE.md §4). From 768 px it is the 2:1
 // isometric view (STYLE.md §2); below it is redrawn as an elevation, not shrunk (STYLE.md §6).
-// Both are SVG with a fixed viewBox, chosen by CSS, so the first frame never shifts (no measuring).
-// Line art draws on once over --duration-draw, a floor per --duration-press (STYLE.md §5); under
-// reduced motion it is drawn complete at once (src/index.css).
+// Both are chosen by CSS with fixed proportions, so the first frame never shifts (no measuring).
+// Labels are HTML beside the line art, never SVG text over it, so contrast is measurable (axe)
+// and they keep their size at every width (STYLE.md §7). Line art draws on once over
+// --duration-draw, a floor per --duration-press (STYLE.md §5); reduced motion shows it complete.
 import type { CSSProperties } from "react";
 import {
   type BuildingState,
@@ -18,8 +19,6 @@ import {
 const CHALK: CSSProperties = { stroke: "var(--ink)" };
 const WORN: CSSProperties = { stroke: "var(--ink-muted)" };
 const PAGE_FILL: CSSProperties = { fill: "var(--surface-page)" };
-const LABEL: CSSProperties = { fill: "var(--ink-muted)", fontSize: 12, letterSpacing: "0.1em" };
-const NAME: CSSProperties = { fill: "var(--ink)", fontSize: 15, fontWeight: 600 };
 
 interface Point {
   x: number;
@@ -37,6 +36,11 @@ function pts(points: readonly Point[]): string {
 
 function delay(i: number): CSSProperties {
   return { "--draw-delay": `calc(var(--duration-press) * ${i})` } as CSSProperties;
+}
+
+function floorCount(floor: FloorState): string {
+  const n = floor.tracks.length;
+  return `${floor.letter} · ${n} ${n === 1 ? "track" : "tracks"} · ${figure(floor.micro)}`;
 }
 
 /** The words a screen reader gets for the figure: what it shows and its live numbers. */
@@ -60,11 +64,12 @@ function fillShare(track: TrackState): number {
   return track.marks.length > 0 ? track.done / track.marks.length : 0;
 }
 
-const IW = 720;
+// Isometric geometry, in viewBox units (1 unit is 1 CSS px at the 720 px design width).
 const W = 12;
 const D = 4;
 const FH = 2;
 const S = 24;
+const IW = D * S + 24 + W * S + 12;
 
 function IsoBuilding({ state }: { state: BuildingState }) {
   const floors = state.floors;
@@ -76,86 +81,110 @@ function IsoBuilding({ state }: { state: BuildingState }) {
     at(W + 0.02, i % 2 === 0 ? D - 0.4 : 0.4, (i * FH) / 2),
   );
   const climbed = stairs.slice(0, climbTo * 2 + 2);
+  const flag = at(W, 0.4, floors.length * FH);
+  const top = (y: number) => `${((y / H) * 100).toFixed(2)}%`;
   return (
-    <svg
-      viewBox={`0 0 ${IW} ${H}`}
-      className="hidden h-auto w-full md:block"
-      aria-hidden="true"
-      data-building="iso"
-    >
-      <polygon
-        points={pts([
-          at(-1, -1, 0),
-          at(W + 1.5, -1, 0),
-          at(W + 1.5, D + 1.5, 0),
-          at(-1, D + 1.5, 0),
-        ])}
-        fill="none"
-        style={{ stroke: "var(--zone-line)" }}
-        strokeDasharray="6 6"
-        strokeWidth={1}
-      />
-      {floors.map((floor, i) => (
-        <IsoFloor key={floor.letter} floor={floor} index={i} at={at} />
-      ))}
-      <polygon
-        className="draw-on"
-        pathLength={1}
-        style={{ ...CHALK, ...PAGE_FILL, ...delay(floors.length) }}
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-        points={pts([
-          at(0, 0, floors.length * FH),
-          at(W, 0, floors.length * FH),
-          at(W, D, floors.length * FH),
-          at(0, D, floors.length * FH),
-        ])}
-      />
-      {/* The stairs up the side: worn chalk above the learner, chalk for the floors climbed. */}
-      <polyline
-        points={pts(stairs)}
-        fill="none"
-        style={WORN}
-        strokeWidth={1}
-        strokeDasharray="2 4"
-      />
-      <polyline
-        className="flow-once"
-        points={pts(climbed)}
-        fill="none"
-        style={CHALK}
-        strokeWidth={2}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      {(() => {
-        const flag = at(W, 0.4, floors.length * FH);
-        return (
-          <g>
-            <line
-              x1={flag.x}
-              x2={flag.x}
-              y1={flag.y}
-              y2={flag.y - 32}
-              style={CHALK}
-              strokeWidth={1.5}
+    <div className="hidden md:flex" data-building="iso">
+      <svg viewBox={`0 0 ${IW} ${H}`} className="block h-auto w-[60%] shrink-0" aria-hidden="true">
+        <polygon
+          points={pts([
+            at(-1, -1, 0),
+            at(W + 0.4, -1, 0),
+            at(W + 0.4, D + 1.5, 0),
+            at(-1, D + 1.5, 0),
+          ])}
+          fill="none"
+          style={{ stroke: "var(--zone-line)" }}
+          strokeDasharray="6 6"
+          strokeWidth={1}
+        />
+        {floors.map((floor, i) => (
+          <IsoFloor key={floor.letter} floor={floor} index={i} at={at} />
+        ))}
+        <polygon
+          className="draw-on"
+          pathLength={1}
+          style={{ ...CHALK, ...PAGE_FILL, ...delay(floors.length) }}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+          points={pts([
+            at(0, 0, floors.length * FH),
+            at(W, 0, floors.length * FH),
+            at(W, D, floors.length * FH),
+            at(0, D, floors.length * FH),
+          ])}
+        />
+        {/* The stairs up the side: worn chalk above the learner, chalk for the floors climbed. */}
+        <polyline
+          points={pts(stairs)}
+          fill="none"
+          style={WORN}
+          strokeWidth={1}
+          strokeDasharray="2 4"
+        />
+        <polyline
+          className="flow-once"
+          points={pts(climbed)}
+          fill="none"
+          style={CHALK}
+          strokeWidth={2}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <line
+          x1={flag.x}
+          x2={flag.x}
+          y1={flag.y}
+          y2={flag.y - 32}
+          style={CHALK}
+          strokeWidth={1.5}
+        />
+        <polygon
+          points={pts([
+            { x: flag.x, y: flag.y - 32 },
+            { x: flag.x + 16, y: flag.y - 27 },
+            { x: flag.x, y: flag.y - 22 },
+          ])}
+          style={{ ...CHALK, fill: "none" }}
+          strokeWidth={1.5}
+        />
+        {floors.map((floor, i) => {
+          const from = at(W, D / 2, i * FH + FH / 2);
+          return (
+            <polyline
+              key={floor.letter}
+              points={pts([from, { x: IW, y: from.y }])}
+              fill="none"
+              style={WORN}
+              strokeDasharray="2 4"
             />
-            <polygon
-              points={pts([
-                { x: flag.x, y: flag.y - 32 },
-                { x: flag.x + 16, y: flag.y - 27 },
-                { x: flag.x, y: flag.y - 22 },
-              ])}
-              style={{ ...CHALK, fill: "none" }}
-              strokeWidth={1.5}
-            />
-            <text x={flag.x + 22} y={flag.y - 22} className="coord" style={LABEL}>
-              SPORTING DIRECTOR
-            </text>
-          </g>
-        );
-      })()}
-    </svg>
+          );
+        })}
+      </svg>
+      <div className="relative min-w-0 flex-1">
+        <span
+          className="coord absolute left-2 -translate-y-full whitespace-nowrap text-[12px] text-ink-muted"
+          style={{ top: top(flag.y - 22) }}
+        >
+          Sporting director
+        </span>
+        {floors.map((floor, i) => {
+          const y = at(W, D / 2, i * FH + FH / 2).y;
+          return (
+            <span
+              key={floor.letter}
+              className="absolute left-2 flex -translate-y-1/2 flex-col"
+              style={{ top: top(y) }}
+            >
+              <span className="coord whitespace-nowrap text-[12px] text-ink-muted">
+                {floorCount(floor)}
+              </span>
+              <span className="font-semibold text-[15px] text-ink leading-tight">{floor.name}</span>
+            </span>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -177,8 +206,6 @@ function IsoFloor({
   // the windows sit centred on the facade.
   const slot = Math.min((W - 0.6) / n, 1.5);
   const start = (W - n * slot) / 2;
-  const leaderFrom = at(W, D / 2, z0 + FH / 2);
-  const lx = at(W, 0, 0).x + 28;
   return (
     <g data-floor={floor.letter}>
       {[front, side].map((face, k) => (
@@ -220,105 +247,65 @@ function IsoFloor({
           </g>
         );
       })}
-      <polyline
-        points={pts([leaderFrom, { x: lx - 6, y: leaderFrom.y }])}
-        fill="none"
-        style={WORN}
-        strokeDasharray="2 4"
-      />
-      <text x={lx} y={leaderFrom.y - 4} className="coord" style={LABEL}>
-        {`${floor.letter} · ${floor.tracks.length} ${floor.tracks.length === 1 ? "TRACK" : "TRACKS"} · ${figure(floor.micro)}`}
-      </text>
-      <text x={lx} y={leaderFrom.y + 14} style={NAME}>
-        {floor.name}
-      </text>
     </g>
   );
 }
 
-const EW = 343;
-const EFH = 64;
+function elevationWindow(track: TrackState): string {
+  if (track.next) return "bg-accent";
+  if (track.open > 0) return "border border-ink";
+  return "border border-ink-muted";
+}
 
 /** Phone: the same building as a straight elevation, labels inside each floor (STYLE.md §6). */
 function ElevationBuilding({ state }: { state: BuildingState }) {
   const floors = [...state.floors].reverse();
-  const top = 40;
-  const H = top + floors.length * EFH + 24;
-  const x0 = 1;
-  const w = EW - 2;
   return (
-    <svg
-      viewBox={`0 0 ${EW} ${H}`}
-      className="block h-auto w-full md:hidden"
-      aria-hidden="true"
-      data-building="elevation"
-    >
-      <polyline
-        points={`${EW - 28},${top} ${EW - 28},${top - 30} ${EW - 12},${top - 25} ${EW - 28},${top - 20}`}
-        fill="none"
-        style={CHALK}
-        strokeWidth={1.5}
-      />
-      <text x={EW - 34} y={top - 20} textAnchor="end" className="coord" style={LABEL}>
-        SPORTING DIRECTOR
-      </text>
-      {floors.map((floor, ri) => {
-        const y = top + ri * EFH;
-        const n = Math.max(1, floor.tracks.length);
-        const cell = (w - 20) / n;
-        return (
-          <g key={floor.letter} data-floor={floor.letter}>
-            <rect
-              className="draw-on"
-              pathLength={1}
-              x={x0}
-              y={y}
-              width={w}
-              height={EFH}
-              style={{ ...CHALK, fill: "none", ...delay(floors.length - ri) }}
-              strokeWidth={1.5}
-            />
-            <text x={x0 + 10} y={y + 18} className="coord" style={LABEL}>
-              {`${floor.letter} · ${figure(floor.micro)}`}
-            </text>
-            <text x={x0 + 10} y={y + 35} style={NAME}>
-              {floor.name}
-            </text>
-            {floor.tracks.map((track, ti) => {
-              const wx = x0 + 10 + ti * cell + 2;
-              const ww = Math.max(4, cell - 4);
+    <div className="md:hidden" data-building="elevation">
+      <div className="flex items-end justify-end gap-2 pr-4">
+        <span className="coord pb-1 text-[12px] text-ink-muted">Sporting director</span>
+        <svg viewBox="0 0 20 32" width="20" height="32" aria-hidden="true" className="block">
+          <polyline
+            points="2,32 2,2 18,7 2,12"
+            fill="none"
+            style={CHALK}
+            strokeWidth={1.5}
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+      {floors.map((floor) => (
+        <div
+          key={floor.letter}
+          data-floor={floor.letter}
+          className="-mt-px flex flex-col gap-1 border border-ink p-2.5"
+        >
+          <span className="coord text-[12px] text-ink-muted">{floorCount(floor)}</span>
+          <span className="font-semibold text-[15px] text-ink leading-tight">{floor.name}</span>
+          <span className="mt-1 flex gap-1">
+            {floor.tracks.map((track) => {
               const share = fillShare(track);
               return (
-                <g
+                <span
                   key={track.n}
                   data-window={trackCode(track.n)}
                   data-next={track.next ? "" : undefined}
+                  className={`relative block h-3.5 min-w-0 flex-1 ${elevationWindow(track)}`}
                 >
-                  <rect
-                    x={wx}
-                    y={y + 42}
-                    width={ww}
-                    height={14}
-                    style={windowStyle(track)}
-                    strokeWidth={track.next ? 2 : 1}
-                  />
                   {share > 0 && !track.next ? (
-                    <rect
-                      x={wx}
-                      y={y + 42 + 14 * (1 - share)}
-                      width={ww}
-                      height={14 * share}
-                      style={{ fill: "var(--ink)" }}
+                    <span
+                      className="absolute inset-x-0 bottom-0 block bg-ink"
+                      style={{ height: `${share * 100}%` }}
                     />
                   ) : null}
-                </g>
+                </span>
               );
             })}
-          </g>
-        );
-      })}
-      <line x1={0} x2={EW} y1={H - 24} y2={H - 24} style={CHALK} strokeWidth={2} />
-    </svg>
+          </span>
+        </div>
+      ))}
+      <div className="mt-6 border-ink border-t-2" />
+    </div>
   );
 }
 

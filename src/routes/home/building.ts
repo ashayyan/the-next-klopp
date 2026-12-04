@@ -1,6 +1,10 @@
 // The club building with the learner's real progress on it (Phase 12, UI-01 and UI-02). Pure: the
 // floors come from the generated module, the learner's finished lessons and this build's lessons
 // come in as arguments, so home and the tracks map read the same state and tests pass their own.
+// Squares are counts drawn as marks (DESIGN.md §7): in each track the finished lessons fill the
+// first squares, this build's other lessons the next ones, and the rest are still to come. The
+// learner's next lesson is the first square after the finished ones. Counting, rather than a
+// position per lesson, keeps the shipped module to counts only (12-CONTEXT D-02, shell budget).
 import type { BuildingFloor } from "../../../scripts/design/building.ts";
 import { TRACKS } from "../../content/tracks.ts";
 
@@ -50,12 +54,18 @@ export function figure(n: number): string {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
+/** Track number of a track id such as `t07-transitions`, or null for an id without one. */
+export function trackNumberOf(trackId: string): number | null {
+  const m = /^t([0-9]{2})-/.exec(trackId);
+  return m ? Number(m[1]) : null;
+}
+
 export interface BuildingInput {
   floors: readonly BuildingFloor[];
-  /** Ids of the lessons the learner finished (a lesson id is its micro-lesson slug). */
+  /** Ids of the lessons the learner finished. */
   finished: ReadonlySet<string>;
-  /** Ids of the lessons in this build, fixtures left out. */
-  built: ReadonlySet<string>;
+  /** The lessons in this build, fixtures left out: id and track id. */
+  built: readonly { id: string; track: string }[];
   /** Id of the learner's next lesson (resume or next), or null. */
   nextLessonId: string | null;
 }
@@ -66,14 +76,26 @@ export function buildingState({
   built,
   nextLessonId,
 }: BuildingInput): BuildingState {
+  const builtBy = new Map<number, number>();
+  const doneBy = new Map<number, number>();
+  let nextN: number | null = null;
+  for (const lesson of built) {
+    const n = trackNumberOf(lesson.track);
+    if (n === null) continue;
+    builtBy.set(n, (builtBy.get(n) ?? 0) + 1);
+    if (finished.has(lesson.id)) doneBy.set(n, (doneBy.get(n) ?? 0) + 1);
+    if (lesson.id === nextLessonId) nextN = n;
+  }
   let nextFloor = -1;
   let nextTrack: TrackState | null = null;
   const states = floors.map((floor, fi): FloorState => {
     const tracks = floor.tracks.map((t): TrackState => {
-      const marks = t.slugs.map(
-        (slug): Mark => (finished.has(slug) ? "done" : built.has(slug) ? "open" : "todo"),
+      const open = Math.min(builtBy.get(t.n) ?? 0, t.micro);
+      const done = Math.min(doneBy.get(t.n) ?? 0, open);
+      const marks = Array.from(
+        { length: t.micro },
+        (_, i): Mark => (i < done ? "done" : i < open ? "open" : "todo"),
       );
-      const open = marks.filter((m) => m !== "todo").length;
       const brief = TRACKS[t.n];
       const state: TrackState = {
         n: t.n,
@@ -81,10 +103,10 @@ export function buildingState({
         chapters: t.chapters,
         minutes: t.minutes,
         marks,
-        done: marks.filter((m) => m === "done").length,
+        done,
         open,
         href: open > 0 && brief ? `/tracks/${brief.id}` : null,
-        next: nextLessonId !== null && t.slugs.includes(nextLessonId),
+        next: nextN === t.n,
       };
       if (state.next && nextTrack === null) {
         nextTrack = state;

@@ -20,7 +20,7 @@ describe("building floors", () => {
     expect(placed.length).toBe(trackIds.size);
     expect(new Set(placed)).toEqual(trackIds);
     const micro = atoms.reduce((s, a) => s + a.microLessons.length, 0);
-    expect(floors.flatMap((f) => f.tracks).reduce((s, t) => s + t.slugs.length, 0)).toBe(micro);
+    expect(floors.flatMap((f) => f.tracks).reduce((s, t) => s + t.micro, 0)).toBe(micro);
   });
 
   it("puts brief tracks on their brief part and beyond-brief tracks beside their anchor", () => {
@@ -32,10 +32,10 @@ describe("building floors", () => {
     expect(partOfTrack(45)).toBe("F");
   });
 
-  it("keeps the Start here lessons first on the ground floor", () => {
+  it("keeps Start here first on the ground floor", () => {
     const first = floors[0]?.tracks[0];
     expect(first?.n).toBe(0);
-    expect(first?.slugs.slice(0, 2)).toEqual(["how-the-app-works", "the-lesson-loop"]);
+    expect(first?.micro).toBe(9);
   });
 
   it("generated module matches atoms.json (run npm run building on drift)", () => {

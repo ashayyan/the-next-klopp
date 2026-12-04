@@ -8,7 +8,11 @@ describe("buildingState", () => {
     const state = buildingState({
       floors: FLOORS,
       finished: new Set(["how-the-app-works"]),
-      built: new Set(["how-the-app-works", "the-lesson-loop", "pitch-dimensions"]),
+      built: [
+        { id: "how-the-app-works", track: "t00-start-here" },
+        { id: "the-lesson-loop", track: "t00-start-here" },
+        { id: "pitch-dimensions", track: "t01-the-game" },
+      ],
       nextLessonId: "pitch-dimensions",
     });
     const t0 = state.floors[0]?.tracks.find((t) => t.n === 0);
@@ -26,7 +30,7 @@ describe("buildingState", () => {
     const state = buildingState({
       floors: FLOORS,
       finished: new Set(),
-      built: new Set(),
+      built: [],
       nextLessonId: null,
     });
     expect(state.nextFloor).toBe(-1);

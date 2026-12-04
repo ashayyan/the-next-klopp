@@ -78,15 +78,11 @@ export function TracksPageView({ progress = emptyListProgress() }: { progress?: 
   const building = buildingState({
     floors: FLOORS,
     finished,
-    built: new Set(studyLessons(lessons).map((lesson) => lesson.id)),
+    built: studyLessons(lessons),
     nextLessonId: next,
   });
-  const nextIndex =
-    next === null
-      ? -1
-      : (FLOORS.flatMap((f) => f.tracks)
-          .find((t) => t.slugs.includes(next))
-          ?.slugs.indexOf(next) ?? -1);
+  // The next lesson is the first square after the finished ones in its track.
+  const nextIndex = building.nextTrack ? building.nextTrack.done : -1;
 
   return (
     <>

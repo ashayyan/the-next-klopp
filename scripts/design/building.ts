@@ -1,6 +1,6 @@
 // The club building's floor plan (Phase 12, UI-01 and UI-02): every track of the course grouped
-// into the brief's seven parts A to G, one floor per part, with the micro-lesson slugs of each track
-// in study order. Built from docs/coverage/atoms.json so the app never bundles that 900 KB file;
+// into the brief's seven parts A to G, one floor per part, with each track's micro-lesson count.
+// Built from docs/coverage/atoms.json so the app never bundles that 900 KB file;
 // only this small module ships, in the home and tracks route chunks (never the shell chunk).
 // Pure and Node-free so it is unit-tested; scripts/design/build-building.ts writes the module.
 // Erasable TypeScript only.
@@ -20,8 +20,8 @@ export interface BuildingTrack {
   title: string;
   chapters: number;
   minutes: number;
-  /** Micro-lesson slugs in study order; a shipped lesson's id is its slug. */
-  slugs: string[];
+  /** Micro-lessons the track plans: one square each on the drawings. */
+  micro: number;
 }
 
 export interface BuildingFloor {
@@ -107,7 +107,7 @@ export function buildFloors(atoms: readonly AtomLike[]): BuildingFloor[] {
         title: atom.trackTitle,
         chapters: 0,
         minutes: 0,
-        slugs: [],
+        micro: 0,
         chapterSet: new Set(),
         rank: tracks.size,
       };
@@ -116,7 +116,7 @@ export function buildFloors(atoms: readonly AtomLike[]): BuildingFloor[] {
     t.chapterSet.add(atom.chapter);
     for (const micro of atom.microLessons) {
       t.minutes += micro.minutes;
-      t.slugs.push(micro.slug);
+      t.micro += 1;
     }
   }
   return PART_ORDER.map((letter) => ({
@@ -125,12 +125,12 @@ export function buildFloors(atoms: readonly AtomLike[]): BuildingFloor[] {
     tracks: [...tracks.values()]
       .filter((t) => partOfTrack(t.n) === letter)
       .sort((a, b) => a.rank - b.rank)
-      .map(({ n, title, chapterSet, minutes, slugs }) => ({
+      .map(({ n, title, chapterSet, minutes, micro }) => ({
         n,
         title,
         chapters: chapterSet.size,
         minutes,
-        slugs,
+        micro,
       })),
   }));
 }
@@ -150,7 +150,7 @@ export function renderModule(floors: readonly BuildingFloor[]): string {
     );
     for (const t of floor.tracks) {
       lines.push(
-        `    { n: ${t.n}, title: ${JSON.stringify(t.title)}, chapters: ${t.chapters}, minutes: ${t.minutes}, slugs: ${JSON.stringify(t.slugs)} },`,
+        `    { n: ${t.n}, title: ${JSON.stringify(t.title)}, chapters: ${t.chapters}, minutes: ${t.minutes}, micro: ${t.micro} },`,
       );
     }
     lines.push("  ] },");
