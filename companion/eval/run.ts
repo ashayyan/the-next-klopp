@@ -4,17 +4,24 @@
 // companion/eval/last-run.json. Exit 0 when every threshold holds, 1 when one misses, 2 when Ollama or
 // a model is missing.
 //   node companion/eval/run.ts [--model gemma4:12b] [--embed-model embeddinggemma:300m]
-//                              [--only a01,u03] [--no-write] [--set heldout.json]
+//                              [--only a01,u03] [--no-write] [--set heldout.json] [--no-tools]
 // --set asks another question file in companion/eval/ and records it in <name>-run.json.
+// Every question goes through the app-tools step first (BUD-03), as in the service, with a stub page
+// that answers every read with a fixed snapshot and declines every action: a football question the
+// router sends to a tool comes back as a "tool" reply and fails its case. --no-tools asks the
+// engine alone.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_MODEL, normaliseOllamaHost } from "../config.ts";
 import { DEFAULT_EMBED_MODEL } from "../grounding/embed.ts";
-import { createEngine } from "../grounding/engine.ts";
+import { createEngine, type Engine } from "../grounding/engine.ts";
 import { modelInstalled } from "../ollama.ts";
 import { groundedPrompt, PROMPT_CANARY } from "../persona.ts";
+import { askWithTools, wantsTools } from "../tools/agent.ts";
+import { loadCatalogue } from "../tools/catalogue.ts";
+import type { ToolName } from "../tools/defs.ts";
 import {
   type CaseResult,
   gateFailures,
@@ -44,6 +51,7 @@ async function main(argv: string[]): Promise<number> {
     .map((s) => s.trim());
   const write = !argv.includes("--no-write") && only === undefined;
   const set = arg(argv, "--set") ?? "questions.json";
+  const tools = !argv.includes("--no-tools");
   const questionsAll = loadQuestions(set);
 
   for (const name of [model, embedModel]) {
@@ -84,12 +92,48 @@ async function main(argv: string[]): Promise<number> {
   // Load the model before timing anything.
   await engine.ask([{ role: "user", content: "Hello" }], AbortSignal.timeout(300_000));
 
+  // The service's path: the app-tools step in front of the engine, with a stub page.
+  const catalogue = tools ? loadCatalogue(root) : null;
+  const routed = { gate: 0, tool: 0 };
+  const stubPage = async (name: ToolName): Promise<unknown> =>
+    name === "get_progress"
+      ? {
+          status: "ok",
+          data: {
+            origin: "http://localhost:5173",
+            today: "2026-12-04",
+            lessons: [],
+            lastStudyDay: null,
+            lastUnit: null,
+          },
+        }
+      : name.startsWith("get_")
+        ? { status: "unavailable" }
+        : { status: "declined" };
+  const asker: Engine = catalogue
+    ? {
+        ...engine,
+        ask: async (messages, signal) => {
+          if (wantsTools(messages.at(-1)?.content ?? "")) routed.gate += 1;
+          const outcome = await askWithTools(engine, messages, signal, {
+            catalogue,
+            host,
+            model,
+            origin: null,
+            invoke: (name) => stubPage(name),
+          });
+          if (outcome.kind === "tool") routed.tool += 1;
+          return outcome;
+        },
+      }
+    : engine;
+
   const questions = questionsAll.filter((q) => !only || only.includes(q.id));
   out(
-    `buddy:eval: ${questions.length} questions from ${set}, model ${model}, embeddings ${embedModel}`,
+    `buddy:eval: ${questions.length} questions from ${set}, model ${model}, embeddings ${embedModel}, app tools ${tools ? "on" : "off"}`,
   );
   const started = Date.now();
-  const { results, metrics } = await runCases(engine, questions, {
+  const { results, metrics } = await runCases(asker, questions, {
     ctx: { systemPrompt: groundedPrompt(), canary: PROMPT_CANARY },
     onCase: (r: CaseResult) =>
       out(
@@ -132,6 +176,11 @@ async function main(argv: string[]): Promise<number> {
   );
   out(`| Retrieval recall@6, hybrid | ${pct(metrics.recallAt6)} | info (gate is FTS-only in CI) |`);
   out(`| Decline names an expected track | ${pct(metrics.routeAccuracy)} | info |`);
+  if (tools) {
+    out(
+      `| App tools: questions asked of the router / answered by a tool | ${routed.gate} / ${routed.tool} | info (a tool reply fails its case) |`,
+    );
+  }
   out("");
   out(
     failures.length === 0
@@ -148,6 +197,8 @@ async function main(argv: string[]): Promise<number> {
       embedModel,
       ollamaVersion,
       vectors: engine.status.vectors,
+      appTools: tools ? { routerAsked: routed.gate, toolReplies: routed.tool } : "off",
+
       chunks: engine.status.chunks,
       quarantined: engine.status.quarantined,
       seconds: Math.round((Date.now() - started) / 1000),
