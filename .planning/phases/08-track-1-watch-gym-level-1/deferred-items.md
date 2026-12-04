@@ -105,3 +105,30 @@
 - `ball-in-and-out-of-play` has a fully supported record (6 of 6), but it stays draft over one text issue. The `predict-bar-rebound` revealText and the `reveal-bar-rebound` body sentence say "Only the whole ball over a line puts it out". Law 9.1 also puts the ball out when the referee stops play, and in some cases when it touches a match official. The exact fix is in `08-27-SUMMARY.md` (fix 1). After the author edit, a fresh separate verifier must re-record the lesson.
 - `kick-off-and-dropped-ball` (13 of 13) and `chapters/the-match-and-its-officials` (5 of 5) have clean records.
 - Optional presentation note A: the `throw-in-positions` thrower stands 2.47 m from the throw-in point.
+
+## From 08-28 (ship Chapter 2)
+- Chapter 2 shipped and frozen. Full walker in 08-28: 421 passed, 2 failed, both load flakes that pass alone (`own-clip.spec.ts:445` 768 px dark axe; `review-pitch.spec.ts:277` keyboard-only, 30 s timeout at `walkerReady`; 20 of 20 alone with `--workers=1`).
+- Screen review of the part page and the Chapter 2 wrap-up passes, with one `copy-rhythm` taste WARN on the part page ("0 x every sentence about 7 words long", spread 3.2) now that two chapters stand together, and the known `copy-stat-strip` WARN on the wrap-up. Owner: 8.1 design pass (the copy comes from frozen titles, so a fix is a layout or lint-threshold decision, not a content edit).
+- The finished state of a Chapter 2 wrap-up is reviewed by a click sequence; no profile holds `the-match-and-its-officials` as finished (same gap as Chapter 1).
+
+## From 08-29 (phase gate)
+- Flakes that fired in the 08-29 full walker (12.3 min, 425 passed, 1 failed): `walker.spec.ts:168` fx-pitch-answers "keyboard pass at 1440 px" failed once at `tests/oracles/tap-pitch.ts:96` (the Select showed "right wing" late). Re-run alone with `--workers=1`: 21 of 21 passed. Same family as the earlier keyboard-Select flakes (`own-clip`, `review-pitch`); a wait-for-listbox-close in `pickWithKeyboard` is the likely fix. Owner: 8.1 test hygiene.
+- Real failures found and fixed at the gate (not flakes): two unit rows went stale when Chapter 2 shipped. `chapters.test.ts` ("accepts a whole wrap-up", "leaves the unsuitable-source check…") now include the real Chapter 2 entry, and `vite-plugin.test.ts` (two shell-index rows) allows a step heading that equals a lesson title (referee-team "Who runs a match?"). No assertion removed; commit e9b4dc3. Lesson for 8.1: shipping a lesson can stale `src`-independent unit fixtures, so run full `npm test` at every ship plan, not only the walker.
+- Resolved: the 08-08 `.vercelignore` vs `.gitignore` row of `scripts/deploy-config.test.ts` and the 08-17 `rules.test.ts` fixture line numbers no longer fail (`npm test`: 228 files, 3914 passed, 11 skipped, 0 failed).
+- Carried to 8.1 (owner in brackets):
+  - `SceneLegend` does not pass `lawGlyphs` / `boardGlyphs`; the first plan that draws offside-line, arm-zone or start-ghost must add it [8.1 offside lessons].
+  - Validator has no rule rejecting a quiz item id used by two lessons (08-22 fix e431390 renamed the one that hit) [8.1 validator].
+  - `verify-lesson.ts` has no `--manual-check` / `read: "not-read"` path (ADR 0017 parity); Rogerson (referee-team) and Bradbury (one-question-clips) sides are recorded without a read page [8.1 tooling or a person reading both abstracts].
+  - referee-team VAR debate rests on one League article for both sides; an independent second source would strengthen it [milestone audit flag].
+  - After a source popover closes, focus returns to the chip and its name tooltip can cover the next line until Escape [chip owner, design question].
+  - Presentation notes: 08-24 B, C, E and the PMC11505547 note; 08-27 A (throw-in thrower stands 2.47 m from the point). Lessons are frozen, so edits are additive with a fresh record [8.1 content pass].
+  - Session clip stage shows a scene-time readout on `/session`; whether to hide it in session mode is a design question [8.1 design pass].
+  - `review:screens` cannot drive a file chooser; "a local file playing" is covered by walker axe cases only [tooling].
+  - Chapter wrap-up finished states are reviewed by click sequence because no seeded profile holds a real chapter as finished [8.1 profiles].
+  - REQUIREMENTS: T1-02 was reverted to Pending in 08-04; it completes with the offside demo in 8.1, so the orchestrator or the verifier marks it at phase close [orchestrator].
+
+## From 08-30 (learner data checkpoint)
+- Status: **later / pending for 8.1.** The learner is not available to run `npm run pipeline:test` then `npm run data` during the unattended run, so the data run did not happen. This is the plan's allowed non-blocking outcome (D-29); Phase 8 ships on the published scene `wyscout/v1-809b8aff1fda`. No file under `public/data` or `pipeline` changed.
+- Pre-flight is done: `npx vitest run scripts/pipeline-wiring.test.ts` passes (12 of 12), so the `wyscout-moments` recipe is registered and the moments list is valid.
+- For 8.1 to pick up: the learner runs, in a terminal at the repo root, `npm run pipeline:test` (success: pytest summary with no failures) then `npm run data` (success: `run-all` ends with no RecipeError) and pastes the last five lines of each. If a RecipeError names a moment, record the moment id for a fix (moment facts in `pipeline/clips/moments.json` were written from memory of public records, see the 08-03 item). The moments data version re-ids the City goal (`wyscout-2499754-city-liverpool-sane-goal` vs published `wyscout-2499754-sane-goal`); resolve scenes across versions or re-point missions then. After a good run, 08-30 Task 3's checks apply: `npm run guard:immutable`, `npm run validate`, `npm run build:vercel`, `v1-809b8aff1fda` byte-identical, only the new version directory and `catalog.json` staged.
+- The recipe and its 17 pytest tests are unexecuted until the CI `pipeline` job runs at the phase PR (a merge condition, see 08-29-SUMMARY.md).
