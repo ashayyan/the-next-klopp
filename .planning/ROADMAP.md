@@ -516,40 +516,30 @@ Content phases are one atom each (`T<track>.<chapter>.<atom>`): 2–4 micro-less
 
 ### Phase list (9 onward, study order)
 
-- [ ] **Phase 1: Phase 1 (hand-written in ROADMAP.md)**
-- [ ] **Phase 2: Phase 2 (hand-written in ROADMAP.md)**
-- [ ] **Phase 3: Phase 3 (hand-written in ROADMAP.md)**
-- [ ] **Phase 4: Phase 4 (hand-written in ROADMAP.md)**
-- [ ] **Phase 5: Phase 5 (hand-written in ROADMAP.md)**
-- [ ] **Phase 6: Phase 6 (hand-written in ROADMAP.md)**
-- [ ] **Phase 7: Phase 7 (hand-written in ROADMAP.md)**
-- [ ] **Phase 8: Phase 8 (hand-written in ROADMAP.md)**
-- [ ] **Phase 8.1: Phase 8.1 (hand-written in ROADMAP.md)**
-- [ ] **Phase 8.2: Phase 8.2 (hand-written in ROADMAP.md)**
-- [ ] **Phase 9: Coverage ledger and gate**
-- [ ] **Phase 10: Rebrand: direction and design documents**
-- [ ] **Phase 11: Re-skin: tokens, primitives and pitch**
+- [x] **Phase 9: Coverage ledger and gate**
+- [x] **Phase 10: Rebrand: direction and design documents**
+- [x] **Phase 11: Re-skin: tokens, primitives and pitch**
 - [ ] **Phase 12: Screens and motion**
-- [ ] **Phase 13: Phone and touch**
-- [ ] **Phase 14: Build feed and stable preview**
+- [x] **Phase 13: Phone and touch**
+- [x] **Phase 14: Build feed and stable preview**
 - [ ] **Phase 15: Atom kit: spec, research protocol and content lint**
 - [ ] **Phase 16: Milestone process**
-- [ ] **Phase 17: Companion: text chat shell and pairing**
+- [x] **Phase 17: Companion: text chat shell and pairing**
 - [ ] **Phase 18: Concept Map**
 - [ ] **Phase 19: Role pathway shell**
 - [ ] **Phase 20: Mastery checks and review loop**
 - [ ] **Phase 21: T02.1.1 Thirds, zones and 18 boxes**
 - [ ] **Phase 22: T02.1.2 Five lanes and half-spaces**
 - [ ] **Phase 23: T02.2.1 Lines, width and depth**
-- [ ] **Phase 24: Companion: grounded answers and evaluation gate**
+- [x] **Phase 24: Companion: grounded answers and evaluation gate**
 - [ ] **Phase 25: T00.1.2 Placement and goals**
 - [ ] **Phase 26: T02.3.1 Numerical and positional superiority**
 - [ ] **Phase 27: T02.3.2 Qualitative and socio-affective superiority**
-- [ ] **Phase 28: Companion: app-awareness tools**
+- [x] **Phase 28: Companion: app-awareness tools**
 - [ ] **Phase 29: T03.1.1 The four phases**
 - [ ] **Phase 30: T00.2.1 The Role Map**
 - [ ] **Phase 31: T03.1.2 Shapes in and out of possession**
-- [ ] **Phase 32: Companion: voice out**
+- [x] **Phase 32: Companion: voice out**
 - [ ] **Phase 33: T03.2.1 Attacking and defensive transitions**
 - [ ] **Phase 34: T03.2.2 Set pieces as a phase**
 - [ ] **Phase 35: T00.2.2 Your readiness meter**
@@ -557,7 +547,7 @@ Content phases are one atom each (`T<track>.<chapter>.<atom>`): 2–4 micro-less
 - [ ] **Phase 37: T03.3.1 How phases connect**
 - [ ] **Phase 38: T29.1.1 Goalkeeper handling and back-pass**
 - [ ] **Phase 39: T29.1.2 Goalkeeper time limits and penalties**
-- [ ] **Phase 40: Companion: memory core**
+- [x] **Phase 40: Companion: memory core**
 - [ ] **Phase 41: Local-model simulators**
 - [ ] **Phase 42: T14.1.1 From rewatch to written output**
 - [ ] **Phase 43: T29.2.1 Positioning and angles**
@@ -978,76 +968,6 @@ Content phases are one atom each (`T<track>.<chapter>.<atom>`): 2–4 micro-less
 - [ ] **Phase 458: T28.4.2 Season review and portfolio**
 
 ### Phase details (9 onward)
-
-### Phase 1: Phase 1 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 8.2
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 2: Phase 2 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 1
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 3: Phase 3 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 2
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 4: Phase 4 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 3
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 5: Phase 5 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 4
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 6: Phase 6 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 5
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 7: Phase 7 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 6
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 8: Phase 8 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 7
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 8.1: Phase 8.1 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 8
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
-
-### Phase 8.2: Phase 8.2 (hand-written in ROADMAP.md)
-**Goal**: 
-**Depends on**: Phase 8.1
-**Requirements**: 
-**Success Criteria**:
-**Plans**: TBD
 
 ### Phase 9: Coverage ledger and gate
 **Goal**: The brief-item ledger (brief rows plus review additions) is committed and every row is owned by exactly one atom or requirement; listed minimums (roles, components) are floors the ledger may extend. A generated coverage matrix shows each ledger row's owner, phase and status (shipped or planned). npm run coverage:check fails on any unowned row, unknown requirement or phase, and any role competency lacking at least one lesson, one practice task and one assessment. coverage:check runs in the pre-push hook and as a required CI check. At every milestone close an independent reviewer re-reads the brief against the ledger and records gaps before the next milestone is planned.
