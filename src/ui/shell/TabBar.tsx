@@ -61,10 +61,24 @@ export function TabBarNav({ current }: TabBarProps) {
   );
 }
 
+/** Below 768 px, the width at which the app bar shows its links (Tailwind `md`). */
+const PHONE = "(max-width: 767.98px)";
+
 export function TabBar({ current }: TabBarProps) {
-  // The portal target exists only after mount (and never in a server render).
+  // The portal target exists only after mount (and never in a server render). The bar is in the
+  // DOM only below 768 px, so a wider page has one navigation and one current-page link, not a
+  // hidden second set; `md:hidden` stays as the first-paint guard.
   const [host, setHost] = useState<HTMLElement | null>(null);
-  useEffect(() => setHost(document.body), []);
-  if (!host) return null;
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    setHost(document.body);
+    const query = window.matchMedia?.(PHONE);
+    if (!query) return;
+    const update = () => setPhone(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  if (!host || !phone) return null;
   return createPortal(<TabBarNav current={current} />, host);
 }

@@ -129,8 +129,9 @@ test.describe("accessibility: axe on the Phase 6 screens", () => {
           await open(page, "/session", "fresh");
           await expectNoAxeViolations(page, where("/session nothing to offer"));
 
-          // The import dialog: a real exported file (a profile) opens the "Replace?" question.
-          await open(page, "/progress", "fresh");
+          // The import dialog: a real exported file (a profile) opens the "Replace?" question in a
+          // browser that holds progress (an empty one imports at once, PH-05).
+          await open(page, "/progress", "mid-lesson");
           await page
             .locator("[data-import-input]")
             .setInputFiles("tests/walker/profiles/all-done.json");
