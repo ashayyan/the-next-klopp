@@ -4,7 +4,7 @@
     {
       "id": "ball-in-and-out-of-play",
       "title": "Is the ball out? Is it a goal?",
-      "status": "draft",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t01-the-game/part-a/ball-in-and-out-of-play",
       "route": "/learn/ball-in-and-out-of-play",
@@ -1290,7 +1290,7 @@
     {
       "id": "kick-off-and-dropped-ball",
       "title": "How does play restart?",
-      "status": "draft",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t01-the-game/part-a/kick-off-and-dropped-ball",
       "route": "/learn/kick-off-and-dropped-ball",
@@ -2557,7 +2557,7 @@
     {
       "id": "players-and-substitutions",
       "title": "How many players, and how many changes?",
-      "status": "draft",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t01-the-game/part-a/players-and-substitutions",
       "route": "/learn/players-and-substitutions",
@@ -2811,7 +2811,7 @@
     {
       "id": "referee-team",
       "title": "Who runs a match?",
-      "status": "draft",
+      "status": "shipped",
       "fixture": false,
       "dir": "content/tracks/t01-the-game/part-a/referee-team",
       "route": "/learn/referee-team",

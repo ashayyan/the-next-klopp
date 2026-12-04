@@ -5,12 +5,12 @@
       "id": "sporting-director",
       "title": "Sporting Director / Director of Football",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "kick-off-and-dropped-ball"
+        ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "kick-off-and-dropped-ball"
-        ]
+        "draft": []
       }
     },
     {
@@ -18,19 +18,18 @@
       "title": "Head Coach / Manager",
       "lessons": {
         "shipped": [
+          "ball-in-and-out-of-play",
+          "kick-off-and-dropped-ball",
           "one-question-clips",
           "pitch-areas",
           "pitch-dimensions",
-          "pitch-markings"
+          "pitch-markings",
+          "players-and-substitutions",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "ball-in-and-out-of-play",
-          "kick-off-and-dropped-ball",
-          "players-and-substitutions",
-          "referee-team"
-        ]
+        "draft": []
       }
     },
     {
@@ -38,17 +37,16 @@
       "title": "Head of Performance Analysis",
       "lessons": {
         "shipped": [
+          "ball-in-and-out-of-play",
           "one-question-clips",
           "pitch-areas",
           "pitch-dimensions",
-          "pitch-markings"
+          "pitch-markings",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "ball-in-and-out-of-play",
-          "referee-team"
-        ]
+        "draft": []
       }
     },
     {
@@ -99,37 +97,37 @@
       "id": "head-of-performance",
       "title": "Head of Performance / Sports Science",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "players-and-substitutions"
+        ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "players-and-substitutions"
-        ]
+        "draft": []
       }
     },
     {
       "id": "assistant-coach",
       "title": "Assistant Coach",
       "lessons": {
-        "shipped": [],
-        "shippable": [],
-        "review": [],
-        "draft": [
+        "shipped": [
           "players-and-substitutions",
           "referee-team"
-        ]
+        ],
+        "shippable": [],
+        "review": [],
+        "draft": []
       }
     },
     {
       "id": "set-piece-coach",
       "title": "Set-Piece Coach",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "kick-off-and-dropped-ball"
+        ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "kick-off-and-dropped-ball"
-        ]
+        "draft": []
       }
     },
     {
@@ -157,17 +155,16 @@
       "title": "First-Team Analyst",
       "lessons": {
         "shipped": [
+          "ball-in-and-out-of-play",
           "one-question-clips",
           "pitch-areas",
           "pitch-dimensions",
-          "pitch-markings"
+          "pitch-markings",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "ball-in-and-out-of-play",
-          "referee-team"
-        ]
+        "draft": []
       }
     },
     {
@@ -209,17 +206,16 @@
       "title": "Reading a match",
       "lessons": {
         "shipped": [
+          "ball-in-and-out-of-play",
           "one-question-clips",
           "pitch-areas",
           "pitch-dimensions",
-          "pitch-markings"
+          "pitch-markings",
+          "referee-team"
         ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "ball-in-and-out-of-play",
-          "referee-team"
-        ]
+        "draft": []
       }
     },
     {
@@ -236,37 +232,37 @@
       "id": "in-game-adjustment",
       "title": "In-game tactical adjustment",
       "lessons": {
-        "shipped": [],
-        "shippable": [],
-        "review": [],
-        "draft": [
+        "shipped": [
           "players-and-substitutions",
           "referee-team"
-        ]
+        ],
+        "shippable": [],
+        "review": [],
+        "draft": []
       }
     },
     {
       "id": "set-piece-design",
       "title": "Set-piece design",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "kick-off-and-dropped-ball"
+        ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "kick-off-and-dropped-ball"
-        ]
+        "draft": []
       }
     },
     {
       "id": "team-selection",
       "title": "Team selection",
       "lessons": {
-        "shipped": [],
+        "shipped": [
+          "players-and-substitutions"
+        ],
         "shippable": [],
         "review": [],
-        "draft": [
-          "players-and-substitutions"
-        ]
+        "draft": []
       }
     },
     {

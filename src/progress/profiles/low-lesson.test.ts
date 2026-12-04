@@ -5,11 +5,11 @@
 // answered on the learner day 2026-12-10 through the real FSRS adapter, so no card is due that day.
 // The shipped golden lesson pitch-dimensions is finished too (07-13, no card), and so are the two
 // shipped Track 0 lessons (07-20, no card) and the two shipped Chapter 1 law lessons and the Watch Gym
-// intro lesson (08-26, no card), so the one lesson left in the fixtures build is
+// intro lesson (08-26, no card) and the four shipped Chapter 2 lessons (08-28, no card), so the one lesson left in the fixtures build is
 // fx-pitch-answers (effort low, 5 minutes), and the D-36 order offers that lesson (a card is learned
 // too, but the lesson comes first).
 //
-// `no-session`: all three fixture lessons, the golden lesson, both Track 0 lessons, the two Chapter 1 law lessons and the Watch Gym intro lesson
+// `no-session`: all three fixture lessons, the golden lesson, both Track 0 lessons, the two Chapter 1 law lessons, the Watch Gym intro lesson and the four Chapter 2 lessons
 // are finished
 // and no card was ever made, so nothing is due, no lesson is left and no card is learned: the short session has nothing to
 // offer and home hides its button.
@@ -50,6 +50,11 @@ const LOOP = "the-lesson-loop";
 const MARKINGS = "pitch-markings";
 const AREAS = "pitch-areas";
 const CLIPS = "one-question-clips";
+/** The four shipped Chapter 2 lessons (08-28), no card. */
+const PLAYERS = "players-and-substitutions";
+const REFEREE = "referee-team";
+const BALL = "ball-in-and-out-of-play";
+const RESTARTS = "kick-off-and-dropped-ball";
 const SHIPPED_SPECS: Record<string, string> = {
   [GOLDEN]: "content/tracks/t01-the-game/part-a/pitch-dimensions/lesson.json",
   [TOUR]: "content/tracks/t00-start-here/part-a/how-the-app-works/lesson.json",
@@ -57,8 +62,23 @@ const SHIPPED_SPECS: Record<string, string> = {
   [MARKINGS]: "content/tracks/t01-the-game/part-a/pitch-markings/lesson.json",
   [AREAS]: "content/tracks/t01-the-game/part-a/pitch-areas/lesson.json",
   [CLIPS]: "content/tracks/t04-watch-gym/part-a/one-question-clips/lesson.json",
+  [PLAYERS]: "content/tracks/t01-the-game/part-a/players-and-substitutions/lesson.json",
+  [REFEREE]: "content/tracks/t01-the-game/part-a/referee-team/lesson.json",
+  [BALL]: "content/tracks/t01-the-game/part-a/ball-in-and-out-of-play/lesson.json",
+  [RESTARTS]: "content/tracks/t01-the-game/part-a/kick-off-and-dropped-ball/lesson.json",
 };
-const SHIPPED = [GOLDEN, TOUR, LOOP, MARKINGS, AREAS, CLIPS] as const;
+const SHIPPED = [
+  GOLDEN,
+  TOUR,
+  LOOP,
+  MARKINGS,
+  AREAS,
+  CLIPS,
+  PLAYERS,
+  REFEREE,
+  BALL,
+  RESTARTS,
+] as const;
 
 const lessonOf = (id: string): FixtureLesson =>
   JSON.parse(
@@ -101,7 +121,8 @@ function finished(ids: readonly string[]): LessonProgressRow[] {
     const lesson = lessonOf(id);
     const last = lesson.steps[lesson.steps.length - 1];
     if (!last) throw new Error(`${id} has no steps`);
-    const day = `2026-12-0${i + 1}`;
+    // Days 01 to 09, cycling after nine lessons, so every date is valid and before the profile day.
+    const day = `2026-12-0${(i % 9) + 1}`;
     return {
       lessonId: id,
       lessonVersion: lesson.version,

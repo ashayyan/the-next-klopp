@@ -1,7 +1,8 @@
 // @vitest-environment node
 // The walker profile `all-done` (06-14): every fixture lesson finished, so the Test fixtures block
 // earns "Track finished", and the shipped golden lesson `pitch-dimensions` (07-13) and the two
-// Track 0 lessons (07-20) and the two Chapter 1 law lessons and the Watch Gym intro lesson (08-26) finished
+// Track 0 lessons (07-20), the two Chapter 1 law lessons and the Watch Gym intro lesson (08-26) and the
+// four Chapter 2 lessons (08-28) finished
 // too, so every lesson of the walker build is done and home says
 // "Nothing due today". Of the seven fixture
 // lock-in questions, four cards are secure (stability above 21
@@ -164,6 +165,11 @@ const SHIPPED_SPECS = [
   "content/tracks/t01-the-game/part-a/pitch-markings/lesson.json",
   "content/tracks/t01-the-game/part-a/pitch-areas/lesson.json",
   "content/tracks/t04-watch-gym/part-a/one-question-clips/lesson.json",
+  // Shipped with Chapter 2, The match and its officials (08-28).
+  "content/tracks/t01-the-game/part-a/players-and-substitutions/lesson.json",
+  "content/tracks/t01-the-game/part-a/referee-team/lesson.json",
+  "content/tracks/t01-the-game/part-a/ball-in-and-out-of-play/lesson.json",
+  "content/tracks/t01-the-game/part-a/kick-off-and-dropped-ball/lesson.json",
 ];
 const GOLDEN_DAY = "2026-10-05";
 
