@@ -16,13 +16,20 @@ export interface MockOllamaMode {
   hang: boolean;
   /** Answer /api/chat with this status and an error body instead of a stream. */
   status: number;
+  /** Refuse a request that carries `think` with 400, like a model without the thinking switch. */
+  refuseThink: boolean;
 }
 
 export interface MockOllama {
   url: string;
   port: number;
   /** The parsed body of every /api/chat request. */
-  requests: { model: string; messages: { role: string; content: string }[] }[];
+  requests: {
+    model: string;
+    messages: { role: string; content: string }[];
+    think?: boolean;
+    stream?: boolean;
+  }[];
   /** How many chat streams the client closed before the end. */
   aborts(): number;
   setMode(mode: Partial<MockOllamaMode>): void;
@@ -40,6 +47,7 @@ export async function startMockOllama(
     delayMs: 5,
     hang: false,
     status: 200,
+    refuseThink: false,
     ...mode,
   };
   const requests: MockOllama["requests"] = [];
@@ -67,7 +75,12 @@ export async function startMockOllama(
     req.on("end", () => {
       const body = JSON.parse(Buffer.concat(parts).toString("utf8")) as MockOllama["requests"][0];
       requests.push(body);
-      const { tokens, delayMs, hang, status } = current;
+      const { tokens, delayMs, hang, status, refuseThink } = current;
+      if (refuseThink && "think" in body) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: `"${body.model}" does not support thinking` }));
+        return;
+      }
       if (status !== 200) {
         res.writeHead(status, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: `mock status ${status}` }));

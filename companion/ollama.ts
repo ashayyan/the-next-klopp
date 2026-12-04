@@ -72,19 +72,29 @@ interface OllamaChunk {
  */
 export async function* streamChat(options: StreamChatOptions): AsyncGenerator<string> {
   const doFetch = options.fetchImpl ?? fetch;
-  let response: Response;
-  try {
-    response = await doFetch(`${options.host}/api/chat`, {
+  const request = (think: boolean) =>
+    doFetch(`${options.host}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: options.model,
         messages: options.messages,
         stream: true,
+        // No hidden reasoning before the reply: on gemma4:12b it moved the first word from about
+        // 0.1 s to 4-18 s (measured 2026-12-04), and the learner sees nothing while it runs.
+        ...(think ? {} : { think: false }),
         keep_alive: options.keepAlive ?? "10m",
       }),
       signal: options.signal,
     });
+  let response: Response;
+  try {
+    response = await request(false);
+    // A model without the thinking switch may refuse the field: ask once more without it.
+    if (response.status === 400) {
+      const text = await response.text().catch(() => "");
+      response = /think/i.test(text) ? await request(true) : new Response(text, { status: 400 });
+    }
   } catch (error) {
     if (isAbort(error)) throw error;
     throw new ModelError("model-unavailable", "Ollama could not be reached");

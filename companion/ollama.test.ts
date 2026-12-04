@@ -56,7 +56,22 @@ describe("streamChat against the mock model", () => {
     );
     expect(pieces).toEqual(MOCK_TOKENS);
     expect(mock.requests[0]?.model).toBe("gemma4:12b");
-    expect((mock.requests[0] as unknown as { stream: boolean }).stream).toBe(true);
+    expect(mock.requests[0]?.stream).toBe(true);
+    expect(mock.requests[0]?.think).toBe(false);
+  });
+
+  it("asks once more without think when the model refuses the thinking switch", async () => {
+    mock = await startMockOllama({ delayMs: 1, refuseThink: true });
+    const pieces = await collect(
+      streamChat({
+        host: mock.url,
+        model: "plain:1b",
+        messages: [{ role: "user", content: "Hi" }],
+        signal: new AbortController().signal,
+      }),
+    );
+    expect(pieces).toEqual(MOCK_TOKENS);
+    expect(mock.requests.map((r) => "think" in r)).toEqual([true, false]);
   });
 
   it("stops the upstream request when the signal aborts", async () => {
