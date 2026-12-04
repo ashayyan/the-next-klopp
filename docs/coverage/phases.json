@@ -100,7 +100,8 @@
       "title": "Re-skin: tokens, primitives and pitch",
       "kind": "platform",
       "atom": null,
-      "requirements": ["RB-06", "RB-07", "RB-08"]
+      "requirements": ["RB-06", "RB-07", "RB-08"],
+      "status": "complete"
     },
     {
       "number": "12",

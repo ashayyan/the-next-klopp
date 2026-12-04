@@ -528,7 +528,7 @@ Content phases are one atom each (`T<track>.<chapter>.<atom>`): 2–4 micro-less
 - [ ] **Phase 8.2: Phase 8.2 (hand-written in ROADMAP.md)**
 - [ ] **Phase 9: Coverage ledger and gate**
 - [ ] **Phase 10: Rebrand: direction and design documents**
-- [x] **Phase 11: Re-skin: tokens, primitives and pitch** (completed 2026-12-04)
+- [ ] **Phase 11: Re-skin: tokens, primitives and pitch**
 - [ ] **Phase 12: Screens and motion**
 - [ ] **Phase 13: Phone and touch**
 - [ ] **Phase 14: Build feed and stable preview**
@@ -1081,8 +1081,7 @@ Content phases are one atom each (`T<track>.<chapter>.<atom>`): 2–4 micro-less
   1. Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.
   2. Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.
   3. The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.
-**Plans**: 1/1 plans complete
-- [x] 11-01-PLAN.md
+**Plans**: TBD
 
 ### Phase 12: Screens and motion
 **Goal**: Home is drawn as a pitch-style drawing with one obvious next action. A tracks map shows every track grouped into the brief's seven parts, with shipped and studied status. The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction. A motion layer applies the motion library app-wide with token durations, distinct player-run, ball-path and pressing motion, and reduced-motion fallbacks. New CI-generated visual baselines cover every screen.
@@ -6850,6 +6849,7 @@ Phases 1 -> 8 ran in numeric order (Phases 2 and 3 in parallel). From Phase 8 th
 | 8. Track 1 & Watch Gym Level 1 | 32/32 | Complete | 2026-12-04 |
 | 9. Coverage ledger and gate | 1/1 | Complete | 2026-12-04 |
 | 10. Rebrand: direction and design documents | 1/1 | Complete | 2026-12-04 |
+| 11. Re-skin: tokens, primitives and pitch | 1/1 | Complete | 2026-12-04 |
 | 14. Build feed and stable preview | 1/1 | Complete | 2026-12-04 |
 | 17. Companion: text chat shell and pairing | 1/1 | Complete | 2026-12-04 |
 | 24. Companion: grounded answers and evaluation gate | 1/1 | Complete | 2026-12-04 |
