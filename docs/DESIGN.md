@@ -2,7 +2,7 @@
 
 This document is the system contract: how every screen of The Next Klopp looks, moves and behaves. It holds the anti-slop rules, the picked visual direction (Chalk Section, [ADR 0032](decisions/0032-section-direction.md)), the foundations (colour, type, spacing, grid, radii, icons, motion), the Pitch Standard, the interaction components, the lesson templates, the data-viz standards and the quality bar every screen must clear. Three companion documents sit beside it, each with one job: [`REBRAND.md`](REBRAND.md) records why the look changed, [`BRAND.md`](BRAND.md) says who the product is (name, voice, wordmark, the companion Libero), and [`STYLE.md`](STYLE.md) says how to draw and build each piece. A pull request that changes a visual cites the section it follows, as `DESIGN.md §3.1` (section 8, "Design citations").
 
-It is also the single source of the design tokens: `src/styles/tokens.css` is generated from the one `tokens` block in section 3.7 by `node scripts/design/build-tokens.ts`, and `npm test` fails when the two drift apart. Change a token here, never in the CSS. **Live and target values.** Until Phase 11, the parsed `tokens` block in 3.7 keeps the Floodlit values that shipped screens and visual baselines use. The Chalk Section values this document describes are the target set in section 3.7b; Phase 11 moves them into the parsed block, regenerates the CSS and refreshes the baselines in one change. Prose in sections 1 to 8 describes the target.
+It is also the single source of the design tokens: `src/styles/tokens.css` is generated from the one `tokens` block in section 3.7 by `node scripts/design/build-tokens.ts`, and `npm test` fails when the two drift apart. Change a token here, never in the CSS. **Live values.** Phase 11 swapped the Chalk Section set into the parsed `tokens` block in 3.7, so the generated CSS, the app and the prose of sections 1 to 8 now agree; section 3.7b records what that swap added and changed.
 
 ## 1. Principles and anti-slop rules
 
@@ -35,7 +35,7 @@ Each banned pattern names the `review:screens` check that catches it (section 8)
 | Emoji anywhere in the interface, including emoji bullets and emoji icons | `banned-emoji` |
 | Striped, textured or shadowed pitches (the stock "grass" look); a dot grid or dither is not a texture when it carries data (section 4) | `banned-stripes` |
 | `transition: all` | `banned-transition-all` |
-| Uppercase, letter-spaced eyebrow labels used as decoration above headings. Mono capitals that state a coordinate, a sheet or a section name inside a drawing or its title block are drawing annotation (STYLE.md §7); Phase 11 narrows the check to exempt them | `banned-eyebrow` |
+| Uppercase, letter-spaced eyebrow labels used as decoration above headings. Mono capitals that state a coordinate, a sheet or a section name inside a drawing or its title block are drawing annotation (STYLE.md §7): set in the mono face inside an `svg`, a `figure` or a `[data-title-block]`, they pass the check | `banned-eyebrow` |
 | Default card grids (three or more identical boxes in a row) | `card-grid` |
 | Buttons and links whose text ends in an arrow | `arrow-suffix` |
 | Colour literals outside the tokens (hex or `rgb(` in source) | `no-hex-in-source` |
@@ -73,9 +73,9 @@ Phase 10 built three directions as real screens (home, one lesson step with the 
 
 Section won on both scorecards because its drawing teaches (you climb the building; a section cut shows team depth as one measured line), it is closest to the brief (lifted dark, outline architecture, pixel numerals, one orange) and its motion explains the concept. It takes in the best of the other two: from Dither, one square per micro-lesson, an upright pitch before the text on phone and big pixel result numerals; from Blueprint, metre dimension lines, the legend row and the coordinate read-out panel. The full evidence, the 36 screenshot names and the reviewer's defects are in REBRAND.md §5.
 
-**History.** In Phase 4, [ADR 0010](decisions/0010-visual-direction.md) (`docs/decisions/0010-visual-direction.md`) picked Floodlit, a night match under floodlights, with a weighted total of 81.25 of 100 against 73.75 for `programme` and 73.75 for `notebook`. The learner later called it "AI slop"; ADR 0032 supersedes it. Its tokens stay live in section 3.7 until Phase 11.
+**History.** In Phase 4, [ADR 0010](decisions/0010-visual-direction.md) (`docs/decisions/0010-visual-direction.md`) picked Floodlit, a night match under floodlights, with a weighted total of 81.25 of 100 against 73.75 for `programme` and 73.75 for `notebook`. The learner later called it "AI slop"; ADR 0032 supersedes it. Its tokens were replaced by the Section set in Phase 11 (section 3.7b).
 
-picked by Claude under learner delegation; the learner may override by asking. A switch is cheap while the target tokens are not yet live: every value is a token, and Blueprint and Dither stay on `/dev/directions` with their token files.
+picked by Claude under learner delegation; the learner may override by asking. A switch costs a token-set swap plus the drawing components: every value is a token, and Blueprint and Dither stay on `/dev/directions` with their token files.
 
 **Composition.** Every screen is a sheet from the drawing set:
 
@@ -87,7 +87,7 @@ picked by Claude under learner delegation; the learner may override by asking. A
 
 ## 3. Foundations
 
-This section covers brief section 9.3 (colour, typography, spacing, grid, radius, elevation, iconography and the motion language). Every value below is the Chalk Section target set in section 3.7b, with its CSS variable named in each row; until Phase 11 the generated CSS still carries the Floodlit values from section 3.7.
+This section covers brief section 9.3 (colour, typography, spacing, grid, radius, elevation, iconography and the motion language). Every value below is the live Chalk Section set in section 3.7, with its CSS variable named in each row.
 
 ### 3.1 Colour
 
@@ -131,7 +131,7 @@ A view never shows two of 1 to 3 at once. When a pitch with a ball is on screen,
 | `--pitch-line` (chalk-blue markings) | `#7393C2` | `#5A74A0` |
 | `--team-a` (filled disc) | `#4594F7` | `#1A58BE` |
 | `--team-a-ink` (number on a team A disc) | `#0E1A2B` | `#FFFFFF` |
-| `--team-b` (gate placeholder, not drawn; section 3.7b) | `#EA6610` | `#B8480F` |
+| `--team-b` (the team B ring and team B lines: chalk, `= --ink`; section 3.7b) | `#F3EFE7` | `#161A21` |
 | `--team-b-fill` (inside the team B chalk ring: the pitch surface) | `#13233A` | `#E6ECF4` |
 | `--team-b-ink` (number in a team B ring) | `#F3EFE7` | `#161A21` |
 | `--ball-fill` / `--ball-ring` | `#FF7A2E` / `#0E1A2B` | `#B8480F` / `#161A21` |
@@ -161,11 +161,11 @@ The pitch is one flat fill: no grass stripes, no gradient and no shadow. A 5 m d
 | Sequential 1 to 5, low to high (`--data-seq-1..5`, blue) | `#16263D` `#285086` `#3368B0` `#5A8FDB` `#9DC2F2` | `#DCE6F5` `#86A8DB` `#5E8BD0` `#2F63B5` `#173E7F` |
 | Diverging negative, middle, positive (`--data-div-neg`, `-mid`, `-pos`) | `#EA6610` `#2A4266` `#4594F7` | `#B8480F` `#EEF0F1` `#1A58BE` |
 
-- Categorical slots 1 and 2 are the team colours, so a series about a team wears that team's colour. Slot 2 is orange-family and counts as orange: in a view with a ball, a team-B series is drawn as an outline series instead. Beyond three series, fold the rest into "Other" or use small multiples.
+- Categorical slot 1 is the team A blue, so a series about team A wears that colour. Slot 2 is orange-family (team B is chalk on the pitch since Phase 11) and counts as orange: in a view with a ball, a team-B series is drawn as a chalk outline series instead. Beyond three series, fold the rest into "Other" or use small multiples.
 - Sequential step 1 means "near zero" and may recede into the surface; steps 2 to 5 are the ordinal set and clear 2:1 against the page.
 - Diverging runs orange to blue through the panel tone. It is never used on a screen that also shows two teams.
 
-**Validation.** `node scripts/design/check-palette.ts` gates every token set: colour-blind distance between the team colours and between the categorical colours (Machado 2009 simulation, OKLab delta E times 100, at least 8 under protan and deutan and at least 15 for normal vision), the sequential order, the answer-key green against both team colours, and WCAG 2.2 contrast. Both the live table (section 3.7) and the target table (section 3.7b) are its generated output, and tests fail when either differs. The target set passes with ink on page 15.2:1, muted on panel 5.9:1, panel against page 1.26:1 and team A against team B 29.3 protan ΔE.
+**Validation.** `node scripts/design/check-palette.ts` gates every token set: colour-blind distance between the team colours and between the categorical colours (Machado 2009 simulation, OKLab delta E times 100, at least 8 under protan and deutan and at least 15 for normal vision), the sequential order, the answer-key green against both team colours, and WCAG 2.2 contrast. The table under section 3.7 is its generated output, and a test fails when it differs. Team B is an unfilled chalk ring (`meta.teamB: "ring"`), so its checks are luminance and fill instead of hue (ADR 0032 amendment): the ring against the pitch surface (13.8:1), the ring's inside equal to the pitch surface, a team A disc against that inside (5.1:1) and the team A to team B distance at the unchanged thresholds (30.1 protan ΔE). The set passes with ink on page 15.2:1, muted on panel 5.9:1 and panel against page 1.26:1.
 
 Rules that follow from the numbers: orange is never text; text sits on page, panel or raised surfaces only; panel against page is at least 1.2:1 so the tone step is visible without a border; the hairline (`--label-border`) is decoration and never the only edge of a control.
 
@@ -179,7 +179,7 @@ Three families, five steps. Running text is never smaller than 17 px.
 | Body | `text-body` | Mona Sans | 18 px | 400 | 1.55 | Lesson body text (at most 60 words per step), glossary card body, Libero captions |
 | Heading | `text-heading` | Mona Sans | 28 px | 600 | 1.15 | Step heading (`h2`), panel headings, the live read-out |
 | Display | `text-display` | Mona Sans, condensed (`font-stretch: 75%`) | 64 px (40 px at 375) | 600 | 1.0 | Lesson and page title (`h1`) |
-| Numeral | `font-pixel` (Phase 11 adds a `display-xl` text token) | Geist Pixel, Grid variant | 48 px at 375, 72 px from 768, 96 px from 1280 | 400 | 1.0 | Big result numbers, scorelines, the wordmark |
+| Numeral | `text-display-xl` with `font-pixel` (the `.numeral` class sets the steps) | Geist Pixel, Grid variant | 48 px at 375, 72 px from 768, 96 px (`--text-display-xl`) from 1280 | 400 | 1.0 | Big result numbers, scorelines, the wordmark |
 
 - **Families.** Mona Sans for headings and body (`--font-sans`, `--font-display` with `--font-display-stretch` 75 %). Geist Mono for labels and coordinates (`--font-mono`). Geist Pixel for numerals and the wordmark only (`--font-pixel`, the Grid variant set by `font-variation-settings: "ELSH" 40` in hand-written CSS, `font-synthesis: none`, weight 400 only). All three are OFL-1.1 and self-hosted from `public/fonts/`; the licence record is [`public/fonts/LICENSES.md`](../public/fonts/LICENSES.md). Mona Sans carries the Reserved Font Name "Mona": the files are straight copies and are never modified or renamed.
 - **Condensed capitals** (the display face at 75 % width, upper case) only for titles of four words or fewer. A longer title is sentence case at the same size.
@@ -235,16 +235,16 @@ Durations and easings are tokens, and motion always means something: it shows a 
 
 | Token | Value | Used for |
 |-------|-------|----------|
-| `--duration-press` (Phase 11) | 80 ms | Press feedback, the stagger between lines or marks |
+| `--duration-press` | 80 ms | Press feedback, the stagger between lines or marks |
 | `--duration-ui` | 160 ms | UI state changes: hover, selection, a tab, a tooltip |
-| `--duration-panel` (Phase 11) | 280 ms | A sheet, drawer, popover or dialog entering |
+| `--duration-panel` | 280 ms | A sheet, drawer, popover or dialog entering |
 | `--duration-draw` | 420 ms | A line, arrow, dimension or answer marker drawing in |
 | `--duration-morph` | 640 ms | A shape change on the pitch, a window lighting, a section bar sliding |
-| `--duration-scene` (Phase 11) | 1000 ms | The longest step: a floor of the building completing, a full re-measure sequence |
+| `--duration-scene` | 1000 ms | The longest step: a floor of the building completing, a full re-measure sequence |
 | `--ease-ui` | `cubic-bezier(0.16, 1, 0.3, 1)` (ease-out) | Everything entering or changing state |
 | `--ease-morph` | `cubic-bezier(0.625, 0.05, 0, 1)` (snap) | Player runs, formation changes, a figure moving between two states |
 
-The tokens block today has `ui`, `draw`, `morph` and `stagger-line` (80 ms); Phase 11 adds the three marked slots.
+The tokens block holds all seven (`press`, `ui`, `panel`, `draw`, `morph`, `scene` and `stagger-line`, 80 ms) and both easings. Tailwind's bare `transition-*` utilities default to `--duration-ui` and `--ease-ui`, never the library's 150 ms. No duration is written anywhere else: `src/styles/motion.test.ts` fails on a millisecond or second literal in a `transition`, `animation` or motion `duration` outside the tokens, and code that needs a number reads the token (`durationMs` in `src/ui/motion.ts`).
 
 What motion means:
 
@@ -269,661 +269,17 @@ What motion means:
 
 This block is the single source of every live token. `node scripts/design/build-tokens.ts` turns it into `src/styles/tokens.css`; `node scripts/design/build-tokens.ts --check` (part of `npm test` and CI) fails when the CSS differs from it, when the block is missing or repeated, or when the eight `##` sections of this document are missing or out of order. Colours are upper-case `#RRGGBB` or `#RRGGBBAA`; an alias such as `{color.accent}` resolves inside the same theme.
 
-**This block still holds the Floodlit values** (ADR 0010), unchanged, so shipped screens and the `@visual` baselines do not move before Phase 11. The Chalk Section target values are in section 3.7b. Do not edit values here by hand; Phase 11 replaces the whole block with the 3.7b block in one change.
+**This block holds the Chalk Section values** (ADR 0032), swapped in by Phase 11, and is a verbatim copy of `src/routes/dev-directions/tokens/section.tokens.json` (a test fails when the two differ). Change a value here and in that file together; the `@visual` baselines are regenerated by the `update-snapshots` workflow after a change, never on a local machine.
 
 The format is DTCG-style, not strict DTCG 2025.10, in two ways: a colour `$value` is a hex string instead of a colour object (`colorSpace`, `components`, `alpha`), and the block has no `$schema` key. The project's Zod schema (`scripts/design/tokens-schema.ts`) validates it instead. Nothing outside the repo reads this block today; a future style-dictionary or Figma import needs a transform from hex strings to DTCG colour objects.
 
 ```tokens
 {
   "meta": {
-    "direction": "floodlit",
-    "tokensVersion": 1,
-    "primaryTheme": "dark"
-  },
-  "color": {
-    "light": {
-      "surface-page": {
-        "$type": "color",
-        "$value": "#F3F5F7"
-      },
-      "surface-panel": {
-        "$type": "color",
-        "$value": "#D8E0E7"
-      },
-      "surface-raised": {
-        "$type": "color",
-        "$value": "#FFFFFF"
-      },
-      "accent": {
-        "$type": "color",
-        "$value": "#0A7558"
-      },
-      "accent-ink": {
-        "$type": "color",
-        "$value": "#FFFFFF"
-      },
-      "accent-strong": {
-        "$type": "color",
-        "$value": "#075E47"
-      },
-      "ink": {
-        "$type": "color",
-        "$value": "#111922"
-      },
-      "ink-muted": {
-        "$type": "color",
-        "$value": "#4C5967"
-      },
-      "control-border": {
-        "$type": "color",
-        "$value": "#6B7987"
-      },
-      "danger": {
-        "$type": "color",
-        "$value": "#B3261E"
-      },
-      "focus-ring": {
-        "$type": "color",
-        "$value": "{color.accent}"
-      },
-      "surface-highlight": {
-        "$type": "color",
-        "$value": "{color.surface-raised}"
-      },
-      "surface-highlight-ink": {
-        "$type": "color",
-        "$value": "{color.ink}"
-      }
-    },
-    "dark": {
-      "surface-page": {
-        "$type": "color",
-        "$value": "#0E151D"
-      },
-      "surface-panel": {
-        "$type": "color",
-        "$value": "#1C2834"
-      },
-      "surface-raised": {
-        "$type": "color",
-        "$value": "#243241"
-      },
-      "accent": {
-        "$type": "color",
-        "$value": "#6FD0AE"
-      },
-      "accent-ink": {
-        "$type": "color",
-        "$value": "#0E151D"
-      },
-      "accent-strong": {
-        "$type": "color",
-        "$value": "#9BE0C7"
-      },
-      "ink": {
-        "$type": "color",
-        "$value": "#E8EDF1"
-      },
-      "ink-muted": {
-        "$type": "color",
-        "$value": "#9CA8B4"
-      },
-      "control-border": {
-        "$type": "color",
-        "$value": "#6A7B8B"
-      },
-      "danger": {
-        "$type": "color",
-        "$value": "#F2857A"
-      },
-      "focus-ring": {
-        "$type": "color",
-        "$value": "{color.accent}"
-      },
-      "surface-highlight": {
-        "$type": "color",
-        "$value": "{color.surface-raised}"
-      },
-      "surface-highlight-ink": {
-        "$type": "color",
-        "$value": "{color.ink}"
-      }
-    }
-  },
-  "pitch": {
-    "light": {
-      "pitch-runoff": {
-        "$type": "color",
-        "$value": "#DCE3E9"
-      },
-      "pitch-surface": {
-        "$type": "color",
-        "$value": "#E9EEF2"
-      },
-      "pitch-line": {
-        "$type": "color",
-        "$value": "#66778A"
-      },
-      "team-a": {
-        "$type": "color",
-        "$value": "#0072B2"
-      },
-      "team-a-ink": {
-        "$type": "color",
-        "$value": "#FFFFFF"
-      },
-      "team-b": {
-        "$type": "color",
-        "$value": "#D55E00"
-      },
-      "team-b-fill": {
-        "$type": "color",
-        "$value": "#FFFFFF"
-      },
-      "team-b-ink": {
-        "$type": "color",
-        "$value": "#111922"
-      },
-      "ball-fill": {
-        "$type": "color",
-        "$value": "#FFFFFF"
-      },
-      "ball-ring": {
-        "$type": "color",
-        "$value": "#111922"
-      },
-      "zone-fill": {
-        "$type": "color",
-        "$value": "#F0E442"
-      },
-      "zone-fill-opacity": {
-        "$type": "number",
-        "$value": 0.45
-      },
-      "zone-line": {
-        "$type": "color",
-        "$value": "#4C5967"
-      },
-      "highlight": {
-        "$type": "color",
-        "$value": "#111922"
-      },
-      "answer-yours": {
-        "$type": "color",
-        "$value": "{pitch.highlight}"
-      },
-      "answer-key": {
-        "$type": "color",
-        "$value": "#00936B"
-      },
-      "density-mark": {
-        "$type": "color",
-        "$value": "#1119224D"
-      },
-      "label-bg": {
-        "$type": "color",
-        "$value": "#FFFFFF"
-      },
-      "label-border": {
-        "$type": "color",
-        "$value": "#B8C3CC"
-      }
-    },
-    "dark": {
-      "pitch-runoff": {
-        "$type": "color",
-        "$value": "#121B24"
-      },
-      "pitch-surface": {
-        "$type": "color",
-        "$value": "#182431"
-      },
-      "pitch-line": {
-        "$type": "color",
-        "$value": "#71859A"
-      },
-      "team-a": {
-        "$type": "color",
-        "$value": "#3A97DA"
-      },
-      "team-a-ink": {
-        "$type": "color",
-        "$value": "#0E151D"
-      },
-      "team-b": {
-        "$type": "color",
-        "$value": "#C77F00"
-      },
-      "team-b-fill": {
-        "$type": "color",
-        "$value": "#0E151D"
-      },
-      "team-b-ink": {
-        "$type": "color",
-        "$value": "#E8EDF1"
-      },
-      "ball-fill": {
-        "$type": "color",
-        "$value": "#FFFFFF"
-      },
-      "ball-ring": {
-        "$type": "color",
-        "$value": "#0E151D"
-      },
-      "zone-fill": {
-        "$type": "color",
-        "$value": "#F0E442"
-      },
-      "zone-fill-opacity": {
-        "$type": "number",
-        "$value": 0.2
-      },
-      "zone-line": {
-        "$type": "color",
-        "$value": "#C9C27A"
-      },
-      "highlight": {
-        "$type": "color",
-        "$value": "#E8EDF1"
-      },
-      "answer-yours": {
-        "$type": "color",
-        "$value": "{pitch.highlight}"
-      },
-      "answer-key": {
-        "$type": "color",
-        "$value": "#3DAA6E"
-      },
-      "density-mark": {
-        "$type": "color",
-        "$value": "#E8EDF159"
-      },
-      "label-bg": {
-        "$type": "color",
-        "$value": "#0E151D"
-      },
-      "label-border": {
-        "$type": "color",
-        "$value": "#5E6E7D"
-      }
-    },
-    "glyphText": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.sans}",
-        "fontSize": {
-          "value": 12,
-          "unit": "px"
-        },
-        "fontWeight": 600,
-        "lineHeight": 1
-      }
-    }
-  },
-  "data": {
-    "light": {
-      "cat-1": {
-        "$type": "color",
-        "$value": "#0072B2"
-      },
-      "cat-2": {
-        "$type": "color",
-        "$value": "#D55E00"
-      },
-      "cat-3": {
-        "$type": "color",
-        "$value": "#009E73"
-      },
-      "cat-other": {
-        "$type": "color",
-        "$value": "#6B7987"
-      },
-      "seq-1": {
-        "$type": "color",
-        "$value": "#D3ECE6"
-      },
-      "seq-2": {
-        "$type": "color",
-        "$value": "#62B5A3"
-      },
-      "seq-3": {
-        "$type": "color",
-        "$value": "#3A9F8E"
-      },
-      "seq-4": {
-        "$type": "color",
-        "$value": "#1B7A6C"
-      },
-      "seq-5": {
-        "$type": "color",
-        "$value": "#0B4F47"
-      },
-      "div-neg": {
-        "$type": "color",
-        "$value": "#8C510A"
-      },
-      "div-mid": {
-        "$type": "color",
-        "$value": "#EEF0F1"
-      },
-      "div-pos": {
-        "$type": "color",
-        "$value": "#0A8F7F"
-      }
-    },
-    "dark": {
-      "cat-1": {
-        "$type": "color",
-        "$value": "#3A97DA"
-      },
-      "cat-2": {
-        "$type": "color",
-        "$value": "#C77F00"
-      },
-      "cat-3": {
-        "$type": "color",
-        "$value": "#3DAA6E"
-      },
-      "cat-other": {
-        "$type": "color",
-        "$value": "#9AA7B3"
-      },
-      "seq-1": {
-        "$type": "color",
-        "$value": "#173A3A"
-      },
-      "seq-2": {
-        "$type": "color",
-        "$value": "#1B5E57"
-      },
-      "seq-3": {
-        "$type": "color",
-        "$value": "#24857A"
-      },
-      "seq-4": {
-        "$type": "color",
-        "$value": "#4FB3A2"
-      },
-      "seq-5": {
-        "$type": "color",
-        "$value": "#9EDCCF"
-      },
-      "div-neg": {
-        "$type": "color",
-        "$value": "#B0702A"
-      },
-      "div-mid": {
-        "$type": "color",
-        "$value": "#3A3F45"
-      },
-      "div-pos": {
-        "$type": "color",
-        "$value": "#26A896"
-      }
-    }
-  },
-  "font": {
-    "display": {
-      "$type": "fontFamily",
-      "$value": ["Mona Sans", "ui-sans-serif", "system-ui", "sans-serif"],
-      "$extensions": {
-        "tnk": {
-          "stretch": "125%",
-          "licence": "OFL-1.1",
-          "files": [
-            {
-              "src": "/fonts/mona-sans/mona-sans-latin-wdth-normal.woff2",
-              "weight": "200 900",
-              "stretch": "75% 125%",
-              "style": "normal"
-            }
-          ]
-        }
-      }
-    },
-    "sans": {
-      "$type": "fontFamily",
-      "$value": ["Mona Sans", "ui-sans-serif", "system-ui", "sans-serif"]
-    },
-    "mono": {
-      "$type": "fontFamily",
-      "$value": ["Geist Mono", "ui-monospace", "Consolas", "monospace"],
-      "$extensions": {
-        "tnk": {
-          "licence": "OFL-1.1",
-          "files": [
-            {
-              "src": "/fonts/geist-mono/geist-mono-latin-wght-normal.woff2",
-              "weight": "100 900",
-              "style": "normal"
-            }
-          ]
-        }
-      }
-    }
-  },
-  "text": {
-    "label": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.sans}",
-        "fontSize": {
-          "value": 14,
-          "unit": "px"
-        },
-        "fontWeight": 400,
-        "lineHeight": 1.4
-      }
-    },
-    "body": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.sans}",
-        "fontSize": {
-          "value": 16,
-          "unit": "px"
-        },
-        "fontWeight": 400,
-        "lineHeight": 1.5
-      }
-    },
-    "heading": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.display}",
-        "fontSize": {
-          "value": 24,
-          "unit": "px"
-        },
-        "fontWeight": 600,
-        "lineHeight": 1.25
-      }
-    },
-    "display": {
-      "$type": "typography",
-      "$value": {
-        "fontFamily": "{font.display}",
-        "fontSize": {
-          "value": 36,
-          "unit": "px"
-        },
-        "fontWeight": 600,
-        "lineHeight": 1.1
-      }
-    }
-  },
-  "space": {
-    "xs": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
-    "sm": {
-      "$type": "dimension",
-      "$value": {
-        "value": 8,
-        "unit": "px"
-      }
-    },
-    "md": {
-      "$type": "dimension",
-      "$value": {
-        "value": 16,
-        "unit": "px"
-      }
-    },
-    "lg": {
-      "$type": "dimension",
-      "$value": {
-        "value": 24,
-        "unit": "px"
-      }
-    },
-    "xl": {
-      "$type": "dimension",
-      "$value": {
-        "value": 32,
-        "unit": "px"
-      }
-    },
-    "2xl": {
-      "$type": "dimension",
-      "$value": {
-        "value": 48,
-        "unit": "px"
-      }
-    },
-    "3xl": {
-      "$type": "dimension",
-      "$value": {
-        "value": 64,
-        "unit": "px"
-      }
-    }
-  },
-  "radius": {
-    "sm": {
-      "$type": "dimension",
-      "$value": {
-        "value": 2,
-        "unit": "px"
-      }
-    },
-    "md": {
-      "$type": "dimension",
-      "$value": {
-        "value": 4,
-        "unit": "px"
-      }
-    },
-    "lg": {
-      "$type": "dimension",
-      "$value": {
-        "value": 6,
-        "unit": "px"
-      }
-    }
-  },
-  "shadow": {
-    "sheet": {
-      "$type": "shadow",
-      "$value": []
-    }
-  },
-  "border": {
-    "rule": {
-      "$type": "dimension",
-      "$value": {
-        "value": 1,
-        "unit": "px"
-      }
-    }
-  },
-  "duration": {
-    "ui": {
-      "$type": "duration",
-      "$value": {
-        "value": 160,
-        "unit": "ms"
-      }
-    },
-    "draw": {
-      "$type": "duration",
-      "$value": {
-        "value": 240,
-        "unit": "ms"
-      }
-    },
-    "morph": {
-      "$type": "duration",
-      "$value": {
-        "value": 640,
-        "unit": "ms"
-      }
-    },
-    "stagger-line": {
-      "$type": "duration",
-      "$value": {
-        "value": 60,
-        "unit": "ms"
-      }
-    }
-  },
-  "easing": {
-    "ui": {
-      "$type": "cubicBezier",
-      "$value": [0.2, 0, 0, 1]
-    },
-    "morph": {
-      "$type": "cubicBezier",
-      "$value": [0.65, 0, 0.35, 1]
-    }
-  },
-  "icon": {
-    "stroke": {
-      "$type": "dimension",
-      "$value": {
-        "value": 1.5,
-        "unit": "px"
-      },
-      "$extensions": {
-        "tnk": {
-          "linecap": "square"
-        }
-      }
-    }
-  }
-}
-```
-
-The palette gate's output for the live (Floodlit) set, generated by `node scripts/design/check-palette.ts docs/DESIGN.md --markdown`; a test fails when the two differ:
-
-<!-- palette:start -->
-| Set | Teams on pitch surface (all pairs): worst CVD ΔE / normal ΔE | Categorical 1-3 on page (all pairs): worst CVD ΔE / normal ΔE | Diverging poles CVD ΔE | Sequential ordinal | Answer key vs teams (all pairs): worst CVD ΔE / normal ΔE |
-|-----|------|------|------|------|------|
-| floodlit dark | 24.4 protan / 27.4 | 9.1 deutan / 18.6 | 12.7 | PASS | 9.1 deutan / 18.6 |
-| floodlit light | 21.9 protan / 31.2 | 11.0 deutan / 18.7 | 13.5 | PASS | 10.4 protan / 17.0 |
-
-| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | accent-ink / accent hover | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill | answer-key / pitch surface | corner-handle edge (highlight) / pitch surface | ink-muted / pitch surface | data-seq-4 / page |
-|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| floodlit dark | 15.6 | 12.7 | 7.6 | 6.2 | 9.9 | 12.1 | 9.9 | 4.2 | 3.4 | 7.4 | 1.23 | 4.1 | 4.6 | 5.0 | 4.8 | 5.8 | 11.1 | 15.6 | 5.4 | 13.3 | 6.5 | 7.3 |
-| floodlit light | 16.2 | 13.3 | 6.6 | 5.4 | 5.7 | 7.8 | 5.2 | 4.1 | 3.3 | 6.0 | 1.22 | 3.9 | 3.5 | 4.4 | 3.3 | 5.2 | 17.7 | 17.7 | 3.3 | 15.2 | 6.1 | 4.7 |
-<!-- palette:end -->
-
-### 3.7b Target tokens (Phase 11)
-
-The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** by `build-tokens` (the fence is `json`, not `tokens`), so it changes nothing in the running app. It is a verbatim copy of `src/routes/dev-directions/tokens/section.tokens.json`, the set the Phase 10 screens render with; `scripts/design/design-md.test.ts` fails if the two differ, if this block stops parsing with the token schema, or if it fails the palette gate.
-
-**Phase 11 swaps it in,** in one change: replace the 3.7 block with this one (adding the slots in the table below as schema keys), run `npm run tokens`, regenerate the palette table between the 3.7 markers, refresh the `@visual` baselines from the CI workflow, and update ADR 0032's consequences. Until then, every hex value the prose of section 3 quotes is checked against this block.
-
-```json
-{
-  "meta": {
     "direction": "section",
     "tokensVersion": 1,
-    "primaryTheme": "dark"
+    "primaryTheme": "dark",
+    "teamB": "ring"
   },
   "color": {
     "light": {
@@ -978,6 +334,26 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
       "surface-highlight-ink": {
         "$type": "color",
         "$value": "{color.ink}"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "{pitch.label-border}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#1A58BE"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#0B6B4C"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#6B5000"
+      },
+      "well": {
+        "$type": "color",
+        "$value": "#EBE6DA"
       }
     },
     "dark": {
@@ -1032,6 +408,26 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
       "surface-highlight-ink": {
         "$type": "color",
         "$value": "{color.ink}"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "{pitch.label-border}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#7DB6FF"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#5BD7C0"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#E8C468"
+      },
+      "well": {
+        "$type": "color",
+        "$value": "#0A1320"
       }
     }
   },
@@ -1059,7 +455,7 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
       },
       "team-b": {
         "$type": "color",
-        "$value": "#B8480F"
+        "$value": "{color.ink}"
       },
       "team-b-fill": {
         "$type": "color",
@@ -1137,7 +533,7 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
       },
       "team-b": {
         "$type": "color",
-        "$value": "#EA6610"
+        "$value": "{color.ink}"
       },
       "team-b-fill": {
         "$type": "color",
@@ -1411,6 +807,18 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
         "fontWeight": 600,
         "lineHeight": 1
       }
+    },
+    "display-xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.pixel}",
+        "fontSize": {
+          "value": 96,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1
+      }
     }
   },
   "space": {
@@ -1503,10 +911,24 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
     }
   },
   "duration": {
+    "press": {
+      "$type": "duration",
+      "$value": {
+        "value": 80,
+        "unit": "ms"
+      }
+    },
     "ui": {
       "$type": "duration",
       "$value": {
         "value": 160,
+        "unit": "ms"
+      }
+    },
+    "panel": {
+      "$type": "duration",
+      "$value": {
+        "value": 280,
         "unit": "ms"
       }
     },
@@ -1521,6 +943,13 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
       "$type": "duration",
       "$value": {
         "value": 640,
+        "unit": "ms"
+      }
+    },
+    "scene": {
+      "$type": "duration",
+      "$value": {
+        "value": 1000,
         "unit": "ms"
       }
     },
@@ -1559,36 +988,50 @@ The Chalk Section token set that sections 1 to 8 describe. It is **not parsed** 
 }
 ```
 
-The palette gate's output for the target set, generated by `node scripts/design/check-palette.ts src/routes/dev-directions/tokens/section.tokens.json --markdown` and checked by a test like the live table above:
+The palette gate's output for the live (Section) set, generated by `node scripts/design/check-palette.ts docs/DESIGN.md --markdown`; a test fails when the two differ:
 
-<!-- palette-target:start -->
+<!-- palette:start -->
 | Set | Teams on pitch surface (all pairs): worst CVD ΔE / normal ΔE | Categorical 1-3 on page (all pairs): worst CVD ΔE / normal ΔE | Diverging poles CVD ΔE | Sequential ordinal | Answer key vs teams (all pairs): worst CVD ΔE / normal ΔE |
 |-----|------|------|------|------|------|
-| section dark | 29.3 protan / 33.8 | 9.6 deutan / 23.1 | 29.3 | PASS | 19.0 deutan / 22.6 |
-| section light | 26.0 protan / 31.8 | 9.7 deutan / 24.3 | 26.0 | PASS | 9.2 deutan / 22.5 |
+| section dark | 30.1 protan / 33.8 | 9.6 deutan / 23.1 | 29.3 | PASS | 10.9 protan / 19.0 |
+| section light | 30.5 deutan / 31.1 | 9.7 deutan / 24.3 | 26.0 | PASS | 21.0 deutan / 22.5 |
 
-| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | accent-ink / accent hover | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill | answer-key / pitch surface | corner-handle edge (highlight) / pitch surface | ink-muted / pitch surface | data-seq-4 / page |
-|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
-| section dark | 15.2 | 12.1 | 7.4 | 5.9 | 6.7 | 8.1 | 6.7 | 5.5 | 4.4 | 6.4 | 1.26 | 5.0 | 5.9 | 5.1 | 4.8 | 5.7 | 10.0 | 13.8 | 9.0 | 13.8 | 6.7 | 5.3 |
-| section light | 15.5 | 12.6 | 6.6 | 5.4 | 5.3 | 7.2 | 4.7 | 4.0 | 3.3 | 5.8 | 1.22 | 4.0 | 3.5 | 5.6 | 4.4 | 6.6 | 17.4 | 14.7 | 4.1 | 14.7 | 6.2 | 5.2 |
-<!-- palette-target:end -->
+| Set | ink / page | ink / panel | muted / page | muted / panel | accent-ink / accent | accent-ink / accent hover | focus ring / page | control border / page | control border / panel | danger / page | panel / page (tone step) | pitch line / surface | pitch line / run-off | team A / surface | team B / surface | team-a-ink / team A | highlight-ink / highlight | team-b-ink / team-b-fill | answer-key / pitch surface | corner-handle edge (highlight) / pitch surface | ink-muted / pitch surface | info / page | info / panel | info / raised | success / page | warning / page | ink / well | data-seq-4 / page |
+|-----|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|------|
+| section dark | 15.2 | 12.1 | 7.4 | 5.9 | 6.7 | 8.1 | 6.7 | 5.5 | 4.4 | 6.4 | 1.26 | 5.0 | 5.9 | 5.1 | 13.8 | 5.7 | 10.0 | 13.8 | 9.0 | 13.8 | 6.7 | 8.3 | 6.6 | 5.5 | 9.9 | 10.4 | 16.2 | 5.3 |
+| section light | 15.5 | 12.6 | 6.6 | 5.4 | 5.3 | 7.2 | 4.7 | 4.0 | 3.3 | 5.8 | 1.22 | 4.0 | 3.5 | 5.6 | 14.7 | 6.6 | 17.4 | 14.7 | 4.1 | 14.7 | 6.2 | 5.8 | 4.8 | 6.6 | 5.8 | 6.7 | 14.0 | 5.2 |
+<!-- palette:end -->
 
-**Slots Phase 11 adds.** Section needs roles the schema has no key for yet. Until the keys exist they map onto existing tokens (first column); Phase 11 adds the keys with these values and the gate rows that check them.
+### 3.7b The Phase 11 swap
 
-| Role | Maps onto today | Dark | Light | Rule |
-|------|-----------------|------|-------|------|
-| Hairline (frames, rules, title-block lines) | `--label-border` | `#2A4266` | `#D3CCBE` | Decoration only (1.7:1 on the dark page); never the only edge of a control |
-| Information blue (info text and chips) | `--zone-line` | `#7DB6FF` | `#1A58BE` | 4.5:1 or more on page, panel and raised in both themes |
-| Success (correct, done) | `--answer-key` | `#5BD7C0` | `#0B6B4C` | Always with an icon and a word; the light value's chroma (0.096) is under the mark floor, so it is never a gated mark |
-| Warning | none | `#E8C468` | `#6B5000` | Always with an icon and a word |
-| Well (sunken: code, input wells) | `--pitch-runoff` | `#0A1320` | `#EBE6DA` | A tone step below the page; text on it keeps ink |
-| Team B ring | `--team-b` (placeholder) | = `--ink` | = `--ink` | The ring is chalk; the gate's team-B checks move to luminance and fill |
-| Numeral text step | none | Geist Pixel 48, 72, 96 px | same | A `display-xl` text key with the pixel family |
-| Motion | `duration.*` | 80, 280, 1000 ms | same | `press`, `panel`, `scene` (section 3.6) |
+Phase 10 held the Chalk Section set in a non-parsed block here while Phase 11 was built. Phase 11 moved it into the parsed block in 3.7, verbatim from `src/routes/dev-directions/tokens/section.tokens.json`, regenerated `src/styles/tokens.css` and the palette table, and re-skinned the primitives and the pitch. The `@visual` baselines are regenerated from the `update-snapshots` workflow on Linux, never locally (section 8). The Floodlit set survives only in git history and in ADR 0010.
+
+**Slots Phase 11 added.** Section needed roles the schema had no key for. Each is now a required key in both themes, and the palette gate checks the text roles.
+
+| Role | CSS variable | Dark | Light | Rule |
+|------|--------------|------|-------|------|
+| Hairline (frames, rules, title-block lines) | `--hairline` (`= --label-border`) | `#2A4266` | `#D3CCBE` | Decoration only (1.7:1 on the dark page); never the only edge of a control |
+| Information blue (info text and chips) | `--info` | `#7DB6FF` | `#1A58BE` | 4.5:1 or more on page, panel and raised in both themes (gated) |
+| Success (correct, done) | `--success` | `#5BD7C0` | `#0B6B4C` | Always with an icon and a word; 4.5:1 on the page (gated). The light value's chroma (0.096) is under the mark floor, so it is never a gated mark |
+| Warning | `--warning` | `#E8C468` | `#6B5000` | Always with an icon and a word; 4.5:1 on the page (gated) |
+| Well (sunken: code, input wells) | `--well` | `#0A1320` | `#EBE6DA` | A tone step below the page; ink on it 4.5:1 or more (gated) |
+| Team B ring | `--team-b` (`= --ink`) | `#F3EFE7` | `#161A21` | The ring is chalk; the gate's team-B checks moved to luminance and fill (below) |
+| Numeral text step | `--text-display-xl` | Geist Pixel 96 px, weight 400, line height 1 | same | The `.numeral` class steps it 48, 72 and 96 px (section 3.2) |
+| Motion | `--duration-press`, `--duration-panel`, `--duration-scene` | 80, 280, 1000 ms | same | Section 3.6 |
 
 No overlay surface is added: an overlay is the raised surface plus a 1 px control-border edge, because a fourth lighter tone drops muted text under 4.5:1. Danger text stays off the raised surface (4.2:1 in dark).
 
-**Other target notes.** The `pixel` font key exists in the schema already (Phase 10, optional, system output unchanged). The Geist Pixel variant is not a token: hand-written CSS sets `--pixel-elsh: 40` (Grid) for the Section scope. Team A and categorical 1 are `#4594F7`, not the drafted `#4696F9`, which sits at OKLCH L 0.671, just over the 0.67 dark mark band; team B and categorical 2 are `#EA6610` for the same reason.
+**The team-B gate amendment** (ADR 0032, Phase 11). Until Phase 11 the gate treated team B as a coloured disc: a hue in the mark lightness band, with chroma of 0.1 or more, 3:1 on the pitch surface and far from team A. A chalk ring fails the band and chroma checks by design, because it carries no hue. The token document now says how team B is drawn (`meta.teamB`: `disc` by default, `ring` for Section), and for a ring the gate checks:
+
+- team A exactly as before (lightness band, chroma, 3:1 on the pitch surface);
+- the ring against the pitch surface at 3:1 or more (the `team B / surface` row, unchanged);
+- the ring is unfilled: `--team-b-fill` equals `--pitch-surface`;
+- the fill step: a team A disc against the ring's inside at 3:1 or more;
+- team A against team B at the unchanged colour-blind (8) and normal-vision (15) ΔE thresholds, and the answer-key green against both.
+
+No threshold changed. Blueprint and Dither keep `disc` and their orange team B, and still pass the disc rules.
+
+**Other notes.** The Geist Pixel variant is not a token: hand-written CSS in `src/index.css` sets `--pixel-elsh: 40` (Grid) on `.font-pixel`. Team A and categorical 1 are `#4594F7`, not the drafted `#4696F9`, which sits at OKLCH L 0.671, just over the 0.67 dark mark band; categorical 2 is `#EA6610` for the same reason.
 
 ## 4. Pitch Standard
 
@@ -1617,12 +1060,12 @@ This section covers brief section 9.4 (the canonical pitch renderer, coordinate 
 
 ### Glyph registry
 
-The registry (`src/pitch/glyphs/registry.ts`) is the learner's notation vocabulary. Its order is the legend order. An id that is not registered is an error, never a silent draw, and every glyph renders `data-glyph="<id>"`. The drawing column gives the Section target; where Phase 11 changes a value the live drawing is named in brackets.
+The registry (`src/pitch/glyphs/registry.ts`) is the learner's notation vocabulary. Its order is the legend order. An id that is not registered is an error, never a silent draw, and every glyph renders `data-glyph="<id>"`. The drawing column is the live Section drawing (Phase 11).
 
 | Id | Legend label | Meaning and encoding |
 |----|--------------|----------------------|
 | `player-a` | Team A player | Filled disc in `--team-a` (blue) with its text (shirt number, position code or initials) in `--team-a-ink`, and a 2 px surface-coloured outer ring that separates overlapping discs |
-| `player-b` | Team B player | Unfilled ring disc: `--team-b-fill` (the pitch surface) inside a 2 px chalk `--ink` ring, text in `--team-b-ink` (live until Phase 11: a 3 px `--team-b` ring) |
+| `player-b` | Team B player | Unfilled ring disc: `--team-b-fill` (the pitch surface) inside a 2 px chalk `--team-b` ring (`= --ink`), text in `--team-b-ink` |
 | `goalkeeper-a` | Goalkeeper (team A) | Rounded square instead of a disc, team A fill rules |
 | `goalkeeper-b` | Goalkeeper (team B) | Rounded square instead of a disc, team B ring rules |
 | `ball` | Ball | Small circle, `--ball-fill` (the only orange on the pitch) with a 2 px `--ball-ring`, drawn above players. When a player has it, it sits beside the disc toward the attacking direction, centre to centre the disc radius plus the ball radius, so it touches the disc edge and never covers the disc text |
@@ -1711,7 +1154,7 @@ Glyph sizes are screen pixels converted to metres with the live pixels-per-metre
 
 ## 5. Interaction component catalogue
 
-This section covers brief section 9.5 (every interaction component with its purpose, controls, learning goal, states, data and accessibility fallback). Phase 4 specified these components; later phases build them, and the "Built in" line names the phase when the roadmap does. The rebrand changes their drawing, not their behaviour: Phase 11 re-skins every primitive and registered interaction in the gallery at three widths with no shipped-lesson regression.
+This section covers brief section 9.5 (every interaction component with its purpose, controls, learning goal, states, data and accessibility fallback). Phase 4 specified these components; later phases build them, and the "Built in" line names the phase when the roadmap does. The rebrand changes their drawing, not their behaviour: Phase 11 re-skinned every primitive and registered interaction in the gallery at three widths with no shipped-lesson regression.
 
 ### Primitives
 
@@ -1727,7 +1170,7 @@ The building blocks every component reuses. Each has a gallery page showing all 
 
 The headless parts (dialog, popover, tooltip, tabs, switch, slider, toggle group, menu, toast) come from `@base-ui/react`, and the generated tokens style them. Radix is never mixed in.
 
-**How the primitives look in Section** (the target for Phase 11; the drawing rules are STYLE.md §1 and §3):
+**How the primitives look in Section** (live since Phase 11; the drawing rules are STYLE.md §1 and §3):
 
 - **Button.** Primary: a chalk fill (`--ink`) with page-coloured text, 48 px tall, radius 4 px, a 2 px chalk border; under the pointer it inverts to a chalk outline. Secondary: a 2 px `--control-border` outline with chalk text. Never orange. Press scales to 0.97 over `--duration-press`.
 - **Link.** Chalk with a 1 px underline, 2 px on hover.
@@ -2470,7 +1913,7 @@ The machine verdict is necessary, not sufficient. For a lesson screen, QA-02 nee
 
 | Budget | Limit | Checked by |
 |--------|-------|------------|
-| Fonts | 200 KB of WOFF2 in total (Section: 147.7 KB with Geist Pixel; Floodlit, live until Phase 11: 121 KB) | `npm run fonts -- --check` |
+| Fonts | 200 KB of WOFF2 in total (Section: 147.7 KB with Geist Pixel) | `npm run fonts -- --check` |
 | Initial route JavaScript | 220 KB gzip, with lazy labs (DuckDB, Pyodide) and the lazy progress chunks (ts-fsrs, dexie-export-import) excluded | the build report, and the walker from Phase 5 |
 | Lesson route JavaScript | 300 KB gzip: every `.js` file a `/learn/:id` cold load fetches until screen 1 is interactive | the walker (gzip of the loaded files in `dist-walker/`) |
 | Lesson MDX chunk | 20 KB gzip for one lesson | the walker (`dist-walker/.vite/manifest.json`) |

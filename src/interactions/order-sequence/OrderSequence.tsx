@@ -12,6 +12,7 @@ import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 import { type Ref, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../../ui/Button.tsx";
 import { CheckIcon, ChevronIcon, CrossIcon } from "../../ui/icons/index.tsx";
+import { durationMs, easing } from "../../ui/motion.ts";
 import { Surface } from "../../ui/Surface.tsx";
 import type { OrderItem, OrderSequenceProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
@@ -98,8 +99,13 @@ export function startOrder(props: OrderSequenceProps, stepId: string): string[] 
 
 // ---------------------------------------------------------------- view
 
-const SLIDE_MS = 160;
-const SLIDE_EASING = "cubic-bezier(0.2, 0, 0, 1)";
+/** The reorder slide: --duration-ui and --ease-ui, read from the tokens (dnd-kit animates through the
+ *  Web Animations API, which cannot read var()). Read once, on the first drag-enabled render. */
+let slide: { duration: number; easing: string } | undefined;
+function slideTransition(): { duration: number; easing: string } {
+  slide ??= { duration: durationMs("ui"), easing: easing("ui") };
+  return slide;
+}
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -226,7 +232,7 @@ function SortableRow(props: RowProps & { reduced: boolean }) {
   const { ref, handleRef, isDragging } = useSortable({
     id: row.item.id,
     index: row.index,
-    transition: reduced ? null : { duration: SLIDE_MS, easing: SLIDE_EASING, idle: true },
+    transition: reduced ? null : { ...slideTransition(), idle: true },
   });
   return <RowFace {...row} liRef={ref} handleRef={handleRef} dragging={isDragging} />;
 }
