@@ -13,6 +13,7 @@ import type { Pfsa } from "../../../../src/schemas/pfsa.ts";
 import type { Placement } from "../../../../src/schemas/placement.ts";
 import type { RoleCards } from "../../../../src/schemas/roleCards.ts";
 import type { Mission } from "../../../../src/schemas/watchGym.ts";
+import type { FeedRefs } from "../../feed.ts";
 import type { DenyManifest } from "../../globs.ts";
 import type { AliasesLike, ConceptMapLike, RegistryEntryLike } from "../curriculum.ts";
 import type { StepInfo } from "../steps.ts";
@@ -208,6 +209,11 @@ export interface RuleContext {
   verification: Map<string, VerificationFile | null>;
   /** content/whats-new.json, or `null` when absent. */
   whatsNew: WhatsNewInput | null;
+  /**
+   * The study routes and atom ids a build feed entry's `href` and `atom` are checked against
+   * (FEED-01); `null` or absent when the tree has no route table or no roadmap: nothing to check.
+   */
+  feedRefs?: FeedRefs | null;
   /** content/glossary.json, or `null` when absent. */
   glossary: GlossaryInput | null;
   /** content/placement/placement.json, or `null` when absent. */
