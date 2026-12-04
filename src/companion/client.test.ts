@@ -7,6 +7,7 @@ import {
   CompanionError,
   checkHealth,
   checkPairing,
+  parseCites,
   readNdjson,
   streamChat,
 } from "./client.ts";
@@ -135,5 +136,79 @@ describe("companion client", () => {
     const response = ndjsonResponse([{ a: 1 }, { b: 2 }]);
     for await (const v of readNdjson(response.body as ReadableStream<Uint8Array>)) out.push(v);
     expect(out).toEqual([{ a: 1 }, { b: 2 }]);
+  });
+});
+
+describe("citations (ADR 0031)", () => {
+  it("hands the cites line to onCites before done", async () => {
+    const { impl } = fakeFetch(() =>
+      ndjsonResponse([
+        { type: "token", text: "Eleven metres." },
+        {
+          type: "cites",
+          items: [
+            {
+              id: "L:pitch-markings#reveal-penalty-mark",
+              label: "Pitch markings · The mark",
+              href: "/learn/pitch-markings?step=reveal-penalty-mark",
+            },
+          ],
+        },
+        { type: "done" },
+      ]),
+    );
+    const seen: unknown[] = [];
+    const result = await streamChat({
+      token: TOKEN,
+      messages: [{ role: "user", content: "Penalty mark?" }],
+      signal: new AbortController().signal,
+      onToken: () => undefined,
+      onCites: (cites) => seen.push(cites),
+      fetchImpl: impl,
+    });
+    expect(result).toBe("done");
+    expect(seen).toEqual([
+      [
+        {
+          id: "L:pitch-markings#reveal-penalty-mark",
+          label: "Pitch markings · The mark",
+          href: "/learn/pitch-markings?step=reveal-penalty-mark",
+        },
+      ],
+    ]);
+  });
+
+  it("keeps only safe links: in-app lesson and mission routes or https", () => {
+    const cites = parseCites([
+      { id: "L:a#b", label: "Lesson", href: "/learn/a?step=b" },
+      { id: "W:wg1-x", label: "Mission", href: "/watch-gym/wg1-x" },
+      { id: "S:src-x", label: "Source", href: "https://example.org/page" },
+      { id: "S:src-y", label: "Insecure", href: "http://example.org" },
+      { id: "G:term", label: "Script", href: "javascript:alert(1)" },
+      { id: "G:other", label: "Elsewhere", href: "/progress" },
+      { id: "L:a#b", label: "Protocol-relative", href: "//evil.example/learn/a" },
+    ]);
+    expect(cites.map((c) => c.href)).toEqual([
+      "/learn/a?step=b",
+      "/watch-gym/wg1-x",
+      "https://example.org/page",
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("drops malformed items and caps the list at eight", () => {
+    expect(parseCites("nope")).toEqual([]);
+    expect(parseCites([{ id: "bad id", label: "x" }, { id: "L:a#b", label: "" }, null])).toEqual(
+      [],
+    );
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      id: `G:t${i}`,
+      label: `T${i}`,
+      href: null,
+    }));
+    expect(parseCites(many)).toHaveLength(8);
   });
 });

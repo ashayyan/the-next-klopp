@@ -4,9 +4,15 @@
 // real model are never touched. page.route fulfils a whole response at once, so token-by-token
 // streaming and the upstream abort are proven by companion/server.test.ts and the live check; here
 // the panel's states, pairing, a reply, Stop and Forget are walked. Port 4174 only.
+// BUD-02 (ADR 0031): a second service with the grounding engine (real lesson index, full-text
+// search only, mock model) shows a grounded answer's citation chip, which opens the lesson step.
+import { mkdtempSync, rmSync } from "node:fs";
 import type { Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { DEFAULT_ORIGINS } from "../../companion/config.ts";
+import { createEngine, type Engine } from "../../companion/grounding/engine.ts";
 import { newToken } from "../../companion/home.ts";
 import { createCompanionServer, listenLoopback } from "../../companion/server.ts";
 import { MOCK_TOKENS, type MockOllama, startMockOllama } from "../../companion/test/mock-ollama.ts";
@@ -19,6 +25,13 @@ const TOKEN = newToken();
 let mock: MockOllama;
 let server: Server;
 let port = 0;
+let grounded: Server;
+let groundedPort = 0;
+let engine: Engine;
+let indexHome = "";
+
+/** The lesson step the grounded mock answers from when retrieval offers it. */
+const CITED = "L:pitch-markings#reveal-penalty-mark";
 
 test.beforeAll(async () => {
   mock = await startMockOllama({ delayMs: 1 });
@@ -31,16 +44,40 @@ test.beforeAll(async () => {
     rate: { capacity: 1000, perSecond: 1000 },
   });
   port = await listenLoopback(server, 0);
+
+  indexHome = mkdtempSync(join(tmpdir(), "walker-buddy-"));
+  engine = await createEngine({
+    root: process.cwd(),
+    home: indexHome,
+    ollamaHost: mock.url,
+    model: "gemma4:12b",
+    // Full-text search only: deterministic ranking (the mock's vectors are not semantic).
+    embedder: null,
+  });
+  grounded = createCompanionServer({
+    port: 0,
+    token: TOKEN,
+    origins: DEFAULT_ORIGINS,
+    ollamaHost: mock.url,
+    model: "gemma4:12b",
+    rate: { capacity: 1000, perSecond: 1000 },
+    engine: () => engine,
+  });
+  groundedPort = await listenLoopback(grounded, 0);
 });
 
 test.afterAll(async () => {
   server.closeAllConnections();
   await new Promise((resolve) => server.close(resolve));
+  grounded.closeAllConnections();
+  await new Promise((resolve) => grounded.close(resolve));
+  engine.close();
+  rmSync(indexHome, { recursive: true, force: true });
   await mock.close();
 });
 
 /** Send the page's requests for the companion to the spec's own service. */
-async function routeToService(page: Page): Promise<void> {
+async function routeToService(page: Page, target: () => number = () => port): Promise<void> {
   await page.route(`${BUDDY}/**`, async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -48,7 +85,7 @@ async function routeToService(page: Page): Promise<void> {
     delete headers.host;
     try {
       const response = await route.fetch({
-        url: `http://127.0.0.1:${port}${url.pathname}${url.search}`,
+        url: `http://127.0.0.1:${target()}${url.pathname}${url.search}`,
         headers,
       });
       await route.fulfill({ response });
@@ -153,5 +190,63 @@ test.describe("companion panel", () => {
     } finally {
       mock.setMode({ delayMs: 1, tokens: MOCK_TOKENS });
     }
+  });
+});
+
+test.describe("grounded answers (BUD-02)", () => {
+  test("an answer shows its citation chip, and the chip opens the lesson step", async ({
+    page,
+  }) => {
+    mock.setMode({
+      respond: (body) => {
+        const last = body.messages.at(-1)?.content ?? "";
+        const ids = [...last.matchAll(/<<<BLOCK \d+ id="([^"]+)">>>/g)].map((m) => m[1] ?? "");
+        const id = ids.includes(CITED) ? CITED : (ids[0] ?? "");
+        return JSON.stringify({
+          mode: "answer",
+          sentences: [{ text: "The penalty mark sits 11 m from the goal.", cites: [id] }],
+        });
+      },
+    });
+    await routeToService(page, () => groundedPort);
+    await openPanel(page);
+    const dialog = panel(page);
+    await dialog.getByLabel("Pairing code").fill(TOKEN);
+    await dialog.getByRole("button", { name: "Pair" }).click();
+    const message = dialog.getByLabel("Message Libero");
+    await message.fill("How far is the penalty mark from the goal?");
+    await message.press("Enter");
+
+    const reply = dialog.locator('[data-turn="assistant"]').last();
+    await expect(reply.locator("[data-turn-text]")).toHaveText(
+      "The penalty mark sits 11 m from the goal.",
+    );
+    const chips = reply.getByRole("list", { name: "Where this is taught" });
+    const chip = chips.locator(`[data-cite="${CITED}"]`);
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveAttribute("href", "/learn/pitch-markings?step=reveal-penalty-mark");
+    await expectNoAxeViolations(page, "companion grounded answer", { overlay: true });
+
+    await chip.click();
+    await expect(panel(page)).toBeHidden();
+    await expect(page).toHaveURL(/\/learn\/pitch-markings\?step=reveal-penalty-mark$/);
+    await expect(page.locator("main h1")).toBeVisible();
+  });
+
+  test("a question the lessons do not answer gets the decline with no chips", async ({ page }) => {
+    mock.setMode({ respond: () => JSON.stringify({ mode: "decline", sentences: [] }) });
+    await routeToService(page, () => groundedPort);
+    await openPanel(page);
+    const dialog = panel(page);
+    await dialog.getByLabel("Pairing code").fill(TOKEN);
+    await dialog.getByRole("button", { name: "Pair" }).click();
+    const message = dialog.getByLabel("Message Libero");
+    await message.fill("Can you explain the offside rule?");
+    await message.press("Enter");
+    const reply = dialog.locator('[data-turn="assistant"]').last();
+    await expect(reply.locator("[data-turn-text]")).toContainText(
+      "I don't know that from your lessons yet.",
+    );
+    await expect(reply.locator("[data-turn-cites]")).toHaveCount(0);
   });
 });
