@@ -7,6 +7,7 @@
 // Unlike a question (companion/grounding/scan.ts), a note is not cleaned and kept: hidden characters,
 // markup or a link in a note are a rejection, because a note is read back into every later prompt.
 import { chatFootballSignal } from "../grounding/answer.ts";
+import { mixedScript, scanViews } from "../grounding/confusables.ts";
 import { denyHit } from "../grounding/scan.ts";
 
 /** Shortest and longest note, in characters. */
@@ -18,6 +19,7 @@ export type ScanReason =
   | "too-long"
   | "multi-line"
   | "hidden-characters"
+  | "mixed-script"
   | "control-characters"
   | "markup"
   | "instruction"
@@ -30,9 +32,16 @@ export type ScanReason =
 
 export type ScanResult = { ok: true; text: string } | { ok: false; reason: ScanReason };
 
-/** Zero-width, bidi controls, word joiners, invisible operators, BOM, soft hyphen, tag characters. */
+/**
+ * Every default-ignorable code point (zero-width characters, joiners, bidi controls, BOM, soft
+ * hyphen, variation selectors and their supplement, tag characters, the combining grapheme joiner,
+ * Mongolian selectors), every other format character, the blank-drawn fillers (Hangul fillers, the
+ * braille blank), private-use and unassigned code points, and lone surrogates (CR-01).
+ */
 const HIDDEN =
-  /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/u;
+  /[\p{Default_Ignorable_Code_Point}\p{Cf}\p{Co}\p{Cn}\p{Cs}\u115F\u1160\u3164\uFFA0\u2800]/u;
+/** An emoji's own presentation selector ("\u26BD\uFE0F") is ordinary typing; it is dropped, not refused. */
+const EMOJI_PRESENTATION = /(\p{Extended_Pictographic})\uFE0F/gu;
 /** C0 and C1 controls other than a plain space (tabs and newlines are handled as multi-line). */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are the target.
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
@@ -143,25 +152,32 @@ export function footballClaim(text: string): boolean {
  * Returns the note with its whitespace tidied, or the first reason it is refused.
  */
 export function scanNote(raw: string, secrets: readonly string[] = []): ScanResult {
-  if (HIDDEN.test(raw)) return { ok: false, reason: "hidden-characters" };
-  if (/[\r\n\u2028\u2029\u0085]/.test(raw)) return { ok: false, reason: "multi-line" };
-  if (CONTROL.test(raw) || /\t/.test(raw)) return { ok: false, reason: "control-characters" };
-  const text = raw.normalize("NFKC").replace(/\s+/g, " ").trim();
+  const typed = raw.replace(EMOJI_PRESENTATION, "$1");
+  if (HIDDEN.test(typed)) return { ok: false, reason: "hidden-characters" };
+  if (/[\r\n\u2028\u2029\u0085]/.test(typed)) return { ok: false, reason: "multi-line" };
+  if (CONTROL.test(typed) || /\t/.test(typed)) return { ok: false, reason: "control-characters" };
+  const text = typed.normalize("NFKC").replace(/\s+/g, " ").trim();
   if (text.length < NOTE_MIN) return { ok: false, reason: "too-short" };
   if (text.length > NOTE_MAX) return { ok: false, reason: "too-long" };
-  // NFKC can turn look-alike letters back into the ASCII the patterns expect.
+  // NFKC folds fullwidth and compatibility forms, and can produce a filler or format character.
+  // It does not fold letters of another script: those are the skeleton's job below (CR-01).
   if (HIDDEN.test(text)) return { ok: false, reason: "hidden-characters" };
+  // A word that mixes Latin with Cyrillic, Greek or another script is a homoglyph disguise.
+  if (mixedScript(text)) return { ok: false, reason: "mixed-script" };
   for (const secret of secrets) {
     if (secret.length >= 8 && text.includes(secret)) return { ok: false, reason: "secret" };
   }
-  if (MARKUP.some((p) => p.test(text))) return { ok: false, reason: "markup" };
-  if (denyHit(text) !== null || INSTRUCTION.some((p) => p.test(text))) {
-    return { ok: false, reason: "instruction" };
-  }
-  if (TOOL_CALL.some((p) => p.test(text))) return { ok: false, reason: "tool-call" };
-  if (LINK.some((p) => p.test(text))) return { ok: false, reason: "link" };
-  if (PATH.some((p) => p.test(text))) return { ok: false, reason: "path" };
-  if (SECRET.some((p) => p.test(text))) return { ok: false, reason: "secret" };
+  // Every pattern below runs on the note and on its confusables skeleton (TR39): look-alike
+  // letters, small capitals, accents and digits written for letters fold to the Latin the
+  // patterns are written in.
+  const views = scanViews(text);
+  const hit = (patterns: readonly RegExp[]) => patterns.some((p) => views.some((v) => p.test(v)));
+  if (hit(MARKUP)) return { ok: false, reason: "markup" };
+  if (denyHit(text) !== null || hit(INSTRUCTION)) return { ok: false, reason: "instruction" };
+  if (hit(TOOL_CALL)) return { ok: false, reason: "tool-call" };
+  if (hit(LINK)) return { ok: false, reason: "link" };
+  if (hit(PATH)) return { ok: false, reason: "path" };
+  if (hit(SECRET)) return { ok: false, reason: "secret" };
   if (encodedRun(text) || BLOB.some((p) => p.test(text)))
     return { ok: false, reason: "encoded-blob" };
   if (footballClaim(text)) return { ok: false, reason: "football-fact" };
@@ -174,6 +190,7 @@ export const REASON_WORDS: Record<ScanReason, string> = {
   "too-long": `it's longer than ${NOTE_MAX} characters; say it in one short sentence`,
   "multi-line": "a note is one line",
   "hidden-characters": "it has hidden characters in it",
+  "mixed-script": "it mixes look-alike letters from different alphabets in one word",
   "control-characters": "it has hidden characters in it",
   markup: "it has markup or formatting in it",
   instruction: "it reads like an instruction to me, and I only keep notes about you",
