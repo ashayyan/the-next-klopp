@@ -109,7 +109,7 @@ describe("loading", () => {
   it("shows the status line while the lazy component loads", () => {
     const html = slot({ interaction: { id: "stalled", props: { itemId: "q-one" } } });
     expect(html).toContain(
-      `<p role="status" data-activity-loading="" class="text-body">${LOADING_ACTIVITY}</p>`,
+      `<p role="status" data-activity-loading="true" class="text-body">${LOADING_ACTIVITY}</p>`,
     );
   });
 });
