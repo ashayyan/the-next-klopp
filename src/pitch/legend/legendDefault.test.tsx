@@ -30,7 +30,9 @@ describe("Legend default state", () => {
     expect(html).toContain("Expand notation");
     expect(html).toContain('data-legend-entry="ball"');
     expect(html).toContain("Ball");
-    expect(html).not.toContain("Small white circle with a dark ring.");
+    expect(html).not.toContain(
+      "Small orange circle with a dark ring: the only orange on the pitch.",
+    );
   });
 
   it("is expanded at 768 px and wider, with the break at exactly 768", () => {

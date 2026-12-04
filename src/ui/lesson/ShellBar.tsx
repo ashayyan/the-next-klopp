@@ -3,6 +3,7 @@ import { MoreIcon, ThemeIcon } from "../icons/index.tsx";
 import { RadioMenu } from "../Menu.tsx";
 import { Switch } from "../Switch.tsx";
 import { SkipLink } from "../shell/SkipLink.tsx";
+import { WORDMARK } from "../shell/wordmark.ts";
 import type { ThemeChoice } from "../theme.ts";
 
 export const THEME_OPTIONS = [
@@ -56,7 +57,7 @@ export interface ShellBarProps {
   confusion?: ReactNode;
   /** Classes for the bar: padding and any direction rule under it. */
   className?: string;
-  /** Classes for the wordmark: the display face and its stretch. */
+  /** Extra classes for the wordmark (it is set in Geist Pixel, BRAND.md §4). */
   wordmarkClassName?: string;
   /** Makes the wordmark a link (the lesson frame links it to `/`). */
   wordmarkHref?: string;
@@ -108,14 +109,12 @@ export function ShellBar({
           <a
             href={wordmarkHref}
             onClick={onWordmarkClick}
-            className={`inline-flex min-h-11 items-center whitespace-nowrap text-ink text-label no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
+            className={`inline-flex min-h-11 items-center no-underline outline-offset-2 fv:outline-2 fv:outline-focus-ring ${WORDMARK}${wordmarkClassName ? ` ${wordmarkClassName}` : ""}`}
           >
             The Next Klopp
           </a>
         ) : (
-          <span
-            className={`whitespace-nowrap text-label max-[374px]:whitespace-normal max-[374px]:leading-tight md:text-heading ${wordmarkClassName ?? ""}`}
-          >
+          <span className={`${WORDMARK}${wordmarkClassName ? ` ${wordmarkClassName}` : ""}`}>
             The Next Klopp
           </span>
         )}

@@ -7,6 +7,7 @@ import { drawDensity, SceneLayer } from "../../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../../pitch/legend/glyphIds.ts";
 import { Legend } from "../../../pitch/legend/Legend.tsx";
 import { Pitch } from "../../../pitch/Pitch.tsx";
+import { PitchReadout } from "../../../pitch/PitchReadout.tsx";
 import type { Orientation } from "../../../pitch/view.ts";
 import emptyJson from "../../../scene/fixtures/empty.json";
 import reconstructionJson from "../../../scene/fixtures/reconstruction.json";
@@ -233,6 +234,8 @@ interface GalleryPitchProps {
   /** Limits the pitch's width, for a vertical pitch that would otherwise be tall. */
   maxWidth?: string;
   interactive?: boolean;
+  /** Measure mode: the length and width dimensioned in metres (DESIGN.md §4). */
+  measure?: boolean;
 }
 
 /** One pitch with its legend below it: a pitch is never shown without the key to its marks. */
@@ -247,6 +250,7 @@ function GalleryPitch({
   legendExpanded = false,
   maxWidth,
   interactive = false,
+  measure = false,
 }: GalleryPitchProps) {
   const draw = useMemo(() => (scene && density ? drawDensity(scene) : null), [scene, density]);
   return (
@@ -259,6 +263,7 @@ function GalleryPitch({
           width={width ?? scene?.pitch.width}
           orientation={orientation}
           interactive={interactive}
+          measure={measure}
           canvas={draw ? <CanvasLayer draw={draw} /> : undefined}
         >
           {children}
@@ -283,6 +288,20 @@ export function PitchDemo({ state }: { state: string }) {
   }
   if (state === "100x65") {
     return <GalleryPitch scene={null} label="small pitch" length={100} width={65} />;
+  }
+  if (state === "measure") {
+    return <GalleryPitch scene={null} label="measure mode" measure />;
+  }
+  if (state === "measure-vertical") {
+    return (
+      <GalleryPitch
+        scene={null}
+        label="measure mode, vertical"
+        orientation="vertical"
+        maxWidth="18rem"
+        measure
+      />
+    );
   }
   if (state === "density") {
     return (
@@ -402,6 +421,16 @@ export function DragDemo({ state }: { state: string }) {
           onEntityMove={(id, p) => setMoved((prev) => ({ ...prev, [id]: p }))}
         />
       </GalleryPitch>
+      <PitchReadout
+        className="mt-3"
+        rows={[
+          {
+            name: entity?.label ?? BOARD_PLAYER,
+            ...(positions[BOARD_PLAYER] ?? start),
+            from: positions[BOARD_PLAYER] ? start : undefined,
+          },
+        ]}
+      />
     </div>
   );
 }

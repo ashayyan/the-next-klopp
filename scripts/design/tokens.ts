@@ -5,6 +5,7 @@
 
 import {
   ALIAS,
+  DURATION_KEYS,
   FONT_KEYS,
   RADIUS_KEYS,
   type RawTokenDocument,
@@ -189,10 +190,10 @@ function themedLines(doc: TokenDocument, theme: Theme, indent: string): string[]
 function plainLines(doc: TokenDocument, indent: string): string[] {
   const lines: string[] = [];
   for (const k of SPACE_KEYS) lines.push(`${indent}--space-${k}: ${px(doc.space[k].$value)};`);
-  lines.push(`${indent}--duration-ui: ${ms(doc.duration.ui.$value)};`);
-  lines.push(`${indent}--duration-draw: ${ms(doc.duration.draw.$value)};`);
-  lines.push(`${indent}--duration-morph: ${ms(doc.duration.morph.$value)};`);
-  lines.push(`${indent}--stagger-line: ${ms(doc.duration["stagger-line"].$value)};`);
+  for (const k of DURATION_KEYS) {
+    const name = k === "stagger-line" ? "--stagger-line" : `--duration-${k}`;
+    lines.push(`${indent}${name}: ${ms(doc.duration[k].$value)};`);
+  }
   lines.push(`${indent}--border-rule: ${px(doc.border.rule.$value)};`);
   lines.push(`${indent}--icon-stroke: ${px(doc.icon.stroke.$value)};`);
   lines.push(`${indent}--icon-linecap: ${doc.icon.stroke.$extensions.tnk.linecap};`);
@@ -231,6 +232,10 @@ function typeLines(doc: TokenDocument, indent: string): string[] {
   for (const k of ["ui", "morph"] as const) {
     lines.push(`${indent}--ease-${k}: cubic-bezier(${doc.easing[k].$value.join(", ")});`);
   }
+  // Tailwind's bare `transition-*` utilities take these defaults: the motion tokens, never the
+  // library's own 150 ms (DESIGN.md §3.6, the duration-literal guard).
+  lines.push(`${indent}--default-transition-duration: var(--duration-ui);`);
+  lines.push(`${indent}--default-transition-timing-function: var(--ease-ui);`);
   return lines;
 }
 

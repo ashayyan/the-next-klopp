@@ -2,7 +2,8 @@
   "meta": {
     "direction": "section",
     "tokensVersion": 1,
-    "primaryTheme": "dark"
+    "primaryTheme": "dark",
+    "teamB": "ring"
   },
   "color": {
     "light": {
@@ -57,6 +58,26 @@
       "surface-highlight-ink": {
         "$type": "color",
         "$value": "{color.ink}"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "{pitch.label-border}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#1A58BE"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#0B6B4C"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#6B5000"
+      },
+      "well": {
+        "$type": "color",
+        "$value": "#EBE6DA"
       }
     },
     "dark": {
@@ -111,6 +132,26 @@
       "surface-highlight-ink": {
         "$type": "color",
         "$value": "{color.ink}"
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": "{pitch.label-border}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "#7DB6FF"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "#5BD7C0"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "#E8C468"
+      },
+      "well": {
+        "$type": "color",
+        "$value": "#0A1320"
       }
     }
   },
@@ -138,7 +179,7 @@
       },
       "team-b": {
         "$type": "color",
-        "$value": "#B8480F"
+        "$value": "{color.ink}"
       },
       "team-b-fill": {
         "$type": "color",
@@ -216,7 +257,7 @@
       },
       "team-b": {
         "$type": "color",
-        "$value": "#EA6610"
+        "$value": "{color.ink}"
       },
       "team-b-fill": {
         "$type": "color",
@@ -490,6 +531,18 @@
         "fontWeight": 600,
         "lineHeight": 1
       }
+    },
+    "display-xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.pixel}",
+        "fontSize": {
+          "value": 96,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1
+      }
     }
   },
   "space": {
@@ -582,10 +635,24 @@
     }
   },
   "duration": {
+    "press": {
+      "$type": "duration",
+      "$value": {
+        "value": 80,
+        "unit": "ms"
+      }
+    },
     "ui": {
       "$type": "duration",
       "$value": {
         "value": 160,
+        "unit": "ms"
+      }
+    },
+    "panel": {
+      "$type": "duration",
+      "$value": {
+        "value": 280,
         "unit": "ms"
       }
     },
@@ -600,6 +667,13 @@
       "$type": "duration",
       "$value": {
         "value": 640,
+        "unit": "ms"
+      }
+    },
+    "scene": {
+      "$type": "duration",
+      "$value": {
+        "value": 1000,
         "unit": "ms"
       }
     },

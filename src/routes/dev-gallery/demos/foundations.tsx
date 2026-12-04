@@ -224,8 +224,8 @@ export function IconsDemo({ state }: { state: string }) {
   const tone =
     state === "muted"
       ? "text-ink-muted"
-      : state === "on-accent"
-        ? "bg-accent text-accent-ink"
+      : state === "on-chalk"
+        ? "bg-ink text-surface-page"
         : "text-ink";
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-3">
@@ -251,9 +251,13 @@ interface MotionSpec {
 
 function motionSpec(state: string): MotionSpec | null {
   const d = TOKENS.duration;
+  if (state === "press") return { title: "Press", ms: d.press.$value.value, easingName: "ui" };
   if (state === "ui") return { title: "UI transition", ms: d.ui.$value.value, easingName: "ui" };
+  if (state === "panel")
+    return { title: "Panel enters", ms: d.panel.$value.value, easingName: "ui" };
   if (state === "draw") return { title: "Draw in", ms: d.draw.$value.value, easingName: "ui" };
   if (state === "morph") return { title: "Morph", ms: d.morph.$value.value, easingName: "morph" };
+  if (state === "scene") return { title: "Scene", ms: d.scene.$value.value, easingName: "morph" };
   return null;
 }
 
@@ -292,7 +296,7 @@ function ScrubDemo({ spec }: { spec: MotionSpec }) {
         step={0.01}
         value={p}
         onChange={(e) => setP(Number(e.target.value))}
-        className="min-h-11 w-full accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="min-h-11 w-full accent-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       />
       <p
         className={`${MONO} text-ink-muted`}

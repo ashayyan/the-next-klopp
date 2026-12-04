@@ -1,4 +1,4 @@
-// Token pipeline tests: the floodlit tracer path through Tailwind, generated-file drift, and the
+// Token pipeline tests: the system (Chalk Section since Phase 11) tracer path through Tailwind, generated-file drift, and the
 // Phase 3 variable names. The refusal and CLI behaviours follow in the second block.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,7 +23,7 @@ import { REQUIRED_COLOR_KEYS, REQUIRED_DATA_KEYS, REQUIRED_PITCH_KEYS } from "./
 const root = join(import.meta.dirname, "..", "..");
 const read = (rel: string): string => readFileSync(join(root, rel), "utf8");
 
-describe("floodlit tracer: schema, generator, Tailwind", () => {
+describe("system tracer: schema, generator, Tailwind", () => {
   const doc = loadTokens(root, SYSTEM_INPUT);
   const css = generateSystemCss(doc, SYSTEM_INPUT);
 
@@ -42,8 +42,8 @@ describe("floodlit tracer: schema, generator, Tailwind", () => {
     expect(doc.resolved.dark.color["focus-ring"]).not.toBe(doc.resolved.light.color["focus-ring"]);
   });
 
-  it("writes alpha as an 8-digit hex (E8EDF1 at 0.35 is E8EDF159)", () => {
-    expect(doc.resolved.dark.pitch["density-mark"]).toBe("#E8EDF159");
+  it("writes alpha as an 8-digit hex (F3EFE7 at 0.35 is F3EFE759)", () => {
+    expect(doc.resolved.dark.pitch["density-mark"]).toBe("#F3EFE759");
   });
 
   it("emits Tailwind utilities that read the variables (compile() proof)", async () => {
@@ -103,16 +103,16 @@ describe("floodlit tracer: schema, generator, Tailwind", () => {
       expect(block).toContain(`--${n}: ${doc.resolved.light.color[n]};`);
     }
     for (const n of REQUIRED_PITCH_KEYS) expect(block).toContain(`--${n}:`);
-    const scoped = generateScopedCss(doc, scopeFor("floodlit"), SYSTEM_INPUT);
-    const scopedStart = scoped.indexOf('[data-direction="floodlit"][data-theme="light"] {');
+    const scoped = generateScopedCss(doc, scopeFor("section"), SYSTEM_INPUT);
+    const scopedStart = scoped.indexOf('[data-direction="section"][data-theme="light"] {');
     expect(scopedStart).toBeGreaterThan(-1);
     const scopedBlock = scoped.slice(scopedStart, scoped.indexOf("}", scopedStart));
     expect(scopedBlock).toContain(`--surface-page: ${doc.resolved.light.color["surface-page"]};`);
   });
 
   it("redeclares the type, font and radius tokens under a direction scope", () => {
-    const scoped = generateScopedCss(doc, scopeFor("floodlit"), SYSTEM_INPUT);
-    expect(scoped).toContain('[data-direction="floodlit"] {');
+    const scoped = generateScopedCss(doc, scopeFor("section"), SYSTEM_INPUT);
+    expect(scoped).toContain('[data-direction="section"] {');
     for (const name of ["--surface-page:", "--font-display:", "--radius-md:"]) {
       expect(scoped).toContain(name);
     }
@@ -122,65 +122,66 @@ describe("floodlit tracer: schema, generator, Tailwind", () => {
 
 // biome-ignore lint/suspicious/noExplicitAny: test fixtures mutate a parsed JSON document
 type Json = Record<string, any>;
-const floodlitJson = (): Json => JSON.parse(extractTokensBlock(read(SYSTEM_INPUT)));
+const systemJson = (): Json => JSON.parse(extractTokensBlock(read(SYSTEM_INPUT)));
 const SCRIPT = join(root, "scripts", "design", "build-tokens.ts");
 const run = (args: string[]) =>
   spawnSync(process.execPath, [SCRIPT, ...args], { cwd: root, encoding: "utf8" });
 
 describe("direction token files", () => {
-  it("holds only the Phase 10 candidates (floodlit stays in DESIGN.md); a missing folder gives none", () => {
+  it("holds only the Phase 10 candidates (Floodlit lives in git history); a missing folder gives none", () => {
     expect(existsSync(join(root, DIRECTION_DIR, "floodlit.tokens.json"))).toBe(false);
     expect(listTokenInputs(root).directions).toHaveLength(3);
     expect(listTokenInputs(join(root, "no-such-root")).directions).toEqual([]);
   });
 
-  it("DESIGN.md is the one token source: floodlit, dark primary", () => {
+  it("DESIGN.md is the one token source: section, dark primary, team B a ring", () => {
     const doc = loadTokens(root, SYSTEM_INPUT);
-    expect(doc.meta.direction).toBe("floodlit");
+    expect(doc.meta.direction).toBe("section");
+    expect(doc.meta.teamB).toBe("ring");
     expect(doc.meta.primaryTheme).toBe("dark");
   });
 });
 
 describe("validation refuses malformed input", () => {
   it("resolves {color.accent} to the same theme's accent", () => {
-    const j = floodlitJson();
+    const j = systemJson();
     j.color.dark["focus-ring"] = { $type: "color", $value: "{color.accent}" };
     expect(parseTokens(j, "t").resolved.dark.color["focus-ring"]).toBe(j.color.dark.accent.$value);
   });
 
   it("throws on an alias cycle, naming the key path", () => {
-    const j = floodlitJson();
+    const j = systemJson();
     j.color.light.accent = { $type: "color", $value: "{color.ink}" };
     j.color.light.ink = { $type: "color", $value: "{color.accent}" };
     expect(() => parseTokens(j, "t")).toThrow(/alias cycle.*color\.light\.(accent|ink)/);
   });
 
   it("throws on an unknown alias", () => {
-    const j = floodlitJson();
+    const j = systemJson();
     j.color.light["focus-ring"] = { $type: "color", $value: "{color.nope}" };
     expect(() => parseTokens(j, "t")).toThrow(/unknown alias \{color\.nope\}/);
   });
 
   it("refuses a colour that is not #RRGGBB or #RRGGBBAA, naming the key", () => {
-    const j = floodlitJson();
+    const j = systemJson();
     j.color.light.accent = { $type: "color", $value: "#12345" };
     expect(() => parseTokens(j, "t")).toThrow(/color\.light\.accent/);
   });
 
   it("refuses a missing required key and an unexpected key", () => {
-    const missing = floodlitJson();
+    const missing = systemJson();
     delete missing.pitch.dark["team-a"];
     expect(() => parseTokens(missing, "t")).toThrow(/pitch\.dark: missing required key team-a/);
-    const extra = floodlitJson();
+    const extra = systemJson();
     extra.data.light["cat-9"] = { $type: "color", $value: "#FFFFFF" };
     expect(() => parseTokens(extra, "t")).toThrow(/data\.light: unexpected key cat-9/);
   });
 
   it("refuses a font family with a semicolon and a font src off /fonts/", () => {
-    const fam = floodlitJson();
+    const fam = systemJson();
     fam.font.display.$value[0] = "Mona;Sans";
     expect(() => parseTokens(fam, "t")).toThrow(/font\.display/);
-    const src = floodlitJson();
+    const src = systemJson();
     src.font.display.$extensions.tnk.files[0].src = "https://cdn.example/x.woff2";
     expect(() => parseTokens(src, "t")).toThrow(/font\.display/);
   });
@@ -223,7 +224,7 @@ describe("CLI", () => {
     copyFileSync(join(root, SYSTEM_OUT), out);
     const args = ["--input", SYSTEM_INPUT, "--out", out, "--check"];
     expect(run(args).status).toBe(0);
-    writeFileSync(out, readFileSync(out, "utf8").replace("#F3F5F7", "#F3F5F8"));
+    writeFileSync(out, readFileSync(out, "utf8").replace("#F4F1EA", "#F4F1EB"));
     const r = run(args);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("tokens drift:");

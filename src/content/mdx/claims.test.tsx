@@ -191,7 +191,7 @@ describe("Rule", () => {
       const line = html.match(/<p[^>]*data-pl-rule[^>]*>/)?.[0] ?? "";
       expect(line).toContain("data-claim-meta");
       const badge = html.match(/<span[^>]*data-badge="neutral"[^>]*>/)?.[0] ?? "";
-      expect(badge).toContain("border-control-border bg-surface-panel text-ink");
+      expect(badge).toContain("border-hairline bg-surface-page text-ink");
       expect(badge).not.toMatch(/accent|#[0-9a-fA-F]{3,6}|rgb/);
       expect(badge).not.toContain("[");
       expect(html).not.toContain("<img");

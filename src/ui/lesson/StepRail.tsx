@@ -130,7 +130,7 @@ export function StepRail({
       aria-label="Lesson steps"
       data-step-rail
       data-state={state}
-      className={`text-label${className ? ` ${className}` : ""}`}
+      className={`font-mono text-label${className ? ` ${className}` : ""}`}
     >
       <ol className={listClass}>
         {LESSON_LOOP_STEPS.map((step, i) => {
@@ -146,7 +146,7 @@ export function StepRail({
                 isCurrent
                   ? numbered
                     ? "border-ink"
-                    : "border-accent"
+                    : "border-ink"
                   : status === "complete"
                     ? "border-ink-muted"
                     : "border-surface-panel"
@@ -167,7 +167,16 @@ export function StepRail({
                     className="inline-flex size-4 items-center justify-center"
                   >
                     {status === "complete" ? <CheckIcon className="size-4" /> : null}
-                    {isCurrent ? <span className="size-2 rounded-sm bg-accent" /> : null}
+                    {/* Section marks (DESIGN.md §5): current a chalk square with a 2 px ring, to come an outline. */}
+                    {isCurrent ? (
+                      <span
+                        data-mark="current"
+                        className="size-2 bg-ink outline-2 outline-offset-1 outline-ink"
+                      />
+                    ) : null}
+                    {status === "upcoming" ? (
+                      <span data-mark="upcoming" className="size-2.5 border border-ink-muted" />
+                    ) : null}
                   </span>
                 )}
                 {numbered && status === "complete" ? <CheckIcon className="size-4" /> : null}
@@ -205,7 +214,7 @@ export function StepRail({
               width={9}
               height={4}
               className={
-                i < index ? "fill-ink-muted" : i === index ? "fill-accent" : "fill-surface-panel"
+                i < index ? "fill-ink-muted" : i === index ? "fill-ink" : "fill-surface-panel"
               }
             />
           ))}

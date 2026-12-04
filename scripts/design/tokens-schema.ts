@@ -33,6 +33,13 @@ export const REQUIRED_COLOR_KEYS = [
   "focus-ring",
   "surface-highlight",
   "surface-highlight-ink",
+  // Section slots (Phase 11, DESIGN.md §3.7b): frames and rules, information text, correct and
+  // done, warning, and the sunken well under code and inputs.
+  "hairline",
+  "info",
+  "success",
+  "warning",
+  "well",
 ] as const;
 
 export const REQUIRED_PITCH_KEYS = [
@@ -73,10 +80,21 @@ export const REQUIRED_DATA_KEYS = [
 ] as const;
 
 export const SPACE_KEYS = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const;
-export const TEXT_KEYS = ["label", "body", "heading", "display"] as const;
+/** `display-xl` is the Geist Pixel numeral step (Phase 11, DESIGN.md §3.2). */
+export const TEXT_KEYS = ["label", "body", "heading", "display", "display-xl"] as const;
 export const RADIUS_KEYS = ["sm", "md", "lg"] as const;
 /** `pixel` (Geist Pixel numerals, Phase 10 D-06) is optional; the other three are required. */
 export const FONT_KEYS = ["sans", "mono", "display", "pixel"] as const;
+/** The seven motion durations (DESIGN.md §3.6), in the order tokens.css lists them. */
+export const DURATION_KEYS = [
+  "press",
+  "ui",
+  "panel",
+  "draw",
+  "morph",
+  "scene",
+  "stagger-line",
+] as const;
 
 const colourValue = z.string().refine((s) => HEX_COLOUR.test(s) || ALIAS.test(s), {
   message: "colour must be #RRGGBB, #RRGGBBAA (upper case) or an alias like {color.accent}",
@@ -94,8 +112,8 @@ const ms = z.strictObject({ value: z.number().min(0).max(5000), unit: z.literal(
 const dimensionLeaf = z.strictObject({ $type: z.literal("dimension"), $value: px });
 const durationLeaf = z.strictObject({ $type: z.literal("duration"), $value: ms });
 
-const fontAlias = z.string().regex(/^\{font\.(?:display|sans|mono)\}$/, {
-  message: "fontFamily must be an alias {font.display}, {font.sans} or {font.mono}",
+const fontAlias = z.string().regex(/^\{font\.(?:display|sans|mono|pixel)\}$/, {
+  message: "fontFamily must be an alias {font.display}, {font.sans}, {font.mono} or {font.pixel}",
 });
 const typographyValue = z.strictObject({
   fontFamily: fontAlias,
@@ -168,6 +186,12 @@ export const tokenDocumentSchema = z.strictObject({
     direction: z.string().regex(DIRECTION_ID),
     tokensVersion: z.literal(1),
     primaryTheme: z.enum(["light", "dark"]),
+    /**
+     * How team B is drawn (ADR 0032 amendment, Phase 11). `disc` (the default): a coloured disc, so
+     * team B is gated as a hue mark like team A. `ring`: an unfilled chalk ring, gated on luminance
+     * and fill instead (scripts/design/check-palette.ts).
+     */
+    teamB: z.enum(["disc", "ring"]).optional(),
   }),
   color: z.strictObject({ light: themeMap, dark: themeMap }),
   pitch: z.strictObject({ light: themeMap, dark: themeMap, glyphText: typographyLeaf }),
@@ -183,6 +207,7 @@ export const tokenDocumentSchema = z.strictObject({
     body: typographyLeaf,
     heading: typographyLeaf,
     display: typographyLeaf,
+    "display-xl": typographyLeaf,
   }),
   space: z.strictObject({
     xs: dimensionLeaf,
@@ -197,9 +222,12 @@ export const tokenDocumentSchema = z.strictObject({
   shadow: z.strictObject({ sheet: shadowLeaf }),
   border: z.strictObject({ rule: dimensionLeaf }),
   duration: z.strictObject({
+    press: durationLeaf,
     ui: durationLeaf,
+    panel: durationLeaf,
     draw: durationLeaf,
     morph: durationLeaf,
+    scene: durationLeaf,
     "stagger-line": durationLeaf,
   }),
   easing: z.strictObject({ ui: easingLeaf, morph: easingLeaf }),

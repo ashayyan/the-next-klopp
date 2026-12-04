@@ -301,7 +301,8 @@ describe("StatCard", () => {
     );
     expect(count(html, "data-stat-figure")).toBe(3);
     const figures = html.split("data-stat-figure").slice(1);
-    for (const f of figures) expect(f).toMatch(/^[^>]*class="[^"]*font-mono[^"]*tabular-nums/);
+    // Numbers as glyphs (STYLE.md §7): Geist Pixel, tabular.
+    for (const f of figures) expect(f).toMatch(/^[^>]*class="[^"]*font-pixel[^"]*tabular-nums/);
     // Each figure and its label share one row (a flex line), label second.
     const rows = html.split('<div class="flex min-w-0 items-baseline gap-2">').slice(1);
     expect(rows).toHaveLength(3);
@@ -551,9 +552,10 @@ describe("QuizOption", () => {
     expect(render("correct")).not.toContain("data-choice-mark");
   });
 
-  it("marks a selected option with the accent marker and aria-pressed", () => {
+  it("marks a selected option with the filled chalk marker and aria-pressed, never orange", () => {
     const html = render("selected");
-    expect(html).toContain("bg-accent");
+    expect(html).toContain("rounded-full bg-ink");
+    expect(html).not.toContain("accent");
     expect(html).toContain('aria-pressed="true"');
   });
 
@@ -579,7 +581,8 @@ describe("ProgressRing", () => {
     expect(html).toContain('aria-valuemax="10"');
     expect(html).toContain("4 of 10 concepts");
     expect(html).toContain("40%");
-    expect(html).toContain("stroke-accent");
+    expect(html).toContain("stroke-ink");
+    expect(html).not.toContain("accent");
   });
 
   it("draws no fill at 0 and a full ring at 100 percent", () => {
@@ -614,14 +617,14 @@ describe("ProgressRing mastery form (06-14)", () => {
       />,
     );
 
-  it("draws the secure arc in the accent and the learning arc thinner in muted ink after it", () => {
+  it("draws the secure arc in chalk and the learning arc thinner in muted ink after it", () => {
     const html = ring();
     expect(html).toContain('stroke-dasharray="40 60"');
     // The learning share (20 of 100) starts where the secure share ends.
     expect(html).toContain('stroke-dasharray="20 80"');
     expect(html).toContain('stroke-dashoffset="-40"');
     expect(html).toContain("stroke-ink-muted");
-    expect(html).toContain("stroke-accent");
+    expect(html).toMatch(/data-ring-fill[^>]*class="stroke-ink"/);
     // Secure 4 px and learning 2 px on a 64 px ring (viewBox 40: 2.5 and 1.25 units).
     expect(html).toMatch(/data-ring-fill[^>]*stroke-width="2.5"/);
     expect(html).toMatch(/data-ring-learning[^>]*stroke-width="1.25"/);

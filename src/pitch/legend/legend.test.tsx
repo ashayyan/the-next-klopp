@@ -64,9 +64,13 @@ describe("legend equals what the pitch draws", () => {
     expect(collapsed).toContain('aria-expanded="false"');
     expect(collapsed).toContain("Ball");
     expect(collapsed).toContain("Team A player — Home 4-3-3");
-    expect(collapsed).not.toContain("Small white circle with a dark ring.");
+    expect(collapsed).not.toContain(
+      "Small orange circle with a dark ring: the only orange on the pitch.",
+    );
     expect(expanded).toContain("Collapse notation");
-    expect(expanded).toContain("Small white circle with a dark ring.");
+    expect(expanded).toContain(
+      "Small orange circle with a dark ring: the only orange on the pitch.",
+    );
   });
 
   it("says so when there is nothing to explain", () => {
@@ -89,7 +93,7 @@ describe("the legend names what the discs show (DESIGN.md section 4)", () => {
   it("says shirt number for numbered discs", () => {
     expect(discTextKinds(boardScene, "a")).toEqual(["shirt number"]);
     expect(legend(boardScene)).toContain("Filled disc with shirt number.");
-    expect(legend(boardScene)).toContain("White disc with a coloured ring and shirt number.");
+    expect(legend(boardScene)).toContain("Unfilled chalk ring with shirt number.");
   });
 
   it("says position code for the City shapes, which label discs GK, CB, ST", () => {
@@ -126,7 +130,7 @@ describe("the legend names what the discs show (DESIGN.md section 4)", () => {
       annotations: [],
     });
     expect(legend(mixed)).toContain("Filled disc with shirt number or position code.");
-    expect(legend(mixed)).toContain("White disc with a coloured ring.");
+    expect(legend(mixed)).toContain("Unfilled chalk ring.");
     expect(describeDiscText("Filled disc with {disc-text}.", null, "a")).toBe(
       "Filled disc with shirt number.",
     );

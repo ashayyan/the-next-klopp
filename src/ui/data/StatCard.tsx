@@ -26,8 +26,8 @@ export interface StatCardProps {
 }
 
 /**
- * Stat figures in the Display size and the mono family (numbers that matter read as data), each
- * with its Label beside it. A description list, so each figure keeps its meaning for assistive tech.
+ * Stat figures as Geist Pixel numerals at the Display size (DESIGN.md §5: the number is the largest
+ * thing in the card; STYLE.md §7 numbers as glyphs), each with its mono Label beside it. A description list, so each figure keeps its meaning for assistive tech.
  */
 export function StatCard({
   figures,
@@ -47,18 +47,18 @@ export function StatCard({
           key={f.label}
           className={`flex min-w-0 items-baseline gap-2${f.status === "missing" ? " flex-wrap gap-y-0" : ""}`}
         >
-          <dt className={`order-2 text-label ${labelClassName ?? "text-ink-muted"}`}>
+          <dt className={`order-2 font-mono text-label ${labelClassName ?? "text-ink-muted"}`}>
             {f.caption ?? f.label}
           </dt>
           <dd
             data-stat-figure
             data-status={f.status}
             aria-busy={f.status === "loading" ? true : undefined}
-            className="order-1 shrink-0 whitespace-nowrap font-mono text-display tabular-nums"
+            className="order-1 shrink-0 whitespace-nowrap font-pixel text-display leading-none tabular-nums"
           >
             {f.status === "loading" ? "…" : f.status === "missing" ? "—" : f.value}
             {f.status === undefined && f.unit ? (
-              <span className="text-heading">{` ${f.unit}`}</span>
+              <span className="font-mono text-heading">{` ${f.unit}`}</span>
             ) : null}
             {f.status === "loading" ? <span className="sr-only">Loading</span> : null}
             {f.status === "missing" ? <span className="sr-only">Not available</span> : null}

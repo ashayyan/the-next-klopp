@@ -98,7 +98,7 @@ function MotionGroup({ store, reason }: { store: StoreApi<PlaybackState> | null;
               value={m.id}
               checked={motion === m.id}
               onChange={() => store?.getState().setMotion(m.id)}
-              className="size-4 accent-accent"
+              className="size-4 accent-(--ink)"
             />
             <span className={motion === m.id ? "font-semibold" : undefined}>{m.label}</span>
           </label>
@@ -323,7 +323,7 @@ export default function DevPitchPage() {
                   value={o.id}
                   checked={choice === o.id}
                   onChange={() => setChoice(o.id)}
-                  className="size-4 accent-accent"
+                  className="size-4 accent-(--ink)"
                 />
                 <span className={choice === o.id ? "font-semibold" : undefined}>{o.label}</span>
               </label>
@@ -348,7 +348,7 @@ export default function DevPitchPage() {
               onChange={(e) =>
                 setDensityChoice((prev) => ({ ...prev, [activeId]: e.target.checked }))
               }
-              className="size-4 accent-accent"
+              className="size-4 accent-(--ink)"
             />
             <span>Density layer (Canvas)</span>
           </label>
@@ -363,7 +363,7 @@ export default function DevPitchPage() {
               name="layer-landmarks"
               checked={landmarksOn}
               onChange={(e) => setLandmarksOn(e.target.checked)}
-              className="size-4 accent-accent"
+              className="size-4 accent-(--ink)"
             />
             <span>Provider landmarks</span>
           </label>

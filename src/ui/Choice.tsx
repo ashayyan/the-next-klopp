@@ -6,7 +6,7 @@ import { CheckIcon } from "./icons/index.tsx";
 
 /**
  * Checkbox and radio group on Base UI. The visible label is part of the 44 px target; a checked
- * box or radio is filled with the accent (04-UI-SPEC "Accent reserved for", item 3). The switch is
+ * box or radio is a chalk fill with a page-coloured mark, never orange (DESIGN.md §5). The switch is
  * `Switch.tsx`.
  */
 
@@ -19,7 +19,7 @@ const TARGET =
   "group inline-flex size-11 shrink-0 items-center justify-center rounded-md outline-offset-[-2px] fv:outline-2 fv:outline-focus-ring data-disabled:cursor-not-allowed";
 
 const FACE =
-  "inline-flex size-6 items-center justify-center border-2 border-control-border bg-surface-page text-accent-ink group-data-checked:border-accent group-data-checked:bg-accent";
+  "inline-flex size-6 items-center justify-center border-2 border-control-border bg-surface-page text-surface-page group-data-checked:border-ink group-data-checked:bg-ink";
 
 export interface CheckboxProps {
   label: string;

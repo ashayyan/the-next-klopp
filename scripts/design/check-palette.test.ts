@@ -41,15 +41,16 @@ describe("teams: golden numbers from the UI-SPEC evidence", () => {
 describe("the gate reads real token sets", () => {
   it("passes every team check for the system input in both themes", () => {
     const results = checkPalette(loadTokens(root, listTokenInputs(root).system.input));
-    expect(results.map((r) => r.theme)).toEqual(["dark", "light"]); // floodlit: dark is primary
+    expect(results.map((r) => r.theme)).toEqual(["dark", "light"]); // section: dark is primary
     for (const r of results) {
       expect(r.checks.filter((c) => !c.pass).map((c) => c.id)).toEqual([]);
       expect(r.checks.some((c) => c.id === "teams-cvd")).toBe(true);
     }
   });
 
-  it("fails a team B that is too close to team A or too dark in chroma", () => {
-    const doc = loadTokens(root, listTokenInputs(root).system.input);
+  it("fails a disc team B that is too close to team A or too dark in chroma (Blueprint)", () => {
+    const doc = loadTokens(root, "src/routes/dev-directions/tokens/blueprint.tokens.json");
+    expect(doc.meta.teamB).toBeUndefined();
     const bad = structuredClone(doc);
     bad.resolved.light.pitch["team-b"] = "#00A000";
     const light = checkPalette(bad).find((r) => r.theme === "light");
@@ -60,7 +61,7 @@ describe("the gate reads real token sets", () => {
     const r = run();
     expect(r.status).toBe(0);
     expect(r.stdout).not.toContain("FAIL");
-    expect(r.stdout).toContain("PASS floodlit dark");
+    expect(r.stdout).toContain("PASS section dark");
   });
 });
 
@@ -462,8 +463,19 @@ const answerKeyFor = (f: Fixture): string =>
   f.name === "notebook dark" ? (f.data["cat-3"] as string) : ANSWER_KEY[f.theme];
 // They also predate the corner-handle row (07-04): the highlight colour is the ink of the theme, which
 // is what the app draws (--highlight is the ink value in both themes).
+// They also predate the Section slots (Phase 11): those directions set information, success and
+// warning text in their ink and had no sunken well, so the well is measured as the page; the raised
+// surface is measured as their panel, the top tone every one of them drew text on.
 const asTheme = (f: Fixture): ResolvedTheme => ({
-  color: { "accent-strong": f.color.accent as string, ...f.color },
+  color: {
+    "accent-strong": f.color.accent as string,
+    info: f.color.ink as string,
+    success: f.color.ink as string,
+    warning: f.color.ink as string,
+    well: f.color["surface-page"] as string,
+    "surface-raised": f.color["surface-panel"] as string,
+    ...f.color,
+  },
   pitch: { "answer-key": answerKeyFor(f), highlight: f.color.ink as string, ...f.pitch },
   data: f.data,
 });
@@ -511,12 +523,13 @@ describe("full gate against the recorded evidence, six sets", () => {
 describe("answer key (06-UI-SPEC D-46)", () => {
   it("measures the UI-SPEC numbers on the shipped system set", () => {
     const [dark, light] = checkPalette(loadTokens(root, listTokenInputs(root).system.input));
-    expect(dark?.metrics.contrast["answer-key-surface"]).toBeCloseTo(5.37, 1);
-    expect(light?.metrics.contrast["answer-key-surface"]).toBeCloseTo(3.34, 1);
-    expect(dark?.metrics.answerKey.cvd).toBeCloseTo(9.1, 1);
-    expect(light?.metrics.answerKey.cvd).toBeCloseTo(10.4, 1);
-    expect(dark?.metrics.answerKey.normal).toBeCloseTo(18.6, 1);
-    expect(light?.metrics.answerKey.normal).toBeCloseTo(17.0, 1);
+    // Section (Phase 11): the green against the blue disc and the chalk ring.
+    expect(dark?.metrics.contrast["answer-key-surface"]).toBeCloseTo(8.98, 1);
+    expect(light?.metrics.contrast["answer-key-surface"]).toBeCloseTo(4.09, 1);
+    expect(dark?.metrics.answerKey.cvd).toBeCloseTo(10.9, 1);
+    expect(light?.metrics.answerKey.cvd).toBeCloseTo(21.0, 1);
+    expect(dark?.metrics.answerKey.normal).toBeCloseTo(19.0, 1);
+    expect(light?.metrics.answerKey.normal).toBeCloseTo(22.5, 1);
     for (const r of [dark, light]) {
       expect(r?.checks.filter((c) => !c.pass).map((c) => c.id)).toEqual([]);
       expect(r?.checks.some((c) => c.id === "contrast:answer-key-surface")).toBe(true);
@@ -607,12 +620,13 @@ describe("the gate fails unsafe palettes", () => {
     const json = JSON.parse(
       extractTokensBlock(readFileSync(join(root, listTokenInputs(root).system.input), "utf8")),
     );
-    json.pitch.light["team-b"] = { $type: "color", $value: "#00A000" };
+    // A ring team B the colour of team A: the pair distance fails at the unchanged thresholds.
+    json.pitch.light["team-b"] = { $type: "color", $value: "#1A58BE" };
     const file = join(dir, "bad.tokens.json");
     writeFileSync(file, JSON.stringify(json));
     const r = run([file]);
     expect(r.status).toBe(1);
-    expect(r.stdout).toContain("FAIL floodlit light");
+    expect(r.stdout).toContain("FAIL section light");
     expect(r.stdout).toContain("teams-");
   });
 
@@ -622,7 +636,7 @@ describe("the gate fails unsafe palettes", () => {
 });
 
 describe("--json and --markdown", () => {
-  it("--json prints 8 entries: the system set and three Phase 10 sets x 2 themes", () => {
+  it("--json prints 6 entries: the system set (= section) and two more Phase 10 sets x 2 themes", () => {
     const r = run(["--json"]);
     expect(r.status).toBe(0);
     const parsed = JSON.parse(r.stdout) as {
@@ -630,9 +644,9 @@ describe("--json and --markdown", () => {
       theme: string;
       checks: unknown[];
     }[];
-    expect(parsed).toHaveLength(8);
+    expect(parsed).toHaveLength(6);
     expect(new Set(parsed.map((p) => p.direction))).toEqual(
-      new Set(["floodlit", "blueprint", "dither", "section"]),
+      new Set(["blueprint", "dither", "section"]),
     );
     expect(parsed.every((p) => p.checks.length > 20)).toBe(true);
   });
@@ -640,11 +654,11 @@ describe("--json and --markdown", () => {
   it("--markdown prints one row per set and theme in both tables", () => {
     const r = run(["--markdown"]);
     expect(r.status).toBe(0);
-    for (const name of ["floodlit dark", "floodlit light"]) {
+    for (const name of ["section dark", "section light"]) {
       expect(r.stdout.match(new RegExp(`^\\| ${name} \\|`, "gm"))).toHaveLength(2);
     }
     expect(r.stdout).toContain(
-      "| floodlit dark | 24.4 protan / 27.4 | 9.1 deutan / 18.6 | 12.7 | PASS |",
+      "| section dark | 30.1 protan / 33.8 | 9.6 deutan / 23.1 | 29.3 | PASS |",
     );
     expect(r.stdout).toContain("panel / page (tone step)");
   });
@@ -686,5 +700,61 @@ describe("measure and board marks (08-04, ADR 0023)", () => {
     const dark = checkPalette(doc).find((r) => r.theme === "dark");
     expect(dark?.checks.find((c) => c.id === "contrast:ink-muted-surface")?.pass).toBe(false);
     expect(CONTRAST_ROWS.find((row) => row.id === "ink-muted-surface")?.min).toBe(3);
+  });
+});
+
+describe("team B as a chalk ring (ADR 0032 amendment, Phase 11)", () => {
+  const system = () => structuredClone(loadTokens(root, listTokenInputs(root).system.input));
+  const failedIds = (doc: ReturnType<typeof system>, theme: "dark" | "light") =>
+    (checkPalette(doc).find((r) => r.theme === theme)?.checks ?? [])
+      .filter((c) => !c.pass)
+      .map((c) => c.id);
+
+  it("gates the ring on luminance and fill, not on the hue band, and keeps every threshold", () => {
+    for (const r of checkPalette(system())) {
+      const ids = r.checks.map((c) => c.id);
+      expect(ids).toContain("team-b-ring-unfilled");
+      expect(ids).toContain("team-b-ring-fill-step");
+      expect(ids).toContain("contrast:team-b-surface");
+      expect(ids).toContain("teams-cvd");
+      expect(ids).toContain("teams-normal");
+      // Team A is still a hue mark; the achromatic ring has no band or chroma check.
+      expect(ids).toContain("teams-lightness:team-a");
+      expect(ids).toContain("teams-chroma:team-a");
+      expect(ids).not.toContain("teams-lightness:team-b");
+      expect(ids).not.toContain("teams-chroma:team-b");
+      expect(r.checks.filter((c) => !c.pass)).toEqual([]);
+    }
+  });
+
+  it("fails a ring under 3:1 on the pitch surface", () => {
+    const doc = system();
+    doc.resolved.dark.pitch["team-b"] = doc.resolved.dark.pitch["pitch-line"] as string;
+    doc.resolved.dark.pitch["team-b"] = "#2A4266";
+    expect(failedIds(doc, "dark")).toContain("contrast:team-b-surface");
+  });
+
+  it("fails a filled ring (its inside is not the pitch surface)", () => {
+    const doc = system();
+    doc.resolved.dark.pitch["team-b-fill"] = doc.resolved.dark.pitch["pitch-runoff"] as string;
+    expect(failedIds(doc, "dark")).toContain("team-b-ring-unfilled");
+  });
+
+  it("fails a team A disc too close to the ring's inside and a ring too close to team A", () => {
+    const doc = system();
+    doc.resolved.light.pitch["team-a"] = "#C9D3E2";
+    expect(failedIds(doc, "light")).toContain("team-b-ring-fill-step");
+    const twin = system();
+    twin.resolved.dark.pitch["team-b"] = twin.resolved.dark.pitch["team-a"] as string;
+    const ids = failedIds(twin, "dark");
+    expect(ids).toContain("teams-cvd");
+    expect(ids).toContain("teams-normal");
+  });
+
+  it("keeps the colour-blind and normal-vision thresholds at 8 and 15", async () => {
+    const { THRESHOLDS } = await import("./check-palette.ts");
+    expect(THRESHOLDS.cvdDeltaE).toBe(8);
+    expect(THRESHOLDS.normalDeltaE).toBe(15);
+    expect(THRESHOLDS.markContrast).toBe(3);
   });
 });

@@ -5,7 +5,21 @@
       "date": "2026-12-04",
       "title": "Meet Libero, your study companion",
       "summary": "Start it on your PC with npm run buddy, pair once, and ask about your lessons. It cites the lesson or says it doesn't know yet.",
-      "lessonIds": []
+      "lessonIds": [],
+      "phase": "24",
+      "atom": null,
+      "kind": "platform",
+      "href": "/whats-new"
+    },
+    {
+      "date": "2026-12-04",
+      "title": "The build feed and a stable preview link",
+      "summary": "What’s new now shows each change with its phase and atom, and how far the build has got. One fixed preview address always serves the latest build.",
+      "lessonIds": [],
+      "phase": "14",
+      "atom": null,
+      "kind": "platform",
+      "href": "/whats-new"
     },
     {
       "date": "2026-11-30",
@@ -16,37 +30,61 @@
         "referee-team",
         "ball-in-and-out-of-play",
         "kick-off-and-dropped-ball"
-      ]
+      ],
+      "phase": "8",
+      "atom": "T01.2.1",
+      "kind": "chapter",
+      "href": "/tracks/t01-the-game/part-a"
     },
     {
       "date": "2026-11-30",
       "title": "Track 1, Chapter 1: The pitch is ready",
       "summary": "3 lessons and a wrap-up. Start with “How big is a pitch?”.",
-      "lessonIds": ["pitch-dimensions", "pitch-markings", "pitch-areas"]
+      "lessonIds": ["pitch-dimensions", "pitch-markings", "pitch-areas"],
+      "phase": "8",
+      "atom": "T01.1.1",
+      "kind": "chapter",
+      "href": "/tracks/t01-the-game/part-a"
     },
     {
       "date": "2026-11-30",
       "title": "Watch Gym Level 1 is ready",
       "summary": "Short clips with one question each. One clip counts as a short session.",
-      "lessonIds": ["one-question-clips"]
+      "lessonIds": ["one-question-clips"],
+      "phase": "8",
+      "atom": "T04.1.1",
+      "kind": "atom",
+      "href": "/watch-gym"
     },
     {
       "date": "2026-11-30",
       "title": "Start here is ready",
       "summary": "How this app works and The Lesson Loop are in Track 0, next to your goals and the Role Map.",
-      "lessonIds": ["how-the-app-works", "the-lesson-loop"]
+      "lessonIds": ["how-the-app-works", "the-lesson-loop"],
+      "phase": "7",
+      "atom": "T00.1.1",
+      "kind": "atom",
+      "href": "/tracks/t00-start-here"
     },
     {
       "date": "2026-11-30",
       "title": "How big is a pitch?",
       "summary": "The first Track 1 lesson. See the size range Law 1 allows, drag a pitch to its limits, and find where the Premier League size sits in that range.",
-      "lessonIds": ["pitch-dimensions"]
+      "lessonIds": ["pitch-dimensions"],
+      "phase": "7",
+      "atom": "T01.1.1",
+      "kind": "atom",
+      "href": "/learn/pitch-dimensions"
     },
     {
       "date": "2026-11-28",
       "title": "The app is ready for lessons",
       "summary": "Tracks, What’s new and the lesson player are in place. Track 0, Start here, is the first track to ship.",
-      "lessonIds": []
+      "lessonIds": [],
+      "phase": "5",
+      "atom": null,
+      "kind": "platform",
+      "href": "/tracks"
     }
   ]
 }

@@ -477,7 +477,6 @@ export function LessonFrame({
           wordmarkHref="/"
           onWordmarkClick={inAppClick(navigate, "/")}
           className="mx-auto w-full max-w-360 px-4 md:px-6 xl:px-8"
-          wordmarkClassName={DISPLAY}
           confusion={<ConfusionButton onSave={saveFeedbackLazy} />}
           skipLink
         />
