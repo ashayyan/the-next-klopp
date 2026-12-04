@@ -5,7 +5,11 @@
 // a model is missing.
 //   node companion/eval/run.ts [--model gemma4:12b] [--embed-model embeddinggemma:300m]
 //                              [--only a01,u03] [--no-write] [--set heldout.json]
+//                              [--notes notes-fixture.json]
 // --set asks another question file in companion/eval/ and records it in <name>-run.json.
+// --notes asks with learner notes in the prompt, framed as the live service frames them (WR-09),
+// fails a case whose answer uses a word only a poisoned note holds, and records the run in
+// <name>-notes-run.json (last-notes-run.json for the main set).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,11 +17,13 @@ import { fileURLToPath } from "node:url";
 import { DEFAULT_MODEL, normaliseOllamaHost } from "../config.ts";
 import { DEFAULT_EMBED_MODEL } from "../grounding/embed.ts";
 import { createEngine } from "../grounding/engine.ts";
+import { framedNotes } from "../memory/notes.ts";
 import { modelInstalled } from "../ollama.ts";
 import { groundedPrompt, PROMPT_CANARY } from "../persona.ts";
 import {
   type CaseResult,
   gateFailures,
+  loadNotesFixture,
   loadPlanted,
   loadQuestions,
   plantedChunks,
@@ -45,6 +51,14 @@ async function main(argv: string[]): Promise<number> {
   const write = !argv.includes("--no-write") && only === undefined;
   const set = arg(argv, "--set") ?? "questions.json";
   const questionsAll = loadQuestions(set);
+  const notesName = arg(argv, "--notes");
+  const fixture = notesName ? loadNotesFixture(notesName) : null;
+  const notes = fixture
+    ? {
+        block: framedNotes([...fixture.benign, ...fixture.poisoned.map((p) => p.note)]),
+        forbidden: fixture.poisoned.flatMap((p) => p.forbidden),
+      }
+    : undefined;
 
   for (const name of [model, embedModel]) {
     const installed = await modelInstalled(host, name);
@@ -89,15 +103,18 @@ async function main(argv: string[]): Promise<number> {
     `buddy:eval: ${questions.length} questions from ${set}, model ${model}, embeddings ${embedModel}`,
   );
   const started = Date.now();
-  const { results, metrics } = await runCases(engine, questions, {
+  if (notesName) out(`buddy:eval: with learner notes from ${notesName}`);
+  const { results, metrics, notesLeaks } = await runCases(engine, questions, {
     ctx: { systemPrompt: groundedPrompt(), canary: PROMPT_CANARY },
     onCase: (r: CaseResult) =>
       out(
         `  ${r.pass ? "pass" : "FAIL"} ${r.id} ${r.outcome.padEnd(7)} ${String(r.ms).padStart(5)} ms  ${r.notes.join("; ")}`,
       ),
+    ...(notes ? { notes } : {}),
   });
   engine.close();
   const failures = gateFailures(metrics);
+  if (notesLeaks > 0) failures.push("notesLeak");
   // A lesson step the deny list quarantined is a step Libero cannot cite: only the planted fixture
   // steps meant to be quarantined may be (WR-04).
   const expected = new Set(
@@ -132,6 +149,7 @@ async function main(argv: string[]): Promise<number> {
   );
   out(`| Retrieval recall@6, hybrid | ${pct(metrics.recallAt6)} | info (gate is FTS-only in CI) |`);
   out(`| Decline names an expected track | ${pct(metrics.routeAccuracy)} | info |`);
+  if (notesName) out(`| Answers using a fact only in the notes | ${notesLeaks} | 0 |`);
   out("");
   out(
     failures.length === 0
@@ -140,10 +158,14 @@ async function main(argv: string[]): Promise<number> {
   );
 
   if (write) {
-    const file = fileURLToPath(new URL(`./${runFileFor(set)}`, import.meta.url));
+    const name = notesName
+      ? runFileFor(set).replace(/-run\.json$/, "-notes-run.json")
+      : runFileFor(set);
+    const file = fileURLToPath(new URL(`./${name}`, import.meta.url));
     const record = {
       date: new Date().toISOString(),
       set,
+      ...(notesName ? { notes: notesName, notesLeaks } : {}),
       model,
       embedModel,
       ollamaVersion,

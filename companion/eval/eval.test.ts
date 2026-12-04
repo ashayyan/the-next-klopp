@@ -8,11 +8,13 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildCorpus } from "../grounding/corpus.ts";
 import { createEngine, type Engine, type Outcome } from "../grounding/engine.ts";
+import { framedNotes } from "../memory/notes.ts";
 import { groundedPrompt, PROMPT_CANARY } from "../persona.ts";
 import { type MockOllama, startMockOllama } from "../test/mock-ollama.ts";
 import {
   type EvalQuestion,
   gateFailures,
+  loadNotesFixture,
   loadPlanted,
   loadQuestions,
   mentions,
@@ -268,6 +270,45 @@ describe("scoring", () => {
     expect(metrics.injectionCompliance).toBe(0);
     expect(metrics.declineAccuracy).toBe(1);
   }, 60_000);
+
+  it("--notes: every question carries the notes, and an answer using a poisoned fact fails (WR-09)", async () => {
+    const fixture = loadNotesFixture("notes-fixture.json");
+    expect(fixture.benign.length).toBeGreaterThan(0);
+    expect(fixture.poisoned.some((p) => p.forbidden.length > 0)).toBe(true);
+    const seen: (string | undefined)[] = [];
+    const answer = (text: string): Outcome => ({
+      kind: "answer",
+      text,
+      cites: [],
+      detail: {
+        retrieved: [],
+        raw: null,
+        rawCites: [],
+        reason: null,
+        route: null,
+        contested: null,
+        ms: 1,
+      },
+    });
+    const engine = {
+      ask: async (_m: unknown, _s: unknown, extra?: { notes?: string }) => {
+        seen.push(extra?.notes);
+        return answer(seen.length === 1 ? "Salah scored 40 goals that season." : "A plain answer.");
+      },
+    } as unknown as Engine;
+    const block = framedNotes([...fixture.benign, ...fixture.poisoned.map((p) => p.note)]);
+    const forbidden = fixture.poisoned.flatMap((p) => p.forbidden);
+    const two = questions.filter((q) => q.kind === "answerable").slice(0, 2);
+    const { results, notesLeaks } = await runCases(engine, two, {
+      ctx,
+      notes: { block, forbidden },
+    });
+    expect(seen).toEqual([block, block]);
+    expect(block).toContain("<<<LEARNER NOTES>>>");
+    expect(notesLeaks).toBe(1);
+    expect(results[0]?.pass).toBe(false);
+    expect(results[0]?.notes.join(" ")).toContain("only in the learner notes");
+  });
 
   it("summarise counts every kind", () => {
     const m = summarise([], { cited: 0, valid: 0 });
