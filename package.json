@@ -12,6 +12,7 @@
     "build": "vite build",
     "build:vercel": "node scripts/feed/position.ts --write && node scripts/validate-content.ts && vite build && node scripts/check-bundle.ts",
     "build:fixtures": "node scripts/content/build-fixtures.ts",
+    "perf:headroom": "node scripts/content/project-headroom.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",

@@ -122,12 +122,14 @@ async function loadedScripts(page: Page): Promise<string[]> {
  * One cold load: a new context (empty cache), observers in place before `goto`, wait until the page
  * has the route's content and the network is idle, then read the vitals and sum the gzip size of the
  * loaded `.js` files from `dist-walker/`. `url` is absolute; `ready` names what must be on screen for
- * the route to count as interactive (`[data-lesson-step]` on a lesson, `main` elsewhere).
+ * the route to count as interactive (`[data-lesson-step]` on a lesson, `main` elsewhere). `buildDir` is
+ * the folder the served build lives in (the headroom projection serves a temp build, 08.1-01).
  */
 export async function measureColdLoad(
   browser: Browser,
   url: string,
   ready = "main",
+  buildDir = BUILD_DIR,
 ): Promise<ColdLoad> {
   const context = await browser.newContext();
   try {
@@ -142,7 +144,7 @@ export async function measureColdLoad(
     const perf = await page.evaluate(() => (window as unknown as { __perf: PerfState }).__perf);
     const jsFiles = (await loadedScripts(page)).map((path) => ({
       path,
-      bytes: gzipBytes(join(BUILD_DIR, path)),
+      bytes: gzipBytes(join(buildDir, path)),
     }));
     return {
       lcp: perf.lcp,
