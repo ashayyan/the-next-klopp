@@ -1,10 +1,10 @@
 // The companion data folder (ADR 0030, CONTEXT D-04): token, .gitignore and git init.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { initGit, initHome, newToken, TOKEN_PATTERN } from "./home.ts";
+import { HomeError, initGit, initHome, newToken, TOKEN_PATTERN } from "./home.ts";
 
 const dirs: string[] = [];
 function tempDir(): string {
@@ -54,6 +54,42 @@ describe("companion home", () => {
     expect(again.created).toBe(true);
     expect(again.token).toMatch(TOKEN_PATTERN);
   });
+
+  it("adds the token and the index files to a .gitignore that already exists (WR-07)", () => {
+    const dir = tempDir();
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, ".gitignore"), "notes/\n");
+    initHome(dir, { gitBinary: "git-that-does-not-exist-17" });
+    const lines = readFileSync(join(dir, ".gitignore"), "utf8").split("\n");
+    expect(lines).toContain("notes/");
+    expect(lines).toContain("token");
+    expect(lines).toContain("*.sqlite");
+    initHome(dir, { gitBinary: "git-that-does-not-exist-17" });
+    const again = readFileSync(join(dir, ".gitignore"), "utf8").split("\n");
+    expect(again.filter((l) => l === "token")).toHaveLength(1);
+  });
+
+  it("refuses a data folder inside the app repo, and writes nothing there (WR-07)", () => {
+    const repo = tempDir();
+    const dir = join(repo, "companion-data");
+    expect(() => initHome(dir, { gitBinary: "git-that-does-not-exist-17", appRoot: repo })).toThrow(
+      HomeError,
+    );
+    expect(existsSync(join(dir, "token"))).toBe(false);
+  });
+
+  it.skipIf(!gitAvailable)(
+    "refuses a data folder inside any other git working tree, so no nested repository appears (WR-07)",
+    () => {
+      const repo = tempDir();
+      mkdirSync(repo, { recursive: true });
+      expect(spawnSync("git", ["init", "-q", repo]).status).toBe(0);
+      const dir = join(repo, "sub", "home");
+      expect(() => initHome(dir)).toThrow(HomeError);
+      expect(existsSync(join(dir, ".git"))).toBe(false);
+      expect(existsSync(join(dir, "token"))).toBe(false);
+    },
+  );
 
   it.skipIf(!gitAvailable)(
     "initialises its own git repository once, and git ignores the token",

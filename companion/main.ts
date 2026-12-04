@@ -10,7 +10,7 @@
 import { fileURLToPath } from "node:url";
 import { BUDDY_BIND, configFromEnv } from "./config.ts";
 import { createEngine, type Engine } from "./grounding/engine.ts";
-import { initHome } from "./home.ts";
+import { type CompanionHome, HomeError, initHome } from "./home.ts";
 import { modelInstalled } from "./ollama.ts";
 import { createCompanionServer, listenLoopback } from "./server.ts";
 
@@ -23,7 +23,17 @@ async function main(argv: string[]): Promise<number> {
   for (const origin of refusedOrigins) {
     err(`buddy: ignored BUDDY_ORIGINS entry "${origin}" (use scheme://host[:port], no path)`);
   }
-  const home = initHome(config.home);
+  const appRoot = fileURLToPath(new URL("..", import.meta.url));
+  let home: CompanionHome;
+  try {
+    home = initHome(config.home, { appRoot });
+  } catch (error) {
+    if (error instanceof HomeError) {
+      err(`buddy: refused the data folder: ${error.message}.`);
+      return 1;
+    }
+    throw error;
+  }
 
   let engine: Engine | null = null;
   const server = createCompanionServer({
