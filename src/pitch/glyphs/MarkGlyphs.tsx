@@ -65,7 +65,7 @@ export function Chip({
         fontSize={GLYPH_TEXT_PX * u}
         fontWeight={600}
         fill="var(--ink)"
-        style={{ fontFamily: "var(--font-sans)", userSelect: "none" }}
+        style={{ fontFamily: "var(--font-mono)", userSelect: "none" }}
       >
         {text}
       </text>
@@ -297,7 +297,7 @@ export function BadgeShape({ x, y, n, u, textTransform }: BadgeProps) {
         fontSize={GLYPH_TEXT_PX * u}
         fontWeight={600}
         fill="var(--ink)"
-        style={{ fontFamily: "var(--font-sans)", userSelect: "none" }}
+        style={{ fontFamily: "var(--font-mono)", userSelect: "none" }}
       >
         {n}
       </text>

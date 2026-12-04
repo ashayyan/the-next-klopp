@@ -181,7 +181,7 @@
   {
     "id": "pitch",
     "group": "Pitch",
-    "states": ["horizontal", "vertical", "100x65", "density"]
+    "states": ["horizontal", "vertical", "100x65", "measure", "measure-vertical", "density"]
   },
   {
     "id": "glyphs",

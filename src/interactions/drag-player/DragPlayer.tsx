@@ -200,7 +200,12 @@ export default function DragPlayer({ props, onDone }: InteractionComponentProps<
         onMove={board.move}
         onEnd={board.settle}
       />
-      <p data-interaction-readout role="status" aria-live="polite" className="text-label">
+      <p
+        data-interaction-readout
+        role="status"
+        aria-live="polite"
+        className="font-mono text-label tabular-nums"
+      >
         {board.message}
       </p>
     </div>

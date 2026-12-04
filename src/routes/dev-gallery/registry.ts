@@ -326,7 +326,7 @@ export const GALLERY: readonly Primitive[] = [
     id: "pitch",
     group: "Pitch",
     label: "Pitch",
-    states: ["horizontal", "vertical", "100x65", "density"],
+    states: ["horizontal", "vertical", "100x65", "measure", "measure-vertical", "density"],
     Demo: PitchDemo,
   },
   {

@@ -280,7 +280,7 @@ export function CalloutShape({
         fontSize={GLYPH_TEXT_PX * u}
         fontWeight={600}
         fill="var(--ink)"
-        style={{ fontFamily: "var(--font-sans)", userSelect: "none" }}
+        style={{ fontFamily: "var(--font-mono)", userSelect: "none" }}
       >
         {n}
       </text>
