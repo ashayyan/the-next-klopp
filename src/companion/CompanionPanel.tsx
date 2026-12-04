@@ -5,10 +5,14 @@
 // they stream; Stop aborts the reply). The streamed text is the caption; nothing is spoken yet.
 // A grounded answer (ADR 0031) ends with citation chips: a lesson chip opens that lesson step and
 // closes the panel; a source chip opens the registry page in a new tab.
+// App tools (BUD-03): a reply may ask the page to read the learner's own study record (it does,
+// and the reply says "Libero looked at your progress") or to act. An action shows a card in the
+// reply ("Open it" / "Not now"); nothing opens or saves without that tap, and a lesson opens after
+// the reply has finished, closing the panel like a citation chip.
 // The conversation lives in memory only until the memory phase.
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Button } from "../ui/Button.tsx";
 import { TextInput } from "../ui/Field.tsx";
 import { CloseIcon, CrossIcon } from "../ui/icons/index.tsx";
@@ -22,16 +26,31 @@ import {
   checkHealth,
   checkPairing,
   fitHistory,
+  sendToolResult,
   streamChat,
 } from "./client.ts";
 import { cleanToken, forgetPairing, readPairing, savePairing } from "./pairing.ts";
+import {
+  type ActionPlan,
+  parseToolCall,
+  planAction,
+  READ_LABELS,
+  runRead,
+  saveNote,
+} from "./tools.ts";
 
 type View = "checking" | "offline" | "unpaired" | "chat";
+
+type Plan = Exclude<ActionPlan, { kind: "unknown" }>;
 
 interface Turn extends ChatTurn {
   id: number;
   stopped?: boolean;
   cites?: Cite[];
+  /** What Libero read for this reply ("your progress"). */
+  looked?: string[];
+  /** An action waiting for the learner's tap. */
+  ask?: { callId: string; plan: Plan };
 }
 
 /** Longest message, in characters; the service holds the same limit. */
@@ -53,7 +72,10 @@ export const COPY = {
   wrongCode: "Libero didn’t accept that code. Copy it again from the terminal.",
   savedRefused: "Libero didn’t accept the saved code. Paste the code from the terminal again.",
   empty:
-    "Ask about your lessons or a study plan. Each answer shows where it is taught; what isn’t taught yet, Libero says so.",
+    "Ask about your lessons, your progress or a study plan. Each answer shows where it is taught; what isn’t taught yet, Libero says so.",
+  looked: "Libero looked at",
+  askReview: "Open today’s review?",
+  notNow: "Not now",
   citesLabel: "Where this is taught",
   newTab: "(opens in a new tab)",
   modelDown: "Libero is running but its model isn’t answering. Start Ollama, then send again.",
@@ -115,6 +137,13 @@ function CiteChip({ cite, onFollow }: { cite: Cite; onFollow: () => void }) {
   );
 }
 
+/** The question and the "yes" button of an action card. */
+function askWords(plan: Plan): { question: string; yes: string } {
+  if (plan.kind === "open") return { question: `Open “${plan.title}”?`, yes: "Open it" };
+  if (plan.kind === "review") return { question: COPY.askReview, yes: "Open review" };
+  return { question: `Save this note on “${plan.title}”?`, yes: "Save note" };
+}
+
 function ErrorLine({ children }: { children: string }) {
   return (
     <p role="alert" className="flex items-start gap-1 text-label text-danger">
@@ -136,6 +165,9 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  /** Where a confirmed open_lesson or start_review goes once the reply has finished. */
+  const pendingNav = useRef<string | null>(null);
+  const navigate = useNavigate();
   const nextId = useRef(1);
   const logRef = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -222,6 +254,44 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     return COPY.lost;
   }
 
+  const updateTurn = (id: number, update: (t: Turn) => Turn) =>
+    setTurns((prev) => prev.map((t) => (t.id === id ? update(t) : t)));
+
+  /** Run one tool call of the reply `replyId`: a read at once, an action as a card to confirm. */
+  async function onToolCall(line: unknown, replyId: number, key: string) {
+    const call = parseToolCall(line);
+    if (!call) return;
+    if (!call.confirm) {
+      const label = READ_LABELS[call.name] ?? call.name;
+      updateTurn(replyId, (t) => ({ ...t, looked: [...(t.looked ?? []), label] }));
+      const answer = call.args === null ? { status: "unavailable" } : await runRead(call.name);
+      await sendToolResult(key, call.callId, answer);
+      return;
+    }
+    const plan = planAction(call);
+    if (plan.kind === "unknown") {
+      await sendToolResult(key, call.callId, { status: "unknown-id" });
+      return;
+    }
+    updateTurn(replyId, (t) => ({ ...t, ask: { callId: call.callId, plan } }));
+  }
+
+  /** The learner's tap on an action card. */
+  async function answerAsk(turnId: number, ask: NonNullable<Turn["ask"]>, yes: boolean) {
+    if (!token) return;
+    updateTurn(turnId, (t) => ({ ...t, ask: undefined }));
+    if (!yes) {
+      await sendToolResult(token, ask.callId, { status: "declined" });
+      return;
+    }
+    if (ask.plan.kind === "note") {
+      await sendToolResult(token, ask.callId, await saveNote(ask.plan));
+      return;
+    }
+    pendingNav.current = ask.plan.href;
+    if (!(await sendToolResult(token, ask.callId, { status: "done" }))) pendingNav.current = null;
+  }
+
   async function send() {
     const text = draft.trim();
     if (text === "" || streaming || !token) return;
@@ -235,8 +305,9 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     setStreaming(true);
     const abort = new AbortController();
     controller.current = abort;
-    const appendTo = (update: (t: Turn) => Turn) =>
-      setTurns((prev) => prev.map((t) => (t.id === replyId ? update(t) : t)));
+    pendingNav.current = null;
+    const appendTo = (update: (t: Turn) => Turn) => updateTurn(replyId, update);
+    const key = token;
     try {
       const result = await streamChat({
         token,
@@ -244,8 +315,15 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
         signal: abort.signal,
         onToken: (piece) => appendTo((t) => ({ ...t, content: t.content + piece })),
         onCites: (cites) => appendTo((t) => ({ ...t, cites })),
+        onToolCall: (line) => void onToolCall(line, replyId, key),
       });
       if (result === "stopped") appendTo((t) => ({ ...t, stopped: true }));
+      const target = pendingNav.current;
+      if (result === "done" && target) {
+        // The confirmed lesson or review opens once the reply is complete (like a citation chip).
+        void navigate(target);
+        onOpenChange(false);
+      }
     } catch (error) {
       const reason = error instanceof CompanionError ? error.reason : "offline";
       const answered = (prev: Turn[]) => prev.some((t) => t.id === replyId && t.content !== "");
@@ -267,6 +345,9 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
       }
     } finally {
       if (controller.current === abort) controller.current = null;
+      pendingNav.current = null;
+      // An action card left unanswered when the reply ends is gone: the service stopped waiting.
+      appendTo((t) => (t.ask ? { ...t, ask: undefined } : t));
       setStreaming(false);
     }
   }
@@ -376,9 +457,47 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                       <span className="text-label font-semibold">
                         {turn.role === "user" ? "You" : "Libero"}
                       </span>
+                      {turn.looked && turn.looked.length > 0 ? (
+                        <span className={MUTED} data-turn-looked>
+                          {COPY.looked} {turn.looked.join(", ")}.
+                        </span>
+                      ) : null}
                       <span className="whitespace-pre-wrap break-words text-body" data-turn-text>
                         {turn.content}
                       </span>
+                      {turn.ask ? (
+                        <div
+                          className="flex flex-col gap-2 rounded-sm border border-control-border p-3"
+                          data-turn-ask={turn.ask.plan.kind}
+                        >
+                          <p className="text-body">{askWords(turn.ask.plan).question}</p>
+                          {turn.ask.plan.kind === "note" ? (
+                            <blockquote className="m-0 border-control-border border-l-2 pl-3 text-label">
+                              {turn.ask.plan.text}
+                            </blockquote>
+                          ) : null}
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              onClick={() => {
+                                const ask = turn.ask;
+                                if (ask) void answerAsk(turn.id, ask, true);
+                              }}
+                            >
+                              {askWords(turn.ask.plan).yes}
+                            </Button>
+                            <Button
+                              variant="quiet"
+                              onClick={() => {
+                                const ask = turn.ask;
+                                if (ask) void answerAsk(turn.id, ask, false);
+                              }}
+                            >
+                              {COPY.notNow}
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+
                       {turn.cites && turn.cites.length > 0 ? (
                         <ul
                           aria-label={COPY.citesLabel}

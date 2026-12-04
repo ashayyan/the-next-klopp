@@ -3,9 +3,23 @@
 // carries `targetAddressSpace: "loopback"`, so Chrome's Local Network Access prompt can appear when
 // the page is the https deployment; from a localhost page only CORS applies. The token goes in the
 // Authorization header only, never in a URL. Loaded only by the lazy companion panel.
+// App tools (BUD-03): the chat stream may carry `tool_call` lines; the panel runs them on this
+// page's store and answers each with sendToolResult (POST /chat/tool-result, same token).
 
 /** The service address; vercel.json's connect-src names it, so it never changes at runtime. */
 export const BUDDY_URL = "http://127.0.0.1:47600";
+
+let buddyUrl = BUDDY_URL;
+
+/**
+ * Walker only (src/progress/walker-hooks.ts, `?tnk-buddy=<port>`, fixtures build): talk to a test
+ * service on another loopback port, so a walker case sees the chat stream line by line (page.route
+ * can only fulfil a whole response). The study and Vercel builds never call it, and their CSP allows
+ * only port 47600 anyway.
+ */
+export function setBuddyPortForWalker(port: number | null): void {
+  buddyUrl = port === null ? BUDDY_URL : `http://127.0.0.1:${port}`;
+}
 
 export interface ChatTurn {
   role: "user" | "assistant";
@@ -50,7 +64,7 @@ function init(extra: RequestInit): RequestInit {
 
 async function call(path: string, options: RequestInit, fetchImpl: Fetch): Promise<Response> {
   try {
-    return await fetchImpl(`${BUDDY_URL}${path}`, init(options));
+    return await fetchImpl(`${buddyUrl}${path}`, init(options));
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new CompanionError("offline");
@@ -197,7 +211,37 @@ export interface StreamChatOptions {
   onToken: (text: string) => void;
   /** The verified citations of a grounded answer, sent once before `done`. */
   onCites?: (cites: Cite[]) => void;
+  /** A `tool_call` line, unchecked (src/companion/tools.ts parseToolCall checks it). */
+  onToolCall?: (line: unknown) => void;
   fetchImpl?: Fetch;
+}
+
+/**
+ * Answer one tool call of the open chat. Resolves true when the service took it; false when it
+ * did not (the call timed out, the chat ended, the service is gone). Never throws.
+ */
+export async function sendToolResult(
+  token: string,
+  callId: string,
+  result: unknown,
+  fetchImpl: Fetch = fetch,
+): Promise<boolean> {
+  try {
+    const response = await call(
+      "/chat/tool-result",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ callId, result }),
+        signal: AbortSignal.timeout(5000),
+      },
+      fetchImpl,
+    );
+    await response.body?.cancel().catch(() => undefined);
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -227,6 +271,7 @@ export async function streamChat(options: StreamChatOptions): Promise<"done" | "
       const line = value as { type?: unknown; text?: unknown; code?: unknown; items?: unknown };
       if (line.type === "token" && typeof line.text === "string") options.onToken(line.text);
       else if (line.type === "cites") options.onCites?.(parseCites(line.items));
+      else if (line.type === "tool_call") options.onToolCall?.(line);
       else if (line.type === "done") return "done";
       else if (line.type === "error") {
         throw new CompanionError(

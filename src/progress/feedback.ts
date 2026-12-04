@@ -83,3 +83,37 @@ export async function saveFeedback(note: string, store?: ProgressStore): Promise
   const id = await target.feedback.add(record);
   post({ ...record, id });
 }
+
+/** Where a note saved away from its lesson page is about (Libero's log_confusion, BUD-03). */
+export interface FeedbackPlace {
+  route: string;
+  lessonId: string;
+  stepId?: string | undefined;
+}
+
+/**
+ * Save a note about a lesson step from outside that step's screen (the companion panel, after the
+ * learner's tap): the same record and the same two writes as `saveFeedback`, with the place given
+ * instead of read from the screen.
+ */
+export async function saveFeedbackAt(
+  note: string,
+  place: FeedbackPlace,
+  store?: ProgressStore,
+): Promise<void> {
+  const target = store ?? (await getProgressStore());
+  const focus = await getSetting("focus", target);
+  const record = feedbackRowSchema.parse({
+    createdAt: now().toISOString(),
+    route: place.route.slice(0, 200),
+    lessonId: place.lessonId,
+    ...(place.stepId === undefined ? {} : { stepId: place.stepId }),
+    focus,
+    theme: readStoredTheme(),
+    viewportWidth: viewportWidth(),
+    appVersion: APP_VERSION,
+    note: note.slice(0, MAX_NOTE_CHARACTERS),
+  });
+  const id = await target.feedback.add(record);
+  post({ ...record, id });
+}
