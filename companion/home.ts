@@ -21,8 +21,11 @@ import { dirname, join, relative, resolve } from "node:path";
 /** 32 bytes as base64url without padding: always 43 characters. */
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 export const TOKEN_FILE = "token";
-/** What the folder's own .gitignore must name: the pairing token and the lesson index files. */
-const IGNORED = ["token", "*.sqlite"];
+/**
+ * What the folder's own .gitignore must name: the pairing token, the lesson index files and the
+ * downloaded voice files (ADR 0033: weights never enter any history).
+ */
+const IGNORED = ["token", "*.sqlite", "voices/"];
 
 export type GitState = "initialised" | "present" | "unavailable" | "failed";
 

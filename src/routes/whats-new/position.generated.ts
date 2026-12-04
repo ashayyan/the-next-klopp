@@ -9,7 +9,7 @@ export interface BuildPosition {
 }
 
 export const buildPosition: BuildPosition = {
-  "phasesDone": 14,
+  "phasesDone": 17,
   "phasesTotal": 460,
   "nextAtoms": [
     {

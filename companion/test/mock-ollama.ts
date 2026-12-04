@@ -1,8 +1,10 @@
 // A stand-in for Ollama (ADR 0030, CONTEXT D-02), so tests, the walker and CI never need the real
 // model. It answers `/api/version`, `/api/tags`, a streamed `/api/chat` in Ollama's NDJSON shape, a
 // non-streamed `/api/chat` (structured outputs, ADR 0031) from a `respond` function, and
-// `/api/embed` with deterministic bag-of-words vectors. It records every chat request, can hang
-// after its tokens (for Stop and abort tests) and counts the requests a client closed before the end.
+// `/api/embed` with deterministic bag-of-words vectors; a request with `tools` gets the tool calls of
+// `respondTools` (BUD-03). It records every chat request, can hang after its tokens (for Stop and
+// abort tests) and counts the requests a client closed before the end.
+
 //   node companion/test/mock-ollama.ts [port]   runs it by hand (default port 11435)
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -23,6 +25,11 @@ export interface MockOllamaMode {
   respond: (request: MockChatRequest) => string;
   /** Answer /api/embed with this status instead of vectors. */
   embedStatus: number;
+  /**
+   * The tool calls of a non-streamed request that offers `tools` (the app-tools router, BUD-03);
+   * an empty list answers with the text "NONE", like a model that picked no tool.
+   */
+  respondTools: (request: MockChatRequest) => { name: string; arguments: unknown }[];
 }
 
 export interface MockChatRequest {
@@ -31,6 +38,7 @@ export interface MockChatRequest {
   think?: boolean;
   stream?: boolean;
   format?: unknown;
+  tools?: { function: { name: string } }[];
 }
 
 /** Dimensions of the mock embedding. */
@@ -75,6 +83,7 @@ export async function startMockOllama(
     refuseThink: false,
     respond: () => JSON.stringify({ mode: "decline", sentences: [] }),
     embedStatus: 200,
+    respondTools: () => [],
     ...mode,
   };
   const requests: MockOllama["requests"] = [];
@@ -130,8 +139,32 @@ export async function startMockOllama(
         res.end(JSON.stringify({ error: `mock status ${status}` }));
         return;
       }
+      if (body.stream === false && Array.isArray(body.tools)) {
+        const calls = current.respondTools(body);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            model: body.model,
+            message: {
+              role: "assistant",
+              content: calls.length === 0 ? "NONE" : "",
+              ...(calls.length === 0
+                ? {}
+                : {
+                    tool_calls: calls.map((c, i) => ({
+                      id: `call_${i}`,
+                      function: { index: i, name: c.name, arguments: c.arguments },
+                    })),
+                  }),
+            },
+            done: true,
+          }),
+        );
+        return;
+      }
       if (body.stream === false) {
         res.writeHead(200, { "Content-Type": "application/json" });
+
         res.end(
           JSON.stringify({
             model: body.model,

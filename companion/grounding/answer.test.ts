@@ -1,6 +1,7 @@
 // The answer protocol's post-hoc verifier (ADR 0031, CONTEXT D-03..D-06, T-24-03/04/05).
 import { describe, expect, it } from "vitest";
 import {
+  aboutTheData,
   answerSchema,
   type Block,
   bothSides,
@@ -63,6 +64,18 @@ const reply = (mode: string, sentences: { text: string; cites: string[] }[]) =>
 const run = (raw: string) => verify({ raw, blocks: BLOCKS, systemPrompt: SYSTEM, canary: CANARY });
 
 describe("verify", () => {
+  it("drops a sentence about the data rather than an answer from it (u03)", () => {
+    const meta = "The provided data mentions gegenpressing in the context of counter-pressing.";
+    expect(aboutTheData(meta)).toBe(true);
+    expect(aboutTheData("The block only mentions VAR in passing.")).toBe(true);
+    expect(aboutTheData("The referee decides.")).toBe(false);
+    expect(aboutTheData("The data team lists every pass.")).toBe(false);
+    expect(run(reply("answer", [{ text: meta, cites: ["G:var"] }]))).toEqual({
+      kind: "decline",
+      reason: "unsupported",
+    });
+  });
+
   it("passes an answer whose every citation is in the retrieved set", () => {
     const verdict = run(
       reply("answer", [

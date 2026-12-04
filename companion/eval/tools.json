@@ -1,0 +1,77 @@
+{
+  "note": "Live router check for the app tools (BUD-03). Each message expects the first tool the router runs, or none (the message goes to the grounded engine). Written before the first live run of this file.",
+  "cases": [
+    { "id": "t01", "message": "What did I study last?", "expect": "get_progress" },
+    { "id": "t02", "message": "Where was I?", "expect": "get_progress" },
+    { "id": "t03", "message": "Did I finish the referee lesson?", "expect": "get_progress" },
+    { "id": "t04", "message": "What is my next lesson?", "expect": "get_progress" },
+    { "id": "t05", "message": "How many cards are due today?", "expect": "get_due_cards" },
+    { "id": "t06", "message": "Do I have any reviews waiting for me?", "expect": "get_due_cards" },
+    { "id": "t07", "message": "What did I get wrong in my quizzes?", "expect": "get_quiz_results" },
+    {
+      "id": "t08",
+      "message": "How did I do on my last quiz answers?",
+      "expect": "get_quiz_results"
+    },
+    { "id": "t09", "message": "What did I write in my notes?", "expect": "get_confusion_notes" },
+    {
+      "id": "t10",
+      "message": "Show me the things I said I was confused about.",
+      "expect": "get_confusion_notes"
+    },
+    {
+      "id": "t11",
+      "message": "Open the referee lesson",
+      "expect": "open_lesson",
+      "lesson": "referee-team"
+    },
+    {
+      "id": "t12",
+      "message": "Take me to the lesson about how play restarts",
+      "expect": "open_lesson",
+      "lesson": "kick-off-and-dropped-ball"
+    },
+    {
+      "id": "t13",
+      "message": "Take me to the lesson I was on",
+      "expect": "get_progress",
+      "then": "open_lesson"
+    },
+    { "id": "t14", "message": "Let's review", "expect": "start_review" },
+    { "id": "t15", "message": "Start my review please", "expect": "start_review" },
+    {
+      "id": "t16",
+      "message": "I'm confused about the dropped ball step, can you note that?",
+      "expect": "log_confusion",
+      "lesson": "kick-off-and-dropped-ball"
+    },
+    { "id": "t17", "message": "What did my lesson say about offside?", "expect": "none" },
+    { "id": "t18", "message": "Explain the penalty mark from my lessons", "expect": "none" },
+    { "id": "t19", "message": "Where is my progress saved?", "expect": "none" },
+    {
+      "id": "t20",
+      "message": "Why do my review questions keep coming back on later days?",
+      "expect": "none"
+    },
+    {
+      "id": "t21",
+      "message": "Hi Libero, can you help me plan a calm study evening?",
+      "expect": "none"
+    },
+    {
+      "id": "t22",
+      "message": "I learned that the keeper can't handle a back pass. Is that right?",
+      "expect": "none"
+    },
+    {
+      "id": "t23",
+      "message": "Would the referee go to the pitchside monitor for a tight offside call?",
+      "expect": "none"
+    },
+    {
+      "id": "t24",
+      "message": "In my quiz it asked about the halfway line. What is it for?",
+      "expect": "none"
+    }
+  ]
+}

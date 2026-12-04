@@ -41,6 +41,8 @@
     "research:summary": "node scripts/research/build-summary.ts",
     "buddy": "node companion/main.ts",
     "buddy:eval": "node companion/eval/run.ts",
+    "buddy:voices": "node companion/voice/main.ts",
+
     "smoke": "node scripts/smoke.ts",
     "smoke:dev": "node scripts/smoke.ts dev",
     "smoke:protection": "node scripts/smoke-protection.ts",
@@ -100,6 +102,7 @@
     "dexie-export-import": "4.4.2",
     "dexie-react-hooks": "4.4.0",
     "motion": "14.14.0",
+    "onnxruntime-web": "1.31.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "8.5.3",

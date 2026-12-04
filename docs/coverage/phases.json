@@ -233,7 +233,8 @@
       "title": "Companion: app-awareness tools",
       "kind": "companion",
       "atom": null,
-      "requirements": ["BUD-03"]
+      "requirements": ["BUD-03"],
+      "status": "complete"
     },
     {
       "number": "29",
@@ -261,7 +262,8 @@
       "title": "Companion: voice out",
       "kind": "companion",
       "atom": null,
-      "requirements": ["BUD-04"]
+      "requirements": ["BUD-04"],
+      "status": "complete"
     },
     {
       "number": "33",
@@ -317,7 +319,8 @@
       "title": "Companion: memory core",
       "kind": "companion",
       "atom": null,
-      "requirements": ["BUD-06"]
+      "requirements": ["BUD-06"],
+      "status": "complete"
     },
     {
       "number": "41",

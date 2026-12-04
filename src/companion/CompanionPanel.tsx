@@ -5,10 +5,22 @@
 // they stream; Stop aborts the reply). The streamed text is the caption; nothing is spoken yet.
 // A grounded answer (ADR 0031) ends with citation chips: a lesson chip opens that lesson step and
 // closes the panel; a source chip opens the registry page in a new tab.
-// The conversation lives in memory only until the memory phase.
+// App tools (BUD-03): a reply may ask the page to read the learner's own study record (it does,
+// and the reply says "Libero looked at your progress") or to act. An action shows a card in the
+// reply ("Open it" / "Not now"); nothing opens or saves without that tap, and a lesson opens after
+// the reply has finished, closing the panel like a citation chip.
+// Voice out (BUD-04, ADR 0033): a Voice toggle (off by default, remembered per origin, off for a
+// visit that opens inside a lesson) speaks each sentence as it completes; the text stays the caption.
+// Stop and "Stop speaking" silence it, and so do closing the panel and a new message. The voice code
+// loads only on the first tap of the toggle; without the voice files the text still shows and a calm
+// line says how to add them.
+// The conversation itself stays in the page. What Libero learns about the learner (ADR 0034) lives in
+// the learner's memory folder and is shown, approved and reverted in the "What I learned about you"
+// card; closing the panel after a conversation tells the service the session ended (its review and
+// one journal entry).
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Button } from "../ui/Button.tsx";
 import { TextInput } from "../ui/Field.tsx";
 import { CloseIcon, CrossIcon } from "../ui/icons/index.tsx";
@@ -22,16 +34,36 @@ import {
   checkHealth,
   checkPairing,
   fitHistory,
+  sendToolResult,
   streamChat,
 } from "./client.ts";
+import MemoryCard from "./MemoryCard.tsx";
+import { endSession } from "./memory-client.ts";
 import { cleanToken, forgetPairing, readPairing, savePairing } from "./pairing.ts";
+import {
+  type ActionPlan,
+  parseToolCall,
+  planAction,
+  READ_LABELS,
+  runRead,
+  saveNote,
+} from "./tools.ts";
+import { initialVoice, readVoicePref, tryWake, writeVoicePref } from "./voice/prefs.ts";
+import { SentenceChunker } from "./voice/sentences.ts";
+import type { Speaker, VoiceState } from "./voice/speaker.ts";
 
 type View = "checking" | "offline" | "unpaired" | "chat";
+
+type Plan = Exclude<ActionPlan, { kind: "unknown" }>;
 
 interface Turn extends ChatTurn {
   id: number;
   stopped?: boolean;
   cites?: Cite[];
+  /** What Libero read for this reply ("your progress"). */
+  looked?: string[];
+  /** An action waiting for the learner's tap. */
+  ask?: { callId: string; plan: Plan };
 }
 
 /** Longest message, in characters; the service holds the same limit. */
@@ -53,7 +85,16 @@ export const COPY = {
   wrongCode: "Libero didn’t accept that code. Copy it again from the terminal.",
   savedRefused: "Libero didn’t accept the saved code. Paste the code from the terminal again.",
   empty:
-    "Ask about your lessons or a study plan. Each answer shows where it is taught; what isn’t taught yet, Libero says so.",
+    "Ask about your lessons, your progress or a study plan. Each answer shows where it is taught; what isn’t taught yet, Libero says so.",
+  looked: "Libero looked at",
+  askReview: "Open today’s review?",
+  notNow: "Not now",
+  voice: "Voice",
+  stopSpeaking: "Stop speaking",
+  voiceLoading: "Getting Libero’s voice ready. The first time takes a few seconds.",
+  voiceMissing:
+    "Libero’s voice isn’t on this PC yet. In a terminal run npm run buddy:voices, then turn Voice on again. The text still shows.",
+  voiceFailed: "Libero’s voice couldn’t start in this browser. The text still shows.",
   citesLabel: "Where this is taught",
   newTab: "(opens in a new tab)",
   modelDown: "Libero is running but its model isn’t answering. Start Ollama, then send again.",
@@ -115,6 +156,13 @@ function CiteChip({ cite, onFollow }: { cite: Cite; onFollow: () => void }) {
   );
 }
 
+/** The question and the "yes" button of an action card. */
+function askWords(plan: Plan): { question: string; yes: string } {
+  if (plan.kind === "open") return { question: `Open “${plan.title}”?`, yes: "Open it" };
+  if (plan.kind === "review") return { question: COPY.askReview, yes: "Open review" };
+  return { question: `Save this note on “${plan.title}”?`, yes: "Save note" };
+}
+
 function ErrorLine({ children }: { children: string }) {
   return (
     <p role="alert" className="flex items-start gap-1 text-label text-danger">
@@ -136,6 +184,21 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  /** Where a confirmed open_lesson or start_review goes once the reply has finished. */
+  const pendingNav = useRef<string | null>(null);
+  const navigate = useNavigate();
+  const [voiceOn, setVoiceOn] = useState(() =>
+    initialVoice(globalThis.location?.pathname ?? "/", readVoicePref()),
+  );
+  const [voiceState, setVoiceState] = useState<VoiceState | null>(null);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  /** Where the voice runs ("webgpu", "wasm"), for the toggle's data attribute (live checks). */
+  const [voiceDevice, setVoiceDevice] = useState<string | null>(null);
+  const speaker = useRef<Speaker | null>(null);
+  /** Bumped after every reply, so the memory card reloads. */
+  const [memoryKey, setMemoryKey] = useState(0);
+  /** How many turns the last session end covered, so one conversation is ended once. */
+  const ended = useRef(0);
   const nextId = useRef(1);
   const logRef = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -174,10 +237,71 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     if (open && !streaming) void find();
   }, [open]);
 
-  // Closing the panel stops a reply in progress.
+  // Closing the panel stops a reply in progress and its speech, and ends the session for Libero's
+  // memory.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the close matters, not each turn.
   useEffect(() => {
-    if (!open) controller.current?.abort();
+    if (open) return;
+    controller.current?.abort();
+    speaker.current?.stop();
+    // Only the turns since the last session end go (IN-06), so each journal entry counts each
+    // message once however often the panel is reopened.
+    const fresh = turns.slice(turns.length > ended.current ? ended.current : 0);
+    if (token && fresh.some((t) => t.role === "user") && turns.length !== ended.current) {
+      ended.current = turns.length;
+      void endSession(token, fitHistory(fresh));
+    }
   }, [open]);
+
+  // The voice worker and audio device go when the panel goes.
+  useEffect(() => () => speaker.current?.dispose(), []);
+
+  /**
+   * Load the voice (first time only); call inside the learner's tap or key press, which opens the
+   * audio. Resolves once the speaker exists; the model keeps loading, and sentences wait for it.
+   */
+  async function wakeVoice(): Promise<void> {
+    if (speaker.current) {
+      if (speaker.current.current === "unavailable") void speaker.current.start();
+      return;
+    }
+    const { Speaker } = await import("./voice/speaker.ts");
+    const next = new Speaker({
+      onState: (state, detail) => {
+        setVoiceState(state);
+        if ((state === "ready" || state === "speaking") && detail) setVoiceDevice(detail);
+        if (state === "unavailable") {
+          setVoiceNote(detail === "voices-missing" ? COPY.voiceMissing : COPY.voiceFailed);
+        } else if (state === "loading") {
+          setVoiceNote(COPY.voiceLoading);
+        } else {
+          setVoiceNote(null);
+        }
+      },
+    });
+    speaker.current = next;
+    void next.start();
+  }
+
+  /** Wake the voice; a failure shows the calm line and leaves the chat as it was (WR-04). */
+  function wakeSafely(): Promise<boolean> {
+    return tryWake(wakeVoice, () => {
+      speaker.current = null;
+      setVoiceState("unavailable");
+      setVoiceNote(COPY.voiceFailed);
+    });
+  }
+
+  function toggleVoice() {
+    const next = !voiceOn;
+    setVoiceOn(next);
+    writeVoicePref(next);
+    if (next) void wakeSafely();
+    else {
+      speaker.current?.stop();
+      setVoiceNote(null);
+    }
+  }
 
   // Keep the newest words in view while they stream.
   useEffect(() => {
@@ -222,6 +346,44 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     return COPY.lost;
   }
 
+  const updateTurn = (id: number, update: (t: Turn) => Turn) =>
+    setTurns((prev) => prev.map((t) => (t.id === id ? update(t) : t)));
+
+  /** Run one tool call of the reply `replyId`: a read at once, an action as a card to confirm. */
+  async function onToolCall(line: unknown, replyId: number, key: string) {
+    const call = parseToolCall(line);
+    if (!call) return;
+    if (!call.confirm) {
+      const label = READ_LABELS[call.name] ?? call.name;
+      updateTurn(replyId, (t) => ({ ...t, looked: [...(t.looked ?? []), label] }));
+      const answer = call.args === null ? { status: "unavailable" } : await runRead(call.name);
+      await sendToolResult(key, call.callId, answer);
+      return;
+    }
+    const plan = planAction(call);
+    if (plan.kind === "unknown") {
+      await sendToolResult(key, call.callId, { status: "unknown-id" });
+      return;
+    }
+    updateTurn(replyId, (t) => ({ ...t, ask: { callId: call.callId, plan } }));
+  }
+
+  /** The learner's tap on an action card. */
+  async function answerAsk(turnId: number, ask: NonNullable<Turn["ask"]>, yes: boolean) {
+    if (!token) return;
+    updateTurn(turnId, (t) => ({ ...t, ask: undefined }));
+    if (!yes) {
+      await sendToolResult(token, ask.callId, { status: "declined" });
+      return;
+    }
+    if (ask.plan.kind === "note") {
+      await sendToolResult(token, ask.callId, await saveNote(ask.plan));
+      return;
+    }
+    pendingNav.current = ask.plan.href;
+    if (!(await sendToolResult(token, ask.callId, { status: "done" }))) pendingNav.current = null;
+  }
+
   async function send() {
     const text = draft.trim();
     if (text === "" || streaming || !token) return;
@@ -235,17 +397,38 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     setStreaming(true);
     const abort = new AbortController();
     controller.current = abort;
-    const appendTo = (update: (t: Turn) => Turn) =>
-      setTurns((prev) => prev.map((t) => (t.id === replyId ? update(t) : t)));
+    pendingNav.current = null;
+    const appendTo = (update: (t: Turn) => Turn) => updateTurn(replyId, update);
+    const key = token;
+    // Voice remembered as on: the first message (a key press or tap) wakes it.
+    if (voiceOn && !speaker.current) await wakeSafely();
+    // Voice: each completed sentence is spoken while the rest still arrives.
+
+    const voice = voiceOn ? speaker.current : null;
+    const chunker = voice ? new SentenceChunker() : null;
+    voice?.beginReply();
     try {
       const result = await streamChat({
         token,
         messages: history,
         signal: abort.signal,
-        onToken: (piece) => appendTo((t) => ({ ...t, content: t.content + piece })),
+        onToken: (piece) => {
+          appendTo((t) => ({ ...t, content: t.content + piece }));
+          if (voice && chunker) for (const sentence of chunker.push(piece)) voice.say(sentence);
+        },
         onCites: (cites) => appendTo((t) => ({ ...t, cites })),
+        onToolCall: (line) => void onToolCall(line, replyId, key),
       });
+      if (result === "done" && voice && chunker) {
+        for (const sentence of chunker.flush()) voice.say(sentence);
+      }
       if (result === "stopped") appendTo((t) => ({ ...t, stopped: true }));
+      const target = pendingNav.current;
+      if (result === "done" && target) {
+        // The confirmed lesson or review opens once the reply is complete (like a citation chip).
+        void navigate(target);
+        onOpenChange(false);
+      }
     } catch (error) {
       const reason = error instanceof CompanionError ? error.reason : "offline";
       const answered = (prev: Turn[]) => prev.some((t) => t.id === replyId && t.content !== "");
@@ -267,12 +450,17 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
       }
     } finally {
       if (controller.current === abort) controller.current = null;
+      pendingNav.current = null;
+      // An action card left unanswered when the reply ends is gone: the service stopped waiting.
+      appendTo((t) => (t.ask ? { ...t, ask: undefined } : t));
       setStreaming(false);
+      setMemoryKey((key) => key + 1);
     }
   }
 
   function stop() {
     controller.current?.abort();
+    speaker.current?.stop();
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -287,6 +475,7 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
     await forgetPairing();
     setToken(null);
     setTurns([]);
+    ended.current = 0;
     setCodeError(undefined);
     setView("unpaired");
   }
@@ -363,7 +552,9 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                 aria-live="polite"
                 aria-busy={streaming}
                 aria-label="Conversation with Libero"
-                className="min-h-32 flex-1 overflow-y-auto"
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling log must be keyboard reachable (axe scrollable-region-focusable).
+                tabIndex={0}
+                className="min-h-32 flex-1 overflow-y-auto outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus-ring"
               >
                 <ol className="m-0 flex list-none flex-col gap-3 p-0">
                   {turns.length === 0 ? <li className={MUTED}>{COPY.empty}</li> : null}
@@ -376,9 +567,50 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                       <span className="text-label font-semibold">
                         {turn.role === "user" ? "You" : "Libero"}
                       </span>
+                      {turn.looked && turn.looked.length > 0 ? (
+                        <span className={MUTED} data-turn-looked>
+                          {COPY.looked} {turn.looked.join(", ")}.
+                        </span>
+                      ) : null}
                       <span className="whitespace-pre-wrap break-words text-body" data-turn-text>
                         {turn.content}
                       </span>
+                      {turn.ask ? (
+                        <fieldset
+                          aria-labelledby={`ask-${turn.id}`}
+                          className="m-0 flex min-w-0 flex-col gap-2 rounded-sm border border-control-border p-3"
+                          data-turn-ask={turn.ask.plan.kind}
+                        >
+                          <p id={`ask-${turn.id}`} className="text-body">
+                            {askWords(turn.ask.plan).question}
+                          </p>
+                          {turn.ask.plan.kind === "note" ? (
+                            <blockquote className="m-0 border-control-border border-l-2 pl-3 text-label">
+                              {turn.ask.plan.text}
+                            </blockquote>
+                          ) : null}
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              onClick={() => {
+                                const ask = turn.ask;
+                                if (ask) void answerAsk(turn.id, ask, true);
+                              }}
+                            >
+                              {askWords(turn.ask.plan).yes}
+                            </Button>
+                            <Button
+                              variant="quiet"
+                              onClick={() => {
+                                const ask = turn.ask;
+                                if (ask) void answerAsk(turn.id, ask, false);
+                              }}
+                            >
+                              {COPY.notNow}
+                            </Button>
+                          </div>
+                        </fieldset>
+                      ) : null}
+
                       {turn.cites && turn.cites.length > 0 ? (
                         <ul
                           aria-label={COPY.citesLabel}
@@ -397,7 +629,14 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                   ))}
                 </ol>
               </div>
+              {token ? <MemoryCard token={token} refreshKey={memoryKey} /> : null}
               {notice ? <ErrorLine>{notice}</ErrorLine> : null}
+              {voiceOn && voiceNote ? (
+                <p className={MUTED} role="status" data-voice-note>
+                  {voiceNote}
+                </p>
+              ) : null}
+
               <form
                 className="flex flex-col gap-2"
                 onSubmit={(e) => {
@@ -425,10 +664,27 @@ export default function CompanionPanel({ open, onOpenChange }: CompanionPanelPro
                       Stop
                     </Button>
                   ) : (
-                    <Button type="submit" disabled={draft.trim() === ""}>
-                      Send
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button type="submit" disabled={draft.trim() === ""}>
+                        Send
+                      </Button>
+                      {voiceState === "speaking" ? (
+                        <Button variant="quiet" onClick={() => speaker.current?.stop()}>
+                          {COPY.stopSpeaking}
+                        </Button>
+                      ) : null}
+                    </div>
                   )}
+                  <Button
+                    variant="quiet"
+                    aria-pressed={voiceOn}
+                    onClick={toggleVoice}
+                    data-voice-state={voiceOn ? (voiceState ?? "loading") : "off"}
+                    data-voice-device={voiceDevice ?? undefined}
+                  >
+                    {COPY.voice}
+                  </Button>
+
                   <Button variant="quiet" onClick={() => void forget()}>
                     Forget pairing
                   </Button>
