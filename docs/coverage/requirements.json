@@ -1,0 +1,695 @@
+{
+  "schemaVersion": 1,
+  "requirements": [
+    {
+      "id": "SETUP-01",
+      "text": "GSD Core, agentmemory, K-Dense Scientific Agent Skills and design skills (taste-skill v2 installed project-locally, frontend-design, web-design-guidelines, ui-ux-pro-max, a dataviz skill) are installed and verified against current READMEs, recorded in `docs/SETUP.md`; promotional skills (e.g. `offer",
+      "phase": "1"
+    },
+    {
+      "id": "SETUP-02",
+      "text": "Model routing (brief §5) is configured and logged in `docs/SETUP.md`; `docs/FABLE_LOG.md` exists with the 4-step escalation protocol and the 3-per-milestone cap",
+      "phase": "1"
+    },
+    {
+      "id": "SETUP-03",
+      "text": "Private GitHub repo `the-next-klopp` exists with protected `main`, branch-per-phase PRs, conventional commits, and CI on GitHub Actions (lint, typecheck, unit tests, build, Windows smoke job)",
+      "phase": "1"
+    },
+    {
+      "id": "SETUP-04",
+      "text": "The first commit carries repo guards: `.gitignore` for raw/licensed data and secrets, `.gitattributes` with `eol=lf`, a large-file/path guard, secret scanning, and `.env.example`",
+      "phase": "1"
+    },
+    {
+      "id": "SETUP-05",
+      "text": "The learner profile and project rules are stored in agentmemory (no raw research dumps)",
+      "phase": "1"
+    },
+    {
+      "id": "SETUP-06",
+      "text": "Architecture decisions are recorded in `docs/decisions/` (Vite SPA vs Next.js, router, storage engine, Vercel scope, study/dev split, path-with-spaces handling)",
+      "phase": "1"
+    },
+    {
+      "id": "SETUP-07",
+      "text": "Shared contract schemas (source, concept, competency, role) exist in `/schemas` before research agents spawn",
+      "phase": "1"
+    },
+    {
+      "id": "RSCH-01",
+      "text": "Parallel research sub-agents cover the domains Milestone 0/1 needs (laws, pitch geometry, positions, formations, tactics history, how analysts watch, learning science for ADHD, role definitions, PL data sources, interactive explainer inspiration), each writing `findings.md`, `sources.json` and `visu",
+      "phase": "2"
+    },
+    {
+      "id": "RSCH-02",
+      "text": "A script-generated data-coverage matrix (provider × competition × season × data type) shows which open data actually contains Premier League matches",
+      "phase": "2"
+    },
+    {
+      "id": "RSCH-03",
+      "text": "A Watch Gym L1 clip-supply decision is recorded (reconstruction from open data, learner local clips, YouTube link-out) with licensing checked",
+      "phase": "2"
+    },
+    {
+      "id": "RSCH-04",
+      "text": "Synthesis produces machine-readable `research/SOURCE_REGISTRY.json` (with read / automated_access / redistribute / derivative licence fields), `concept-map.json`, `roles.json` and `competencies.json`, plus Markdown views (`CONCEPT_MAP.md`, `CURRICULUM_DRAFT.md`, `ROLE_COMPETENCIES.md`)",
+      "phase": "2"
+    },
+    {
+      "id": "RSCH-05",
+      "text": "`research/GAPS.md` lists every domain deferred to just-in-time research with the track it must precede",
+      "phase": "2"
+    },
+    {
+      "id": "RSCH-06",
+      "text": "The learner approves a short visual summary of the concept map and curriculum draft before DESIGN.md work begins",
+      "phase": "2"
+    },
+    {
+      "id": "DSGN-01",
+      "text": "2–3 distinct visual directions are rendered as real screens (one tactics lesson, one data lesson) and screenshotted at 3 widths; the learner picks one",
+      "phase": "4"
+    },
+    {
+      "id": "DSGN-02",
+      "text": "`docs/DESIGN.md` covers anti-slop rules, colour system (dark/light, team A/B, ball, zones, data scales) validated for colour-blind safety, typography, spacing, motion language, lesson templates, data-viz standards and the quality bar",
+      "phase": "4"
+    },
+    {
+      "id": "DSGN-03",
+      "text": "Design tokens generated from DESIGN.md drive the app's Tailwind theme",
+      "phase": "4"
+    },
+    {
+      "id": "DSGN-04",
+      "text": "A dev component gallery shows every primitive and interaction at 3 widths, with visual baselines generated in CI only",
+      "phase": "4"
+    },
+    {
+      "id": "PITCH-01",
+      "text": "One canonical pitch renderer (SVG + Canvas layer) draws standard dimensions and markings in canonical metres",
+      "phase": "3"
+    },
+    {
+      "id": "PITCH-02",
+      "text": "Coordinate converters for StatsBomb, Opta, Wyscout and tracking coordinates pass landmark and round-trip tests verified against provider specs",
+      "phase": "3"
+    },
+    {
+      "id": "PITCH-03",
+      "text": "Standard glyphs for players, ball, passes, carries, runs, pressure, zones and shapes are used everywhere, with an auto-generated notation legend always visible",
+      "phase": "3"
+    },
+    {
+      "id": "PITCH-04",
+      "text": "A single Scene/Frame format describes authored visuals, saved boards, quiz answers and pipeline reconstructions",
+      "phase": "3"
+    },
+    {
+      "id": "PIPE-01",
+      "text": "`/pipeline` (Python 3.12, uv) downloads only allow-listed open sources, standardises them with kloppy, and writes small immutable versioned artifacts with a manifest",
+      "phase": "3"
+    },
+    {
+      "id": "PIPE-02",
+      "text": "One npm script (e.g. `npm run data`) runs the pipeline on Windows with no `make`",
+      "phase": "3"
+    },
+    {
+      "id": "PIPE-03",
+      "text": "Raw and licensed data never enter git or the Vercel bundle (size/licence gates enforced in CI)",
+      "phase": "3"
+    },
+    {
+      "id": "PIPE-04",
+      "text": "At least one recipe turns an open-data sequence into a canonical Scene/Frame sequence the app can play",
+      "phase": "3"
+    },
+    {
+      "id": "PLAT-01",
+      "text": "The app runs on Windows localhost with one documented command, on a fixed port",
+      "phase": "1"
+    },
+    {
+      "id": "PLAT-02",
+      "text": "The app shell has a home screen with one obvious next action, navigation by track/chapter, and a \"What's new\" changelog page",
+      "phase": "5"
+    },
+    {
+      "id": "PLAT-03",
+      "text": "The app is deployed to the learner's Vercel account with Deployment Protection scope \"All Deployments\"; a smoke script proves production and preview URLs are not public",
+      "phase": "5"
+    },
+    {
+      "id": "PLAT-04",
+      "text": "The deployed bundle contains no licensed raw data (deny-manifest check)",
+      "phase": "5"
+    },
+    {
+      "id": "CONT-01",
+      "text": "Each lesson is an MDX file plus a JSON spec (steps, components, data refs, quiz items, sources, prerequisites, role tags, duration, effort)",
+      "phase": "5"
+    },
+    {
+      "id": "CONT-02",
+      "text": "A validator blocks shipping when a screen exceeds 60 words, Lesson Loop stages are missing or out of order, citations don't resolve to the source registry, prerequisites form a cycle, data refs are missing, or prose contains bare unsourced numbers",
+      "phase": "5"
+    },
+    {
+      "id": "CONT-03",
+      "text": "An interaction registry gives every interaction a props schema, an accessibility fallback and a test oracle",
+      "phase": "5"
+    },
+    {
+      "id": "CONT-04",
+      "text": "A generic Playwright walker completes every shipped lesson end-to-end with no per-lesson test code",
+      "phase": "5"
+    },
+    {
+      "id": "CONT-05",
+      "text": "`<Fact>`, `<Rule>`, `<Stat>` and `<Contested>` components bind claims to registry entries or pipeline outputs; regulations show effective date and as-of date",
+      "phase": "5"
+    },
+    {
+      "id": "CONT-06",
+      "text": "Shipped lesson, step and item IDs and data artifact versions are frozen; changes are additive",
+      "phase": "5"
+    },
+    {
+      "id": "LRN-01",
+      "text": "Every micro-lesson runs the Lesson Loop: hook, see it, touch it, predict then reveal, do it, lock it in (2–4 retrieval questions), connect it",
+      "phase": "6"
+    },
+    {
+      "id": "LRN-02",
+      "text": "Learner can tap any term to open a visual glossary card",
+      "phase": "6"
+    },
+    {
+      "id": "LRN-03",
+      "text": "Learner can turn on focus mode to hide everything except the current step",
+      "phase": "6"
+    },
+    {
+      "id": "LRN-04",
+      "text": "Learner sees a time estimate per lesson and can resume from the last checkpoint",
+      "phase": "6"
+    },
+    {
+      "id": "LRN-05",
+      "text": "Learner can answer by tapping on a pitch or arranging a shape, not only by multiple choice",
+      "phase": "6"
+    },
+    {
+      "id": "LRN-06",
+      "text": "Learner can press \"I'm confused here\" on any screen; the location and note are saved to a local feedback file the build agents read",
+      "phase": "6"
+    },
+    {
+      "id": "LRN-07",
+      "text": "Learner can use keyboard navigation, reduced-motion mode, colour-blind-safe palettes and captions throughout",
+      "phase": "6"
+    },
+    {
+      "id": "PROG-01",
+      "text": "Progress, review queue, notes and feedback are stored locally (IndexedDB) and survive restarts; learner can export and import everything as JSON",
+      "phase": "6"
+    },
+    {
+      "id": "PROG-02",
+      "text": "Retrieval answers feed a spaced-repetition queue (FSRS) whose daily reviews are capped; overflow is quietly rescheduled with no visible backlog",
+      "phase": "6"
+    },
+    {
+      "id": "PROG-03",
+      "text": "Learner sees mastery rings, track badges and \"days learned this month\" alongside an all-time total; no streak exists anywhere in the data model",
+      "phase": "6"
+    },
+    {
+      "id": "PROG-04",
+      "text": "Learner can start a 3–5 minute low-energy session with one tap; finishing it counts as a full day",
+      "phase": "6"
+    },
+    {
+      "id": "PROG-05",
+      "text": "After any gap, learner sees a warm recap of where they were and one easy first step, never \"you missed X days\"",
+      "phase": "6"
+    },
+    {
+      "id": "PROG-06",
+      "text": "Every prediction and Watch Gym answer is recorded per skill so an \"eye improving\" history can be shown later",
+      "phase": "6"
+    },
+    {
+      "id": "GOLD-01",
+      "text": "A tracer lesson passes through every layer (spec, MDX, data artifact, scene, interaction, citation, event, SRS card, feedback mirror, walker)",
+      "phase": "7"
+    },
+    {
+      "id": "GOLD-02",
+      "text": "One fully polished golden lesson passes all quality gates and becomes the reference template for later lessons",
+      "phase": "7"
+    },
+    {
+      "id": "T0-01",
+      "text": "Learner can take a short app tour explaining how lessons, reviews and low-energy mode work",
+      "phase": "7"
+    },
+    {
+      "id": "T0-02",
+      "text": "Learner can take a placement diagnostic in short resumable chunks that tests basics (including \"not sure yet\") and produces a provisional known / shaky / new map with no score",
+      "phase": "7"
+    },
+    {
+      "id": "T0-06",
+      "text": "Learner is asked once about specialist PFSA courses, from a course list the learner has checked by hand against the PFSA page (split from T0-02 on 2026-11-30, ADR 0020; agents may not read that page)",
+      "phase": "8.1"
+    },
+    {
+      "id": "T0-03",
+      "text": "Learner can set personal goals on a goals page",
+      "phase": "7"
+    },
+    {
+      "id": "T0-04",
+      "text": "Learner can explore a Role Map overview with a role card for each senior role in brief §7.1",
+      "phase": "7"
+    },
+    {
+      "id": "T0-05",
+      "text": "Learner sees the learning loop explained visually",
+      "phase": "7"
+    },
+    {
+      "id": "T1-01",
+      "text": "Learner can study the Laws of the Game visually (including an interactive offside demo), pinned to the current IFAB edition and date",
+      "phase": "8.1"
+    },
+    {
+      "id": "T1-02",
+      "text": "Learner can explore pitch geometry and markings on the Pitch Standard",
+      "phase": "8"
+    },
+    {
+      "id": "T1-03",
+      "text": "Learner can learn positions and numbering using Premier League examples",
+      "phase": "8.1"
+    },
+    {
+      "id": "T1-04",
+      "text": "Learner can morph between formations on a Tactics Board v1 (drag players, save and load scenes)",
+      "phase": "8.2"
+    },
+    {
+      "id": "T1-05",
+      "text": "Learner can scrub an interactive history-of-tactics timeline",
+      "phase": "8.2"
+    },
+    {
+      "id": "T1-06",
+      "text": "Every Track 1 chapter ends with a Watch Gym mission, a small write/speak task, and a \"what would a scout look for here?\" prompt",
+      "phase": "8.2"
+    },
+    {
+      "id": "WG-01",
+      "text": "Learner can watch 10–30 second clips (open-data reconstructions or their own local files), each with one question",
+      "phase": "8"
+    },
+    {
+      "id": "WG-02",
+      "text": "Learner answers on a schematic pitch panel beside the clip and sees the answer revealed",
+      "phase": "8"
+    },
+    {
+      "id": "WG-03",
+      "text": "Learner can do a single Watch Gym clip as a low-energy session",
+      "phase": "8"
+    },
+    {
+      "id": "WG-04",
+      "text": "The Watch Gym data model supports Levels 2–5 without schema changes",
+      "phase": "8"
+    },
+    {
+      "id": "QA-01",
+      "text": "A separate verifier sub-agent, which did not write the lesson, checks every factual claim against fetched source text (Opus for metrics, regulations, finance)",
+      "phase": "5"
+    },
+    {
+      "id": "QA-02",
+      "text": "Every lesson passes a taste-skill screenshot review at 3 widths and follows DESIGN.md",
+      "phase": "4"
+    },
+    {
+      "id": "QA-03",
+      "text": "Every lesson passes accessibility checks (axe, keyboard, reduced motion, contrast) and the performance budget",
+      "phase": "5"
+    },
+    {
+      "id": "QA-04",
+      "text": "Every lesson is tagged with the roles and competencies it serves; role coverage is reported at each milestone",
+      "phase": "5"
+    },
+    {
+      "id": "QA-05",
+      "text": "E2E tests for every shipped lesson pass before merging; shipped chapters never break",
+      "phase": "5"
+    },
+    {
+      "id": "REV-01",
+      "text": "Weekly review generated from the learner's weak spots (existing v2 id).",
+      "phase": "20"
+    },
+    {
+      "id": "EYE-01",
+      "text": "'My eye is improving' chart from recorded per-skill predictions and Watch Gym answers (existing v2 id).",
+      "phase": "20"
+    },
+    {
+      "id": "ROLE-02",
+      "text": "Role readiness meter, role exams (simulation plus written or spoken deliverable, rubric-graded) and portfolio status (existing v2 id).",
+      "phase": "19"
+    },
+    {
+      "id": "LOCAL-01",
+      "text": "Pipeline support for the learner's local event and Wyscout data, paths asked at the data checkpoint, never committed (existing v2 id; checkpoint raised in Phase 8, first clips in 8.1, Track 15/18 lab use later).",
+      "phase": "8.1"
+    },
+    {
+      "id": "DATA-01",
+      "text": "Tracks 15-20 content incl. Python lab (Pyodide/DuckDB-WASM) (existing v2 id; delivered as content atoms).",
+      "phase": "215"
+    },
+    {
+      "id": "RSCH-07",
+      "text": "Each brief 6.2 domain deferred in GAPS.md is researched just in time (findings, sources, visual ideas, verifier pass) before the first atom of the track it gates.",
+      "phase": "15"
+    },
+    {
+      "id": "RSCH-08",
+      "text": "Each 6.3 seed source not yet in SOURCE_REGISTRY.json is verified (status, licence, terms) and registered in the research of the first track that needs it.",
+      "phase": "15"
+    },
+    {
+      "id": "COV-01",
+      "text": "The brief-item ledger (brief rows plus review additions) is committed and every row is owned by exactly one atom or requirement; listed minimums (roles, components) are floors the ledger may extend.",
+      "phase": "9"
+    },
+    {
+      "id": "COV-02",
+      "text": "A generated coverage matrix shows each ledger row's owner, phase and status (shipped or planned).",
+      "phase": "9"
+    },
+    {
+      "id": "COV-03",
+      "text": "npm run coverage:check fails on any unowned row, unknown requirement or phase, and any role competency lacking at least one lesson, one practice task and one assessment.",
+      "phase": "9"
+    },
+    {
+      "id": "COV-04",
+      "text": "coverage:check runs in the pre-push hook and as a required CI check.",
+      "phase": "9"
+    },
+    {
+      "id": "COV-05",
+      "text": "At every milestone close an independent reviewer re-reads the brief against the ledger and records gaps before the next milestone is planned.",
+      "phase": "9"
+    },
+    {
+      "id": "RB-01",
+      "text": "REBRAND.md records why the current look is replaced, what must survive (Pitch Standard meaning, accessibility, anti-slop rules) and the success test.",
+      "phase": "10"
+    },
+    {
+      "id": "RB-02",
+      "text": "2-3 rebrand directions are rendered as real screens at 3 widths and the learner picks one (checkpoint, recorded in docs/decisions).",
+      "phase": "10"
+    },
+    {
+      "id": "RB-03",
+      "text": "BRAND.md defines name and wordmark use, voice and imagery rules.",
+      "phase": "10"
+    },
+    {
+      "id": "RB-04",
+      "text": "DESIGN.md is rewritten for the chosen direction and still covers every brief 9 section with the colour-blind gate passing.",
+      "phase": "10"
+    },
+    {
+      "id": "RB-05",
+      "text": "STYLE.md sets copy and microcopy rules (plain words, short sentences, no guilt or hype language).",
+      "phase": "10"
+    },
+    {
+      "id": "RB-06",
+      "text": "Tokens regenerated from the new DESIGN.md drive Tailwind and the pitch; the palette gate passes.",
+      "phase": "11"
+    },
+    {
+      "id": "RB-07",
+      "text": "Every primitive and registered interaction is re-skinned in the dev gallery at 3 widths with no shipped-lesson walker regression.",
+      "phase": "11"
+    },
+    {
+      "id": "RB-08",
+      "text": "The Pitch Standard renders in the new direction with glyph and legend meanings unchanged.",
+      "phase": "11"
+    },
+    {
+      "id": "UI-01",
+      "text": "Home is drawn as a pitch-style drawing with one obvious next action.",
+      "phase": "12"
+    },
+    {
+      "id": "UI-02",
+      "text": "A tracks map shows every track grouped into the brief's seven parts, with shipped and studied status.",
+      "phase": "12"
+    },
+    {
+      "id": "UI-03",
+      "text": "The lesson shell (top bar, step rail, visual stage) is rebuilt in the new direction.",
+      "phase": "12"
+    },
+    {
+      "id": "UI-04",
+      "text": "A motion layer applies the motion library app-wide with token durations, distinct player-run, ball-path and pressing motion, and reduced-motion fallbacks.",
+      "phase": "12"
+    },
+    {
+      "id": "UI-05",
+      "text": "New CI-generated visual baselines cover every screen.",
+      "phase": "12"
+    },
+    {
+      "id": "PH-01",
+      "text": "The protected Vercel deployment is fully usable on the learner's phone: every shipped lesson passes a touch walker project.",
+      "phase": "13"
+    },
+    {
+      "id": "PH-02",
+      "text": "Phone layouts respect safe areas and use a bottom tab bar.",
+      "phase": "13"
+    },
+    {
+      "id": "PH-03",
+      "text": "Pitch interactions (drag, tap, scrub) work by touch with 44 px targets.",
+      "phase": "13"
+    },
+    {
+      "id": "PH-04",
+      "text": "A web app manifest lets the learner install the app on the phone home screen.",
+      "phase": "13"
+    },
+    {
+      "id": "PH-05",
+      "text": "Export and import move progress between PC localhost and the phone origin in two taps.",
+      "phase": "13"
+    },
+    {
+      "id": "FEED-01",
+      "text": "'What's new' becomes a build feed generated from merged chapters and fixes.",
+      "phase": "14"
+    },
+    {
+      "id": "FEED-02",
+      "text": "The learner sees the build's roadmap position next to their own (chapters ahead).",
+      "phase": "14"
+    },
+    {
+      "id": "FEED-03",
+      "text": "A stable protected preview URL always serves the latest build.",
+      "phase": "14"
+    },
+    {
+      "id": "BUD-01",
+      "text": "Local companion service with streamed text chat from a local model, token pairing and an offline state.",
+      "phase": "17"
+    },
+    {
+      "id": "BUD-02",
+      "text": "Companion answers are grounded in lesson content and the source registry with citation ids or a decline, behind a 60-question eval gate (incl. contested and injection cases).",
+      "phase": "24"
+    },
+    {
+      "id": "BUD-03",
+      "text": "Read-only app-awareness tools: progress snapshot, due cards, open lesson.",
+      "phase": "28"
+    },
+    {
+      "id": "BUD-04",
+      "text": "Voice out: in-browser TTS with sentence streaming and text-only fallback.",
+      "phase": "32"
+    },
+    {
+      "id": "BUD-05",
+      "text": "Voice in: in-browser voice activity detection and speech-to-text with barge-in.",
+      "phase": "36"
+    },
+    {
+      "id": "BUD-06",
+      "text": "Memory core: human-readable memory files with caps, injection scanning, 'what do you remember' and 'forget this'.",
+      "phase": "40"
+    },
+    {
+      "id": "BUD-07",
+      "text": "Learning loop: proposed pedagogy skills are validated and learner-approved, never used as a fact source.",
+      "phase": "45"
+    },
+    {
+      "id": "BUD-08",
+      "text": "Persona lock and nightly consolidation, gated by the C2 eval as a regression test.",
+      "phase": "49"
+    },
+    {
+      "id": "BUD-09",
+      "text": "Avatar driven by TTS visemes, respecting reduced motion.",
+      "phase": "53"
+    },
+    {
+      "id": "BUD-10",
+      "text": "Phone reach and Arabic voice, only after a separate security review.",
+      "phase": "57"
+    },
+    {
+      "id": "LD-01",
+      "text": "Atom spec schema: 2-4 micro-lessons, a Watch Gym mission, a write-or-speak task, a scout prompt, a practice task and a competency-tagged assessment, at most one new component; the validator blocks an atom missing any (keeps the three threads running every chapter).",
+      "phase": "15"
+    },
+    {
+      "id": "LD-02",
+      "text": "Lint: every glossary term's first use in course order has a visual definition card.",
+      "phase": "15"
+    },
+    {
+      "id": "LD-03",
+      "text": "Lint: examples are Premier League first; a non-PL example must carry a 'why not PL' tag (other tactical school, selling model, unique open data).",
+      "phase": "15"
+    },
+    {
+      "id": "LD-04",
+      "text": "Lint: statistics and ML appear only just in time inside football lessons, with data basics defined or linked as a prerequisite.",
+      "phase": "15"
+    },
+    {
+      "id": "LD-05",
+      "text": "Licensing lint: quoted text is capped and always credited and linked; paid books and courses are reference-only (own-words summary plus publisher link).",
+      "phase": "15"
+    },
+    {
+      "id": "LD-06",
+      "text": "Scope scan flags out-of-scope material (mental-health content, general data-science detours) in lessons and companion prompts.",
+      "phase": "15"
+    },
+    {
+      "id": "LD-07",
+      "text": "Lint: the hook step is a real match moment or pitch question that plays in 15 seconds or less.",
+      "phase": "15"
+    },
+    {
+      "id": "QA-06",
+      "text": "Metric code ships with unit tests against published source values; CI blocks a metric module without them.",
+      "phase": "15"
+    },
+    {
+      "id": "RSCH-09",
+      "text": "Just-in-time research protocol per atom: GAPS checklist, seed-source verification, registry entry types for public threads (URL plus own-words summary) and reference-only books.",
+      "phase": "15"
+    },
+    {
+      "id": "LD-08",
+      "text": "Each chapter ends with a mastery check over its concepts, retrofitted to shipped Track 1 chapters.",
+      "phase": "20"
+    },
+    {
+      "id": "LD-09",
+      "text": "Mastery checks include an explain-it-back task where the learner draws or arranges the answer on the pitch.",
+      "phase": "20"
+    },
+    {
+      "id": "LD-10",
+      "text": "Interactive Concept Map of the whole course showing mastery status; each lesson's Connect-it step opens it at 'where this shows up next'.",
+      "phase": "18"
+    },
+    {
+      "id": "ROLE-03",
+      "text": "Each role pathway page shows the role card (purpose, responsibilities, reporting lines, decisions owned), KPIs, failure modes and career entry points.",
+      "phase": "19"
+    },
+    {
+      "id": "ROLE-04",
+      "text": "Animated 'week in the life' timeline per role, in season and in a transfer window.",
+      "phase": "19"
+    },
+    {
+      "id": "ROLE-05",
+      "text": "Role outputs (reports, plans, models, briefings), each with a template and a model answer.",
+      "phase": "19"
+    },
+    {
+      "id": "ROLE-06",
+      "text": "A role's required tracks and chapters show as a highlighted path on the Concept Map.",
+      "phase": "19"
+    },
+    {
+      "id": "ROLE-07",
+      "text": "Pathways cover club, league, federation, data and recruitment routes; the brief's role list is a floor and more roles can be added without schema change.",
+      "phase": "19"
+    },
+    {
+      "id": "PROC-01",
+      "text": "Each shipped milestone gets a release tag (e.g. v0.1-track1), starting with Milestone 1.",
+      "phase": "16"
+    },
+    {
+      "id": "PROC-02",
+      "text": "Rolling release: after Milestone 1 each milestone ships a chapter or track in concept-map order, building components just before first use.",
+      "phase": "16"
+    },
+    {
+      "id": "PROC-03",
+      "text": "Ahead-of-learner guard: planning reads progress and flags when fewer than two unstudied chapters are shipped.",
+      "phase": "16"
+    },
+    {
+      "id": "PROC-04",
+      "text": "Feedback-first planning: before each phase read /feedback, progress and mastery, fix confusion points first, adjust to weak spots, and record confusion points in agentmemory.",
+      "phase": "16"
+    },
+    {
+      "id": "PROC-05",
+      "text": "One big-picture completeness and ordering review per milestone (Fable only via the escalation protocol, else Opus).",
+      "phase": "16"
+    },
+    {
+      "id": "PROC-06",
+      "text": "After each milestone the learner gets a short visual digest: shipped, next, inputs needed, progress stats.",
+      "phase": "16"
+    },
+    {
+      "id": "PLAT-05",
+      "text": "Free-text simulators (Negotiation Simulator, Team Talk and Press Conference Simulator, AI Scout Assistant Lab, Speak-It feedback) call the companion's local model through the C2/C3 contracts, with a rubric-only fallback when the companion is offline.",
+      "phase": "41"
+    }
+  ]
+}

@@ -1,0 +1,3235 @@
+{
+  "schemaVersion": 1,
+  "phases": [
+    {
+      "number": "1",
+      "title": "Phase 1 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "2",
+      "title": "Phase 2 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "3",
+      "title": "Phase 3 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "4",
+      "title": "Phase 4 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "5",
+      "title": "Phase 5 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "6",
+      "title": "Phase 6 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "7",
+      "title": "Phase 7 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "8",
+      "title": "Phase 8 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "8.1",
+      "title": "Phase 8.1 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "8.2",
+      "title": "Phase 8.2 (hand-written in ROADMAP.md)",
+      "kind": "existing",
+      "atom": null,
+      "requirements": []
+    },
+    {
+      "number": "9",
+      "title": "Coverage ledger and gate",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["COV-01", "COV-02", "COV-03", "COV-04", "COV-05"]
+    },
+    {
+      "number": "10",
+      "title": "Rebrand: direction and design documents",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["RB-01", "RB-02", "RB-03", "RB-04", "RB-05"]
+    },
+    {
+      "number": "11",
+      "title": "Re-skin: tokens, primitives and pitch",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["RB-06", "RB-07", "RB-08"]
+    },
+    {
+      "number": "12",
+      "title": "Screens and motion",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["UI-01", "UI-02", "UI-03", "UI-04", "UI-05"]
+    },
+    {
+      "number": "13",
+      "title": "Phone and touch",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["PH-01", "PH-02", "PH-03", "PH-04", "PH-05"]
+    },
+    {
+      "number": "14",
+      "title": "Build feed and stable preview",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["FEED-01", "FEED-02", "FEED-03"]
+    },
+    {
+      "number": "15",
+      "title": "Atom kit: spec, research protocol and content lint",
+      "kind": "platform",
+      "atom": null,
+      "requirements": [
+        "LD-01",
+        "LD-02",
+        "LD-03",
+        "LD-04",
+        "LD-05",
+        "LD-06",
+        "LD-07",
+        "QA-06",
+        "RSCH-09"
+      ]
+    },
+    {
+      "number": "16",
+      "title": "Milestone process",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["PROC-01", "PROC-02", "PROC-03", "PROC-04", "PROC-05", "PROC-06"]
+    },
+    {
+      "number": "17",
+      "title": "Companion: text chat shell and pairing",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-01"]
+    },
+    {
+      "number": "18",
+      "title": "Concept Map",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["LD-10"]
+    },
+    {
+      "number": "19",
+      "title": "Role pathway shell",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["ROLE-02", "ROLE-03", "ROLE-04", "ROLE-05", "ROLE-06", "ROLE-07"]
+    },
+    {
+      "number": "20",
+      "title": "Mastery checks and review loop",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["REV-01", "EYE-01", "LD-08", "LD-09"]
+    },
+    {
+      "number": "21",
+      "title": "T02.1.1 Thirds, zones and 18 boxes",
+      "kind": "atom",
+      "atom": "T02.1.1",
+      "requirements": []
+    },
+    {
+      "number": "22",
+      "title": "T02.1.2 Five lanes and half-spaces",
+      "kind": "atom",
+      "atom": "T02.1.2",
+      "requirements": []
+    },
+    {
+      "number": "23",
+      "title": "T02.2.1 Lines, width and depth",
+      "kind": "atom",
+      "atom": "T02.2.1",
+      "requirements": []
+    },
+    {
+      "number": "24",
+      "title": "Companion: grounded answers and evaluation gate",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-02"]
+    },
+    {
+      "number": "25",
+      "title": "T00.1.2 Placement and goals",
+      "kind": "atom",
+      "atom": "T00.1.2",
+      "requirements": []
+    },
+    {
+      "number": "26",
+      "title": "T02.3.1 Numerical and positional superiority",
+      "kind": "atom",
+      "atom": "T02.3.1",
+      "requirements": []
+    },
+    {
+      "number": "27",
+      "title": "T02.3.2 Qualitative and socio-affective superiority",
+      "kind": "atom",
+      "atom": "T02.3.2",
+      "requirements": []
+    },
+    {
+      "number": "28",
+      "title": "Companion: app-awareness tools",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-03"]
+    },
+    {
+      "number": "29",
+      "title": "T03.1.1 The four phases",
+      "kind": "atom",
+      "atom": "T03.1.1",
+      "requirements": []
+    },
+    {
+      "number": "30",
+      "title": "T00.2.1 The Role Map",
+      "kind": "atom",
+      "atom": "T00.2.1",
+      "requirements": []
+    },
+    {
+      "number": "31",
+      "title": "T03.1.2 Shapes in and out of possession",
+      "kind": "atom",
+      "atom": "T03.1.2",
+      "requirements": []
+    },
+    {
+      "number": "32",
+      "title": "Companion: voice out",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-04"]
+    },
+    {
+      "number": "33",
+      "title": "T03.2.1 Attacking and defensive transitions",
+      "kind": "atom",
+      "atom": "T03.2.1",
+      "requirements": []
+    },
+    {
+      "number": "34",
+      "title": "T03.2.2 Set pieces as a phase",
+      "kind": "atom",
+      "atom": "T03.2.2",
+      "requirements": []
+    },
+    {
+      "number": "35",
+      "title": "T00.2.2 Your readiness meter",
+      "kind": "atom",
+      "atom": "T00.2.2",
+      "requirements": []
+    },
+    {
+      "number": "36",
+      "title": "Companion: voice in",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-05"]
+    },
+    {
+      "number": "37",
+      "title": "T03.3.1 How phases connect",
+      "kind": "atom",
+      "atom": "T03.3.1",
+      "requirements": []
+    },
+    {
+      "number": "38",
+      "title": "T29.1.1 Goalkeeper handling and back-pass",
+      "kind": "atom",
+      "atom": "T29.1.1",
+      "requirements": []
+    },
+    {
+      "number": "39",
+      "title": "T29.1.2 Goalkeeper time limits and penalties",
+      "kind": "atom",
+      "atom": "T29.1.2",
+      "requirements": []
+    },
+    {
+      "number": "40",
+      "title": "Companion: memory core",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-06"]
+    },
+    {
+      "number": "41",
+      "title": "Local-model simulators",
+      "kind": "platform",
+      "atom": null,
+      "requirements": ["PLAT-05"]
+    },
+    {
+      "number": "42",
+      "title": "T14.1.1 From rewatch to written output",
+      "kind": "atom",
+      "atom": "T14.1.1",
+      "requirements": []
+    },
+    {
+      "number": "43",
+      "title": "T29.2.1 Positioning and angles",
+      "kind": "atom",
+      "atom": "T29.2.1",
+      "requirements": []
+    },
+    {
+      "number": "44",
+      "title": "T29.2.2 Shots, crosses and 1v1s",
+      "kind": "atom",
+      "atom": "T29.2.2",
+      "requirements": []
+    },
+    {
+      "number": "45",
+      "title": "Companion: learning loop and skill library",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-07"]
+    },
+    {
+      "number": "46",
+      "title": "T29.2.3 Distribution and the keeper",
+      "kind": "atom",
+      "atom": "T29.2.3",
+      "requirements": []
+    },
+    {
+      "number": "47",
+      "title": "T14.1.2 Rubrics, models, fading scaffolds",
+      "kind": "atom",
+      "atom": "T14.1.2",
+      "requirements": []
+    },
+    {
+      "number": "48",
+      "title": "T29.3.1 Judging keepers with data",
+      "kind": "atom",
+      "atom": "T29.3.1",
+      "requirements": []
+    },
+    {
+      "number": "49",
+      "title": "Companion: persona evolution and dreaming",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-08"]
+    },
+    {
+      "number": "50",
+      "title": "T29.4.1 First touch and passing mechanics",
+      "kind": "atom",
+      "atom": "T29.4.1",
+      "requirements": []
+    },
+    {
+      "number": "51",
+      "title": "T29.4.2 Dribbling, shooting and heading",
+      "kind": "atom",
+      "atom": "T29.4.2",
+      "requirements": []
+    },
+    {
+      "number": "52",
+      "title": "T14.2.1 Tactical analysis write-up",
+      "kind": "atom",
+      "atom": "T14.2.1",
+      "requirements": []
+    },
+    {
+      "number": "53",
+      "title": "Companion: avatar",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-09"]
+    },
+    {
+      "number": "54",
+      "title": "T29.4.3 Weak foot and scanning",
+      "kind": "atom",
+      "atom": "T29.4.3",
+      "requirements": []
+    },
+    {
+      "number": "55",
+      "title": "T29.5.1 Technical profiles by age",
+      "kind": "atom",
+      "atom": "T29.5.1",
+      "requirements": []
+    },
+    {
+      "number": "56",
+      "title": "T04.1.2 Reconstructions and legal footage",
+      "kind": "atom",
+      "atom": "T04.1.2",
+      "requirements": []
+    },
+    {
+      "number": "57",
+      "title": "Companion: phone reach and Arabic voice",
+      "kind": "companion",
+      "atom": null,
+      "requirements": ["BUD-10"]
+    },
+    {
+      "number": "58",
+      "title": "T14.2.2 Post-match report",
+      "kind": "atom",
+      "atom": "T14.2.2",
+      "requirements": []
+    },
+    {
+      "number": "59",
+      "title": "T04.2.1 Tactical camera versus broadcast",
+      "kind": "atom",
+      "atom": "T04.2.1",
+      "requirements": []
+    },
+    {
+      "number": "60",
+      "title": "T04.2.2 Where to look off the ball",
+      "kind": "atom",
+      "atom": "T04.2.2",
+      "requirements": []
+    },
+    {
+      "number": "61",
+      "title": "T04.2.3 Three-pass rewatch",
+      "kind": "atom",
+      "atom": "T04.2.3",
+      "requirements": []
+    },
+    {
+      "number": "62",
+      "title": "T14.2.4 Scouting report",
+      "kind": "atom",
+      "atom": "T14.2.4",
+      "requirements": []
+    },
+    {
+      "number": "63",
+      "title": "T04.3.1 Watch one player",
+      "kind": "atom",
+      "atom": "T04.3.1",
+      "requirements": []
+    },
+    {
+      "number": "64",
+      "title": "T04.3.2 Watch one unit or phase",
+      "kind": "atom",
+      "atom": "T04.3.2",
+      "requirements": []
+    },
+    {
+      "number": "65",
+      "title": "T04.4.1 Watch card and condensed matches",
+      "kind": "atom",
+      "atom": "T04.4.1",
+      "requirements": []
+    },
+    {
+      "number": "66",
+      "title": "T14.3.1 The 60-second match summary",
+      "kind": "atom",
+      "atom": "T14.3.1",
+      "requirements": []
+    },
+    {
+      "number": "67",
+      "title": "T04.4.2 Pause and predict",
+      "kind": "atom",
+      "atom": "T04.4.2",
+      "requirements": []
+    },
+    {
+      "number": "68",
+      "title": "T04.5.1 A full half in blocks",
+      "kind": "atom",
+      "atom": "T04.5.1",
+      "requirements": []
+    },
+    {
+      "number": "69",
+      "title": "T04.6.1 The full 90 and debrief",
+      "kind": "atom",
+      "atom": "T04.6.1",
+      "requirements": []
+    },
+    {
+      "number": "70",
+      "title": "T14.3.2 The three-point half-time talk",
+      "kind": "atom",
+      "atom": "T14.3.2",
+      "requirements": []
+    },
+    {
+      "number": "71",
+      "title": "T04.7.1 Spot it first and clip matching",
+      "kind": "atom",
+      "atom": "T04.7.1",
+      "requirements": []
+    },
+    {
+      "number": "72",
+      "title": "T04.7.2 My eye is improving",
+      "kind": "atom",
+      "atom": "T04.7.2",
+      "requirements": []
+    },
+    {
+      "number": "73",
+      "title": "T05.1.1 Build-up structures",
+      "kind": "atom",
+      "atom": "T05.1.1",
+      "requirements": []
+    },
+    {
+      "number": "74",
+      "title": "T14.4.1 Clips, stills and report graphics",
+      "kind": "atom",
+      "atom": "T14.4.1",
+      "requirements": []
+    },
+    {
+      "number": "75",
+      "title": "T05.2.1 Progressing the ball",
+      "kind": "atom",
+      "atom": "T05.2.1",
+      "requirements": []
+    },
+    {
+      "number": "76",
+      "title": "T05.2.2 Overloads and isolation",
+      "kind": "atom",
+      "atom": "T05.2.2",
+      "requirements": []
+    },
+    {
+      "number": "77",
+      "title": "T05.2.3 The third man",
+      "kind": "atom",
+      "atom": "T05.2.3",
+      "requirements": []
+    },
+    {
+      "number": "78",
+      "title": "T21.1.1 The scout's eye",
+      "kind": "atom",
+      "atom": "T21.1.1",
+      "requirements": []
+    },
+    {
+      "number": "79",
+      "title": "T05.2.4 Rotations",
+      "kind": "atom",
+      "atom": "T05.2.4",
+      "requirements": []
+    },
+    {
+      "number": "80",
+      "title": "T05.3.1 Chance creation and finishing",
+      "kind": "atom",
+      "atom": "T05.3.1",
+      "requirements": []
+    },
+    {
+      "number": "81",
+      "title": "T05.4.1 Positional play",
+      "kind": "atom",
+      "atom": "T05.4.1",
+      "requirements": []
+    },
+    {
+      "number": "82",
+      "title": "T21.1.2 By position and by age",
+      "kind": "atom",
+      "atom": "T21.1.2",
+      "requirements": []
+    },
+    {
+      "number": "83",
+      "title": "T05.4.2 Relational play",
+      "kind": "atom",
+      "atom": "T05.4.2",
+      "requirements": []
+    },
+    {
+      "number": "84",
+      "title": "T30.1.1 Attacking principles",
+      "kind": "atom",
+      "atom": "T30.1.1",
+      "requirements": []
+    },
+    {
+      "number": "85",
+      "title": "T30.1.2 Defending principles",
+      "kind": "atom",
+      "atom": "T30.1.2",
+      "requirements": []
+    },
+    {
+      "number": "86",
+      "title": "T21.2.1 On-ball and off-ball",
+      "kind": "atom",
+      "atom": "T21.2.1",
+      "requirements": []
+    },
+    {
+      "number": "87",
+      "title": "T30.2.1 Principles, game model, style",
+      "kind": "atom",
+      "atom": "T30.2.1",
+      "requirements": []
+    },
+    {
+      "number": "88",
+      "title": "T30.3.1 Game state in the data",
+      "kind": "atom",
+      "atom": "T30.3.1",
+      "requirements": []
+    },
+    {
+      "number": "89",
+      "title": "T30.3.2 How state changes tempo and risk",
+      "kind": "atom",
+      "atom": "T30.3.2",
+      "requirements": []
+    },
+    {
+      "number": "90",
+      "title": "T21.2.2 Decisions, body shape, scanning",
+      "kind": "atom",
+      "atom": "T21.2.2",
+      "requirements": []
+    },
+    {
+      "number": "91",
+      "title": "T30.4.1 Substitutions and chasing games",
+      "kind": "atom",
+      "atom": "T30.4.1",
+      "requirements": []
+    },
+    {
+      "number": "92",
+      "title": "T30.5.1 Does the coach adapt?",
+      "kind": "atom",
+      "atom": "T30.5.1",
+      "requirements": []
+    },
+    {
+      "number": "93",
+      "title": "T30.5.2 Tournaments and two-leg ties",
+      "kind": "atom",
+      "atom": "T30.5.2",
+      "requirements": []
+    },
+    {
+      "number": "94",
+      "title": "T21.2.3 Mistakes and communication",
+      "kind": "atom",
+      "atom": "T21.2.3",
+      "requirements": []
+    },
+    {
+      "number": "95",
+      "title": "T06.1.1 Low, mid and high blocks",
+      "kind": "atom",
+      "atom": "T06.1.1",
+      "requirements": []
+    },
+    {
+      "number": "96",
+      "title": "T06.1.2 Line height and compactness",
+      "kind": "atom",
+      "atom": "T06.1.2",
+      "requirements": []
+    },
+    {
+      "number": "97",
+      "title": "T06.2.1 Pressing schemes",
+      "kind": "atom",
+      "atom": "T06.2.1",
+      "requirements": []
+    },
+    {
+      "number": "98",
+      "title": "T21.3.1 Technical and tactical grading",
+      "kind": "atom",
+      "atom": "T21.3.1",
+      "requirements": []
+    },
+    {
+      "number": "99",
+      "title": "T06.3.1 Pressing triggers",
+      "kind": "atom",
+      "atom": "T06.3.1",
+      "requirements": []
+    },
+    {
+      "number": "100",
+      "title": "T06.3.2 Pressing traps",
+      "kind": "atom",
+      "atom": "T06.3.2",
+      "requirements": []
+    },
+    {
+      "number": "101",
+      "title": "T06.4.1 Defending the box",
+      "kind": "atom",
+      "atom": "T06.4.1",
+      "requirements": []
+    },
+    {
+      "number": "102",
+      "title": "T21.3.2 Physical and character",
+      "kind": "atom",
+      "atom": "T21.3.2",
+      "requirements": []
+    },
+    {
+      "number": "103",
+      "title": "T07.1.1 Counter-pressing",
+      "kind": "atom",
+      "atom": "T07.1.1",
+      "requirements": []
+    },
+    {
+      "number": "104",
+      "title": "T07.2.1 Rest-defence",
+      "kind": "atom",
+      "atom": "T07.2.1",
+      "requirements": []
+    },
+    {
+      "number": "105",
+      "title": "T07.3.1 Counter-attacks",
+      "kind": "atom",
+      "atom": "T07.3.1",
+      "requirements": []
+    },
+    {
+      "number": "106",
+      "title": "T21.4.1 Live versus video",
+      "kind": "atom",
+      "atom": "T21.4.1",
+      "requirements": []
+    },
+    {
+      "number": "107",
+      "title": "T07.4.1 Measuring transitions",
+      "kind": "atom",
+      "atom": "T07.4.1",
+      "requirements": []
+    },
+    {
+      "number": "108",
+      "title": "T08.1.1 Corners",
+      "kind": "atom",
+      "atom": "T08.1.1",
+      "requirements": []
+    },
+    {
+      "number": "109",
+      "title": "T08.1.2 Free kicks and throw-ins",
+      "kind": "atom",
+      "atom": "T08.1.2",
+      "requirements": []
+    },
+    {
+      "number": "110",
+      "title": "T21.6.1 Grading scales",
+      "kind": "atom",
+      "atom": "T21.6.1",
+      "requirements": []
+    },
+    {
+      "number": "111",
+      "title": "T08.2.1 Set-piece marking systems",
+      "kind": "atom",
+      "atom": "T08.2.1",
+      "requirements": []
+    },
+    {
+      "number": "112",
+      "title": "T08.3.1 Designing a routine",
+      "kind": "atom",
+      "atom": "T08.3.1",
+      "requirements": []
+    },
+    {
+      "number": "113",
+      "title": "T08.3.2 Set-piece data",
+      "kind": "atom",
+      "atom": "T08.3.2",
+      "requirements": []
+    },
+    {
+      "number": "114",
+      "title": "T21.6.2 Writing the scouting report",
+      "kind": "atom",
+      "atom": "T21.6.2",
+      "requirements": []
+    },
+    {
+      "number": "115",
+      "title": "T08.4.1 The set-piece coach",
+      "kind": "atom",
+      "atom": "T08.4.1",
+      "requirements": []
+    },
+    {
+      "number": "116",
+      "title": "T09.1.1 Position versus role",
+      "kind": "atom",
+      "atom": "T09.1.1",
+      "requirements": []
+    },
+    {
+      "number": "117",
+      "title": "T09.2.1 Defensive roles",
+      "kind": "atom",
+      "atom": "T09.2.1",
+      "requirements": []
+    },
+    {
+      "number": "118",
+      "title": "T21.7.1 Diary, trips and match selection",
+      "kind": "atom",
+      "atom": "T21.7.1",
+      "requirements": []
+    },
+    {
+      "number": "119",
+      "title": "T09.3.1 Midfield roles",
+      "kind": "atom",
+      "atom": "T09.3.1",
+      "requirements": []
+    },
+    {
+      "number": "120",
+      "title": "T09.4.1 Attacking roles",
+      "kind": "atom",
+      "atom": "T09.4.1",
+      "requirements": []
+    },
+    {
+      "number": "121",
+      "title": "T09.5.1 Role signatures in data",
+      "kind": "atom",
+      "atom": "T09.5.1",
+      "requirements": []
+    },
+    {
+      "number": "122",
+      "title": "T21.7.2 Ethics and conduct",
+      "kind": "atom",
+      "atom": "T21.7.2",
+      "requirements": []
+    },
+    {
+      "number": "123",
+      "title": "T36.1.1 International windows",
+      "kind": "atom",
+      "atom": "T36.1.1",
+      "requirements": []
+    },
+    {
+      "number": "124",
+      "title": "T36.1.2 Congestion and player unions",
+      "kind": "atom",
+      "atom": "T36.1.2",
+      "requirements": []
+    },
+    {
+      "number": "125",
+      "title": "T36.2.1 Champions League format",
+      "kind": "atom",
+      "atom": "T36.2.1",
+      "requirements": []
+    },
+    {
+      "number": "126",
+      "title": "T28.1.1 A week in each role",
+      "kind": "atom",
+      "atom": "T28.1.1",
+      "requirements": []
+    },
+    {
+      "number": "127",
+      "title": "T36.2.2 Europa, Conference, coefficients",
+      "kind": "atom",
+      "atom": "T36.2.2",
+      "requirements": []
+    },
+    {
+      "number": "128",
+      "title": "T36.3.1 Club World Cup",
+      "kind": "atom",
+      "atom": "T36.3.1",
+      "requirements": []
+    },
+    {
+      "number": "129",
+      "title": "T36.3.2 World Cup 2026 format",
+      "kind": "atom",
+      "atom": "T36.3.2",
+      "requirements": []
+    },
+    {
+      "number": "130",
+      "title": "T28.1.4 Career entry points",
+      "kind": "atom",
+      "atom": "T28.1.4",
+      "requirements": []
+    },
+    {
+      "number": "131",
+      "title": "T36.4.1 Promotion, cups, parachutes",
+      "kind": "atom",
+      "atom": "T36.4.1",
+      "requirements": []
+    },
+    {
+      "number": "132",
+      "title": "T36.4.2 Saudi calendar and AFC",
+      "kind": "atom",
+      "atom": "T36.4.2",
+      "requirements": []
+    },
+    {
+      "number": "133",
+      "title": "T36.5.1 Revenue by competition",
+      "kind": "atom",
+      "atom": "T36.5.1",
+      "requirements": []
+    },
+    {
+      "number": "134",
+      "title": "T37.1.1 From the ban to the boom",
+      "kind": "atom",
+      "atom": "T37.1.1",
+      "requirements": []
+    },
+    {
+      "number": "135",
+      "title": "T37.1.2 Leagues: WSL, NWSL, Liga F, Saudi",
+      "kind": "atom",
+      "atom": "T37.1.2",
+      "requirements": []
+    },
+    {
+      "number": "136",
+      "title": "T37.2.1 Contracts and standards",
+      "kind": "atom",
+      "atom": "T37.2.1",
+      "requirements": []
+    },
+    {
+      "number": "137",
+      "title": "T37.2.2 Women's football economics",
+      "kind": "atom",
+      "atom": "T37.2.2",
+      "requirements": []
+    },
+    {
+      "number": "138",
+      "title": "T37.3.1 ACL risk and cycle-aware training",
+      "kind": "atom",
+      "atom": "T37.3.1",
+      "requirements": []
+    },
+    {
+      "number": "139",
+      "title": "T37.3.2 Youth pathway differences",
+      "kind": "atom",
+      "atom": "T37.3.2",
+      "requirements": []
+    },
+    {
+      "number": "140",
+      "title": "T37.4.1 UEFA Women's Champions League",
+      "kind": "atom",
+      "atom": "T37.4.1",
+      "requirements": []
+    },
+    {
+      "number": "141",
+      "title": "T37.4.2 Women's World Cup",
+      "kind": "atom",
+      "atom": "T37.4.2",
+      "requirements": []
+    },
+    {
+      "number": "142",
+      "title": "T37.5.1 Joint club strategy",
+      "kind": "atom",
+      "atom": "T37.5.1",
+      "requirements": []
+    },
+    {
+      "number": "143",
+      "title": "T37.5.2 Women's coaching and director pathways",
+      "kind": "atom",
+      "atom": "T37.5.2",
+      "requirements": []
+    },
+    {
+      "number": "144",
+      "title": "T46.1.1 The Football League era",
+      "kind": "atom",
+      "atom": "T46.1.1",
+      "requirements": []
+    },
+    {
+      "number": "145",
+      "title": "T46.1.2 Hillsborough and all-seater",
+      "kind": "atom",
+      "atom": "T46.1.2",
+      "requirements": []
+    },
+    {
+      "number": "146",
+      "title": "T46.2.1 The 1992 breakaway and Sky",
+      "kind": "atom",
+      "atom": "T46.2.1",
+      "requirements": []
+    },
+    {
+      "number": "147",
+      "title": "T46.2.2 Early TV money and foreign players",
+      "kind": "atom",
+      "atom": "T46.2.2",
+      "requirements": []
+    },
+    {
+      "number": "148",
+      "title": "T46.3.1 Bosman and its effects",
+      "kind": "atom",
+      "atom": "T46.3.1",
+      "requirements": []
+    },
+    {
+      "number": "149",
+      "title": "T46.3.2 Foreign ownership waves",
+      "kind": "atom",
+      "atom": "T46.3.2",
+      "requirements": []
+    },
+    {
+      "number": "150",
+      "title": "T46.4.1 FFP, PSR and big money",
+      "kind": "atom",
+      "atom": "T46.4.1",
+      "requirements": []
+    },
+    {
+      "number": "151",
+      "title": "T46.4.2 COVID, Super League, regulation",
+      "kind": "atom",
+      "atom": "T46.4.2",
+      "requirements": []
+    },
+    {
+      "number": "152",
+      "title": "T46.5.1 Champions and their models",
+      "kind": "atom",
+      "atom": "T46.5.1",
+      "requirements": []
+    },
+    {
+      "number": "153",
+      "title": "T46.5.2 PL and Saudi money",
+      "kind": "atom",
+      "atom": "T46.5.2",
+      "requirements": []
+    },
+    {
+      "number": "154",
+      "title": "T10.1.1 Building a game model",
+      "kind": "atom",
+      "atom": "T10.1.1",
+      "requirements": []
+    },
+    {
+      "number": "155",
+      "title": "T10.2.1 Tactical periodization",
+      "kind": "atom",
+      "atom": "T10.2.1",
+      "requirements": []
+    },
+    {
+      "number": "156",
+      "title": "T10.2.2 Constraints-led approach",
+      "kind": "atom",
+      "atom": "T10.2.2",
+      "requirements": []
+    },
+    {
+      "number": "157",
+      "title": "T10.2.3 Session design",
+      "kind": "atom",
+      "atom": "T10.2.3",
+      "requirements": []
+    },
+    {
+      "number": "158",
+      "title": "T10.3.1 Coaching methods and feedback",
+      "kind": "atom",
+      "atom": "T10.3.1",
+      "requirements": []
+    },
+    {
+      "number": "159",
+      "title": "T10.4.1 FA and UEFA licences",
+      "kind": "atom",
+      "atom": "T10.4.1",
+      "requirements": []
+    },
+    {
+      "number": "160",
+      "title": "T11.1.1 The head coach's job",
+      "kind": "atom",
+      "atom": "T11.1.1",
+      "requirements": []
+    },
+    {
+      "number": "161",
+      "title": "T11.2.1 The weekly microcycle",
+      "kind": "atom",
+      "atom": "T11.2.1",
+      "requirements": []
+    },
+    {
+      "number": "162",
+      "title": "T11.3.1 Building the game plan",
+      "kind": "atom",
+      "atom": "T11.3.1",
+      "requirements": []
+    },
+    {
+      "number": "163",
+      "title": "T11.4.1 Pre-match routine and talk",
+      "kind": "atom",
+      "atom": "T11.4.1",
+      "requirements": []
+    },
+    {
+      "number": "164",
+      "title": "T11.4.2 Reading the game live",
+      "kind": "atom",
+      "atom": "T11.4.2",
+      "requirements": []
+    },
+    {
+      "number": "165",
+      "title": "T11.4.3 Changing shape and game state",
+      "kind": "atom",
+      "atom": "T11.4.3",
+      "requirements": []
+    },
+    {
+      "number": "166",
+      "title": "T11.4.4 Substitution timing and logic",
+      "kind": "atom",
+      "atom": "T11.4.4",
+      "requirements": []
+    },
+    {
+      "number": "167",
+      "title": "T11.4.5 Half-time and post-match messages",
+      "kind": "atom",
+      "atom": "T11.4.5",
+      "requirements": []
+    },
+    {
+      "number": "168",
+      "title": "T11.5.1 Leading 25 egos",
+      "kind": "atom",
+      "atom": "T11.5.1",
+      "requirements": []
+    },
+    {
+      "number": "169",
+      "title": "T11.5.2 Hard conversations",
+      "kind": "atom",
+      "atom": "T11.5.2",
+      "requirements": []
+    },
+    {
+      "number": "170",
+      "title": "T11.5.3 Culture, discipline and trust",
+      "kind": "atom",
+      "atom": "T11.5.3",
+      "requirements": []
+    },
+    {
+      "number": "171",
+      "title": "T11.6.1 Developing first-team players",
+      "kind": "atom",
+      "atom": "T11.6.1",
+      "requirements": []
+    },
+    {
+      "number": "172",
+      "title": "T11.7.1 The press conference",
+      "kind": "atom",
+      "atom": "T11.7.1",
+      "requirements": []
+    },
+    {
+      "number": "173",
+      "title": "T11.7.2 Losing runs and job security",
+      "kind": "atom",
+      "atom": "T11.7.2",
+      "requirements": []
+    },
+    {
+      "number": "174",
+      "title": "T11.8.1 Klopp, Guardiola, Arteta",
+      "kind": "atom",
+      "atom": "T11.8.1",
+      "requirements": []
+    },
+    {
+      "number": "175",
+      "title": "T11.8.2 Mourinho, Ferguson, smaller clubs",
+      "kind": "atom",
+      "atom": "T11.8.2",
+      "requirements": []
+    },
+    {
+      "number": "176",
+      "title": "T12.1.1 Physical demands by position",
+      "kind": "atom",
+      "atom": "T12.1.1",
+      "requirements": []
+    },
+    {
+      "number": "177",
+      "title": "T12.1.2 GPS and load monitoring",
+      "kind": "atom",
+      "atom": "T12.1.2",
+      "requirements": []
+    },
+    {
+      "number": "178",
+      "title": "T12.2.1 Periodization and rotation",
+      "kind": "atom",
+      "atom": "T12.2.1",
+      "requirements": []
+    },
+    {
+      "number": "179",
+      "title": "T12.3.1 Injury risk to return-to-play",
+      "kind": "atom",
+      "atom": "T12.3.1",
+      "requirements": []
+    },
+    {
+      "number": "180",
+      "title": "T12.4.1 Recovery, nutrition, sport psychology",
+      "kind": "atom",
+      "atom": "T12.4.1",
+      "requirements": []
+    },
+    {
+      "number": "181",
+      "title": "T12.5.1 The head of performance",
+      "kind": "atom",
+      "atom": "T12.5.1",
+      "requirements": []
+    },
+    {
+      "number": "182",
+      "title": "T31.1.1 The medical department",
+      "kind": "atom",
+      "atom": "T31.1.1",
+      "requirements": []
+    },
+    {
+      "number": "183",
+      "title": "T31.1.2 Concussion protocols",
+      "kind": "atom",
+      "atom": "T31.1.2",
+      "requirements": []
+    },
+    {
+      "number": "184",
+      "title": "T31.2.1 What injury studies show",
+      "kind": "atom",
+      "atom": "T31.2.1",
+      "requirements": []
+    },
+    {
+      "number": "185",
+      "title": "T31.3.1 Pre-signing medicals",
+      "kind": "atom",
+      "atom": "T31.3.1",
+      "requirements": []
+    },
+    {
+      "number": "186",
+      "title": "T31.3.2 Fitness clauses in contracts",
+      "kind": "atom",
+      "atom": "T31.3.2",
+      "requirements": []
+    },
+    {
+      "number": "187",
+      "title": "T31.4.1 Ramadan and performance",
+      "kind": "atom",
+      "atom": "T31.4.1",
+      "requirements": []
+    },
+    {
+      "number": "188",
+      "title": "T31.4.2 Scheduling around Ramadan",
+      "kind": "atom",
+      "atom": "T31.4.2",
+      "requirements": []
+    },
+    {
+      "number": "189",
+      "title": "T31.5.1 Heat stress and acclimatisation",
+      "kind": "atom",
+      "atom": "T31.5.1",
+      "requirements": []
+    },
+    {
+      "number": "190",
+      "title": "T31.5.2 Saudi summers and pre-season",
+      "kind": "atom",
+      "atom": "T31.5.2",
+      "requirements": []
+    },
+    {
+      "number": "191",
+      "title": "T13.1.1 The analysis cycle",
+      "kind": "atom",
+      "atom": "T13.1.1",
+      "requirements": []
+    },
+    {
+      "number": "192",
+      "title": "T13.2.1 Opponent build-up and pressing",
+      "kind": "atom",
+      "atom": "T13.2.1",
+      "requirements": []
+    },
+    {
+      "number": "193",
+      "title": "T13.2.2 Transitions, set pieces, key players",
+      "kind": "atom",
+      "atom": "T13.2.2",
+      "requirements": []
+    },
+    {
+      "number": "194",
+      "title": "T13.2.3 The dossier and the plan",
+      "kind": "atom",
+      "atom": "T13.2.3",
+      "requirements": []
+    },
+    {
+      "number": "195",
+      "title": "T13.3.1 Coding a match live",
+      "kind": "atom",
+      "atom": "T13.3.1",
+      "requirements": []
+    },
+    {
+      "number": "196",
+      "title": "T13.3.2 The half-time package",
+      "kind": "atom",
+      "atom": "T13.3.2",
+      "requirements": []
+    },
+    {
+      "number": "197",
+      "title": "T13.4.1 Team, unit and player reviews",
+      "kind": "atom",
+      "atom": "T13.4.1",
+      "requirements": []
+    },
+    {
+      "number": "198",
+      "title": "T13.4.2 KPIs and data with video",
+      "kind": "atom",
+      "atom": "T13.4.2",
+      "requirements": []
+    },
+    {
+      "number": "199",
+      "title": "T13.5.1 Tools of the trade",
+      "kind": "atom",
+      "atom": "T13.5.1",
+      "requirements": []
+    },
+    {
+      "number": "200",
+      "title": "T13.6.1 Department structure and workflow",
+      "kind": "atom",
+      "atom": "T13.6.1",
+      "requirements": []
+    },
+    {
+      "number": "201",
+      "title": "T13.6.2 Trust, adoption and hiring",
+      "kind": "atom",
+      "atom": "T13.6.2",
+      "requirements": []
+    },
+    {
+      "number": "202",
+      "title": "T32.1.1 The referee pathway",
+      "kind": "atom",
+      "atom": "T32.1.1",
+      "requirements": []
+    },
+    {
+      "number": "203",
+      "title": "T32.1.2 Referee assessment and fitness",
+      "kind": "atom",
+      "atom": "T32.1.2",
+      "requirements": []
+    },
+    {
+      "number": "204",
+      "title": "T32.2.1 VAR and goal technology",
+      "kind": "atom",
+      "atom": "T32.2.1",
+      "requirements": []
+    },
+    {
+      "number": "205",
+      "title": "T32.3.1 Handball and DOGSO",
+      "kind": "atom",
+      "atom": "T32.3.1",
+      "requirements": []
+    },
+    {
+      "number": "206",
+      "title": "T32.3.2 Why decisions differ",
+      "kind": "atom",
+      "atom": "T32.3.2",
+      "requirements": []
+    },
+    {
+      "number": "207",
+      "title": "T32.4.1 Cards, suspensions, appeals",
+      "kind": "atom",
+      "atom": "T32.4.1",
+      "requirements": []
+    },
+    {
+      "number": "208",
+      "title": "T32.4.2 Wider disciplinary processes",
+      "kind": "atom",
+      "atom": "T32.4.2",
+      "requirements": []
+    },
+    {
+      "number": "209",
+      "title": "T32.5.1 How match-fixing works",
+      "kind": "atom",
+      "atom": "T32.5.1",
+      "requirements": []
+    },
+    {
+      "number": "210",
+      "title": "T32.5.2 Betting regulation and duties",
+      "kind": "atom",
+      "atom": "T32.5.2",
+      "requirements": []
+    },
+    {
+      "number": "211",
+      "title": "T14.2.3 Opposition report",
+      "kind": "atom",
+      "atom": "T14.2.3",
+      "requirements": []
+    },
+    {
+      "number": "212",
+      "title": "T14.2.5 Board paper and social breakdown",
+      "kind": "atom",
+      "atom": "T14.2.5",
+      "requirements": []
+    },
+    {
+      "number": "213",
+      "title": "T14.3.3 Coach presentation and opposition briefing",
+      "kind": "atom",
+      "atom": "T14.3.3",
+      "requirements": []
+    },
+    {
+      "number": "214",
+      "title": "T14.3.4 Recruitment pitch and board talk",
+      "kind": "atom",
+      "atom": "T14.3.4",
+      "requirements": []
+    },
+    {
+      "number": "215",
+      "title": "T15.1.1 Event, tracking and 360 data",
+      "kind": "atom",
+      "atom": "T15.1.1",
+      "requirements": []
+    },
+    {
+      "number": "216",
+      "title": "T15.1.2 Providers and licences",
+      "kind": "atom",
+      "atom": "T15.1.2",
+      "requirements": []
+    },
+    {
+      "number": "217",
+      "title": "T15.2.1 Data models and SPADL",
+      "kind": "atom",
+      "atom": "T15.2.1",
+      "requirements": []
+    },
+    {
+      "number": "218",
+      "title": "T15.2.2 Coordinates and kloppy",
+      "kind": "atom",
+      "atom": "T15.2.2",
+      "requirements": []
+    },
+    {
+      "number": "219",
+      "title": "T15.2.3 Data quality traps",
+      "kind": "atom",
+      "atom": "T15.2.3",
+      "requirements": []
+    },
+    {
+      "number": "220",
+      "title": "T16.1.1 Per 90 and possession adjustment",
+      "kind": "atom",
+      "atom": "T16.1.1",
+      "requirements": []
+    },
+    {
+      "number": "221",
+      "title": "T16.2.1 xG built from scratch",
+      "kind": "atom",
+      "atom": "T16.2.1",
+      "requirements": []
+    },
+    {
+      "number": "222",
+      "title": "T16.2.2 Expected assists (xA)",
+      "kind": "atom",
+      "atom": "T16.2.2",
+      "requirements": []
+    },
+    {
+      "number": "223",
+      "title": "T16.2.3 PSxG and goalkeeper metrics",
+      "kind": "atom",
+      "atom": "T16.2.3",
+      "requirements": []
+    },
+    {
+      "number": "224",
+      "title": "T16.3.1 Expected threat (xT)",
+      "kind": "atom",
+      "atom": "T16.3.1",
+      "requirements": []
+    },
+    {
+      "number": "225",
+      "title": "T16.3.2 VAEP: valuing every action",
+      "kind": "atom",
+      "atom": "T16.3.2",
+      "requirements": []
+    },
+    {
+      "number": "226",
+      "title": "T16.3.3 On-ball value (OBV)",
+      "kind": "atom",
+      "atom": "T16.3.3",
+      "requirements": []
+    },
+    {
+      "number": "227",
+      "title": "T16.4.1 Pitch control",
+      "kind": "atom",
+      "atom": "T16.4.1",
+      "requirements": []
+    },
+    {
+      "number": "228",
+      "title": "T16.4.2 Expected possession value (EPV)",
+      "kind": "atom",
+      "atom": "T16.4.2",
+      "requirements": []
+    },
+    {
+      "number": "229",
+      "title": "T16.5.1 PPDA and field tilt",
+      "kind": "atom",
+      "atom": "T16.5.1",
+      "requirements": []
+    },
+    {
+      "number": "230",
+      "title": "T16.5.2 Progressive actions and packing",
+      "kind": "atom",
+      "atom": "T16.5.2",
+      "requirements": []
+    },
+    {
+      "number": "231",
+      "title": "T16.6.1 Sample size and noise",
+      "kind": "atom",
+      "atom": "T16.6.1",
+      "requirements": []
+    },
+    {
+      "number": "232",
+      "title": "T16.6.2 Regression and metric stability",
+      "kind": "atom",
+      "atom": "T16.6.2",
+      "requirements": []
+    },
+    {
+      "number": "233",
+      "title": "T17.1.1 Reading a role's numbers",
+      "kind": "atom",
+      "atom": "T17.1.1",
+      "requirements": []
+    },
+    {
+      "number": "234",
+      "title": "T17.2.1 Goalkeepers by the numbers",
+      "kind": "atom",
+      "atom": "T17.2.1",
+      "requirements": []
+    },
+    {
+      "number": "235",
+      "title": "T17.2.2 Centre-back types",
+      "kind": "atom",
+      "atom": "T17.2.2",
+      "requirements": []
+    },
+    {
+      "number": "236",
+      "title": "T17.2.3 Full-backs and wing-backs",
+      "kind": "atom",
+      "atom": "T17.2.3",
+      "requirements": []
+    },
+    {
+      "number": "237",
+      "title": "T17.2.4 The 6",
+      "kind": "atom",
+      "atom": "T17.2.4",
+      "requirements": []
+    },
+    {
+      "number": "238",
+      "title": "T17.3.1 The 8",
+      "kind": "atom",
+      "atom": "T17.3.1",
+      "requirements": []
+    },
+    {
+      "number": "239",
+      "title": "T17.3.2 The 10",
+      "kind": "atom",
+      "atom": "T17.3.2",
+      "requirements": []
+    },
+    {
+      "number": "240",
+      "title": "T17.3.3 Wingers",
+      "kind": "atom",
+      "atom": "T17.3.3",
+      "requirements": []
+    },
+    {
+      "number": "241",
+      "title": "T17.3.4 Strikers and their sub-roles",
+      "kind": "atom",
+      "atom": "T17.3.4",
+      "requirements": []
+    },
+    {
+      "number": "242",
+      "title": "T17.4.1 Possession and team style",
+      "kind": "atom",
+      "atom": "T17.4.1",
+      "requirements": []
+    },
+    {
+      "number": "243",
+      "title": "T17.4.2 League, game state, teammates",
+      "kind": "atom",
+      "atom": "T17.4.2",
+      "requirements": []
+    },
+    {
+      "number": "244",
+      "title": "T17.5.1 Defensive and passing fakes",
+      "kind": "atom",
+      "atom": "T17.5.1",
+      "requirements": []
+    },
+    {
+      "number": "245",
+      "title": "T17.5.2 Outcome versus expected",
+      "kind": "atom",
+      "atom": "T17.5.2",
+      "requirements": []
+    },
+    {
+      "number": "246",
+      "title": "T17.5.3 Minutes, systems and radars",
+      "kind": "atom",
+      "atom": "T17.5.3",
+      "requirements": []
+    },
+    {
+      "number": "247",
+      "title": "T17.6.1 Skill or luck?",
+      "kind": "atom",
+      "atom": "T17.6.1",
+      "requirements": []
+    },
+    {
+      "number": "248",
+      "title": "T17.6.2 Comparing two players properly",
+      "kind": "atom",
+      "atom": "T17.6.2",
+      "requirements": []
+    },
+    {
+      "number": "249",
+      "title": "T17.7.1 From numbers to a verdict",
+      "kind": "atom",
+      "atom": "T17.7.1",
+      "requirements": []
+    },
+    {
+      "number": "250",
+      "title": "T18.1.1 Python cell and StatsBomb data",
+      "kind": "atom",
+      "atom": "T18.1.1",
+      "requirements": []
+    },
+    {
+      "number": "251",
+      "title": "T18.2.1 Shot maps and pass networks",
+      "kind": "atom",
+      "atom": "T18.2.1",
+      "requirements": []
+    },
+    {
+      "number": "252",
+      "title": "T18.2.2 Radars and pizza charts",
+      "kind": "atom",
+      "atom": "T18.2.2",
+      "requirements": []
+    },
+    {
+      "number": "253",
+      "title": "T18.3.1 Build an xG model",
+      "kind": "atom",
+      "atom": "T18.3.1",
+      "requirements": []
+    },
+    {
+      "number": "254",
+      "title": "T18.3.2 Compute xT",
+      "kind": "atom",
+      "atom": "T18.3.2",
+      "requirements": []
+    },
+    {
+      "number": "255",
+      "title": "T18.3.3 Pitch control from tracking",
+      "kind": "atom",
+      "atom": "T18.3.3",
+      "requirements": []
+    },
+    {
+      "number": "256",
+      "title": "T18.4.1 Labs on your local data",
+      "kind": "atom",
+      "atom": "T18.4.1",
+      "requirements": []
+    },
+    {
+      "number": "257",
+      "title": "T19.1.1 Classification and regression",
+      "kind": "atom",
+      "atom": "T19.1.1",
+      "requirements": []
+    },
+    {
+      "number": "258",
+      "title": "T19.1.2 Clustering players into roles",
+      "kind": "atom",
+      "atom": "T19.1.2",
+      "requirements": []
+    },
+    {
+      "number": "259",
+      "title": "T19.2.1 Projection, ageing and translation",
+      "kind": "atom",
+      "atom": "T19.2.1",
+      "requirements": []
+    },
+    {
+      "number": "260",
+      "title": "T19.2.2 Valuation and similarity search",
+      "kind": "atom",
+      "atom": "T19.2.2",
+      "requirements": []
+    },
+    {
+      "number": "261",
+      "title": "T19.2.3 Injury-risk and match models",
+      "kind": "atom",
+      "atom": "T19.2.3",
+      "requirements": []
+    },
+    {
+      "number": "262",
+      "title": "T19.3.1 Learning from tracking data",
+      "kind": "atom",
+      "atom": "T19.3.1",
+      "requirements": []
+    },
+    {
+      "number": "263",
+      "title": "T19.3.2 Graph and sequence models",
+      "kind": "atom",
+      "atom": "T19.3.2",
+      "requirements": []
+    },
+    {
+      "number": "264",
+      "title": "T19.4.1 How broadcast tracking works",
+      "kind": "atom",
+      "atom": "T19.4.1",
+      "requirements": []
+    },
+    {
+      "number": "265",
+      "title": "T19.4.2 Open computer-vision tools lab",
+      "kind": "atom",
+      "atom": "T19.4.2",
+      "requirements": []
+    },
+    {
+      "number": "266",
+      "title": "T19.5.1 LLMs drafting reports",
+      "kind": "atom",
+      "atom": "T19.5.1",
+      "requirements": []
+    },
+    {
+      "number": "267",
+      "title": "T19.5.2 Searching players and video",
+      "kind": "atom",
+      "atom": "T19.5.2",
+      "requirements": []
+    },
+    {
+      "number": "268",
+      "title": "T19.5.3 AI agents in recruitment",
+      "kind": "atom",
+      "atom": "T19.5.3",
+      "requirements": []
+    },
+    {
+      "number": "269",
+      "title": "T19.5.4 Hallucination, bias, over-trust",
+      "kind": "atom",
+      "atom": "T19.5.4",
+      "requirements": []
+    },
+    {
+      "number": "270",
+      "title": "T19.6.1 Validation and leakage",
+      "kind": "atom",
+      "atom": "T19.6.1",
+      "requirements": []
+    },
+    {
+      "number": "271",
+      "title": "T19.6.2 Calibration, uncertainty, coach usefulness",
+      "kind": "atom",
+      "atom": "T19.6.2",
+      "requirements": []
+    },
+    {
+      "number": "272",
+      "title": "T19.7.1 Player data rights and GDPR",
+      "kind": "atom",
+      "atom": "T19.7.1",
+      "requirements": []
+    },
+    {
+      "number": "273",
+      "title": "T19.7.2 Wearable consent and fairness",
+      "kind": "atom",
+      "atom": "T19.7.2",
+      "requirements": []
+    },
+    {
+      "number": "274",
+      "title": "T19.8.1 Scouting-model portfolio piece",
+      "kind": "atom",
+      "atom": "T19.8.1",
+      "requirements": []
+    },
+    {
+      "number": "275",
+      "title": "T40.1.1 Data and video vendor map",
+      "kind": "atom",
+      "atom": "T40.1.1",
+      "requirements": []
+    },
+    {
+      "number": "276",
+      "title": "T40.2.1 Integration, APIs and data ownership",
+      "kind": "atom",
+      "atom": "T40.2.1",
+      "requirements": []
+    },
+    {
+      "number": "277",
+      "title": "T40.3.1 Evaluating accuracy and licences",
+      "kind": "atom",
+      "atom": "T40.3.1",
+      "requirements": []
+    },
+    {
+      "number": "278",
+      "title": "T40.3.2 Pricing and contract terms",
+      "kind": "atom",
+      "atom": "T40.3.2",
+      "requirements": []
+    },
+    {
+      "number": "279",
+      "title": "T40.4.1 Build versus buy",
+      "kind": "atom",
+      "atom": "T40.4.1",
+      "requirements": []
+    },
+    {
+      "number": "280",
+      "title": "T20.1.1 The head of data role",
+      "kind": "atom",
+      "atom": "T20.1.1",
+      "requirements": []
+    },
+    {
+      "number": "281",
+      "title": "T20.2.1 Buying data and build versus buy",
+      "kind": "atom",
+      "atom": "T20.2.1",
+      "requirements": []
+    },
+    {
+      "number": "282",
+      "title": "T20.2.2 Warehouse, pipelines and dashboards",
+      "kind": "atom",
+      "atom": "T20.2.2",
+      "requirements": []
+    },
+    {
+      "number": "283",
+      "title": "T20.3.1 Building the data team",
+      "kind": "atom",
+      "atom": "T20.3.1",
+      "requirements": []
+    },
+    {
+      "number": "284",
+      "title": "T20.4.1 Winning the coach over",
+      "kind": "atom",
+      "atom": "T20.4.1",
+      "requirements": []
+    },
+    {
+      "number": "285",
+      "title": "T20.4.2 Sporting director, recruitment, medical",
+      "kind": "atom",
+      "atom": "T20.4.2",
+      "requirements": []
+    },
+    {
+      "number": "286",
+      "title": "T20.4.3 Models into decisions",
+      "kind": "atom",
+      "atom": "T20.4.3",
+      "requirements": []
+    },
+    {
+      "number": "287",
+      "title": "T20.4.4 Why analytics gets ignored",
+      "kind": "atom",
+      "atom": "T20.4.4",
+      "requirements": []
+    },
+    {
+      "number": "288",
+      "title": "T20.5.1 Research agenda and impact",
+      "kind": "atom",
+      "atom": "T20.5.1",
+      "requirements": []
+    },
+    {
+      "number": "289",
+      "title": "T20.6.1 Liverpool's research team",
+      "kind": "atom",
+      "atom": "T20.6.1",
+      "requirements": []
+    },
+    {
+      "number": "290",
+      "title": "T20.6.2 Brentford, Brighton and others",
+      "kind": "atom",
+      "atom": "T20.6.2",
+      "requirements": []
+    },
+    {
+      "number": "291",
+      "title": "T21.5.1 Youth scouting and relative age",
+      "kind": "atom",
+      "atom": "T21.5.1",
+      "requirements": []
+    },
+    {
+      "number": "292",
+      "title": "T22.1.1 Squad mapping",
+      "kind": "atom",
+      "atom": "T22.1.1",
+      "requirements": []
+    },
+    {
+      "number": "293",
+      "title": "T22.1.2 Role profiles and player DNA",
+      "kind": "atom",
+      "atom": "T22.1.2",
+      "requirements": []
+    },
+    {
+      "number": "294",
+      "title": "T22.2.1 Data-led shortlists",
+      "kind": "atom",
+      "atom": "T22.2.1",
+      "requirements": []
+    },
+    {
+      "number": "295",
+      "title": "T22.2.2 Similarity and league strength",
+      "kind": "atom",
+      "atom": "T22.2.2",
+      "requirements": []
+    },
+    {
+      "number": "296",
+      "title": "T22.2.3 Age curves",
+      "kind": "atom",
+      "atom": "T22.2.3",
+      "requirements": []
+    },
+    {
+      "number": "297",
+      "title": "T22.3.1 The recruitment workflow",
+      "kind": "atom",
+      "atom": "T22.3.1",
+      "requirements": []
+    },
+    {
+      "number": "298",
+      "title": "T22.3.2 Risk and the recruitment meeting",
+      "kind": "atom",
+      "atom": "T22.3.2",
+      "requirements": []
+    },
+    {
+      "number": "299",
+      "title": "T22.4.1 Networks and where value hides",
+      "kind": "atom",
+      "atom": "T22.4.1",
+      "requirements": []
+    },
+    {
+      "number": "300",
+      "title": "T22.5.1 Leading the scout network",
+      "kind": "atom",
+      "atom": "T22.5.1",
+      "requirements": []
+    },
+    {
+      "number": "301",
+      "title": "T22.5.2 Budget, platforms and calendar",
+      "kind": "atom",
+      "atom": "T22.5.2",
+      "requirements": []
+    },
+    {
+      "number": "302",
+      "title": "T22.5.3 Succession and agents",
+      "kind": "atom",
+      "atom": "T22.5.3",
+      "requirements": []
+    },
+    {
+      "number": "303",
+      "title": "T22.6.1 Your scouting model project",
+      "kind": "atom",
+      "atom": "T22.6.1",
+      "requirements": []
+    },
+    {
+      "number": "304",
+      "title": "T41.1.1 Background checks",
+      "kind": "atom",
+      "atom": "T41.1.1",
+      "requirements": []
+    },
+    {
+      "number": "305",
+      "title": "T41.2.1 Negotiation theory for directors",
+      "kind": "atom",
+      "atom": "T41.2.1",
+      "requirements": []
+    },
+    {
+      "number": "306",
+      "title": "T23.1.1 How a transfer happens",
+      "kind": "atom",
+      "atom": "T23.1.1",
+      "requirements": []
+    },
+    {
+      "number": "307",
+      "title": "T23.1.2 Windows, TMS and market moves",
+      "kind": "atom",
+      "atom": "T23.1.2",
+      "requirements": []
+    },
+    {
+      "number": "308",
+      "title": "T23.2.1 Valuation inputs",
+      "kind": "atom",
+      "atom": "T23.2.1",
+      "requirements": []
+    },
+    {
+      "number": "309",
+      "title": "T23.2.2 Comparables and value models",
+      "kind": "atom",
+      "atom": "T23.2.2",
+      "requirements": []
+    },
+    {
+      "number": "310",
+      "title": "T23.2.3 Asking, walk-away, expected fee",
+      "kind": "atom",
+      "atom": "T23.2.3",
+      "requirements": []
+    },
+    {
+      "number": "311",
+      "title": "T23.3.1 Bid structure and add-ons",
+      "kind": "atom",
+      "atom": "T23.3.1",
+      "requirements": []
+    },
+    {
+      "number": "312",
+      "title": "T23.3.2 Loan option versus obligation",
+      "kind": "atom",
+      "atom": "T23.3.2",
+      "requirements": []
+    },
+    {
+      "number": "313",
+      "title": "T23.3.3 Avoiding overpaying",
+      "kind": "atom",
+      "atom": "T23.3.3",
+      "requirements": []
+    },
+    {
+      "number": "314",
+      "title": "T23.4.1 When to sell, sell or keep",
+      "kind": "atom",
+      "atom": "T23.4.1",
+      "requirements": []
+    },
+    {
+      "number": "315",
+      "title": "T23.4.2 Buyers and creating competition",
+      "kind": "atom",
+      "atom": "T23.4.2",
+      "requirements": []
+    },
+    {
+      "number": "316",
+      "title": "T23.4.3 Sell-on and buy-back",
+      "kind": "atom",
+      "atom": "T23.4.3",
+      "requirements": []
+    },
+    {
+      "number": "317",
+      "title": "T23.4.4 Profit on sale and selling clubs",
+      "kind": "atom",
+      "atom": "T23.4.4",
+      "requirements": []
+    },
+    {
+      "number": "318",
+      "title": "T23.5.1 Wage bands, bonuses, image rights",
+      "kind": "atom",
+      "atom": "T23.5.1",
+      "requirements": []
+    },
+    {
+      "number": "319",
+      "title": "T23.5.2 Contract length and release clauses",
+      "kind": "atom",
+      "atom": "T23.5.2",
+      "requirements": []
+    },
+    {
+      "number": "320",
+      "title": "T23.5.3 Expiry risk and Bosman",
+      "kind": "atom",
+      "atom": "T23.5.3",
+      "requirements": []
+    },
+    {
+      "number": "321",
+      "title": "T23.5.4 Wage-to-revenue and wage data",
+      "kind": "atom",
+      "atom": "T23.5.4",
+      "requirements": []
+    },
+    {
+      "number": "322",
+      "title": "T23.6.1 Agent rules and fees",
+      "kind": "atom",
+      "atom": "T23.6.1",
+      "requirements": []
+    },
+    {
+      "number": "323",
+      "title": "T23.6.2 Negotiation and renewals",
+      "kind": "atom",
+      "atom": "T23.6.2",
+      "requirements": []
+    },
+    {
+      "number": "324",
+      "title": "T23.7.1 RSTP and loan rules",
+      "kind": "atom",
+      "atom": "T23.7.1",
+      "requirements": []
+    },
+    {
+      "number": "325",
+      "title": "T23.7.2 Solidarity and training compensation",
+      "kind": "atom",
+      "atom": "T23.7.2",
+      "requirements": []
+    },
+    {
+      "number": "326",
+      "title": "T23.7.3 Work permits",
+      "kind": "atom",
+      "atom": "T23.7.3",
+      "requirements": []
+    },
+    {
+      "number": "327",
+      "title": "T23.8.1 Amortisation and impairment",
+      "kind": "atom",
+      "atom": "T23.8.1",
+      "requirements": []
+    },
+    {
+      "number": "328",
+      "title": "T23.8.2 Cash flow versus accounting",
+      "kind": "atom",
+      "atom": "T23.8.2",
+      "requirements": []
+    },
+    {
+      "number": "329",
+      "title": "T23.8.3 Squad-cost rules for deals",
+      "kind": "atom",
+      "atom": "T23.8.3",
+      "requirements": []
+    },
+    {
+      "number": "330",
+      "title": "T23.8.4 Worked club accounts",
+      "kind": "atom",
+      "atom": "T23.8.4",
+      "requirements": []
+    },
+    {
+      "number": "331",
+      "title": "T23.9.1 Loan strategy",
+      "kind": "atom",
+      "atom": "T23.9.1",
+      "requirements": []
+    },
+    {
+      "number": "332",
+      "title": "T23.9.2 Monitoring loans",
+      "kind": "atom",
+      "atom": "T23.9.2",
+      "requirements": []
+    },
+    {
+      "number": "333",
+      "title": "T23.10.1 Great sales and record deals",
+      "kind": "atom",
+      "atom": "T23.10.1",
+      "requirements": []
+    },
+    {
+      "number": "334",
+      "title": "T23.10.2 Bad buys and expiry disasters",
+      "kind": "atom",
+      "atom": "T23.10.2",
+      "requirements": []
+    },
+    {
+      "number": "335",
+      "title": "T23.10.3 Smart free transfers",
+      "kind": "atom",
+      "atom": "T23.10.3",
+      "requirements": []
+    },
+    {
+      "number": "336",
+      "title": "T34.1.1 Emergency and free-agent registration",
+      "kind": "atom",
+      "atom": "T34.1.1",
+      "requirements": []
+    },
+    {
+      "number": "337",
+      "title": "T34.2.1 UEFA squad lists",
+      "kind": "atom",
+      "atom": "T34.2.1",
+      "requirements": []
+    },
+    {
+      "number": "338",
+      "title": "T34.3.1 Deal-sheet errors and failed registrations",
+      "kind": "atom",
+      "atom": "T34.3.1",
+      "requirements": []
+    },
+    {
+      "number": "339",
+      "title": "T34.4.1 Work permits: UK and Saudi",
+      "kind": "atom",
+      "atom": "T34.4.1",
+      "requirements": []
+    },
+    {
+      "number": "340",
+      "title": "T24.1.1 Academy director and EPPP",
+      "kind": "atom",
+      "atom": "T24.1.1",
+      "requirements": []
+    },
+    {
+      "number": "341",
+      "title": "T24.1.2 Age phases and curriculum",
+      "kind": "atom",
+      "atom": "T24.1.2",
+      "requirements": []
+    },
+    {
+      "number": "342",
+      "title": "T24.2.1 Long-term player development",
+      "kind": "atom",
+      "atom": "T24.2.1",
+      "requirements": []
+    },
+    {
+      "number": "343",
+      "title": "T24.2.2 Relative age and maturation",
+      "kind": "atom",
+      "atom": "T24.2.2",
+      "requirements": []
+    },
+    {
+      "number": "344",
+      "title": "T24.2.3 Youth talent ID",
+      "kind": "atom",
+      "atom": "T24.2.3",
+      "requirements": []
+    },
+    {
+      "number": "345",
+      "title": "T24.3.1 Development plans and welfare",
+      "kind": "atom",
+      "atom": "T24.3.1",
+      "requirements": []
+    },
+    {
+      "number": "346",
+      "title": "T24.4.1 Pathway to the first team",
+      "kind": "atom",
+      "atom": "T24.4.1",
+      "requirements": []
+    },
+    {
+      "number": "347",
+      "title": "T24.4.2 Measuring academy success",
+      "kind": "atom",
+      "atom": "T24.4.2",
+      "requirements": []
+    },
+    {
+      "number": "348",
+      "title": "T24.5.1 Academy as a business",
+      "kind": "atom",
+      "atom": "T24.5.1",
+      "requirements": []
+    },
+    {
+      "number": "349",
+      "title": "T24.6.1 Producers versus sellers",
+      "kind": "atom",
+      "atom": "T24.6.1",
+      "requirements": []
+    },
+    {
+      "number": "350",
+      "title": "T35.1.1 Why football is regulated",
+      "kind": "atom",
+      "atom": "T35.1.1",
+      "requirements": []
+    },
+    {
+      "number": "351",
+      "title": "T35.2.1 UEFA sanctions and cases",
+      "kind": "atom",
+      "atom": "T35.2.1",
+      "requirements": []
+    },
+    {
+      "number": "352",
+      "title": "T35.3.1 PSR history and cases",
+      "kind": "atom",
+      "atom": "T35.3.1",
+      "requirements": []
+    },
+    {
+      "number": "353",
+      "title": "T35.4.1 LaLiga cost control",
+      "kind": "atom",
+      "atom": "T35.4.1",
+      "requirements": []
+    },
+    {
+      "number": "354",
+      "title": "T35.5.1 Saudi financial oversight",
+      "kind": "atom",
+      "atom": "T35.5.1",
+      "requirements": []
+    },
+    {
+      "number": "355",
+      "title": "T35.6.1 One transfer, four regimes",
+      "kind": "atom",
+      "atom": "T35.6.1",
+      "requirements": []
+    },
+    {
+      "number": "356",
+      "title": "T35.6.2 Accounting tricks versus substance",
+      "kind": "atom",
+      "atom": "T35.6.2",
+      "requirements": []
+    },
+    {
+      "number": "357",
+      "title": "T25.1.1 The sporting director job",
+      "kind": "atom",
+      "atom": "T25.1.1",
+      "requirements": []
+    },
+    {
+      "number": "358",
+      "title": "T25.2.1 Club philosophy and profiles",
+      "kind": "atom",
+      "atom": "T25.2.1",
+      "requirements": []
+    },
+    {
+      "number": "359",
+      "title": "T25.3.1 Coach profiling and shortlist",
+      "kind": "atom",
+      "atom": "T25.3.1",
+      "requirements": []
+    },
+    {
+      "number": "360",
+      "title": "T25.3.2 Interviews and coach contracts",
+      "kind": "atom",
+      "atom": "T25.3.2",
+      "requirements": []
+    },
+    {
+      "number": "361",
+      "title": "T25.3.3 Managing and changing the coach",
+      "kind": "atom",
+      "atom": "T25.3.3",
+      "requirements": []
+    },
+    {
+      "number": "362",
+      "title": "T25.4.1 Department design and budgets",
+      "kind": "atom",
+      "atom": "T25.4.1",
+      "requirements": []
+    },
+    {
+      "number": "363",
+      "title": "T25.5.1 Three-year squad map",
+      "kind": "atom",
+      "atom": "T25.5.1",
+      "requirements": []
+    },
+    {
+      "number": "364",
+      "title": "T25.5.2 Renewals, cycles and windows",
+      "kind": "atom",
+      "atom": "T25.5.2",
+      "requirements": []
+    },
+    {
+      "number": "365",
+      "title": "T25.6.1 Football budget and SCR",
+      "kind": "atom",
+      "atom": "T25.6.1",
+      "requirements": []
+    },
+    {
+      "number": "366",
+      "title": "T25.7.1 Frameworks and pre-mortems",
+      "kind": "atom",
+      "atom": "T25.7.1",
+      "requirements": []
+    },
+    {
+      "number": "367",
+      "title": "T25.7.2 Sunk cost, recency, star power",
+      "kind": "atom",
+      "atom": "T25.7.2",
+      "requirements": []
+    },
+    {
+      "number": "368",
+      "title": "T25.8.1 Owners and the board",
+      "kind": "atom",
+      "atom": "T25.8.1",
+      "requirements": []
+    },
+    {
+      "number": "369",
+      "title": "T25.8.2 Coach, players and agents",
+      "kind": "atom",
+      "atom": "T25.8.2",
+      "requirements": []
+    },
+    {
+      "number": "370",
+      "title": "T25.8.3 Fans, media and crisis",
+      "kind": "atom",
+      "atom": "T25.8.3",
+      "requirements": []
+    },
+    {
+      "number": "371",
+      "title": "T25.9.1 Multi-club ownership",
+      "kind": "atom",
+      "atom": "T25.9.1",
+      "requirements": []
+    },
+    {
+      "number": "372",
+      "title": "T25.10.1 Case study: Brighton",
+      "kind": "atom",
+      "atom": "T25.10.1",
+      "requirements": []
+    },
+    {
+      "number": "373",
+      "title": "T25.10.2 Case study: Brentford",
+      "kind": "atom",
+      "atom": "T25.10.2",
+      "requirements": []
+    },
+    {
+      "number": "374",
+      "title": "T25.10.3 Case study: Liverpool, Klopp, FSG",
+      "kind": "atom",
+      "atom": "T25.10.3",
+      "requirements": []
+    },
+    {
+      "number": "375",
+      "title": "T25.10.4 Case study: Manchester City",
+      "kind": "atom",
+      "atom": "T25.10.4",
+      "requirements": []
+    },
+    {
+      "number": "376",
+      "title": "T25.10.5 Case study: Arsenal's rebuild",
+      "kind": "atom",
+      "atom": "T25.10.5",
+      "requirements": []
+    },
+    {
+      "number": "377",
+      "title": "T25.10.6 Cautionary tales",
+      "kind": "atom",
+      "atom": "T25.10.6",
+      "requirements": []
+    },
+    {
+      "number": "378",
+      "title": "T25.10.7 Midtjylland, Benfica, Red Bull",
+      "kind": "atom",
+      "atom": "T25.10.7",
+      "requirements": []
+    },
+    {
+      "number": "379",
+      "title": "T45.1.1 AFC and Saudi licence routes",
+      "kind": "atom",
+      "atom": "T45.1.1",
+      "requirements": []
+    },
+    {
+      "number": "380",
+      "title": "T45.2.1 Director and management education",
+      "kind": "atom",
+      "atom": "T45.2.1",
+      "requirements": []
+    },
+    {
+      "number": "381",
+      "title": "T45.3.1 Analyst and data career routes",
+      "kind": "atom",
+      "atom": "T45.3.1",
+      "requirements": []
+    },
+    {
+      "number": "382",
+      "title": "T45.3.2 Portfolio and proof of work",
+      "kind": "atom",
+      "atom": "T45.3.2",
+      "requirements": []
+    },
+    {
+      "number": "383",
+      "title": "T45.4.1 Typical director backgrounds",
+      "kind": "atom",
+      "atom": "T45.4.1",
+      "requirements": []
+    },
+    {
+      "number": "384",
+      "title": "T45.4.2 Network and the Saudi market",
+      "kind": "atom",
+      "atom": "T45.4.2",
+      "requirements": []
+    },
+    {
+      "number": "385",
+      "title": "T26.1.1 The CEO's job",
+      "kind": "atom",
+      "atom": "T26.1.1",
+      "requirements": []
+    },
+    {
+      "number": "386",
+      "title": "T26.1.2 Revenue streams and distribution",
+      "kind": "atom",
+      "atom": "T26.1.2",
+      "requirements": []
+    },
+    {
+      "number": "387",
+      "title": "T26.2.1 Sponsorship and brand",
+      "kind": "atom",
+      "atom": "T26.2.1",
+      "requirements": []
+    },
+    {
+      "number": "388",
+      "title": "T26.2.2 Fans, digital and global growth",
+      "kind": "atom",
+      "atom": "T26.2.2",
+      "requirements": []
+    },
+    {
+      "number": "389",
+      "title": "T26.3.1 Stadium and ticketing",
+      "kind": "atom",
+      "atom": "T26.3.1",
+      "requirements": []
+    },
+    {
+      "number": "390",
+      "title": "T26.4.1 Budget, cash and debt",
+      "kind": "atom",
+      "atom": "T26.4.1",
+      "requirements": []
+    },
+    {
+      "number": "391",
+      "title": "T26.4.2 Ownership and investment",
+      "kind": "atom",
+      "atom": "T26.4.2",
+      "requirements": []
+    },
+    {
+      "number": "392",
+      "title": "T26.4.3 Reading annual accounts",
+      "kind": "atom",
+      "atom": "T26.4.3",
+      "requirements": []
+    },
+    {
+      "number": "393",
+      "title": "T26.5.1 Board and the regulator",
+      "kind": "atom",
+      "atom": "T26.5.1",
+      "requirements": []
+    },
+    {
+      "number": "394",
+      "title": "T26.5.2 Owners' test and fan rules",
+      "kind": "atom",
+      "atom": "T26.5.2",
+      "requirements": []
+    },
+    {
+      "number": "395",
+      "title": "T26.6.1 Leading the whole club",
+      "kind": "atom",
+      "atom": "T26.6.1",
+      "requirements": []
+    },
+    {
+      "number": "396",
+      "title": "T39.1.1 Germany: 50+1 and licensing",
+      "kind": "atom",
+      "atom": "T39.1.1",
+      "requirements": []
+    },
+    {
+      "number": "397",
+      "title": "T39.2.1 MLS: single entity and cap",
+      "kind": "atom",
+      "atom": "T39.2.1",
+      "requirements": []
+    },
+    {
+      "number": "398",
+      "title": "T39.3.1 Brazil: SAF law",
+      "kind": "atom",
+      "atom": "T39.3.1",
+      "requirements": []
+    },
+    {
+      "number": "399",
+      "title": "T39.3.2 South American export economy",
+      "kind": "atom",
+      "atom": "T39.3.2",
+      "requirements": []
+    },
+    {
+      "number": "400",
+      "title": "T39.4.1 Multi-club and state ownership",
+      "kind": "atom",
+      "atom": "T39.4.1",
+      "requirements": []
+    },
+    {
+      "number": "401",
+      "title": "T39.5.1 Compare the models",
+      "kind": "atom",
+      "atom": "T39.5.1",
+      "requirements": []
+    },
+    {
+      "number": "402",
+      "title": "T42.1.1 Media landscape and obligations",
+      "kind": "atom",
+      "atom": "T42.1.1",
+      "requirements": []
+    },
+    {
+      "number": "403",
+      "title": "T42.2.1 Crisis statements",
+      "kind": "atom",
+      "atom": "T42.2.1",
+      "requirements": []
+    },
+    {
+      "number": "404",
+      "title": "T42.2.2 Social media policy",
+      "kind": "atom",
+      "atom": "T42.2.2",
+      "requirements": []
+    },
+    {
+      "number": "405",
+      "title": "T42.3.1 Reporting to owners without leaking",
+      "kind": "atom",
+      "atom": "T42.3.1",
+      "requirements": []
+    },
+    {
+      "number": "406",
+      "title": "T42.4.1 Talking to fans",
+      "kind": "atom",
+      "atom": "T42.4.1",
+      "requirements": []
+    },
+    {
+      "number": "407",
+      "title": "T44.1.1 Stadium economics",
+      "kind": "atom",
+      "atom": "T44.1.1",
+      "requirements": []
+    },
+    {
+      "number": "408",
+      "title": "T44.2.1 Safety and sightlines",
+      "kind": "atom",
+      "atom": "T44.2.1",
+      "requirements": []
+    },
+    {
+      "number": "409",
+      "title": "T44.2.2 Pitch technology and climate",
+      "kind": "atom",
+      "atom": "T44.2.2",
+      "requirements": []
+    },
+    {
+      "number": "410",
+      "title": "T44.3.1 Training ground design",
+      "kind": "atom",
+      "atom": "T44.3.1",
+      "requirements": []
+    },
+    {
+      "number": "411",
+      "title": "T44.4.1 Megaproject delivery risk",
+      "kind": "atom",
+      "atom": "T44.4.1",
+      "requirements": []
+    },
+    {
+      "number": "412",
+      "title": "T44.4.2 The 2034 stadium programme",
+      "kind": "atom",
+      "atom": "T44.4.2",
+      "requirements": []
+    },
+    {
+      "number": "413",
+      "title": "T44.5.1 Stadium and facility standards",
+      "kind": "atom",
+      "atom": "T44.5.1",
+      "requirements": []
+    },
+    {
+      "number": "414",
+      "title": "T27.1.1 The Handbook and checking rules",
+      "kind": "atom",
+      "atom": "T27.1.1",
+      "requirements": []
+    },
+    {
+      "number": "415",
+      "title": "T27.1.2 Ownership and the regulator",
+      "kind": "atom",
+      "atom": "T27.1.2",
+      "requirements": []
+    },
+    {
+      "number": "416",
+      "title": "T27.2.1 SCR, SSR and UEFA rules",
+      "kind": "atom",
+      "atom": "T27.2.1",
+      "requirements": []
+    },
+    {
+      "number": "417",
+      "title": "T27.2.2 Broadcast and commercial money",
+      "kind": "atom",
+      "atom": "T27.2.2",
+      "requirements": []
+    },
+    {
+      "number": "418",
+      "title": "T27.2.3 Reading a PL club's accounts",
+      "kind": "atom",
+      "atom": "T27.2.3",
+      "requirements": []
+    },
+    {
+      "number": "419",
+      "title": "T27.3.1 Squad, homegrown, permits, EPPP",
+      "kind": "atom",
+      "atom": "T27.3.1",
+      "requirements": []
+    },
+    {
+      "number": "420",
+      "title": "T27.4.1 Strategy by club type",
+      "kind": "atom",
+      "atom": "T27.4.1",
+      "requirements": []
+    },
+    {
+      "number": "421",
+      "title": "T27.5.1 Saudi Pro League structure",
+      "kind": "atom",
+      "atom": "T27.5.1",
+      "requirements": []
+    },
+    {
+      "number": "422",
+      "title": "T27.5.2 PACE and foreign-player rules",
+      "kind": "atom",
+      "atom": "T27.5.2",
+      "requirements": []
+    },
+    {
+      "number": "423",
+      "title": "T27.5.3 Career paths at home",
+      "kind": "atom",
+      "atom": "T27.5.3",
+      "requirements": []
+    },
+    {
+      "number": "424",
+      "title": "T33.1.1 FIFA and the pyramid",
+      "kind": "atom",
+      "atom": "T33.1.1",
+      "requirements": []
+    },
+    {
+      "number": "425",
+      "title": "T33.1.2 Football Tribunal and the DRC",
+      "kind": "atom",
+      "atom": "T33.1.2",
+      "requirements": []
+    },
+    {
+      "number": "426",
+      "title": "T33.1.3 CAS and EU courts",
+      "kind": "atom",
+      "atom": "T33.1.3",
+      "requirements": []
+    },
+    {
+      "number": "427",
+      "title": "T33.2.1 Contract stability and breach",
+      "kind": "atom",
+      "atom": "T33.2.1",
+      "requirements": []
+    },
+    {
+      "number": "428",
+      "title": "T33.3.1 International minor transfers",
+      "kind": "atom",
+      "atom": "T33.3.1",
+      "requirements": []
+    },
+    {
+      "number": "429",
+      "title": "T33.3.2 Academy protection and safeguarding",
+      "kind": "atom",
+      "atom": "T33.3.2",
+      "requirements": []
+    },
+    {
+      "number": "430",
+      "title": "T33.4.1 Third-party ownership",
+      "kind": "atom",
+      "atom": "T33.4.1",
+      "requirements": []
+    },
+    {
+      "number": "431",
+      "title": "T33.5.1 The anti-doping system",
+      "kind": "atom",
+      "atom": "T33.5.1",
+      "requirements": []
+    },
+    {
+      "number": "432",
+      "title": "T33.5.2 Doping cases and club duties",
+      "kind": "atom",
+      "atom": "T33.5.2",
+      "requirements": []
+    },
+    {
+      "number": "433",
+      "title": "T38.1.1 SAFF, SPL and the ministry",
+      "kind": "atom",
+      "atom": "T38.1.1",
+      "requirements": []
+    },
+    {
+      "number": "434",
+      "title": "T38.1.2 Club ownership and privatisation",
+      "kind": "atom",
+      "atom": "T38.1.2",
+      "requirements": []
+    },
+    {
+      "number": "435",
+      "title": "T38.2.1 Foreign quota, lists and windows",
+      "kind": "atom",
+      "atom": "T38.2.1",
+      "requirements": []
+    },
+    {
+      "number": "436",
+      "title": "T38.3.1 Saudi cups and Asia",
+      "kind": "atom",
+      "atom": "T38.3.1",
+      "requirements": []
+    },
+    {
+      "number": "437",
+      "title": "T38.3.2 Club World Cup and Asian slots",
+      "kind": "atom",
+      "atom": "T38.3.2",
+      "requirements": []
+    },
+    {
+      "number": "438",
+      "title": "T38.4.1 Vision 2030 and sport",
+      "kind": "atom",
+      "atom": "T38.4.1",
+      "requirements": []
+    },
+    {
+      "number": "439",
+      "title": "T38.4.2 The 2034 World Cup",
+      "kind": "atom",
+      "atom": "T38.4.2",
+      "requirements": []
+    },
+    {
+      "number": "440",
+      "title": "T38.5.1 Academies and the national team",
+      "kind": "atom",
+      "atom": "T38.5.1",
+      "requirements": []
+    },
+    {
+      "number": "441",
+      "title": "T38.5.2 Foreign stars, wages, recruitment",
+      "kind": "atom",
+      "atom": "T38.5.2",
+      "requirements": []
+    },
+    {
+      "number": "442",
+      "title": "T43.1.1 Super League and the Fan-led Review",
+      "kind": "atom",
+      "atom": "T43.1.1",
+      "requirements": []
+    },
+    {
+      "number": "443",
+      "title": "T43.1.2 Club collapses",
+      "kind": "atom",
+      "atom": "T43.1.2",
+      "requirements": []
+    },
+    {
+      "number": "444",
+      "title": "T43.2.1 The regulator: Act and licence",
+      "kind": "atom",
+      "atom": "T43.2.1",
+      "requirements": []
+    },
+    {
+      "number": "445",
+      "title": "T43.3.1 Fan voice and heritage",
+      "kind": "atom",
+      "atom": "T43.3.1",
+      "requirements": []
+    },
+    {
+      "number": "446",
+      "title": "T43.4.1 What Saudi could borrow",
+      "kind": "atom",
+      "atom": "T43.4.1",
+      "requirements": []
+    },
+    {
+      "number": "447",
+      "title": "T28.1.2 KPIs and how roles fail",
+      "kind": "atom",
+      "atom": "T28.1.2",
+      "requirements": []
+    },
+    {
+      "number": "448",
+      "title": "T28.1.3 Role outputs and model answers",
+      "kind": "atom",
+      "atom": "T28.1.3",
+      "requirements": []
+    },
+    {
+      "number": "449",
+      "title": "T28.2.1 The club simulator",
+      "kind": "atom",
+      "atom": "T28.2.1",
+      "requirements": []
+    },
+    {
+      "number": "450",
+      "title": "T28.3.1 Seat: sporting director",
+      "kind": "atom",
+      "atom": "T28.3.1",
+      "requirements": []
+    },
+    {
+      "number": "451",
+      "title": "T28.3.2 Seat: head coach",
+      "kind": "atom",
+      "atom": "T28.3.2",
+      "requirements": []
+    },
+    {
+      "number": "452",
+      "title": "T28.3.3 Seat: performance analysis",
+      "kind": "atom",
+      "atom": "T28.3.3",
+      "requirements": []
+    },
+    {
+      "number": "453",
+      "title": "T28.3.4 Seat: data science",
+      "kind": "atom",
+      "atom": "T28.3.4",
+      "requirements": []
+    },
+    {
+      "number": "454",
+      "title": "T28.3.5 Seat: head of recruitment",
+      "kind": "atom",
+      "atom": "T28.3.5",
+      "requirements": []
+    },
+    {
+      "number": "455",
+      "title": "T28.3.6 Seat: academy director",
+      "kind": "atom",
+      "atom": "T28.3.6",
+      "requirements": []
+    },
+    {
+      "number": "456",
+      "title": "T28.3.7 Seat: CEO",
+      "kind": "atom",
+      "atom": "T28.3.7",
+      "requirements": []
+    },
+    {
+      "number": "457",
+      "title": "T28.4.1 Role exams",
+      "kind": "atom",
+      "atom": "T28.4.1",
+      "requirements": []
+    },
+    {
+      "number": "458",
+      "title": "T28.4.2 Season review and portfolio",
+      "kind": "atom",
+      "atom": "T28.4.2",
+      "requirements": []
+    }
+  ]
+}
