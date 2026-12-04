@@ -74,7 +74,7 @@ describe("Content-Security-Policy (IN-01)", () => {
 
   it("is the exact policy string on every path", () => {
     expect(csp).toBe(
-      "default-src 'self'; script-src 'self' 'sha256-sRjtsprpUO9IXDBQm3ptfWqvtyCf43jwtBf589LPrkg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:47600 http://localhost:47600; media-src 'self' blob:; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-sRjtsprpUO9IXDBQm3ptfWqvtyCf43jwtBf589LPrkg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:47600 http://localhost:47600; media-src 'self' blob:; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
     );
   });
 
@@ -103,13 +103,15 @@ describe("Content-Security-Policy (IN-01)", () => {
     const script = directives.get("script-src") ?? [];
     expect(script).not.toContain("'unsafe-inline'");
     expect(script).not.toContain("'unsafe-eval'");
+    // ADR 0033: WebAssembly compilation only (Libero's voice runtime), not JavaScript eval.
+    expect(script[1]).toBe("'wasm-unsafe-eval'");
     const html = readFileSync("index.html", "utf8");
     const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "");
     expect(inline).toHaveLength(1);
     const hashes = inline.map(
       (body) => `'sha256-${createHash("sha256").update(body).digest("base64")}'`,
     );
-    expect(script).toEqual(["'self'", ...hashes]);
+    expect(script).toEqual(["'self'", "'wasm-unsafe-eval'", ...hashes]);
   });
 
   it("is also sent by vite preview, so the walker runs under it", () => {
