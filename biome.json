@@ -19,6 +19,7 @@
       "!!src/styles/tokens.css",
       "!!content/frozen.lock.json",
       "!!docs/reports/role-coverage.json",
+      "!!docs/coverage/coverage-matrix.json",
       "!!research/summary",
       "!!**/package-lock.json",
       "!!skills-lock.json",
