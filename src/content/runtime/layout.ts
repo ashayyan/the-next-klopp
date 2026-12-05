@@ -8,7 +8,7 @@
 // Literal class strings only: Tailwind generates the classes it can read in the source.
 import type { LessonTemplate } from "../../schemas/lesson.ts";
 
-export type BuiltTemplate = "concept" | "simulation" | "data-lab" | "regulation";
+export type BuiltTemplate = "concept" | "simulation" | "data-lab" | "regulation" | "case-study";
 
 /**
  * visual: a pitch or chart (and its interaction) in the centre; at 375 the heading comes before the
@@ -35,6 +35,12 @@ export interface TemplateLayout {
   textStep: string;
   /** Text-only screens: the source line and the nav together, rows 2-3 of the reading columns. */
   textTail: string;
+  /**
+   * The pinned-figure classes of a scrollytelling template on its visual screens (DESIGN.md §6:
+   * the figure pins under the app bar at at most 45 % of the viewport height below 768 px and
+   * 50 % from it). Empty for templates without a pinned figure.
+   */
+  pin?: string;
 }
 
 const RAIL = "xl:col-start-1 xl:col-span-2 xl:row-start-1 xl:row-span-3";
@@ -72,6 +78,15 @@ export const LAYOUT: Readonly<Record<BuiltTemplate, TemplateLayout>> = {
     tail: "xl:col-start-9 xl:col-span-4 xl:row-start-3",
     textStep: "xl:col-start-3 xl:col-span-6 xl:row-start-2 xl:row-span-2",
     textTail: "xl:col-start-9 xl:col-span-4 xl:row-start-2 xl:row-span-2",
+  },
+  "case-study": {
+    rail: RAIL,
+    centre: "xl:col-start-3 xl:col-span-6 xl:row-start-2",
+    reading: "xl:col-start-9 xl:col-span-4 xl:row-start-2",
+    tail: "xl:col-start-9 xl:col-span-4 xl:row-start-3",
+    textStep: "xl:col-start-3 xl:col-span-6 xl:row-start-2 xl:row-span-2",
+    textTail: "xl:col-start-9 xl:col-span-4 xl:row-start-2 xl:row-span-2",
+    pin: "sticky top-6 max-h-[45dvh] md:max-h-[50dvh]",
   },
 };
 
@@ -132,6 +147,8 @@ export interface ScreenClasses {
   nav: string;
   /** The "Loading the lesson…" line stands where the step heading goes. */
   loading: string;
+  /** The pinned-figure classes of the template (empty when the template pins nothing). */
+  pin: string;
 }
 
 /** Every region's classes for one screen of a lesson with `template`. */
@@ -151,6 +168,7 @@ export function screenClasses(template: LessonTemplate, kind: ScreenKind): Scree
       source: "empty:hidden",
       nav: "xl:mt-auto",
       loading: t.textStep,
+      pin: "",
     };
   }
   return {
@@ -166,5 +184,6 @@ export function screenClasses(template: LessonTemplate, kind: ScreenKind): Scree
     source: "empty:hidden",
     nav: "",
     loading: t.reading,
+    pin: t.pin ?? "",
   };
 }

@@ -112,8 +112,18 @@ describe("layout", () => {
   });
 
   it("lays an unbuilt template out in the concept frame", () => {
-    expect(layoutFor("case-study")).toBe(LAYOUT.concept);
+    expect(layoutFor("review")).toBe(LAYOUT.concept);
     expect(layoutFor("capstone")).toBe(LAYOUT.concept);
+  });
+
+  it("lays case-study out in its own frame: centre columns 3-8, reading 9-12, and a pin", () => {
+    expect(layoutFor("case-study")).toBe(LAYOUT["case-study"]);
+    expect(LAYOUT["case-study"].centre).toContain("xl:col-start-3 xl:col-span-6");
+    expect(LAYOUT["case-study"].reading).toContain("xl:col-start-9 xl:col-span-4");
+    expect(screenClasses("case-study", "visual").pin).toContain("sticky");
+    expect(screenClasses("case-study", "visual").pin).toContain("max-h-[45dvh]");
+    expect(screenClasses("case-study", "visual").pin).toContain("md:max-h-[50dvh]");
+    expect(screenClasses("concept", "visual").pin).toBe("");
   });
 
   it("puts a text-only screen's step in the centre columns at most 65ch wide", () => {

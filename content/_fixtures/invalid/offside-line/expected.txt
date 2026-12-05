@@ -1,0 +1,1 @@
+content/_fixtures/invalid/offside-line/lesson.json:28 offside-line: Step “touch-the-ball”: names 5 variants; the offence step needs the six choices, one per involvement.

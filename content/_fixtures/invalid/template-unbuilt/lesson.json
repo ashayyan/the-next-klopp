@@ -12,7 +12,7 @@
   "author": "gsd-executor/phase-05-fixture",
   "roles": ["head-coach"],
   "competencies": ["match-reading"],
-  "template": "case-study",
+  "template": "review",
   "steps": [
     {
       "id": "hook-the-goal",

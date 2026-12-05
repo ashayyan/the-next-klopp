@@ -1,0 +1,1 @@
+content/_fixtures/invalid/beat-outside-case-study/lesson.mdx:13 beat-outside-case-study: <Beat> in step “see-the-line” is in a “regulation” lesson. Beats belong to a case study, one figure state each.

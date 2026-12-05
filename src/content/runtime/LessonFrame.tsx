@@ -554,7 +554,10 @@ export function LessonFrame({
                 interaction, then legend, source line and nav. From 1280 px the grid places them. */}
             <div data-region="reading" className={classes.reading}>
               {stepRegion}
-              <div data-region="visual" className={classes.centre}>
+              <div
+                data-region="visual"
+                className={`${classes.centre}${classes.pin ? ` ${classes.pin}` : ""}`}
+              >
                 {/* <Visual> portals in here; the interaction slot comes after it. */}
                 <div data-visual-target ref={setVisualTarget} className="contents" />
                 {finished || chunkFailed || !step.interaction ? null : (

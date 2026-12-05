@@ -31,6 +31,7 @@ const FLOW_COMPONENTS = [
   "ConnectRow",
   "Rule",
   "Contested",
+  "Beat",
 ] as const;
 /** Components that sit inside a sentence. `<Stat variant="figure">` is the one flow use of Stat. */
 const TEXT_COMPONENTS = ["Fact", "Stat", "Num", "Term"] as const;
@@ -302,6 +303,92 @@ function unknownComponent(lesson: LessonInput): Issue[] {
   return issues;
 }
 
+/**
+ * `<Beat t label>` belongs directly inside one `<Step>` of a case-study lesson, four at most per
+ * step (08.1-14, ADR 0039): anywhere else it cannot reach the step's figure, so the lesson would
+ * teach a story without its states. Attributes are a closed list — the MDX compiler passes them
+ * as strings, so `t` must be a plain non-negative number and `label` a short Label.
+ */
+const BEAT_ATTRIBUTES = new Set(["t", "label"]);
+const BEAT_LABEL_MAX = 40;
+const BEAT_MAX_PER_STEP = 4;
+
+function beatOutsideCaseStudy(lesson: LessonInput): Issue[] {
+  const issues: Issue[] = [];
+  const perStep = new Map<string, number>();
+  walk(asNode(lesson.tree), (node, ancestors) => {
+    if (!isJsxElement(node) || node.name !== "Beat") return;
+    const stepNode = [...ancestors]
+      .reverse()
+      .find((a) => a.type === "mdxJsxFlowElement" && a.name === "Step");
+    const step = stepNode ? stringAttribute(stepNode, "id") : undefined;
+    const where = step !== undefined ? ` in step “${step}”` : "";
+    const parent = ancestors[ancestors.length - 1];
+    if (!(parent?.type === "mdxJsxFlowElement" && parent.name === "Step")) {
+      issues.push({
+        file: lesson.mdxPath,
+        line: lineOf(node),
+        ruleId: "beat-outside-case-study",
+        message: `<Beat>${where} is not directly inside a <Step>. It cannot reach the step's figure.`,
+      });
+      return;
+    }
+    if (lesson.spec?.template !== "case-study") {
+      issues.push({
+        file: lesson.mdxPath,
+        line: lineOf(node),
+        ruleId: "beat-outside-case-study",
+        message: `<Beat>${where} is in a “${lesson.spec?.template ?? "unknown"}” lesson. Beats belong to a case study, one figure state each.`,
+      });
+    }
+    for (const attribute of node.attributes ?? []) {
+      if (
+        attribute.type === "mdxJsxAttribute" &&
+        typeof attribute.name === "string" &&
+        !BEAT_ATTRIBUTES.has(attribute.name)
+      ) {
+        issues.push({
+          file: lesson.mdxPath,
+          line: lineOf(node),
+          ruleId: "beat-outside-case-study",
+          message: `<Beat ${attribute.name}="${stringAttribute(node, attribute.name) ?? ""}">${where} is not a beat attribute. Use t and label only.`,
+        });
+      }
+    }
+    const t = stringAttribute(node, "t");
+    if (t === undefined || !/^\d+(?:\.\d+)?$/.test(t.trim())) {
+      issues.push({
+        file: lesson.mdxPath,
+        line: lineOf(node),
+        ruleId: "beat-outside-case-study",
+        message: `<Beat t=${t === undefined ? "missing" : `"${t}"`}>${where} is not a beat time. Use t="<seconds>", a plain non-negative number.`,
+      });
+    }
+    const label = stringAttribute(node, "label");
+    if (label !== undefined && [...label].length > BEAT_LABEL_MAX) {
+      issues.push({
+        file: lesson.mdxPath,
+        line: lineOf(node),
+        ruleId: "beat-outside-case-study",
+        message: `<Beat label> of ${[...label].length} characters${where} passes 40. Keep the label short.`,
+      });
+    }
+    if (step !== undefined) {
+      const count = (perStep.get(step) ?? 0) + 1;
+      perStep.set(step, count);
+      if (count > BEAT_MAX_PER_STEP) {
+        issues.push({
+          file: lesson.mdxPath,
+          line: lineOf(node),
+          ruleId: "beat-outside-case-study",
+          message: `Step “${step}” has more than four beats. One figure state each, four at most.`,
+        });
+      }
+    }
+  });
+  return issues;
+}
+
 // `https:` or a root-relative path that stays on the app origin, control characters refused
 // (CR-02). One definition, shared with the MDX `a` component that re-checks links at render.
 export { isAllowedUrl };
@@ -346,5 +433,6 @@ export const safetyRules: readonly RuleEntry[] = [
   { id: "mdx-code", run: mdxCode },
   { id: "block-component", run: blockComponent },
   { id: "unknown-component", run: unknownComponent },
+  { id: "beat-outside-case-study", run: beatOutsideCaseStudy },
   { id: "link-scheme", run: linkScheme },
 ];

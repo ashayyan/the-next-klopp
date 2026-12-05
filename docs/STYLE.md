@@ -120,6 +120,8 @@ useMotionValueEvent(scrollYProgress, "change", (p) => {
 - Each text step also has a button that sets the same state, so nothing depends on scrolling.
 - Nothing outside the pinned figure moves with scroll. No reveal fires on entering the viewport.
 
+In a lesson, the text steps are `<Beat t="…" label="…">` blocks inside one `<Step>` with one `<Visual>` of an authored scene, at most four per step (ADR 0039).
+
 **Order and timing.** Things move in the order the text explains them: structure (already drawn), then the mover, then its effect, then the measurement. Stagger related marks by `--duration-press` (80 ms) at most; a sequence never runs longer than `--duration-scene` (1000 ms) without a step the learner can stop at. Line art draws along its own length (`pathLength="1"`, dash offset from 1 to 0 over `--duration-draw`).
 
 **UI motion.** `opacity` and `transform` only, properties listed (never `transition: all`), `--ease-ui`. Press feedback `scale(0.97)` over `--duration-press`; overlays enter from `scale(0.97)` at their trigger's side (`transform-origin`) over `--duration-panel`. Hover effects only inside `@media (hover: hover) and (pointer: fine)`. Write per-frame values to `ref.current.style` or a motion value, not to React state, when a drag or scrub runs at 60 fps.

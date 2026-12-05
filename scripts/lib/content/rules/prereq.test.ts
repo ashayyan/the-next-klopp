@@ -52,7 +52,7 @@ describe("prereq-cycle", () => {
 
 describe("template-unbuilt", () => {
   it("fires for shippable and shipped lessons using an unbuilt template", () => {
-    for (const template of ["case-study", "review", "capstone"]) {
+    for (const template of ["review", "capstone"]) {
       for (const status of ["shippable", "shipped"]) {
         expect(run([lessonWith({ template, status })])).toHaveLength(1);
       }
@@ -60,7 +60,7 @@ describe("template-unbuilt", () => {
   });
 
   it("ignores drafts, lessons in review and built templates", () => {
-    expect(run([lessonWith({ template: "case-study", status: "draft" })])).toEqual([]);
+    expect(run([lessonWith({ template: "review", status: "draft" })])).toEqual([]);
     expect(run([lessonWith({ template: "capstone", status: "review" })])).toEqual([]);
     expect(run([lessonWith({ template: "regulation", status: "shipped" })])).toEqual([]);
   });

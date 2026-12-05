@@ -15,7 +15,7 @@ import { autoOrientation } from "../../pitch/view.ts";
 import { createSampler } from "../../scene/playback/sample.ts";
 import type { Scene } from "../../scene/schema.ts";
 
-export type StillAt = "start" | "end";
+export type StillAt = "start" | "end" | number;
 
 /**
  * The offside line of a frozen frame (08.1-11): the attacker named in the lesson, the ball and the
@@ -58,8 +58,12 @@ function StillLawOverlay({ scene, t, attacker }: { scene: Scene; t: number; atta
   );
 }
 
-/** The time of the scene's first or last frame, in seconds. */
+/**
+ * The time of the scene's first or last frame, in seconds — or the time itself when `at` is
+ * already a number (08.1-14: a case-study beat time between frames, drawn with the same sampler).
+ */
 export function stillTime(scene: Scene, at: StillAt): number {
+  if (typeof at === "number") return at;
   const frame = at === "start" ? scene.frames[0] : scene.frames[scene.frames.length - 1];
   return frame?.t ?? 0;
 }

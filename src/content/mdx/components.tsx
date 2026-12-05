@@ -9,12 +9,15 @@ import {
   type ReactNode,
   Suspense,
   useCallback,
+  useRef,
 } from "react";
 import { Link as RouterLink, useInRouterContext } from "react-router";
 import { LINK_CLASS, Link } from "../../ui/Link.tsx";
 import { useLessonFrame } from "../runtime/context.ts";
 import { isAllowedUrl, isAppPath } from "../url.ts";
+import { Beat } from "./Beat.tsx";
 import { CardMark } from "./CardMark.tsx";
+import { CaseStudyProvider } from "./CaseStudyProvider.tsx";
 import { ConnectRow } from "./ConnectRow.tsx";
 import { Contested } from "./Contested.tsx";
 import { Fact } from "./Fact.tsx";
@@ -72,13 +75,14 @@ function isHeading(node: ReactNode): boolean {
  */
 export function Step({ id, children }: StepProps) {
   const frame = useLessonFrame();
+  const sectionRef = useRef<HTMLElement | null>(null);
   if (frame && (frame.step.screen ?? frame.step.id) !== id) return null;
   const nodes = Children.toArray(children);
   const headingAt = nodes.findIndex(isHeading);
   const heading = headingAt === -1 ? null : nodes[headingAt];
   const body = headingAt === -1 ? nodes : nodes.filter((_, i) => i !== headingAt);
-  return (
-    <section data-lesson-step data-step-id={id} className={frame?.stepClassName}>
+  const section = (
+    <section ref={sectionRef} data-lesson-step data-step-id={id} className={frame?.stepClassName}>
       {heading}
       <div
         data-step-body
@@ -88,6 +92,12 @@ export function Step({ id, children }: StepProps) {
       </div>
     </section>
   );
+  // A case-study step wraps its beats in the shared clock (08.1-14, ADR 0039): scroll scrubs and
+  // every Beat button seeks the one pinned figure. The ref measures the scrub over this section.
+  if (frame?.lesson.template === "case-study") {
+    return <CaseStudyProvider targetRef={sectionRef}>{section}</CaseStudyProvider>;
+  }
+  return section;
 }
 
 /**
@@ -134,6 +144,7 @@ export const lessonComponents: MDXComponents = {
   Visual,
   SizeStill,
   CardMark,
+  Beat,
   ReplicaFrame,
   ConnectRow,
   Fact,

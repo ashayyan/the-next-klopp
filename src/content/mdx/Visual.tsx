@@ -9,11 +9,12 @@
 // with its Notation legend in the frame's legend region. `scene="authored:<id>"` draws a Law
 // illustration from content/scenes (08-17, D-06, ADR 0024): in place of the data credit it shows the
 // muted Label "Illustration, not match data." directly above the legend, at every width.
-import { lazy, type ReactNode, Suspense, useLayoutEffect } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { parseScene } from "../../scene/validate.ts";
 import { useDataRef } from "../data.ts";
 import { useLessonFrame } from "../runtime/context.ts";
+import { useCaseStudy } from "./caseStudy.ts";
 import { SceneStill, type StillAt } from "./SceneStill.tsx";
 
 // The reveal of a tap-pitch item is the only part of `<Visual>` that grades a tap, and few screens
@@ -139,6 +140,18 @@ function CaptionedStill({ children, caption }: { children: ReactNode; caption?: 
   );
 }
 
+/**
+ * The case-study clock time of the step around this figure, or `null` outside a case study and
+ * before the first scroll or button (08.1-14). The small subscriber is the only React state the
+ * scroll write reaches: the still re-renders, the step tree does not.
+ */
+function useCaseStudyTime(): number | null {
+  const cs = useCaseStudy();
+  const [t, setT] = useState<number | null>(cs?.clock.t ?? null);
+  useEffect(() => cs?.clock.subscribe(setT), [cs]);
+  return cs ? t : null;
+}
+
 export function Visual({
   scene,
   at = "end",
@@ -155,6 +168,10 @@ export function Visual({
   const registerVisual = frame?.registerVisual;
   // Registered while mounted, so the frame lays the screen out as a visual screen, not text-only.
   useLayoutEffect(() => registerVisual?.(), [registerVisual]);
+  // A case-study clock time overrides the still's named frame: scroll and the Beat buttons seek
+  // the one pinned figure (ADR 0039).
+  const clockTime = useCaseStudyTime();
+  const effectiveAt: StillAt = clockTime ?? at;
 
   const cropBox = parseCrop(crop);
   const pair = compare !== undefined && scene !== undefined;
@@ -166,7 +183,7 @@ export function Visual({
           <CaptionedStill caption={caption}>
             <SceneFromData
               scene={scene}
-              at={at}
+              at={effectiveAt}
               reveal={reveal}
               crop={cropBox}
               law={law}
@@ -174,7 +191,7 @@ export function Visual({
             />
           </CaptionedStill>
           <CaptionedStill caption={compareCaption}>
-            <SceneFromData scene={compare} at={at} reveal={undefined} legend={false} />
+            <SceneFromData scene={compare} at={effectiveAt} reveal={undefined} legend={false} />
           </CaptionedStill>
         </div>
       ) : scene ? (
@@ -182,7 +199,7 @@ export function Visual({
           <CaptionedStill caption={caption}>
             <SceneFromData
               scene={scene}
-              at={at}
+              at={effectiveAt}
               reveal={reveal}
               crop={cropBox}
               law={law}
@@ -192,7 +209,7 @@ export function Visual({
         ) : (
           <SceneFromData
             scene={scene}
-            at={at}
+            at={effectiveAt}
             reveal={reveal}
             crop={cropBox}
             law={law}

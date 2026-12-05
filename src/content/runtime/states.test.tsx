@@ -171,12 +171,10 @@ describe("dev badges and the unbuilt-template notice", () => {
 
   it("notes an unbuilt template and still lays the lesson out as a concept", () => {
     const html = renderFrame(ready, {
-      lesson: { ...fixture, fixture: false, status: "draft", template: "case-study" },
+      lesson: { ...fixture, fixture: false, status: "draft", template: "review" },
     });
-    expect(text(html)).toContain(
-      "Template “case-study” is not built yet; showing the concept layout.",
-    );
-    expect(html).toContain('data-template="case-study"');
+    expect(text(html)).toContain("Template “review” is not built yet; showing the concept layout.");
+    expect(html).toContain('data-template="review"');
   });
 
   it("has no notice for a built template", () => {

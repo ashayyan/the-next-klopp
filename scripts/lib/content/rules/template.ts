@@ -1,10 +1,9 @@
-// Template gate (CONT-02 `template-unbuilt`, UI-SPEC "Column spans by template"): case-study,
-// review and capstone have no frame in Phase 5, so a lesson in either shippable state may not use
-// them. Drafts and lessons in review may, and render in the concept frame with a dev notice.
+// Template gate (CONT-02 `template-unbuilt`, UI-SPEC "Column spans by template"): review and
+// capstone have no frame yet, so a lesson in either shippable state may not use them. Drafts and lessons in review may, and render in the concept frame with a dev notice.
 // Erasable TypeScript only.
 import type { Issue, LessonInput, RuleEntry } from "./index.ts";
 
-const UNBUILT = new Set(["case-study", "review", "capstone"]);
+const UNBUILT = new Set(["review", "capstone"]);
 const GATED_STATUSES = new Set(["shippable", "shipped"]);
 
 function templateUnbuilt(lesson: LessonInput): Issue[] {
@@ -17,7 +16,7 @@ function templateUnbuilt(lesson: LessonInput): Issue[] {
       file: lesson.specPath,
       line: at === -1 ? 1 : at + 1,
       ruleId: "template-unbuilt",
-      message: `Template “${spec.template}” is not built yet, so this lesson can’t ship. Use concept, simulation, data-lab or regulation.`,
+      message: `Template “${spec.template}” is not built yet, so this lesson can’t ship. Use concept, simulation, data-lab, case-study or regulation.`,
     },
   ];
 }
