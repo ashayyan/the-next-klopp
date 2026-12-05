@@ -501,3 +501,34 @@ describe("pitch-explorer steps (08-09)", () => {
     expect(lines[0]).toContain("interaction-props");
   });
 });
+
+describe("offside-line steps (08.1-10)", () => {
+  function offsideIssues(prompt: string | undefined): string[] {
+    const lesson = loadLesson(ROOT, "content/_fixtures/fx-pitch-tools", true);
+    const spec = lesson.spec as LessonSpec;
+    const steps = spec.steps.map((s) =>
+      s.id === "touch-offside-line"
+        ? {
+            ...s,
+            interaction: {
+              id: "offside-line",
+              props: { mode: "position", preset: "ahead", ...(prompt ? { prompt } : {}) },
+            },
+          }
+        : s,
+    );
+    const ctx = { ...loadSharedInputs(ROOT), lessons: [{ ...lesson, spec: { ...spec, steps } }] };
+    return runRules(ctx, interactionsRules).map((i) => `${i.ruleId}: ${i.message}`);
+  }
+
+  it("accepts no prompt and a prompt of 25 words", () => {
+    expect(offsideIssues(undefined)).toEqual([]);
+    expect(offsideIssues(words(25))).toEqual([]);
+  });
+
+  it("reports a prompt over 25 words once, from the props rule", () => {
+    const lines = offsideIssues(words(26)).filter((l) => l.includes("26 words"));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("interaction-props");
+  });
+});

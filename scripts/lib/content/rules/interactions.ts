@@ -209,7 +209,7 @@ function contextIssue(
       loopStepsRefIssue(step, props as LoopStepsRefs, ctx.lessons)
     );
   }
-  if (id === "pitch-size" || id === "pitch-explorer") {
+  if (id === "pitch-size" || id === "pitch-explorer" || id === "offside-line") {
     const p = props as { prompt?: string };
     return p.prompt === undefined ? null : over("prompt", p.prompt, LIMITS.pitchSizePrompt);
   }

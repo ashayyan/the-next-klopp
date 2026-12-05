@@ -14,8 +14,16 @@
   "competencies": ["match-reading", "regulatory-compliance"],
   "template": "simulation",
   "steps": [
-    { "id": "hook-the-grid", "stage": "hook", "dataRefs": [] },
-    { "id": "see-the-pitch", "stage": "see", "dataRefs": [] },
+    {
+      "id": "hook-the-grid",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-the-pitch",
+      "stage": "see",
+      "dataRefs": []
+    },
     {
       "id": "touch-the-striker",
       "stage": "touch",
@@ -23,9 +31,27 @@
         "id": "drag-player",
         "props": {
           "players": [
-            { "id": "striker", "label": "Striker", "team": "a", "x": 62, "y": 34 },
-            { "id": "right-back", "label": "Right back", "team": "a", "x": 40, "y": 10 },
-            { "id": "centre-back", "label": "Centre back", "team": "b", "x": 78, "y": 56 }
+            {
+              "id": "striker",
+              "label": "Striker",
+              "team": "a",
+              "x": 62,
+              "y": 34
+            },
+            {
+              "id": "right-back",
+              "label": "Right back",
+              "team": "a",
+              "x": 40,
+              "y": 10
+            },
+            {
+              "id": "centre-back",
+              "label": "Centre back",
+              "team": "b",
+              "x": 78,
+              "y": 56
+            }
           ],
           "target": {
             "player": "striker",
@@ -48,6 +74,19 @@
       "dataRefs": []
     },
     {
+      "id": "touch-offside-line",
+      "stage": "touch",
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "ahead",
+          "prompt": "Drag the attacker and read when the Law calls it an offside position."
+        }
+      },
+      "dataRefs": []
+    },
+    {
       "id": "predict-the-area",
       "stage": "predict",
       "interaction": {
@@ -62,7 +101,11 @@
               "label": "Right end",
               "zone": [88.5, 13.84, 105, 54.16]
             },
-            { "id": "centre", "label": "Centre", "zone": [42, 14, 63, 54] },
+            {
+              "id": "centre",
+              "label": "Centre",
+              "zone": [42, 14, 63, 54]
+            },
             {
               "id": "left-end",
               "label": "Left end",
@@ -80,35 +123,62 @@
       "stage": "reveal",
       "interaction": {
         "id": "predict-then-reveal",
-        "props": { "phase": "reveal", "from": "predict-the-area" }
+        "props": {
+          "phase": "reveal",
+          "from": "predict-the-area"
+        }
       },
       "dataRefs": []
     },
     {
       "id": "do-the-probe",
       "stage": "do",
-      "interaction": { "id": "converter-probe", "props": { "provider": "wyscout" } },
+      "interaction": {
+        "id": "converter-probe",
+        "props": {
+          "provider": "wyscout"
+        }
+      },
       "dataRefs": []
     },
     {
       "id": "do-watch-a-clip",
       "stage": "do",
-      "interaction": { "id": "watch-gym-clip", "props": { "missionId": "fx-wg-zone" } },
+      "interaction": {
+        "id": "watch-gym-clip",
+        "props": {
+          "missionId": "fx-wg-zone"
+        }
+      },
       "dataRefs": []
     },
     {
       "id": "lock-in-pitch",
       "stage": "lock-in",
-      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-pitch-length" } },
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-pitch-length"
+        }
+      },
       "dataRefs": []
     },
     {
       "id": "lock-in-width",
       "stage": "lock-in",
-      "interaction": { "id": "quiz-choice", "props": { "itemId": "q-pitch-width" } },
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-pitch-width"
+        }
+      },
       "dataRefs": []
     },
-    { "id": "connect-the-grid", "stage": "connect", "dataRefs": [] }
+    {
+      "id": "connect-the-grid",
+      "stage": "connect",
+      "dataRefs": []
+    }
   ],
   "quiz": [
     {
@@ -116,9 +186,18 @@
       "type": "choice",
       "question": "How long is a standard Premier League pitch?",
       "options": [
-        { "id": "one-hundred", "label": "One hundred metres" },
-        { "id": "one-oh-five", "label": "One hundred and five metres" },
-        { "id": "one-twenty", "label": "One hundred and twenty metres" }
+        {
+          "id": "one-hundred",
+          "label": "One hundred metres"
+        },
+        {
+          "id": "one-oh-five",
+          "label": "One hundred and five metres"
+        },
+        {
+          "id": "one-twenty",
+          "label": "One hundred and twenty metres"
+        }
       ],
       "answer": "one-oh-five",
       "explanation": "Premier League rules set a pitch of 105 by 68 metres, unless the stadium cannot fit it."
@@ -128,9 +207,18 @@
       "type": "choice",
       "question": "How wide is a standard Premier League pitch?",
       "options": [
-        { "id": "sixty-four", "label": "Sixty-four metres" },
-        { "id": "sixty-eight", "label": "Sixty-eight metres" },
-        { "id": "seventy-two", "label": "Seventy-two metres" }
+        {
+          "id": "sixty-four",
+          "label": "Sixty-four metres"
+        },
+        {
+          "id": "sixty-eight",
+          "label": "Sixty-eight metres"
+        },
+        {
+          "id": "seventy-two",
+          "label": "Seventy-two metres"
+        }
       ],
       "answer": "sixty-eight",
       "explanation": "The same rule that sets the length at 105 metres sets the width at 68 metres."

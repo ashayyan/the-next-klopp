@@ -966,11 +966,29 @@
           "dataRefs": []
         },
         {
+          "id": "touch-offside-line",
+          "screen": "touch-offside-line",
+          "stage": "touch",
+          "heading": "Move the attacker across the offside line",
+          "line": 35,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "ahead",
+              "prompt": "Drag the attacker and read when the Law calls it an offside position."
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "predict-the-area",
           "screen": "predict-the-area",
           "stage": "predict",
           "heading": "Which zone is the penalty area?",
-          "line": 35,
+          "line": 43,
           "words": 26,
           "visualWords": 0,
           "interaction": {
@@ -1007,7 +1025,7 @@
           "screen": "reveal-the-area",
           "stage": "reveal",
           "heading": "The box in front of goal",
-          "line": 43,
+          "line": 51,
           "words": 32,
           "visualWords": 0,
           "interaction": {
@@ -1024,7 +1042,7 @@
           "screen": "do-the-probe",
           "stage": "do",
           "heading": "Turn a provider's point into metres",
-          "line": 51,
+          "line": 59,
           "words": 27,
           "visualWords": 0,
           "interaction": {
@@ -1040,7 +1058,7 @@
           "screen": "do-watch-a-clip",
           "stage": "do",
           "heading": "Watch one clip",
-          "line": 59,
+          "line": 67,
           "words": 16,
           "visualWords": 0,
           "interaction": {
@@ -1056,7 +1074,7 @@
           "screen": "lock-in-pitch",
           "stage": "lock-in",
           "heading": "How long is the pitch?",
-          "line": 67,
+          "line": 75,
           "words": 12,
           "visualWords": 0,
           "interaction": {
@@ -1072,7 +1090,7 @@
           "screen": "lock-in-width",
           "stage": "lock-in",
           "heading": "How wide is the pitch?",
-          "line": 75,
+          "line": 83,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -1088,7 +1106,7 @@
           "screen": "connect-the-grid",
           "stage": "connect",
           "heading": "One pitch for every provider",
-          "line": 83,
+          "line": 91,
           "words": 24,
           "visualWords": 0,
           "interaction": null,

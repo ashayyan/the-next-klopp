@@ -7,6 +7,7 @@ import * as arrangeShape from "./arrange-shape.ts";
 import * as converterProbe from "./converter-probe.ts";
 import * as dragPlayer from "./drag-player.ts";
 import * as loopSteps from "./loop-steps.ts";
+import * as offsideLine from "./offside-line.ts";
 import * as orderSequence from "./order-sequence.ts";
 import * as pitchExplorer from "./pitch-explorer.ts";
 import * as pitchSize from "./pitch-size.ts";
@@ -30,4 +31,5 @@ export const ORACLES: Record<string, Oracle<unknown>> = {
   "app-replica": appReplica,
   "loop-steps": loopSteps,
   "watch-gym-clip": watchGymClip,
+  "offside-line": offsideLine,
 };

@@ -259,6 +259,11 @@
     "states": ["pitch-explorer"]
   },
   {
+    "id": "interaction-offside-line",
+    "group": "Registered interactions",
+    "states": ["offside-line"]
+  },
+  {
     "id": "interaction-app-replica",
     "group": "Registered interactions",
     "states": ["app-replica"]

@@ -37,7 +37,7 @@ export function TabBarNav({ current }: TabBarProps) {
       data-tab-bar
       className="fixed inset-x-0 bottom-0 z-20 border-[color:var(--label-border)] border-t bg-surface-page pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] md:hidden"
     >
-      <ul className="m-0 grid list-none grid-cols-4 p-0">
+      <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0">
         {TABS.map((tab) => {
           const here = tab.id === current;
           const Icon = tab.icon;

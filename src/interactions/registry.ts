@@ -11,6 +11,7 @@ import {
   converterProbeProps,
   dragPlayerProps,
   loopStepsProps,
+  offsideLineProps,
   orderSequenceProps,
   pitchExplorerProps,
   pitchSizeProps,
@@ -114,6 +115,14 @@ export const INTERACTIONS: readonly InteractionEntry[] = [
     // The radio list of marking names, driving the same value as the slider and the taps.
     fallback: lazyInteraction(() => import("./pitch-explorer/PitchExplorerFallback.tsx")),
     oracle: "tests/oracles/pitch-explorer.ts",
+  },
+  {
+    id: "offside-line",
+    props: offsideLineProps,
+    component: lazyInteraction(() => import("./offside-line/OffsideLine.tsx")),
+    // The position-mode stepper is its text path; offence and judge need the written fallback.
+    fallback: lazyInteraction(() => import("./offside-line/OffsideLineText.tsx")),
+    oracle: "tests/oracles/offside-line.ts",
   },
   {
     id: "app-replica",

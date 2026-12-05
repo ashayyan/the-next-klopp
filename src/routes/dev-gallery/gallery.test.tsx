@@ -254,9 +254,9 @@ describe("registry after the Controls and Overlays groups", () => {
 });
 
 describe("inventory (the 04-UI-SPEC gallery table)", () => {
-  it("holds the 37 primitives of the contract plus the 13 registered interactions (RB-07)", () => {
-    expect(inventory.length).toBe(50);
-    expect(new Set(inventory.map((e) => e.id)).size).toBe(50);
+  it("holds the 37 primitives of the contract plus the 14 registered interactions (RB-07)", () => {
+    expect(inventory.length).toBe(51);
+    expect(new Set(inventory.map((e) => e.id)).size).toBe(51);
     for (const e of inventory) {
       expect(GROUPS, e.id).toContain(e.group);
       for (const s of e.states) expect(s, `${e.id}/${s}`).toMatch(KEBAB);

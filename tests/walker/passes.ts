@@ -150,6 +150,37 @@ export async function expectNoAxeViolations(
           (c) => c.nodeType === Node.TEXT_NODE && (c.textContent ?? "").trim() !== "",
         );
       }, selector);
+      if (!holdsText) continue;
+      // axe's overlap heuristic uses bounding boxes, which ignore SVG viewport clipping: a cropped
+      // pitch carries invisible clipped-away geometry whose boxes overlap the read-out below it,
+      // so axe reports "overlapped" where nothing visible overlaps (08.1-10). Re-verify the claim
+      // the way a person would: probe a grid of points over the element's own boxes and ask what a
+      // pointer would hit. Anything genuinely covered keeps its undecided verdict.
+      const shortSameCause = data?.messageKey === "shortTextContent" && data?.contrastRatio === 0;
+      if (/overlap/.test(node.any[0]?.message ?? "") || shortSameCause) {
+        const covered = await page.evaluate((sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return true;
+          const rects = Array.from(el.getClientRects());
+          let visible = 0;
+          for (const r of rects) {
+            for (const fx of [0.08, 0.5, 0.92]) {
+              for (const fy of [0.2, 0.5, 0.8]) {
+                const x = r.x + r.width * fx;
+                const y = r.y + r.height * fy;
+                if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue;
+                visible += 1;
+                const hit = document.elementFromPoint(x, y);
+                if (hit === null) return true;
+                if (hit !== el && !el.contains(hit) && !hit.contains(el)) return true;
+              }
+            }
+          }
+          // No visible probe points means the element is outside the viewport: not proven clear.
+          return visible === 0 ? true : false;
+        }, selector);
+        if (!covered) continue;
+      }
       if (holdsText) undecided.push(`${selector}: ${node.any[0]?.message ?? "undecided"}`);
     }
   }

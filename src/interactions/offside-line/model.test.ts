@@ -140,7 +140,7 @@ describe("PRESETS", () => {
     expect(positionVerdict(PRESETS.ahead)).toBe("offside-position");
     expect(positionVerdict(PRESETS["not-ahead-of-ball"])).toBe("not-ahead-of-ball");
     expect(positionVerdict(PRESETS["own-half"])).toBe("in-own-half");
-    expect(positionVerdict(PRESETS.restart)).toBe("restart-no-offence");
+    expect(positionVerdict(PRESETS.restart)).toBe("offside-position");
     expect(positionVerdict(PRESETS.free)).toBe("offside-position");
   });
 

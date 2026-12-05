@@ -268,6 +268,51 @@ export const pitchExplorerProps = z
   });
 
 /**
+ * `offside-line` (08.1, T1-01): the Law 11 position/offence/judge demo. Position mode is driven by
+ * presets plus explicit canonical-metre overrides; offence variants and judge frames reference
+ * authored scenes through the same `authored:<id>` text contract the Vite plugin scans.
+ */
+const authoredSceneRef = z.string().regex(/^authored:[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const involvement = z.enum([
+  "stays-out",
+  "plays-ball",
+  "blocks-view",
+  "rebound",
+  "deliberate-save",
+  "deliberate-play",
+  "unsuccessful-deliberate-play",
+  "restart",
+]);
+export const offsideLineProps = z.strictObject({
+  mode: z.enum(["position", "offence", "judge"]),
+  preset: z
+    .enum(["level", "ahead", "not-ahead-of-ball", "own-half", "restart", "free"])
+    .default("ahead"),
+  defenderX: z.number().min(0).max(105).optional(),
+  ballX: z.number().min(0).max(105).optional(),
+  start: z.number().min(40).max(104).optional(),
+  prompt: text(200).optional(),
+  variants: z
+    .array(z.strictObject({ involvement, scene: authoredSceneRef }))
+    .min(1)
+    .optional(),
+  frames: z
+    .array(
+      z.strictObject({
+        itemId: kebabId,
+        scene: authoredSceneRef,
+        t: z.number().min(0),
+        // biome-ignore lint/suspicious/noThenProperty: a frame narration field of the Law content, never a Promise
+        then: text(120),
+        description: text(400),
+      }),
+    )
+    .length(4)
+    .optional(),
+});
+export type OffsideLineProps = z.infer<typeof offsideLineProps>;
+
+/**
  * `app-replica` (D-12): one practice copy of a real screen with the one control a step asks the
  * learner to use. A task names the screen its control lives on, so a mismatched pair is refused.
  */
@@ -341,6 +386,7 @@ export const INTERACTION_PROPS: Readonly<Record<string, z.ZodType>> = {
   "app-replica": appReplicaProps,
   "loop-steps": loopStepsProps,
   "watch-gym-clip": watchGymClipProps,
+  "offside-line": offsideLineProps,
 };
 
 /** The first problem of a failed parse, as "<path>: <message>" (the path is left out at the root). */

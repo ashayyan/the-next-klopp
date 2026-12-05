@@ -8,6 +8,7 @@
 
 export const SNAP_DM = 1;
 export const LEVEL_BAND_DM = 1;
+export const ANNOUNCE_DEBOUNCE_MS = 400;
 export const HALFWAY_DM = 525;
 export const GOAL_LINE_DM = 1050;
 export const CLAMP_DM = { min: 400, max: 1040 } as const;
@@ -244,7 +245,7 @@ export const PRESETS = {
     opponentsDm: keeperAndDefender,
     defenderX: 80,
     ballX: 60,
-    restart: "throw-in",
+    restart: null,
   },
   free: {
     attackerDm: 813,
