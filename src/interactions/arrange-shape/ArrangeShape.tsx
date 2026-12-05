@@ -18,7 +18,7 @@ import {
   GapLine,
 } from "../../pitch/glyphs/AnswerGlyphs.tsx";
 import type { AnswerGlyphId } from "../../pitch/glyphs/answerRegistry.ts";
-import { HighlightGlyph } from "../../pitch/glyphs/MarkGlyphs.tsx";
+import { HighlightGlyph, ZoneGlyph } from "../../pitch/glyphs/MarkGlyphs.tsx";
 import { placeCallouts } from "../../pitch/glyphs/placement.ts";
 import { SceneLayer } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
@@ -44,9 +44,13 @@ import {
   cellNameOf,
   countLine,
   gradeShape,
+  gradeZones,
+  isZoneItem,
   type ShapeResult,
   startPositions,
   TEXT_VERSION_NOTE,
+  zoneCountLine,
+  zoneResultAsShape,
 } from "./grade.ts";
 
 export const CHECK_SHAPE = "Check shape";
@@ -146,7 +150,9 @@ export function feedbackLines(
 ): { verdict: string; count: string; note: string | null; explanation: string } {
   return {
     verdict: result.correct ? QUIZ_CORRECT : QUIZ_INCORRECT,
-    count: countLine(result),
+    count: isZoneItem(item)
+      ? `${result.withinCount} of ${result.pairs.length} players in their zone`
+      : countLine(result),
     note: result.text ? TEXT_VERSION_NOTE : null,
     explanation: item.explanation,
   };
@@ -265,7 +271,9 @@ export function useShapeTask(
           : {
               answerState: "checked",
               positions: s.positions,
-              result: gradeShape(item, s.positions),
+              result: isZoneItem(item)
+                ? zoneResultAsShape(item, gradeZones(item, s.positions))
+                : gradeShape(item, s.positions),
               selected: null,
             },
       );
@@ -336,6 +344,8 @@ function RevealLayer({ result }: { result: ShapeResult }) {
 }
 
 export interface ShapeBoardProps {
+  /** Zone-item zones, drawn outlined with their labels behind the discs (08.1-15). */
+  zones?: ArrangeShapeItem["zones"];
   item: ArrangeShapeItem;
   scene: Scene;
   positions: Readonly<Record<string, Pt>>;
@@ -364,6 +374,7 @@ export function ShapeBoard({
   draggable,
   selected = null,
   onOrientation,
+  zones,
 }: ShapeBoardProps) {
   const [stageRef, width] = useStageWidth(720);
   const orientation = autoOrientation(width);
@@ -383,6 +394,9 @@ export function ShapeBoard({
         interactive={live}
         onPitchClick={live ? draggable?.onPick : undefined}
       >
+        {(zones ?? []).map((z) => (
+          <ZoneGlyph key={z.id} points={z.polygon.map(([x, y]) => ({ x, y }))} label={z.label} />
+        ))}
         <SceneLayer
           scene={scene}
           t={0}
@@ -505,6 +519,7 @@ export default function ArrangeShape({
       <ShapeBoard
         item={item}
         scene={scene}
+        zones={isZoneItem(item) ? item.zones : undefined}
         positions={task.state.positions}
         result={task.state.result}
         draggable={{ onMove: task.move, onSettle: settle, onTap: tap, onPick: pick }}
