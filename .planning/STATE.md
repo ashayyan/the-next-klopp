@@ -3,18 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.1
 current_phase: 8.1
 current_phase_name: "Offside & Chapters 3-4"
-current_plan: 17
+current_plan: 18
 status: executing
-stopped_at: Completed 08.1-16 (Law-checked offside judge mode: four frame scenes, component, text version, validator, progress cards, oracle); ready for 08.1-17
-last_updated: "2026-12-05T21:57:11.000Z"
-last_activity: 2026-12-04
-last_activity_desc: Phase 8.1 plan 13 complete (offence mode, six authored scenes), ready for plan 14
-state_head: 7b92d19
+stopped_at: Completed 08.1-17 (Chapter 3 lessons fouls-and-free-kicks and cards-and-misconduct as validated drafts, ten-offence sort task, authored free-kick stills, clean per-step reviews); ready for 08.1-18
+last_updated: "2026-12-05T22:44:50Z"
+last_activity: 2026-12-05
+last_activity_desc: Phase 8.1 plan 17 complete (Chapter 3 lessons 1-2 drafted and reviewed), ready for plan 18
+state_head: 7f2ed35
 progress:
   total_phases: 460
   completed_phases: 15
   total_plans: 193
-  completed_plans: 171
+  completed_plans: 172
 ---
 
 # Project State

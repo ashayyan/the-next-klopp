@@ -516,7 +516,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [x] 08.1-16-PLAN.md — `offside-line` judge mode, the Chapter 3 assessment (wave 4)
-- [ ] 08.1-17-PLAN.md — Chapter 3 lessons `fouls-and-free-kicks`, `cards-and-misconduct` (wave 4)
+- [x] 08.1-17-PLAN.md — Chapter 3 lessons `fouls-and-free-kicks`, `cards-and-misconduct` (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 08.1-18-PLAN.md — Chapter 3 lessons `penalty-kick`, `offside-position` (wave 5)
