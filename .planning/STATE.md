@@ -3,9 +3,9 @@ gsd_state_version: "1.0"
 milestone: v0.1
 current_phase: 8.1
 current_phase_name: "Offside & Chapters 3-4"
-current_plan: 14
+current_plan: 15
 status: executing
-stopped_at: Completed 08.1-13-PLAN.md; ready for 08.1-14
+stopped_at: Completed 08.1-14-PLAN.md; ready for 08.1-15
 last_updated: "2026-12-04T21:15:52.325Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 8.1 plan 13 complete (offence mode, six authored scenes), ready for plan 14
