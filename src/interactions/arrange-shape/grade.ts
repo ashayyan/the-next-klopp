@@ -13,6 +13,7 @@ import {
   cellName,
   cellOf,
 } from "../tap-pitch/cells.ts";
+import { distance, insidePolygon, nearestOnEdge } from "../tap-pitch/grade.ts";
 import { feasibleWithin, minSumAssignment } from "./match.ts";
 
 /** Tolerance when the item names none, in metres (06-UI-SPEC: default 4). */
@@ -166,6 +167,123 @@ export function calloutsOf(result: ShapeResult): ShapeCallout[] {
           ? `Number ${pair.label}: just over ${metresText(result.tolerance)} m from the spot.`
           : `Number ${pair.label}: about ${Math.round(pair.distance)} m from the spot.`,
     }));
+}
+
+/** One player and the zone its disc must stand in, after a zone check. */
+export interface ZonePair {
+  playerId: string;
+  label: string;
+  /** The zone id the player names, and its label for the read-out. */
+  zone: string;
+  zoneLabel: string;
+  /** Where the disc stands (a cell centre in the text version). */
+  at: Pt;
+  inside: boolean;
+}
+
+export interface ZoneResult {
+  /** Every disc inside the polygon its zone names. */
+  correct: boolean;
+  pairs: ZonePair[];
+  withinCount: number;
+  /** True for the text version: cell centres stand for the disc. */
+  text: boolean;
+}
+
+/** The middle of a zone polygon: the mean of its vertices, so a rectangle's centroid is its centre. */
+export function zoneCentroid(polygon: readonly Pt[]): Pt {
+  const sum = polygon.reduce((acc, p) => ({ x: acc.x + p.x, y: acc.y + p.y }), { x: 0, y: 0 });
+  return { x: sum.x / polygon.length, y: sum.y / polygon.length };
+}
+
+function gradeZonePositions(
+  item: ArrangeShapeItem,
+  positions: readonly Pt[],
+  text: boolean,
+): ZoneResult {
+  const byId = new Map((item.zones ?? []).map((z) => [z.id, z]));
+  const pairs: ZonePair[] = item.players.map((player, i) => {
+    const zone = byId.get(player.zone ?? "");
+    const at = positions[i] as Pt;
+    const polygon = zone ? zone.polygon.map(([x, y]) => ({ x, y })) : null;
+    return {
+      playerId: player.id,
+      label: player.label,
+      zone: player.zone ?? "",
+      zoneLabel: zone?.label ?? "",
+      at,
+      inside: polygon ? insidePolygon(at, polygon) : false,
+    };
+  });
+  const withinCount = pairs.filter((p) => p.inside).length;
+  return { correct: withinCount === pairs.length, pairs, withinCount, text };
+}
+
+/**
+ * Grades a zone item (08.1-15, UI-SPEC E6): correct when every disc lies inside the polygon of the
+ * zone its player names, the edge included. Positions are canonical metres by player id.
+ */
+export function gradeZones(item: ArrangeShapeItem, by: Readonly<Record<string, Pt>>): ZoneResult {
+  return gradeZonePositions(item, positionsOf(item, by), false);
+}
+
+/** The text version's zone grade: each player's grid cell stands for its centre. */
+export function gradeZoneCells(
+  item: ArrangeShapeItem,
+  cells: Readonly<Record<string, Cell>>,
+): ZoneResult {
+  const attack = attackOf(item);
+  const centres = item.players.map((p) => {
+    const cell = cells[p.id] ?? cellOf({ x: p.x, y: p.y }, attack);
+    return cellCentre(cell, attack);
+  });
+  return gradeZonePositions(item, centres, true);
+}
+
+/** True when a zone item starts already correct, in the main or the text version. */
+export function startsSolvedZones(item: ArrangeShapeItem): boolean {
+  return gradeZones(item, startPositions(item)).correct || gradeZoneCells(item, {}).correct;
+}
+
+/** True when the item grades by zones: it carries a zones list. */
+export function isZoneItem(item: ArrangeShapeItem): boolean {
+  return Array.isArray(item.zones) && item.zones.length > 0;
+}
+
+/** Line 2 of the zone feedback panel: "7 of 11 players in their zone". */
+export function zoneCountLine(result: ZoneResult): string {
+  return `${result.withinCount} of ${result.pairs.length} players in their zone`;
+}
+
+/**
+ * A zone grade in the shape-result shape (08.1-15): `within` is inside-the-zone, `distance` the
+ * metres the disc stands outside the zone's edge (0 inside), and `target` the zone centroid, so a
+ * gap line points from a wrong disc toward the middle of its zone. Every consumer of the shape
+ * machinery — gap lines, answer notation, the answer payload's errorM — keeps one honest meaning.
+ */
+export function zoneResultAsShape(item: ArrangeShapeItem, result: ZoneResult): ShapeResult {
+  const byId = new Map((item.zones ?? []).map((z) => [z.id, z]));
+  const pairs: ShapePair[] = result.pairs.map((pair) => {
+    const zone = byId.get(pair.zone);
+    const polygon = zone ? zone.polygon.map(([x, y]) => ({ x, y })) : null;
+    const target = polygon ? zoneCentroid(polygon) : pair.at;
+    const gap = polygon && !pair.inside ? distance(pair.at, nearestOnEdge(pair.at, polygon)) : 0;
+    return {
+      playerId: pair.playerId,
+      label: pair.label,
+      at: pair.at,
+      target,
+      distance: gap,
+      within: pair.inside,
+    };
+  });
+  return {
+    correct: result.correct,
+    tolerance: 0,
+    pairs,
+    withinCount: result.withinCount,
+    text: result.text,
+  };
 }
 
 /**

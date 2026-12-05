@@ -157,13 +157,26 @@ export const arrangeShapeItemSchema = z.strictObject({
   question: text(200),
   attack: attackDirection.optional(),
   players: z
-    .array(z.strictObject({ id: kebabId, label: text(20), x: pitchX, y: pitchY }))
+    .array(
+      z.strictObject({
+        id: kebabId,
+        label: text(20),
+        x: pitchX,
+        y: pitchY,
+        zone: kebabId.optional(),
+      }),
+    )
     .min(3)
     .max(11),
   targets: z
     .array(z.strictObject({ x: pitchX, y: pitchY }))
     .min(3)
     .max(11),
+  zones: z
+    .array(z.strictObject({ id: kebabId, label: text(40), polygon }))
+    .min(2)
+    .max(11)
+    .optional(),
   tolerance: toleranceMetres.optional(),
   shapeLines: z
     .array(z.tuple([kebabId, kebabId]))

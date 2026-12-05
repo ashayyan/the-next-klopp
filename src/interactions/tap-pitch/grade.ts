@@ -50,7 +50,7 @@ export function toleranceOf(item: Pick<TapPitchItem, "answer">): number {
 
 const toPts = (polygon: Polygon): Pt[] => polygon.map(([x, y]) => ({ x, y }));
 
-function distance(a: Pt, b: Pt): number {
+export function distance(a: Pt, b: Pt): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
@@ -65,7 +65,7 @@ function nearestOnSegment(p: Pt, a: Pt, b: Pt): Pt {
 }
 
 /** The closest point of a polygon's edge to p. */
-function nearestOnEdge(p: Pt, polygon: readonly Pt[]): Pt {
+export function nearestOnEdge(p: Pt, polygon: readonly Pt[]): Pt {
   let best: Pt = polygon[0] ?? p;
   let bestDistance = Number.POSITIVE_INFINITY;
   polygon.forEach((a, i) => {
