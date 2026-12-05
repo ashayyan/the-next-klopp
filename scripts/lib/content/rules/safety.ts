@@ -3,6 +3,7 @@
 // https or inside the app (T-05-04), no stray metadata block, and block and inline components in
 // the places they render correctly (05-RESEARCH Pitfall 2). Erasable TypeScript only.
 
+import { CARD_MARK_KINDS } from "../../../../src/content/mdx/cardMarkKinds.ts";
 import { isAllowedUrl, printableUrl } from "../../../../src/content/url.ts";
 import {
   REPLICA_CALLOUT_MODES,
@@ -25,6 +26,7 @@ const FLOW_COMPONENTS = [
   "Step",
   "Visual",
   "SizeStill",
+  "CardMark",
   "ReplicaFrame",
   "ConnectRow",
   "Rule",
@@ -180,6 +182,90 @@ function unknownComponent(lesson: LessonInput): Issue[] {
           message: `<SizeStill show=${show === undefined ? "missing" : `"${show}"`}> is not a size still. Use show="${SIZE_STILL_SHOWS.join('", "')}".`,
         });
       }
+      // `<CardMark kind>` takes one value of a closed list (threat T-08.1-19, STYLE.md §4).
+      const kind = node.name === "CardMark" ? stringAttribute(node, "kind") : undefined;
+      if (
+        node.name === "CardMark" &&
+        !(CARD_MARK_KINDS as readonly string[]).includes(kind ?? "")
+      ) {
+        issues.push({
+          file: lesson.mdxPath,
+          line: lineOf(node),
+          ruleId: "unknown-component",
+          message: `<CardMark kind=${kind === undefined ? "missing" : `"${kind}"`}> is not a card mark. Use kind="${CARD_MARK_KINDS.join('", "')}".`,
+        });
+      }
+      // `<Visual crop law attacker compare caption compareCaption>` take a numeric range and
+      // closed forms (08.1-11, threat T-08.1-19).
+      if (node.name === "Visual") {
+        const crop = stringAttribute(node, "crop");
+        if (crop !== undefined) {
+          const match = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(crop.trim());
+          const ok =
+            match !== null &&
+            Number(match[1]) < Number(match[2]) &&
+            Number(match[1]) >= 0 &&
+            Number(match[2]) <= 105;
+          if (!ok) {
+            issues.push({
+              file: lesson.mdxPath,
+              line: lineOf(node),
+              ruleId: "unknown-component",
+              message: `<Visual crop="${crop}"> is not a crop. Use crop="<from>-<to>" in metres inside 0-105, from smaller than to.`,
+            });
+          }
+        }
+        const law = stringAttribute(node, "law");
+        if (law !== undefined && law !== "offside") {
+          issues.push({
+            file: lesson.mdxPath,
+            line: lineOf(node),
+            ruleId: "unknown-component",
+            message: `<Visual law="${law}"> is not a law overlay. Use law="offside".`,
+          });
+        }
+        if (law !== undefined && stringAttribute(node, "attacker") === undefined) {
+          issues.push({
+            file: lesson.mdxPath,
+            line: lineOf(node),
+            ruleId: "unknown-component",
+            message: `<Visual law="${law}"> needs attacker="<entity id>": the overlay marks the attacker it names.`,
+          });
+        }
+        const compare = stringAttribute(node, "compare");
+        if (compare !== undefined) {
+          if (!compare.startsWith("authored:")) {
+            issues.push({
+              file: lesson.mdxPath,
+              line: lineOf(node),
+              ruleId: "unknown-component",
+              message: `<Visual compare="${compare}"> is not a compare still. Compare pairs two authored illustrations; use compare="authored:<id>".`,
+            });
+          }
+          if (
+            stringAttribute(node, "caption") === undefined ||
+            stringAttribute(node, "compareCaption") === undefined
+          ) {
+            issues.push({
+              file: lesson.mdxPath,
+              line: lineOf(node),
+              ruleId: "unknown-component",
+              message: `<Visual compare="${compare}"> needs caption and compareCaption: each still of the pair is named in words under it.`,
+            });
+          }
+        }
+        for (const name of ["caption", "compareCaption"] as const) {
+          const value = stringAttribute(node, name);
+          if (value !== undefined && value.trim().split(/\s+/).length > 6) {
+            issues.push({
+              file: lesson.mdxPath,
+              line: lineOf(node),
+              ruleId: "unknown-component",
+              message: `<Visual ${name}="${value}"> is over six words. A still caption names the figure in at most six words.`,
+            });
+          }
+        }
+      }
       // `<ReplicaFrame frame callouts>` take values of closed lists (threat T-07-36, D-12).
       if (node.name === "ReplicaFrame") {
         const frame = stringAttribute(node, "frame");
@@ -210,7 +296,7 @@ function unknownComponent(lesson: LessonInput): Issue[] {
       file: lesson.mdxPath,
       line: lineOf(node),
       ruleId: "unknown-component",
-      message: `<${displayName(node)}> is not a lesson component. Use one of Step, Visual, SizeStill, ReplicaFrame, ConnectRow, Fact, Stat, Rule, Contested, Num or Term.`,
+      message: `<${displayName(node)}> is not a lesson component. Use one of Step, Visual, SizeStill, CardMark, ReplicaFrame, ConnectRow, Fact, Stat, Rule, Contested, Num or Term.`,
     });
   });
   return issues;

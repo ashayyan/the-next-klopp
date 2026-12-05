@@ -1,0 +1,1 @@
+content/_fixtures/invalid/unknown-component--card-mark/lesson.mdx:23 unknown-component: <CardMark kind="nonsense"> is not a card mark. Use kind="caution", "sending-off", "both".

@@ -32,7 +32,30 @@ export interface VisualProps {
    * the answer, and the learner's stored tap with the gap line when there is one).
    */
   reveal?: string;
+  /** Crop the still to a stretch of the pitch length, `<from>-<to>` in metres (08.1-11). */
+  crop?: string;
+  /** The law overlay of the still; the only value so far is `offside` (08.1-11). */
+  law?: string;
+  /** The entity the law overlay marks; required with `law`. */
+  attacker?: string;
+  /** A second authored still, `authored:<id>`, drawn beside the first for comparison (08.1-11). */
+  compare?: string;
+  /** The caption under the first still, at most six words. */
+  caption?: string;
+  /** The caption under the compare still, at most six words. */
+  compareCaption?: string;
   children?: ReactNode;
+}
+
+/** Parse `<from>-<to>` metres into the Pitch crop object; undefined when the string is malformed. */
+export function parseCrop(crop: string | undefined): { from: number; to: number } | undefined {
+  if (crop === undefined) return undefined;
+  const match = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(crop.trim());
+  if (!match) return undefined;
+  const from = Number(match[1]);
+  const to = Number(match[2]);
+  if (!(from < to) || from < 0 || to > 105) return undefined;
+  return { from, to };
 }
 
 /** Copy for a scene whose file did not load or did not pass the scene schema. */
@@ -60,10 +83,18 @@ function SceneFromData({
   scene: ref,
   at,
   reveal,
+  crop,
+  law,
+  attacker,
+  legend,
 }: {
   scene: string;
   at: StillAt;
   reveal: string | undefined;
+  crop?: { from: number; to: number };
+  law?: string;
+  attacker?: string;
+  legend?: boolean;
 }) {
   const frame = useLessonFrame();
   const state = useDataRef(ref);
@@ -90,19 +121,85 @@ function SceneFromData({
       at={at}
       placeLegend={placeLegend}
       illustration={parsed.scene.kind === "authored" ? <IllustrationLabel /> : undefined}
+      crop={crop}
+      law={law === "offside" ? "offside" : undefined}
+      attacker={attacker}
+      legend={legend}
     />
   );
 }
 
-export function Visual({ scene, at = "end", reveal, children }: VisualProps) {
+/** One still of a compare pair with its caption in a Label under it (08.1-11). */
+function CaptionedStill({ children, caption }: { children: ReactNode; caption?: string }) {
+  return (
+    <figure data-compare-still className="m-0 flex min-w-0 flex-col gap-2">
+      {children}
+      {caption ? <figcaption className="text-label text-ink-muted">{caption}</figcaption> : null}
+    </figure>
+  );
+}
+
+export function Visual({
+  scene,
+  at = "end",
+  reveal,
+  crop,
+  law,
+  attacker,
+  compare,
+  caption,
+  compareCaption,
+  children,
+}: VisualProps) {
   const frame = useLessonFrame();
   const registerVisual = frame?.registerVisual;
   // Registered while mounted, so the frame lays the screen out as a visual screen, not text-only.
   useLayoutEffect(() => registerVisual?.(), [registerVisual]);
 
+  const cropBox = parseCrop(crop);
+  const pair = compare !== undefined && scene !== undefined;
   const content = (
     <div data-visual className="flex min-w-0 flex-col gap-4">
-      {scene ? <SceneFromData scene={scene} at={at} reveal={reveal} /> : null}
+      {scene && pair ? (
+        // Side by side from 768 px, stacked below it; the two stills share the first still's legend.
+        <div data-visual-compare className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+          <CaptionedStill caption={caption}>
+            <SceneFromData
+              scene={scene}
+              at={at}
+              reveal={reveal}
+              crop={cropBox}
+              law={law}
+              attacker={attacker}
+            />
+          </CaptionedStill>
+          <CaptionedStill caption={compareCaption}>
+            <SceneFromData scene={compare} at={at} reveal={undefined} legend={false} />
+          </CaptionedStill>
+        </div>
+      ) : scene ? (
+        caption !== undefined ? (
+          <CaptionedStill caption={caption}>
+            <SceneFromData
+              scene={scene}
+              at={at}
+              reveal={reveal}
+              crop={cropBox}
+              law={law}
+              attacker={attacker}
+            />
+          </CaptionedStill>
+        ) : (
+          <SceneFromData
+            scene={scene}
+            at={at}
+            reveal={reveal}
+            crop={cropBox}
+            law={law}
+            attacker={attacker}
+          />
+        )
+      ) : null}
       {children}
     </div>
   );

@@ -3,14 +3,60 @@
 // Notation legend. Lesson files name the scene by data ref and never import it. Presentational:
 // Visual loads and validates the scene, then hands it here.
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { fromDm, lineX, toDm } from "../../interactions/offside-line/model.ts";
+import { discDiameter } from "../../pitch/glyphs/glyphSize.ts";
+import { LeadingPartGlyph, OffsideLineGlyph } from "../../pitch/glyphs/LawGlyphs.tsx";
+import { HighlightGlyph } from "../../pitch/glyphs/MarkGlyphs.tsx";
 import { SceneLayer, visibleNotes } from "../../pitch/glyphs/SceneLayer.tsx";
 import { describeScene } from "../../pitch/legend/glyphIds.ts";
 import { Legend } from "../../pitch/legend/Legend.tsx";
-import { Pitch } from "../../pitch/Pitch.tsx";
+import { Pitch, usePitch } from "../../pitch/Pitch.tsx";
 import { autoOrientation } from "../../pitch/view.ts";
+import { createSampler } from "../../scene/playback/sample.ts";
 import type { Scene } from "../../scene/schema.ts";
 
 export type StillAt = "start" | "end";
+
+/**
+ * The offside line of a frozen frame (08.1-11): the attacker named in the lesson, the ball and the
+ * opponents sampled at the still time, the line x from `lineX` in the interaction model — never
+ * recomputed here (T-08.1-20). Null when the scene cannot answer (no such attacker, no ball, fewer
+ * than two opponents): the still then draws no law overlay rather than a wrong one.
+ */
+export function offsideOverlay(scene: Scene, t: number, attackerId: string) {
+  const attackerEntity = scene.entities.find((e) => e.id === attackerId);
+  if (!attackerEntity?.team) return null;
+  const sample = createSampler(scene)(t, "stepped");
+  const attacker = sample.entities.find((e) => e.id === attackerId);
+  const ballEntity = scene.entities.find((e) => e.type === "ball");
+  const ball = ballEntity ? sample.entities.find((e) => e.id === ballEntity.id) : undefined;
+  if (!attacker || !ball) return null;
+  const opponentsDm = scene.entities
+    .filter((e) => e.type !== "ball" && e.team && e.team !== attackerEntity.team)
+    .map((e) => sample.entities.find((s) => s.id === e.id))
+    .filter((p) => p !== undefined)
+    .map((p) => toDm(p.x));
+  if (opponentsDm.length < 2) return null;
+  const lineDm = lineX({ ballDm: toDm(ball.x), opponentsDm });
+  return { lineDm, attacker };
+}
+
+/** The law overlay inside the pitch: line, chalk ring and leading-part mark on the attacker. */
+function StillLawOverlay({ scene, t, attacker }: { scene: Scene; t: number; attacker: string }) {
+  const { view } = usePitch();
+  const overlay = offsideOverlay(scene, t, attacker);
+  if (!overlay) return null;
+  // The leading-part mark sits on the disc's front edge in the attacking direction (left to right
+  // in the standard notation of an authored scene), not through the disc centre.
+  const frontX = overlay.attacker.x + discDiameter(view.pxPerMetre) / 2;
+  return (
+    <>
+      <OffsideLineGlyph x={fromDm(overlay.lineDm)} label="Offside line" />
+      <HighlightGlyph x={overlay.attacker.x} y={overlay.attacker.y} />
+      <LeadingPartGlyph x={frontX} y={overlay.attacker.y} />
+    </>
+  );
+}
 
 /** The time of the scene's first or last frame, in seconds. */
 export function stillTime(scene: Scene, at: StillAt): number {
@@ -69,6 +115,14 @@ export interface SceneStillProps {
    * line and sits directly above the legend, wherever the legend is placed.
    */
   illustration?: ReactNode;
+  /** Crop the pitch to this stretch along its length in metres (08.1-11: the penalty-area figure). */
+  crop?: { from: number; to: number };
+  /** `offside` draws the frozen frame's offside line, chalk ring and leading-part mark. */
+  law?: "offside";
+  /** The entity the law overlay marks: required with `law`, ignored without it. */
+  attacker?: string;
+  /** False in a compare pair: the two stills share the first still's legend (08.1-11). */
+  legend?: boolean;
 }
 
 export function SceneStill({
@@ -78,6 +132,10 @@ export function SceneStill({
   t: frameTime,
   compact,
   illustration,
+  crop,
+  law,
+  attacker,
+  legend: showLegend = true,
 }: SceneStillProps) {
   const [stageRef, width] = useStageWidth(compact ? 240 : 720);
   const t = frameTime ?? stillTime(scene, at);
@@ -85,12 +143,14 @@ export function SceneStill({
   // under it (PH-03, STYLE.md §6 "Redraw, do not shrink"; DESIGN.md §7 "Annotation").
   const orientation = compact ? "horizontal" : autoOrientation(width);
   const notes = orientation === "vertical" ? visibleNotes(scene, t) : [];
+  const withLaw = law === "offside" && attacker !== undefined;
   const legend = (
     <Legend
       scene={scene}
       density={false}
       sticky={false}
       initialExpanded={!compact}
+      lawGlyphs={withLaw ? ["offside-line", "leading-part"] : []}
       columnsClassName={compact ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 xl:grid-cols-1"}
     />
   );
@@ -118,6 +178,7 @@ export function SceneStill({
           initialCssWidth={compact ? 240 : undefined}
           length={scene.pitch.length}
           width={scene.pitch.width}
+          crop={crop}
         >
           <SceneLayer
             scene={scene}
@@ -125,6 +186,7 @@ export function SceneStill({
             mode="stepped"
             notes={notes.length > 0 ? "numbered" : "chips"}
           />
+          {withLaw ? <StillLawOverlay scene={scene} t={t} attacker={attacker} /> : null}
         </Pitch>
         {notes.length > 0 ? (
           <ol data-scene-notes className="m-0 flex list-none flex-col gap-1 p-0 text-body">
@@ -140,7 +202,7 @@ export function SceneStill({
           <p className="text-label text-ink-muted">{sceneSourceLine(scene)}</p>
         )}
       </div>
-      {placeLegend ? placeLegend(withLabel) : withLabel}
+      {showLegend ? (placeLegend ? placeLegend(withLabel) : withLabel) : null}
     </>
   );
 }
