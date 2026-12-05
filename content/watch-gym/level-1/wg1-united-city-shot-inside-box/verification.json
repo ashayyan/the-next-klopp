@@ -1,0 +1,60 @@
+{
+  "file": "content/watch-gym/level-1/wg1-united-city-shot-inside-box/mission.json",
+  "contentSha256": "d47844c2e4237f76a820506ba5ee6187800b6b297f86aa7f4ff071b0ef0910c1",
+  "author": "gsd-executor/08.1-09",
+  "verifier": "gsd-verifier/08.1-12",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-05T00:43:29Z",
+  "claims": [
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "6d2be7e87a569216119d507cc7ba67fdc8e0d98db6dc37f263452bb02cb0a3ed",
+      "excerpt": "Match 2499873 is United 1-2 City, 10 Dec 2017, Premier League 2017/18; window inside the scene; credit and CC BY match.",
+      "verdict": "supported",
+      "claimId": "match-facts",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "ddd3bba7ac1ffe319559bf015f9746bbebee6bce080972f08ab92ac0ffe02550",
+      "excerpt": "City attack the left end and the ball travels from x 30.31 to x 9.62 toward it.",
+      "verdict": "supported",
+      "claimId": "watch-items/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "7069a5c6c9963e92e0b3ca064ef023e80a0b87deae567b55c597fe095df1d7ed",
+      "excerpt": "Sterling's shot is at 12 s, inside the window; his position exists then.",
+      "verdict": "supported",
+      "claimId": "watch-items/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "a03e80cb72662d8894ba7de7cf3b005af7f72ab7de97311b2962fc4879193125",
+      "excerpt": "The first shot starts at x 9.62, y 37.66, the answer; tolerance 4 m.",
+      "verdict": "supported",
+      "claimId": "shot-inside-box-spot/question",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "8f36f6b948e1f48a5ed4632361e3d88b020381b08c4f77ab0e50497e8cd10a0d",
+      "excerpt": "x 9.62 is inside 16.5 m of the left goal City attack, as the reveal says.",
+      "verdict": "supported",
+      "claimId": "shot-inside-box-spot/reveal",
+      "read": "automated-fetch"
+    }
+  ]
+}

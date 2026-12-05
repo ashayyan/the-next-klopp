@@ -1,0 +1,60 @@
+{
+  "file": "content/watch-gym/level-1/wg1-chelsea-united-corner-spot/mission.json",
+  "contentSha256": "b8eb849b28b3123c2d9d004bb053c0f6feb1dbe3323fe2db8454ddc234947c6e",
+  "author": "gsd-executor/08.1-09",
+  "verifier": "gsd-verifier/08.1-12",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-05T00:43:22Z",
+  "claims": [
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "d18e6f6a3171cf9f62d04efe988f19ac46ee2fb6852350a006c731b95b800aea",
+      "excerpt": "Match 2499819 is Chelsea 1-0 Manchester United, 5 Nov 2017, Premier League 2017/18; window 0-15 s inside the scene; credit and CC BY match catalog.",
+      "verdict": "supported",
+      "claimId": "match-facts",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "56ad103ed864a1f570f5c6169965bd31926e4307dd43b5ff31951c24b6180550",
+      "excerpt": "The ball sits at x 0, y 68 until the corner at 3 s.",
+      "verdict": "supported",
+      "claimId": "watch-items/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "7560e574d3a0c3352630605d00dbd942907dc9c5badc1e61da980c588b947eac",
+      "excerpt": "The ball ends inside the penalty area at x 6.88, y 32.17 by 13.83 s, inside the window.",
+      "verdict": "supported",
+      "claimId": "watch-items/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "f0d59c24ae5b23ea14a1846c257c2ed5836d8b66771ea001c87d994762a9365b",
+      "excerpt": "The corner event starts at x 0, y 68, the answer; tolerance 4 m.",
+      "verdict": "supported",
+      "claimId": "corner-spot/question",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "5f4a3de20af8ab7470ae0396e7320cb63fc4095b32bf17dc9dff3edfe2011b7d",
+      "excerpt": "The kick at x 0, y 68 is the corner point; the reveal names only the corner area under Law 17.",
+      "verdict": "supported",
+      "claimId": "corner-spot/reveal",
+      "read": "automated-fetch"
+    }
+  ]
+}

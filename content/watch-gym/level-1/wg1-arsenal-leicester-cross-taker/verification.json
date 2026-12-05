@@ -1,0 +1,60 @@
+{
+  "file": "content/watch-gym/level-1/wg1-arsenal-leicester-cross-taker/mission.json",
+  "contentSha256": "ce0a66e490e5a43b57420d1bc550f9523c00197a319a2b0c939f3682b4794b96",
+  "author": "gsd-executor/08.1-09",
+  "verifier": "gsd-verifier/08.1-12",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-05T00:43:21Z",
+  "claims": [
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "7a682095c9ad05e3962ccb7160eedfa60adfd9dd717e499bd846b4af7e22a7c1",
+      "excerpt": "Match 2499719 is Arsenal 4-3 Leicester City, 11 Aug 2017, Premier League 2017/18; window 0-12 s inside the scene; credit and CC BY match catalog.",
+      "verdict": "supported",
+      "claimId": "match-facts",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "a43427600b8b9b2a383eb5e4a6991bb2244a7dcdf206e677a90defd7ac85f5f6",
+      "excerpt": "The ball moves from y 9.47 out to the right flank at y 57.8 inside the window.",
+      "verdict": "supported",
+      "claimId": "watch-items/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "20c5d36c0061b9225fcf6d57802d538bb3430301f2238127e4b70c6a9336df98",
+      "excerpt": "Elneny plays the final ball at 6 s and the shot follows at 6.63 s.",
+      "verdict": "supported",
+      "claimId": "watch-items/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:39:22.158Z",
+      "excerptSha256": "aa763f3ed445753bbbcaa292bce39e227ffc71dcc44d33c63f7709d3509872b5",
+      "excerpt": "The t=6 delivery is Elneny's; he is the only Arsenal player acting at that time.",
+      "verdict": "supported",
+      "claimId": "cross-taker/question",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-wyscout-public-dataset",
+      "url": "https://api.figshare.com/v2/collections/4415000",
+      "fetchedAt": "2026-12-05T00:41:36.962Z",
+      "excerptSha256": "25de8cdd0f189b5e0ac3990410774025de15af85472700566d37d7631597cb79",
+      "excerpt": "Players file: Elneny role.name reads Midfielder; he is in Arsenal's squad of this 2017/18 match.",
+      "verdict": "supported",
+      "claimId": "cross-taker/reveal",
+      "read": "automated-fetch"
+    }
+  ]
+}
