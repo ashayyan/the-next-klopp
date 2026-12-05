@@ -86,3 +86,71 @@ describe("offside-line text version", () => {
     expect(html).toContain('data-verdict="offside-position"');
   });
 });
+describe("offside-line offence mode", () => {
+  const offenceProps = {
+    mode: "offence",
+    attacker: "attacking-9",
+    variants: [
+      {
+        involvement: "plays-ball",
+        scene: "authored:offside-offence-plays-ball",
+        ballPlayed: "ball-played",
+        decisive: "decisive",
+      },
+    ],
+  };
+
+  it("parses offence mode with attacker and per-variant event ids", () => {
+    const parsed = offsideLineProps.parse(offenceProps);
+    expect(parsed.attacker).toBe("attacking-9");
+    expect(parsed.variants?.[0]?.ballPlayed).toBe("ball-played");
+    expect(parsed.variants?.[0]?.decisive).toBe("decisive");
+  });
+
+  it("rejects variants missing the ballPlayed or decisive event ids", () => {
+    expect(
+      offsideLineProps.safeParse({
+        mode: "offence",
+        attacker: "attacking-9",
+        variants: [{ involvement: "plays-ball", scene: "authored:offside-offence-plays-ball" }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("asks what the attacker does next with the six UI-SPEC choices in order", () => {
+    const html = render(OffsideLine, {
+      ...offenceProps,
+      variants: [
+        "stays-out",
+        "plays-ball",
+        "blocks-view",
+        "rebound",
+        "deliberate-play",
+        "restart",
+      ].map((involvement) => ({
+        involvement,
+        scene: "authored:offside-offence-plays-ball",
+        ballPlayed: "ball-played",
+        decisive: "decisive",
+      })),
+    });
+    expect(html).toContain("What does the attacker do next?");
+    expect(html).toContain("Stays out of it");
+    expect(html).toContain("Plays the ball");
+    expect(html).toContain("Plays a rebound off the post");
+    expect(html).toContain("Receives it straight from a throw-in");
+    // The sixth UI-SPEC option renders exactly once: the labels are the model's OFFENCE_CHOICES,
+    // imported, so the count proves the radio list is complete rather than a copied subset.
+    expect(html.match(/Receives it straight from a throw-in/g) ?? []).toHaveLength(1);
+    const order = [
+      "Stays out of it",
+      "Plays the ball",
+      "Blocks the goalkeeper",
+      "Plays a rebound",
+      "deliberate pass",
+      "throw-in",
+    ].map((s) => html.indexOf(s));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+});

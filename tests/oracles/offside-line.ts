@@ -1,16 +1,22 @@
 // Oracle for `offside-line` position mode: the expected verdict is computed from model.ts, never
 // copied here. Pointer completion drags the attacker farther ahead of the line; keyboard completion
 // uses End, the fast path to the far clamp, after tabbing to the attacker.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import {
   clampAttacker,
   lineX,
+  OFFENCE_CHOICES,
+  offenceOf,
   PRESETS,
   positionVerdict,
   toDm,
 } from "../../src/interactions/offside-line/model.ts";
+import { caseAtEvent } from "../../src/interactions/offside-line/sceneCase.ts";
 import type { OffsideLineProps } from "../../src/interactions/schemas.ts";
 import { canonicalToScreen, makeView, type Orientation } from "../../src/pitch/view.ts";
+import { parseScene } from "../../src/scene/validate.ts";
 import { dragPath, type KeyboardDriver, type PointerDriver } from "../walker/drivers.ts";
 
 const SLOT = '[data-interaction="offside-line"]';
@@ -74,10 +80,64 @@ async function completeWithStepper(
   await d.press("Enter");
 }
 
+function loadScene(ref: string) {
+  const id = ref.replace(/^authored:/, "");
+  const json = JSON.parse(readFileSync(join("content", "scenes", `${id}.json`), "utf8"));
+  const parsed = parseScene(json);
+  if (!parsed.ok) throw new Error(`offside-line oracle: scene ${id} does not parse`);
+  return parsed.scene;
+}
+
+async function completeOffence(
+  d: PointerDriver | KeyboardDriver,
+  props: OffsideLineProps,
+): Promise<void> {
+  const reader = d.kind === "pointer" ? d.page : d.read;
+  const root = reader.locator(`${SLOT} [data-offside-line][data-mode="offence"]`);
+  await root.waitFor();
+  for (const choice of OFFENCE_CHOICES) {
+    const radio = root.locator(`[data-offence-choice="${choice.involvement}"]`);
+    if ((await radio.count()) === 0) continue;
+    await radio.click();
+    const variant = props.variants?.find((v) => v.involvement === choice.involvement);
+    const scene = variant ? loadScene(variant.scene) : null;
+    const decisive = scene?.events.find((e) => e.id === variant?.decisive);
+    if (!scene || !decisive) continue;
+    // Step the clock forward; the read-out appears only once t passes the decisive event.
+    const next = root.getByLabel("Next frame", { exact: true });
+    for (let guard = 0; guard < 40; guard++) {
+      if ((await root.locator("[data-offence-readout]").count()) > 0) break;
+      await next.click();
+    }
+    await root.locator("[data-offence-readout]").waitFor();
+  }
+}
+
+async function assertDoneOffence(page: Page, props: OffsideLineProps): Promise<void> {
+  const root = page.locator(`${SLOT} [data-offside-line][data-mode="offence"]`);
+  const selected = await root
+    .locator("[data-offence-choice][aria-checked='true']")
+    .first()
+    .getAttribute("data-offence-choice");
+  const variant =
+    props.variants?.find((v) => v.involvement === selected) ??
+    props.variants?.[props.variants.length - 1];
+  if (!variant || !props.attacker) throw new Error("offside-line oracle: no offence variant");
+  const scene = loadScene(variant.scene);
+  const input = caseAtEvent(scene, props.attacker, variant.ballPlayed);
+  if (!input) throw new Error("offside-line oracle: the scene cannot answer");
+  const expected = offenceOf(positionVerdict(input), variant.involvement);
+  await expect(
+    root.locator("[data-offence-readout] h3"),
+    "offside-line offence: the heading is the model verdict",
+  ).toContainText(expected.offence ? "Offside offence" : "No offence");
+}
+
 export async function complete(
   d: PointerDriver | KeyboardDriver,
   props: OffsideLineProps,
 ): Promise<void> {
+  if (props.mode === "offence") return completeOffence(d, props);
   const reader = d.kind === "pointer" ? d.page : d.read;
   const root = reader.locator(`${SLOT} [data-offside-line]`);
   await root.waitFor();
@@ -111,6 +171,7 @@ export async function complete(
 }
 
 export async function assertDone(page: Page, props: OffsideLineProps): Promise<void> {
+  if (props.mode === "offence") return assertDoneOffence(page, props);
   const root = page.locator(`${SLOT} [data-offside-line]`);
   await expect(root, "offside-line: the attacker moved").toHaveAttribute("data-done", "true");
   const attackerDm = Number(await root.getAttribute("data-attacker-dm"));

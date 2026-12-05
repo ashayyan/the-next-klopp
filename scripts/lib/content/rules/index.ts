@@ -1,4 +1,4 @@
-// The rule contract of the content validator (CONT-02). Every rule is a pure function from one
+﻿// The rule contract of the content validator (CONT-02). Every rule is a pure function from one
 // lesson plus the shared context to a list of issues; nothing throws, nothing reads files.
 // Later plans append rules to RULES only: the generic fixture test (rules.test.ts) picks up a new
 // `content/_fixtures/invalid/<rule-id>/` folder with no edit. Erasable TypeScript only.
@@ -28,6 +28,7 @@ import { interactionsRules } from "./interactions.ts";
 import { lockInRules } from "./lock-in.ts";
 import { loopRules } from "./loop.ts";
 import { numbersRules } from "./numbers.ts";
+import { offsideLineRules } from "./offside-line.ts";
 import { pfsaRules } from "./pfsa.ts";
 import { placementRules } from "./placement.ts";
 import { prereqRules } from "./prereq.ts";
@@ -261,6 +262,7 @@ export const RULES: readonly RuleEntry[] = [
   ...dataRules,
   ...numbersRules,
   ...interactionsRules,
+  ...offsideLineRules,
   ...lockInRules,
   ...glossaryRules,
   ...placementRules,

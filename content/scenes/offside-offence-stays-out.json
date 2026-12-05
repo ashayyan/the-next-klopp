@@ -1,0 +1,399 @@
+{
+  "id": "offside-offence-stays-out",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Illustration, not match data",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "attacking",
+      "name": "Attacking team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "defending",
+      "name": "Defending team",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "attacking-9",
+      "type": "player",
+      "team": "attacking",
+      "number": 9
+    },
+    {
+      "id": "attacking-10",
+      "type": "player",
+      "team": "attacking",
+      "number": 10
+    },
+    {
+      "id": "attacking-11",
+      "type": "player",
+      "team": "attacking",
+      "number": 11
+    },
+    {
+      "id": "defending-1",
+      "type": "goalkeeper",
+      "team": "defending",
+      "number": 1
+    },
+    {
+      "id": "defending-4",
+      "type": "player",
+      "team": "defending",
+      "number": 4
+    },
+    {
+      "id": "defending-5",
+      "type": "player",
+      "team": "defending",
+      "number": 5
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 70,
+          "y": 48
+        },
+        "defending-4": {
+          "x": 80,
+          "y": 26
+        },
+        "defending-5": {
+          "x": 75,
+          "y": 32
+        },
+        "defending-1": {
+          "x": 103,
+          "y": 34
+        }
+      }
+    },
+    {
+      "t": 0.5,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 70,
+          "y": 48
+        }
+      }
+    },
+    {
+      "t": 1,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 70,
+          "y": 48
+        }
+      }
+    },
+    {
+      "t": 1.5,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 70,
+          "y": 48
+        }
+      }
+    },
+    {
+      "t": 2,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 70,
+          "y": 48
+        }
+      }
+    },
+    {
+      "t": 2.5,
+      "positions": {
+        "ball": {
+          "x": 62,
+          "y": 35
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 71,
+          "y": 48.5
+        }
+      }
+    },
+    {
+      "t": 3,
+      "positions": {
+        "ball": {
+          "x": 66,
+          "y": 40
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 72,
+          "y": 49
+        }
+      }
+    },
+    {
+      "t": 3.5,
+      "positions": {
+        "ball": {
+          "x": 70,
+          "y": 45
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 73,
+          "y": 49.5
+        }
+      }
+    },
+    {
+      "t": 4,
+      "positions": {
+        "ball": {
+          "x": 74,
+          "y": 50
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 74,
+          "y": 50
+        }
+      }
+    },
+    {
+      "t": 4.5,
+      "positions": {
+        "ball": {
+          "x": 75.5,
+          "y": 50.5
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 75.5,
+          "y": 50.5
+        }
+      }
+    },
+    {
+      "t": 5,
+      "positions": {
+        "ball": {
+          "x": 77,
+          "y": 51
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 77,
+          "y": 51
+        }
+      }
+    },
+    {
+      "t": 5.5,
+      "positions": {
+        "ball": {
+          "x": 78.5,
+          "y": 51.5
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 78.5,
+          "y": 51.5
+        }
+      }
+    },
+    {
+      "t": 6,
+      "positions": {
+        "ball": {
+          "x": 80,
+          "y": 52
+        },
+        "attacking-9": {
+          "x": 82,
+          "y": 18
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-11": {
+          "x": 80,
+          "y": 52
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "ball-played",
+      "type": "pass",
+      "t": 2,
+      "team": "attacking",
+      "player": "attacking-10",
+      "start": {
+        "x": 58,
+        "y": 30
+      },
+      "end": {
+        "x": 74,
+        "y": 50
+      }
+    },
+    {
+      "id": "decisive",
+      "type": "pass",
+      "t": 4,
+      "team": "attacking",
+      "player": "attacking-11",
+      "start": {
+        "x": 74,
+        "y": 50
+      },
+      "end": {
+        "x": 80,
+        "y": 52
+      }
+    }
+  ],
+  "annotations": [],
+  "source": {
+    "type": "authored",
+    "sourceIds": ["src-ifab-offside#not-an-offence", "src-ifab-offside#active-play"],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 11 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}

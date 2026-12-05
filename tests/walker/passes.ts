@@ -1,4 +1,4 @@
-// The walker's passes, as functions the spec loops over (no lesson name in here):
+﻿// The walker's passes, as functions the spec loops over (no lesson name in here):
 //   pointerPass      every screen with the mouse: copy, counts, focus, source chips, axe, oracles.
 //   reducedMotionPass the pointer walk in a context that asks for reduced motion: nothing animates.
 //   keyboardPass     every screen with Tab, Shift+Tab, Enter, Space and arrows only, on the text
@@ -177,7 +177,7 @@ export async function expectNoAxeViolations(
             }
           }
           // No visible probe points means the element is outside the viewport: not proven clear.
-          return visible === 0 ? true : false;
+          return visible === 0;
         }, selector);
         if (!covered) continue;
       }

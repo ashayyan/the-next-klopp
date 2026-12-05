@@ -292,8 +292,19 @@ export const offsideLineProps = z.strictObject({
   ballX: z.number().min(0).max(105).optional(),
   start: z.number().min(40).max(104).optional(),
   prompt: text(200).optional(),
+  /** The entity under judgement in offence mode: required there, ignored in position mode. */
+  attacker: kebabId.optional(),
   variants: z
-    .array(z.strictObject({ involvement, scene: authoredSceneRef }))
+    .array(
+      z.strictObject({
+        involvement,
+        scene: authoredSceneRef,
+        /** The event a team-mate plays or touches the ball: the offside line freezes here. */
+        ballPlayed: kebabId,
+        /** The event the verdict waits for: the read-out appears once the clock passes it. */
+        decisive: kebabId,
+      }),
+    )
     .min(1)
     .optional(),
   frames: z
