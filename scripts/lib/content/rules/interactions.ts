@@ -3,10 +3,18 @@
 // limits, and a quiz-choice step names an item that is in quiz[]. Issues point at the step's line
 // in lesson.json. Erasable TypeScript only.
 import { itemIdsOf } from "../../../../src/content/itemIds.ts";
-import { startsSolved } from "../../../../src/interactions/arrange-shape/grade.ts";
+import {
+  isZoneItem,
+  startsSolved,
+  startsSolvedZones,
+} from "../../../../src/interactions/arrange-shape/grade.ts";
 import { firstIssue } from "../../../../src/interactions/schemas.ts";
 import { allCells } from "../../../../src/interactions/tap-pitch/cells.ts";
-import { gradeCell, gradeZone } from "../../../../src/interactions/tap-pitch/grade.ts";
+import {
+  gradeCell,
+  gradeZone,
+  insidePolygon,
+} from "../../../../src/interactions/tap-pitch/grade.ts";
 import { CAPTION_MAX_WORDS, longestCaption } from "../../../../src/scene/playback/caption.ts";
 import { parseScene } from "../../../../src/scene/validate.ts";
 import type {
@@ -341,10 +349,53 @@ function pitchItemIssues(item: Exclude<QuizItem, { type: "choice" }>, ctx: RuleC
         `Quiz item “${item.id}” has player id “${repeated}” twice. Give every player its own id.`,
       );
     }
-    if (item.targets.length === item.players.length && startsSolved(item)) {
+    // Zone membership decides a zone item (08.1-15); point targets keep their meaning elsewhere.
+    const solved =
+      item.targets.length === item.players.length &&
+      (isZoneItem(item) ? startsSolvedZones(item) : startsSolved(item));
+    if (solved) {
       out.push(
         `Quiz item “${item.id}” starts with every player already on a spot. Move the start positions so the shape has to be made.`,
       );
+    }
+    const zonedPlayers = item.players.filter((p) => p.zone);
+    if (zonedPlayers.length > 0 && !item.zones) {
+      out.push(
+        `Quiz item “${item.id}” marks players with zones but has no zones list. Add the zones the players name.`,
+      );
+    }
+    if (item.zones && zonedPlayers.length > 0) {
+      const zones = item.zones;
+      const noZone = item.players.find((p) => !p.zone);
+      if (noZone) {
+        out.push(
+          `Quiz item “${item.id}” player “${noZone.id}” names no zone while the others do. Give every player its zone.`,
+        );
+      }
+      const unknown = item.players.find((p) => p.zone && !zones.some((z) => z.id === p.zone));
+      if (unknown) {
+        out.push(
+          `Quiz item “${item.id}” player “${unknown.id}” names zone “${unknown.zone}”, which is not in the zones list. Use a zone id from the list.`,
+        );
+      }
+      const repeatedLabel = firstRepeat(zones.map((z) => z.label));
+      if (repeatedLabel !== undefined) {
+        out.push(
+          `Quiz item “${item.id}” has zone label “${repeatedLabel}” twice. Give every zone its own label.`,
+        );
+      }
+      item.players.forEach((p, i) => {
+        const zone = zones.find((z) => z.id === p.zone);
+        const target = item.targets[i];
+        if (zone && target) {
+          const polygon = zone.polygon.map(([x, y]) => ({ x, y }));
+          if (!insidePolygon({ x: target.x, y: target.y }, polygon)) {
+            out.push(
+              `Quiz item “${item.id}” target ${i + 1} stands outside the zone of player “${p.id}”. Move the target inside the zone it reveals.`,
+            );
+          }
+        }
+      });
     }
     for (const [from, to] of item.shapeLines ?? []) {
       const unknown = [from, to].find((id) => !ids.includes(id));

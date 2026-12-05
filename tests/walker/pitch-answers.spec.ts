@@ -307,3 +307,57 @@ test.describe("arrange-shape callouts", () => {
     });
   }
 });
+
+test.describe("the zone item's text version (08.1-15)", () => {
+  const ZONES_TEXT = "/learn/fx-pitch-answers?step=touch-the-zones&fallback=1";
+
+  async function pickZone(page: Page, row: string, label: string) {
+    const trigger = page
+      .locator(`[data-shape-row="${row}"]`)
+      .getByRole("combobox", { name: "Zone", exact: true });
+    await trigger.click();
+    // The select popup never goes stable for the actionability check (anchored positioning
+    // repaints every frame), so the honest pointer path is a real mouse click at the option's box.
+    const option = page.getByRole("option", { name: label, exact: true });
+    await option.waitFor();
+    const box = await option.boundingBox();
+    if (!box) throw new Error(`no box for the “${label}” option`);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  }
+
+  test("one wrong zone gives a not-within row, then all correct passes", async ({ page }) => {
+    await page.goto(ZONES_TEXT);
+    const root = page.locator(ROOT);
+    await root.waitFor();
+    // Every player in his zone but the goalkeeper, who wrongly joins the centre-backs.
+    await pickZone(page, "gk", "Centre-back");
+    await pickZone(page, "lcb", "Centre-back");
+    await pickZone(page, "rcb", "Centre-back");
+    await pickZone(page, "lb", "Full-back, left");
+    await root.getByRole("button", { name: "Check shape", exact: true }).click();
+    const panel = root.locator("[data-shape-feedback]");
+    await expect(panel, "the zone feedback panel").toBeVisible();
+    await expect(
+      root.locator("[data-shape-count]"),
+      "three of four players in their zone",
+    ).toHaveText("3 of 4 players in their zone");
+    await expect(
+      panel.locator("[data-callout-item]").first(),
+      "the wrong player is named as not within",
+    ).toContainText("1");
+
+    // The first check is the answer (D-41), so the all-correct pass starts fresh.
+    await page.goto(ZONES_TEXT);
+    await root.waitFor();
+    await pickZone(page, "gk", "Goalkeeper");
+    await pickZone(page, "lcb", "Centre-back");
+    await pickZone(page, "rcb", "Centre-back");
+    await pickZone(page, "lb", "Full-back, left");
+    await root.getByRole("button", { name: "Check shape", exact: true }).click();
+    await expect(panel.locator("[data-quiz-feedback]"), "the verdict is Correct").toHaveText(
+      "Correct",
+    );
+    await expect(root.locator("[data-shape-count]")).toHaveText("4 of 4 players in their zone");
+    await expectNoAxeViolations(page, "arrange-shape zone text version");
+  });
+});

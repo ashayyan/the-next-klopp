@@ -532,3 +532,106 @@ describe("offside-line steps (08.1-10)", () => {
     expect(lines[0]).toContain("interaction-props");
   });
 });
+
+describe("arrange-shape zone items (08.1-15)", () => {
+  const arrangeZones: ArrangeShapeItem = {
+    id: "q-zones",
+    type: "arrange-shape",
+    question: "Drag each player into his zone.",
+    players: [
+      { id: "gk", label: "1", x: 55, y: 30, zone: "goalkeeper" },
+      { id: "lcb", label: "2", x: 58, y: 12, zone: "centre-back" },
+      { id: "rcb", label: "3", x: 62, y: 46, zone: "centre-back" },
+    ],
+    targets: [
+      { x: 9, y: 34 },
+      { x: 24, y: 26 },
+      { x: 32, y: 34 },
+    ],
+    zones: [
+      {
+        id: "goalkeeper",
+        label: "Goalkeeper",
+        polygon: [
+          [2, 24],
+          [16, 24],
+          [16, 44],
+          [2, 44],
+        ],
+      },
+      {
+        id: "centre-back",
+        label: "Centre-back",
+        polygon: [
+          [18, 14],
+          [38, 14],
+          [38, 46],
+          [18, 46],
+        ],
+      },
+    ],
+    explanation: "The goalkeeper guards the goal, the centre-backs cover the middle.",
+  };
+
+  const zoneIssues = (over: Partial<ArrangeShapeItem> = {}): string[] =>
+    issuesWith([{ ...arrangeZones, ...over }]).filter((line) => line.includes("q-zones"));
+
+  it("accepts a well-formed zone item", () => {
+    expect(zoneIssues()).toEqual([]);
+  });
+
+  it("reports the player who names no zone while the others do", () => {
+    const players = arrangeZones.players.map((p) => {
+      if (p.id !== "lcb") return { ...p };
+      const { zone: _zone, ...rest } = p;
+      return rest;
+    });
+    expect(zoneIssues({ players }).join("\n")).toContain("lcb");
+  });
+
+  it("reports a zone id that is not in the zones list", () => {
+    const players = arrangeZones.players.map((p) =>
+      p.id === "gk" ? { ...p, zone: "sweeper" } : p,
+    );
+    const out = zoneIssues({ players }).join("\n");
+    expect(out).toContain("sweeper");
+    expect(out).toContain("gk");
+  });
+
+  it("reports two zones sharing one label", () => {
+    const zones = arrangeZones.zones?.map((z) =>
+      z.id === "centre-back" ? { ...z, label: "Goalkeeper" } : z,
+    );
+    expect(zoneIssues({ zones }).join("\n")).toContain("Goalkeeper");
+  });
+
+  it("reports a target that stands outside the polygon of its player's zone", () => {
+    const targets = arrangeZones.targets.map((t) => ({ ...t }));
+    targets[0] = { x: 30, y: 30 };
+    const out = zoneIssues({ targets }).join("\n");
+    expect(out).toContain("gk");
+  });
+
+  it("reports a zone item that starts already solved", () => {
+    const players = arrangeZones.players.map((p) => {
+      const zone = arrangeZones.zones?.find((z) => z.id === p.zone);
+      const xs = zone?.polygon.map(([x]) => x) ?? [0];
+      const ys = zone?.polygon.map(([, y]) => y) ?? [0];
+      return {
+        ...p,
+        x: xs.reduce((a, b) => a + b, 0) / xs.length,
+        y: ys.reduce((a, b) => a + b, 0) / ys.length,
+      };
+    });
+    expect(zoneIssues({ players }).join("\n")).toContain("starts with every player already");
+  });
+
+  it("reports zone marks on players with no zones list on the item", () => {
+    expect(zoneIssues({ zones: undefined }).join("\n")).toContain("zones");
+  });
+
+  it("reports nothing new for an item with no zone marks at all", () => {
+    const players = arrangeZones.players.map(({ zone: _zone, ...p }) => p);
+    expect(zoneIssues({ zones: undefined, players })).toEqual([]);
+  });
+});
