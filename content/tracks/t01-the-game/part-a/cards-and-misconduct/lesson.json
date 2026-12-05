@@ -55,6 +55,11 @@
       "dataRefs": []
     },
     {
+      "id": "see-leaving-protest",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
       "id": "touch-advantage-order",
       "stage": "touch",
       "dataRefs": [],
@@ -214,7 +219,7 @@
     {
       "id": "q-sort-spitting",
       "type": "choice",
-      "question": "While play is already stopped, a player spits at an opponent. Which bucket names the disciplinary outcome?",
+      "question": "While play is already stopped, a player spits at an opponent. Which bucket does this offence belong in?",
       "options": [
         {
           "id": "direct",
@@ -256,7 +261,7 @@
     {
       "id": "q-sort-violent",
       "type": "choice",
-      "question": "After the whistle, a player strikes an opponent. Which bucket names the disciplinary outcome?",
+      "question": "After the whistle, a player strikes an opponent. Which bucket does this offence belong in?",
       "options": [
         {
           "id": "direct",

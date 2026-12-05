@@ -252,7 +252,7 @@
     {
       "id": "caution",
       "term": "Caution",
-      "definition": "The disciplinary sanction shown for less serious misconduct.",
+      "definition": "The sanction shown with the yellow card for a cautionable misconduct offence.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "cards-and-misconduct",
       "visual": {
@@ -263,7 +263,7 @@
     {
       "id": "sending-off",
       "term": "Sending-off",
-      "definition": "The disciplinary sanction that removes a player or official from the match for serious misconduct.",
+      "definition": "The sanction shown with the red card for a sending-off misconduct offence.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "cards-and-misconduct",
       "visual": {

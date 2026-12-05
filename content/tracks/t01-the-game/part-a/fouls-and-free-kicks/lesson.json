@@ -237,7 +237,7 @@
     {
       "id": "q-sort-dangerous-play",
       "type": "choice",
-      "question": "A player raises a boot near an opponent’s head but makes no contact. Where does the offence belong?",
+      "question": "A player raises a boot near an opponent’s head while trying to play the ball, but makes no contact. Where does the offence belong?",
       "options": [
         {
           "id": "direct",

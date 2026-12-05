@@ -296,7 +296,7 @@
           "stage": "see",
           "heading": "The caution",
           "line": 11,
-          "words": 12,
+          "words": 15,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -307,7 +307,7 @@
           "stage": "see",
           "heading": "The sending-off",
           "line": 25,
-          "words": 13,
+          "words": 15,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -340,7 +340,7 @@
           "stage": "see",
           "heading": "New: handball and advantage",
           "line": 67,
-          "words": 27,
+          "words": 32,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -351,7 +351,7 @@
           "stage": "see",
           "heading": "New: delaying a restart",
           "line": 81,
-          "words": 22,
+          "words": 26,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -362,7 +362,18 @@
           "stage": "see",
           "heading": "Competition options",
           "line": 95,
-          "words": 60,
+          "words": 45,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-leaving-protest",
+          "screen": "see-leaving-protest",
+          "stage": "see",
+          "heading": "Leaving in protest",
+          "line": 115,
+          "words": 27,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -372,7 +383,7 @@
           "screen": "touch-advantage-order",
           "stage": "touch",
           "heading": "Put advantage in order",
-          "line": 121,
+          "line": 127,
           "words": 15,
           "visualWords": 0,
           "interaction": {
@@ -411,7 +422,7 @@
           "screen": "predict-dogso-goal",
           "stage": "predict",
           "heading": "DOGSO, advantage, goal",
-          "line": 129,
+          "line": 135,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -444,7 +455,7 @@
           "screen": "reveal-dogso-goal",
           "stage": "reveal",
           "heading": "No caution follows",
-          "line": 137,
+          "line": 143,
           "words": 20,
           "visualWords": 0,
           "interaction": {
@@ -461,7 +472,7 @@
           "screen": "do-sort-5",
           "stage": "do",
           "heading": "Practice: dissent",
-          "line": 145,
+          "line": 151,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -477,7 +488,7 @@
           "screen": "do-sort-6",
           "stage": "do",
           "heading": "Practice: spitting",
-          "line": 153,
+          "line": 159,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -493,7 +504,7 @@
           "screen": "lock-in-sort-delay",
           "stage": "lock-in",
           "heading": "Lock it in: delay",
-          "line": 161,
+          "line": 167,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -509,7 +520,7 @@
           "screen": "lock-in-sort-violent",
           "stage": "lock-in",
           "heading": "Lock it in: violence",
-          "line": 169,
+          "line": 175,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -525,7 +536,7 @@
           "screen": "lock-in-dogso-change",
           "stage": "lock-in",
           "heading": "Lock it in: the DOGSO change",
-          "line": 177,
+          "line": 183,
           "words": 13,
           "visualWords": 0,
           "interaction": {
@@ -541,7 +552,7 @@
           "screen": "connect-cards",
           "stage": "connect",
           "heading": "Where this leads",
-          "line": 185,
+          "line": 191,
           "words": 7,
           "visualWords": 0,
           "interaction": null,

@@ -2729,8 +2729,9 @@
     "quality": 5,
     "recency": "2026-03-01",
     "as_of": "2026-11-27",
+    "effective_date": "2026-07-01",
     "best_for": ["what changed in the 2026/27 Laws", "VAR scope changes"],
-    "notes": "The page states no general effective date; use the Laws PDF p.4 for that. Recency is approximate (IFAB AGM news item dated 2026-02-28).",
+    "notes": "The page states no general effective date; the effective_date here is inherited from the Laws PDF p.4. Recency is approximate (IFAB AGM news item dated 2026-02-28).",
     "status": "active",
     "excerpts": [
       {
