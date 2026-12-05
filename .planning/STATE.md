@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v0.1
 current_phase: 8.1
 current_phase_name: "Offside & Chapters 3-4"
-current_plan: 16
+current_plan: 17
 status: executing
-stopped_at: Completed 08.1-15 (zone grading for arrange-shape: schema, fixture, oracle, text version, validator, walker coverage; ADR 0040 lesson-route budget 300->310 with end-of-phase ratchet); ready for 08.1-16
-last_updated: "2026-12-05T20:20:50.000Z"
+stopped_at: Completed 08.1-16 (Law-checked offside judge mode: four frame scenes, component, text version, validator, progress cards, oracle); ready for 08.1-17
+last_updated: "2026-12-05T21:57:11.000Z"
 last_activity: 2026-12-04
 last_activity_desc: Phase 8.1 plan 13 complete (offence mode, six authored scenes), ready for plan 14
 state_head: 7b92d19

@@ -510,12 +510,12 @@ Plans:
 - [x] 08.1-12-PLAN.md — Opus verifier: the four new missions (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 08.1-13-PLAN.md — `offside-line` offence mode and six authored variants (wave 3)
-- [ ] 08.1-14-PLAN.md — Case study template with Beats and scroll scrub, ADR 0039 (wave 3)
-- [ ] 08.1-15-PLAN.md — Zone-graded `arrange-shape` with zone-mode Text version (wave 3)
+- [x] 08.1-13-PLAN.md — `offside-line` offence mode and six authored variants (wave 3)
+- [x] 08.1-14-PLAN.md — Case study template with Beats and scroll scrub, ADR 0039 (wave 3)
+- [x] 08.1-15-PLAN.md — Zone-graded `arrange-shape` with zone-mode Text version (wave 3)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 08.1-16-PLAN.md — `offside-line` judge mode, the Chapter 3 assessment (wave 4)
+- [x] 08.1-16-PLAN.md — `offside-line` judge mode, the Chapter 3 assessment (wave 4)
 - [ ] 08.1-17-PLAN.md — Chapter 3 lessons `fouls-and-free-kicks`, `cards-and-misconduct` (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
