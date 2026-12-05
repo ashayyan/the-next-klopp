@@ -544,11 +544,27 @@
           "dataRefs": []
         },
         {
+          "id": "touch-the-zones",
+          "screen": "touch-the-zones",
+          "stage": "touch",
+          "heading": "Play the zones",
+          "line": 33,
+          "words": 28,
+          "visualWords": 0,
+          "interaction": {
+            "id": "arrange-shape",
+            "props": {
+              "itemId": "q-arrange-zones"
+            }
+          },
+          "dataRefs": []
+        },
+        {
           "id": "predict-the-pass",
           "screen": "predict-the-pass",
           "stage": "predict",
           "heading": "Where does the pass go?",
-          "line": 33,
+          "line": 41,
           "words": 27,
           "visualWords": 0,
           "interaction": {
@@ -564,7 +580,7 @@
           "screen": "reveal-the-pass",
           "stage": "reveal",
           "heading": "The pass to Sané",
-          "line": 41,
+          "line": 49,
           "words": 28,
           "visualWords": 0,
           "interaction": null,
@@ -575,7 +591,7 @@
           "screen": "do-the-box",
           "stage": "do",
           "heading": "Show the penalty area",
-          "line": 51,
+          "line": 59,
           "words": 20,
           "visualWords": 0,
           "interaction": {
@@ -591,7 +607,7 @@
           "screen": "lock-in-mark",
           "stage": "lock-in",
           "heading": "Tap the penalty mark",
-          "line": 59,
+          "line": 67,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -607,7 +623,7 @@
           "screen": "lock-in-shape",
           "stage": "lock-in",
           "heading": "Make the back four",
-          "line": 67,
+          "line": 75,
           "words": 10,
           "visualWords": 0,
           "interaction": {
@@ -623,7 +639,7 @@
           "screen": "lock-in-depth",
           "stage": "lock-in",
           "heading": "How deep is the penalty area?",
-          "line": 75,
+          "line": 83,
           "words": 11,
           "visualWords": 0,
           "interaction": {
@@ -639,7 +655,7 @@
           "screen": "connect-the-answers",
           "stage": "connect",
           "heading": "Answers on the pitch",
-          "line": 83,
+          "line": 91,
           "words": 29,
           "visualWords": 0,
           "interaction": null,
@@ -757,6 +773,82 @@
             ],
             "shapeLines": [["lb", "lcb"], ["lcb", "rcb"], ["rcb", "rb"]],
             "explanation": "A flat line puts the defenders level with each other. The green diamonds mark where each one stands."
+          }
+        },
+        {
+          "id": "q-arrange-zones",
+          "type": "arrange-shape",
+          "answer": "shape",
+          "item": {
+            "id": "q-arrange-zones",
+            "type": "arrange-shape",
+            "question": "Drag each player into the zone his position plays in.",
+            "players": [
+              {
+                "id": "gk",
+                "label": "1",
+                "x": 55,
+                "y": 30,
+                "zone": "goalkeeper"
+              },
+              {
+                "id": "lcb",
+                "label": "2",
+                "x": 58,
+                "y": 12,
+                "zone": "centre-back"
+              },
+              {
+                "id": "rcb",
+                "label": "3",
+                "x": 62,
+                "y": 46,
+                "zone": "centre-back"
+              },
+              {
+                "id": "lb",
+                "label": "4",
+                "x": 55,
+                "y": 62,
+                "zone": "full-back-left"
+              }
+            ],
+            "targets": [
+              {
+                "x": 9,
+                "y": 34
+              },
+              {
+                "x": 24,
+                "y": 26
+              },
+              {
+                "x": 32,
+                "y": 34
+              },
+              {
+                "x": 29,
+                "y": 56
+              }
+            ],
+            "zones": [
+              {
+                "id": "goalkeeper",
+                "label": "Goalkeeper",
+                "polygon": [[2, 24], [16, 24], [16, 44], [2, 44]]
+              },
+              {
+                "id": "centre-back",
+                "label": "Centre-back",
+                "polygon": [[18, 14], [38, 14], [38, 46], [18, 46]]
+              },
+              {
+                "id": "full-back-left",
+                "label": "Full-back, left",
+                "polygon": [[18, 48], [40, 48], [40, 64], [18, 64]]
+              }
+            ],
+            "explanation": "The goalkeeper guards the goal. The two centre-backs share the middle in front of him, and the left full-back covers the left side."
           }
         },
         {

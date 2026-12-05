@@ -12,8 +12,13 @@ import {
   countLine,
   gradeShape,
   gradeShapeCells,
+  gradeZones,
+  isZoneItem,
   positionsOf,
+  type ShapeResult,
   TEXT_VERSION_NOTE,
+  zoneCentroid,
+  zoneCountLine,
 } from "../../src/interactions/arrange-shape/grade.ts";
 import { minSumAssignment } from "../../src/interactions/arrange-shape/match.ts";
 import type { ArrangeShapeProps } from "../../src/interactions/schemas.ts";
@@ -56,11 +61,57 @@ function pairedTargets(item: ArrangeShapeItem) {
   return minSumAssignment(starts, targets).map((spot) => targets[spot] ?? { x: 0, y: 0 });
 }
 
+/** The middle of the zone each player names, in player order (08.1-15: a zone item grades by zones). */
+function ownZoneCentres(item: ArrangeShapeItem) {
+  return item.players.map((p) => {
+    const zone = (item.zones ?? []).find((z) => z.id === p.zone);
+    return zone ? zoneCentroid(zone.polygon.map(([x, y]) => ({ x, y }))) : { x: p.x, y: p.y };
+  });
+}
+
+/** The Text version of a zone item (08.1-15): pick each player's own zone by its label, then check. */
+async function completeTextZones(
+  d: PointerDriver | KeyboardDriver,
+  item: ArrangeShapeItem,
+  root: Locator,
+): Promise<void> {
+  for (const player of item.players) {
+    const zone = (item.zones ?? []).find((z) => z.id === player.zone);
+    if (!zone) throw new Error(`arrange-shape: “${player.id}” names no zone of “${item.id}”`);
+    const trigger = root
+      .locator(`[data-shape-row="${player.id}"]`)
+      .getByRole("combobox", { name: "Zone", exact: true });
+    if (d.kind === "pointer") {
+      await press(d, trigger);
+      // The popup never goes stable for the actionability check (anchored positioning repaints
+      // every frame), so the pointer path is a real mouse click at the option's box.
+      const option = trigger.page().getByRole("option", { name: zone.label, exact: true });
+      await option.waitFor();
+      const box = await option.boundingBox();
+      if (!box) throw new Error(`arrange-shape: no box for the “${zone.label}” option`);
+      await trigger.page().mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    } else {
+      await pickWithKeyboard(d, trigger, zone.label, (item.zones ?? []).length);
+    }
+  }
+  const button = root.getByRole("button", { name: CHECK, exact: true });
+  if (d.kind === "pointer") {
+    await press(d, button);
+    return;
+  }
+  await d.tabTo(button);
+  await d.press("Enter");
+}
+
 async function completeText(
   d: PointerDriver | KeyboardDriver,
   item: ArrangeShapeItem,
   root: Locator,
 ): Promise<void> {
+  if (isZoneItem(item)) {
+    await completeTextZones(d, item, root);
+    return;
+  }
   const attack = attackOf(item);
   const spots = pairedTargets(item);
   const cells = new Map<string, Cell>(
@@ -106,7 +157,7 @@ export async function complete(
   if (d.kind !== "pointer") {
     throw new Error("arrange-shape: the keyboard pass runs on the text version (?fallback=1)");
   }
-  const spots = pairedTargets(item);
+  const spots = isZoneItem(item) ? ownZoneCentres(item) : pairedTargets(item);
   await root.locator("[data-shape-board]").scrollIntoViewIfNeeded();
   for (const [i, player] of item.players.entries()) {
     const spot = spots[i];
@@ -170,27 +221,33 @@ export async function assertDone(page: Page, props: ArrangeShapeProps): Promise<
   const text = (await root.getAttribute("data-version")) === "text";
   const by = driver.positions;
   const attack = attackOf(item);
-  const result = text
-    ? gradeShapeCells(
-        item,
-        Object.fromEntries(item.players.map((p) => [p.id, cellOf(by[p.id] ?? p, attack)])),
-      )
-    : gradeShape(item, by);
+  const zoneItem = isZoneItem(item);
+  const zoneResult = zoneItem ? gradeZones(item, by) : null;
+  const shapeResult = zoneItem
+    ? null
+    : text
+      ? gradeShapeCells(
+          item,
+          Object.fromEntries(item.players.map((p) => [p.id, cellOf(by[p.id] ?? p, attack)])),
+        )
+      : gradeShape(item, by);
   expect(positionsOf(item, by).length, "arrange-shape: a position for every player").toBe(
     item.players.length,
   );
-  expect(result.correct, "arrange-shape: the recorded shape grades correct").toBe(true);
+  const graded = zoneResult ?? shapeResult;
+  expect(graded?.correct, "arrange-shape: the recorded shape grades correct").toBe(true);
   await expect(
     root.locator("[data-shape-count]"),
     "arrange-shape: the count words are the shared ones",
-  ).toHaveText(countLine(result));
-  // Only the text version says that a grid cell counts if the spot is inside it.
+  ).toHaveText(zoneResult ? zoneCountLine(zoneResult) : countLine(shapeResult as ShapeResult));
+  // Only the cell-mode text version says that a grid cell counts if the spot is inside it;
+  // a zone item's text version picks zones, so it carries no grid-cell note (08.1-15).
   const note = root.locator("[data-shape-note]");
-  if (text) {
+  if (text && !zoneItem) {
     await expect(note, "arrange-shape: the text version says how it counts").toHaveText(
       TEXT_VERSION_NOTE,
     );
   } else {
-    await expect(note, "arrange-shape: the main version has no text-version note").toHaveCount(0);
+    await expect(note, "arrange-shape: no grid-cell note outside cell mode").toHaveCount(0);
   }
 }

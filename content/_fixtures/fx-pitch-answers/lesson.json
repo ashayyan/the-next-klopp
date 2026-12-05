@@ -47,6 +47,17 @@
       "dataRefs": []
     },
     {
+      "id": "touch-the-zones",
+      "stage": "touch",
+      "interaction": {
+        "id": "arrange-shape",
+        "props": {
+          "itemId": "q-arrange-zones"
+        }
+      },
+      "dataRefs": []
+    },
+    {
       "id": "predict-the-pass",
       "stage": "predict",
       "interaction": {
@@ -209,6 +220,77 @@
       ],
       "shapeLines": [["lb", "lcb"], ["lcb", "rcb"], ["rcb", "rb"]],
       "explanation": "A flat line puts the defenders level with each other. The green diamonds mark where each one stands."
+    },
+    {
+      "id": "q-arrange-zones",
+      "type": "arrange-shape",
+      "question": "Drag each player into the zone his position plays in.",
+      "players": [
+        {
+          "id": "gk",
+          "label": "1",
+          "x": 55,
+          "y": 30,
+          "zone": "goalkeeper"
+        },
+        {
+          "id": "lcb",
+          "label": "2",
+          "x": 58,
+          "y": 12,
+          "zone": "centre-back"
+        },
+        {
+          "id": "rcb",
+          "label": "3",
+          "x": 62,
+          "y": 46,
+          "zone": "centre-back"
+        },
+        {
+          "id": "lb",
+          "label": "4",
+          "x": 55,
+          "y": 62,
+          "zone": "full-back-left"
+        }
+      ],
+      "targets": [
+        {
+          "x": 9,
+          "y": 34
+        },
+        {
+          "x": 24,
+          "y": 26
+        },
+        {
+          "x": 32,
+          "y": 34
+        },
+        {
+          "x": 29,
+          "y": 56
+        }
+      ],
+      "zones": [
+        {
+          "id": "goalkeeper",
+          "label": "Goalkeeper",
+          "polygon": [[2, 24], [16, 24], [16, 44], [2, 44]]
+        },
+        {
+          "id": "centre-back",
+          "label": "Centre-back",
+          "polygon": [[18, 14], [38, 14], [38, 46], [18, 46]]
+        },
+        {
+          "id": "full-back-left",
+          "label": "Full-back, left",
+          "polygon": [[18, 48], [40, 48], [40, 64], [18, 64]]
+        }
+      ],
+      "explanation": "The goalkeeper guards the goal. The two centre-backs share the middle in front of him, and the left full-back covers the left side."
     },
     {
       "id": "q-tap-penalty-area",
