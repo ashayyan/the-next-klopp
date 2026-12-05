@@ -490,7 +490,7 @@ Plans:
   3. Chapters 3 and 4 each end with a Watch Gym mission, a small write/speak task and a scout prompt, and ship when every gate passes.
   4. When the learner's data run has produced new clips, missions and chapter ends are re-pointed to them and verified.
   5. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build. This item never blocks the phase.
-**Plans:** 5/35 plans executed
+**Plans:** 5/36 plans executed
 
 Plans:
 **Wave 1**
@@ -560,6 +560,7 @@ Plans:
 
 **Wave 17** *(blocked on Wave 16 completion)*
 - [ ] 08.1-34-PLAN.md — PFSA hidden path proof and non-blocking learner checkpoint (wave 17)
+- [ ] 08.1-36-PLAN.md — Lesson-bundle perf trim: closure attribution, 2 KB reclaim, headroom in CI (wave 17)
 
 **Wave 18** *(blocked on Wave 17 completion)*
 - [ ] 08.1-35-PLAN.md — Phase gate, CI parity, VALIDATION.md and deferred items (wave 18)
