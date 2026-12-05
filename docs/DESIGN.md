@@ -1931,7 +1931,7 @@ The machine verdict is necessary, not sufficient. For a lesson screen, QA-02 nee
 |--------|-------|------------|
 | Fonts | 200 KB of WOFF2 in total (Section: 147.7 KB with Geist Pixel) | `npm run fonts -- --check` |
 | Initial route JavaScript | 220 KB gzip, with lazy labs (DuckDB, Pyodide) and the lazy progress chunks (ts-fsrs, dexie-export-import) excluded | the build report, and the walker from Phase 5 |
-| Lesson route JavaScript | 300 KB gzip: every `.js` file a `/learn/:id` cold load fetches until screen 1 is interactive | the walker (gzip of the loaded files in `dist-walker/`) |
+| Lesson route JavaScript | 310 KB gzip: every `.js` file a `/learn/:id` cold load fetches until screen 1 is interactive (ADR 0040: raised from 300 for the zone-schema cost, ratcheted back at the end of Phase 8.1) | the walker (gzip of the loaded files in `dist-walker/`) |
 | Lesson MDX chunk | 20 KB gzip for one lesson | the walker (`dist-walker/.vite/manifest.json`) |
 | Interaction chunk | 60 KB gzip for one interaction, own code, shared vendor excluded | the walker (same manifest) |
 | Largest contentful paint | 2,500 ms on a `/learn/:id` cold load, median of 3 | the walker |
