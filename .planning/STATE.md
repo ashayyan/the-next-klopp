@@ -3,18 +3,18 @@ gsd_state_version: "1.0"
 milestone: v0.1
 current_phase: 8.1
 current_phase_name: "Offside & Chapters 3-4"
-current_plan: 13
+current_plan: 14
 status: executing
-stopped_at: Completed 08.1-12-PLAN.md; ready for 08.1-13
+stopped_at: Completed 08.1-13-PLAN.md; ready for 08.1-14
 last_updated: "2026-12-04T21:15:52.325Z"
 last_activity: 2026-12-04
-last_activity_desc: Phase 8.1 plan 12 complete (watch gym verification records), ready for plan 13
-state_head: 9ccc5d1cfeb83faed96abc908bea9f9a77d0360b
+last_activity_desc: Phase 8.1 plan 13 complete (offence mode, six authored scenes), ready for plan 14
+state_head: 7b92d19
 progress:
   total_phases: 460
   completed_phases: 15
   total_plans: 193
-  completed_plans: 170
+  completed_plans: 171
 ---
 
 # Project State
