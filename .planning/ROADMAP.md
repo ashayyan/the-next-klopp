@@ -505,8 +505,8 @@ Plans:
 - [x] 08.1-09-PLAN.md — Four draft Watch Gym missions on `wyscout/v1-cdc7979a5ddd` (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 08.1-10-PLAN.md — `offside-line` registration and position mode, oracle, gallery entry (wave 2)
-- [ ] 08.1-11-PLAN.md — Lesson figure options: crop, offside overlay, compare, CardMark, trial badge (wave 2)
+- [x] 08.1-10-PLAN.md — `offside-line` registration and position mode, oracle, gallery entry (wave 2)
+- [x] 08.1-11-PLAN.md — Lesson figure options: crop, offside overlay, compare, CardMark, trial badge (wave 2)
 - [ ] 08.1-12-PLAN.md — Opus verifier: the four new missions (wave 2)
 
 **Wave 3** *(blocked on Wave 2 completion)*
