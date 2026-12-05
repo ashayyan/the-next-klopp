@@ -520,7 +520,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 08.1-18-PLAN.md — Chapter 3 lessons `penalty-kick`, `offside-position` (wave 5)
-- [ ] 08.1-19-PLAN.md — Opus verifier: `fouls-and-free-kicks`, `cards-and-misconduct` (wave 5)
+- [x] 08.1-19-PLAN.md — Opus verifier: `fouls-and-free-kicks`, `cards-and-misconduct` (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
 - [ ] 08.1-20-PLAN.md — Chapter 3 lesson `offside-offence` (wave 6)

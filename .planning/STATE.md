@@ -5,16 +5,16 @@ current_phase: 8.1
 current_phase_name: "Offside & Chapters 3-4"
 current_plan: 18
 status: executing
-stopped_at: Completed 08.1-17 (Chapter 3 lessons fouls-and-free-kicks and cards-and-misconduct as validated drafts, ten-offence sort task, authored free-kick stills, clean per-step reviews); ready for 08.1-18
-last_updated: "2026-12-05T22:44:50Z"
+stopped_at: Completed 08.1-19 (independent Opus records; fouls supported, cards blocked by six honest unsupported findings); gap closure needed before cards can ship; 08.1-18 still ready
+last_updated: "2026-12-05T23:10:00Z"
 last_activity: 2026-12-05
-last_activity_desc: Phase 8.1 plan 17 complete (Chapter 3 lessons 1-2 drafted and reviewed), ready for plan 18
-state_head: 7f2ed35
+last_activity_desc: Phase 8.1 plan 19 complete (independent verification; cards findings recorded), ready for plan 18 plus gap closure
+state_head: 56d010b
 progress:
   total_phases: 460
   completed_phases: 15
   total_plans: 193
-  completed_plans: 172
+  completed_plans: 173
 ---
 
 # Project State
