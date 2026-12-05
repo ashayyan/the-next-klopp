@@ -1,0 +1,71 @@
+{
+  "lessonId": "fouls-and-free-kicks",
+  "lessonVersion": 1,
+  "contentSha256": "319a57d199d7e29c0568129b0a4aaebaed6cc1a8af9a2f5959132656b916ce16",
+  "author": "gsd-executor/08.1-17",
+  "verifier": "gsd-verifier/08.1-19",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-05T23:06:12Z",
+  "claims": [
+    {
+      "claimId": "see-direct-offences/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "fd94dd7aa3711329f1d4b79948e07cbc5aec6f6ddab93c7c8465fc7ee6be13c1",
+      "excerpt": "Law 12 p.115: listed careless, reckless or excessive-force offences against opponents bring direct free kicks.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-direct-offences/rule-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "48ccca8b50740835070b46c64721aaf91a79be919098a0c274f5f8310895b1c8",
+      "excerpt": "Law 12 pp.115-116: handball offences bring direct free kicks; not every hand/arm touch is an offence.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-direct-or-indirect/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "5ac7d63f2bd75e299abf681bcee1dd5fa927aad4accdb8eaddea0e2e9c1685d7",
+      "excerpt": "Law 13 p.131: direct free kicks can score directly; indirect free kicks cannot.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-wall-distance/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "5ac7d63f2bd75e299abf681bcee1dd5fa927aad4accdb8eaddea0e2e9c1685d7",
+      "excerpt": "Law 13 p.132: opponents stay 9.15 m from free kicks until in play.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-wall-distance/rule-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "5ac7d63f2bd75e299abf681bcee1dd5fa927aad4accdb8eaddea0e2e9c1685d7",
+      "excerpt": "Law 13 p.132: attackers stay 1 m from a wall of three or more defenders.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-pl-threshold/rule-1",
+      "sourceId": "src-pl-laws-2026-27",
+      "url": "https://www.premierleague.com/en/news/4688755/whats-new-in-202627-laws-of-the-game",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "697536c49c62785f1b73fa768b877025ac334e94ffa36719f1a915d95dbfd6fc",
+      "excerpt": "PL article: high threshold for penalising challenges; not every contact is a foul.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    }
+  ]
+}

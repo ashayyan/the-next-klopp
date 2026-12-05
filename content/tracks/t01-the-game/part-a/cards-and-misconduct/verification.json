@@ -1,0 +1,151 @@
+{
+  "lessonId": "cards-and-misconduct",
+  "lessonVersion": 1,
+  "contentSha256": "c8a7679dd490f0934846b41f50bd465f65019bfb73b06b0f27e5865cf3d5a85b",
+  "author": "gsd-executor/08.1-17",
+  "verifier": "gsd-verifier/08.1-19",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-05T23:06:12Z",
+  "claims": [
+    {
+      "claimId": "see-caution/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "91917f29398d8597bedecfa0344d7ca47b51f21a5d12b1cc2e8bea23d5d982cf",
+      "excerpt": "Law 12 pp.120-123: yellow communicates caution; Law lists cautionable offences without ranking severity.",
+      "verdict": "unsupported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-sending-off/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "91917f29398d8597bedecfa0344d7ca47b51f21a5d12b1cc2e8bea23d5d982cf",
+      "excerpt": "Law 12 pp.120-124: red communicates sending-off; Law lists offences without ranking severity.",
+      "verdict": "unsupported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-dogso-advantage/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "ce4a8d8ab8ebfb6e333da382cc1cc65a0b74172dfc5408b80bbd6a8b9ccf9f7e",
+      "excerpt": "Law 12 p.120: no DOGSO sanction when advantage leads directly to a non-offending-team goal.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-dogso-advantage/fact-1",
+      "sourceId": "src-ifab-law-changes-2026-27",
+      "url": "https://theifab.com/law-changes/latest/",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "4bcc44ee0367be1d68015a02362f5891c37a355adfb2ed3c752d06f63075575b",
+      "excerpt": "IFAB changes page: no DOGSO caution when advantage is played and a goal scored.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-dogso-attackers/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "ce4a8d8ab8ebfb6e333da382cc1cc65a0b74172dfc5408b80bbd6a8b9ccf9f7e",
+      "excerpt": "Law 12 p.124: DOGSO considerations include location and number of defenders and attackers.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-dogso-attackers/fact-1",
+      "sourceId": "src-ifab-law-changes-2026-27",
+      "url": "https://theifab.com/law-changes/latest/",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "4bcc44ee0367be1d68015a02362f5891c37a355adfb2ed3c752d06f63075575b",
+      "excerpt": "IFAB changes page: attackers added to DOGSO considerations.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-handball-attempt/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "2bd133aa0968c508960720ff8b240a03dfd52ab421c106d234164cf03c0ecf0a",
+      "excerpt": "Law 12 p.122 lacks this; changes p.180 puts the no-caution condition only in explanation.",
+      "verdict": "unsupported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-handball-attempt/fact-1",
+      "sourceId": "src-ifab-law-changes-2026-27",
+      "url": "https://theifab.com/law-changes/latest/",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "6bbb73139f75400c0fd8b8fb0139bfc64c186196e163220b42ec63ba56ba00cf",
+      "excerpt": "IFAB changes p.180: handball wording and advantage explanation changed.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-delaying-restart/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "379c5a5567240f9d5dfd829136038f8ee16301b0f691fa02f870237a4a66a82d",
+      "excerpt": "Law 12 p.123 lacks substitution bullet; changes p.180 says delaying leaving when substituted.",
+      "verdict": "unsupported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-delaying-restart/fact-1",
+      "sourceId": "src-ifab-law-changes-2026-27",
+      "url": "https://theifab.com/law-changes/latest/",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "6bbb73139f75400c0fd8b8fb0139bfc64c186196e163220b42ec63ba56ba00cf",
+      "excerpt": "IFAB changes p.180: delaying-restart guidance changed.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-competition-options/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "2eb5d9861ed08978bb65c968efcbe078f0ea09008dbd1b90a42984183ec7a656",
+      "excerpt": "Cited PDF lacks mouth-covering option; web text covers players communicating with opponents only.",
+      "verdict": "unsupported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-competition-options/rule-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "2eb5d9861ed08978bb65c968efcbe078f0ea09008dbd1b90a42984183ec7a656",
+      "excerpt": "Cited PDF lacks leaving-protest option; web text omits “even if none leave”.",
+      "verdict": "unsupported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-competition-options/rule-3",
+      "sourceId": "src-pl-laws-2026-27",
+      "url": "https://www.premierleague.com/en/news/4688755/whats-new-in-202627-laws-of-the-game",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "697536c49c62785f1b73fa768b877025ac334e94ffa36719f1a915d95dbfd6fc",
+      "excerpt": "PL article: PL will not adopt the mouth-covering option and uses its three-step protocol.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-competition-options/fact-1",
+      "sourceId": "src-ifab-law-changes-2026-27",
+      "url": "https://theifab.com/law-changes/latest/",
+      "fetchedAt": "2026-12-05T22:47:17Z",
+      "excerptSha256": "6bbb73139f75400c0fd8b8fb0139bfc64c186196e163220b42ec63ba56ba00cf",
+      "excerpt": "IFAB changes page: competition options approved 28 April 2026.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    }
+  ]
+}
