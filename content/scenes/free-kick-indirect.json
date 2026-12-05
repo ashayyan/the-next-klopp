@@ -1,0 +1,147 @@
+{
+  "id": "free-kick-indirect",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Illustration, not match data",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "attacking",
+      "name": "Attacking team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "defending",
+      "name": "Defending team",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "kicker",
+      "type": "player",
+      "team": "attacking",
+      "number": 10
+    },
+    {
+      "id": "team-mate",
+      "type": "player",
+      "team": "attacking",
+      "number": 9
+    },
+    {
+      "id": "wall-one",
+      "type": "player",
+      "team": "defending",
+      "number": 4
+    },
+    {
+      "id": "wall-two",
+      "type": "player",
+      "team": "defending",
+      "number": 5
+    },
+    {
+      "id": "wall-three",
+      "type": "player",
+      "team": "defending",
+      "number": 6
+    },
+    {
+      "id": "goalkeeper",
+      "type": "goalkeeper",
+      "team": "defending",
+      "number": 1
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "kicker": {
+          "x": 82.8,
+          "y": 34.0
+        },
+        "team-mate": {
+          "x": 89.4,
+          "y": 42.0
+        },
+        "wall-one": {
+          "x": 87.6,
+          "y": 32.0
+        },
+        "wall-two": {
+          "x": 87.6,
+          "y": 34.0
+        },
+        "wall-three": {
+          "x": 87.6,
+          "y": 36.0
+        },
+        "goalkeeper": {
+          "x": 102.0,
+          "y": 34.0
+        },
+        "ball": {
+          "x": 84.0,
+          "y": 34.0
+        }
+      }
+    }
+  ],
+  "events": [],
+  "annotations": [
+    {
+      "id": "wall-distance",
+      "type": "note",
+      "text": "Wall at least 9.15 m away",
+      "at": {
+        "x": 65,
+        "y": 17
+      },
+      "anchor": {
+        "x": 87.6,
+        "y": 32
+      }
+    },
+    {
+      "id": "kick-kind",
+      "type": "note",
+      "text": "Indirect: another touch is needed",
+      "at": {
+        "x": 60,
+        "y": 54
+      },
+      "anchor": {
+        "x": 84,
+        "y": 34
+      }
+    }
+  ],
+  "source": {
+    "type": "authored",
+    "sourceIds": [
+      "src-ifab-laws-2026-27#direct-free-kick-contact",
+      "src-ifab-laws-2026-27#free-kick-distance",
+      "src-ifab-laws-2026-27#free-kick-wall"
+    ],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 13 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}

@@ -204,6 +204,72 @@
       "definition": "The shirt number a Premier League club gives a first-team squad player for the whole season. Numbers start at one and run consecutively unless the Board consents in writing.",
       "sources": ["src-pl-handbook-2026-27"],
       "concept": "squad-numbers"
+    },
+    {
+      "id": "direct-free-kick",
+      "term": "Direct free kick",
+      "definition": "A free kick from which a goal can be scored directly.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "fouls-and-free-kicks",
+      "visual": {
+        "kind": "glyph",
+        "id": "zone"
+      }
+    },
+    {
+      "id": "indirect-free-kick",
+      "term": "Indirect free kick",
+      "definition": "A free kick from which a goal counts only if another player touches the ball before it enters the goal.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "fouls-and-free-kicks",
+      "visual": {
+        "kind": "glyph",
+        "id": "zone"
+      }
+    },
+    {
+      "id": "misconduct",
+      "term": "Misconduct",
+      "definition": "A disciplinary offence that can bring a caution or a sending-off.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "cards-and-misconduct",
+      "visual": {
+        "kind": "glyph",
+        "id": "zone"
+      }
+    },
+    {
+      "id": "dogso",
+      "term": "DOGSO",
+      "definition": "Denying an obvious goal-scoring opportunity. The punishment depends on the offence, where it happens, and whether play continues to a goal.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "cards-and-misconduct",
+      "visual": {
+        "kind": "glyph",
+        "id": "zone"
+      }
+    },
+    {
+      "id": "caution",
+      "term": "Caution",
+      "definition": "The disciplinary sanction shown for less serious misconduct.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "cards-and-misconduct",
+      "visual": {
+        "kind": "glyph",
+        "id": "zone"
+      }
+    },
+    {
+      "id": "sending-off",
+      "term": "Sending-off",
+      "definition": "The disciplinary sanction that removes a player or official from the match for serious misconduct.",
+      "sources": ["src-ifab-laws-2026-27"],
+      "concept": "cards-and-misconduct",
+      "visual": {
+        "kind": "glyph",
+        "id": "zone"
+      }
     }
   ]
 }

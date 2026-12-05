@@ -1,0 +1,366 @@
+{
+  "id": "fouls-and-free-kicks",
+  "version": 1,
+  "title": "When is it a free kick?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["fouls-and-free-kicks"],
+  "prerequisites": ["referee-team"],
+  "durationMin": 8,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08.1-17",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-why-free-kick",
+      "stage": "hook",
+      "dataRefs": [
+        "wyscout/v1-cdc7979a5ddd/scene-wyscout-2499819-chelsea-united-first-free-kick.json"
+      ]
+    },
+    {
+      "id": "see-direct-offences",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-direct-or-indirect",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-wall-distance",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-pl-threshold",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-move-the-wall",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "drag-player",
+        "props": {
+          "players": [
+            {
+              "id": "defender",
+              "label": "Defender",
+              "team": "b",
+              "x": 90,
+              "y": 34
+            }
+          ],
+          "target": {
+            "player": "defender",
+            "zone": [93.5, 25, 100, 43],
+            "label": "At least 9.15 m"
+          }
+        }
+      }
+    },
+    {
+      "id": "predict-quick-indirect",
+      "stage": "predict",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "An indirect free kick goes straight into the opponents’ goal. Does the goal count?",
+          "options": [
+            {
+              "id": "goal",
+              "label": "Yes, the goal counts"
+            },
+            {
+              "id": "no-goal",
+              "label": "No, the goal does not count"
+            }
+          ],
+          "answer": "no-goal",
+          "revealText": "No. A goal from an indirect free kick needs another player to touch the ball first; if it goes straight in, a goal kick is awarded."
+        }
+      }
+    },
+    {
+      "id": "reveal-quick-indirect",
+      "stage": "reveal",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-quick-indirect"
+        }
+      }
+    },
+    {
+      "id": "do-real-free-kick",
+      "stage": "do",
+      "dataRefs": [
+        "wyscout/v1-cdc7979a5ddd/scene-wyscout-2499819-chelsea-united-first-free-kick.json"
+      ],
+      "interaction": {
+        "id": "scene-playback",
+        "props": {
+          "scene": "wyscout/v1-cdc7979a5ddd/scene-wyscout-2499819-chelsea-united-first-free-kick.json",
+          "window": [0, 15],
+          "phases": [
+            {
+              "fromEvent": 0,
+              "name": "The first pass",
+              "nickname": "First pass",
+              "text": "Cahill passes toward Fàbregas on the right."
+            },
+            {
+              "fromEvent": 4,
+              "name": "The wide pass",
+              "nickname": "Wide pass",
+              "text": "Bakayoko passes toward Alonso on the left; Alonso then passes upfield."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "do-sort-1",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-push"
+        }
+      }
+    },
+    {
+      "id": "do-sort-2",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-dangerous-play"
+        }
+      }
+    },
+    {
+      "id": "do-sort-3",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-handball"
+        }
+      }
+    },
+    {
+      "id": "do-sort-4",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-impede"
+        }
+      }
+    },
+    {
+      "id": "lock-in-sort-trip",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-trip"
+        }
+      }
+    },
+    {
+      "id": "lock-in-sort-back-pass",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-back-pass"
+        }
+      }
+    },
+    {
+      "id": "lock-in-wall-distance",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-wall-distance"
+        }
+      }
+    },
+    {
+      "id": "connect-fouls",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-sort-push",
+      "type": "choice",
+      "question": "A defender carelessly pushes an attacker off the ball. Where does the offence belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "direct",
+      "explanation": "Law 12 direct free-kick offences: carelessly pushing an opponent is a direct free-kick offence."
+    },
+    {
+      "id": "q-sort-dangerous-play",
+      "type": "choice",
+      "question": "A player raises a boot near an opponent’s head but makes no contact. Where does the offence belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "indirect",
+      "explanation": "Law 12 dangerous play: dangerous play without contact is punished with an indirect free kick."
+    },
+    {
+      "id": "q-sort-handball",
+      "type": "choice",
+      "question": "An outfield player deliberately handles the ball. Where does the offence belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "direct",
+      "explanation": "Law 12 handball: a deliberate handball offence is punished with a direct free kick."
+    },
+    {
+      "id": "q-sort-impede",
+      "type": "choice",
+      "question": "A player blocks an opponent’s run without contact and without playing the ball. Where does the offence belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "indirect",
+      "explanation": "Law 12 impeding: impeding an opponent without contact is punished with an indirect free kick."
+    },
+    {
+      "id": "q-sort-trip",
+      "type": "choice",
+      "question": "A defender carelessly trips an attacker while challenging for the ball. Where does the offence belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "direct",
+      "explanation": "Law 12 direct free-kick offences: carelessly tripping an opponent is a direct free-kick offence."
+    },
+    {
+      "id": "q-sort-back-pass",
+      "type": "choice",
+      "question": "A goalkeeper handles a team-mate’s deliberate kicked back-pass inside the penalty area. Where does the offence belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "indirect",
+      "explanation": "Law 12 goalkeeper restrictions: this handling offence is punished with an indirect free kick."
+    },
+    {
+      "id": "q-wall-distance",
+      "type": "choice",
+      "question": "At a free kick, how far must opponents be from the ball until it is in play?",
+      "options": [
+        {
+          "id": "six",
+          "label": "At least 6 m"
+        },
+        {
+          "id": "nine-fifteen",
+          "label": "At least 9.15 m"
+        },
+        {
+          "id": "one",
+          "label": "At least 1 m"
+        }
+      ],
+      "answer": "nine-fifteen",
+      "explanation": "Law 13 free kicks: opponents must be at least 9.15 m from the ball until it is in play."
+    }
+  ],
+  "sources": ["src-ifab-laws-2026-27", "src-pl-laws-2026-27", "src-wyscout-public-dataset"],
+  "dataRefs": ["wyscout/v1-cdc7979a5ddd/scene-wyscout-2499819-chelsea-united-first-free-kick.json"]
+}

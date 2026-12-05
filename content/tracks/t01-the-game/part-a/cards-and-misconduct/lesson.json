@@ -1,0 +1,301 @@
+{
+  "id": "cards-and-misconduct",
+  "version": 1,
+  "title": "When does a card come out?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["cards-and-misconduct"],
+  "prerequisites": ["fouls-and-free-kicks"],
+  "durationMin": 8,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08.1-17",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading", "in-game-adjustment"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-two-cards",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-caution",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-sending-off",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-dogso-advantage",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-dogso-attackers",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-handball-attempt",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-delaying-restart",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-competition-options",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-advantage-order",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "order-sequence",
+        "props": {
+          "prompt": "Put advantage and the card in the order they happen.",
+          "items": [
+            {
+              "id": "foul",
+              "label": "The foul happens"
+            },
+            {
+              "id": "advantage",
+              "label": "The referee signals advantage"
+            },
+            {
+              "id": "play-on",
+              "label": "Play goes on"
+            },
+            {
+              "id": "stoppage",
+              "label": "The next stoppage arrives"
+            },
+            {
+              "id": "card",
+              "label": "Any card is shown"
+            }
+          ],
+          "correctOrder": ["foul", "advantage", "play-on", "stoppage", "card"]
+        }
+      }
+    },
+    {
+      "id": "predict-dogso-goal",
+      "stage": "predict",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "A defender commits a DOGSO offence. The referee plays advantage, and the attacking team scores. Which card follows for that DOGSO offence?",
+          "options": [
+            {
+              "id": "caution",
+              "label": "A caution"
+            },
+            {
+              "id": "no-card",
+              "label": "No card"
+            },
+            {
+              "id": "sending-off",
+              "label": "A sending-off"
+            }
+          ],
+          "answer": "no-card",
+          "revealText": "No caution follows when advantage is played and the non-offending team scores as a result; that is the 2026/27 DOGSO change."
+        }
+      }
+    },
+    {
+      "id": "reveal-dogso-goal",
+      "stage": "reveal",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-dogso-goal"
+        }
+      }
+    },
+    {
+      "id": "do-sort-5",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-dissent"
+        }
+      }
+    },
+    {
+      "id": "do-sort-6",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-spitting"
+        }
+      }
+    },
+    {
+      "id": "lock-in-sort-delay",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-delay"
+        }
+      }
+    },
+    {
+      "id": "lock-in-sort-violent",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sort-violent"
+        }
+      }
+    },
+    {
+      "id": "lock-in-dogso-change",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-dogso-change"
+        }
+      }
+    },
+    {
+      "id": "connect-cards",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-sort-dissent",
+      "type": "choice",
+      "question": "During a stoppage, a player keeps showing dissent by word after the referee’s decision. Where does it belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "misconduct",
+      "explanation": "Law 12 cautionable offences: dissent by word or action is misconduct."
+    },
+    {
+      "id": "q-sort-spitting",
+      "type": "choice",
+      "question": "While play is already stopped, a player spits at an opponent. Which bucket names the disciplinary outcome?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "misconduct",
+      "explanation": "Law 12 sending-off offences: spitting at an opponent is serious misconduct."
+    },
+    {
+      "id": "q-sort-delay",
+      "type": "choice",
+      "question": "A player excessively delays taking a free kick. Where does the offence belong?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "misconduct",
+      "explanation": "Law 12 cautionable offences: excessively delaying a restart is misconduct."
+    },
+    {
+      "id": "q-sort-violent",
+      "type": "choice",
+      "question": "After the whistle, a player strikes an opponent. Which bucket names the disciplinary outcome?",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Direct free kick"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        },
+        {
+          "id": "misconduct",
+          "label": "Misconduct (a card)"
+        }
+      ],
+      "answer": "misconduct",
+      "explanation": "Law 12 violent conduct: striking an opponent is serious misconduct."
+    },
+    {
+      "id": "q-dogso-change",
+      "type": "choice",
+      "question": "A DOGSO offence happens, the referee plays advantage, and the non-offending team scores. What is the disciplinary outcome?",
+      "options": [
+        {
+          "id": "caution",
+          "label": "A caution"
+        },
+        {
+          "id": "no-caution",
+          "label": "No caution"
+        },
+        {
+          "id": "sending-off",
+          "label": "A sending-off"
+        }
+      ],
+      "answer": "no-caution",
+      "explanation": "Law 12, 2026/27 DOGSO change: there is no caution when advantage is played and the non-offending team scores."
+    }
+  ],
+  "sources": ["src-ifab-laws-2026-27", "src-ifab-law-changes-2026-27", "src-pl-laws-2026-27"],
+  "dataRefs": []
+}

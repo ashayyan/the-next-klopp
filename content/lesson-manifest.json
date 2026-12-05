@@ -268,6 +268,666 @@
       ]
     },
     {
+      "id": "cards-and-misconduct",
+      "title": "When does a card come out?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/cards-and-misconduct",
+      "route": "/learn/cards-and-misconduct",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-two-cards",
+          "screen": "hook-two-cards",
+          "stage": "hook",
+          "heading": "Why one card and not the other?",
+          "line": 1,
+          "words": 34,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-caution",
+          "screen": "see-caution",
+          "stage": "see",
+          "heading": "The caution",
+          "line": 11,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-sending-off",
+          "screen": "see-sending-off",
+          "stage": "see",
+          "heading": "The sending-off",
+          "line": 25,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-dogso-advantage",
+          "screen": "see-dogso-advantage",
+          "stage": "see",
+          "heading": "New: advantage and a goal",
+          "line": 39,
+          "words": 32,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-dogso-attackers",
+          "screen": "see-dogso-attackers",
+          "stage": "see",
+          "heading": "New: attackers count too",
+          "line": 53,
+          "words": 30,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-handball-attempt",
+          "screen": "see-handball-attempt",
+          "stage": "see",
+          "heading": "New: handball and advantage",
+          "line": 67,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-delaying-restart",
+          "screen": "see-delaying-restart",
+          "stage": "see",
+          "heading": "New: delaying a restart",
+          "line": 81,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-competition-options",
+          "screen": "see-competition-options",
+          "stage": "see",
+          "heading": "Competition options",
+          "line": 95,
+          "words": 60,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-advantage-order",
+          "screen": "touch-advantage-order",
+          "stage": "touch",
+          "heading": "Put advantage in order",
+          "line": 121,
+          "words": 15,
+          "visualWords": 0,
+          "interaction": {
+            "id": "order-sequence",
+            "props": {
+              "prompt": "Put advantage and the card in the order they happen.",
+              "items": [
+                {
+                  "id": "foul",
+                  "label": "The foul happens"
+                },
+                {
+                  "id": "advantage",
+                  "label": "The referee signals advantage"
+                },
+                {
+                  "id": "play-on",
+                  "label": "Play goes on"
+                },
+                {
+                  "id": "stoppage",
+                  "label": "The next stoppage arrives"
+                },
+                {
+                  "id": "card",
+                  "label": "Any card is shown"
+                }
+              ],
+              "correctOrder": ["foul", "advantage", "play-on", "stoppage", "card"]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-dogso-goal",
+          "screen": "predict-dogso-goal",
+          "stage": "predict",
+          "heading": "DOGSO, advantage, goal",
+          "line": 129,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "A defender commits a DOGSO offence. The referee plays advantage, and the attacking team scores. Which card follows for that DOGSO offence?",
+              "options": [
+                {
+                  "id": "caution",
+                  "label": "A caution"
+                },
+                {
+                  "id": "no-card",
+                  "label": "No card"
+                },
+                {
+                  "id": "sending-off",
+                  "label": "A sending-off"
+                }
+              ],
+              "answer": "no-card",
+              "revealText": "No caution follows when advantage is played and the non-offending team scores as a result; that is the 2026/27 DOGSO change."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-dogso-goal",
+          "screen": "reveal-dogso-goal",
+          "stage": "reveal",
+          "heading": "No caution follows",
+          "line": 137,
+          "words": 20,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-dogso-goal"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-sort-5",
+          "screen": "do-sort-5",
+          "stage": "do",
+          "heading": "Practice: dissent",
+          "line": 145,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-dissent"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-sort-6",
+          "screen": "do-sort-6",
+          "stage": "do",
+          "heading": "Practice: spitting",
+          "line": 153,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-spitting"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-sort-delay",
+          "screen": "lock-in-sort-delay",
+          "stage": "lock-in",
+          "heading": "Lock it in: delay",
+          "line": 161,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-delay"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-sort-violent",
+          "screen": "lock-in-sort-violent",
+          "stage": "lock-in",
+          "heading": "Lock it in: violence",
+          "line": 169,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-violent"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-dogso-change",
+          "screen": "lock-in-dogso-change",
+          "stage": "lock-in",
+          "heading": "Lock it in: the DOGSO change",
+          "line": 177,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-dogso-change"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-cards",
+          "screen": "connect-cards",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 185,
+          "words": 7,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-sort-dissent",
+          "type": "choice",
+          "answer": "misconduct",
+          "answerLabel": "Misconduct (a card)"
+        },
+        {
+          "id": "q-sort-spitting",
+          "type": "choice",
+          "answer": "misconduct",
+          "answerLabel": "Misconduct (a card)"
+        },
+        {
+          "id": "q-sort-delay",
+          "type": "choice",
+          "answer": "misconduct",
+          "answerLabel": "Misconduct (a card)"
+        },
+        {
+          "id": "q-sort-violent",
+          "type": "choice",
+          "answer": "misconduct",
+          "answerLabel": "Misconduct (a card)"
+        },
+        {
+          "id": "q-dogso-change",
+          "type": "choice",
+          "answer": "no-caution",
+          "answerLabel": "No caution"
+        }
+      ]
+    },
+    {
+      "id": "fouls-and-free-kicks",
+      "title": "When is it a free kick?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/fouls-and-free-kicks",
+      "route": "/learn/fouls-and-free-kicks",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-why-free-kick",
+          "screen": "hook-why-free-kick",
+          "stage": "hook",
+          "heading": "Why does this restart matter?",
+          "line": 1,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": [
+            "wyscout/v1-cdc7979a5ddd/scene-wyscout-2499819-chelsea-united-first-free-kick.json"
+          ]
+        },
+        {
+          "id": "see-direct-offences",
+          "screen": "see-direct-offences",
+          "stage": "see",
+          "heading": "The direct offences",
+          "line": 11,
+          "words": 47,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-direct-or-indirect",
+          "screen": "see-direct-or-indirect",
+          "stage": "see",
+          "heading": "Direct or indirect?",
+          "line": 29,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-wall-distance",
+          "screen": "see-wall-distance",
+          "stage": "see",
+          "heading": "The wall distance",
+          "line": 43,
+          "words": 45,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-pl-threshold",
+          "screen": "see-pl-threshold",
+          "stage": "see",
+          "heading": "The Premier League threshold",
+          "line": 61,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-move-the-wall",
+          "screen": "touch-move-the-wall",
+          "stage": "touch",
+          "heading": "Move the defender",
+          "line": 73,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": {
+            "id": "drag-player",
+            "props": {
+              "players": [
+                {
+                  "id": "defender",
+                  "label": "Defender",
+                  "team": "b",
+                  "x": 90,
+                  "y": 34
+                }
+              ],
+              "target": {
+                "player": "defender",
+                "zone": [93.5, 25, 100, 43],
+                "label": "At least 9.15 m"
+              }
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-quick-indirect",
+          "screen": "predict-quick-indirect",
+          "stage": "predict",
+          "heading": "Straight in from indirect",
+          "line": 81,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "An indirect free kick goes straight into the opponents’ goal. Does the goal count?",
+              "options": [
+                {
+                  "id": "goal",
+                  "label": "Yes, the goal counts"
+                },
+                {
+                  "id": "no-goal",
+                  "label": "No, the goal does not count"
+                }
+              ],
+              "answer": "no-goal",
+              "revealText": "No. A goal from an indirect free kick needs another player to touch the ball first; if it goes straight in, a goal kick is awarded."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-quick-indirect",
+          "screen": "reveal-quick-indirect",
+          "stage": "reveal",
+          "heading": "It does not count",
+          "line": 89,
+          "words": 26,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-quick-indirect"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-real-free-kick",
+          "screen": "do-real-free-kick",
+          "stage": "do",
+          "heading": "Watch the real move",
+          "line": 97,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": {
+            "id": "scene-playback",
+            "props": {
+              "scene": "wyscout/v1-cdc7979a5ddd/scene-wyscout-2499819-chelsea-united-first-free-kick.json",
+              "window": [0, 15],
+              "phases": [
+                {
+                  "fromEvent": 0,
+                  "name": "The first pass",
+                  "nickname": "First pass",
+                  "text": "Cahill passes toward Fàbregas on the right."
+                },
+                {
+                  "fromEvent": 4,
+                  "name": "The wide pass",
+                  "nickname": "Wide pass",
+                  "text": "Bakayoko passes toward Alonso on the left; Alonso then passes upfield."
+                }
+              ]
+            }
+          },
+          "dataRefs": [
+            "wyscout/v1-cdc7979a5ddd/scene-wyscout-2499819-chelsea-united-first-free-kick.json"
+          ]
+        },
+        {
+          "id": "do-sort-1",
+          "screen": "do-sort-1",
+          "stage": "do",
+          "heading": "Practice: the push",
+          "line": 105,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-push"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-sort-2",
+          "screen": "do-sort-2",
+          "stage": "do",
+          "heading": "Practice: dangerous play",
+          "line": 113,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-dangerous-play"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-sort-3",
+          "screen": "do-sort-3",
+          "stage": "do",
+          "heading": "Practice: handball",
+          "line": 121,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-handball"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-sort-4",
+          "screen": "do-sort-4",
+          "stage": "do",
+          "heading": "Practice: the block",
+          "line": 129,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-impede"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-sort-trip",
+          "screen": "lock-in-sort-trip",
+          "stage": "lock-in",
+          "heading": "Lock it in: the trip",
+          "line": 137,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-trip"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-sort-back-pass",
+          "screen": "lock-in-sort-back-pass",
+          "stage": "lock-in",
+          "heading": "Lock it in: the back-pass",
+          "line": 145,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sort-back-pass"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-wall-distance",
+          "screen": "lock-in-wall-distance",
+          "stage": "lock-in",
+          "heading": "Lock it in: the distance",
+          "line": 153,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-wall-distance"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-fouls",
+          "screen": "connect-fouls",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 161,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-sort-push",
+          "type": "choice",
+          "answer": "direct",
+          "answerLabel": "Direct free kick"
+        },
+        {
+          "id": "q-sort-dangerous-play",
+          "type": "choice",
+          "answer": "indirect",
+          "answerLabel": "Indirect free kick"
+        },
+        {
+          "id": "q-sort-handball",
+          "type": "choice",
+          "answer": "direct",
+          "answerLabel": "Direct free kick"
+        },
+        {
+          "id": "q-sort-impede",
+          "type": "choice",
+          "answer": "indirect",
+          "answerLabel": "Indirect free kick"
+        },
+        {
+          "id": "q-sort-trip",
+          "type": "choice",
+          "answer": "direct",
+          "answerLabel": "Direct free kick"
+        },
+        {
+          "id": "q-sort-back-pass",
+          "type": "choice",
+          "answer": "indirect",
+          "answerLabel": "Indirect free kick"
+        },
+        {
+          "id": "q-wall-distance",
+          "type": "choice",
+          "answer": "nine-fifteen",
+          "answerLabel": "At least 9.15 m"
+        }
+      ]
+    },
+    {
       "id": "fx-a-goal-in-ten-actions",
       "title": "A goal in ten actions",
       "status": "shippable",
