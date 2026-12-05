@@ -150,9 +150,7 @@ export function feedbackLines(
 ): { verdict: string; count: string; note: string | null; explanation: string } {
   return {
     verdict: result.correct ? QUIZ_CORRECT : QUIZ_INCORRECT,
-    count: isZoneItem(item)
-      ? `${result.withinCount} of ${result.pairs.length} players in their zone`
-      : countLine(result),
+    count: isZoneItem(item) ? zoneCountLine(result) : countLine(result),
     note: result.text ? TEXT_VERSION_NOTE : null,
     explanation: item.explanation,
   };

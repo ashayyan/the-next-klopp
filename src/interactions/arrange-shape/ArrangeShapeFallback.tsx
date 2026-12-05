@@ -25,7 +25,15 @@ import {
   spokenFeedback,
   useShapeTask,
 } from "./ArrangeShape.tsx";
-import { attackOf, gradeShapeCells, startPositions } from "./grade.ts";
+import {
+  attackOf,
+  gradeShapeCells,
+  gradeZones,
+  isZoneItem,
+  startPositions,
+  zoneCentroid,
+  zoneResultAsShape,
+} from "./grade.ts";
 
 const cellValue = (cell: Cell) => `${cell.col}-${cell.row}`;
 
@@ -57,33 +65,58 @@ export default function ArrangeShapeFallback({
   const attack = attackOf(item);
   const [orientation, setOrientation] = useState<"horizontal" | "vertical">("horizontal");
   const [cells, setCells] = useState<Record<string, Cell>>({});
+  const [zonesChosen, setZonesChosen] = useState<Record<string, string>>({});
+  const zoneItem = isZoneItem(item);
+  // The middle of each zone of the task, by zone id: a chosen zone puts its disc there, and the
+  // grade reads it as the player's position, so the Text version and the drag share one grade
+  // (08.1-UI-SPEC positions-overview: "grading is the same zone grade as the drag").
+  const zoneCentres = useMemo(
+    () =>
+      new Map(
+        (item.zones ?? []).map((z) => [z.id, zoneCentroid(z.polygon.map(([x, y]) => ({ x, y })))]),
+      ),
+    [item],
+  );
 
-  // The board follows the table: a chosen cell puts its disc on the cell centre.
+  // The board follows the table: a chosen cell or zone puts its disc on the cell or zone centre.
+  const picked: Record<string, Pt> = zoneItem
+    ? Object.fromEntries(
+        Object.entries(zonesChosen).flatMap(([id, zoneId]) => {
+          const centre = zoneCentres.get(zoneId);
+          return centre ? [[id, centre]] : [];
+        }),
+      )
+    : Object.fromEntries(Object.entries(cells).map(([id, cell]) => [id, cellCentre(cell, attack)]));
   const positions: Record<string, Pt> = task.checked
     ? task.state.positions
     : {
         ...startPositions(item),
-        ...Object.fromEntries(
-          Object.entries(cells).map(([id, cell]) => [id, cellCentre(cell, attack)]),
-        ),
+        ...picked,
       };
   const driver = task.checked
     ? driverOf(task.state)
     : {
-        answerState: Object.keys(cells).length > 0 ? ("moved" as const) : ("start" as const),
+        answerState: Object.keys(picked).length > 0 ? ("moved" as const) : ("start" as const),
         positions,
         t: 0,
       };
 
+  // One grade for every version (T-08.1-31): a zone item grades by zone membership with the chosen
+  // zone's centre as the player's position, adapted into the shape machinery exactly as the drag.
+  function gradeNow() {
+    if (!zoneItem) return gradeShapeCells(item, cells);
+    return zoneResultAsShape(item, gradeZones(item, picked));
+  }
+
   function check() {
     if (task.checked) return;
-    const result = gradeShapeCells(item, cells);
+    const result = gradeNow();
     task.submit(result, Object.fromEntries(result.pairs.map((pair) => [pair.playerId, pair.at])));
   }
 
   function show() {
     if (task.checked) return;
-    const result = gradeShapeCells(item, cells);
+    const result = gradeNow();
     task.show(result, Object.fromEntries(result.pairs.map((pair) => [pair.playerId, pair.at])));
   }
 
@@ -111,7 +144,9 @@ export default function ArrangeShapeFallback({
       <SceneLegend scene={scene} answerGlyphs={answerGlyphsOnScreen(task.state.result)} />
       <table data-shape-table="" className="w-full border-collapse text-body">
         <caption className="sr-only">
-          Players to place, with the grid cell each one stands in
+          {zoneItem
+            ? "Players to place, with the zone each one plays in"
+            : "Players to place, with the grid cell each one stands in"}
         </caption>
         <thead>
           <tr className="text-left text-label">
@@ -119,7 +154,7 @@ export default function ArrangeShapeFallback({
               Player
             </th>
             <th scope="col" className="px-2 py-2 font-semibold">
-              Grid cell
+              {zoneItem ? "Zone" : "Grid cell"}
             </th>
           </tr>
         </thead>
@@ -134,17 +169,30 @@ export default function ArrangeShapeFallback({
                 {player.label}
               </th>
               <td className="px-2 py-2">
-                <Select
-                  label={`${player.label}, grid cell`}
-                  hideLabel
-                  options={OPTIONS}
-                  groups={GROUPS}
-                  placeholder="Choose a cell"
-                  disabled={task.checked}
-                  onValueChange={(value) =>
-                    setCells((prev) => ({ ...prev, [player.id]: parseCell(value) }))
-                  }
-                />
+                {zoneItem ? (
+                  <Select
+                    label="Zone"
+                    hideLabel
+                    options={(item.zones ?? []).map((z) => ({ value: z.id, label: z.label }))}
+                    placeholder="Choose a zone"
+                    disabled={task.checked}
+                    onValueChange={(value) =>
+                      setZonesChosen((prev) => ({ ...prev, [player.id]: value }))
+                    }
+                  />
+                ) : (
+                  <Select
+                    label={`${player.label}, grid cell`}
+                    hideLabel
+                    options={OPTIONS}
+                    groups={GROUPS}
+                    placeholder="Choose a cell"
+                    disabled={task.checked}
+                    onValueChange={(value) =>
+                      setCells((prev) => ({ ...prev, [player.id]: parseCell(value) }))
+                    }
+                  />
+                )}
               </td>
             </tr>
           ))}

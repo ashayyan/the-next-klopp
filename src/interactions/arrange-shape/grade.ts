@@ -251,7 +251,7 @@ export function isZoneItem(item: ArrangeShapeItem): boolean {
 }
 
 /** Line 2 of the zone feedback panel: "7 of 11 players in their zone". */
-export function zoneCountLine(result: ZoneResult): string {
+export function zoneCountLine(result: { withinCount: number; pairs: readonly unknown[] }): string {
   return `${result.withinCount} of ${result.pairs.length} players in their zone`;
 }
 

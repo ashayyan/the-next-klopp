@@ -21,7 +21,14 @@ import ArrangeShape, {
   spokenFeedback,
 } from "./ArrangeShape.tsx";
 import ArrangeShapeFallback from "./ArrangeShapeFallback.tsx";
-import { gradeShape, gradeShapeCells, startPositions, TEXT_VERSION_NOTE } from "./grade.ts";
+import {
+  gradeShape,
+  gradeShapeCells,
+  gradeZones,
+  startPositions,
+  TEXT_VERSION_NOTE,
+  zoneResultAsShape,
+} from "./grade.ts";
 
 const item: ArrangeShapeItem = {
   id: "q-back-four",
@@ -295,6 +302,109 @@ describe("the text version", () => {
     expect(html.match(/data-shape-row=/g)).toHaveLength(4);
     expect(html).not.toContain("data-draggable");
     expect(html).toContain("Check shape");
+  });
+});
+
+describe("the text version of a zone item (08.1-15)", () => {
+  const zoneItem: ArrangeShapeItem = {
+    id: "q-zones",
+    type: "arrange-shape",
+    question: "Drag each player into the zone his position plays in.",
+    players: [
+      { id: "gk", label: "1", x: 55, y: 30, zone: "goalkeeper" },
+      { id: "lcb", label: "2", x: 58, y: 12, zone: "centre-back" },
+      { id: "rcb", label: "3", x: 62, y: 46, zone: "centre-back" },
+      { id: "lb", label: "4", x: 55, y: 62, zone: "full-back-left" },
+    ],
+    targets: [
+      { x: 9, y: 34 },
+      { x: 24, y: 26 },
+      { x: 32, y: 34 },
+      { x: 29, y: 56 },
+    ],
+    zones: [
+      {
+        id: "goalkeeper",
+        label: "Goalkeeper",
+        polygon: [
+          [2, 24],
+          [16, 24],
+          [16, 44],
+          [2, 44],
+        ],
+      },
+      {
+        id: "centre-back",
+        label: "Centre-back",
+        polygon: [
+          [18, 14],
+          [38, 14],
+          [38, 46],
+          [18, 46],
+        ],
+      },
+      {
+        id: "full-back-left",
+        label: "Full-back, left",
+        polygon: [
+          [18, 48],
+          [40, 48],
+          [40, 64],
+          [18, 64],
+        ],
+      },
+    ],
+    explanation: "The goalkeeper guards the goal, the two centre-backs share the middle.",
+  };
+
+  const html = renderToStaticMarkup(
+    <ArrangeShapeFallback
+      props={arrangeShapeProps.parse({ itemId: "q-zones" })}
+      stepId="s"
+      quiz={[zoneItem]}
+      steps={[]}
+      onDone={() => {}}
+      headingId="h"
+      visit={new Map()}
+    />,
+  );
+
+  it("shows one row per player with a zone list and no grid-cell list", () => {
+    expect(html).toContain('data-version="text"');
+    expect(html.match(/data-shape-row=/g)).toHaveLength(4);
+    expect(html).toContain("Zone");
+    expect(html).not.toContain("grid cell");
+    expect(html).not.toContain("Grid cell");
+    expect(html).not.toContain("data-draggable");
+    expect(html).toContain("Check shape");
+  });
+
+  it("names the rows by the player labels so a numbered squad reads Number 1 to Number 11", () => {
+    const rows = html.match(/<th scope="row"[^>]*>([^<]+)<\/th>/g) ?? [];
+    expect(rows).toHaveLength(4);
+    expect(rows.map((row) => row.replace(/<[^>]+>/g, ""))).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("keeps the grid-cell note off a zone grade", () => {
+    const by = Object.fromEntries(
+      zoneItem.players.map((p) => {
+        const zone = zoneItem.zones?.find((z) => z.id === p.zone);
+        const xs = zone?.polygon.map(([x]) => x) ?? [0];
+        const ys = zone?.polygon.map(([, y]) => y) ?? [0];
+        return [
+          p.id,
+          {
+            x: xs.reduce((a, b) => a + b, 0) / xs.length,
+            y: ys.reduce((a, b) => a + b, 0) / ys.length,
+          },
+        ];
+      }),
+    );
+    const adapted = zoneResultAsShape(zoneItem, gradeZones(zoneItem, by));
+    expect(adapted.correct).toBe(true);
+    expect(adapted.text).toBe(false);
+    expect(feedbackLines(zoneItem, adapted).note).toBeNull();
+    expect(feedbackLines(zoneItem, adapted).count).toBe("4 of 4 players in their zone");
   });
 });
 
