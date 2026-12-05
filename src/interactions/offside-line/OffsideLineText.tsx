@@ -3,6 +3,7 @@ import { describeEvent, eventsInOrder } from "../scene-playback/SceneEventList.t
 import { SceneLoader } from "../scene-playback/ScenePlayback.tsx";
 import type { OffsideLineProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
+import { JudgeModeBody } from "./JudgeMode.tsx";
 import { OFFENCE_CHOICES, offenceOf, positionVerdict } from "./model.ts";
 import { CASE_LABEL, SANCTION_LABEL } from "./OffenceMode.tsx";
 import { PositionTextMode } from "./PositionMode.tsx";
@@ -68,9 +69,8 @@ function OffenceTextMode({ props }: InteractionComponentProps<OffsideLineProps>)
 export default function OffsideLineText(interaction: InteractionComponentProps<OffsideLineProps>) {
   if (interaction.props.mode === "position") return <PositionTextMode {...interaction} />;
   if (interaction.props.mode === "offence") return <OffenceTextMode {...interaction} />;
-  return (
-    <div data-offside-line-text="" data-mode={interaction.props.mode}>
-      <p className="text-body text-ink">The {interaction.props.mode} mode is not built yet.</p>
-    </div>
-  );
+  if (interaction.props.mode === "judge") {
+    return <JudgeModeBody interaction={interaction} showDescription />;
+  }
+  return null;
 }

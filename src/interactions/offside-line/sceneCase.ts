@@ -15,11 +15,10 @@ export interface SceneCase {
   lineDm: number;
 }
 
-export function caseAtEvent(scene: Scene, attackerId: string, eventId: string): SceneCase | null {
-  const event = scene.events.find((e) => e.id === eventId);
+export function caseAtTime(scene: Scene, attackerId: string, t: number): SceneCase | null {
   const attackerEntity = scene.entities.find((e) => e.id === attackerId);
-  if (!event || !attackerEntity?.team) return null;
-  const sample = createSampler(scene)(event.t, "stepped");
+  if (!attackerEntity?.team) return null;
+  const sample = createSampler(scene)(t, "stepped");
   const attacker = sample.entities.find((e) => e.id === attackerId);
   const ballEntity = scene.entities.find((e) => e.type === "ball");
   const ball = ballEntity ? sample.entities.find((e) => e.id === ballEntity.id) : undefined;
@@ -34,6 +33,11 @@ export function caseAtEvent(scene: Scene, attackerId: string, eventId: string): 
   const ballDm = toDm(ball.x);
   const lineDm = lineX({ ballDm, opponentsDm });
   return { attackerDm, ballDm, opponentsDm, lineDm };
+}
+
+export function caseAtEvent(scene: Scene, attackerId: string, eventId: string): SceneCase | null {
+  const event = scene.events.find((e) => e.id === eventId);
+  return event ? caseAtTime(scene, attackerId, event.t) : null;
 }
 
 /** The PositionCase the model returns for the scene at the event, or null when it cannot answer. */

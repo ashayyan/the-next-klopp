@@ -3,6 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type OffsideLineProps, offsideLineProps } from "../schemas.ts";
 import type { InteractionComponentProps } from "../types.ts";
+import {
+  checkJudgeFrame,
+  initialJudgeState,
+  nextJudgeFrame,
+  selectJudgeOption,
+} from "./JudgeMode.tsx";
 import OffsideLine from "./OffsideLine.tsx";
 import OffsideLineText from "./OffsideLineText.tsx";
 
@@ -152,5 +158,114 @@ describe("offside-line offence mode", () => {
     ].map((s) => html.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+});
+
+describe("offside-line judge mode", () => {
+  const frames = [
+    {
+      itemId: "q-judge-level",
+      scene: "authored:offside-judge-level",
+      t: 2,
+      // biome-ignore lint/suspicious/noThenProperty: a frame narration field of the Law content, never a Promise
+      then: "he receives the pass.",
+      description: "The attacker is level with the second-last defender as the pass leaves.",
+      involvement: "plays-ball",
+    },
+  ];
+
+  it("requires every frame to carry its involvement", () => {
+    const frame = { ...frames[0] } as Record<string, unknown>;
+    delete frame.involvement;
+    expect(
+      offsideLineProps.safeParse({ mode: "judge", frames: [frame, frame, frame, frame] }).success,
+    ).toBe(false);
+    expect(offsideLineProps.safeParse({ mode: "judge", frames }).success).toBe(false);
+  });
+
+  it("opens on frame one with the three Law answers and no verdict copy", () => {
+    const four = [0, 1, 2, 3].map((i) => ({ ...frames[0], itemId: `q-judge-${i}` }));
+    const html = render(OffsideLine, { mode: "judge", frames: four });
+    expect(html).toContain("Frame 1 of 4");
+    expect(html).toContain("Then: he receives the pass.");
+    expect(html).toContain("Onside");
+    expect(html).toContain("Offside position only");
+    expect(html).toContain("Offside offence");
+    expect(html).toContain("Check answer");
+    expect(html).not.toContain("not built yet");
+  });
+
+  it("checks once, advances frames, and finishes after frame four", () => {
+    let state = initialJudgeState(4);
+    state = selectJudgeOption(state, "onside");
+    const checked = checkJudgeFrame(state, "onside");
+    expect(checked.done).toBe(true);
+    expect(checked.state.answers[0]).toMatchObject({
+      selected: "onside",
+      checked: true,
+      correct: true,
+    });
+    expect(checkJudgeFrame(checked.state, "onside").done).toBe(false);
+    state = nextJudgeFrame(checked.state);
+    expect(state.frame).toBe(1);
+    state = nextJudgeFrame({ ...state, frame: 3 });
+    expect(state.complete).toBe(true);
+  });
+
+  it("shows the frame description in the text version", () => {
+    const four = [0, 1, 2, 3].map((i) => ({ ...frames[0], itemId: `q-judge-${i}` }));
+    const html = render(OffsideLineText, { mode: "judge", frames: four });
+    expect(html).toContain('data-mode="judge"');
+    expect(html).toContain('data-offside-line-text=""');
+    expect(html).toContain("The attacker is level with the second-last defender");
+    expect(html).toContain("Offside position only");
+    expect(html).not.toContain("not built yet");
+  });
+
+  it("renders the feedback and four ink-only summary marks after frame four", () => {
+    const four = [0, 1, 2, 3].map((i) => ({ ...frames[0], itemId: `q-judge-${i}` }));
+    const visit = new Map<string, unknown>();
+    visit.set("offside-line:judge:s", {
+      frame: 3,
+      complete: true,
+      answers: [
+        { selected: "onside", checked: true, correct: true, caseLine: "Level: onside." },
+        {
+          selected: "onside",
+          checked: true,
+          correct: false,
+          caseLine: "Offside position, but he stays out of it.",
+        },
+        {
+          selected: "offside-offence",
+          checked: true,
+          correct: true,
+          caseLine: "Offside offence: interfering with an opponent.",
+        },
+        {
+          selected: "offside-offence",
+          checked: true,
+          correct: true,
+          caseLine: "Offside offence: gaining an advantage.",
+        },
+      ],
+    });
+    const html = renderToStaticMarkup(
+      <OffsideLine
+        props={offsideLineProps.parse({ mode: "judge", frames: four })}
+        stepId="s"
+        quiz={[]}
+        steps={[]}
+        onDone={() => {}}
+        headingId="h"
+        visit={visit}
+      />,
+    );
+    expect(html).toContain("Matches the Law.");
+    expect(html).toContain("3 of 4 match the Law.");
+    expect(html.match(/data-judge-mark="matched"/g)).toHaveLength(3);
+    expect(html.match(/data-judge-mark="unmatched"/g)).toHaveLength(1);
+    const summary = html.slice(html.indexOf("data-judge-summary"));
+    expect(summary).not.toContain("%");
   });
 });

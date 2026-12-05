@@ -425,3 +425,20 @@ describe("recordReview", () => {
     expect(await store.reviewLogs.count()).toBe(before.logs);
   });
 });
+
+describe("offside-line judge answers", () => {
+  it("an offside-line judge answer is a quiz answer and creates its lock-in card", async () => {
+    const store = await testStore();
+    const step: AnswerStep = { id: "judge", stage: "lock-in", interaction: { id: "offside-line" } };
+    const result = await recordAnswer(
+      { lesson, step, report: { itemId: "q-lock", correct: true, choiceId: "a", ms: 1000 } },
+      store,
+    );
+    expect(result).toEqual({ cardCreated: true });
+    expect((await store.attempts.toArray()).at(-1)).toMatchObject({
+      kind: "quiz",
+      itemId: "q-lock",
+    });
+    expect(await store.cards.get("lesson-a/q-lock")).toMatchObject({ itemType: "choice" });
+  });
+});

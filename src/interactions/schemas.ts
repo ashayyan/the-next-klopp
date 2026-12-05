@@ -316,6 +316,7 @@ export const offsideLineProps = z.strictObject({
         // biome-ignore lint/suspicious/noThenProperty: a frame narration field of the Law content, never a Promise
         then: text(120),
         description: text(400),
+        involvement,
       }),
     )
     .length(4)

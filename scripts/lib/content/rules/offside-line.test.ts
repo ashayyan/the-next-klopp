@@ -4,7 +4,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadContext } from "../context.ts";
-import { offenceStepProblems } from "./offside-line.ts";
+import { judgeStepProblems, offenceStepProblems } from "./offside-line.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..", "..");
 const ctx = loadContext(ROOT);
@@ -92,5 +92,98 @@ describe("offside-line offence variants", () => {
     onside.attacker = "attacking-10";
     const message = offenceStepProblems(onside, ctx).join(" ");
     expect(message).toContain("is not in an offside position when the ball is played");
+  });
+});
+
+describe("offside-line judge frames", () => {
+  const judgeProps = {
+    attacker: "attacking-9",
+    frames: [
+      {
+        itemId: "q-judge-level",
+        scene: "authored:offside-judge-level",
+        t: 2,
+        // biome-ignore lint/suspicious/noThenProperty: a frame narration field of the Law content, never a Promise
+        then: "he receives the pass.",
+        description: "The attacker is level with the second-last defender as the pass leaves.",
+        involvement: "plays-ball",
+      },
+      {
+        itemId: "q-judge-stays-out",
+        scene: "authored:offside-judge-stays-out",
+        t: 2,
+        // biome-ignore lint/suspicious/noThenProperty: a frame narration field of the Law content, never a Promise
+        then: "he stays out of the shot.",
+        description: "The attacker is beyond the second-last defender as the pass leaves.",
+        involvement: "stays-out",
+      },
+      {
+        itemId: "q-judge-blocks-view",
+        scene: "authored:offside-judge-blocks-view",
+        t: 2,
+        // biome-ignore lint/suspicious/noThenProperty: a frame narration field of the Law content, never a Promise
+        then: "he blocks the goalkeeper’s view.",
+        description: "The attacker stands in the goalkeeper’s line of vision.",
+        involvement: "blocks-view",
+      },
+      {
+        itemId: "q-judge-save-rebound",
+        scene: "authored:offside-judge-save-rebound",
+        t: 2,
+        // biome-ignore lint/suspicious/noThenProperty: a frame narration field of the Law content, never a Promise
+        then: "he plays the rebound.",
+        description: "The goalkeeper saves the shot and the rebound reaches the attacker.",
+        involvement: "deliberate-save",
+      },
+    ],
+  };
+  const quiz = [
+    { id: "q-judge-level", answer: "onside" },
+    { id: "q-judge-stays-out", answer: "offside-position-only" },
+    { id: "q-judge-blocks-view", answer: "offside-offence" },
+    { id: "q-judge-save-rebound", answer: "offside-offence" },
+  ].map((item) => ({
+    ...item,
+    type: "choice",
+    question: "What does the Law say?",
+    options: [
+      { id: "onside", label: "Onside" },
+      { id: "offside-position-only", label: "Offside position only" },
+      { id: "offside-offence", label: "Offside offence" },
+    ],
+    explanation: "The Law says so.",
+  }));
+
+  it("passes the four Law-checked real frame scenes", () => {
+    expect(judgeStepProblems(judgeProps, quiz, ctx)).toEqual([]);
+  });
+
+  it("fails a choice item answer that disagrees with the model", () => {
+    const wrong = quiz.map((q) =>
+      q.id === "q-judge-level" ? { ...q, answer: "offside-offence" } : q,
+    );
+    expect(judgeStepProblems(judgeProps, wrong, ctx).join(" ")).toContain(
+      "disagrees with the model",
+    );
+  });
+
+  it("fails verdict words in a frame description", () => {
+    const bad = {
+      ...judgeProps,
+      frames: judgeProps.frames.map((f, i) =>
+        i === 0 ? { ...f, description: "This is offside." } : f,
+      ),
+    };
+    expect(judgeStepProblems(bad, quiz, ctx).join(" ")).toContain("verdict word");
+  });
+
+  it("fails a frozen time outside the scene frame times", () => {
+    const bad = {
+      ...judgeProps,
+      frames: judgeProps.frames.map((f, i) => (i === 0 ? { ...f, t: 99 } : f)),
+    };
+    expect(judgeStepProblems(bad, quiz, ctx).join(" ")).toContain(
+      "outside the scene’s frame times",
+    );
   });
 });

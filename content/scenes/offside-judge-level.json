@@ -1,0 +1,331 @@
+{
+  "id": "offside-judge-level",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Illustration, not match data",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "attacking",
+      "name": "Attacking team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "defending",
+      "name": "Defending team",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    {
+      "id": "attacking-9",
+      "type": "player",
+      "team": "attacking",
+      "number": 9
+    },
+    {
+      "id": "attacking-10",
+      "type": "player",
+      "team": "attacking",
+      "number": 10
+    },
+    {
+      "id": "defending-1",
+      "type": "goalkeeper",
+      "team": "defending",
+      "number": 1
+    },
+    {
+      "id": "defending-4",
+      "type": "player",
+      "team": "defending",
+      "number": 4
+    },
+    {
+      "id": "defending-5",
+      "type": "player",
+      "team": "defending",
+      "number": 5
+    },
+    {
+      "id": "ball",
+      "type": "ball"
+    }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        },
+        "defending-4": {
+          "x": 80,
+          "y": 26
+        },
+        "defending-5": {
+          "x": 75,
+          "y": 32
+        },
+        "defending-1": {
+          "x": 103,
+          "y": 34
+        }
+      }
+    },
+    {
+      "t": 0.5,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        }
+      }
+    },
+    {
+      "t": 1,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        }
+      }
+    },
+    {
+      "t": 1.5,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        }
+      }
+    },
+    {
+      "t": 2,
+      "positions": {
+        "ball": {
+          "x": 58,
+          "y": 30
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58,
+          "y": 30
+        }
+      }
+    },
+    {
+      "t": 2.5,
+      "positions": {
+        "ball": {
+          "x": 63.5,
+          "y": 29.5
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    },
+    {
+      "t": 3,
+      "positions": {
+        "ball": {
+          "x": 69,
+          "y": 29
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    },
+    {
+      "t": 3.5,
+      "positions": {
+        "ball": {
+          "x": 74.5,
+          "y": 28.5
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    },
+    {
+      "t": 4,
+      "positions": {
+        "ball": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    },
+    {
+      "t": 4.5,
+      "positions": {
+        "ball": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    },
+    {
+      "t": 5,
+      "positions": {
+        "ball": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    },
+    {
+      "t": 5.5,
+      "positions": {
+        "ball": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    },
+    {
+      "t": 6,
+      "positions": {
+        "ball": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-9": {
+          "x": 80,
+          "y": 28
+        },
+        "attacking-10": {
+          "x": 58.8,
+          "y": 30.2
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "ball-played",
+      "type": "pass",
+      "t": 2,
+      "team": "attacking",
+      "player": "attacking-10",
+      "receiver": "attacking-9",
+      "start": {
+        "x": 58,
+        "y": 30
+      },
+      "end": {
+        "x": 80,
+        "y": 28
+      }
+    }
+  ],
+  "annotations": [],
+  "source": {
+    "type": "authored",
+    "sourceIds": [
+      "src-ifab-offside#position-definition",
+      "src-ifab-offside#level-is-onside",
+      "src-ifab-offside#active-play"
+    ],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 11 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}

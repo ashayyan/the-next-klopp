@@ -43,6 +43,7 @@ const KIND_OF: Readonly<Record<string, AttemptKind>> = {
   "quiz-choice": "quiz",
   "tap-pitch": "tap-pitch",
   "arrange-shape": "arrange-shape",
+  "offside-line": "quiz",
 };
 
 const ITEM_TYPE: Readonly<Record<QuizItem["type"], CardRow["itemType"]>> = {
