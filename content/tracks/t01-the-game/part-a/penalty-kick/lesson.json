@@ -1,0 +1,226 @@
+{
+  "id": "penalty-kick",
+  "version": 1,
+  "title": "What happens at a penalty kick?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["penalty-kick"],
+  "prerequisites": ["fouls-and-free-kicks", "pitch-areas"],
+  "durationMin": 7,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08.1-18",
+  "roles": ["head-coach", "set-piece-coach", "sporting-director"],
+  "competencies": ["set-piece-design"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-one-on-one",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-who-stands-where",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-keeper-line",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-the-kick",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-second-touch",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-keeper-spot",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "tap-pitch",
+        "props": {
+          "itemId": "q-keeper-spot"
+        }
+      }
+    },
+    {
+      "id": "predict-double-touch",
+      "stage": "predict",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "The kick accidentally clips the kicker's standing leg straight after he strikes it, and the ball still goes in. What is awarded?",
+          "options": [
+            {
+              "id": "retake",
+              "label": "The kick is retaken"
+            },
+            {
+              "id": "indirect",
+              "label": "Indirect free kick"
+            },
+            {
+              "id": "goal-stands",
+              "label": "The goal stands"
+            }
+          ],
+          "answer": "retake",
+          "revealText": "A retake. Under the 2026/27 wording an accidental double touch that still ends in a goal brings the kick back; no goal means an indirect free kick."
+        }
+      }
+    },
+    {
+      "id": "reveal-double-touch",
+      "stage": "reveal",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-double-touch"
+        }
+      }
+    },
+    {
+      "id": "do-set-piece",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-set-piece-edge"
+        }
+      }
+    },
+    {
+      "id": "lock-in-distance",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-penalty-distance"
+        }
+      }
+    },
+    {
+      "id": "lock-in-retake",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-double-touch-retake"
+        }
+      }
+    },
+    {
+      "id": "connect-penalty",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-keeper-spot",
+      "type": "tap-pitch",
+      "question": "Tap the goal line between the posts.",
+      "answer": {
+        "kind": "zone",
+        "polygon": [[104, 30.34], [105, 30.34], [105, 37.66], [104, 37.66]]
+      },
+      "zones": [
+        {
+          "id": "goal-line-posts",
+          "label": "The goal line between the posts",
+          "polygon": [[104, 30.34], [105, 30.34], [105, 37.66], [104, 37.66]]
+        },
+        {
+          "id": "penalty-mark",
+          "label": "The penalty mark",
+          "polygon": [[93, 33], [95, 33], [95, 35], [93, 35]]
+        },
+        {
+          "id": "area-edge",
+          "label": "The edge of the penalty area",
+          "polygon": [[87.5, 13.84], [89.5, 13.84], [89.5, 54.16], [87.5, 54.16]]
+        }
+      ],
+      "explanation": "At the kick, at least part of one foot must touch the line, be level with it or be behind it."
+    },
+    {
+      "id": "q-set-piece-edge",
+      "type": "choice",
+      "question": "You want a player ready for a rebound when a penalty is taken. Where may he stand at the kick?",
+      "options": [
+        {
+          "id": "inside-area",
+          "label": "Inside the penalty area"
+        },
+        {
+          "id": "outside-behind",
+          "label": "Outside the area, behind and at least 9.15 m from the mark"
+        },
+        {
+          "id": "goal-line",
+          "label": "On the goal line beside the goalkeeper"
+        }
+      ],
+      "answer": "outside-behind",
+      "explanation": "Law 14: players other than the kicker and the goalkeeper stay outside the penalty area, at least 9.15 m from the mark and behind it."
+    },
+    {
+      "id": "q-penalty-distance",
+      "type": "choice",
+      "question": "How far from the penalty mark must players other than the kicker and the goalkeeper be?",
+      "options": [
+        {
+          "id": "five-five",
+          "label": "At least 5.5 m"
+        },
+        {
+          "id": "nine-fifteen",
+          "label": "At least 9.15 m"
+        },
+        {
+          "id": "sixteen-five",
+          "label": "At least 16.5 m"
+        }
+      ],
+      "answer": "nine-fifteen",
+      "explanation": "Law 14: other players must be at least 9.15 m (10 yds) from the penalty mark, behind it and outside the penalty area."
+    },
+    {
+      "id": "q-double-touch-retake",
+      "type": "choice",
+      "question": "A penalty goes in, but the ball accidentally touched the kicker's other foot right after the kick. What is awarded?",
+      "options": [
+        {
+          "id": "goal",
+          "label": "The goal stands"
+        },
+        {
+          "id": "retake",
+          "label": "The kick is retaken"
+        },
+        {
+          "id": "indirect",
+          "label": "Indirect free kick"
+        }
+      ],
+      "answer": "retake",
+      "explanation": "Law 14, 2026/27: an accidental second touch means a retake when the ball enters the goal, an indirect free kick when it does not."
+    }
+  ],
+  "sources": ["src-ifab-laws-2026-27"],
+  "dataRefs": []
+}

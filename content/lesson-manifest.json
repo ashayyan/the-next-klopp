@@ -340,7 +340,7 @@
           "stage": "see",
           "heading": "New: handball and advantage",
           "line": 67,
-          "words": 32,
+          "words": 25,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -362,7 +362,7 @@
           "stage": "see",
           "heading": "Competition options",
           "line": 95,
-          "words": 45,
+          "words": 46,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -373,7 +373,7 @@
           "stage": "see",
           "heading": "Leaving in protest",
           "line": 115,
-          "words": 27,
+          "words": 42,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -623,7 +623,7 @@
           "stage": "see",
           "heading": "The direct offences",
           "line": 11,
-          "words": 47,
+          "words": 45,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -645,7 +645,7 @@
           "stage": "see",
           "heading": "The wall distance",
           "line": 43,
-          "words": 45,
+          "words": 57,
           "visualWords": 0,
           "interaction": null,
           "dataRefs": []
@@ -667,7 +667,7 @@
           "stage": "touch",
           "heading": "Move the defender",
           "line": 73,
-          "words": 22,
+          "words": 31,
           "visualWords": 0,
           "interaction": {
             "id": "drag-player",
@@ -681,10 +681,14 @@
                   "y": 34
                 }
               ],
+              "ball": {
+                "x": 84,
+                "y": 34
+              },
               "target": {
                 "player": "defender",
                 "zone": [93.5, 25, 100, 43],
-                "label": "At least 9.15 m"
+                "label": "Wall zone"
               }
             }
           },
@@ -754,13 +758,13 @@
                   "fromEvent": 0,
                   "name": "The first pass",
                   "nickname": "First pass",
-                  "text": "Cahill passes toward Fàbregas on the right."
+                  "text": "Cahill takes the free kick and passes towards Fàbregas on the right."
                 },
                 {
                   "fromEvent": 4,
                   "name": "The wide pass",
                   "nickname": "Wide pass",
-                  "text": "Bakayoko passes toward Alonso on the left; Alonso then passes upfield."
+                  "text": "Bakayoko passes toward Alonso on the left; Alonso then passes infield."
                 }
               ]
             }
@@ -2386,6 +2390,614 @@
       ]
     },
     {
+      "id": "offside-offence",
+      "title": "When is offside an offence?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/offside-offence",
+      "route": "/learn/offside-offence",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-position-not-offence",
+          "screen": "hook-position-not-offence",
+          "stage": "hook",
+          "heading": "Position is not the offence",
+          "line": 1,
+          "words": 32,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-when-judged",
+          "screen": "see-when-judged",
+          "stage": "see",
+          "heading": "When the call is judged",
+          "line": 9,
+          "words": 35,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-interfering-play",
+          "screen": "see-interfering-play",
+          "stage": "see",
+          "heading": "Interfering with play",
+          "line": 21,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-interfering-opponent",
+          "screen": "see-interfering-opponent",
+          "stage": "see",
+          "heading": "Interfering with an opponent",
+          "line": 33,
+          "words": 40,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-gaining-advantage",
+          "screen": "see-gaining-advantage",
+          "stage": "see",
+          "heading": "Gaining an advantage",
+          "line": 45,
+          "words": 33,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-deliberate-play",
+          "screen": "see-deliberate-play",
+          "stage": "see",
+          "heading": "The deliberate-play exception",
+          "line": 57,
+          "words": 34,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-restarts",
+          "screen": "see-restarts",
+          "stage": "see",
+          "heading": "The restarts that excuse it",
+          "line": 69,
+          "words": 27,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-sanction",
+          "screen": "see-sanction",
+          "stage": "see",
+          "heading": "The sanction",
+          "line": 81,
+          "words": 16,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-what-next",
+          "screen": "touch-what-next",
+          "stage": "touch",
+          "heading": "What happens next",
+          "line": 95,
+          "words": 20,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "offence",
+              "attacker": "attacking-9",
+              "prompt": "Pick what the attacker does next, then play it.",
+              "variants": [
+                {
+                  "involvement": "stays-out",
+                  "scene": "authored:offside-offence-stays-out",
+                  "ballPlayed": "ball-played",
+                  "decisive": "decisive"
+                },
+                {
+                  "involvement": "plays-ball",
+                  "scene": "authored:offside-offence-plays-ball",
+                  "ballPlayed": "ball-played",
+                  "decisive": "decisive"
+                },
+                {
+                  "involvement": "blocks-view",
+                  "scene": "authored:offside-offence-blocks-view",
+                  "ballPlayed": "ball-played",
+                  "decisive": "decisive"
+                },
+                {
+                  "involvement": "rebound",
+                  "scene": "authored:offside-offence-rebound",
+                  "ballPlayed": "ball-played",
+                  "decisive": "decisive"
+                },
+                {
+                  "involvement": "deliberate-play",
+                  "scene": "authored:offside-offence-deliberate-play",
+                  "ballPlayed": "ball-played",
+                  "decisive": "decisive"
+                },
+                {
+                  "involvement": "restart",
+                  "scene": "authored:offside-offence-throw-in",
+                  "ballPlayed": "ball-played",
+                  "decisive": "decisive"
+                }
+              ]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-blocks-view",
+          "screen": "predict-blocks-view",
+          "stage": "predict",
+          "heading": "Judge it first",
+          "line": 103,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "When a team-mate shoots, an attacker in an offside position clearly blocks the goalkeeper’s view and prevents a save. Offence without a touch?",
+              "options": [
+                {
+                  "id": "offence",
+                  "label": "Yes, an offside offence"
+                },
+                {
+                  "id": "no-offence",
+                  "label": "No offence"
+                }
+              ],
+              "answer": "offence",
+              "revealText": "Yes. Clearly obstructing the goalkeeper's line of vision is interfering with an opponent; he never needs to touch the ball."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-blocks-view",
+          "screen": "reveal-blocks-view",
+          "stage": "reveal",
+          "heading": "The reveal",
+          "line": 111,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-blocks-view"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-reset-call",
+          "screen": "do-reset-call",
+          "stage": "do",
+          "heading": "The defender's touch",
+          "line": 119,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-reset-call"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-plays-ball",
+          "screen": "lock-in-plays-ball",
+          "stage": "lock-in",
+          "heading": "Lock it in: playing the ball",
+          "line": 127,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-plays-ball"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-deliberate-save",
+          "screen": "lock-in-deliberate-save",
+          "stage": "lock-in",
+          "heading": "Lock it in: the save",
+          "line": 135,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-deliberate-save"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-throw-in",
+          "screen": "lock-in-throw-in",
+          "stage": "lock-in",
+          "heading": "Lock it in: the throw-in",
+          "line": 143,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-throw-in-no-offence"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-sanction",
+          "screen": "lock-in-sanction",
+          "stage": "lock-in",
+          "heading": "Lock it in: the restart",
+          "line": 151,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-sanction"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-saot",
+          "screen": "connect-saot",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 159,
+          "words": 5,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-reset-call",
+          "type": "choice",
+          "answer": "no-deliberate-play",
+          "answerLabel": "No, the defender deliberately played it"
+        },
+        {
+          "id": "q-plays-ball",
+          "type": "choice",
+          "answer": "offence",
+          "answerLabel": "Offside offence"
+        },
+        {
+          "id": "q-deliberate-save",
+          "type": "choice",
+          "answer": "offence",
+          "answerLabel": "Offside offence"
+        },
+        {
+          "id": "q-throw-in-no-offence",
+          "type": "choice",
+          "answer": "no-offence",
+          "answerLabel": "No offence"
+        },
+        {
+          "id": "q-sanction",
+          "type": "choice",
+          "answer": "ifk-spot",
+          "answerLabel": "Indirect free kick where the offence happened"
+        }
+      ]
+    },
+    {
+      "id": "offside-position",
+      "title": "When is it an offside position?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/offside-position",
+      "route": "/learn/offside-position",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-when-offside",
+          "screen": "hook-when-offside",
+          "stage": "hook",
+          "heading": "Was he offside?",
+          "line": 1,
+          "words": 16,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-position-rule",
+          "screen": "see-position-rule",
+          "stage": "see",
+          "heading": "The position rule",
+          "line": 11,
+          "words": 60,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-not-an-offence",
+          "screen": "see-not-an-offence",
+          "stage": "see",
+          "heading": "Position alone is no offence",
+          "line": 29,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-level",
+          "screen": "touch-level",
+          "stage": "touch",
+          "heading": "Level is onside",
+          "line": 43,
+          "words": 26,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "level",
+              "prompt": "Drag the attacker level with the line and watch the verdict."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "touch-ahead",
+          "screen": "touch-ahead",
+          "stage": "touch",
+          "heading": "Past the line",
+          "line": 51,
+          "words": 25,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "ahead",
+              "prompt": "Drag the attacker past the line, then back."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "touch-not-ahead-of-ball",
+          "screen": "touch-not-ahead-of-ball",
+          "stage": "touch",
+          "heading": "Behind the ball",
+          "line": 59,
+          "words": 19,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "not-ahead-of-ball",
+              "prompt": "The ball is nearer the goal line now. Move the attacker and watch."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "touch-own-half",
+          "screen": "touch-own-half",
+          "stage": "touch",
+          "heading": "His own half",
+          "line": 67,
+          "words": 17,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "own-half",
+              "prompt": "Drag the attacker into his own half."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "touch-restart",
+          "screen": "touch-restart",
+          "stage": "touch",
+          "heading": "The restarts that excuse it",
+          "line": 75,
+          "words": 46,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "restart",
+              "prompt": "Pick a restart, then move the attacker past the line."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-level",
+          "screen": "predict-level",
+          "stage": "predict",
+          "heading": "Judge it first",
+          "line": 83,
+          "words": 7,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "The attacker is level with the second-last opponent when the ball is played. Onside or offside position?",
+              "options": [
+                {
+                  "id": "onside",
+                  "label": "Onside"
+                },
+                {
+                  "id": "offside",
+                  "label": "Offside position"
+                }
+              ],
+              "answer": "onside",
+              "revealText": "Onside. Level with the second-last opponent is not an offside position; a player must be nearer the goal line than him."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-level",
+          "screen": "reveal-level",
+          "stage": "reveal",
+          "heading": "The reveal",
+          "line": 91,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-level"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-find-the-flip",
+          "screen": "do-find-the-flip",
+          "stage": "do",
+          "heading": "Find the flip",
+          "line": 99,
+          "words": 15,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "free",
+              "start": 40,
+              "prompt": "Move anyone. Find the spot where the call flips."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-level",
+          "screen": "lock-in-level",
+          "stage": "lock-in",
+          "heading": "Lock it in: level",
+          "line": 107,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-level-onside"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-own-half",
+          "screen": "lock-in-own-half",
+          "stage": "lock-in",
+          "heading": "Lock it in: the halves",
+          "line": 115,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-own-half"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-arms",
+          "screen": "lock-in-arms",
+          "stage": "lock-in",
+          "heading": "Lock it in: the arm",
+          "line": 123,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-arms-ignored"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-offence",
+          "screen": "connect-offence",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 131,
+          "words": 10,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-level-onside",
+          "type": "choice",
+          "answer": "no",
+          "answerLabel": "No, level is onside"
+        },
+        {
+          "id": "q-own-half",
+          "type": "choice",
+          "answer": "no",
+          "answerLabel": "No"
+        },
+        {
+          "id": "q-arms-ignored",
+          "type": "choice",
+          "answer": "no",
+          "answerLabel": "No, arms never count"
+        }
+      ]
+    },
+    {
       "id": "one-question-clips",
       "title": "One question per clip",
       "status": "shipped",
@@ -2629,6 +3241,252 @@
           "type": "choice",
           "answer": "no-fixed-limit",
           "answerLabel": "It sets no fixed limit, so you choose when to go on"
+        }
+      ]
+    },
+    {
+      "id": "penalty-kick",
+      "title": "What happens at a penalty kick?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/penalty-kick",
+      "route": "/learn/penalty-kick",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 7,
+      "steps": [
+        {
+          "id": "hook-one-on-one",
+          "screen": "hook-one-on-one",
+          "stage": "hook",
+          "heading": "One kick, one keeper",
+          "line": 1,
+          "words": 26,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-who-stands-where",
+          "screen": "see-who-stands-where",
+          "stage": "see",
+          "heading": "Who stands where",
+          "line": 11,
+          "words": 35,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-keeper-line",
+          "screen": "see-keeper-line",
+          "stage": "see",
+          "heading": "The goalkeeper's line",
+          "line": 25,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-the-kick",
+          "screen": "see-the-kick",
+          "stage": "see",
+          "heading": "The kick",
+          "line": 37,
+          "words": 24,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-second-touch",
+          "screen": "see-second-touch",
+          "stage": "see",
+          "heading": "The second touch",
+          "line": 47,
+          "words": 38,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-keeper-spot",
+          "screen": "touch-keeper-spot",
+          "stage": "touch",
+          "heading": "Spot the keeper's line",
+          "line": 61,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": {
+            "id": "tap-pitch",
+            "props": {
+              "itemId": "q-keeper-spot"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-double-touch",
+          "screen": "predict-double-touch",
+          "stage": "predict",
+          "heading": "Judge the accident",
+          "line": 69,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "The kick accidentally clips the kicker's standing leg straight after he strikes it, and the ball still goes in. What is awarded?",
+              "options": [
+                {
+                  "id": "retake",
+                  "label": "The kick is retaken"
+                },
+                {
+                  "id": "indirect",
+                  "label": "Indirect free kick"
+                },
+                {
+                  "id": "goal-stands",
+                  "label": "The goal stands"
+                }
+              ],
+              "answer": "retake",
+              "revealText": "A retake. Under the 2026/27 wording an accidental double touch that still ends in a goal brings the kick back; no goal means an indirect free kick."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-double-touch",
+          "screen": "reveal-double-touch",
+          "stage": "reveal",
+          "heading": "The reveal",
+          "line": 77,
+          "words": 23,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-double-touch"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-set-piece",
+          "screen": "do-set-piece",
+          "stage": "do",
+          "heading": "Think like a set-piece coach",
+          "line": 85,
+          "words": 18,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-set-piece-edge"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-distance",
+          "screen": "lock-in-distance",
+          "stage": "lock-in",
+          "heading": "Lock it in: the distance",
+          "line": 93,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-penalty-distance"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-retake",
+          "screen": "lock-in-retake",
+          "stage": "lock-in",
+          "heading": "Lock it in: the retake",
+          "line": 101,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-double-touch-retake"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-penalty",
+          "screen": "connect-penalty",
+          "stage": "connect",
+          "heading": "Where this leads",
+          "line": 109,
+          "words": 5,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-keeper-spot",
+          "type": "tap-pitch",
+          "answer": "zone",
+          "item": {
+            "id": "q-keeper-spot",
+            "type": "tap-pitch",
+            "question": "Tap the goal line between the posts.",
+            "answer": {
+              "kind": "zone",
+              "polygon": [[104, 30.34], [105, 30.34], [105, 37.66], [104, 37.66]]
+            },
+            "zones": [
+              {
+                "id": "goal-line-posts",
+                "label": "The goal line between the posts",
+                "polygon": [[104, 30.34], [105, 30.34], [105, 37.66], [104, 37.66]]
+              },
+              {
+                "id": "penalty-mark",
+                "label": "The penalty mark",
+                "polygon": [[93, 33], [95, 33], [95, 35], [93, 35]]
+              },
+              {
+                "id": "area-edge",
+                "label": "The edge of the penalty area",
+                "polygon": [[87.5, 13.84], [89.5, 13.84], [89.5, 54.16], [87.5, 54.16]]
+              }
+            ],
+            "explanation": "At the kick, at least part of one foot must touch the line, be level with it or be behind it."
+          }
+        },
+        {
+          "id": "q-set-piece-edge",
+          "type": "choice",
+          "answer": "outside-behind",
+          "answerLabel": "Outside the area, behind and at least 9.15 m from the mark"
+        },
+        {
+          "id": "q-penalty-distance",
+          "type": "choice",
+          "answer": "nine-fifteen",
+          "answerLabel": "At least 9.15 m"
+        },
+        {
+          "id": "q-double-touch-retake",
+          "type": "choice",
+          "answer": "retake",
+          "answerLabel": "The kick is retaken"
         }
       ]
     },
@@ -3877,6 +4735,262 @@
           "type": "choice",
           "answer": "no",
           "answerLabel": "No, it does not adopt it"
+        }
+      ]
+    },
+    {
+      "id": "semi-automated-offside",
+      "title": "What is semi-automated offside?",
+      "status": "draft",
+      "fixture": false,
+      "dir": "content/tracks/t01-the-game/part-a/semi-automated-offside",
+      "route": "/learn/semi-automated-offside",
+      "template": "regulation",
+      "track": "t01-the-game",
+      "chapter": "part-a",
+      "durationMin": 8,
+      "steps": [
+        {
+          "id": "hook-tight-calls",
+          "screen": "hook-tight-calls",
+          "stage": "hook",
+          "heading": "The millimetre calls",
+          "line": 1,
+          "words": 19,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-kick-point",
+          "screen": "see-kick-point",
+          "stage": "see",
+          "heading": "The kick point",
+          "line": 9,
+          "words": 29,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-how-saot-works",
+          "screen": "see-how-saot-works",
+          "stage": "see",
+          "heading": "How the system works",
+          "line": 19,
+          "words": 56,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-who-decides",
+          "screen": "see-who-decides",
+          "stage": "see",
+          "heading": "Who still decides",
+          "line": 33,
+          "words": 39,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-football-principles",
+          "screen": "see-football-principles",
+          "stage": "see",
+          "heading": "The League's direction",
+          "line": 53,
+          "words": 39,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "see-daylight-trial",
+          "screen": "see-daylight-trial",
+          "stage": "see",
+          "heading": "Daylight on trial",
+          "line": 63,
+          "words": 52,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        },
+        {
+          "id": "touch-tight-margin",
+          "screen": "touch-tight-margin",
+          "stage": "touch",
+          "heading": "Feel the margin",
+          "line": 77,
+          "words": 22,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "position",
+              "preset": "free",
+              "prompt": "Drag the attacker the smallest step past the second-last defender.",
+              "start": 80
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "predict-margin",
+          "screen": "predict-margin",
+          "stage": "predict",
+          "heading": "Judge the margin",
+          "line": 85,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "predict",
+              "question": "Only an attacker’s arm is beyond the line. Is the attacker in an offside position?",
+              "options": [
+                {
+                  "id": "flagged",
+                  "label": "Yes, the arm counts"
+                },
+                {
+                  "id": "not-flagged",
+                  "label": "No, arms never count"
+                }
+              ],
+              "answer": "not-flagged",
+              "revealText": "No. The hands and arms never count. The boundary is level with the bottom of the armpit."
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "reveal-margin",
+          "screen": "reveal-margin",
+          "stage": "reveal",
+          "heading": "The reveal",
+          "line": 93,
+          "words": 8,
+          "visualWords": 0,
+          "interaction": {
+            "id": "predict-then-reveal",
+            "props": {
+              "phase": "reveal",
+              "from": "predict-margin"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "do-explain-call",
+          "screen": "do-explain-call",
+          "stage": "do",
+          "heading": "Explain the call",
+          "line": 101,
+          "words": 13,
+          "visualWords": 0,
+          "interaction": {
+            "id": "quiz-choice",
+            "props": {
+              "itemId": "q-explain-call"
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "lock-in-judge-frames",
+          "screen": "lock-in-judge-frames",
+          "stage": "lock-in",
+          "heading": "Judge four frames",
+          "line": 109,
+          "words": 12,
+          "visualWords": 0,
+          "interaction": {
+            "id": "offside-line",
+            "props": {
+              "mode": "judge",
+              "attacker": "attacking-9",
+              "prompt": "Judge each frozen frame.",
+              "frames": [
+                {
+                  "itemId": "q-judge-level",
+                  "scene": "authored:offside-judge-level",
+                  "t": 2,
+                  "then": "He runs on and plays the pass.",
+                  "description": "The pass leaves his team-mate's boot while he is exactly level with the second-last defender. He runs on and plays it.",
+                  "involvement": "plays-ball"
+                },
+                {
+                  "itemId": "q-judge-stays-out",
+                  "scene": "authored:offside-judge-stays-out",
+                  "t": 2,
+                  "then": "He avoids the ball and does not affect any opponent.",
+                  "description": "He is past the second-last defender when the shot comes, but he avoids the ball and does not affect any opponent.",
+                  "involvement": "stays-out"
+                },
+                {
+                  "itemId": "q-judge-blocks-view",
+                  "scene": "authored:offside-judge-blocks-view",
+                  "t": 2,
+                  "then": "He blocks the keeper's sight and prevents him playing the ball.",
+                  "description": "He is past the second-last defender when the shot comes and stands squarely in the goalkeeper's sight line, preventing him playing the ball.",
+                  "involvement": "blocks-view"
+                },
+                {
+                  "itemId": "q-judge-save-rebound",
+                  "scene": "authored:offside-judge-save-rebound",
+                  "t": 2,
+                  "then": "He taps in the keeper's parried shot.",
+                  "description": "He is past the second-last defender when the shot comes; the goalkeeper parries it and he sweeps the loose ball in.",
+                  "involvement": "deliberate-save"
+                }
+              ]
+            }
+          },
+          "dataRefs": []
+        },
+        {
+          "id": "connect-chapter-end",
+          "screen": "connect-chapter-end",
+          "stage": "connect",
+          "heading": "The chapter ends here",
+          "line": 117,
+          "words": 11,
+          "visualWords": 0,
+          "interaction": null,
+          "dataRefs": []
+        }
+      ],
+      "quiz": [
+        {
+          "id": "q-explain-call",
+          "type": "choice",
+          "answer": "offence",
+          "answerLabel": "Whether the attacker became involved in active play"
+        },
+        {
+          "id": "q-judge-level",
+          "type": "choice",
+          "answer": "onside",
+          "answerLabel": "Onside"
+        },
+        {
+          "id": "q-judge-stays-out",
+          "type": "choice",
+          "answer": "offside-position-only",
+          "answerLabel": "Offside position only"
+        },
+        {
+          "id": "q-judge-blocks-view",
+          "type": "choice",
+          "answer": "offside-offence",
+          "answerLabel": "Offside offence"
+        },
+        {
+          "id": "q-judge-save-rebound",
+          "type": "choice",
+          "answer": "offside-offence",
+          "answerLabel": "Offside offence"
         }
       ]
     },

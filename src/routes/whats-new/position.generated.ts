@@ -30,6 +30,7 @@ export const buildPosition: BuildPosition = {
   ],
   "chapterIds": [
     "the-pitch",
-    "the-match-and-its-officials"
+    "the-match-and-its-officials",
+    "fouls-and-offside"
   ]
 };

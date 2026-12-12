@@ -76,6 +76,50 @@
           ]
         }
       }
+    },
+    {
+      "id": "fouls-and-offside",
+      "title": "Fouls and offside",
+      "concepts": [
+        "fouls-and-free-kicks",
+        "cards-and-misconduct",
+        "penalty-kick",
+        "offside-position",
+        "offside-offence",
+        "semi-automated-offside"
+      ],
+      "lessons": [
+        "fouls-and-free-kicks",
+        "cards-and-misconduct",
+        "penalty-kick",
+        "offside-position",
+        "offside-offence",
+        "semi-automated-offside"
+      ],
+      "author": "gsd-executor/08.1-22",
+      "end": {
+        "missionId": "wg1-chelsea-united-free-kick-spot",
+        "task": {
+          "prompt": "Explain when a player in an offside position commits an offence, and when he does not."
+        },
+        "scout": {
+          "prompt": "A striker is caught offside four times in one match. What does that tell a scout about his runs, and what else would you check?",
+          "modelAnswer": [
+            {
+              "text": "Check the striker’s position relative to the ball and second-last opponent when the team-mate plays it.",
+              "sources": ["src-ifab-offside"]
+            },
+            {
+              "text": "Review each flag for active involvement. A count alone cannot separate the timing of the run from the timing of the pass.",
+              "sources": ["src-ifab-offside"]
+            },
+            {
+              "text": "On tight calls, check the chosen kick point and the body parts used to draw the lines.",
+              "sources": ["src-pl-saot-explainer"]
+            }
+          ]
+        }
+      }
     }
   ]
 }

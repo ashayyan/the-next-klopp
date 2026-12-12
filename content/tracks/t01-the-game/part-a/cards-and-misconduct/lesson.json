@@ -235,7 +235,7 @@
         }
       ],
       "answer": "misconduct",
-      "explanation": "Law 12 sending-off offences: spitting at an opponent is serious misconduct."
+      "explanation": "Law 12 sending-off offences: spitting at an opponent is a sending-off offence."
     },
     {
       "id": "q-sort-delay",
@@ -261,7 +261,7 @@
     {
       "id": "q-sort-violent",
       "type": "choice",
-      "question": "After the whistle, a player strikes an opponent. Which bucket does this offence belong in?",
+      "question": "After the whistle, a player strikes an opponent with excessive force. Which bucket does this offence belong in?",
       "options": [
         {
           "id": "direct",
@@ -277,7 +277,7 @@
         }
       ],
       "answer": "misconduct",
-      "explanation": "Law 12 violent conduct: striking an opponent is serious misconduct."
+      "explanation": "Law 12 violent conduct: striking an opponent with excessive force after the whistle is a sending-off offence."
     },
     {
       "id": "q-dogso-change",

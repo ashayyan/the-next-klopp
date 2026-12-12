@@ -194,7 +194,7 @@
     {
       "id": "deliberate-play",
       "term": "Deliberate play",
-      "definition": "An opponent's controlled attempt to play the ball. It resets the offside phase; a deliberate save does not. Even an unsuccessful attempt to play still counts as deliberate play.",
+      "definition": "An opponent’s play of the ball while in control. It resets the offside phase; a deliberate save does not. A mere deflection does not count.",
       "sources": ["src-ifab-offside", "src-ifab-laws-2026-27"],
       "concept": "offside-offence"
     },
@@ -241,7 +241,7 @@
     {
       "id": "dogso",
       "term": "DOGSO",
-      "definition": "Denying an obvious goal-scoring opportunity. The punishment depends on the offence, where it happens, and whether play continues to a goal.",
+      "definition": "Denying a goal or an obvious goal-scoring opportunity. The punishment depends on the offence, where it happens, and whether play continues to a goal.",
       "sources": ["src-ifab-laws-2026-27"],
       "concept": "cards-and-misconduct",
       "visual": {
@@ -270,6 +270,20 @@
         "kind": "glyph",
         "id": "zone"
       }
+    },
+    {
+      "id": "offside-offence",
+      "term": "Offside offence",
+      "definition": "An offside position punished only when the player becomes involved in active play: interfering with play or an opponent, or gaining an advantage.",
+      "sources": ["src-ifab-offside", "src-ifab-laws-2026-27"],
+      "concept": "offside-offence"
+    },
+    {
+      "id": "semi-automated-offside",
+      "term": "Semi-automated offside",
+      "definition": "Technology that tracks players, suggests the kick point and draws the offside lines for the officials, who still decide the offence.",
+      "sources": ["src-pl-saot-explainer", "src-ifab-laws-2026-27"],
+      "concept": "semi-automated-offside"
     }
   ]
 }

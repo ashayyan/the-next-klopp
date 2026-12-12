@@ -1,0 +1,241 @@
+{
+  "id": "offside-position",
+  "version": 1,
+  "title": "When is it an offside position?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["offside-position"],
+  "prerequisites": ["pitch-markings"],
+  "durationMin": 8,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08.1-18",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-when-offside",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-position-rule",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-not-an-offence",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-level",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "level",
+          "prompt": "Drag the attacker level with the line and watch the verdict."
+        }
+      }
+    },
+    {
+      "id": "touch-ahead",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "ahead",
+          "prompt": "Drag the attacker past the line, then back."
+        }
+      }
+    },
+    {
+      "id": "touch-not-ahead-of-ball",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "not-ahead-of-ball",
+          "prompt": "The ball is nearer the goal line now. Move the attacker and watch."
+        }
+      }
+    },
+    {
+      "id": "touch-own-half",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "own-half",
+          "prompt": "Drag the attacker into his own half."
+        }
+      }
+    },
+    {
+      "id": "touch-restart",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "restart",
+          "prompt": "Pick a restart, then move the attacker past the line."
+        }
+      }
+    },
+    {
+      "id": "predict-level",
+      "stage": "predict",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "The attacker is level with the second-last opponent when the ball is played. Onside or offside position?",
+          "options": [
+            {
+              "id": "onside",
+              "label": "Onside"
+            },
+            {
+              "id": "offside",
+              "label": "Offside position"
+            }
+          ],
+          "answer": "onside",
+          "revealText": "Onside. Level with the second-last opponent is not an offside position; a player must be nearer the goal line than him."
+        }
+      }
+    },
+    {
+      "id": "reveal-level",
+      "stage": "reveal",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-level"
+        }
+      }
+    },
+    {
+      "id": "do-find-the-flip",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "free",
+          "start": 40,
+          "prompt": "Move anyone. Find the spot where the call flips."
+        }
+      }
+    },
+    {
+      "id": "lock-in-level",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-level-onside"
+        }
+      }
+    },
+    {
+      "id": "lock-in-own-half",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-own-half"
+        }
+      }
+    },
+    {
+      "id": "lock-in-arms",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-arms-ignored"
+        }
+      }
+    },
+    {
+      "id": "connect-offence",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-level-onside",
+      "type": "choice",
+      "question": "An attacker is level with the second-last opponent when the ball is played. Is he in an offside position?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, level is offside"
+        },
+        {
+          "id": "no",
+          "label": "No, level is onside"
+        }
+      ],
+      "answer": "no",
+      "explanation": "Law 11: a player is not in an offside position if level with the second-last opponent. He must be nearer the goal line than him."
+    },
+    {
+      "id": "q-own-half",
+      "type": "choice",
+      "question": "An attacker stands in his own half when a team-mate plays the ball. Can he be in an offside position?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "answer": "no",
+      "explanation": "Law 11: offside position needs the player to be in the opponents' half. His own half can never be an offside position."
+    },
+    {
+      "id": "q-arms-ignored",
+      "type": "choice",
+      "question": "Only an attacker's arm is nearer the goal line than the second-last opponent. Offside position?",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, the arm counts"
+        },
+        {
+          "id": "no",
+          "label": "No, arms never count"
+        }
+      ],
+      "answer": "no",
+      "explanation": "Law 11: the hands and arms of all players, including the goalkeepers, are not considered for offside."
+    }
+  ],
+  "sources": ["src-ifab-offside", "src-ifab-laws-2026-27"],
+  "dataRefs": []
+}

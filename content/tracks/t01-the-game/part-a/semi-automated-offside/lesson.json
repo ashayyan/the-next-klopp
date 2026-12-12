@@ -1,0 +1,276 @@
+{
+  "id": "semi-automated-offside",
+  "version": 1,
+  "title": "What is semi-automated offside?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["semi-automated-offside"],
+  "prerequisites": ["offside-position", "referee-team"],
+  "durationMin": 8,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08.1-22",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-tight-calls",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-kick-point",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-how-saot-works",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-who-decides",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-football-principles",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-daylight-trial",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-tight-margin",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "position",
+          "preset": "free",
+          "prompt": "Drag the attacker the smallest step past the second-last defender.",
+          "start": 80
+        }
+      }
+    },
+    {
+      "id": "predict-margin",
+      "stage": "predict",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "Only an attacker’s arm is beyond the line. Is the attacker in an offside position?",
+          "options": [
+            {
+              "id": "flagged",
+              "label": "Yes, the arm counts"
+            },
+            {
+              "id": "not-flagged",
+              "label": "No, arms never count"
+            }
+          ],
+          "answer": "not-flagged",
+          "revealText": "No. The hands and arms never count. The boundary is level with the bottom of the armpit."
+        }
+      }
+    },
+    {
+      "id": "reveal-margin",
+      "stage": "reveal",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-margin"
+        }
+      }
+    },
+    {
+      "id": "do-explain-call",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-explain-call"
+        }
+      }
+    },
+    {
+      "id": "lock-in-judge-frames",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "judge",
+          "attacker": "attacking-9",
+          "prompt": "Judge each frozen frame.",
+          "frames": [
+            {
+              "itemId": "q-judge-level",
+              "scene": "authored:offside-judge-level",
+              "t": 2,
+              "then": "He runs on and plays the pass.",
+              "description": "The pass leaves his team-mate's boot while he is exactly level with the second-last defender. He runs on and plays it.",
+              "involvement": "plays-ball"
+            },
+            {
+              "itemId": "q-judge-stays-out",
+              "scene": "authored:offside-judge-stays-out",
+              "t": 2,
+              "then": "He avoids the ball and does not affect any opponent.",
+              "description": "He is past the second-last defender when the shot comes, but he avoids the ball and does not affect any opponent.",
+              "involvement": "stays-out"
+            },
+            {
+              "itemId": "q-judge-blocks-view",
+              "scene": "authored:offside-judge-blocks-view",
+              "t": 2,
+              "then": "He blocks the keeper's sight and prevents him playing the ball.",
+              "description": "He is past the second-last defender when the shot comes and stands squarely in the goalkeeper's sight line, preventing him playing the ball.",
+              "involvement": "blocks-view"
+            },
+            {
+              "itemId": "q-judge-save-rebound",
+              "scene": "authored:offside-judge-save-rebound",
+              "t": 2,
+              "then": "He taps in the keeper's parried shot.",
+              "description": "He is past the second-last defender when the shot comes; the goalkeeper parries it and he sweeps the loose ball in.",
+              "involvement": "deliberate-save"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "connect-chapter-end",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-explain-call",
+      "type": "choice",
+      "question": "The officials have confirmed the kick point, the lines and the offside position. What must they still judge?",
+      "options": [
+        {
+          "id": "position",
+          "label": "Which frame shows the kick"
+        },
+        {
+          "id": "offence",
+          "label": "Whether the attacker became involved in active play"
+        },
+        {
+          "id": "cameras",
+          "label": "Where to draw the lines"
+        }
+      ],
+      "answer": "offence",
+      "explanation": "The officials check the technology’s suggested frame and lines. Position alone is not an offence: they must still judge active involvement."
+    },
+    {
+      "id": "q-judge-level",
+      "type": "choice",
+      "question": "Level with the second-last defender when the ball is played, he runs on and plays it. What is the call?",
+      "options": [
+        {
+          "id": "onside",
+          "label": "Onside"
+        },
+        {
+          "id": "offside-position-only",
+          "label": "Offside position only"
+        },
+        {
+          "id": "offside-offence",
+          "label": "Offside offence"
+        }
+      ],
+      "answer": "onside",
+      "explanation": "Level with the second-last opponent at the pass means no offside position. Playing that pass is allowed."
+    },
+    {
+      "id": "q-judge-stays-out",
+      "type": "choice",
+      "question": "Past the second-last defender when the ball is played, he avoids the ball and affects no opponent. What is the call?",
+      "options": [
+        {
+          "id": "onside",
+          "label": "Onside"
+        },
+        {
+          "id": "offside-position-only",
+          "label": "Offside position only"
+        },
+        {
+          "id": "offside-offence",
+          "label": "Offside offence"
+        }
+      ],
+      "answer": "offside-position-only",
+      "explanation": "He was in an offside position but avoided the ball and affected no opponent, so there is no offence to give."
+    },
+    {
+      "id": "q-judge-blocks-view",
+      "type": "choice",
+      "question": "Past the second-last defender when the ball is played, he blocks the goalkeeper's view and prevents him playing the ball. What is the call?",
+      "options": [
+        {
+          "id": "onside",
+          "label": "Onside"
+        },
+        {
+          "id": "offside-position-only",
+          "label": "Offside position only"
+        },
+        {
+          "id": "offside-offence",
+          "label": "Offside offence"
+        }
+      ],
+      "answer": "offside-offence",
+      "explanation": "Blocking the keeper's view and preventing him playing the ball is interfering with an opponent — an offside offence without a touch."
+    },
+    {
+      "id": "q-judge-save-rebound",
+      "type": "choice",
+      "question": "Past the second-last defender when the ball is played, he scores off the goalkeeper's parry. What is the call?",
+      "options": [
+        {
+          "id": "onside",
+          "label": "Onside"
+        },
+        {
+          "id": "offside-position-only",
+          "label": "Offside position only"
+        },
+        {
+          "id": "offside-offence",
+          "label": "Offside offence"
+        }
+      ],
+      "answer": "offside-offence",
+      "explanation": "A deliberate save does not reset the phase, so playing the ball after it is gaining an advantage — an offside offence."
+    }
+  ],
+  "sources": [
+    "src-pl-saot-explainer",
+    "src-ifab-var-protocol",
+    "src-ifab-laws-2026-27",
+    "src-pl-laws-2026-27",
+    "src-fifa-cpl-daylight-offside-trial"
+  ],
+  "dataRefs": []
+}

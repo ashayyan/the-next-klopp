@@ -1,0 +1,302 @@
+{
+  "id": "offside-offence",
+  "version": 1,
+  "title": "When is offside an offence?",
+  "track": "t01-the-game",
+  "chapter": "part-a",
+  "concepts": ["offside-offence"],
+  "prerequisites": ["offside-position"],
+  "durationMin": 8,
+  "effort": "normal",
+  "status": "draft",
+  "author": "gsd-executor/08.1-20",
+  "roles": ["first-team-analyst", "head-coach", "head-of-performance-analysis"],
+  "competencies": ["match-reading"],
+  "template": "regulation",
+  "steps": [
+    {
+      "id": "hook-position-not-offence",
+      "stage": "hook",
+      "dataRefs": []
+    },
+    {
+      "id": "see-when-judged",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-interfering-play",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-interfering-opponent",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-gaining-advantage",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-deliberate-play",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-restarts",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "see-sanction",
+      "stage": "see",
+      "dataRefs": []
+    },
+    {
+      "id": "touch-what-next",
+      "stage": "touch",
+      "dataRefs": [],
+      "interaction": {
+        "id": "offside-line",
+        "props": {
+          "mode": "offence",
+          "attacker": "attacking-9",
+          "prompt": "Pick what the attacker does next, then play it.",
+          "variants": [
+            {
+              "involvement": "stays-out",
+              "scene": "authored:offside-offence-stays-out",
+              "ballPlayed": "ball-played",
+              "decisive": "decisive"
+            },
+            {
+              "involvement": "plays-ball",
+              "scene": "authored:offside-offence-plays-ball",
+              "ballPlayed": "ball-played",
+              "decisive": "decisive"
+            },
+            {
+              "involvement": "blocks-view",
+              "scene": "authored:offside-offence-blocks-view",
+              "ballPlayed": "ball-played",
+              "decisive": "decisive"
+            },
+            {
+              "involvement": "rebound",
+              "scene": "authored:offside-offence-rebound",
+              "ballPlayed": "ball-played",
+              "decisive": "decisive"
+            },
+            {
+              "involvement": "deliberate-play",
+              "scene": "authored:offside-offence-deliberate-play",
+              "ballPlayed": "ball-played",
+              "decisive": "decisive"
+            },
+            {
+              "involvement": "restart",
+              "scene": "authored:offside-offence-throw-in",
+              "ballPlayed": "ball-played",
+              "decisive": "decisive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "predict-blocks-view",
+      "stage": "predict",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "predict",
+          "question": "When a team-mate shoots, an attacker in an offside position clearly blocks the goalkeeper’s view and prevents a save. Offence without a touch?",
+          "options": [
+            {
+              "id": "offence",
+              "label": "Yes, an offside offence"
+            },
+            {
+              "id": "no-offence",
+              "label": "No offence"
+            }
+          ],
+          "answer": "offence",
+          "revealText": "Yes. Clearly obstructing the goalkeeper's line of vision is interfering with an opponent; he never needs to touch the ball."
+        }
+      }
+    },
+    {
+      "id": "reveal-blocks-view",
+      "stage": "reveal",
+      "dataRefs": [],
+      "interaction": {
+        "id": "predict-then-reveal",
+        "props": {
+          "phase": "reveal",
+          "from": "predict-blocks-view"
+        }
+      }
+    },
+    {
+      "id": "do-reset-call",
+      "stage": "do",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-reset-call"
+        }
+      }
+    },
+    {
+      "id": "lock-in-plays-ball",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-plays-ball"
+        }
+      }
+    },
+    {
+      "id": "lock-in-deliberate-save",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-deliberate-save"
+        }
+      }
+    },
+    {
+      "id": "lock-in-throw-in",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-throw-in-no-offence"
+        }
+      }
+    },
+    {
+      "id": "lock-in-sanction",
+      "stage": "lock-in",
+      "dataRefs": [],
+      "interaction": {
+        "id": "quiz-choice",
+        "props": {
+          "itemId": "q-sanction"
+        }
+      }
+    },
+    {
+      "id": "connect-saot",
+      "stage": "connect",
+      "dataRefs": []
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q-reset-call",
+      "type": "choice",
+      "question": "A defender with time and control deliberately heads the ball but misdirects it to an attacker in an offside position at the pass. Offence?",
+      "options": [
+        {
+          "id": "no-deliberate-play",
+          "label": "No, the defender deliberately played it"
+        },
+        {
+          "id": "yes-advantage",
+          "label": "Yes, he gained an advantage"
+        },
+        {
+          "id": "yes-position",
+          "label": "Yes, he was offside at the pass"
+        }
+      ],
+      "answer": "no-deliberate-play",
+      "explanation": "A player in control can misdirect a pass and it still counts as a deliberate play, which resets offside. A mere deflection does not."
+    },
+    {
+      "id": "q-plays-ball",
+      "type": "choice",
+      "question": "An attacker in an offside position plays the ball a team-mate passed to him. What is the call?",
+      "options": [
+        {
+          "id": "offence",
+          "label": "Offside offence"
+        },
+        {
+          "id": "position-only",
+          "label": "Offside position only, play on"
+        }
+      ],
+      "answer": "offence",
+      "explanation": "Law 11: playing or touching a ball passed or touched by a team-mate is interfering with play, so the position becomes an offence."
+    },
+    {
+      "id": "q-deliberate-save",
+      "type": "choice",
+      "question": "A goalkeeper parries a goal-bound shot. An attacker in an offside position when the shot was taken plays the rebound. What is the call?",
+      "options": [
+        {
+          "id": "offence",
+          "label": "Offside offence"
+        },
+        {
+          "id": "play-on",
+          "label": "Play on, a deliberate play resets"
+        }
+      ],
+      "answer": "offence",
+      "explanation": "Law 11: a deliberate save does not reset the phase, so playing the ball after it is gaining an advantage — an offside offence."
+    },
+    {
+      "id": "q-throw-in-no-offence",
+      "type": "choice",
+      "question": "An attacker in an offside position receives the ball straight from a team-mate's throw-in. What is the call?",
+      "options": [
+        {
+          "id": "offence",
+          "label": "Offside offence"
+        },
+        {
+          "id": "no-offence",
+          "label": "No offence"
+        }
+      ],
+      "answer": "no-offence",
+      "explanation": "Law 11: there is no offside offence when a player receives the ball directly from a goal kick, throw-in or corner kick."
+    },
+    {
+      "id": "q-sanction",
+      "type": "choice",
+      "question": "The flag goes up for offside inside the attacker's own half. What is awarded, and where?",
+      "options": [
+        {
+          "id": "ifk-spot",
+          "label": "Indirect free kick where the offence happened"
+        },
+        {
+          "id": "ifk-halfway",
+          "label": "Indirect free kick on the halfway line"
+        },
+        {
+          "id": "dfk-spot",
+          "label": "Direct free kick where the offence happened"
+        }
+      ],
+      "answer": "ifk-spot",
+      "explanation": "Law 11: an offside offence is punished by an indirect free kick where the offence occurred, even in the player's own half."
+    }
+  ],
+  "sources": ["src-ifab-offside", "src-ifab-laws-2026-27"],
+  "dataRefs": []
+}

@@ -1,0 +1,65 @@
+{
+  "id": "penalty-kick-positions",
+  "schemaVersion": 1,
+  "kind": "authored",
+  "label": "Illustration, not match data",
+  "pitch": {
+    "length": 105,
+    "width": 68
+  },
+  "teams": [
+    {
+      "id": "attacking",
+      "name": "Attacking team",
+      "side": "a",
+      "venue": "home",
+      "attack": {
+        "1": "ltr"
+      }
+    },
+    {
+      "id": "defending",
+      "name": "Defending team",
+      "side": "b",
+      "venue": "away",
+      "attack": {
+        "1": "rtl"
+      }
+    }
+  ],
+  "entities": [
+    { "id": "attacking-9", "type": "player", "team": "attacking", "number": 9 },
+    { "id": "attacking-10", "type": "player", "team": "attacking", "number": 10 },
+    { "id": "attacking-7", "type": "player", "team": "attacking", "number": 7 },
+    { "id": "defending-1", "type": "goalkeeper", "team": "defending", "number": 1 },
+    { "id": "defending-4", "type": "player", "team": "defending", "number": 4 },
+    { "id": "defending-5", "type": "player", "team": "defending", "number": 5 },
+    { "id": "ball", "type": "ball" }
+  ],
+  "frames": [
+    {
+      "t": 0,
+      "positions": {
+        "ball": { "x": 94, "y": 34 },
+        "attacking-9": { "x": 92.4, "y": 34 },
+        "attacking-10": { "x": 84, "y": 40 },
+        "attacking-7": { "x": 84, "y": 28 },
+        "defending-4": { "x": 82, "y": 46 },
+        "defending-5": { "x": 82, "y": 22 },
+        "defending-1": { "x": 105, "y": 34 }
+      }
+    }
+  ],
+  "events": [],
+  "annotations": [],
+  "source": {
+    "type": "authored",
+    "sourceIds": [
+      "src-ifab-laws-2026-27#penalty-distance",
+      "src-ifab-laws-2026-27#penalty-keeper-line"
+    ],
+    "licence": "project-authored",
+    "attribution": "Authored for The Next Klopp from Law 14 of the IFAB Laws of the Game 2026/27",
+    "shippable": true
+  }
+}

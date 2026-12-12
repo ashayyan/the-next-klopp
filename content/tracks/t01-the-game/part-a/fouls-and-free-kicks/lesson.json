@@ -57,10 +57,14 @@
               "y": 34
             }
           ],
+          "ball": {
+            "x": 84,
+            "y": 34
+          },
           "target": {
             "player": "defender",
             "zone": [93.5, 25, 100, 43],
-            "label": "At least 9.15 m"
+            "label": "Wall zone"
           }
         }
       }
@@ -117,13 +121,13 @@
               "fromEvent": 0,
               "name": "The first pass",
               "nickname": "First pass",
-              "text": "Cahill passes toward Fàbregas on the right."
+              "text": "Cahill takes the free kick and passes towards Fàbregas on the right."
             },
             {
               "fromEvent": 4,
               "name": "The wide pass",
               "nickname": "Wide pass",
-              "text": "Bakayoko passes toward Alonso on the left; Alonso then passes upfield."
+              "text": "Bakayoko passes toward Alonso on the left; Alonso then passes infield."
             }
           ]
         }
@@ -279,7 +283,7 @@
     {
       "id": "q-sort-impede",
       "type": "choice",
-      "question": "A player blocks an opponent’s run without contact and without playing the ball. Where does the offence belong?",
+      "question": "With the ball out of playing distance, a player moves into an opponent’s path and blocks the run without contact. Where does the offence belong?",
       "options": [
         {
           "id": "direct",
@@ -342,7 +346,7 @@
     {
       "id": "q-wall-distance",
       "type": "choice",
-      "question": "At a free kick, how far must opponents be from the ball until it is in play?",
+      "question": "For this wall, how far must opponents be from the ball until it is in play?",
       "options": [
         {
           "id": "six",
@@ -358,7 +362,7 @@
         }
       ],
       "answer": "nine-fifteen",
-      "explanation": "Law 13 free kicks: opponents must be at least 9.15 m from the ball until it is in play."
+      "explanation": "Law 13 free kicks: in this example, opponents must be at least 9.15 m from the ball until it is in play."
     }
   ],
   "sources": ["src-ifab-laws-2026-27", "src-pl-laws-2026-27", "src-wyscout-public-dataset"],

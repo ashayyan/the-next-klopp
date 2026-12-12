@@ -33,8 +33,13 @@
       "id": "free-kick-spot",
       "prompt": "Where was the free kick taken? Tap the spot.",
       "askAt": "before",
-      "answer": { "kind": "tap-point", "x": 34.28, "y": 21.78, "tolerance": 4 },
-      "revealText": "The free kick is taken where the offence happened (Law 13), here in Chelsea's own half. The data records a free kick, but not whether it was a direct kick or an indirect one.",
+      "answer": {
+        "kind": "tap-point",
+        "x": 34.28,
+        "y": 21.78,
+        "tolerance": 4
+      },
+      "revealText": "Chelsea took the free kick in their own half. The event data records a free kick, but not whether it was direct or indirect.",
       "sources": ["src-wyscout-public-dataset", "src-nature-pappalardo-wyscout-events"]
     }
   ],
