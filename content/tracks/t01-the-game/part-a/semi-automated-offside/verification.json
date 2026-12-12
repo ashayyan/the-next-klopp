@@ -1,0 +1,101 @@
+{
+  "lessonId": "semi-automated-offside",
+  "lessonVersion": 1,
+  "contentSha256": "d357cb493c68b2341e5e76ce4acf72738ec8fbc8d53d673c497a29f5de39cea8",
+  "author": "gsd-executor/08.1-22",
+  "verifier": "gsd-verifier/08.1-24",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-12T16:32:24Z",
+  "claims": [
+    {
+      "claimId": "see-how-saot-works/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "1c2bbfc3ace2ed7cc0d45120e1ad994f861076eedfe3db7731242bcf4f4f43eb",
+      "excerpt": "Law 5 p73: competitions may use technology to assist referee decisions on offside, including semi-automated offside technology.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-how-saot-works/fact-1",
+      "sourceId": "src-pl-saot-explainer",
+      "url": "https://www.premierleague.com/en/news/4256036",
+      "fetchedAt": "2026-12-12T14:29:56Z",
+      "excerptSha256": "bf44e7d5066ee3c761af56fe1f881c7c478e3f774acb507ea3255afb517a0b7f",
+      "excerpt": "SAOT explainer, 12 Apr 2025: introduced that Saturday; up to 30 cameras, some 100 fps; suggests kick point; auto lines on defender, attacker.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-who-decides/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "dddcd956bddbf9a5362878885ab89341b857fd073404dcbf159f744a1ef7ff48",
+      "excerpt": "p86 assistant referees: they indicate when a player in an offside position may be penalised.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-who-decides/rule-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "1c2bbfc3ace2ed7cc0d45120e1ad994f861076eedfe3db7731242bcf4f4f43eb",
+      "excerpt": "Law 5 p73: referee decisions on facts connected with play, including goals and match result, are final.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-who-decides/fact-1",
+      "sourceId": "src-ifab-var-protocol",
+      "url": "https://theifab.com/laws/latest/video-assistant-referee-var-protocol/",
+      "fetchedAt": "2026-12-12T14:29:55Z",
+      "excerptSha256": "aeae6b02a0053098652455c58a49badfd9bb497c4fcd4be86b04732f0553d570",
+      "excerpt": "VAR protocol §4 Review: factual decisions such as player position for offside usually suit VAR-only review; on-field review remains optional.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-football-principles/fact-1",
+      "sourceId": "src-pl-laws-2026-27",
+      "url": "https://www.premierleague.com/en/news/4688755/whats-new-in-202627-laws-of-the-game",
+      "fetchedAt": "2026-12-12T14:25:17Z",
+      "excerptSha256": "fa0aae22b273c62724556e04b40383b53c51b7eb54d57d048f3a261094bb8e85",
+      "excerpt": "PL 2026/27 Football Principles table: more efficient VAR application, including improved SAOT use, to reduce VAR delays; an aim.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-football-principles/fact-2",
+      "sourceId": "src-pl-saot-explainer",
+      "url": "https://www.premierleague.com/en/news/4256036",
+      "fetchedAt": "2026-12-12T14:29:56Z",
+      "excerptSha256": "bf44e7d5066ee3c761af56fe1f881c7c478e3f774acb507ea3255afb517a0b7f",
+      "excerpt": "SAOT explainer FAQ: expected average reduction in close offside decision time approximately 30 seconds; forecast, not measured result.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-daylight-trial/fact-1",
+      "sourceId": "src-fifa-cpl-daylight-offside-trial",
+      "url": "https://inside.fifa.com/refereeing/news/canadian-premier-league-daylight-offside-trial-cooperation-fifa",
+      "fetchedAt": "2026-12-12T14:29:58Z",
+      "excerptSha256": "195f16e94b0163629c945d79b3a6a4895558cd0ca9bf3817860e452af38acac9",
+      "excerpt": "FIFA, 31 Mar 2026: CPL trial from 4 Apr; onside if any scoring body part level with or behind second-to-last defender.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-daylight-trial/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "65d1449a418cbe758e2c7ba9c05a7eaa0470d2d3fa1efedd3c0873a4bc169d8b",
+      "excerpt": "Law 11 p109: any head, body or feet part in opponents' half and nearer goal line than ball and second-last opponent.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    }
+  ]
+}

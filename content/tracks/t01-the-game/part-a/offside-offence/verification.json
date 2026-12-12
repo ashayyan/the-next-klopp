@@ -1,0 +1,81 @@
+{
+  "lessonId": "offside-offence",
+  "lessonVersion": 1,
+  "contentSha256": "4c1bc9dc91bbfdbb797ffeaad33817b942ffeaf7893ecdd481943d7ac3d0262e",
+  "author": "gsd-executor/08.1-20",
+  "verifier": "gsd-verifier/08.1-23",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-12T16:32:34Z",
+  "claims": [
+    {
+      "claimId": "see-when-judged/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "65d1449a418cbe758e2c7ba9c05a7eaa0470d2d3fa1efedd3c0873a4bc169d8b",
+      "excerpt": "p109 footnote: use first point of contact of the play or touch; when the goalkeeper throws, use the last point of contact.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-interfering-play/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "65d1449a418cbe758e2c7ba9c05a7eaa0470d2d3fa1efedd3c0873a4bc169d8b",
+      "excerpt": "p109: an offside-position player is penalised for interfering with play by playing or touching a ball passed or touched by a team-mate.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-interfering-opponent/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "8849a996926ff58406c9353bffa0728946db47dc92e622458450f36aa9297be2",
+      "excerpt": "pp109-110: obstructing line of vision, challenging for ball, obvious action impacting opponent; the close-ball attempt limb is omitted.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-gaining-advantage/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "a21cc0f345a456118040fad446d7b06982575789469288aed76101b9010e900d",
+      "excerpt": "p110: gaining advantage by playing ball rebounded or deflected off post, crossbar, match official, opponent, or deliberately saved by any opponent.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-deliberate-play/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "a21cc0f345a456118040fad446d7b06982575789469288aed76101b9010e900d",
+      "excerpt": "p110: receiving from opponent's deliberate play is not gaining advantage unless deliberate save; inaccurate pass or clearance by player in control still counts.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-restarts/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "5a4620de0b4767ca605d20d42664e107a8a3dc0b17ede20ed20ea95a3a491bb9",
+      "excerpt": "p111 section 3: no offside offence when receiving the ball directly from a goal kick, throw-in or corner kick.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-sanction/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "5a4620de0b4767ca605d20d42664e107a8a3dc0b17ede20ed20ea95a3a491bb9",
+      "excerpt": "p111 section 4: indirect free kick where the offence occurred, including in the player's own half.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    }
+  ]
+}

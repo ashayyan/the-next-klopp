@@ -1,0 +1,41 @@
+{
+  "lessonId": "penalty-kick",
+  "lessonVersion": 1,
+  "contentSha256": "ce5aae59c632245ac4effb725dcb622a93b4aca92e10c5b487deed942eae1d74",
+  "author": "gsd-executor/08.1-18",
+  "verifier": "gsd-verifier/08.1-21",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-12T15:35:20Z",
+  "claims": [
+    {
+      "claimId": "see-who-stands-where/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "8bb8451b81795606484e994ac18161bd77c41423b2a4fc6f1a2657af9807f8b8",
+      "excerpt": "p135 Law 14.1: ball on penalty mark; other players at least 9.15 m away, behind mark, inside field, outside penalty area.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-keeper-line/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "8bb8451b81795606484e994ac18161bd77c41423b2a4fc6f1a2657af9807f8b8",
+      "excerpt": "p135 Law 14.1: at the kick, goalkeeper has at least part of one foot touching, in line with, or behind goal line.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-second-touch/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "f83e6536553c031d8b573d4b6c2e34be51c343ac6733740bf2846a8fa590b124",
+      "excerpt": "p136 Law 14.2: accidental both-feet kick or immediate non-kicking foot/leg touch: goal means retake, no goal means indirect free kick.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    }
+  ]
+}

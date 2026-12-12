@@ -1,0 +1,41 @@
+{
+  "lessonId": "offside-position",
+  "lessonVersion": 1,
+  "contentSha256": "3af6e941ea5fab88380f5a3bc236cb297dcedffc3dde6d9824240c652d680703",
+  "author": "gsd-executor/08.1-18",
+  "verifier": "gsd-verifier/08.1-21",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-12T15:35:19Z",
+  "claims": [
+    {
+      "claimId": "see-position-rule/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "65d1449a418cbe758e2c7ba9c05a7eaa0470d2d3fa1efedd3c0873a4bc169d8b",
+      "excerpt": "p109 Law 11.1: any part of head, body or feet in opponents' half, halfway excluded, nearer goal line than ball and second-last opponent.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-position-rule/rule-2",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "65d1449a418cbe758e2c7ba9c05a7eaa0470d2d3fa1efedd3c0873a4bc169d8b",
+      "excerpt": "p109 Law 11.1: hands and arms of all players, goalkeepers included, not considered; arm's upper boundary is bottom of armpit.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    },
+    {
+      "claimId": "see-not-an-offence/rule-1",
+      "sourceId": "src-ifab-laws-2026-27",
+      "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en",
+      "fetchedAt": "2026-12-12T14:25:16Z",
+      "excerptSha256": "65d1449a418cbe758e2c7ba9c05a7eaa0470d2d3fa1efedd3c0873a4bc169d8b",
+      "excerpt": "p109 Law 11.1 opening sentence: being in an offside position is not an offence.",
+      "verdict": "supported",
+      "read": "automated-fetch"
+    }
+  ]
+}

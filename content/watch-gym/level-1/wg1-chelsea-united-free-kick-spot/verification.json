@@ -1,17 +1,17 @@
 {
   "file": "content/watch-gym/level-1/wg1-chelsea-united-free-kick-spot/mission.json",
-  "contentSha256": "9b6581f4b37d6679ae8f97168a5d654a750b5e856a8d4033a47d7d28b3153482",
+  "contentSha256": "f322bde42e7eecaabcdb190272254548d8bfa27b7d62326787d581fb2d57cbcd",
   "author": "gsd-executor/08.1-09",
   "verifier": "gsd-verifier/08.1-12",
   "verifierModel": "claude-opus-5-5",
-  "verifiedAt": "2026-12-05T00:40:17Z",
+  "verifiedAt": "2026-12-12T15:57:54Z",
   "claims": [
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-12-05T00:39:22.158Z",
-      "excerptSha256": "f2117b2b4b19817b919d68c807775c43465e320be329c2f191864e2ea455630b",
-      "excerpt": "Match 2499819 is Chelsea 1-0 Manchester United, 5 Nov 2017, Premier League 2017/18; window 0-15 s inside the scene; credit and CC BY match catalog.",
+      "fetchedAt": "2026-12-12T15:54:18Z",
+      "excerptSha256": "474c978f1e66f3d88d8d4aaee52f3d16e117855299cc08aaf2df84042654d0d7",
+      "excerpt": "Match 2499819 Chelsea 1-0 Manchester United, 5 Nov 2017; scene window 0–15 s; Pappalardo 2019 Sci Data credit, CC-BY-4.0.",
       "verdict": "supported",
       "claimId": "match-facts",
       "read": "automated-fetch"
@@ -19,9 +19,9 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-12-05T00:39:22.158Z",
-      "excerptSha256": "d9f8b490dfebb02abc925d5e9f9bf4ffbfbeb64dce3c8977ce62686fb9101bad",
-      "excerpt": "The ball sits at x 34.28, y 21.78 from t 0 until the kick at t 3.",
+      "fetchedAt": "2026-12-12T15:54:18Z",
+      "excerptSha256": "579d3d7f1a21c957efca63bf3dfc47cb119cfcd8760116b21d351cfbe877abbb",
+      "excerpt": "Free Kick event 203254332, 1H 56.09 s, at Wyscout (32,32); scene holds ball at 34.28,21.78 from t=0 to 3.",
       "verdict": "supported",
       "claimId": "watch-items/1",
       "read": "automated-fetch"
@@ -29,9 +29,9 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-12-05T00:39:22.158Z",
-      "excerptSha256": "19f1e8b7a917e725bd164c531fe9dc5c4d503e7859d6f48d30bbadfdbce50292",
-      "excerpt": "The first pass after the kick is Fabregas at 5.76 s, inside the window.",
+      "fetchedAt": "2026-12-12T15:54:18Z",
+      "excerptSha256": "579d3d7f1a21c957efca63bf3dfc47cb119cfcd8760116b21d351cfbe877abbb",
+      "excerpt": "Next event 203254333, Chelsea simple pass at 58.85 s (scene t=5.76), from Wyscout (42,84) to (54,62).",
       "verdict": "supported",
       "claimId": "watch-items/2",
       "read": "automated-fetch"
@@ -39,9 +39,9 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-12-05T00:39:22.158Z",
-      "excerptSha256": "08bfa9ed9d7f19f3cd472df39ffdfd412c169fc744c8264fae9683934e43b108",
-      "excerpt": "The free-kick event starts at x 34.28, y 21.78, the answer; tolerance 4 m; the question never asks direct or indirect.",
+      "fetchedAt": "2026-12-12T15:54:18Z",
+      "excerptSha256": "579d3d7f1a21c957efca63bf3dfc47cb119cfcd8760116b21d351cfbe877abbb",
+      "excerpt": "Free kick starts at Wyscout x32,y32; scene start 34.28,21.78 m at t=3 (56.09−53.09 offset), within window and 4 m.",
       "verdict": "supported",
       "claimId": "free-kick-spot/question",
       "read": "automated-fetch"
@@ -49,9 +49,9 @@
     {
       "sourceId": "src-wyscout-public-dataset",
       "url": "https://api.figshare.com/v2/collections/4415000",
-      "fetchedAt": "2026-12-05T00:39:22.158Z",
-      "excerptSha256": "9345ba46556d5747fa441f5bff15d017d23237226f62f023356da6042fd658f1",
-      "excerpt": "x 34.28 is in Chelsea's own half for their ltr period 1; the data records a free kick with no direct/indirect distinction.",
+      "fetchedAt": "2026-12-12T15:54:18Z",
+      "excerptSha256": "579d3d7f1a21c957efca63bf3dfc47cb119cfcd8760116b21d351cfbe877abbb",
+      "excerpt": "Team 1610 Chelsea, x=32 under halfway with ltr attack in 1H; subEvent 'Free Kick' (31) does not specify direct or indirect.",
       "verdict": "supported",
       "claimId": "free-kick-spot/reveal",
       "read": "automated-fetch"

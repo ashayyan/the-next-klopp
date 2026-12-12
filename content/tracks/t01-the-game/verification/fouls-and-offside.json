@@ -1,0 +1,60 @@
+{
+  "file": "content/tracks/t01-the-game/chapters.json#fouls-and-offside",
+  "contentSha256": "52a4d02b4a5741488c17a111afb42c44e782d14494c55476802ad99204a73be9",
+  "author": "gsd-executor/08.1-22",
+  "verifier": "gsd-verifier/08.1-24",
+  "verifierModel": "claude-opus-5-5",
+  "verifiedAt": "2026-12-12T16:32:24Z",
+  "claims": [
+    {
+      "sourceId": "src-ifab-offside",
+      "url": "https://theifab.com/laws/latest/offside/",
+      "fetchedAt": "2026-12-12T14:29:54Z",
+      "excerptSha256": "969316e29926e3e1ffe9973b5e7e2dc7fcd75d5322948c7dfc466c19133df959",
+      "excerpt": "Law 11.1-11.2: being in offside position is no offence; penalised only on active involvement in play, with opponent, or gaining advantage.",
+      "verdict": "supported",
+      "claimId": "task",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-offside",
+      "url": "https://theifab.com/laws/latest/offside/",
+      "fetchedAt": "2026-12-12T14:29:54Z",
+      "excerptSha256": "969316e29926e3e1ffe9973b5e7e2dc7fcd75d5322948c7dfc466c19133df959",
+      "excerpt": "Law 11.2: position judged when team-mate plays ball; penalty needs active involvement, so offside counts reflect that two-part test.",
+      "verdict": "supported",
+      "claimId": "scout-prompt",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-offside",
+      "url": "https://theifab.com/laws/latest/offside/",
+      "fetchedAt": "2026-12-12T14:29:54Z",
+      "excerptSha256": "969316e29926e3e1ffe9973b5e7e2dc7fcd75d5322948c7dfc466c19133df959",
+      "excerpt": "Law 11.1-11.2: position relative to ball and second-last opponent assessed at moment a team-mate plays or touches ball.",
+      "verdict": "supported",
+      "claimId": "scout-answer/1",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-ifab-offside",
+      "url": "https://theifab.com/laws/latest/offside/",
+      "fetchedAt": "2026-12-12T14:29:54Z",
+      "excerptSha256": "969316e29926e3e1ffe9973b5e7e2dc7fcd75d5322948c7dfc466c19133df959",
+      "excerpt": "Law 11.2: penalised only on active involvement; position fixed at pass moment, so outcome reflects run and pass timing jointly.",
+      "verdict": "supported",
+      "claimId": "scout-answer/2",
+      "read": "automated-fetch"
+    },
+    {
+      "sourceId": "src-pl-saot-explainer",
+      "url": "https://www.premierleague.com/en/news/4256036",
+      "fetchedAt": "2026-12-12T14:29:56Z",
+      "excerptSha256": "bf44e7d5066ee3c761af56fe1f881c7c478e3f774acb507ea3255afb517a0b7f",
+      "excerpt": "SAOT explainer, why not fully automated: VAR confirms suggested kick point, correct players and correct body part before approving.",
+      "verdict": "supported",
+      "claimId": "scout-answer/3",
+      "read": "automated-fetch"
+    }
+  ]
+}
