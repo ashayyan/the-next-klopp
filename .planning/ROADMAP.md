@@ -490,7 +490,7 @@ Plans:
   3. Chapters 3 and 4 each end with a Watch Gym mission, a small write/speak task and a scout prompt, and ship when every gate passes.
   4. When the learner's data run has produced new clips, missions and chapter ends are re-pointed to them and verified.
   5. Once the learner confirms the PFSA course list matches the PFSA page, a fresh verifier records it as a manual check, the list ships, and the once-only PFSA question appears on /goals and the placement map (T0-06). Until then the question stays hidden and no draft course name reaches the study build. This item never blocks the phase.
-**Plans:** 5/36 plans executed
+**Plans:** 24/36 plans executed
 
 Plans:
 **Wave 1**
@@ -519,19 +519,19 @@ Plans:
 - [x] 08.1-17-PLAN.md — Chapter 3 lessons `fouls-and-free-kicks`, `cards-and-misconduct` (wave 4)
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 08.1-18-PLAN.md — Chapter 3 lessons `penalty-kick`, `offside-position` (wave 5)
+- [x] 08.1-18-PLAN.md — Chapter 3 lessons `penalty-kick`, `offside-position` (wave 5)
 - [x] 08.1-19-PLAN.md — Opus verifier: `fouls-and-free-kicks`, `cards-and-misconduct` (wave 5)
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 08.1-20-PLAN.md — Chapter 3 lesson `offside-offence` (wave 6)
-- [ ] 08.1-21-PLAN.md — Opus verifier: `penalty-kick`, `offside-position` (wave 6)
+- [x] 08.1-20-PLAN.md — Chapter 3 lesson `offside-offence` (wave 6)
+- [x] 08.1-21-PLAN.md — Opus verifier: `penalty-kick`, `offside-position` (wave 6)
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 08.1-22-PLAN.md — Chapter 3 lesson `semi-automated-offside` and the Chapter 3 entry (wave 7)
-- [ ] 08.1-23-PLAN.md — Opus verifier: `offside-offence` (wave 7)
+- [x] 08.1-22-PLAN.md — Chapter 3 lesson `semi-automated-offside` and the Chapter 3 entry (wave 7)
+- [x] 08.1-23-PLAN.md — Opus verifier: `offside-offence` (wave 7)
 
 **Wave 8** *(blocked on Wave 7 completion)*
-- [ ] 08.1-24-PLAN.md — Opus verifier: `semi-automated-offside` and the Chapter 3 wrap-up (wave 8)
+- [x] 08.1-24-PLAN.md — Opus verifier: `semi-automated-offside` and the Chapter 3 wrap-up (wave 8)
 
 **Wave 9** *(blocked on Wave 8 completion)*
 - [ ] 08.1-25-PLAN.md — Ship Chapter 3 and its mission; announce it (wave 9)
@@ -6850,5 +6850,5 @@ Phases 1 -> 8 ran in numeric order (Phases 2 and 3 in parallel). From Phase 8 th
 | 28. Companion: app-awareness tools | 1/1 | Complete | 2026-12-04 |
 | 32. Companion: voice out | 1/1 | Complete | 2026-12-04 |
 | 40. Companion: memory core | 1/1 | Complete | 2026-12-04 |
-| 8.1. Offside & Chapters 3-4 | 5/35 | In Progress | - |
+| 8.1. Offside & Chapters 3-4 | 24/36 | In Progress | - |
 | 8.2. Board, timeline, Chapters 5-6 & close-out | 0/TBD | Not started | - |

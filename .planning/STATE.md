@@ -3,12 +3,12 @@ gsd_state_version: "1.0"
 milestone: v0.1
 current_phase: 8.1
 current_phase_name: "Offside & Chapters 3-4"
-current_plan: 18
+current_plan: 25
 status: executing
-stopped_at: Completed 08.1-19 (independent Opus records; fouls supported, cards blocked by six honest unsupported findings); gap closure needed before cards can ship; 08.1-18 still ready
-last_updated: "2026-12-05T23:10:00Z"
-last_activity: 2026-12-05
-last_activity_desc: Phase 8.1 plan 19 complete (independent verification; cards findings recorded), ready for plan 18 plus gap closure
+stopped_at: Completed 08.1-24 (independent Opus records; semi-automated-offside and Chapter 3 wrap verified); Chapter 3 drafts verified, ship gate next
+last_updated: "2026-12-12T16:37:05Z"
+last_activity: 2026-12-12
+last_activity_desc: Phase 8.1 plans 18/20/22 authored and 12/19/21/23/24 verified; six Chapter 3 lessons verified, ready for plan 25
 state_head: 56d010b
 progress:
   total_phases: 460
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 ## Current Position
 
-Phase: 8.1 (Offside & Chapters 3-4) — plans 01-09 complete
-Current Plan: 10
-Total Plans in Phase: 35
+Phase: 8.1 (Offside & Chapters 3-4) — plans 01-24 complete
+Current Plan: 25
+Total Plans in Phase: 36
 Status: executing
-Last activity: 2026-12-04 — Phase 8.1 plan 09 complete (four draft Watch Gym missions)
+Last activity: 2026-12-12 — Phase 8.1 plans 01-24 complete (six Chapter 3 lessons authored and independently verified)
 
 Progress: [░░░░░░░░░░] 2% (9 of 460 phases; Phases 10-458 are generated from the coverage ledger)
 
