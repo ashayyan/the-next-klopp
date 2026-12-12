@@ -162,15 +162,24 @@ const dragPlayerOne = z.strictObject({
  * `drag-player`: 1-6 players the learner can move and a target. The target names one player, a
  * zone `[x0, y0, x1, y1]` in canonical metres (the same shape as a pitch zone of predict-then-reveal)
  * and the zone's label, which is drawn on the pitch. That player must start outside the zone, so the
- * task is never done before the learner acts.
+ * task is never done before the learner acts. An optional `ball` sits fixed on the board; the id
+ * "ball" is then reserved and no player may use it.
  */
 export const dragPlayerProps = z
   .strictObject({
     players: z.array(dragPlayerOne).min(1).max(6),
+    ball: z.strictObject({ x: metresX, y: metresY }).optional(),
     target: z.strictObject({ player: kebabId, zone: pitchZone, label: text(40) }),
   })
   .superRefine((p, ctx) => {
     const ids = p.players.map((player) => player.id);
+    if (p.ball && ids.includes("ball")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["players"],
+        message: "ball is reserved for the fixed ball",
+      });
+    }
     if (new Set(ids).size !== ids.length) {
       ctx.addIssue({ code: "custom", path: ["players"], message: "player ids must be unique" });
     }

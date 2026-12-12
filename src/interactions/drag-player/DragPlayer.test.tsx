@@ -160,6 +160,49 @@ describe("the board stage", () => {
   });
 });
 
+describe("the fixed ball", () => {
+  const withBall = dragPlayerProps.parse({
+    players: [{ id: "defender", label: "Defender", team: "b", x: 90, y: 34 }],
+    ball: { x: 84, y: 34 },
+    target: { player: "defender", zone: [93.5, 25, 100, 43], label: "At least 9.15 m" },
+  });
+
+  it("rejects a player id colliding with the fixed ball and a ball off the pitch", () => {
+    expect(
+      dragPlayerProps.safeParse({
+        ...withBall,
+        players: [...withBall.players, { id: "ball", label: "Ball", team: "a", x: 10, y: 10 }],
+      }).success,
+    ).toBe(false);
+    expect(dragPlayerProps.safeParse({ ...withBall, ball: { x: 120, y: 34 } }).success).toBe(false);
+  });
+
+  it("puts the ball in the start positions and on the board scene", () => {
+    expect(startPositions(withBall).ball).toEqual({ x: 84, y: 34 });
+    const scene = boardScene(withBall);
+    expect(sceneSchema.safeParse(scene).success).toBe(true);
+    expect(scene.entities.find((e) => e.type === "ball")?.id).toBe("ball");
+    expect(scene.frames[0]?.positions.ball).toEqual({ x: 84, y: 34 });
+  });
+
+  it("shows the ball in the legend and gives it no drag handle on the main or the text version", () => {
+    const scene = boardScene(withBall);
+    const positions = startPositions(withBall);
+    const main = renderToStaticMarkup(<BoardStage scene={scene} positions={positions} draggable />);
+    const still = renderToStaticMarkup(
+      <BoardStage scene={scene} positions={positions} draggable={false} />,
+    );
+    expect(main.split("data-draggable").length - 1).toBe(1);
+    expect(main).toContain('data-legend-entry="ball"');
+    expect(main).toContain("Ball at x 84 m, y 34 m.");
+    expect(still).not.toContain("data-draggable");
+    const table = renderToStaticMarkup(
+      <DragTableView players={withBall.players} positions={positions} onChange={() => {}} />,
+    );
+    expect(table.split("data-drag-row=").length - 1).toBe(1);
+  });
+});
+
 describe("props schema", () => {
   const base = {
     players: [{ id: "striker", label: "Striker", team: "a", x: 60, y: 34 }],

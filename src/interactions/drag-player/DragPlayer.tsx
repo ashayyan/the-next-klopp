@@ -55,9 +55,11 @@ export function moveAnnouncement(
   return base;
 }
 
-/** The start positions of the players, canonical metres. */
+/** The start positions of the players and the fixed ball, canonical metres. */
 export function startPositions(props: DragPlayerProps): Record<string, Pt> {
-  return Object.fromEntries(props.players.map((p) => [p.id, { x: p.x, y: p.y }]));
+  const positions = Object.fromEntries(props.players.map((p) => [p.id, { x: p.x, y: p.y }]));
+  if (props.ball) positions.ball = props.ball;
+  return positions;
 }
 
 /** The board as a Scene (kind "board"): the players on one frame and the target zone as an annotation. */
@@ -76,13 +78,16 @@ export function boardScene(props: DragPlayerProps): Scene {
       side,
       attack: { "1": BOARD_TEAMS[side].attack },
     })),
-    entities: props.players.map((p) => ({
-      id: p.id,
-      type: "player" as const,
-      team: BOARD_TEAMS[p.team].id,
-      name: p.label,
-      label: initialsOf(p.label),
-    })),
+    entities: [
+      ...props.players.map((p) => ({
+        id: p.id,
+        type: "player" as const,
+        team: BOARD_TEAMS[p.team].id,
+        name: p.label,
+        label: initialsOf(p.label),
+      })),
+      ...(props.ball ? [{ id: "ball", type: "ball" as const }] : []),
+    ],
     frames: [{ t: 0, positions: startPositions(props) }],
     events: [],
     annotations: [
@@ -122,6 +127,9 @@ export interface BoardStageProps {
 /** The pitch with the board, the source line is not needed (authored scene); the legend follows. */
 export function BoardStage({ scene, positions, draggable, onMove, onEnd }: BoardStageProps) {
   const [stageRef, width] = useStageWidth(720);
+  const ballAt = scene.entities.some((e) => e.type === "ball")
+    ? scene.frames[0]?.positions.ball
+    : undefined;
   return (
     <>
       <div ref={stageRef} data-drag-board="" className="flex min-w-0 flex-col gap-2">
@@ -143,6 +151,7 @@ export function BoardStage({ scene, positions, draggable, onMove, onEnd }: Board
             onEntityEnd={onEnd}
           />
         </Pitch>
+        {ballAt ? <p className="sr-only">{`Ball at x ${ballAt.x} m, y ${ballAt.y} m.`}</p> : null}
       </div>
       <SceneLegend scene={scene} />
     </>
